@@ -19,7 +19,7 @@ tomadas: aguardando — revisor-roteiro SEM ACHADO em 22/12 (11 tomadas, T0–T1
 **Gancho:** "No começo, quatro em cada dez cogumelos que você acha são venenosos."
 **Virada (capa):** a salada denuncia o veneno
 **Regra prática:** leia a revista Sobrevivência na Natureza antes de comer cogumelo da mata.
-**Duração:** 167 palavras ÷ 2,6 = 64 s de voz + 9,6 s de pausas = 74 s; 11 tomadas.
+**Duração:** 168 palavras ÷ 2,6 = 65 s de voz + 9,6 s de pausas = 74 s; 11 tomadas.
 **Aviso:** tudo aqui é regra do videogame. A legenda das três redes diz que não vale para cogumelo de verdade.
 
 ## Por que este ângulo
@@ -36,14 +36,14 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
 | 6,6 | quebra de crença: olhar não ajuda |
 | 12,0 | sorteio por achado |
 | 18,5 | ponte: dá para diminuir |
-| 23,9 | a queda na tela; "nunca chega a zero" |
-| 31,6 | **laço 1**: como saber? |
-| 35,1 | a resposta |
-| 42,8 | recompensa: a cesta inteira se revela |
-| 45,1 | o perigo real |
-| 51,6 | **virada**: a salada denuncia o veneno |
-| 59,7 | regra, pergunta e envio |
-| 66,2 | fim da voz |
+| 23,9 | a queda na tela; "nunca chegam a zero" |
+| 32,0 | **laço 1**: como saber? |
+| 35,5 | a resposta |
+| 43,2 | recompensa: a cesta inteira se revela |
+| 45,5 | o perigo real |
+| 52,0 | **virada**: a salada denuncia o veneno |
+| 60,1 | regra, pergunta e envio |
+| 66,6 | fim da voz |
 
 ## Elenco do catálogo
 `*` = não aprovado na Central em 22/12. `jogo:` = existe no jogo, falta trazer pelo pipeline.
@@ -92,7 +92,7 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
 | transição | corte (da abertura) | troca com motivo |
 | duração | 4,6 s | palavras ÷ 2,6; acertar pela voz |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* ambiente da mata de manhã, a tomada toda; `som.agricultura_e_pesca_bushes1_ogg`* a mão afasta as folhas no contato do s_forage | no quadro da ação |
-| modal | A · `Q.bloco`: NO COMEÇO · dez cogumelos em duas linhas de 5, quatro ficam roxos com caveira · 4 EM 10 em "quatro" | entra na palavra |
+| modal | A · `Q.bloco`: NO COMEÇO · dez cogumelos em duas linhas de 5, quatro ficam roxos com caveira · contador 0 → 4 EM 10 em "quatro" | entra na palavra |
 | fato | cog-veneno-chance | 10 + (10 − 0) × 3 = 40% |
 
 ```tomada
@@ -108,7 +108,8 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
  "modais": [{"palavra": "quatro", "numeros": [4, 10], "nivel": "A"}],
  "objetos": [{"id": "objeto.mushroomgeneric1", "onde": "chão@20.4,29"}, {"id": "objeto.mushroomgeneric4", "onde": "chão@20,29.4"}, {"id": "vegetacao.f_bushes_1_102", "onde": "chão@21.9,29.36"}, {"id": "vegetacao.d_floorleaves_1_11", "onde": "chão@20.9,28.4"}],
  "sons": [{"id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg", "causa": "ambiente da mata de manhã, a tomada toda"}, {"id": "som.agricultura_e_pesca_bushes1_ogg", "causa": "a mão afasta as folhas no contato do s_forage"}],
- "entra_de": "abertura"}
+ "entra_de": "abertura",
+ "exemplo": {"tipo": "numero", "partes": [{"palavra": "quatro", "onde": "modal", "ve": "contador de 0 a 4 em 10: quatro dos dez cogumelos ficam roxos com caveira"}, {"palavra": "cogumelos", "onde": "cena", "id": "objeto.mushroomgeneric1", "ve": "o cogumelo do canteiro que ele colhe"}]}}
 ```
 
 ### T1 · fácil · a aparência engana
@@ -143,13 +144,14 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
  "modais": [{"palavra": "sete", "numeros": [7], "nivel": "B"}],
  "objetos": [{"id": "objeto.mushroomgeneric1", "onde": "toco@20.8,33.8", "estado": "o que ele pousa"}, {"id": "objeto.mushroomgeneric4", "onde": "toco@21.1,33.8"}, {"id": "objeto.mushroomgeneric5", "onde": "toco@20.9,34.1"}, {"id": "objeto.mushroomgeneric7", "onde": "toco@21.2,34.1"}, {"id": "vegetacao.e_stumps_JUMBOXL_11", "onde": "chão@21,34"}],
  "sons": [{"id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg", "causa": "ambiente da mata de manhã, a tomada toda"}],
- "entra_de": "corte"}
+ "entra_de": "corte",
+ "exemplo": {"tipo": "mostra", "partes": [{"palavra": "aparência", "onde": "cena", "id": "objeto.mushroomgeneric4", "ve": "cogumelos bem diferentes lado a lado no toco"}, {"palavra": "sete", "onde": "modal", "ve": "os 7 ícones acendem juntos, com a mesma chance"}]}}
 ```
 
 ### T2 · fácil · sorteio a cada achado
 | campo | decisão | motivo |
 |---|---|---|
-| fala | O veneno é sorteado a cada achado: o mesmo cogumelo pode ser bom hoje e venenoso amanhã. | a regra base |
+| fala | O veneno é sorteado a cada achado: o mesmo tipo pode ser bom hoje e venenoso amanhã. | a regra base |
 | lugar | `cenario.floresta`*, outro canteiro@8.5,16.1 | o assunto e o lugar no mesmo quadro |
 | luz | 8 h 36 → 8 h 42; sol baixo filtrado pela copa, neblina leve só no fundo (véu até 20%) | a hora só avança; fonte do jogo |
 | roupa | `personagem.sobrevivente` (jaqueta verde, camiseta clara, jeans, bota marrom), sem mochila | personagem fixo (CLAUDE.md 4.3) |
@@ -162,11 +164,11 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
 | transição | corte: outro canteiro, meia hora depois | troca com motivo |
 | duração | 6,5 s | palavras ÷ 2,6; acertar pela voz |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* ambiente da mata de manhã, a tomada toda; `som.agricultura_e_pesca_bushes1_ogg`* a mão afasta as folhas no contato do s_forage | no quadro da ação |
-| modal | B · `Q.bloco`: MESMO COGUMELO → BOM (verde) / VENENOSO (roxo) em "bom" | entra na palavra |
+| modal | B · `Q.bloco`: MESMO TIPO: HOJE BOM (verde) · AMANHÃ VENENOSO (roxo, em "venenoso") em "bom" | entra na palavra |
 | fato | cog-veneno-sorteio | sem conta |
 
 ```tomada
-{"fala": "O veneno é sorteado a cada achado: o mesmo cogumelo pode ser bom hoje e venenoso amanhã.",
+{"fala": "O veneno é sorteado a cada achado: o mesmo tipo pode ser bom hoje e venenoso amanhã.",
  "lugar": "cenario.floresta:outro canteiro@8.5,16.1",
  "hora": [8.6, 8.7],
  "acoes": [{"acao": "Forage", "alvo": "cogumelo@8.5,15.3"}, {"acao": "Loot:low", "palavra": "bom", "alvo": "cogumelo@8.5,15.3", "pega": {"item": "objeto.mushroomgeneric1_hand", "mao": "L"}}],
@@ -178,7 +180,8 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
  "modais": [{"palavra": "bom", "numeros": [], "nivel": "B"}],
  "objetos": [{"id": "objeto.mushroomgeneric1", "onde": "chão@8.5,15.3"}, {"id": "vegetacao.d_plants_1_26", "onde": "chão@6.1,15.94"}, {"id": "vegetacao.arvore_dogwood_muda", "onde": "chão@8,14.6"}],
  "sons": [{"id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg", "causa": "ambiente da mata de manhã, a tomada toda"}, {"id": "som.agricultura_e_pesca_bushes1_ogg", "causa": "a mão afasta as folhas no contato do s_forage"}],
- "entra_de": "corte"}
+ "entra_de": "corte",
+ "exemplo": {"tipo": "mostra", "partes": [{"palavra": "achado", "onde": "animacao", "ve": "ele procura no canteiro: cada achado é um sorteio"}, {"palavra": "bom", "onde": "modal", "ve": "HOJE: o ícone do cogumelo com BOM, verde"}, {"palavra": "venenoso", "onde": "modal", "ve": "AMANHÃ: o mesmo ícone com a caveira, roxo"}]}}
 ```
 
 ### T3 · médio · como diminuir o risco
@@ -214,13 +217,15 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
  "objetos": [{"id": "objeto.gardenbasket_ground", "onde": "mesa@20.1,16.8"}, {"id": "objeto.fogueira", "onde": "chão@19,22", "estado": "acesa"}, {"id": "objeto.cookingpotforgedground", "onde": "chão@20,22.9"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@20.6,16.8", "estado": "apagado: é dia"}],
  "fontes": [{"id": "objeto.fogueira", "acesa": true}, {"id": "objeto.lantern_hurricane", "acesa": false, "apagada": "é dia"}],
  "sons": [{"id": "som.ambiente_e_clima_campfire_wav", "causa": "a fogueira acesa"}],
- "entra_de": "corte"}
+ "entra_de": "corte",
+ "exemplo": {"tipo": "termo", "partes": [{"palavra": "Coleta", "onde": "modal", "ve": "o nome da habilidade entra com o ícone do cogumelo"}, {"palavra": "procurar", "onde": "cena", "id": "objeto.gardenbasket_ground", "ve": "a cesta com o que ele achou na mata"}]},
+ "termos": [{"termo": "Coleta", "explica": "a habilidade de procurar na mata", "mostra": "modal"}]}
 ```
 
-### T4 · médio · nunca chega a zero
+### T4 · médio · nunca chegam a zero
 | campo | decisão | motivo |
 |---|---|---|
-| fala | No nível cinco, ele cai para vinte e cinco por cento; no dez, para dez, e nunca chega a zero. | a curva real, com verbo |
+| fala | No nível cinco, os quarenta por cento caem para vinte e cinco; no dez, para dez, e nunca chegam a zero. | a curva real, com verbo |
 | lugar | `cenario.floresta`*, clareira@20.5,20.2 | o assunto e o lugar no mesmo quadro |
 | luz | 9 h 06 → 9 h 12; sol filtrado, neblina abrindo; fogueira acesa a 2,3 m | a hora só avança; fonte do jogo |
 | roupa | `personagem.sobrevivente` (jaqueta verde, camiseta clara, jeans, bota marrom), sem mochila | personagem fixo (CLAUDE.md 4.3) |
@@ -231,13 +236,13 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
 | chão | terra batida | piso real do mapa |
 | câmera | perto: rosto e peito, de frente | tipo diferente da tomada anterior |
 | transição | mistura: do polegar para parado | mesma conversa |
-| duração | 7,7 s | palavras ÷ 2,6; acertar pela voz |
+| duração | 8,1 s | palavras ÷ 2,6; acertar pela voz |
 | som | `som.ambiente_e_clima_campfire_wav`* a fogueira acesa | no quadro da ação |
-| modal | B · `Q.bloco`: barras NO COMEÇO 40% · COLETA 5 25% · COLETA 10 10%, cada uma na sua palavra em "cinco" | entra na palavra |
+| modal | B · `Q.bloco`: contadores COLETA 5: 40% → 25% em "vinte" · COLETA 10: 25% → 10% em "para dez" em "cinco" | entra na palavra |
 | fato | cog-veneno-chance | nível 5: 10 + 15 = 25%; nível 10: 10% |
 
 ```tomada
-{"fala": "No nível cinco, ele cai para vinte e cinco por cento; no dez, para dez, e nunca chega a zero.",
+{"fala": "No nível cinco, os quarenta por cento caem para vinte e cinco; no dez, para dez, e nunca chegam a zero.",
  "lugar": "cenario.floresta:clareira@20.5,20.2",
  "hora": [9.1, 9.2],
  "acoes": [{"acao": "Emote:no", "palavra": "nunca", "alvo": "camera"}],
@@ -249,9 +254,9 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
  "modais": [{"palavra": "cinco", "numeros": [40, 5, 25, 10], "nivel": "B"}],
  "objetos": [{"id": "objeto.gardenbasket_ground", "onde": "mesa@20.1,16.8"}, {"id": "objeto.fogueira", "onde": "chão@19,22", "estado": "acesa"}, {"id": "objeto.cookingpotforgedground", "onde": "chão@20,22.9"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@20.6,16.8", "estado": "apagado: é dia"}],
  "fontes": [{"id": "objeto.fogueira", "acesa": true}, {"id": "objeto.lantern_hurricane", "acesa": false, "apagada": "é dia"}],
- "derivados": [{"numero": 40, "motivo": "4 em 10 do gancho"}],
  "sons": [{"id": "som.ambiente_e_clima_campfire_wav", "causa": "a fogueira acesa"}],
- "entra_de": "T3.fim"}
+ "entra_de": "T3.fim",
+ "exemplo": {"tipo": "numero", "partes": [{"palavra": "vinte", "onde": "modal", "ve": "COLETA 5: contador desce de 40% a 25%"}, {"palavra": "para dez", "onde": "modal", "ve": "COLETA 10: contador desce de 25% a 10%"}, {"palavra": "nunca", "onde": "animacao", "ve": "nega com a cabeça: o zero não chega"}]}}
 ```
 
 ### T5 · médio · nome sem resposta
@@ -264,7 +269,7 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
 | mão | vazia: o cogumelo está na mesa | item pousado antes do gesto |
 | animação | `Emote:shrug` em "como" | dúvida: dá de ombros |
 | animais | nenhum: o item é o assunto | não disputa o olho |
-| objetos | `objeto.mushroomgeneric1` mesa@20.4,17.2; `objeto.gardenbasket_ground` mesa@20.1,16.8; `objeto.mug_metal` mesa@21.2,16.8; `objeto.lantern_hurricane` mesa@20.6,16.8 (apagado: é dia) | 3 ou mais objetos do lugar, apoiados na superfície |
+| objetos | `jogo:SurvivalMag1` mesa@20.9,17.2; `objeto.mushroomgeneric1` mesa@20.4,17.2; `objeto.gardenbasket_ground` mesa@20.1,16.8; `objeto.mug_metal` mesa@21.2,16.8; `objeto.lantern_hurricane` mesa@20.6,16.8 (apagado: é dia) | 3 ou mais objetos do lugar, apoiados na superfície |
 | chão | terra batida | piso real do mapa |
 | câmera | médio, de perfil, na altura do peito: ele atrás da mesa, cogumelo na frente | tipo diferente da tomada anterior |
 | transição | corte: foi até a mesa | troca com motivo |
@@ -284,10 +289,11 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
  "costas": false,
  "camera": {"tipo": "medio", "excecao": null},
  "modais": [{"palavra": "Desconhecido", "numeros": [], "nivel": "C"}],
- "objetos": [{"id": "objeto.mushroomgeneric1", "onde": "mesa@20.4,17.2"}, {"id": "objeto.gardenbasket_ground", "onde": "mesa@20.1,16.8"}, {"id": "objeto.mug_metal", "onde": "mesa@21.2,16.8"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@20.6,16.8", "estado": "apagado: é dia"}],
+ "objetos": [{"id": "jogo:SurvivalMag1", "onde": "mesa@20.9,17.2"}, {"id": "objeto.mushroomgeneric1", "onde": "mesa@20.4,17.2"}, {"id": "objeto.gardenbasket_ground", "onde": "mesa@20.1,16.8"}, {"id": "objeto.mug_metal", "onde": "mesa@21.2,16.8"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@20.6,16.8", "estado": "apagado: é dia"}],
  "sons": [{"id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg", "causa": "ambiente da mata de manhã, a tomada toda"}],
  "entra_de": "corte",
- "fontes": [{"id": "objeto.lantern_hurricane", "acesa": false, "apagada": "é dia"}]}
+ "fontes": [{"id": "objeto.lantern_hurricane", "acesa": false, "apagada": "é dia"}],
+ "exemplo": {"tipo": "mostra", "partes": [{"palavra": "como", "onde": "animacao", "ve": "dá de ombros: não dá para saber olhando"}, {"palavra": "Desconhecido", "onde": "modal", "ve": "o nome que o jogo mostra, com o ícone do cogumelo"}]}}
 ```
 
 ### T6 · médio · Herbalista ou revista
@@ -300,7 +306,7 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
 | mão | pega `jogo:SurvivalMag1` da mesa com a esquerda (modelo de mão do jogo: Magazine) | item pousado antes do gesto |
 | animação | `Loot` em "vantagem" → `Read:book` em "revista" | o jogo usa Read:book e a revista na mão secundária (ISReadABook) |
 | animais | nenhum: o item é o assunto | não disputa o olho |
-| objetos | `jogo:SurvivalMag1` mesa@20.9,17.2; `objeto.mushroomgeneric1` mesa@20.4,17.2; `objeto.gardenbasket_ground` mesa@20.1,16.8; `objeto.lantern_hurricane` mesa@20.6,16.8 (apagado: é dia) | 3 ou mais objetos do lugar, apoiados na superfície |
+| objetos | `objeto.mug_metal` mesa@21.2,16.8; `jogo:SurvivalMag1` mesa@20.9,17.2; `objeto.mushroomgeneric1` mesa@20.4,17.2; `objeto.gardenbasket_ground` mesa@20.1,16.8; `objeto.lantern_hurricane` mesa@20.6,16.8 (apagado: é dia) | 3 ou mais objetos do lugar, apoiados na superfície |
 | chão | terra batida | piso real do mapa |
 | câmera | perto, item e mãos em destaque: a revista aberta, a capa legível | tipo diferente da tomada anterior |
 | transição | mistura: da dúvida para a revista | troca com motivo |
@@ -320,10 +326,12 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
  "costas": false,
  "camera": {"tipo": "perto", "excecao": null},
  "modais": [{"palavra": "traço", "numeros": [], "nivel": "B"}],
- "objetos": [{"id": "jogo:SurvivalMag1", "onde": "mesa@20.9,17.2"}, {"id": "objeto.mushroomgeneric1", "onde": "mesa@20.4,17.2"}, {"id": "objeto.gardenbasket_ground", "onde": "mesa@20.1,16.8"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@20.6,16.8", "estado": "apagado: é dia"}],
+ "objetos": [{"id": "objeto.mug_metal", "onde": "mesa@21.2,16.8"}, {"id": "jogo:SurvivalMag1", "onde": "mesa@20.9,17.2"}, {"id": "objeto.mushroomgeneric1", "onde": "mesa@20.4,17.2"}, {"id": "objeto.gardenbasket_ground", "onde": "mesa@20.1,16.8"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@20.6,16.8", "estado": "apagado: é dia"}],
  "sons": [{"id": "som.jogo_b42_player_reading_book_open_01_ogg", "causa": "abre a revista"}, {"id": "som.jogo_b42_player_reading_book_page_flip_01_ogg", "causa": "vira a página"}],
  "entra_de": "T5.fim",
- "fontes": [{"id": "objeto.lantern_hurricane", "acesa": false, "apagada": "é dia"}]}
+ "fontes": [{"id": "objeto.lantern_hurricane", "acesa": false, "apagada": "é dia"}],
+ "exemplo": {"tipo": "termo", "partes": [{"palavra": "traço", "onde": "modal", "ve": "o ícone do traço Herbalista"}, {"palavra": "revista", "onde": "animacao", "ve": "abre a revista e lê"}, {"palavra": "caveira", "onde": "modal", "ve": "a caveira entra no ícone do cogumelo venenoso"}]},
+ "termos": [{"termo": "traço", "explica": "vantagem da criação do personagem", "mostra": "modal"}, {"termo": "Herbalista", "explica": "o venenoso ganha uma caveira", "mostra": "modal"}]}
 ```
 
 ### T7 · médio · vale para o que já colheu
@@ -360,7 +368,8 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
  "sons": [{"id": "som.itens_e_comida_pz_openbag_wav", "causa": "a mão entra na cesta"}],
  "entra_de": "corte",
  "reacoes": [{"tipo": "decepcao", "palavra": "guardado"}],
- "fontes": [{"id": "objeto.lantern_hurricane", "acesa": false, "apagada": "é dia"}]}
+ "fontes": [{"id": "objeto.lantern_hurricane", "acesa": false, "apagada": "é dia"}],
+ "exemplo": {"tipo": "antes-depois", "partes": [{"palavra": "cogumelo", "onde": "cena", "id": "objeto.mushroomgeneric4_hand", "ve": "tira da cesta um que já estava lá"}, {"palavra": "guardado", "onde": "modal", "ve": "o nome muda de Cogumelo Desconhecido para Cogumelo Venenoso, com caveira"}]}}
 ```
 
 ### T8 · extra · o que ele faz
@@ -397,7 +406,8 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
  "fontes": [{"id": "objeto.fogueira", "acesa": true}],
  "passagem": "o enjoo leva um tempo: minutos dentro da tomada",
  "sons": [{"id": "som.itens_e_comida_pz_eating_wav", "causa": "a mordida"}],
- "entra_de": "corte"}
+ "entra_de": "corte",
+ "exemplo": {"tipo": "causa", "partes": [{"palavra": "comer", "onde": "animacao", "ve": "come o cogumelo"}, {"palavra": "mal-estar", "onde": "animacao", "ve": "dobra o corpo com a mão na barriga"}, {"palavra": "vida", "onde": "modal", "ve": "a barra de vida, sem escala, desce"}]}}
 ```
 
 ### T9 · extra · a salada denuncia
@@ -434,7 +444,8 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
  "sons": [{"id": "jogo:AddItemInRecipe", "causa": "o cogumelo entra na tigela"}],
  "entra_de": "corte",
  "reacoes": [{"tipo": "nojo", "palavra": "caveira"}],
- "fontes": [{"id": "objeto.lantern_hurricane", "acesa": false, "apagada": "é dia"}]}
+ "fontes": [{"id": "objeto.lantern_hurricane", "acesa": false, "apagada": "é dia"}],
+ "exemplo": {"tipo": "causa", "partes": [{"palavra": "salada", "onde": "cena", "id": "objeto.bowlground", "ve": "o cogumelo entra na tigela e ela vira salada"}, {"palavra": "caveira", "onde": "modal", "ve": "a caveira aparece no ícone da salada"}]}}
 ```
 
 ### T10 · fecho · regra e envio
@@ -470,7 +481,8 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
  "objetos": [{"id": "objeto.gardenbasket_ground", "onde": "mesa@20.1,16.8"}, {"id": "jogo:SurvivalMag1", "onde": "mesa@20.9,17.2", "estado": "fechada"}, {"id": "objeto.fogueira", "onde": "chão@19,22", "estado": "acesa"}],
  "fontes": [{"id": "objeto.fogueira", "acesa": true}],
  "sons": [{"id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg", "causa": "ambiente da mata de manhã, a tomada toda"}],
- "entra_de": "corte"}
+ "entra_de": "corte",
+ "exemplo": {"tipo": "recap", "partes": [{"palavra": "revista", "onde": "cena", "id": "jogo:SurvivalMag1", "ve": "a revista já lida, na mesa"}, {"palavra": "cogumelo", "onde": "cena", "id": "objeto.gardenbasket_ground", "ve": "a cesta de cogumelos ao lado"}]}}
 ```
 
 ## Modais
@@ -478,11 +490,11 @@ Todas com `Q.bloco` (ícone + título). Máximo de 2 nível A: T0 e T9.
 
 | T | palavra | componente | conteúdo | ícone | cor | nível |
 |---|---|---|---|---|---|---|
-| T0 | quatro | `Q.bloco` | NO COMEÇO · dez cogumelos em duas linhas de 5, quatro ficam roxos com caveira · 4 EM 10 | `Item_MushroomGeneric1` + `jogo:SkullPoison` | roxo #C77DFF | A |
+| T0 | quatro | `Q.bloco` | NO COMEÇO · dez cogumelos em duas linhas de 5, quatro ficam roxos com caveira · contador 0 → 4 EM 10 | `Item_MushroomGeneric1` + `jogo:SkullPoison` | roxo #C77DFF | A |
 | T1 | sete | `Q.bloco` | 7 TIPOS · CHANCE IGUAL (linhas de 4 e 3 ícones) | `Item_MushroomGeneric1` a `Item_MushroomGeneric7` | osso | B |
-| T2 | bom | `Q.bloco` | MESMO COGUMELO → BOM (verde) / VENENOSO (roxo) | `Item_MushroomGeneric1` + `jogo:SkullPoison` | verde / roxo | B |
+| T2 | bom | `Q.bloco` | MESMO TIPO: HOJE BOM (verde) · AMANHÃ VENENOSO (roxo, em "venenoso") | `Item_MushroomGeneric1` + `jogo:SkullPoison` | verde / roxo | B |
 | T3 | Coleta | `Q.bloco` | COLETA · PROCURAR NA MATA | `Item_MushroomGeneric1` | osso | C |
-| T4 | cinco | `Q.bloco` | barras NO COMEÇO 40% · COLETA 5 25% · COLETA 10 10%, cada uma na sua palavra | `Item_MushroomGeneric1` | roxo que diminui | B |
+| T4 | cinco | `Q.bloco` | contadores COLETA 5: 40% → 25% em "vinte" · COLETA 10: 25% → 10% em "para dez" | `Item_MushroomGeneric1` | roxo que diminui | B |
 | T5 | Desconhecido | `Q.bloco` | COGUMELO DESCONHECIDO | `Item_MushroomGeneric1` | osso | C |
 | T6 | traço | `Q.bloco` | TRAÇO HERBALISTA · ou · REVISTA → CAVEIRA (cada parte na sua palavra) | `jogo:trait_herbalist_prof` + `Item_Magazine_Survival1` + `jogo:SkullPoison` | roxo | B |
 | T7 | guardado | `Q.bloco` | COGUMELO DESCONHECIDO → COGUMELO VENENOSO | `Item_MushroomGeneric4` + `jogo:SkullPoison` | roxo | B |
@@ -543,10 +555,10 @@ Canal de fã, sem ligação com a The Indie Stone.
 [curioso] No começo, quatro em cada dez cogumelos que você acha são venenosos.
 
 [calmo] Primeiro: não adianta decorar a aparência. Os sete cogumelos da mata têm chance igual.
-O veneno é sorteado a cada achado: o mesmo cogumelo pode ser bom hoje e venenoso amanhã.
+O veneno é sorteado a cada achado: o mesmo tipo pode ser bom hoje e venenoso amanhã.
 
 [didático] Agora, como diminuir o risco: suba a Coleta, a habilidade de procurar na mata.
-No nível cinco, ele cai para vinte e cinco por cento; no dez, para dez, e nunca chega a zero.
+No nível cinco, os quarenta por cento caem para vinte e cinco; no dez, para dez, e nunca chegam a zero.
 Então, como saber? O jogo só mostra Cogumelo Desconhecido.
 O traço Herbalista, vantagem da criação do personagem, ou a revista Sobrevivência na Natureza resolve: o venenoso ganha uma caveira.
 Vale até para cogumelo já guardado.

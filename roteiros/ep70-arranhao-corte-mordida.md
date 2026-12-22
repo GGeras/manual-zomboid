@@ -5,7 +5,7 @@ responsavel: bruno
 status: validado
 nicho: Cidade e rua
 build: B42.22
-fatos: [med-chance, med-knox-painel, med-knox-prazo, med-knox-mal-estar, med-painel-esconde, med-desinfetar-trata, med-antibiotico, med-curativo-cura, med-sujo, zum-ataque-ferida, zum-ataque-grupo, zum-arrastar, combate-ataque-multiplo]
+fatos: [zum-ataque-ferida, zum-ataque-grupo, med-chance, med-painel-esconde, med-desinfetar-trata, med-knox-painel, med-knox-mal-estar, med-knox-prazo, zum-arrastar]
 luz: fim de tarde de verão na praça (16 h 48 → 18 h 30); sol baixo a oeste, sem fonte acesa
 estacao: verão
 acao: animacao.s_bitedefend_bat e Bandage:leftarm (ser atacado e se curar)
@@ -19,14 +19,14 @@ tomadas: aguardando — revisor-roteiro SEM ACHADO em 22/12 (12 tomadas, T0–T1
 **Gancho:** "Dois zumbis juntos triplicam a chance de mordida. E mordida é sempre o fim."
 **Virada (capa):** 1 ZUMBI: 14% · 2 ZUMBIS: 44% (de frente)
 **Regra prática:** nunca deixe dois chegarem juntos: empurre, recue e enfrente um por vez.
-**Duração:** 168 palavras ÷ 2,6 ≈ 65 s de voz; com pausas, abertura de 2 s e cauda, ≈ 78 s; 12 tomadas (T0–T11).
+**Duração:** 167 palavras ÷ 2,6 ≈ 64 s de voz; com pausas, abertura de 2 s e cauda, ≈ 77 s; 12 tomadas (T0–T11).
 
 ## Ponto escolhido na `rua` (registro)
 **A praça ao sul da rua**, faixa x 12–29, z 30–36: calçada (24,35), mesa de piquenique (14,32), caminho de concreto (25.5,32) e banco (19,33). A rua com carros, as casas e o asfalto (z ≤ 29) ficam livres para o EP72 (noite, inverno).
 
 ## Por que este ângulo
 - **Novo:** o que decide se a ferida é arranhão ou mordida é **quantos zumbis atacam juntos** (de frente: 14% com um, 44% com dois, morte com três). Nenhum episódio usou `zum-ataque-ferida`, `zum-ataque-grupo` nem `zum-arrastar`.
-- **Também novo:** o prazo do vírus (2 a 3 dias) e o primeiro sinal (Mal-estar, 12 a 18 horas).
+- **Também novo:** quando o vírus dá o primeiro sinal (Mal-estar, 12 a 18 horas).
 - **Já dito e fica fora:** EP04 (duas infecções, só uma mata; roupa grossa) · EP15 (tipos de ferida no painel; "arranhão na maioria das vezes não te transforma") · EP51 (curativo sujo × sem nada, esterilizar). Os 7/25/100 voltam numa fala só, como degrau.
 - É regra do **jogo**. Nenhuma fala é conselho médico, e os textos das redes dizem "no jogo".
 
@@ -41,12 +41,12 @@ Segundos estimados (palavras ÷ 2,6 + pausas); refazer com os tempos da voz.
 | 24,4 | T3 | **laço**: Infeccionado é o vírus? |
 | 30,6 | T4 | resposta: essa cura |
 | 34,9 | T5 | o painel nunca conta |
-| 42,2 | T6 | o ícone que denuncia |
-| 48,4 | T7 | **re-gancho**: é a quantidade |
-| 54,2 | T8 | **virada**: 14 → 44 |
-| 61,2 | T9 | três: nem sorteio tem |
-| 66,6 | T10 | regra para levar |
-| 72,4 | T11 | comentário e envio |
+| 39,9 | T6 | o ícone que denuncia |
+| 48,0 | T7 | **re-gancho**: é a quantidade |
+| 53,8 | T8 | **virada**: 14 → 44 |
+| 60,8 | T9 | três: nem sorteio tem |
+| 66,2 | T10 | regra para levar |
+| 72,0 | T11 | comentário e envio |
 
 ## Identidade
 | ponto | decisão |
@@ -79,7 +79,7 @@ Conferido em 22/12 com `catalogo_aviso.py --aprovados`. `*` = não aprovado na C
 | som | zumbi, arranhão, passos, taco (ids nas fichas)* | não (nenhum som está aprovado na Central) | um por causa |
 
 ## Modais
-Todas pelo kit `H.modal` (`Q.bloco` com `cel`, `barra` ou `frase`). Nenhum ícone no canto da tela: ele não está doente.
+Todas pelo kit `H.modal` (`Q.bloco` com `cel`, `barra`, `frase`, `conta` ou `lista`). Nenhum ícone no canto da tela: ele não está doente.
 
 | T | palavra | componente | conteúdo | ícone | cor | nível |
 |---|---|---|---|---|---|---|
@@ -87,13 +87,13 @@ Todas pelo kit `H.modal` (`Q.bloco` com `cel`, `barra` ou `frase`). Nenhum ícon
 | 1 | arranha, corta, morde | `Q.bloco` cel ×3 | ARRANHADO · CORTE · MORDIDO | `Status_InjuredMinor` | âmbar | B |
 | 2 | sete, vinte, cem | `Q.bloco` barra ×3 | 7% · 25% · 100% | `Mood_Zombified` | verde-tóxico | B |
 | 3 | painel, Infeccionado | `Q.bloco` cel | PAINEL DE SAÚDE → INFECCIONADO | `Status_InjuredMinor` | amarelo | B |
-| 4 | desinfete, curativo | `Q.bloco` cel | DESINFETE → CURATIVO LIMPO | `Item_AlcoholWipes`, `Item_Bandage` | verde | B |
-| 5 | painel, cura, dois | `Q.bloco` cel ×3 | PAINEL: NADA · SEM CURA · 2 A 3 DIAS | `Mood_Zombified` | verde-tóxico | B |
-| 6 | sinal, Mal-estar, doze | `Q.bloco` cel ×3 | MORDIDO → 12 A 18 H → Mal-estar | `Mood_Nauseous` | verde-tóxico | B |
+| 4 | desinfete, bandagem | `Q.bloco` cel | DESINFETE → BANDAGEM (ESTERILIZADA) | `Item_AlcoholWipes`, `Item_Bandage` | verde | B |
+| 5 | painel, cura | `Q.bloco` cel ×2 | PAINEL: NADA · SEM CURA | `Mood_Zombified` | verde-tóxico | B |
+| 6 | sinal, doze, Mal-estar | `Q.bloco` cel ×3 | MORDIDO → 12 A 18 H → Mal-estar | `Mood_Nauseous` | verde-tóxico | B |
 | 7 | quantos | `Q.bloco` frase | QUANTOS JUNTOS? | `Mood_Zombified` | bege | C |
-| 8 | catorze, quarenta | `Q.bloco` barra ×2 | DE FRENTE: 1 ZUMBI 14% · 2 ZUMBIS 44% | `Mood_Zombified` | vermelho | A |
+| 8 | catorze, quarenta | `Q.bloco` conta ×2 | DE FRENTE: 1 ZUMBI 0 → 14% · 2 ZUMBIS 14 → 44% | `Mood_Zombified` | vermelho | A |
 | 9 | três, morre | `Q.bloco` cel | 3 JUNTOS → MORTE | `Mood_Dead` | vermelho | B |
-| 10 | Empurre, recue, enfrente | `Q.bloco` cel ×3 | EMPURRE → RECUE → UM POR VEZ | `Item_BaseballBat` | verde | B |
+| 10 | Empurre, recue, enfrente | `Q.bloco` lista ×3 | EMPURRE · RECUE · UM POR VEZ | `Item_BaseballBat` | verde | B |
 | 11 | sem modal | | | | | |
 
 ## Capa
@@ -122,7 +122,7 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
 | duração | 5,4 s | 14 palavras ÷ 2,6 |
 | som | `som.zumbis_zombierand1_wav`* zumbi.02 chega andando; `som.zumbis_fzombierand1_wav`* zumbi.08 chega andando | som no quadro da ação |
 | modal | A · `Q.bloco` cel: 1 ZUMBI ×1 → 2 ZUMBIS ×3 (vermelho), título CHANCE DE MORDIDA, tag DE FRENTE | a surpresa na palavra "triplicam" |
-| fato | zum-ataque-ferida, zum-ataque-grupo, med-chance | zumbis de frente: 14% com 1, 44% com 2; mordida infecta em 100% |
+| fato | zum-ataque-ferida, zum-ataque-grupo, med-chance, med-knox-prazo | zumbis de frente: 14% com 1, 44% com 2; mordida infecta em 100% e a infecção mata |
 
 ```tomada
 {"fala": "Dois zumbis juntos triplicam a chance de mordida. E mordida é sempre o fim.",
@@ -141,7 +141,9 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
  "passagem": null,
  "sons": [{"id": "zombierand1", "causa": "zumbi.02 chega andando"}, {"id": "fzombierand1", "causa": "zumbi.08 chega andando"}],
  "derivados": [{"numero": "3", "motivo": "triplicam: 44 ÷ 14 = 3,1"}, {"numero": "1", "motivo": "base da comparação"}],
- "entra_de": "abertura"}
+ "entra_de": "abertura",
+ "exemplo": {"tipo": "causa", "partes": [{"palavra": "Dois", "onde": "cena", "id": "zumbi.08", "ve": "o segundo zumbi chega junto do primeiro"}, {"palavra": "triplicam", "onde": "modal", "ve": "×1 → ×3"}, {"palavra": "mordida", "onde": "animacao", "ve": "ele segura o bote com o taco"}]},
+ "termos": []}
 ```
 
 ### T1 · fácil · três feridas, um sorteio
@@ -180,7 +182,9 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
  "passagem": null,
  "sons": [{"id": "zombiescratch", "causa": "zumbi.08 acerta o antebraço"}],
  "derivados": [],
- "entra_de": "corte"}
+ "entra_de": "corte",
+ "exemplo": {"tipo": "mostra", "partes": [{"palavra": "arranha", "onde": "animacao", "ve": "o zumbi acerta o antebraço"}, {"palavra": "corta", "onde": "modal", "ve": "CORTE"}, {"palavra": "morde", "onde": "modal", "ve": "MORDIDO"}]},
+ "termos": []}
 ```
 
 ### T2 · fácil · 7, 25 e 100
@@ -219,7 +223,9 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
  "passagem": null,
  "sons": [],
  "derivados": [],
- "entra_de": "corte"}
+ "entra_de": "corte",
+ "exemplo": {"tipo": "mostra", "partes": [{"palavra": "arranhão", "onde": "animacao", "ve": "ele sente o antebraço arranhado"}, {"palavra": "vinte", "onde": "modal", "ve": "a barra do corte, mais longa que a do arranhão"}, {"palavra": "cem", "onde": "modal", "ve": "a barra da mordida, cheia"}]},
+ "termos": []}
 ```
 
 ### T3 · médio · a outra infecção
@@ -239,7 +245,7 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
 | duração | 5,4 s | 14 palavras ÷ 2,6 |
 | som | nenhum: só o ambiente do lugar | som no quadro da ação |
 | modal | B · `Q.bloco` cel: PAINEL DE SAÚDE em "painel", INFECCIONADO em "Infeccionado"; amarelo | amarelo = infecção da ferida (T6) |
-| fato | med-painel-esconde, med-sujo | nome do painel: IGUI_health_Infected |
+| fato | med-painel-esconde | o painel mostra Infeccionado na ferida; nome: IGUI_health_Infected |
 
 ```tomada
 {"fala": "Agora, a confusão: a ferida também infecciona, e o painel de saúde mostra Infeccionado.",
@@ -258,18 +264,20 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
  "passagem": null,
  "sons": [],
  "derivados": [],
- "entra_de": "corte"}
+ "entra_de": "corte",
+ "exemplo": {"tipo": "termo", "partes": [{"palavra": "ferida", "onde": "animacao", "ve": "ele olha o arranhão no antebraço"}, {"palavra": "painel", "onde": "animacao", "ve": "ele examina a ferida"}, {"palavra": "Infeccionado", "onde": "modal", "ve": "o nome que o painel mostra"}]},
+ "termos": [{"termo": "Infeccionado", "explica": "a ferida também infecciona", "mostra": "modal"}]}
 ```
 
 ### T4 · médio · essa tem tratamento
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Essa tem tratamento: desinfete e cubra com curativo limpo. | o que fazer no arranhão e no corte |
+| fala | Essa tem tratamento: desinfete e cubra com bandagem esterilizada. | o que fazer no arranhão e no corte |
 | lugar | `cenario.rua`*, ponto 2: mesa de piquenique da praça (14,32), personagem em 14,33.2 | continua na mesa |
 | luz | 17 h 30; fim de tarde de verão; sol a oeste, luz alaranjada que fica mais forte até o fim, sombra longa para leste; sem fonte acesa | tabela do verão em luz_do_jogo.json: ambiente cheio até 19,5 h, tom de 0,90/0,72/0,59 (17 h) a 0,91/0,63/0,47 (18,5 h) |
 | roupa | `personagem.sobrevivente` (jaqueta verde, camiseta clara, jeans, bota marrom), sem mochila | personagem fixo das dicas (CLAUDE.md 4.3) |
 | mão | vazia; pega `objeto.alcoholwipes` e depois `objeto.bandage` | itens da mesa |
-| animação | `Lua:ISDisinfect`; `Bandage:leftarm` | curar: ação-assinatura; do enfaixar entra só o trecho final do clipe, com a faixa pronta em "limpo"; termina com `efeito.marca_curativo_antebraco_e` |
+| animação | `Lua:ISDisinfect`; `Bandage:leftarm` | curar: ação-assinatura; do enfaixar entra só o trecho final do clipe, com a faixa pronta em "esterilizada"; termina com `efeito.marca_curativo_antebraco_e` |
 | animais | nenhum: o assunto é o personagem | nada disputa o olho |
 | objetos | `movel.camping_01_9`* (14,32); `objeto.firstaidkit_camping` (mesa 14.3,32); `objeto.alcoholwipes` (mesa 14,31.8); `objeto.bandage` (mesa 13.8,32.1); `objeto.baseballbat` (encostado na mesa 14,32) | lugar montado, posições do mapa |
 | chão | grama com dente-de-leão, pedra e folhas | vida do chão (A3) |
@@ -277,33 +285,35 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
 | transição | mistura | continua da T3 |
 | duração | 3,5 s | 9 palavras ÷ 2,6 |
 | som | `jogo:FirstAidApplyAlcoholWipes` (o lenço no antebraço), em "desinfete" | som que o jogo toca nessa ação |
-| modal | B · `Q.bloco` cel: DESINFETE (`Item_AlcoholWipes`) → CURATIVO LIMPO (`Item_Bandage`), verde | dois passos na ordem da fala |
-| fato | med-desinfetar-trata, med-antibiotico, med-curativo-cura | desinfetar trata a infecção que já existe; não previne |
+| modal | B · `Q.bloco` cel: DESINFETE (`Item_AlcoholWipes`) → BANDAGEM (ESTERILIZADA) (`Item_Bandage`), verde | dois passos na ordem da fala |
+| fato | med-desinfetar-trata | o álcool e a Bandagem (Esterilizada) tiram a infecção que já existe; não previnem |
 
 ```tomada
-{"fala": "Essa tem tratamento: desinfete e cubra com curativo limpo.",
+{"fala": "Essa tem tratamento: desinfete e cubra com bandagem esterilizada.",
  "lugar": "cenario.rua:praca-mesa",
  "hora": [17.5, 17.6],
- "acoes": [{"acao": "Lua:ISDisinfect", "palavra": "desinfete", "alvo": "-", "pega": {"item": "Base.AlcoholWipes", "mao": "R"}, "larga": {"item": "Base.AlcoholWipes", "mao": "R", "onde": "mesa 14,31.8"}}, {"acao": "Bandage:leftarm", "palavra": "cubra", "alvo": "-", "pega": {"item": "Base.Bandage", "mao": "R"}}],
+ "acoes": [{"acao": "Lua:ISDisinfect", "palavra": "desinfete", "alvo": "-", "pega": {"item": "Base.AlcoholWipes", "mao": "R"}, "larga": {"item": "Base.AlcoholWipes", "mao": "R", "onde": "mesa 14,31.8"}}, {"acao": "Bandage:leftarm", "palavra": "cubra", "alvo": "-", "pega": {"item": "Base.AlcoholBandage", "mao": "R"}}],
  "maos_inicio": {"R": null, "L": null},
  "quem": ["S"],
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "perto", "excecao": null},
- "modais": [{"palavra": "desinfete", "numeros": [], "nivel": "B"}, {"palavra": "curativo", "numeros": [], "nivel": "B"}],
+ "modais": [{"palavra": "desinfete", "numeros": [], "nivel": "B"}, {"palavra": "bandagem", "numeros": [], "nivel": "B"}],
  "objetos": [{"id": "movel.camping_01_9", "onde": "14,32"}, {"id": "objeto.firstaidkit_camping", "onde": "mesa 14.3,32"}, {"id": "objeto.alcoholwipes", "onde": "mesa 14,31.8"}, {"id": "objeto.bandage", "onde": "mesa 13.8,32.1"}, {"id": "objeto.baseballbat", "onde": "encostado na mesa 14,32"}],
  "fontes": [],
  "primeiro_plano": null,
  "passagem": null,
  "sons": [{"id": "jogo:FirstAidApplyAlcoholWipes", "causa": "lenço passado no antebraço", "palavra": "desinfete"}],
  "derivados": [],
- "entra_de": "T3.fim"}
+ "entra_de": "T3.fim",
+ "exemplo": {"tipo": "passo", "partes": [{"palavra": "desinfete", "onde": "animacao", "ve": "ele passa o lenço com álcool no antebraço"}, {"palavra": "cubra", "onde": "animacao", "ve": "ele enfaixa o antebraço"}]},
+ "termos": []}
 ```
 
 ### T5 · médio · o vírus não avisa
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Já o vírus não aparece no painel, não tem cura e mata em dois a três dias. | o que fazer na mordida: saber que acabou |
+| fala | Já o vírus não aparece no painel e não tem cura. | o que fazer na mordida: saber que acabou |
 | lugar | `cenario.rua`*, ponto 4: banco da praça (19,33), personagem em 20,33.8 | banco ao lado |
 | luz | 17 h 42; fim de tarde de verão; sol a oeste, luz alaranjada que fica mais forte até o fim, sombra longa para leste; sem fonte acesa | tabela do verão em luz_do_jogo.json: ambiente cheio até 19,5 h, tom de 0,90/0,72/0,59 (17 h) a 0,91/0,63/0,47 (18,5 h) |
 | roupa | `personagem.sobrevivente` (jaqueta verde, camiseta clara, jeans, bota marrom), sem mochila | personagem fixo das dicas (CLAUDE.md 4.3) |
@@ -314,13 +324,13 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
 | chão | grama com dente-de-leão, pedra e folhas | vida do chão (A3) |
 | câmera | de frente, baixo, árvores e arbustos atrás | gesto de frente |
 | transição | corte | anda da mesa ao banco |
-| duração | 6,5 s | 17 palavras ÷ 2,6 |
+| duração | 4,2 s | 11 palavras ÷ 2,6 |
 | som | nenhum: só o ambiente do lugar | som no quadro da ação |
-| modal | B · `Q.bloco` cel: PAINEL: NADA em "painel" · SEM CURA em "cura" · 2 A 3 DIAS em "dois"; verde-tóxico | verde-tóxico = vírus (T6) |
-| fato | med-knox-painel, med-knox-prazo, med-chance | pickMortalityDuration: 48 a 72 h de jogo no padrão |
+| modal | B · `Q.bloco` cel: PAINEL: NADA em "painel" · SEM CURA em "cura"; verde-tóxico | verde-tóxico = vírus (T6) |
+| fato | med-knox-painel, med-chance | o painel nunca mostra o vírus; sem cura |
 
 ```tomada
-{"fala": "Já o vírus não aparece no painel, não tem cura e mata em dois a três dias.",
+{"fala": "Já o vírus não aparece no painel e não tem cura.",
  "lugar": "cenario.rua:praca-banco",
  "hora": [17.7, 17.75],
  "acoes": [{"acao": "MedicalCheck", "de": 0, "alvo": "curativo no antebraço esquerdo"}, {"acao": "animacao.s_emoteno", "palavra": "não tem", "alvo": "camera"}],
@@ -329,20 +339,22 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "medio", "excecao": null},
- "modais": [{"palavra": "painel", "numeros": [], "nivel": "B"}, {"palavra": "cura", "numeros": [], "nivel": "B"}, {"palavra": "dois", "numeros": ["2", "3"], "nivel": "B"}],
+ "modais": [{"palavra": "painel", "numeros": [], "nivel": "B"}, {"palavra": "cura", "numeros": [], "nivel": "B"}],
  "objetos": [{"id": "movel.furniture_seating_outdoor_01_0", "onde": "19,33"}, {"id": "objeto.baseballbat", "onde": "apoiado no banco 19,33"}, {"id": "vegetacao.f_flowerbed_1_2", "onde": "20–24,31"}, {"id": "vegetacao.f_bushes_1_77", "onde": "17.4,34.3"}, {"id": "vegetacao.d_plants_1_21", "onde": "21.2,33"}],
  "fontes": [],
  "primeiro_plano": null,
  "passagem": null,
  "sons": [],
  "derivados": [],
- "entra_de": "corte"}
+ "entra_de": "corte",
+ "exemplo": {"tipo": "mostra", "partes": [{"palavra": "painel", "onde": "modal", "ve": "PAINEL: NADA"}, {"palavra": "não tem", "onde": "animacao", "ve": "ele nega com a cabeça"}]},
+ "termos": []}
 ```
 
 ### T6 · médio · o primeiro sinal
 | campo | decisão | motivo |
 |---|---|---|
-| fala | O primeiro sinal é o ícone de Mal-estar, doze a dezoito horas depois. | o primeiro aviso que o jogo dá |
+| fala | O vírus dá o primeiro sinal doze a dezoito horas depois: Mal-estar, o ícone de quem está doente. | o primeiro aviso que o jogo dá |
 | lugar | `cenario.rua`*, ponto 4: banco da praça (19,33), personagem em 20,33.8 | em pé, ao lado do banco |
 | luz | 17 h 51; fim de tarde de verão; sol a oeste, luz alaranjada que fica mais forte até o fim, sombra longa para leste; sem fonte acesa | tabela do verão em luz_do_jogo.json: ambiente cheio até 19,5 h, tom de 0,90/0,72/0,59 (17 h) a 0,91/0,63/0,47 (18,5 h) |
 | roupa | `personagem.sobrevivente` (jaqueta verde, camiseta clara, jeans, bota marrom), sem mochila | personagem fixo das dicas (CLAUDE.md 4.3) |
@@ -353,13 +365,13 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
 | chão | grama com dente-de-leão, pedra e folhas | vida do chão (A3) |
 | câmera | no rosto e no curativo | plano fechado novo |
 | transição | mistura | mesma posição da T5 |
-| duração | 5,0 s | 13 palavras ÷ 2,6 |
+| duração | 6,9 s | 18 palavras ÷ 2,6 |
 | som | nenhum: só o ambiente do lugar | som no quadro da ação |
 | modal | B · `Q.bloco` cel: MORDIDO → 12 A 18 H → Mal-estar (`Mood_Nauseous`); sem ícone no canto da tela | o caso é o de quem foi mordido, não o dele |
 | fato | med-knox-mal-estar | nível 1 passa de 25% da infecção: 0,25 × 48 a 72 h |
 
 ```tomada
-{"fala": "O primeiro sinal é o ícone de Mal-estar, doze a dezoito horas depois.",
+{"fala": "O vírus dá o primeiro sinal doze a dezoito horas depois: Mal-estar, o ícone de quem está doente.",
  "lugar": "cenario.rua:praca-banco",
  "hora": [17.85, 17.9],
  "acoes": [{"acao": "animacao.s_emoteundecided", "palavra": "sinal", "alvo": "camera"}],
@@ -368,14 +380,16 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "perto", "excecao": null},
- "modais": [{"palavra": "sinal", "numeros": [], "nivel": "B"}, {"palavra": "Mal-estar", "numeros": [], "nivel": "B"}, {"palavra": "doze", "numeros": ["12", "18"], "nivel": "B"}],
+ "modais": [{"palavra": "sinal", "numeros": [], "nivel": "B"}, {"palavra": "doze", "numeros": ["12", "18"], "nivel": "B"}, {"palavra": "Mal-estar", "numeros": [], "nivel": "B"}],
  "objetos": [{"id": "movel.furniture_seating_outdoor_01_0", "onde": "19,33"}, {"id": "objeto.baseballbat", "onde": "apoiado no banco 19,33"}, {"id": "vegetacao.arvore_americanlinden_jumbo", "onde": "21,30"}, {"id": "vegetacao.f_flowerbed_1_2", "onde": "20–24,31"}],
  "fontes": [],
  "primeiro_plano": null,
  "passagem": null,
  "sons": [],
  "derivados": [],
- "entra_de": "T5.fim"}
+ "entra_de": "T5.fim",
+ "exemplo": {"tipo": "causa", "partes": [{"palavra": "sinal", "onde": "modal", "ve": "MORDIDO"}, {"palavra": "doze", "onde": "modal", "ve": "12 A 18 H"}, {"palavra": "Mal-estar", "onde": "modal", "ve": "o ícone Mal-estar do jogo"}]},
+ "termos": [{"termo": "Mal-estar", "explica": "o ícone de quem está doente", "mostra": "modal"}]}
 ```
 
 ### T7 · extra · o que decide a ferida
@@ -414,7 +428,9 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
  "passagem": null,
  "sons": [{"id": "zombiestep", "causa": "passos de zumbi.02 na calçada"}],
  "derivados": [],
- "entra_de": "corte"}
+ "entra_de": "corte",
+ "exemplo": {"tipo": "mostra", "partes": [{"palavra": "zumbis", "onde": "cena", "id": "zumbi.02", "ve": "o primeiro zumbi à frente dele"}, {"palavra": "juntos", "onde": "cena", "id": "zumbi.08", "ve": "o segundo zumbi entra no quadro, ao lado do primeiro"}]},
+ "termos": []}
 ```
 
 ### T8 · extra · virada · 14 contra 44
@@ -433,7 +449,7 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
 | transição | mistura | continua da T7 |
 | duração | 6,2 s | 16 palavras ÷ 2,6 |
 | som | `som.zumbis_zombierand3_wav`* zumbi.02 dá o bote | som no quadro da ação |
-| modal | A · `Q.bloco` barra ×2, mesma escala de 100: 1 ZUMBI 14% em "catorze" · 2 ZUMBIS 44% (vermelho) em "quarenta", tag DE FRENTE | a mais forte do vídeo |
+| modal | A · `Q.bloco` conta ×2: 1 ZUMBI, de 0 a 14%, em "catorze" · 2 ZUMBIS, de 14 a 44% (vermelho), em "quarenta"; tag DE FRENTE | o segundo número parte do primeiro; a mais forte do vídeo |
 | fato | zum-ataque-ferida, zum-ataque-grupo | limiar da mordida cai 30 por zumbi a mais: 14 → 44; antes da roupa |
 
 ```tomada
@@ -453,7 +469,9 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
  "passagem": null,
  "sons": [{"id": "zombierand3", "causa": "zumbi.02 dá o bote"}],
  "derivados": [],
- "entra_de": "T7.fim"}
+ "entra_de": "T7.fim",
+ "exemplo": {"tipo": "numero", "partes": [{"palavra": "catorze", "onde": "modal", "ve": "1 ZUMBI: contador de 0 a 14%"}, {"palavra": "dois", "onde": "cena", "id": "zumbi.08", "ve": "o segundo zumbi ataca junto"}, {"palavra": "quarenta", "onde": "modal", "ve": "2 ZUMBIS: contador de 14 a 44%"}]},
+ "termos": []}
 ```
 
 ### T9 · extra · com três acabou
@@ -492,7 +510,9 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
  "passagem": null,
  "sons": [{"id": "zombierand1", "causa": "zumbi.14 avança"}],
  "derivados": [],
- "entra_de": "corte"}
+ "entra_de": "corte",
+ "exemplo": {"tipo": "causa", "partes": [{"palavra": "três", "onde": "cena", "id": "zumbi.14", "ve": "o terceiro zumbi fecha o caminho"}, {"palavra": "morre", "onde": "modal", "ve": "MORTE"}]},
+ "termos": []}
 ```
 
 ### T10 · fecho · regra prática
@@ -511,8 +531,8 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
 | transição | corte | ficou só um atrás dele |
 | duração | 5,0 s | 13 palavras ÷ 2,6 |
 | som | `som.combate_batswing_wav`* taco na descida do s_attackbat; `som.combate_bathit_wav`* taco acerta zumbi.02 | som no quadro da ação |
-| modal | B · `Q.bloco` cel ×3: EMPURRE → RECUE → UM POR VEZ, verde | uma célula por palavra |
-| fato | zum-ataque-grupo, combate-ataque-multiplo | o empurrão também acerta só um zumbi |
+| modal | B · `Q.bloco` lista ×3: EMPURRE · RECUE · UM POR VEZ, verde | uma linha com ✓ por palavra |
+| fato | zum-ataque-grupo | menos zumbis atacando juntos = menos mordida |
 
 ```tomada
 {"fala": "Resumindo: nunca deixe dois chegarem juntos. Empurre, recue e enfrente um por vez.",
@@ -531,7 +551,9 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
  "passagem": null,
  "sons": [{"id": "batSwing", "causa": "taco na descida do s_attackbat"}, {"id": "bathit", "causa": "taco acerta zumbi.02"}],
  "derivados": [{"numero": "1", "motivo": "\"um de cada vez\" escrito por extenso"}],
- "entra_de": "corte"}
+ "entra_de": "corte",
+ "exemplo": {"tipo": "recap", "partes": [{"palavra": "Empurre", "onde": "animacao", "ve": "ele empurra o zumbi"}, {"palavra": "recue", "onde": "animacao", "ve": "ele anda para trás em guarda"}, {"palavra": "enfrente", "onde": "animacao", "ve": "ele bate no zumbi, sozinho"}]},
+ "termos": []}
 ```
 
 ### T11 · fecho · pergunta e envio
@@ -571,7 +593,9 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
  "sons": [],
  "derivados": [],
  "entra_de": "corte",
- "sem_modal": "sem modal: só a pergunta, tela limpa para o fim"}
+ "sem_modal": "sem modal: só a pergunta, tela limpa para o fim",
+ "exemplo": "nenhum: chamada final, só a pergunta ao público",
+ "termos": []}
 ```
 
 ## Voz (ElevenLabs)
@@ -583,9 +607,9 @@ Um parágrafo por degrau; pausa de 1,2 s entre parágrafos e 0,8 s dentro.
 O arranhão passa em sete por cento, o corte em vinte e cinco e a mordida em cem.
 
 [calmo] Agora, a confusão: a ferida também infecciona, e o painel de saúde mostra Infeccionado.
-Essa tem tratamento: desinfete e cubra com curativo limpo.
-Já o vírus não aparece no painel, não tem cura e mata em dois a três dias.
-O primeiro sinal é o ícone de Mal-estar, doze a dezoito horas depois.
+Essa tem tratamento: desinfete e cubra com bandagem esterilizada.
+Já o vírus não aparece no painel e não tem cura.
+O vírus dá o primeiro sinal doze a dezoito horas depois: Mal-estar, o ícone de quem está doente.
 
 [sério] Mas o que separa arranhão de mordida é quantos zumbis te atacam juntos.
 Com um na frente, catorze de cada cem ferimentos são mordida. Com dois, quarenta e quatro.
@@ -613,6 +637,7 @@ Título: Arranhão, corte ou mordida no Project Zomboid: como sobreviver, guia p
 Descrição: A chance de cada ferida passar o vírus no jogo, o que "Infeccionado" quer dizer e por que dois zumbis juntos mudam tudo. Build 42. Canal de fã, não oficial. #projectzomboid #zomboid #pzdicas
 
 ## Ideias para outros vídeos
+- O prazo do vírus: 2 a 3 dias do jogo (`med-knox-prazo`); e quanto o curativo acelera cada ferida (`med-curativo-cura`).
 - Pelas costas: 39% de mordida com um zumbi só (`zum-ataque-costas`).
 - Zumbi em pé nunca fere perna nem pé (`zum-ataque-onde`): onde vale gastar roupa grossa.
 - Mal-estar sem mordida: comida estragada acende o mesmo ícone.

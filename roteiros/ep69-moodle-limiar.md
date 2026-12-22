@@ -5,11 +5,11 @@ responsavel: bruno
 status: validado
 nicho: Mata e sobrevivência
 build: B42.22
-fatos: [moodle-fome-limiar, agua-sede-limiar, moodle-folego-limiar, moodle-sono-limiar, fome-tempo-moodle, agua-tempo-moodle, moodle-nivel1-gratis, carga-moodle, sono-cura, combate-cansaco-dano, folego-sentado, sono-descanso]
+fatos: [combate-cansaco-dano, moodle-folego-limiar, moodle-fome-limiar, fome-tempo-moodle, moodle-nivel1-gratis, carga-moodle, moodle-sono-limiar, sono-descanso, folego-sentado]
 luz: fim do anoitecer → noite fechada de outono na mata (20 h 36 → 23 h 07); fogueira do mapa na fogueira e no tronco, lampião aceso na mesa do abrigo
 estacao: outono
 acao: Eat:can, Drink e SatChair (comer, beber e descansar)
-destaque: nível A em T0 (força do golpe INTEIRA → METADE, vermelho) e T8 (inteiro · metade · um quarto, vermelho)
+destaque: nível A em T0 (força do golpe INTEIRA → METADE, vermelho) e T7 (inteiro · metade · um quarto, vermelho)
 variacoes: objeto.canopen, objeto.waterbottle, objeto.twigsbundle, objeto.lantern_hurricane
 tomadas: aguardando — revisor-roteiro SEM ACHADO em 22/12 (12 tomadas, T0–T11); falta conferir_roteiro.py, que roda com o cfg
 ---
@@ -35,13 +35,13 @@ Segundos estimados (palavras ÷ 2,6 + pausas); refazer com os tempos da voz.
 | 2,0 | T0 | **gancho**: o ícone acende e o golpe sai fraco |
 | 8,6 | T1 | o nome da coisa: moodle |
 | 15,2 | T2 | **laço**: existe um limite antes do ícone |
-| 19,8 | T3 | os quatro moodles, 4 níveis em cada |
-| 26,0 | T4 | 1º ícone de fome sai de graça |
-| 34,9 | T5 | sede: mesmo aviso de graça |
-| 41,1 | T6 | o que o 2º ícone cobra |
-| 48,0 | T7 | **re-gancho**: dois não perdoam |
-| 53,4 | T8 | **virada**: metade da metade |
-| 60,0 | T9 | a solução: sentar |
+| 22,5 | T3 | quanto tempo a fome dá |
+| 30,2 | T4 | o 1º nível sai de graça |
+| 35,6 | T5 | o que o 2º nível cobra |
+| 42,2 | T6 | **re-gancho**: dois não perdoam |
+| 49,6 | T7 | **virada**: metade da metade |
+| 56,1 | T8 | a solução do sono: a cama |
+| 59,6 | T9 | a solução do fôlego: sentar |
 | 65,8 | T10 | regra para levar |
 | 73,2 | T11 | comentário e envio |
 
@@ -50,7 +50,7 @@ Segundos estimados (palavras ÷ 2,6 + pausas); refazer com os tempos da voz.
 |---|---|
 | paleta | azul (cor do episódio) só no filete e nos títulos das modais; no quadro, noite cinza-escura e o laranja da fogueira e do lampião |
 | luz | uma fonte quente por lugar; sombra longa vinda do fogo; neblina leve do mapa |
-| câmera | baixa e próxima, à altura de quem está sentado; do alto só na T0, na T6 e no fim |
+| câmera | baixa e próxima, à altura de quem está sentado; do alto só na T0, na T5 e no fim |
 | ação | comer, beber, sentar; luta curta no começo e na virada |
 | objeto-símbolo | o ícone do moodle no canto, sempre com o fundo do jogo (`H.moodle`) |
 | acessório | nenhum: roupa fixa; na mão, taco, lata, garrafa ou gravetos |
@@ -68,7 +68,7 @@ Conferido em 22/12 com `catalogo_aviso.py --aprovados`. `*` = não aprovado na C
 | objeto | `objeto.waterbottle` | sim | beber; já está na mesa |
 | objeto | `objeto.baseballbat` | sim | golpe; entra na mão (não está no mapa) |
 | objeto | `objeto.twigsbundle`, `objeto.matchbox`, `objeto.cookingpot`, `objeto.kettle_copper`, `objeto.mug_metal`, `modelo.bucket`, `objeto.w_book` | sim | vida do acampamento, posições do mapa |
-| móvel | `movel.crafted_02_58`* (Banco de Tronco), `movel.carpentry_01_61`* (Mesa Artesanal de Baixa Qualidade), `movel.carpentry_01_40`* (Cadeira Artesanal de Baixa Qualidade) | não | assento e mesa do mapa |
+| móvel | `movel.crafted_02_58`* (Banco de Tronco), `movel.carpentry_01_61`* (Mesa Artesanal de Baixa Qualidade), `movel.carpentry_01_40`* (Cadeira Artesanal de Baixa Qualidade), `movel.furniture_bedding_01_57`* (Cama de Campanha) | não | assento, mesa e cama do mapa |
 | animação | `s_attackbat`, `s_attackbat01_hitb`, `s_idle_heavybreathing_bat`, `s_breath`, `s_yawn`, `s_walkslow_bat`, `s_walkbat`, `s_walkbwdaimbat`, `s_eatcan`, `s_drink`, `s_lootmid`, `s_lootlow`, `s_satchairin`, `s_satchair`, `s_satchairout` | sim | ações |
 | animação | `s_emotewipebrow`, `s_emoteshrug`, `s_emotewavehi` | sim | reações na palavra |
 | zumbi | `zumbi.05` (moletom vermelho); clipes `z_walk`, `z_walk3`, `z_hitleft`, `z_hit` | sim | leva o golpe e fica de pé |
@@ -76,21 +76,21 @@ Conferido em 22/12 com `catalogo_aviso.py --aprovados`. `*` = não aprovado na C
 | som | golpe, zumbi, fogueira, comer, beber, respirar (ids nas fichas)* | não (nenhum som está aprovado na Central) | um por causa |
 
 ## Modais
-Todas pelo kit `H.modal` (`Q.bloco` com `cel`, `barra` ou `frase`) e o ícone do HUD por `H.moodle`. Ícones pela tabela do código (`MoodleTextureSet`).
+Todas pelo kit `H.modal` (`Q.bloco` com `cel`, `barra`, `frase`, `conta`, `muda` ou `lista`) e o ícone do HUD por `H.moodle`. Ícones pela tabela do código (`MoodleTextureSet`).
 
 | T | palavra | componente | conteúdo | ícone | cor | nível |
 |---|---|---|---|---|---|---|
 | 0 | metade | `Q.bloco` cel + `H.moodle` | FORÇA DO GOLPE: INTEIRA → METADE | `Status_DifficultyBreathing` | vermelho | A |
 | 1 | moodle | `Q.bloco` frase | duas linhas: MOODLE / COMO SEU PERSONAGEM ESTÁ | `Status_DifficultyBreathing` | azul | B |
-| 2 | limite | `Q.bloco` barra | a barra chega à marca, o ícone acende | `Status_Hunger` | âmbar | B |
-| 3 | Fome, sede, sono, fôlego, quatro | `Q.bloco` cel ×4 | FOME · SEDE · SONO · FÔLEGO; 4 NÍVEIS | os quatro | azul | B |
-| 4 | cinco | `Q.bloco` cel | Fome Leve ≈ 5 H → TIRA: NADA | `Status_Hunger` | verde | B |
-| 5 | quatro | `Q.bloco` cel | Sede Leve ≈ 4 H → TIRA: NADA | `Status_Thirst` | verde | B |
-| 6 | peso, cura | `Q.bloco` cel | SEGUNDO NÍVEL: CARGA ↓ · CURA ↓ | `Status_HeavyLoad`, `Status_InjuredMinor` | âmbar | B |
-| 7 | Fôlego, Sonolência | `Q.bloco` cel | Sem Fôlego + Sonolência | `Status_DifficultyBreathing`, `Mood_Sleepy` | vermelho | B |
-| 8 | golpe, metade, quarto | `Q.bloco` barra | INTEIRO · METADE · UM QUARTO, mesma escala | os dois | vermelho | A |
-| 9 | cinco, dormindo | `Q.bloco` cel ×2 + `Q.conta` | SENTADO 5× MAIS RÁPIDO · SÓ DORMINDO | `Status_DifficultyBreathing`, `Mood_Sleepy` | verde | B |
-| 10 | ícone, descanse | `Q.bloco` cel | COMA E BEBA · DESCANSE | os quatro | verde | B |
+| 2 | limite, quatro | `Q.bloco` barra | a barra chega à marca, o ícone acende; 4 NÍVEIS | `Status_Hunger` | âmbar | B |
+| 3 | cinco | `Q.bloco` conta | PRIMEIRO NÍVEL, SEM COMER: FOME LEVE 0 → 5 (≈ 5 H) | `Status_Hunger` | verde | B |
+| 4 | fome, sede, nada | `Q.bloco` cel | Fome Leve + Sede Leve → TIRA: NADA | `Status_Hunger`, `Status_Thirst` | verde | B |
+| 5 | segundo, peso | `Q.bloco` cel | SEGUNDO NÍVEL → CARGA ↓ | `Status_Hunger`, `Status_Thirst`, `Status_HeavyLoad` | âmbar | B |
+| 6 | Fôlego, Sonolência | `Q.bloco` cel | Sem Fôlego + Sonolência | `Status_DifficultyBreathing`, `Mood_Sleepy` | vermelho | B |
+| 7 | golpe, metade, quarto | `Q.bloco` barra | INTEIRO · METADE · UM QUARTO, mesma escala | os dois | vermelho | A |
+| 8 | sono, dormindo | `Q.bloco` cel | Sonolência → SÓ DORMINDO | `Mood_Sleepy` | verde | B |
+| 9 | pé, cinco | `Q.bloco` muda | EM PÉ: DEVAGAR → SENTADO: 5× | `Status_DifficultyBreathing` | verde | B |
+| 10 | ícone, descanse | `Q.bloco` lista | COMA E BEBA · DESCANSE ANTES DE LUTAR | `Status_Hunger`, `Status_DifficultyBreathing` | verde | B |
 | 11 | sem modal | | | | | |
 
 ## Capa
@@ -138,7 +138,9 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
  "passagem": null,
  "sons": [{"id": "zombierand1", "causa": "zumbi.05 chega andando"}, {"id": "batSwing", "causa": "taco na descida do s_attackbat"}, {"id": "zombiehit1", "causa": "taco acerta o zumbi"}, {"id": "campfire", "causa": "fogueira acesa no quadro"}],
  "derivados": [],
- "entra_de": "abertura"}
+ "entra_de": "abertura",
+ "exemplo": {"tipo": "antes-depois", "partes": [{"palavra": "golpe", "onde": "animacao", "ve": "ele acerta o zumbi com o taco e o zumbi nem cai"}, {"palavra": "metade", "onde": "modal", "ve": "INTEIRA → METADE"}]},
+ "termos": []}
 ```
 
 ### T1 · fácil · o que é um moodle
@@ -151,7 +153,7 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
 | mão | `objeto.baseballbat` na direita | o golpe é o assunto |
 | animação | `animacao.s_breath`; `animacao.s_emotewipebrow` | recupera o ar e limpa a testa: o estado visto no corpo |
 | animais | nenhum: o assunto é o personagem | nada disputa o olho |
-| objetos | `modelo.campfirematerials` (19.6,20.6); `objeto.cookingpot` (20.4,21.1); `objeto.twigsbundle` (21.4,22.2); `movel.crafted_02_58`* (21,22) | lugar montado, posições do mapa |
+| objetos | `modelo.campfirematerials` (19.6,20.6); `objeto.cookingpot` (20.4,21.1); `objeto.twigsbundle` (21.4,22.2); `movel.crafted_02_58`* (21,22); `modelo.bucket` (18.6,18.3); `objeto.kettle_copper` (18.9,20.2) | lugar montado, posições do mapa |
 | chão | terra batida em volta do fogo, folhas e galhos secos | vida da mata (A3) |
 | câmera | no peito, de frente, ícone do moodle ao lado do rosto | o rosto e o ícone juntos |
 | transição | corte | alguns minutos depois, zumbi longe |
@@ -171,36 +173,38 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
  "costas": false,
  "camera": {"tipo": "perto", "excecao": null},
  "modais": [{"palavra": "moodle", "numeros": [], "nivel": "B"}],
- "objetos": [{"id": "modelo.campfirematerials", "onde": "19.6,20.6", "estado": "acesa"}, {"id": "objeto.cookingpot", "onde": "20.4,21.1"}, {"id": "objeto.twigsbundle", "onde": "21.4,22.2"}, {"id": "movel.crafted_02_58", "onde": "21,22"}],
+ "objetos": [{"id": "modelo.campfirematerials", "onde": "19.6,20.6", "estado": "acesa"}, {"id": "objeto.cookingpot", "onde": "20.4,21.1"}, {"id": "objeto.twigsbundle", "onde": "21.4,22.2"}, {"id": "movel.crafted_02_58", "onde": "21,22"}, {"id": "modelo.bucket", "onde": "18.6,18.3"}, {"id": "objeto.kettle_copper", "onde": "18.9,20.2"}],
  "fontes": [{"id": "fogueira", "acesa": true}],
  "primeiro_plano": null,
  "passagem": null,
  "sons": [{"id": "outofbreath", "causa": "personagem ofegante no s_breath"}, {"id": "campfire", "causa": "fogueira acesa no quadro"}],
  "derivados": [],
- "entra_de": "corte"}
+ "entra_de": "corte",
+ "exemplo": {"tipo": "termo", "partes": [{"palavra": "moodle", "onde": "modal", "ve": "o ícone do jogo com o nome MOODLE"}, {"palavra": "personagem", "onde": "animacao", "ve": "ofegante, ele limpa a testa: o ícone mostra esse estado"}]},
+ "termos": [{"termo": "moodle", "explica": "mostra como o seu personagem está", "mostra": "modal"}]}
 ```
 
-### T2 · fácil · só acende no limite
+### T2 · fácil · só acende no limite, em quatro níveis
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Ele só acende quando o problema passa de um limite. | a ideia do vídeo: limiar |
+| fala | A fome só acende o ícone ao passar de um limite, e piora em quatro níveis. | a ideia do vídeo (limiar) com um exemplo só, a fome; base para "primeiro nível" e "segundo nível" |
 | lugar | `cenario.acampamentoMata`*, ponto 1, lado do banco de tronco (18,19), 2,3 m da fogueira | outro lado do fogo |
 | luz | 20 h 49; anoitecer no fim, resto de tom avermelhado, escurecendo; fogueira acesa é a luz principal | tabela do outono em luz_do_jogo.json: ambiente 0,58 às 20,5 h, 0,37 às 21 h e 0,15 a partir de 21,5 h |
 | roupa | `personagem.sobrevivente` (jaqueta verde, camiseta clara, jeans, bota marrom), sem mochila | personagem fixo das dicas (CLAUDE.md 4.3) |
 | mão | `objeto.baseballbat` na direita, que ele encosta no tronco | libera as mãos para comer e beber |
 | animação | `animacao.s_walkslow_bat`; `Loot:low` | larga o taco antes de descansar |
 | animais | nenhum: o assunto é o personagem | nada disputa o olho |
-| objetos | `movel.crafted_02_58`* (18,19); `modelo.bucket` (18.6,18.3); `modelo.campfirematerials` (19.6,20.6); `objeto.kettle_copper` (18.9,20.2) | lugar montado, posições do mapa |
+| objetos | `movel.crafted_02_58`* (18,19); `modelo.bucket` (18.6,18.3); `modelo.campfirematerials` (19.6,20.6); `objeto.kettle_copper` (18.9,20.2); `objeto.cookingpot` (20.4,21.1); `objeto.twigsbundle` (21.4,22.2) | lugar montado, posições do mapa |
 | chão | terra batida em volta do fogo, folhas e galhos secos | vida da mata (A3) |
 | câmera | de lado, na altura do peito, acompanha os passos até o tronco | rota longa na horizontal da tela |
 | transição | deslocamento | anda da fogueira ao tronco |
-| duração | 3,8 s | 10 palavras ÷ 2,6 |
+| duração | 6,2 s | 16 palavras ÷ 2,6 |
 | som | `som.ambiente_e_clima_campfire_wav`* fogueira acesa no quadro | som no quadro da ação |
-| modal | B · `Q.bloco` barra: LIMITE; a barra enche até a marca e só então o ícone acende | barra sem número: mostra a ideia do limiar |
-| fato | moodle-fome-limiar, agua-sede-limiar | o ícone só existe acima do limiar |
+| modal | B · `Q.bloco` barra: LIMITE; a barra enche até a marca em "limite" e só então o ícone `Status_Hunger` acende; em "quatro" entra 4 NÍVEIS | barra sem número: mostra a ideia do limiar |
+| fato | moodle-fome-limiar | o ícone só existe acima do limiar; quatro limiares |
 
 ```tomada
-{"fala": "Ele só acende quando o problema passa de um limite.",
+{"fala": "A fome só acende o ícone ao passar de um limite, e piora em quatro níveis.",
  "lugar": "cenario.acampamentoMata:fogueira",
  "hora": [20.81, 20.86],
  "acoes": [{"acao": "animacao.s_walkslow_bat", "alvo": "tronco@18,19"}, {"acao": "Loot:low", "alvo": "tronco@18,19", "larga": {"item": "Base.BaseballBat", "mao": "R", "onde": "tronco 18,19"}}],
@@ -209,98 +213,63 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "segue", "excecao": null},
- "modais": [{"palavra": "limite", "numeros": [], "nivel": "B"}],
- "objetos": [{"id": "movel.crafted_02_58", "onde": "18,19"}, {"id": "modelo.bucket", "onde": "18.6,18.3"}, {"id": "modelo.campfirematerials", "onde": "19.6,20.6", "estado": "acesa"}, {"id": "objeto.kettle_copper", "onde": "18.9,20.2"}],
+ "modais": [{"palavra": "limite", "numeros": [], "nivel": "B"}, {"palavra": "quatro", "numeros": ["4"], "nivel": "B"}],
+ "objetos": [{"id": "movel.crafted_02_58", "onde": "18,19"}, {"id": "modelo.bucket", "onde": "18.6,18.3"}, {"id": "modelo.campfirematerials", "onde": "19.6,20.6", "estado": "acesa"}, {"id": "objeto.kettle_copper", "onde": "18.9,20.2"}, {"id": "objeto.cookingpot", "onde": "20.4,21.1"}, {"id": "objeto.twigsbundle", "onde": "21.4,22.2"}],
  "fontes": [{"id": "fogueira", "acesa": true}],
  "primeiro_plano": null,
  "passagem": null,
  "sons": [{"id": "campfire", "causa": "fogueira acesa no quadro"}],
  "derivados": [],
- "entra_de": "T1.fim"}
+ "entra_de": "T1.fim",
+ "exemplo": {"tipo": "mostra", "partes": [{"palavra": "limite", "onde": "modal", "ve": "a barra da fome chega à marca e o ícone acende"}, {"palavra": "quatro", "onde": "modal", "ve": "4 NÍVEIS"}]},
+ "termos": []}
 ```
 
-### T3 · fácil · quatro níveis
+### T3 · médio · a fome dá tempo
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Fome, sede, sono e fôlego têm quatro níveis, um pior que o outro. | base para "primeiro nível" e "segundo nível" |
+| fala | Agora, os que avisam antes: a Fome Leve, o primeiro nível, aparece em quase cinco horas do jogo. | ponte; primeiro contraste: avisa antes de cobrar |
 | lugar | `cenario.acampamentoMata`*, ponto 2: mesa do abrigo (16,14), personagem em 16,15.2 (0,9 m do lampião) | troca de lugar: comida e água estão na mesa |
 | luz | 21 h 02; anoitecer no fim, resto de tom avermelhado, escurecendo; lampião aceso na mesa, a menos de 1 m | tabela do outono em luz_do_jogo.json: ambiente 0,58 às 20,5 h, 0,37 às 21 h e 0,15 a partir de 21,5 h |
 | roupa | `personagem.sobrevivente` (jaqueta verde, camiseta clara, jeans, bota marrom), sem mochila | personagem fixo das dicas (CLAUDE.md 4.3) |
-| mão | vazia; pega `objeto.canopen` com a direita | prepara a comida da T4 |
-| animação | `Loot` | pega a lata na mesa |
+| mão | vazia; pega `objeto.canopen` com a direita | a comida está na mesa |
+| animação | `Loot`; `Eat:can` | pega a lata e come: ação-assinatura |
 | animais | nenhum: o assunto é o personagem | nada disputa o olho |
 | objetos | `movel.carpentry_01_61`* (16,14); `objeto.lantern_hurricane` (mesa 16.4,14.4); `objeto.canopen` (mesa 16.1,14.7); `objeto.waterbottle` (mesa 15.8,14.3); `objeto.w_book` (mesa 16.6,14.7); `movel.carpentry_01_40`* (16,15) | lugar montado, posições do mapa |
 | chão | tábuas largas do abrigo, pele de veado malhado ao lado | chão do mapa |
 | câmera | de lado, mesa e lampião inteiros no quadro | lugar novo, aberto |
 | transição | corte | foi até o abrigo |
-| duração | 5,0 s | 13 palavras ÷ 2,6 |
-| som | nenhum: só o ambiente do lugar | som no quadro da ação |
-| modal | B · `Q.bloco` cel ×4: FOME, SEDE, SONO e FÔLEGO, um em cada palavra; em "quatro" entra 4 NÍVEIS | os quatro moodles do vídeo, ícones do jogo |
-| fato | moodle-fome-limiar, agua-sede-limiar, moodle-sono-limiar, moodle-folego-limiar | quatro limiares em cada um |
+| duração | 6,9 s | 18 palavras ÷ 2,6 |
+| som | `som.itens_e_comida_pz_eating_wav`* personagem come da lata | som no quadro da ação |
+| modal | B · `Q.bloco` conta: FOME LEVE, o contador corre de 0 até 5 (≈ 5 H) em "cinco", ícone `Status_Hunger`; título PRIMEIRO NÍVEL, SEM COMER | o número anda quando a voz diz |
+| fato | moodle-fome-limiar, fome-tempo-moodle | 0,0346 por hora × (1 − fome): 0 → 0,15 em 4,7 h |
 
 ```tomada
-{"fala": "Fome, sede, sono e fôlego têm quatro níveis, um pior que o outro.",
+{"fala": "Agora, os que avisam antes: a Fome Leve, o primeiro nível, aparece em quase cinco horas do jogo.",
  "lugar": "cenario.acampamentoMata:mesa-abrigo",
  "hora": [21.03, 21.07],
- "acoes": [{"acao": "Loot", "alvo": "mesa@16,14", "palavra": "Fome", "pega": {"item": "Base.OpenBeans", "mao": "R"}}],
+ "acoes": [{"acao": "Loot", "alvo": "mesa@16,14", "palavra": "avisam", "pega": {"item": "Base.OpenBeans", "mao": "R"}}, {"acao": "Eat:can", "alvo": "-", "palavra": "Fome"}],
  "maos_inicio": {"R": null, "L": null},
  "quem": ["S"],
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "medio", "excecao": null},
- "modais": [{"palavra": "Fome", "numeros": [], "nivel": "B"}, {"palavra": "sede", "numeros": [], "nivel": "B"}, {"palavra": "sono", "numeros": [], "nivel": "B"}, {"palavra": "fôlego", "numeros": [], "nivel": "B"}, {"palavra": "quatro", "numeros": ["4"], "nivel": "B"}],
- "objetos": [{"id": "movel.carpentry_01_61", "onde": "16,14"}, {"id": "objeto.lantern_hurricane", "onde": "mesa 16.4,14.4", "estado": "aceso"}, {"id": "objeto.canopen", "onde": "mesa 16.1,14.7"}, {"id": "objeto.waterbottle", "onde": "mesa 15.8,14.3"}, {"id": "objeto.w_book", "onde": "mesa 16.6,14.7"}, {"id": "movel.carpentry_01_40", "onde": "16,15"}],
- "fontes": [{"id": "lampiao", "acesa": true}],
- "primeiro_plano": null,
- "passagem": null,
- "sons": [],
- "derivados": [],
- "entra_de": "corte"}
-```
-
-### T4 · médio · fome dá tempo
-| campo | decisão | motivo |
-|---|---|---|
-| fala | Agora, os que avisam antes: a Fome Leve leva quase cinco horas do jogo para aparecer, e ainda não tira nada. | primeiro contraste: avisa sem cobrar |
-| lugar | `cenario.acampamentoMata`*, ponto 2: mesa do abrigo (16,14), personagem em 16,15.2 (0,9 m do lampião) | come onde a comida está |
-| luz | 21 h 07; anoitecer no fim, resto de tom avermelhado, escurecendo; lampião aceso na mesa, a menos de 1 m | tabela do outono em luz_do_jogo.json: ambiente 0,58 às 20,5 h, 0,37 às 21 h e 0,15 a partir de 21,5 h |
-| roupa | `personagem.sobrevivente` (jaqueta verde, camiseta clara, jeans, bota marrom), sem mochila | personagem fixo das dicas (CLAUDE.md 4.3) |
-| mão | `objeto.canopen` na direita | a lata que ele pegou |
-| animação | `Eat:can`; `animacao.s_emotewipebrow` | comer: ação-assinatura; depois passa a mão livre na testa, aliviado |
-| animais | nenhum: o assunto é o personagem | nada disputa o olho |
-| objetos | `movel.carpentry_01_61`* (16,14); `objeto.lantern_hurricane` (mesa 16.4,14.4); `objeto.waterbottle` (mesa 15.8,14.3); `movel.carpentry_01_40`* (16,15) | lugar montado, posições do mapa |
-| chão | tábuas largas do abrigo, pele de veado malhado ao lado | chão do mapa |
-| câmera | de perfil, mão e lata no quadro | perto só na ação |
-| transição | mistura | continua da T3 com a lata na mão |
-| duração | 8,1 s | 21 palavras ÷ 2,6 |
-| som | `som.itens_e_comida_pz_eating_wav`* personagem come da lata | som no quadro da ação |
-| modal | B · `Q.bloco` cel: Fome Leve, "≈ 5 H" → TIRA: NADA, ícone `Status_Hunger` | verde: ainda não custa |
-| fato | moodle-fome-limiar, fome-tempo-moodle, moodle-nivel1-gratis | 0,0346 por hora × (1 − fome): 0 → 0,15 em 4,7 h |
-
-```tomada
-{"fala": "Agora, os que avisam antes: a Fome Leve leva quase cinco horas do jogo para aparecer, e ainda não tira nada.",
- "lugar": "cenario.acampamentoMata:mesa-abrigo",
- "hora": [21.11, 21.15],
- "acoes": [{"acao": "Eat:can", "alvo": "-", "palavra": "Fome"}, {"acao": "animacao.s_emotewipebrow", "palavra": "nada", "alvo": "camera"}],
- "maos_inicio": {"R": "Base.OpenBeans", "L": null},
- "quem": ["S"],
- "bicho_acao": null,
- "costas": false,
- "camera": {"tipo": "perto", "excecao": null},
  "modais": [{"palavra": "cinco", "numeros": ["5"], "nivel": "B"}],
- "objetos": [{"id": "movel.carpentry_01_61", "onde": "16,14"}, {"id": "objeto.lantern_hurricane", "onde": "mesa 16.4,14.4", "estado": "aceso"}, {"id": "objeto.waterbottle", "onde": "mesa 15.8,14.3"}, {"id": "movel.carpentry_01_40", "onde": "16,15"}],
+ "objetos": [{"id": "movel.carpentry_01_61", "onde": "16,14"}, {"id": "objeto.lantern_hurricane", "onde": "mesa 16.4,14.4", "estado": "aceso"}, {"id": "objeto.canopen", "onde": "mesa 16.1,14.7"}, {"id": "objeto.waterbottle", "onde": "mesa 15.8,14.3"}, {"id": "objeto.w_book", "onde": "mesa 16.6,14.7"}, {"id": "movel.carpentry_01_40", "onde": "16,15"}],
  "fontes": [{"id": "lampiao", "acesa": true}],
  "primeiro_plano": null,
  "passagem": null,
  "sons": [{"id": "eating", "causa": "personagem come da lata"}],
  "derivados": [{"numero": "5", "motivo": "4,7 h de jogo de zero até 0,15 (quase cinco)"}],
- "entra_de": "T3.fim"}
+ "entra_de": "corte",
+ "exemplo": {"tipo": "numero", "partes": [{"palavra": "Fome", "onde": "animacao", "ve": "ele come a lata de feijão"}, {"palavra": "cinco", "onde": "modal", "ve": "contador de 0 até 5 horas"}]},
+ "termos": [{"termo": "Fome Leve", "explica": "o primeiro nível", "mostra": "modal"}]}
 ```
 
-### T5 · médio · sede também
+### T4 · médio · o primeiro nível sai de graça
 | campo | decisão | motivo |
 |---|---|---|
-| fala | A Sede Leve leva pouco mais de quatro horas, e também não cobra nada. | segundo ícone sem custo |
+| fala | Nesse nível, nem a fome nem a sede tiram nada de você. | diz o que o primeiro nível custa: nada |
 | lugar | `cenario.acampamentoMata`*, ponto 2: mesa do abrigo (16,14), personagem em 16,15.2 (0,9 m do lampião) | a garrafa está na mesa |
 | luz | 21 h 17; anoitecer no fim, resto de tom avermelhado, escurecendo; lampião aceso na mesa, a menos de 1 m | tabela do outono em luz_do_jogo.json: ambiente 0,58 às 20,5 h, 0,37 às 21 h e 0,15 a partir de 21,5 h |
 | roupa | `personagem.sobrevivente` (jaqueta verde, camiseta clara, jeans, bota marrom), sem mochila | personagem fixo das dicas (CLAUDE.md 4.3) |
@@ -309,37 +278,39 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
 | animais | nenhum: o assunto é o personagem | nada disputa o olho |
 | objetos | `movel.carpentry_01_61`* (16,14); `objeto.lantern_hurricane` (mesa 16.4,14.4); `objeto.canopen` (mesa 16.1,14.7); `objeto.waterbottle` (mesa 15.8,14.3); `objeto.w_book` (mesa 16.6,14.7) | lugar montado, posições do mapa |
 | chão | tábuas largas do abrigo, pele de veado malhado ao lado | chão do mapa |
-| câmera | de frente a 45°, abrigo de tora atrás, a mata escura no vão | muda o eixo da T4 |
+| câmera | de perfil, mão e garrafa no quadro | perto só na ação |
 | transição | corte | lata vazia pousada na mesa, minutos depois |
-| duração | 5,4 s | 14 palavras ÷ 2,6 |
+| duração | 4,6 s | 12 palavras ÷ 2,6 |
 | som | `som.itens_e_comida_pz_drinking_wav`* personagem bebe da garrafa | som no quadro da ação |
-| modal | B · `Q.bloco` cel: Sede Leve, "≈ 4 H" → TIRA: NADA, ícone `Status_Thirst` | par da T4 |
-| fato | agua-sede-limiar, agua-tempo-moodle, moodle-nivel1-gratis | 0,0288 por hora: 0 → 0,12 em 4,2 h, sem correr |
+| modal | B · `Q.bloco` cel: Fome Leve (`Status_Hunger`) em "fome" + Sede Leve (`Status_Thirst`) em "sede" → TIRA: NADA em "nada" | verde: ainda não custa |
+| fato | moodle-nivel1-gratis | nível 1 de fome e de sede não pesa em carga nem em cura |
 
 ```tomada
-{"fala": "A Sede Leve leva pouco mais de quatro horas, e também não cobra nada.",
+{"fala": "Nesse nível, nem a fome nem a sede tiram nada de você.",
  "lugar": "cenario.acampamentoMata:mesa-abrigo",
  "hora": [21.28, 21.32],
- "acoes": [{"acao": "Drink", "alvo": "-", "palavra": "Sede", "pega": {"item": "Base.WaterBottle", "mao": "R"}}],
+ "acoes": [{"acao": "Drink", "alvo": "-", "palavra": "sede", "pega": {"item": "Base.WaterBottle", "mao": "R"}}],
  "maos_inicio": {"R": null, "L": null},
  "quem": ["S"],
  "bicho_acao": null,
  "costas": false,
- "camera": {"tipo": "medio", "excecao": null},
- "modais": [{"palavra": "quatro", "numeros": ["4"], "nivel": "B"}],
+ "camera": {"tipo": "perto", "excecao": null},
+ "modais": [{"palavra": "fome", "numeros": [], "nivel": "B"}, {"palavra": "sede", "numeros": [], "nivel": "B"}, {"palavra": "nada", "numeros": [], "nivel": "B"}],
  "objetos": [{"id": "movel.carpentry_01_61", "onde": "16,14"}, {"id": "objeto.lantern_hurricane", "onde": "mesa 16.4,14.4", "estado": "aceso"}, {"id": "objeto.canopen", "onde": "mesa 16.1,14.7", "estado": "vazia"}, {"id": "objeto.waterbottle", "onde": "mesa 15.8,14.3"}, {"id": "objeto.w_book", "onde": "mesa 16.6,14.7"}],
  "fontes": [{"id": "lampiao", "acesa": true}],
  "primeiro_plano": null,
  "passagem": null,
  "sons": [{"id": "drinking", "causa": "personagem bebe da garrafa"}],
- "derivados": [{"numero": "4", "motivo": "4,2 h de jogo de zero até 0,12"}],
- "entra_de": "corte"}
+ "derivados": [],
+ "entra_de": "corte",
+ "exemplo": {"tipo": "mostra", "partes": [{"palavra": "fome", "onde": "cena", "id": "objeto.canopen", "ve": "a lata vazia na mesa"}, {"palavra": "sede", "onde": "animacao", "ve": "ele bebe da garrafa"}, {"palavra": "nada", "onde": "modal", "ve": "TIRA: NADA"}]},
+ "termos": []}
 ```
 
-### T6 · médio · no segundo nível a conta chega
+### T5 · médio · no segundo nível a conta chega
 | campo | decisão | motivo |
 |---|---|---|
-| fala | No segundo nível, a conta chega: você carrega menos peso e se cura mais devagar. | o custo escondido de fome e sede |
+| fala | No segundo nível, a conta chega: com fome ou sede, você carrega menos peso. | o custo escondido de fome e sede |
 | lugar | `cenario.acampamentoMata`*, ponto 3: banco de tronco (21,22), a 2 m da fogueira | gravetos ao lado do tronco |
 | luz | 21 h 37; noite fechada, cinza-escura; fogueira acesa é a luz principal | tabela do outono em luz_do_jogo.json: ambiente 0,58 às 20,5 h, 0,37 às 21 h e 0,15 a partir de 21,5 h |
 | roupa | `personagem.sobrevivente` (jaqueta verde, camiseta clara, jeans, bota marrom), sem mochila | personagem fixo das dicas (CLAUDE.md 4.3) |
@@ -350,13 +321,13 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
 | chão | terra batida em volta do fogo, folhas e galhos secos | vida da mata (A3) |
 | câmera | três quartos do alto, fogueira no centro | plano ainda não usado |
 | transição | corte | volta do abrigo para o fogo |
-| duração | 5,8 s | 15 palavras ÷ 2,6 |
+| duração | 5,4 s | 14 palavras ÷ 2,6 |
 | som | `som.ambiente_e_clima_campfire_wav`* fogo sobe com os gravetos | som no quadro da ação |
-| modal | B · `Q.bloco` cel: CARGA ↓ em "peso" e CURA ↓ em "cura", ícones `Status_HeavyLoad` e `Status_InjuredMinor`, título SEGUNDO NÍVEL | sem número: a fala não diz |
-| fato | carga-moodle, sono-cura | nível 2: −1 de carga; cura 0,0013 em vez de 0,002 |
+| modal | B · `Q.bloco` cel: SEGUNDO NÍVEL (`Status_Hunger` `Status_Thirst`) em "segundo" → CARGA ↓ (`Status_HeavyLoad`) em "peso" | sem número: a fala não diz |
+| fato | carga-moodle | nível 2 de fome ou sede: −1 de carga |
 
 ```tomada
-{"fala": "No segundo nível, a conta chega: você carrega menos peso e se cura mais devagar.",
+{"fala": "No segundo nível, a conta chega: com fome ou sede, você carrega menos peso.",
  "lugar": "cenario.acampamentoMata:tronco",
  "hora": [21.62, 21.66],
  "acoes": [{"acao": "TA:BuildCampfire", "alvo": "fogueira@19.6,20.6", "palavra": "peso", "pega": {"item": "Base.TwigsBundle", "mao": "R"}, "larga": {"item": "Base.TwigsBundle", "mao": "R", "onde": "fogueira"}}],
@@ -365,56 +336,60 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "alto", "excecao": null},
- "modais": [{"palavra": "peso", "numeros": [], "nivel": "B"}, {"palavra": "cura", "numeros": [], "nivel": "B"}],
+ "modais": [{"palavra": "segundo", "numeros": [], "nivel": "B"}, {"palavra": "peso", "numeros": [], "nivel": "B"}],
  "objetos": [{"id": "movel.crafted_02_58", "onde": "21,22"}, {"id": "objeto.twigsbundle", "onde": "21.4,22.2"}, {"id": "modelo.campfirematerials", "onde": "19.6,20.6", "estado": "acesa"}, {"id": "objeto.cookingpot", "onde": "20.4,21.1"}, {"id": "objeto.matchbox", "onde": "20.9,22.6"}],
  "fontes": [{"id": "fogueira", "acesa": true}],
  "primeiro_plano": null,
  "passagem": null,
  "sons": [{"id": "campfire", "causa": "fogo sobe com os gravetos"}],
  "derivados": [],
- "entra_de": "corte"}
+ "entra_de": "corte",
+ "exemplo": {"tipo": "causa", "partes": [{"palavra": "segundo", "onde": "modal", "ve": "os ícones de fome e sede no segundo nível"}, {"palavra": "peso", "onde": "animacao", "ve": "ele pega um feixe de gravetos: é esse tipo de peso que ele carrega"}]},
+ "termos": []}
 ```
 
-### T7 · extra · dois cobram na hora
+### T6 · extra · dois cobram na hora
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Mas dois moodles cobram já no primeiro nível: Sem Fôlego e Sonolência. | vira o vídeo; fecha o laço do gancho |
+| fala | Mas dois cobram já no primeiro nível: Sem Fôlego, quando falta ar, e Sonolência, quando bate sono. | vira o vídeo; fecha o laço do gancho |
 | lugar | `cenario.acampamentoMata`*, ponto 1: fogueira (19.6,20.6), personagem em 17.8,21.2 (1,9 m do fogo) | volta ao ponto do gancho |
 | luz | 22 h 28; noite fechada, cinza-escura; fogueira acesa é a luz principal | tabela do outono em luz_do_jogo.json: ambiente 0,58 às 20,5 h, 0,37 às 21 h e 0,15 a partir de 21,5 h |
 | roupa | `personagem.sobrevivente` (jaqueta verde, camiseta clara, jeans, bota marrom), sem mochila | personagem fixo das dicas (CLAUDE.md 4.3) |
 | mão | `objeto.baseballbat` na direita, que ele pegou do tronco | o golpe volta |
-| animação | `animacao.s_walkbat`; `animacao.s_yawn` | boceja na palavra |
+| animação | `animacao.s_idle_heavybreathing_bat`; `animacao.s_yawn` | cada estado aparece no corpo na sua palavra |
 | animais | nenhum: o assunto é o personagem | nada disputa o olho |
-| objetos | `modelo.campfirematerials` (19.6,20.6); `objeto.kettle_copper` (18.9,20.2); `movel.crafted_02_58`* (18,19); `objeto.mug_metal` (18.4,21.7) | lugar montado, posições do mapa |
+| objetos | `modelo.campfirematerials` (19.6,20.6); `objeto.kettle_copper` (18.9,20.2); `movel.crafted_02_58`* (18,19); `objeto.mug_metal` (18.4,21.7); `modelo.bucket` (18.6,18.3) | lugar montado, posições do mapa |
 | chão | terra batida em volta do fogo, folhas e galhos secos | vida da mata (A3) |
 | câmera | de frente, fogueira em primeiro plano desfocada na borda | rosto legível no bocejo |
 | transição | corte | quase uma hora depois, noite fechada |
-| duração | 4,6 s | 12 palavras ÷ 2,6 |
-| som | `som.ambiente_e_clima_campfire_wav`* fogueira acesa no quadro | som no quadro da ação |
+| duração | 6,5 s | 17 palavras ÷ 2,6 |
+| som | `som.personagem_male_outofbreath_01_wav`* personagem ofegante no s_idle_heavybreathing_bat; `som.ambiente_e_clima_campfire_wav`* fogueira acesa no quadro | som no quadro da ação |
 | modal | B · `Q.bloco` cel: Sem Fôlego (`Status_DifficultyBreathing`) + Sonolência (`Mood_Sleepy`), cada um na sua palavra | vermelho nos dois |
-| fato | combate-cansaco-dano, moodle-folego-limiar, moodle-sono-limiar | os dois multiplicam o dano desde o nível 1 |
+| fato | moodle-folego-limiar, moodle-sono-limiar, combate-cansaco-dano | os dois multiplicam o dano desde o nível 1 |
 
 ```tomada
-{"fala": "Mas dois moodles cobram já no primeiro nível: Sem Fôlego e Sonolência.",
+{"fala": "Mas dois cobram já no primeiro nível: Sem Fôlego, quando falta ar, e Sonolência, quando bate sono.",
  "lugar": "cenario.acampamentoMata:fogueira",
  "hora": [22.47, 22.51],
- "acoes": [{"acao": "animacao.s_walkbat", "alvo": "fogueira"}, {"acao": "animacao.s_yawn", "palavra": "Sonolência", "alvo": "camera"}],
+ "acoes": [{"acao": "animacao.s_idle_heavybreathing_bat", "palavra": "Fôlego", "alvo": "-"}, {"acao": "animacao.s_yawn", "palavra": "Sonolência", "alvo": "camera"}],
  "maos_inicio": {"R": "Base.BaseballBat", "L": null},
  "quem": ["S"],
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "medio", "excecao": null},
  "modais": [{"palavra": "Fôlego", "numeros": [], "nivel": "B"}, {"palavra": "Sonolência", "numeros": [], "nivel": "B"}],
- "objetos": [{"id": "modelo.campfirematerials", "onde": "19.6,20.6", "estado": "acesa"}, {"id": "objeto.kettle_copper", "onde": "18.9,20.2"}, {"id": "movel.crafted_02_58", "onde": "18,19"}, {"id": "objeto.mug_metal", "onde": "18.4,21.7"}],
+ "objetos": [{"id": "modelo.campfirematerials", "onde": "19.6,20.6", "estado": "acesa"}, {"id": "objeto.kettle_copper", "onde": "18.9,20.2"}, {"id": "movel.crafted_02_58", "onde": "18,19"}, {"id": "objeto.mug_metal", "onde": "18.4,21.7"}, {"id": "modelo.bucket", "onde": "18.6,18.3"}],
  "fontes": [{"id": "fogueira", "acesa": true}],
  "primeiro_plano": null,
  "passagem": null,
- "sons": [{"id": "campfire", "causa": "fogueira acesa no quadro"}],
+ "sons": [{"id": "outofbreath", "causa": "personagem ofegante no s_idle_heavybreathing_bat"}, {"id": "campfire", "causa": "fogueira acesa no quadro"}],
  "derivados": [],
- "entra_de": "corte"}
+ "entra_de": "corte",
+ "exemplo": {"tipo": "termo", "partes": [{"palavra": "Fôlego", "onde": "animacao", "ve": "ele respira curvado, sem ar"}, {"palavra": "Sonolência", "onde": "animacao", "ve": "ele boceja"}]},
+ "termos": [{"termo": "Sem Fôlego", "explica": "quando falta ar", "mostra": "modal"}, {"termo": "Sonolência", "explica": "quando bate sono", "mostra": "modal"}]}
 ```
 
-### T8 · extra · virada · sobra um quarto
+### T7 · extra · virada · sobra um quarto
 | campo | decisão | motivo |
 |---|---|---|
 | fala | Cada um corta o golpe pela metade. Com os dois acesos, sobra só um quarto. | a virada e o chip da capa |
@@ -424,10 +399,10 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
 | mão | `objeto.baseballbat` na direita | o golpe é o assunto |
 | animação | `animacao.s_attackbat01_hitb`; `animacao.s_walkbwdaimbat` · zumbi: `animacao.z_walk3` → `animacao.z_hit` (segue de pé) | bate, não derruba, recua |
 | animais | nenhum bicho; `zumbi.05` volta | mesma roupa do gancho |
-| objetos | `modelo.campfirematerials` (19.6,20.6); `movel.crafted_02_58`* (18,19); `modelo.bucket` (18.6,18.3); `objeto.mug_metal` (18.4,21.7) | lugar montado, posições do mapa |
+| objetos | `modelo.campfirematerials` (19.6,20.6); `movel.crafted_02_58`* (18,19); `modelo.bucket` (18.6,18.3); `objeto.mug_metal` (18.4,21.7); `objeto.kettle_copper` (18.9,20.2) | lugar montado, posições do mapa |
 | chão | terra batida em volta do fogo, folhas e galhos secos | vida da mata (A3) |
 | câmera | de lado, câmera entre os dois | golpe de perfil |
-| transição | mistura | continua da T7 |
+| transição | mistura | continua da T6 |
 | duração | 5,8 s | 15 palavras ÷ 2,6 |
 | som | `som.zumbis_zombierand3_wav`* zumbi.05 avança; `som.combate_batswing_wav`* taco na descida do s_attackbat01_hitb; `som.zumbis_zombiehit1_wav`* taco acerta o zumbi | som no quadro da ação |
 | modal | A · `Q.bloco` barra: INTEIRO (4 partes) em "golpe" · METADE (2) em "metade" · UM QUARTO (1, vermelho) em "quarto" | mesma escala; a mais forte do vídeo |
@@ -444,52 +419,97 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
  "costas": false,
  "camera": {"tipo": "perto", "excecao": null},
  "modais": [{"palavra": "golpe", "numeros": [], "nivel": "A"}, {"palavra": "metade", "numeros": [], "nivel": "A"}, {"palavra": "quarto", "numeros": [], "nivel": "A"}],
- "objetos": [{"id": "modelo.campfirematerials", "onde": "19.6,20.6", "estado": "acesa"}, {"id": "movel.crafted_02_58", "onde": "18,19"}, {"id": "modelo.bucket", "onde": "18.6,18.3"}, {"id": "objeto.mug_metal", "onde": "18.4,21.7"}],
+ "objetos": [{"id": "modelo.campfirematerials", "onde": "19.6,20.6", "estado": "acesa"}, {"id": "movel.crafted_02_58", "onde": "18,19"}, {"id": "modelo.bucket", "onde": "18.6,18.3"}, {"id": "objeto.mug_metal", "onde": "18.4,21.7"}, {"id": "objeto.kettle_copper", "onde": "18.9,20.2"}],
  "fontes": [{"id": "fogueira", "acesa": true}],
  "primeiro_plano": null,
  "passagem": null,
  "sons": [{"id": "zombierand3", "causa": "zumbi.05 avança"}, {"id": "batSwing", "causa": "taco na descida do s_attackbat01_hitb"}, {"id": "zombiehit1", "causa": "taco acerta o zumbi"}],
  "derivados": [{"numero": "1/4", "motivo": "0,5 × 0,5 = 0,25 (Sem Fôlego × Sonolência)"}],
- "entra_de": "T7.fim"}
+ "entra_de": "T6.fim",
+ "exemplo": {"tipo": "causa", "partes": [{"palavra": "golpe", "onde": "animacao", "ve": "o taco acerta e o zumbi segue de pé"}, {"palavra": "metade", "onde": "modal", "ve": "a barra cai de INTEIRO para METADE"}, {"palavra": "quarto", "onde": "modal", "ve": "a barra cai para UM QUARTO"}]},
+ "termos": []}
 ```
 
-### T9 · extra · como apagar cada um
+### T8 · extra · como tirar o sono
 | campo | decisão | motivo |
 |---|---|---|
-| fala | O fôlego volta cinco vezes mais rápido sentado. O sono, só dormindo. | solução concreta |
+| fala | Como resolver? O sono só sai dormindo. | abre a solução; um moodle por vez |
+| lugar | `cenario.acampamentoMata`*, ponto 2: abrigo, lado da cama de campanha (13,16), personagem em 14.4,16 | a cama é o exemplo da fala |
+| luz | 22 h 42; noite fechada, cinza-escura; lampião aceso na mesa, a menos de 3 m | tabela do outono em luz_do_jogo.json: ambiente 0,58 às 20,5 h, 0,37 às 21 h e 0,15 a partir de 21,5 h |
+| roupa | `personagem.sobrevivente` (jaqueta verde, camiseta clara, jeans, bota marrom), sem mochila | personagem fixo das dicas (CLAUDE.md 4.3) |
+| mão | `objeto.baseballbat` na direita | vem da luta |
+| animação | `animacao.s_walkbat`; `animacao.s_yawn` | chega à cama e boceja na palavra |
+| animais | nenhum: o assunto é o personagem | nada disputa o olho |
+| objetos | `movel.furniture_bedding_01_57`* (13,16); `movel.carpentry_01_61`* (16,14); `objeto.lantern_hurricane` (mesa 16.4,14.4); `objeto.w_book` (mesa 16.6,14.7) | lugar montado, posições do mapa |
+| chão | tábuas largas do abrigo, pele de veado malhado ao lado | chão do mapa |
+| câmera | de lado, acompanha os passos e termina com a cama inteira no quadro | a câmera chega na resposta |
+| transição | corte | zumbi vencido fora de quadro; foi até o abrigo |
+| duração | 2,7 s | 7 palavras ÷ 2,6 |
+| som | nenhum: só o ambiente do lugar | som no quadro da ação |
+| modal | B · `Q.bloco` cel: Sonolência (`Mood_Sleepy`) em "sono" → SÓ DORMINDO em "dormindo" | problema e solução, na ordem da fala |
+| fato | sono-descanso | cadeira só devolve fôlego; o sono só sai dormindo |
+
+```tomada
+{"fala": "Como resolver? O sono só sai dormindo.",
+ "lugar": "cenario.acampamentoMata:cama-abrigo",
+ "hora": [22.7, 22.74],
+ "acoes": [{"acao": "animacao.s_walkbat", "alvo": "cama@13,16"}, {"acao": "animacao.s_yawn", "palavra": "sono", "alvo": "camera"}],
+ "maos_inicio": {"R": "Base.BaseballBat", "L": null},
+ "quem": ["S"],
+ "bicho_acao": null,
+ "costas": false,
+ "camera": {"tipo": "segue", "excecao": null},
+ "modais": [{"palavra": "sono", "numeros": [], "nivel": "B"}, {"palavra": "dormindo", "numeros": [], "nivel": "B"}],
+ "objetos": [{"id": "movel.furniture_bedding_01_57", "onde": "13,16"}, {"id": "movel.carpentry_01_61", "onde": "16,14"}, {"id": "objeto.lantern_hurricane", "onde": "mesa 16.4,14.4", "estado": "aceso"}, {"id": "objeto.w_book", "onde": "mesa 16.6,14.7"}],
+ "fontes": [{"id": "lampiao", "acesa": true}],
+ "primeiro_plano": null,
+ "passagem": null,
+ "sons": [],
+ "derivados": [],
+ "entra_de": "corte",
+ "exemplo": {"tipo": "causa", "partes": [{"palavra": "sono", "onde": "animacao", "ve": "ele boceja ao lado da cama"}, {"palavra": "dormindo", "onde": "cena", "id": "movel.furniture_bedding_01_57", "ve": "a cama de campanha do abrigo"}]},
+ "termos": []}
+```
+
+### T9 · extra · como tirar a falta de fôlego
+| campo | decisão | motivo |
+|---|---|---|
+| fala | Já o fôlego em pé volta devagar: sentado, volta cinco vezes mais rápido. | a outra solução, com os dois lados |
 | lugar | `cenario.acampamentoMata`*, ponto 3: banco de tronco (21,22), a 2 m da fogueira | o assento do acampamento |
 | luz | 22 h 49; noite fechada, cinza-escura; fogueira acesa é a luz principal | tabela do outono em luz_do_jogo.json: ambiente 0,58 às 20,5 h, 0,37 às 21 h e 0,15 a partir de 21,5 h |
 | roupa | `personagem.sobrevivente` (jaqueta verde, camiseta clara, jeans, bota marrom), sem mochila | personagem fixo das dicas (CLAUDE.md 4.3) |
 | mão | vazia; o taco ficou encostado no tronco | descanso |
-| animação | `SatChair`; `SatChair:satchairstarted` | descansar: ação-assinatura |
+| animação | `animacao.s_breath`; `SatChair`; `SatChair:satchairstarted` | em pé recuperando o ar, depois senta: ação-assinatura |
 | animais | nenhum: o assunto é o personagem | nada disputa o olho |
 | objetos | `movel.crafted_02_58`* (21,22); `objeto.baseballbat` (encostado no tronco 21,22); `objeto.twigsbundle` (21.4,22.2); `modelo.campfirematerials` (19.6,20.6); `objeto.cookingpot` (20.4,21.1) | lugar montado, posições do mapa |
 | chão | terra batida em volta do fogo, folhas e galhos secos | vida da mata (A3) |
 | câmera | de lado, baixo, corpo inteiro sentando | sentar legível |
-| transição | corte | zumbi vencido fora de quadro |
-| duração | 4,6 s | 12 palavras ÷ 2,6 |
+| transição | corte | voltou do abrigo para o fogo |
+| duração | 5,0 s | 13 palavras ÷ 2,6 |
 | som | `som.personagem_bh_maleplayer_subtlereliefsigh_01_ogg`* personagem senta e solta o ar; `som.ambiente_e_clima_campfire_wav`* fogueira acesa no quadro | som no quadro da ação |
-| modal | B · `Q.bloco` cel, dois cartões sem seta: SENTADO 5× MAIS RÁPIDO (`Status_DifficultyBreathing`) em "cinco" · SÓ DORMINDO (`Mood_Sleepy`) em "dormindo" | dois moodles, duas soluções; o contador corre até 5 |
-| fato | folego-sentado, sono-descanso | sittingEnduranceMultiplier = 5,0 |
+| modal | B · `Q.bloco` muda: EM PÉ, DEVAGAR, em "pé" → SENTADO, 5×, em "cinco"; ícone `Status_DifficultyBreathing` | os dois lados da comparação |
+| fato | folego-sentado | sittingEnduranceMultiplier = 5,0 |
 
 ```tomada
-{"fala": "O fôlego volta cinco vezes mais rápido sentado. O sono, só dormindo.",
+{"fala": "Já o fôlego em pé volta devagar: sentado, volta cinco vezes mais rápido.",
  "lugar": "cenario.acampamentoMata:tronco",
  "hora": [22.81, 22.85],
- "acoes": [{"acao": "SatChair", "alvo": "tronco@21,22", "palavra": "sentado"}, {"acao": "SatChair:satchairstarted", "alvo": "-"}],
+ "acoes": [{"acao": "animacao.s_breath", "palavra": "pé", "alvo": "-"}, {"acao": "SatChair", "alvo": "tronco@21,22", "palavra": "sentado"}, {"acao": "SatChair:satchairstarted", "alvo": "-"}],
  "maos_inicio": {"R": null, "L": null},
  "quem": ["S"],
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "medio", "excecao": null},
- "modais": [{"palavra": "cinco", "numeros": ["5"], "nivel": "B"}, {"palavra": "dormindo", "numeros": [], "nivel": "B"}],
+ "modais": [{"palavra": "pé", "numeros": [], "nivel": "B"}, {"palavra": "cinco", "numeros": ["5"], "nivel": "B"}],
  "objetos": [{"id": "movel.crafted_02_58", "onde": "21,22"}, {"id": "objeto.baseballbat", "onde": "encostado no tronco 21,22"}, {"id": "objeto.twigsbundle", "onde": "21.4,22.2"}, {"id": "modelo.campfirematerials", "onde": "19.6,20.6", "estado": "acesa"}, {"id": "objeto.cookingpot", "onde": "20.4,21.1"}],
  "fontes": [{"id": "fogueira", "acesa": true}],
  "primeiro_plano": null,
  "passagem": null,
  "sons": [{"id": "sigh", "causa": "personagem senta e solta o ar"}, {"id": "campfire", "causa": "fogueira acesa no quadro"}],
  "derivados": [],
- "entra_de": "corte"}
+ "entra_de": "corte",
+ "exemplo": {"tipo": "antes-depois", "partes": [{"palavra": "pé", "onde": "animacao", "ve": "ele recupera o ar em pé, ao lado do tronco"}, {"palavra": "cinco", "onde": "modal", "ve": "SENTADO: 5× mais rápido, e ele já está sentado"}]},
+ "termos": []}
 ```
 
 ### T10 · fecho · regra prática
@@ -508,7 +528,7 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
 | transição | mistura | continua sentado da T9 |
 | duração | 6,5 s | 17 palavras ÷ 2,6 |
 | som | `som.ambiente_e_clima_campfire_wav`* fogueira acesa no quadro | som no quadro da ação |
-| modal | B · `Q.bloco` cel: `Status_Hunger` `Status_Thirst` COMA E BEBA · `Status_DifficultyBreathing` `Mood_Sleepy` DESCANSE | verde; os quatro moodles do vídeo |
+| modal | B · `Q.bloco` lista: COMA E BEBA (`Status_Hunger`) em "ícone" · DESCANSE ANTES DE LUTAR (`Status_DifficultyBreathing`) em "descanse" | duas linhas com ✓: a regra inteira |
 | fato | combate-cansaco-dano, folego-sentado, moodle-nivel1-gratis | junta as duas metades |
 
 ```tomada
@@ -528,7 +548,9 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
  "passagem": null,
  "sons": [{"id": "campfire", "causa": "fogueira acesa no quadro"}],
  "derivados": [],
- "entra_de": "T9.fim"}
+ "entra_de": "T9.fim",
+ "exemplo": {"tipo": "recap", "partes": [{"palavra": "ícone", "onde": "modal", "ve": "COMA E BEBA, com o ícone da fome"}, {"palavra": "descanse", "onde": "animacao", "ve": "ele continua sentado no tronco, descansando"}]},
+ "termos": []}
 ```
 
 ### T11 · fecho · pergunta e envio
@@ -568,7 +590,9 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
  "sons": [{"id": "campfire", "causa": "fogueira acesa no quadro"}],
  "derivados": [],
  "entra_de": "corte",
- "sem_modal": "sem modal: só a pergunta, tela limpa para o fim"}
+ "sem_modal": "sem modal: só a pergunta, tela limpa para o fim",
+ "exemplo": "nenhum: chamada final, só a pergunta ao público",
+ "termos": []}
 ```
 
 ## Voz (ElevenLabs)
@@ -577,16 +601,16 @@ Um parágrafo por degrau; pausa de 1,2 s entre parágrafos e 0,8 s dentro.
 [sério] Esse ícone acabou de acender, e o seu golpe já perdeu metade da força.
 
 [calmo] Primeiro, o básico: esse ícone é um moodle. Ele mostra como o seu personagem está.
-Ele só acende quando o problema passa de um limite.
-Fome, sede, sono e fôlego têm quatro níveis, um pior que o outro.
+A fome só acende o ícone ao passar de um limite, e piora em quatro níveis.
 
-[calmo] Agora, os que avisam antes: a Fome Leve leva quase cinco horas do jogo para aparecer, e ainda não tira nada.
-A Sede Leve leva pouco mais de quatro horas, e também não cobra nada.
-No segundo nível, a conta chega: você carrega menos peso e se cura mais devagar.
+[calmo] Agora, os que avisam antes: a Fome Leve, o primeiro nível, aparece em quase cinco horas do jogo.
+Nesse nível, nem a fome nem a sede tiram nada de você.
+No segundo nível, a conta chega: com fome ou sede, você carrega menos peso.
 
-[sério] Mas dois moodles cobram já no primeiro nível: Sem Fôlego e Sonolência.
+[sério] Mas dois cobram já no primeiro nível: Sem Fôlego, quando falta ar, e Sonolência, quando bate sono.
 Cada um corta o golpe pela metade. Com os dois acesos, sobra só um quarto.
-O fôlego volta cinco vezes mais rápido sentado. O sono, só dormindo.
+Como resolver? O sono só sai dormindo.
+Já o fôlego em pé volta devagar: sentado, volta cinco vezes mais rápido.
 
 [confiante] Resumindo: fome ou sede, resolva no primeiro ícone. Sem fôlego ou com sono, descanse antes de lutar.
 Qual moodle você mais ignora? Manda pra quem luta cansado.
@@ -595,7 +619,7 @@ Qual moodle você mais ignora? Manda pra quem luta cansado.
 **Instagram**
 Esse ícone acendeu? Seu golpe já caiu pela metade.
 ▪ Fome Leve e Sede Leve: avisam antes de cobrar
-▪ No segundo nível: menos carga e cura mais lenta
+▪ No segundo nível: você carrega menos peso
 ▪ Sem Fôlego ou Sonolência: metade da força no golpe
 ▪ Os dois juntos: um quarto
 Qual moodle você mais ignora?
@@ -607,18 +631,19 @@ Começou agora no Project Zomboid? Dois ícones chegam tarde: Sem Fôlego e Sono
 
 **YouTube**
 Título: Moodles no Project Zomboid: como ler os ícones para iniciantes (B42)
-Descrição: O que é moodle, quando fome, sede, sono e fôlego aparecem e o que cada um já está custando. Build 42. Canal de fã, não oficial. #projectzomboid #zomboid #pzdicas
+Descrição: O que é moodle, o que fome, sede, sono e fôlego já estão custando e como resolver. Build 42. Canal de fã, não oficial. #projectzomboid #zomboid #pzdicas
 
 ## Ideias para outros vídeos
+- Sede Leve aparece em pouco mais de quatro horas do jogo (`agua-tempo-moodle`); fome e sede no segundo nível também deixam a cura mais lenta (`sono-cura`).
 - Exaustão: no último nível do fôlego o golpe fica com 5% da força.
 - Sobrecarga: com carga demais, o fôlego não volta em pé.
 - Garrafa no inventário: o personagem bebe sozinho e a Sede Leve quase não aparece (`peso-agua-auto`).
 
 ## Pendências
-- Tempos da fome e da sede valem de zero, sem correr, sem traço e com o padrão do jogo. Com Saciado ativo a fome nem começa a subir.
+- O tempo da fome vale de zero, sem correr, sem traço e com o padrão do jogo. Com Saciado ativo a fome nem começa a subir.
 - **Ícone do fôlego:** o jogo usa `Status_DifficultyBreathing` (`MoodleTextureSet`). Os EP08, EP20 e EP23 usaram `Mood_Exhausted`, que não está nessa tabela. Aqui vale o do jogo.
 - `cenario.acampamentoMata`, móveis e sons sem aprovação na Central.
 - O mapa tem mochila e bolsa no chão (14.6,17.4 e 12.8,22.6): ficam no cenário, nunca no personagem.
 - Banco de Tronco: medir a altura do assento antes de sentar (P17); confirmar que o clipe da cadeira serve nele.
-- T7: o jogo não tem som de bocejo nos arquivos soltos nem nos scripts; a tomada fica só com a fogueira.
-- Gesto da T4 à T11: conferir no quadro se a mão livre lê bem com a luz do fogo.
+- T6 e T8: o jogo não tem som de bocejo nos arquivos soltos nem nos scripts; o bocejo fica sem som próprio.
+- Gestos da T1, da T6, da T8 e da T11: conferir no quadro se a mão livre lê bem com a luz do fogo.

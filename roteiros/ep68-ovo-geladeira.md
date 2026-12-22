@@ -5,7 +5,7 @@ responsavel: bruno
 status: validado
 nicho: Animais e criação
 build: B42.22
-fatos: [ani-ovo, ani-ovo-dia, anim-galinha-cria, ani-fecunda-14, ani-ovo-na-hora, ani-choca-sozinho, ani-ovo-frio, ani-pintinho-idade]
+fatos: [ani-ovo, anim-galinha-cria, ani-fecunda-14, ani-ovo-na-hora, ani-choca-sozinho, ani-ovo-frio, ani-pintinho-idade]
 luz: começo da manhã (7 h 12 → 9 h 33), sol baixo a leste no cercado; cozinha com janela e lâmpada acesa em T6 e T7
 estacao: verão
 acao: pegar o ovo e tratar das galinhas (Lua:ISHutchGrabEgg → PetAnimal:rooster → Pour:bucket)
@@ -18,12 +18,12 @@ tomadas: aguardando — revisor-roteiro SEM ACHADO em 22/12 (11 tomadas, T0–T1
 
 **Gancho:** "Esse ovo ia virar pintinho em vinte e um dias. Um lugar da sua casa acaba com isso em minutos."
 **Virada (capa):** geladeira ligada tira a fertilização do ovo
-**Regra prática:** ponha o galo antes do ovo e guarde-o longe da geladeira.
+**Regra prática:** para nascer pintinho, ponha o galo antes do ovo e deixe o ovo longe da geladeira.
 **Duração:** 168 palavras ÷ 2,6 = 64,6 s, + 9,6 s de pausas = 74,2 s; 11 tomadas.
 
 ## Por que este ângulo
 - Já dito e fora daqui: EP16 (comida, água, calma; galinha bota sem galo; um galo basta), EP29 (galinheiro sujo, 20 aves, 1 ovo por dia, estresse), EP59 (tamanho do cercado, prazos do gado).
-- Volta só uma frase de base (1 ovo por dia, sem galo), para quem nunca criou.
+- Volta só uma frase de base (a galinha bota sem galo), para quem nunca criou.
 - Novo: um cruzamento vale 14 dias; o ovo é definido na hora de botar; ninguém precisa chocar; e a **geladeira apaga a fertilização**, que é o erro mais natural, porque comida se guarda na geladeira.
 - O padrão do jogo não acelera nem desacelera ovo e idade.
 
@@ -32,15 +32,15 @@ tomadas: aguardando — revisor-roteiro SEM ACHADO em 22/12 (11 tomadas, T0–T1
 |---|---|---|
 | 2,0 | T0 | perda com número e lugar escondido: que lugar da casa? |
 | 9,7 | T1 | base rápida para quem nunca criou |
-| 14,7 | T2 | separa comida de criação |
-| 20,1 | T3 | número que ninguém conta: 14 dias por vez |
-| 25,9 | T4 | erro comum: arrumar o galo depois |
-| 31,7 | T5 | re-gancho: ninguém precisa chocar |
-| 39,4 | T6 | virada: o lugar da casa é a geladeira |
-| 46,3 | T7 | mata a esperança de consertar |
-| 49,8 | T8 | recompensa: o pintinho e o prazo real |
-| 57,1 | T9 | regra prática para salvar |
-| 61,7 | T10 | pergunta com culpa leve |
+| 13,5 | T2 | separa comida de criação |
+| 18,9 | T3 | número que ninguém conta: 14 dias por vez |
+| 24,7 | T4 | erro comum: arrumar o galo depois |
+| 30,5 | T5 | re-gancho: ninguém precisa chocar |
+| 38,2 | T6 | virada: o lugar da casa é a geladeira |
+| 45,1 | T7 | mata a esperança de consertar |
+| 48,6 | T8 | recompensa: o pintinho e o prazo real |
+| 55,9 | T9 | regra prática para salvar |
+| 62,4 | T10 | pergunta com culpa leve |
 
 ## Elenco do catálogo
 `*` = não aprovado (ou fora do catálogo). Consulta de 22/12; repetir antes de montar.
@@ -75,15 +75,15 @@ tomadas: aguardando — revisor-roteiro SEM ACHADO em 22/12 (11 tomadas, T0–T1
 | T | palavra | componente | conteúdo | ícone | cor | nível |
 |---|---|---|---|---|---|---|
 | 0 | vinte e um dias / minutos | `Q.bloco` (cel) | 21 DIAS → PINTINHO · PERDIDO EM MINUTOS | `Item_Egg` | amarelo e vermelho | A |
-| 1 | um ovo / sem galo | `Q.bloco` (cel) | 1 OVO POR DIA · GALO: NÃO PRECISA | `Item_Egg` | osso | B |
-| 2 | comida / fertilizado | `Q.bloco` (cel) | SEM GALO → COMIDA · FERTILIZADO → PINTINHO | `Item_Egg` | âmbar e verde | B |
+| 1 | bota ovo / sem galo | `Q.bloco` (cel) | GALINHA → OVO · GALO: NÃO PRECISA | `Item_Egg` | osso | B |
+| 2 | comida / fertilizado | `Q.bloco` (lados) | SEM GALO: COMIDA · FERTILIZADO: PINTINHO | `Item_Egg` | âmbar e verde | B |
 | 3 | um cruzamento / catorze dias | `Q.bloco` (cel) | 1 CRUZAMENTO → 14 DIAS DE OVOS FERTILIZADOS | `Item_Egg` | verde | B |
 | 4 | já estava / não muda | `Q.bloco` (cel) | OVO JÁ POSTO → NÃO MUDA | `Item_Egg` | vermelho | B |
 | 5 | ninho / chão / bolso | `Q.bloco` (cel) | NINHO ✓ · CHÃO ✓ · BOLSO ✓ | `Item_Egg` | verde | B |
 | 6 | geladeira ligada / minutos | `Q.bloco` (cel) | GELADEIRA LIGADA → SEM FERTILIZAÇÃO EM MINUTOS | `Item_Egg` | vermelho | A |
 | 7 | Tirou / comer | `Q.bloco` (cel) | TIROU → NÃO VOLTA · SÓ COMIDA | `Item_Egg` em cor de perda | vermelho | B |
 | 8 | pintinho / meses | `Q.bloco` (barra) | PINTINHO → GALINHA: UNS 4 MESES E MEIO | `Item_Egg` | amarelo | B |
-| 9 | galo / geladeira | `Q.bloco` (cel) | GALO ANTES DO OVO ✓ · LONGE DA GELADEIRA ✓ | `Item_Egg` | verde | B |
+| 9 | galo / geladeira | `Q.bloco` (lista) | GALO ANTES DO OVO ✓ · LONGE DA GELADEIRA ✓ | `Item_Egg` | verde | B |
 
 Sem modal: T10. Saída por `Q.esconde` no começo da fala seguinte.
 
@@ -145,42 +145,46 @@ Descrição: por que o ovo não choca, quanto tempo leva e onde não guardar.
  "sons": [{"id": "ambientOutsideDayBirds", "causa": "manhã na fazenda"}],
  "entra_de": "abertura",
  "bicho_acao": null,
- "costas": false}
+ "costas": false,
+ "exemplo": {"tipo": "causa", "partes": [{"palavra": "Esse ovo", "onde": "animacao", "ve": "ele tira o ovo do ninho"}, {"palavra": "vinte e um dias", "onde": "modal", "ve": "21 DIAS → PINTINHO"}, {"palavra": "minutos", "onde": "modal", "ve": "PERDIDO EM MINUTOS"}]},
+ "termos": []}
 ```
 
-### T1 · fácil · um ovo por dia, sem galo
+### T1 · fácil · ovo mesmo sem galo
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Primeiro, o básico: a galinha bota um ovo por dia, mesmo sem galo. | o básico em uma frase |
+| fala | Primeiro, o básico: a galinha bota ovo mesmo sem galo. | o básico em uma frase |
 | lugar | `cenario.fazenda`*, cercado das galinhas, chão ao lado do galinheiro (39; 28,2) | ovos no chão do mapa |
 | luz | 7 h 21 → 7 h 24; exterior; verão; luz clara, levemente fria; sol baixo a leste, sombra do galinheiro no chão | continuidade |
 | roupa | `personagem.sobrevivente`: jaqueta verde, camiseta clara, jeans, bota marrom, sem mochila | personagem fixo dos vídeos de dicas |
 | mão | `objeto.egg` na direita (um ovo comum, não o da T0) → larga na `objeto.eggcarton` | ovo de comer vai para a caixa |
 | animação | `animacao.s_lootlow` | abaixa e põe o ovo na caixa |
 | animais | `animal.hen` (40,5; 28) ciscando, `animal.hen` (42,4; 27,6) | quem bota aparece na fala |
-| objetos | `objeto.galinheiro`* (37; 26, porta aberta); `objeto.eggcarton` (chão, 39; 28,2); `objeto.egg` (mão direita; larga dentro da caixa, comum) | um ovo por galinha |
+| objetos | `objeto.galinheiro`* (37; 26, porta aberta); `objeto.eggcarton` (chão, 39; 28,2); `objeto.egg` (mão direita; larga dentro da caixa, comum) | ovo comum, de quem não tem galo |
 | chão | terra batida e palha do cercado | piso do mapa |
 | câmera | médio, de lado, ele e a galinha inteiros | bicho legível |
 | transição | corte: guardou o ovo da T0 no ninho e pegou outro, comum, do chão | troca de ovo declarada |
-| duração | 5,0 s (13 palavras ÷ 2,6) | estimada; a voz real manda |
+| duração | 3,8 s (10 palavras ÷ 2,6) | estimada; a voz real manda |
 | som | nenhum: ovo na caixa é quase mudo | sem som inventado |
-| modal | B · `Q.bloco` (cel): "1 OVO POR DIA · GALO: NÃO PRECISA", osso; entra em "um ovo" e "sem galo" | regra base |
-| fato | ani-ovo-dia, ani-ovo | 1 por dia; bota sem galo |
+| modal | B · `Q.bloco` (cel): "GALINHA → OVO · GALO: NÃO PRECISA", osso; entra em "bota ovo" e "sem galo" | regra base |
+| fato | ani-ovo | bota sem galo |
 
 ```tomada
-{"fala": "Primeiro, o básico: a galinha bota um ovo por dia, mesmo sem galo.",
+{"fala": "Primeiro, o básico: a galinha bota ovo mesmo sem galo.",
  "lugar": "cenario.fazenda:galinheiro_lado",
  "hora": [7.35, 7.4],
- "acoes": [{"acao": "Loot:low", "palavra": "um ovo", "alvo": "caixa_de_ovos@39,28.2", "larga": {"item": "objeto.egg", "mao": "R", "onde": "dentro da caixa de ovos em 39; 28,2"}}],
+ "acoes": [{"acao": "Loot:low", "palavra": "bota ovo", "alvo": "caixa_de_ovos@39,28.2", "larga": {"item": "objeto.egg", "mao": "R", "onde": "dentro da caixa de ovos em 39; 28,2"}}],
  "maos_inicio": {"R": "objeto.egg", "L": null},
  "quem": ["S", "animal.hen"],
  "bicho_acao": "animal.hen",
  "camera": {"tipo": "medio", "excecao": null},
- "modais": [{"palavra": "um ovo", "numeros": ["1"], "nivel": "B"}, {"palavra": "sem galo", "numeros": [], "nivel": "B"}],
+ "modais": [{"palavra": "bota ovo", "numeros": [], "nivel": "B"}, {"palavra": "sem galo", "numeros": [], "nivel": "B"}],
  "objetos": [{"id": "objeto.galinheiro", "onde": "37; 26", "estado": "porta aberta"}, {"id": "objeto.eggcarton", "onde": "chão, 39; 28,2"}, {"id": "objeto.egg", "onde": "mão direita; larga dentro da caixa", "estado": "comum"}],
  "sons": [],
  "entra_de": "corte",
- "costas": false}
+ "costas": false,
+ "exemplo": {"tipo": "mostra", "partes": [{"palavra": "galinha", "onde": "cena", "ve": "a galinha ao lado do ovo", "id": "animal.hen"}, {"palavra": "sem galo", "onde": "modal", "ve": "GALO: NÃO PRECISA"}]},
+ "termos": []}
 ```
 
 ### T2 · fácil · sem galo é só comida
@@ -199,7 +203,7 @@ Descrição: por que o ovo não choca, quanto tempo leva e onde não guardar.
 | transição | corte: levantou | plano novo |
 | duração | 5,4 s (14 palavras ÷ 2,6) | estimada; a voz real manda |
 | som | nenhum: gesto sem som do jogo | a voz carrega |
-| modal | B · `Q.bloco` (cel): "SEM GALO → COMIDA · FERTILIZADO → PINTINHO", âmbar e verde; entra em "comida" e "fertilizado" | os dois destinos lado a lado |
+| modal | B · `Q.bloco` (lados): "SEM GALO: COMIDA · FERTILIZADO: PINTINHO", âmbar e verde; entra em "comida" e "fertilizado" | os dois destinos lado a lado |
 | fato | ani-ovo, ani-ovo-na-hora | só ovo fertilizado choca |
 
 ```tomada
@@ -215,7 +219,9 @@ Descrição: por que o ovo não choca, quanto tempo leva e onde não guardar.
  "sons": [],
  "entra_de": "corte",
  "bicho_acao": null,
- "costas": false}
+ "costas": false,
+ "exemplo": {"tipo": "certo-errado", "partes": [{"palavra": "comida", "onde": "cena", "ve": "os ovos comuns na caixa, para comer", "id": "objeto.egg"}, {"palavra": "fertilizado", "onde": "modal", "ve": "FERTILIZADO: PINTINHO"}]},
+ "termos": []}
 ```
 
 ### T3 · médio · um cruzamento, catorze dias
@@ -250,7 +256,9 @@ Descrição: por que o ovo não choca, quanto tempo leva e onde não guardar.
  "objetos": [{"id": "objeto.galinheiro", "onde": "37; 26", "estado": "porta aberta"}, {"id": "objeto.cocho_agua", "onde": "44; 29", "estado": "cheio"}, {"id": "objeto.porteira_ferro", "onde": "39; 33", "estado": "fechada"}],
  "sons": [{"id": "pet_chicken_02", "causa": "mão toca o galo"}],
  "entra_de": "corte",
- "costas": false}
+ "costas": false,
+ "exemplo": {"tipo": "causa", "partes": [{"palavra": "galo", "onde": "cena", "ve": "o galo junto da galinha", "id": "animal.rooster"}, {"palavra": "um cruzamento", "onde": "modal", "ve": "1 CRUZAMENTO"}, {"palavra": "catorze dias", "onde": "modal", "ve": "14 DIAS DE OVOS FERTILIZADOS"}]},
+ "termos": []}
 ```
 
 ### T4 · médio · galo atrasado não resolve
@@ -285,7 +293,9 @@ Descrição: por que o ovo não choca, quanto tempo leva e onde não guardar.
  "sons": [],
  "entra_de": "corte",
  "bicho_acao": null,
- "costas": false}
+ "costas": false,
+ "exemplo": {"tipo": "mostra", "partes": [{"palavra": "no chão", "onde": "cena", "ve": "os ovos que já estavam no chão", "id": "objeto.egg"}, {"palavra": "não muda", "onde": "modal", "ve": "OVO JÁ POSTO → NÃO MUDA"}, {"palavra": "Galo", "onde": "cena", "ve": "o galo que chegou depois, com os ovos iguais", "id": "animal.rooster"}]},
+ "termos": []}
 ```
 
 ### T5 · extra · choca até no bolso
@@ -320,7 +330,9 @@ Descrição: por que o ovo não choca, quanto tempo leva e onde não guardar.
  "sons": [],
  "entra_de": "corte",
  "bicho_acao": null,
- "costas": false}
+ "costas": false,
+ "exemplo": {"tipo": "mostra", "partes": [{"palavra": "no ninho", "onde": "cena", "ve": "o galinheiro com os ninhos", "id": "objeto.galinheiro"}, {"palavra": "no chão", "onde": "cena", "ve": "um ovo fertilizado no chão, sem galinha em cima", "id": "objeto.egg"}, {"palavra": "bolso", "onde": "animacao", "ve": "ele guarda o outro ovo no bolso"}]},
+ "termos": []}
 ```
 
 ### T6 · extra · a geladeira apaga
@@ -357,7 +369,9 @@ Descrição: por que o ovo não choca, quanto tempo leva e onde não guardar.
  "entra_de": "corte",
  "reacoes": [{"tipo": "decepcao", "palavra": "minutos"}],
  "bicho_acao": null,
- "costas": false}
+ "costas": false,
+ "exemplo": {"tipo": "causa", "partes": [{"palavra": "geladeira ligada", "onde": "cena", "ve": "ele põe o ovo na geladeira ligada", "id": "movel.appliances_refrigeration_01_0"}, {"palavra": "minutos", "onde": "modal", "ve": "SEM FERTILIZAÇÃO EM MINUTOS"}]},
+ "termos": []}
 ```
 
 ### T7 · extra · tirar não desfaz
@@ -393,7 +407,9 @@ Descrição: por que o ovo não choca, quanto tempo leva e onde não guardar.
  "sons": [{"id": "fridgehum", "causa": "geladeira ligada"}],
  "entra_de": "corte",
  "bicho_acao": null,
- "costas": false}
+ "costas": false,
+ "exemplo": {"tipo": "causa", "partes": [{"palavra": "Tirou", "onde": "cena", "ve": "o ovo de volta na mão dele", "id": "objeto.egg"}, {"palavra": "Não adianta", "onde": "animacao", "ve": "ele nega de frente"}, {"palavra": "comer", "onde": "modal", "ve": "SÓ COMIDA"}]},
+ "termos": []}
 ```
 
 ### T8 · extra · do pintinho à galinha
@@ -429,13 +445,15 @@ Descrição: por que o ovo não choca, quanto tempo leva e onde não guardar.
  "passagem": "semanas depois: os pintinhos nasceram",
  "sons": [],
  "entra_de": "corte",
- "costas": false}
+ "costas": false,
+ "exemplo": {"tipo": "antes-depois", "partes": [{"palavra": "pintinho", "onde": "cena", "ve": "o pintinho que ele acaricia", "id": "animal.chick"}, {"palavra": "galinha", "onde": "cena", "ve": "a galinha adulta ao lado, para comparar o tamanho", "id": "animal.hen"}]},
+ "termos": []}
 ```
 
 ### T9 · fecho · a regra inteira
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Resumindo: ponha o galo antes do ovo e guarde-o longe da geladeira. | resumo |
+| fala | Resumindo: para nascer pintinho, ponha o galo antes do ovo e deixe o ovo longe da geladeira. | resumo |
 | lugar | `cenario.fazenda`*, cercado das galinhas, cocho de água (44; 29) | tratar das galinhas |
 | luz | 9 h 18 → 9 h 24; exterior; verão; luz clara, levemente fria; sol já mais alto | continuidade |
 | roupa | `personagem.sobrevivente`: jaqueta verde, camiseta clara, jeans, bota marrom, sem mochila | personagem fixo dos vídeos de dicas |
@@ -446,13 +464,13 @@ Descrição: por que o ovo não choca, quanto tempo leva e onde não guardar.
 | chão | terra batida e palha do cercado | piso do mapa |
 | câmera | aberto, do alto, o cercado inteiro | tudo junto |
 | transição | corte: foi buscar água | ação nova |
-| duração | 4,6 s (12 palavras ÷ 2,6) | estimada; a voz real manda |
+| duração | 6,5 s (17 palavras ÷ 2,6) | estimada; a voz real manda |
 | som | `som.itens_e_comida_pz_getwater_wav`* na água caindo no cocho | água; conferir o som do jogo na montagem |
-| modal | B · `Q.bloco` (cel): "GALO ANTES DO OVO ✓ · LONGE DA GELADEIRA ✓", verde; entra em "galo" e "geladeira" | para salvar |
+| modal | B · `Q.bloco` (lista): "GALO ANTES DO OVO ✓ · LONGE DA GELADEIRA ✓", verde; entra em "galo" e "geladeira" | para salvar |
 | fato | ani-ovo-na-hora, ani-ovo-frio | as duas causas de não nascer |
 
 ```tomada
-{"fala": "Resumindo: ponha o galo antes do ovo e guarde-o longe da geladeira.",
+{"fala": "Resumindo: para nascer pintinho, ponha o galo antes do ovo e deixe o ovo longe da geladeira.",
  "lugar": "cenario.fazenda:cocho_agua",
  "hora": [9.3, 9.4],
  "acoes": [{"acao": "Pour:bucket", "de": 0, "alvo": "cocho_agua@44.5,29.5"}],
@@ -464,13 +482,15 @@ Descrição: por que o ovo não choca, quanto tempo leva e onde não guardar.
  "sons": [{"id": "pz_getwater", "causa": "água cai no cocho"}],
  "entra_de": "corte",
  "bicho_acao": null,
- "costas": false}
+ "costas": false,
+ "exemplo": {"tipo": "recap", "partes": [{"palavra": "galo", "onde": "cena", "ve": "o galo junto das galinhas", "id": "animal.rooster"}, {"palavra": "geladeira", "onde": "modal", "ve": "LONGE DA GELADEIRA ✓"}]},
+ "termos": []}
 ```
 
 ### T10 · fecho · pergunta e envio
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Quantos pintinhos você já gelou sem saber? Manda pra quem guarda todo ovo. | comentário e envio |
+| fala | Quantos pintinhos você já gelou? Manda pra quem guarda todo ovo. | comentário e envio |
 | lugar | `cenario.fazenda`*, cercado das galinhas, perto da porteira (40; 32) | cercado inteiro atrás |
 | luz | 9 h 30 → 9 h 33; exterior; verão; luz clara, levemente fria; sol já mais alto | continuidade |
 | roupa | `personagem.sobrevivente`: jaqueta verde, camiseta clara, jeans, bota marrom, sem mochila | personagem fixo dos vídeos de dicas |
@@ -481,13 +501,13 @@ Descrição: por que o ovo não choca, quanto tempo leva e onde não guardar.
 | chão | terra batida e palha do cercado | piso do mapa |
 | câmera | médio nele e sobe até o cercado inteiro | último plano sobe (G6) |
 | transição | corte: largou o balde fora de quadro | mão livre |
-| duração | 5,0 s (13 palavras ÷ 2,6) | estimada; a voz real manda |
+| duração | 4,2 s (11 palavras ÷ 2,6) | estimada; a voz real manda |
 | som | nenhum: só o ambiente | fim limpo |
 | modal | sem modal: pergunta e envio | a pergunta fica com a voz |
 | fato | nenhum: chamada final | não afirma regra do jogo |
 
 ```tomada
-{"fala": "Quantos pintinhos você já gelou sem saber? Manda pra quem guarda todo ovo.",
+{"fala": "Quantos pintinhos você já gelou? Manda pra quem guarda todo ovo.",
  "lugar": "cenario.fazenda:porteira",
  "hora": [9.5, 9.55],
  "acoes": [{"acao": "Emote:wavehi", "palavra": "Manda", "alvo": "camera"}],
@@ -500,7 +520,9 @@ Descrição: por que o ovo não choca, quanto tempo leva e onde não guardar.
  "sons": [],
  "entra_de": "corte",
  "bicho_acao": null,
- "costas": false}
+ "costas": false,
+ "exemplo": "nenhum: pergunta e envio; a regra já foi recapitulada na T9",
+ "termos": []}
 ```
 
 ## Voz (ElevenLabs)
@@ -508,7 +530,7 @@ Gerar só com o ok do Bruno. Um parágrafo por degrau.
 
 [curioso] Esse ovo ia virar pintinho em vinte e um dias. Um lugar da sua casa acaba com isso em minutos.
 
-[calmo] Primeiro, o básico: a galinha bota um ovo por dia, mesmo sem galo.
+[calmo] Primeiro, o básico: a galinha bota ovo mesmo sem galo.
 Só que ovo sem galo é comida. Para nascer pintinho, ele precisa sair fertilizado.
 
 [direto] Agora, o galo: um cruzamento vale por catorze dias; todo ovo dessa galinha sai fertilizado.
@@ -520,8 +542,8 @@ O ovo que já estava no chão não muda. Galo que chega depois não resolve.
 Tirou de volta? Não adianta: virou ovo de comer.
 Fora do frio, o ovo fertilizado choca. Aí o pintinho leva uns quatro meses e meio para virar galinha.
 
-[confiante] Resumindo: ponha o galo antes do ovo e guarde-o longe da geladeira.
-Quantos pintinhos você já gelou sem saber? Manda pra quem guarda todo ovo.
+[confiante] Resumindo: para nascer pintinho, ponha o galo antes do ovo e deixe o ovo longe da geladeira.
+Quantos pintinhos você já gelou? Manda pra quem guarda todo ovo.
 
 ## Ideias para outros vídeos
 - Galinheiro aberto à noite: o predador que o jogo não mostra.

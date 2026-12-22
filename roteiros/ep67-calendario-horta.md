@@ -5,7 +5,7 @@ responsavel: bruno
 status: validado
 nicho: Horta e plantio
 build: B42.22
-fatos: [agr-meses-plantio, agr-mes-batata, bat-meses, sem-ficha, agr-inicio-julho, agr-mes-ruim-mata, agr-mes-ruim-excecao, agr-batata-mes-ruim, agr-menu-sem-aviso, agr-pacotes-epoca, agr-mes-rabanete, agr-melhor-mes-saude, agr-risco-sorteio, agr-condenada-dobro]
+fatos: [agr-meses-plantio, agr-mes-batata, agr-inicio-julho, agr-mes-ruim-mata, agr-mes-ruim-excecao, agr-batata-mes-ruim, agr-menu-sem-aviso, agr-pacotes-epoca, agr-mes-rabanete, agr-melhor-mes-saude, agr-risco-sorteio]
 luz: fim de tarde na horta (16 h → 18 h 03), exterior, só sol baixo a oeste; quente até 17 h 12, dourado a partir da T6
 estacao: verão (T0–T8: o jogo padrão começa em 9 de julho); T9 e T10 em primavera, com passagem declarada
 acao: arar, semear e regar (DigTrowel → Lua:ISSeedActionNew → Pour:wateringcan)
@@ -32,15 +32,15 @@ tomadas: aguardando — revisor-roteiro SEM ACHADO em 22/12 (11 tomadas, T0–T1
 |---|---|---|
 | 2,0 | T0 | perda no primeiro segundo: plantou no começo do jogo e a planta morreu; por quê? |
 | 7,0 | T1 | regra base; volta para o começo de julho |
-| 12,4 | T2 | o jogo deixa errar calado |
-| 18,2 | T3 | a saída: onde a informação está escondida |
-| 23,6 | T4 | a resposta útil para o primeiro dia, com prazo |
-| 30,9 | T5 | o que "melhor mês" dá de fato |
-| 34,7 | T6 | re-gancho: a regra que acabou de aprender não basta |
-| 40,1 | T7 | virada: paga o gancho com prazo curto |
-| 48,9 | T8 | segunda armadilha, com chance contra |
-| 57,0 | T9 | a regra inteira em uma frase, na primavera |
-| 61,2 | T10 | pergunta que todo jogador sabe responder |
+| 13,2 | T2 | o jogo deixa errar calado |
+| 19,0 | T3 | a saída: onde a informação está escondida |
+| 24,4 | T4 | a resposta útil para o primeiro dia, com prazo |
+| 31,3 | T5 | o que "melhor mês" dá de fato |
+| 35,1 | T6 | re-gancho: a regra que acabou de aprender não basta |
+| 40,5 | T7 | virada: paga o gancho com prazo curto |
+| 49,3 | T8 | segunda armadilha, com chance contra |
+| 57,4 | T9 | a regra inteira em uma frase, na primavera |
+| 61,6 | T10 | pergunta que todo jogador sabe responder |
 
 ## Elenco do catálogo
 `*` = não aprovado (ou fora do catálogo). Consulta de 22/12; repetir antes de montar.
@@ -76,14 +76,14 @@ tomadas: aguardando — revisor-roteiro SEM ACHADO em 22/12 (11 tomadas, T0–T1
 | T | palavra | componente | conteúdo | ícone | cor | nível |
 |---|---|---|---|---|---|---|
 | 0 | Plantou / morta | `Q.bloco` (cel) | JULHO: PLANTOU → AGOSTO: MORTA | `Item_Potato` | vermelho | A |
-| 1 | cada planta / meses certos | `Q.bloco` (cel) | BATATA · RABANETE · CENOURA: MESES DIFERENTES | `Item_Potato`, `Item_Radish`, `Item_Carrots` | osso | B |
+| 1 | seus meses / março | `Q.bloco` (cel) | CADA PLANTA, SEUS MESES · BATATA: MARÇO ✓ | `Item_Potato` | osso e verde | B |
 | 2 | Semear / nenhum aviso | `Q.bloco` (cel) | SEMEAR ✓ · AVISO: NENHUM | `Item_Potato` | âmbar | B |
 | 3 | pacote / época | `Q.bloco` (cel) | LER O PACOTE → ÉPOCA DE PLANTIO | `Item_Seeds_Radish` | verde | B |
-| 4 | rabanete / trinta dias | `Q.bloco` (cel) | RABANETE · JULHO: MELHOR MÊS · COLHE EM 30 DIAS | `Item_Radish` | verde | B |
+| 4 | rabanete / trinta dias | `Q.bloco` (conta) | RABANETE · JULHO: MELHOR MÊS · COLHE EM 30 DIAS | `Item_Radish` | verde | B |
 | 5 | melhor mês / saúde | `Q.bloco` (frase) | MELHOR MÊS → + SAÚDE | `Item_Radish` | verde | C |
 | 7 | duas horas / dois dias | `Q.bloco` (cel) | MÊS RUIM: A CADA 2 H, −SAÚDE → MORTA EM MENOS DE 2 DIAS | `Item_Potato` | vermelho | A |
-| 8 | risco / Agricultura em zero / metade | `Q.bloco` (barra) | MÊS DE RISCO · AGRICULTURA 0: MAIS DA METADE CONDENADA | `Item_Carrots` | vermelho | B |
-| 9 | rabanete / março | `Q.bloco` (cel) | JULHO: RABANETE ✓ · MARÇO: BATATA ✓ | `Item_Radish`, `Item_Potato` | verde | B |
+| 8 | risco / zero em Agricultura / metade | `Q.bloco` (barra) | MÊS DE RISCO · AGRICULTURA 0: MAIS DA METADE NASCE FRACA | `Item_Carrots` | vermelho | B |
+| 9 | rabanete / março | `Q.bloco` (lista) | JULHO: RABANETE ✓ · MARÇO: BATATA ✓ | `Item_Radish`, `Item_Potato` | verde | B |
 
 Sem modal: T6 e T10. Saída por `Q.esconde` no começo da fala seguinte.
 
@@ -145,13 +145,15 @@ Descrição: por que a batata do primeiro dia morre em agosto, como ver a Época
  "sons": [{"id": "ambientOutsideDayBirds", "causa": "fim de tarde na horta"}],
  "entra_de": "abertura",
  "bicho_acao": null,
- "costas": false}
+ "costas": false,
+ "exemplo": {"tipo": "causa", "partes": [{"palavra": "Plantou", "onde": "modal", "ve": "JULHO: PLANTOU"}, {"palavra": "morta", "onde": "cena", "ve": "a fileira inteira de batata seca", "id": "vegetacao.plantio_Potatoes_3"}]},
+ "termos": []}
 ```
 
 ### T1 · fácil · cada planta tem seus meses
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Primeiro, o básico: cada planta tem os meses certos para ir para a terra. | a base para quem nunca plantou |
+| fala | Primeiro, o básico: cada planta tem seus meses. A batata, por exemplo, você planta em março. | a base para quem nunca plantou |
 | lugar | `cenario.horta`*, bancada de mudas (x 24–26, z 5) | os pacotes lado a lado |
 | luz | 16 h 06 → 16 h 12; exterior; verão; sol baixo a oeste, luz quente, sombra comprida nas fileiras | o vídeo volta ao começo do jogo |
 | roupa | `personagem.sobrevivente`: jaqueta verde, camiseta clara, jeans, bota marrom, sem mochila | personagem fixo dos vídeos de dicas |
@@ -162,26 +164,28 @@ Descrição: por que a batata do primeiro dia morre em agosto, como ver a Época
 | chão | terra junto da bancada | piso do mapa |
 | câmera | médio, de lado, os três pacotes inteiros na bancada | item da fala legível |
 | transição | passagem: volta de agosto para julho | a T0 foi a consequência; daqui em diante é a explicação |
-| duração | 5,4 s (14 palavras ÷ 2,6) | estimada; a voz real manda |
+| duração | 6,2 s (16 palavras ÷ 2,6) | estimada; a voz real manda |
 | som | nenhum: o ambiente da T0 continua | sem ação com som próprio forte |
-| modal | B · `Q.bloco` (cel): "BATATA · RABANETE · CENOURA: MESES DIFERENTES", osso; entra em "cada planta" e "meses certos" | três ícones, sem número |
-| fato | agr-meses-plantio | Época de Plantio por planta |
+| modal | B · `Q.bloco` (cel): "CADA PLANTA, SEUS MESES · BATATA: MARÇO ✓", osso e verde; entra em "seus meses" e "março" | a regra e um exemplo com a planta do gancho |
+| fato | agr-meses-plantio, agr-mes-batata | cada planta tem sua Época de Plantio; março está dentro da época da batata (fevereiro a abril) |
 
 ```tomada
-{"fala": "Primeiro, o básico: cada planta tem os meses certos para ir para a terra.",
+{"fala": "Primeiro, o básico: cada planta tem seus meses. A batata, por exemplo, você planta em março.",
  "lugar": "cenario.horta:bancada_mudas",
  "hora": [16.1, 16.2],
- "acoes": [{"acao": "Loot", "palavra": "cada planta", "alvo": "pacote_batata@25,5", "pega": {"item": "objeto.potatoseedbag_ground", "mao": "R"}}],
+ "acoes": [{"acao": "Loot", "palavra": "batata", "alvo": "pacote_batata@25,5", "pega": {"item": "objeto.potatoseedbag_ground", "mao": "R"}}],
  "maos_inicio": {"R": null, "L": null},
  "quem": ["S"],
  "camera": {"tipo": "medio", "excecao": null},
- "modais": [{"palavra": "cada planta", "numeros": [], "nivel": "B"}, {"palavra": "meses certos", "numeros": [], "nivel": "B"}],
+ "modais": [{"palavra": "seus meses", "numeros": [], "nivel": "B"}, {"palavra": "março", "numeros": [], "nivel": "B"}],
  "objetos": [{"id": "movel.carpentry_02_54", "onde": "x 24–26, z 5"}, {"id": "objeto.radishseedbag_ground", "onde": "tampo, x 24,3"}, {"id": "objeto.potatoseedbag_ground", "onde": "tampo, x 25; vai para a mão direita"}, {"id": "objeto.carrotseedbag_ground", "onde": "tampo, x 25,5"}],
  "passagem": "de agosto (consequência) de volta ao começo de julho; a hora do dia segue andando",
  "sons": [],
  "entra_de": "corte",
  "bicho_acao": null,
- "costas": false}
+ "costas": false,
+ "exemplo": {"tipo": "mostra", "partes": [{"palavra": "cada planta", "onde": "cena", "ve": "três pacotes de sementes diferentes na bancada", "id": "objeto.radishseedbag_ground"}, {"palavra": "batata", "onde": "animacao", "ve": "ele pega o pacote de batata"}, {"palavra": "março", "onde": "modal", "ve": "BATATA: MARÇO ✓"}]},
+ "termos": []}
 ```
 
 ### T2 · fácil · o jogo aceita e não avisa
@@ -216,7 +220,9 @@ Descrição: por que a batata do primeiro dia morre em agosto, como ver a Época
  "sons": [{"id": "sow_seeds_01", "causa": "semente cai na terra"}],
  "entra_de": "corte",
  "bicho_acao": null,
- "costas": false}
+ "costas": false,
+ "exemplo": {"tipo": "causa", "partes": [{"palavra": "Semear", "onde": "animacao", "ve": "ele semeia a batata em julho, e o jogo aceita"}, {"palavra": "nenhum aviso", "onde": "modal", "ve": "AVISO: NENHUM"}]},
+ "termos": []}
 ```
 
 ### T3 · médio · o pacote mostra a época
@@ -236,7 +242,7 @@ Descrição: por que a batata do primeiro dia morre em agosto, como ver a Época
 | duração | 5,4 s (14 palavras ÷ 2,6) | estimada; a voz real manda |
 | som | `som.jogo_b42_player_reading_book_page_flip_01_ogg`* no pacote virado na mão | leitura |
 | modal | B · `Q.bloco` (cel): "LER O PACOTE → ÉPOCA DE PLANTIO", verde; entra em "pacote" e "época" | nomes do jogo |
-| fato | sem-ficha, agr-pacotes-epoca | cada pacote ensina a época da sua planta |
+| fato | agr-pacotes-epoca, agr-menu-sem-aviso | cada pacote ensina a época da sua planta; quem conhece a receita vê a época na dica do menu |
 
 ```tomada
 {"fala": "Agora, a saída: leia o pacote de sementes, e a época aparece ao plantar.",
@@ -251,13 +257,15 @@ Descrição: por que a batata do primeiro dia morre em agosto, como ver a Época
  "sons": [{"id": "page_flip_01", "causa": "pacote virado na mão"}],
  "entra_de": "corte",
  "bicho_acao": null,
- "costas": false}
+ "costas": false,
+ "exemplo": {"tipo": "passo", "partes": [{"palavra": "leia", "onde": "animacao", "ve": "ele lê o pacote de rabanete na mão"}, {"palavra": "época", "onde": "modal", "ve": "ÉPOCA DE PLANTIO"}]},
+ "termos": []}
 ```
 
 ### T4 · médio · julho é de rabanete
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Em julho, vá de rabanete: é um dos dois melhores meses dele, e dá para colher em trinta dias. | cultura que o iniciante planta no mês em que o jogo começa |
+| fala | Em julho, vá de rabanete: é um dos melhores meses dele, e dá para colher em trinta dias. | cultura que o iniciante planta no mês em que o jogo começa |
 | lugar | `cenario.horta`*, canteiro do rabanete (x 18–25, z 25) | fileira ao lado da batata |
 | luz | 16 h 42 → 16 h 48; exterior; verão; sol baixo a oeste, luz quente, sombra comprida nas fileiras | continuidade |
 | roupa | `personagem.sobrevivente`: jaqueta verde, camiseta clara, jeans, bota marrom, sem mochila | personagem fixo dos vídeos de dicas |
@@ -268,13 +276,13 @@ Descrição: por que a batata do primeiro dia morre em agosto, como ver a Época
 | chão | terra virando sulco | resultado da ação |
 | câmera | médio, de perfil, ele e a fileira, com a pá entrando na terra | o contato aparece e o plano muda em relação à T3 |
 | transição | corte: guardou o pacote e pegou a pá | item trocado fora de quadro |
-| duração | 7,3 s (19 palavras ÷ 2,6) | estimada; a voz real manda |
+| duração | 6,9 s (18 palavras ÷ 2,6) | estimada; a voz real manda |
 | som | `som.agricultura_e_pesca_player_farming_dig_furrow_throwel_01_ogg`* na pá entrando na terra | som do jogo para arar com a pá |
-| modal | B · `Q.bloco` (cel): "RABANETE · JULHO: MELHOR MÊS · COLHE EM 30 DIAS", verde; entra em "rabanete" e "trinta dias" | a dica prática |
+| modal | B · `Q.bloco` (conta): "RABANETE · JULHO: MELHOR MÊS · COLHE EM 30 DIAS", verde; entra em "rabanete" e "trinta dias" | a dica prática; o contador vai de 0 a 30 |
 | fato | agr-mes-rabanete, agr-inicio-julho | 144 h × 5 fases = 30 dias |
 
 ```tomada
-{"fala": "Em julho, vá de rabanete: é um dos dois melhores meses dele, e dá para colher em trinta dias.",
+{"fala": "Em julho, vá de rabanete: é um dos melhores meses dele, e dá para colher em trinta dias.",
  "lugar": "cenario.horta:canteiro_rabanete",
  "hora": [16.7, 16.8],
  "acoes": [{"acao": "DigTrowel", "de": 0, "alvo": "terra@21,25"}],
@@ -286,7 +294,9 @@ Descrição: por que a batata do primeiro dia morre em agosto, como ver a Época
  "sons": [{"id": "dig_furrow_throwel_01", "causa": "pá entra na terra"}],
  "entra_de": "corte",
  "bicho_acao": null,
- "costas": false}
+ "costas": false,
+ "exemplo": {"tipo": "numero", "partes": [{"palavra": "rabanete", "onde": "cena", "ve": "o rabanete na beira do canteiro que ele ara", "id": "objeto.redradish_ground"}, {"palavra": "trinta dias", "onde": "modal", "ve": "contador de 0 a 30 dias"}]},
+ "termos": []}
 ```
 
 ### T5 · médio · nasce mais forte
@@ -322,7 +332,9 @@ Descrição: por que a batata do primeiro dia morre em agosto, como ver a Época
  "sons": [{"id": "pz_getwater", "causa": "água cai do regador"}],
  "entra_de": "corte",
  "bicho_acao": null,
- "costas": false}
+ "costas": false,
+ "exemplo": {"tipo": "causa", "partes": [{"palavra": "melhor mês", "onde": "modal", "ve": "MELHOR MÊS"}, {"palavra": "mais saúde", "onde": "cena", "ve": "a fileira de rabanete brotou inteira e verde", "id": "vegetacao.plantio_Radishes_2"}]},
+ "termos": []}
 ```
 
 ### T6 · extra · plantar certo não basta
@@ -358,7 +370,9 @@ Descrição: por que a batata do primeiro dia morre em agosto, como ver a Época
  "sons": [],
  "entra_de": "corte",
  "bicho_acao": null,
- "costas": false}
+ "costas": false,
+ "exemplo": {"tipo": "mostra", "partes": [{"palavra": "mês certo", "onde": "cena", "ve": "a horta viva atrás dele", "id": "vegetacao.plantio_Tomato_6"}, {"palavra": "não basta", "onde": "animacao", "ve": "ele nega de frente"}]},
+ "termos": []}
 ```
 
 ### T7 · extra · o mês ruim mata
@@ -395,13 +409,15 @@ Descrição: por que a batata do primeiro dia morre em agosto, como ver a Época
  "entra_de": "corte",
  "reacoes": [{"tipo": "decepcao", "palavra": "morre"}],
  "bicho_acao": null,
- "costas": false}
+ "costas": false,
+ "exemplo": {"tipo": "causa", "partes": [{"palavra": "perde saúde", "onde": "cena", "ve": "os pés doentes no começo da fileira", "id": "vegetacao.plantio_Potatoes_5"}, {"palavra": "duas horas", "onde": "modal", "ve": "A CADA 2 H, −SAÚDE"}, {"palavra": "morre", "onde": "animacao", "ve": "ele abaixa no pé morto, no fim da fileira"}, {"palavra": "dois dias", "onde": "modal", "ve": "MORTA EM MENOS DE 2 DIAS"}]},
+ "termos": []}
 ```
 
 ### T8 · extra · mês de risco é sorteio
 | campo | decisão | motivo |
 |---|---|---|
-| fala | E no mês de risco, com a habilidade Agricultura em zero, mais da metade já nasce condenada: perde saúde em dobro. | fecha a família: bom, melhor, risco, ruim |
+| fala | E no mês de risco, com zero em Agricultura, a habilidade de plantar, mais da metade já nasce com menos saúde. | fecha a família: bom, melhor, risco, ruim |
 | lugar | `cenario.horta`*, fileira da cenoura (z 25, trecho x 27–34) | cenoura em julho é mês de risco |
 | luz | 17 h 39 → 17 h 45; exterior; verão; sol baixo a oeste, dourado, sombra comprida nas fileiras | continuidade |
 | roupa | `personagem.sobrevivente`: jaqueta verde, camiseta clara, jeans, bota marrom, sem mochila | personagem fixo dos vídeos de dicas |
@@ -414,24 +430,26 @@ Descrição: por que a batata do primeiro dia morre em agosto, como ver a Época
 | transição | corte: outra fileira; volta a julho | outra cultura |
 | duração | 8,1 s (21 palavras ÷ 2,6) | estimada; a voz real manda |
 | som | nenhum: só o ambiente | sem ação com som próprio |
-| modal | B · `Q.bloco` (barra): "MÊS DE RISCO · AGRICULTURA 0: MAIS DA METADE CONDENADA", vermelho; entra em "risco" e "Agricultura em zero" e "metade" | sorteio sem número novo |
-| fato | agr-risco-sorteio, agr-condenada-dobro | 11 em 20 com Agricultura 0; julho é o mês de risco da cenoura (referencias/dados-do-jogo/horta.md) |
+| modal | B · `Q.bloco` (barra): "MÊS DE RISCO · AGRICULTURA 0: MAIS DA METADE NASCE FRACA", vermelho; entra em "risco" e "zero em Agricultura" e "metade" | sorteio sem número novo |
+| fato | agr-risco-sorteio, agr-melhor-mes-saude | 11 em 20 nascem condenadas com Agricultura 0; condenada nasce com saúde 37–43, contra 47–53 na lua comum; julho é o mês de risco da cenoura (referencias/dados-do-jogo/horta.md) |
 
 ```tomada
-{"fala": "E no mês de risco, com a habilidade Agricultura em zero, mais da metade já nasce condenada: perde saúde em dobro.",
+{"fala": "E no mês de risco, com zero em Agricultura, a habilidade de plantar, mais da metade já nasce com menos saúde.",
  "lugar": "cenario.horta:canteiro_cenoura",
  "hora": [17.65, 17.75],
- "acoes": [{"acao": "Loot:low", "de": 0, "alvo": "cenoura@29,25"}, {"acao": "Emote:shrug", "palavra": "condenada", "alvo": "camera"}],
+ "acoes": [{"acao": "Loot:low", "de": 0, "alvo": "cenoura@29,25"}, {"acao": "Emote:shrug", "palavra": "menos saúde", "alvo": "camera"}],
  "maos_inicio": {"R": null, "L": null},
  "quem": ["S"],
  "camera": {"tipo": "alto", "excecao": "vista do alto: contar os 8 pés"},
- "modais": [{"palavra": "risco", "numeros": [], "nivel": "B"}, {"palavra": "Agricultura em zero", "numeros": ["0"], "nivel": "B"}, {"palavra": "metade", "numeros": [], "nivel": "B"}],
+ "modais": [{"palavra": "risco", "numeros": [], "nivel": "B"}, {"palavra": "zero em Agricultura", "numeros": ["0"], "nivel": "B"}, {"palavra": "metade", "numeros": [], "nivel": "B"}],
  "objetos": [{"id": "vegetacao.plantio_Carrots_3", "onde": "x 27–31, z 25", "estado": "doente"}, {"id": "vegetacao.plantio_Carrots_3", "onde": "x 32–34, z 25", "estado": "saudável"}, {"id": "objeto.gardenhoe", "onde": "26; 24,3"}],
  "passagem": "volta para julho: cenoura no mês de risco",
  "sons": [],
  "entra_de": "corte",
  "bicho_acao": null,
- "costas": false}
+ "costas": false,
+ "exemplo": {"tipo": "causa", "partes": [{"palavra": "zero em Agricultura", "onde": "modal", "ve": "AGRICULTURA 0"}, {"palavra": "metade", "onde": "cena", "ve": "5 dos 8 pés de cenoura fracos, 3 saudáveis", "id": "vegetacao.plantio_Carrots_3"}]},
+ "termos": [{"termo": "Agricultura", "explica": "a habilidade de plantar", "mostra": "modal"}]}
 ```
 
 ### T9 · fecho · a batata espera março
@@ -450,8 +468,8 @@ Descrição: por que a batata do primeiro dia morre em agosto, como ver a Época
 | transição | passagem: de julho para março | estação nova |
 | duração | 4,2 s (11 palavras ÷ 2,6) | estimada; a voz real manda |
 | som | `som.agricultura_e_pesca_player_farming_sow_seeds_01_ogg`* na semente caindo na terra | som do jogo |
-| modal | B · `Q.bloco` (cel): "JULHO: RABANETE ✓ · MARÇO: BATATA ✓", verde; entra em "rabanete" e "março" | a regra para salvar |
-| fato | agr-mes-rabanete, bat-meses | março é o melhor mês da batata |
+| modal | B · `Q.bloco` (lista): "JULHO: RABANETE ✓ · MARÇO: BATATA ✓", verde; entra em "rabanete" e "março" | a regra para salvar |
+| fato | agr-mes-rabanete, agr-mes-batata | os dois meses já foram ditos na T1 e na T4 |
 
 ```tomada
 {"fala": "Resumindo: em julho, plante rabanete e guarde a batata para março.",
@@ -467,13 +485,15 @@ Descrição: por que a batata do primeiro dia morre em agosto, como ver a Época
  "sons": [{"id": "sow_seeds_01", "causa": "semente cai na terra"}],
  "entra_de": "corte",
  "bicho_acao": null,
- "costas": false}
+ "costas": false,
+ "exemplo": {"tipo": "recap", "partes": [{"palavra": "rabanete", "onde": "cena", "ve": "os rabanetes colhidos no cesto", "id": "objeto.redradish_ground"}, {"palavra": "batata", "onde": "animacao", "ve": "ele semeia a batata em março"}, {"palavra": "março", "onde": "modal", "ve": "MARÇO: BATATA ✓"}]},
+ "termos": []}
 ```
 
 ### T10 · fecho · pergunta e envio
 | campo | decisão | motivo |
 |---|---|---|
-| fala | O que você plantou no seu primeiro dia? Manda pra quem plantou batata. | comentário e envio |
+| fala | O que você plantou no primeiro dia? Manda pra quem plantou batata. | comentário e envio |
 | lugar | `cenario.horta`*, beira do canteiro de batata (x 23, z 28) | horta inteira atrás |
 | luz | 18 h 00 → 18 h 03; exterior; fim de tarde de março, sol quase se pondo | a estação mudou: é primavera |
 | roupa | `personagem.sobrevivente`: jaqueta verde, camiseta clara, jeans, bota marrom, sem mochila | personagem fixo dos vídeos de dicas |
@@ -484,13 +504,13 @@ Descrição: por que a batata do primeiro dia morre em agosto, como ver a Época
 | chão | trilha de terra | piso do mapa |
 | câmera | perto nele e sobe até a horta inteira | último plano sobe (G6) |
 | transição | corte: levantou e guardou o pacote | mão livre |
-| duração | 5,0 s (13 palavras ÷ 2,6) | estimada; a voz real manda |
+| duração | 4,6 s (12 palavras ÷ 2,6) | estimada; a voz real manda |
 | som | nenhum: só o ambiente | fim limpo |
 | modal | sem modal: pergunta e envio | a pergunta fica com a voz |
 | fato | nenhum: chamada final | não afirma regra do jogo |
 
 ```tomada
-{"fala": "O que você plantou no seu primeiro dia? Manda pra quem plantou batata.",
+{"fala": "O que você plantou no primeiro dia? Manda pra quem plantou batata.",
  "lugar": "cenario.horta:canteiro_batata_beira",
  "hora": [18.0, 18.05],
  "acoes": [{"acao": "Emote:wavehi", "palavra": "Manda", "alvo": "camera"}],
@@ -503,7 +523,9 @@ Descrição: por que a batata do primeiro dia morre em agosto, como ver a Época
  "sons": [],
  "entra_de": "corte",
  "bicho_acao": null,
- "costas": false}
+ "costas": false,
+ "exemplo": "nenhum: pergunta e envio; a regra já foi recapitulada na T9",
+ "termos": []}
 ```
 
 ## Voz (ElevenLabs)
@@ -511,19 +533,19 @@ Gerar só com o ok do Bruno. Um parágrafo por degrau.
 
 [curioso] O jogo começa em julho. Plantou batata? Em agosto ela já está morta.
 
-[calmo] Primeiro, o básico: cada planta tem os meses certos para ir para a terra.
+[calmo] Primeiro, o básico: cada planta tem seus meses. A batata, por exemplo, você planta em março.
 O menu Semear deixa plantar no mês errado. Quem está começando não recebe nenhum aviso.
 
 [direto] Agora, a saída: leia o pacote de sementes, e a época aparece ao plantar.
-Em julho, vá de rabanete: é um dos dois melhores meses dele, e dá para colher em trinta dias.
+Em julho, vá de rabanete: é um dos melhores meses dele, e dá para colher em trinta dias.
 No melhor mês, a planta costuma nascer com mais saúde.
 
 [sério] Mas tem uma parte que quase ninguém conta: plantar no mês certo não basta.
 No mês ruim dela, quase toda planta ao ar livre perde saúde a cada duas horas e morre em menos de dois dias.
-E no mês de risco, com a habilidade Agricultura em zero, mais da metade já nasce condenada: perde saúde em dobro.
+E no mês de risco, com zero em Agricultura, a habilidade de plantar, mais da metade já nasce com menos saúde.
 
 [confiante] Resumindo: em julho, plante rabanete e guarde a batata para março.
-O que você plantou no seu primeiro dia? Manda pra quem plantou batata.
+O que você plantou no primeiro dia? Manda pra quem plantou batata.
 
 ## Ideias para outros vídeos
 - Cenoura e Couve resistem ao mês ruim depois de crescer: até quando dá para arriscar?

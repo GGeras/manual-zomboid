@@ -18,8 +18,8 @@ tomadas: aguardando — revisor-roteiro SEM ACHADO em 22/12 (10 tomadas, T0–T9
 
 **Gancho:** "Você tem quarenta carnes no freezer, a energia cai, e em pouco mais de quatro dias tudo está podre."
 **Virada (capa):** congelar não rejuvenesce: a carne volta de onde parou
-**Regra prática:** congele a carne no primeiro dia e guarde batata para o corte de energia.
-**Duração:** 168 palavras ÷ 2,6 = 65 s de voz + 8,8 s de pausas = 74 s; 10 tomadas.
+**Regra prática:** congele a carne ainda fresca e guarde batata para o corte de energia.
+**Duração:** 165 palavras ÷ 2,6 = 63 s de voz + 8,8 s de pausas = 72 s; 10 tomadas.
 
 ## Por que este ângulo
 - **"Comida que estraga" foi tema fraco** (`canal/regras-conteudo-redes.md` §4). Aqui o assunto é o **estoque com data para sumir**: 40 carnes, 1 h 30 para descongelar, 4 dias para apodrecer.
@@ -46,7 +46,7 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
 | 45,1 | **virada**: congelar guarda a idade |
 | 52,0 | 4 contra 280 dias |
 | 58,5 | regra, pergunta e envio |
-| 66,6 | fim da voz |
+| 65,4 | fim da voz |
 
 ## Elenco do catálogo
 `*` = não aprovado na Central em 22/12. `jogo:` = existe no jogo, falta trazer pelo pipeline.
@@ -111,7 +111,8 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
  "fontes": [{"id": "objeto.lamp", "acesa": true}, {"id": "objeto.lantern_hurricane", "acesa": false, "apagada": "ainda há energia"}],
  "derivados": [{"numero": 40, "motivo": "freezer 20 ÷ Carne Bovina 0,5"}],
  "sons": [{"id": "jogo:OpenFridge", "causa": "abre a porta"}, {"id": "jogo:PutItemInFridge", "causa": "a carne entra"}, {"id": "som.casa_e_construcao_fridgehum_ogg", "causa": "zumbido da geladeira ligada"}],
- "entra_de": "abertura"}
+ "entra_de": "abertura",
+ "exemplo": {"tipo": "causa", "partes": [{"palavra": "freezer", "onde": "cena", "id": "objeto.beef", "ve": "o freezer aberto, cheio de carne"}, {"palavra": "quatro", "onde": "modal", "ve": "+4 DIAS entra depois das 40 carnes"}, {"palavra": "podre", "onde": "modal", "ve": "o ícone da carne vira o da carne podre"}]}}
 ```
 
 ### T1 · fácil · três estados
@@ -130,7 +131,7 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
 | transição | corte: foi até a mesa | troca com motivo |
 | duração | 4,2 s | palavras ÷ 2,6; acertar pela voz |
 | som | `som.casa_e_construcao_fridgehum_ogg`* zumbido da geladeira ligada | no quadro da ação |
-| modal | B · `Q.bloco`: FRESCO · NÃO FRESCO · PODRE em "três" | entra na palavra |
+| modal | B · `Q.bloco`: FRESCO · NÃO FRESCO · PODRE (cada nome na sua palavra) em "três" | entra na palavra |
 | fato | est-estados | sem conta |
 
 ```tomada
@@ -147,7 +148,8 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
  "objetos": [{"id": "movel.furniture_tables_high_01_8", "onde": "cozinha@9,18"}, {"id": "objeto.beef", "onde": "mesa@8.7,18.1", "estado": "Fresco"}, {"id": "objeto.beef", "onde": "mesa@9,18.1", "estado": "Não Fresco: mesma malha, separada"}, {"id": "objeto.beefrotten", "onde": "mesa@9.3,18.1", "estado": "Podre"}, {"id": "objeto.lamp", "onde": "bancada@7,20", "estado": "acesa"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@9.3,18.5", "estado": "apagado: ainda há energia"}],
  "fontes": [{"id": "objeto.lamp", "acesa": true}, {"id": "objeto.lantern_hurricane", "acesa": false, "apagada": "ainda há energia"}],
  "sons": [{"id": "som.casa_e_construcao_fridgehum_ogg", "causa": "zumbido da geladeira ligada"}],
- "entra_de": "corte"}
+ "entra_de": "corte",
+ "exemplo": {"tipo": "mostra", "partes": [{"palavra": "Fresco", "onde": "cena", "id": "objeto.beef", "ve": "a 1ª carne da mesa"}, {"palavra": "Não Fresco", "onde": "modal", "ve": "o nome do estado, em amarelo, entre os outros dois"}, {"palavra": "Podre", "onde": "cena", "id": "objeto.beefrotten", "ve": "a carne podre na ponta da mesa"}]}}
 ```
 
 ### T2 · fácil · o prazo da carne
@@ -166,7 +168,7 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
 | transição | mistura: baixa o braço e pega | troca com motivo |
 | duração | 6,2 s | palavras ÷ 2,6; acertar pela voz |
 | som | `som.casa_e_construcao_fridgehum_ogg`* zumbido da geladeira ligada | no quadro da ação |
-| modal | B · `Q.bloco`: barra CARNE BOVINA: 2 dias verde + 2 dias amarelo, até o 4 PODRE em "dois" | entra na palavra |
+| modal | B · `Q.bloco`: CARNE BOVINA: contador de dias 0 → 2 (verde) em "dois", 2 → 4 (amarelo; no 4 vira PODRE, verde-mofo) em "quarto" | entra na palavra |
 | fato | comida-carne-bovina | sem conta |
 
 ```tomada
@@ -183,7 +185,8 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
  "objetos": [{"id": "movel.furniture_tables_high_01_8", "onde": "cozinha@9,18"}, {"id": "objeto.beef", "onde": "mesa@8.7,18.1", "estado": "a que ele pega"}, {"id": "objeto.beef", "onde": "mesa@9,18.1", "estado": "Não Fresco"}, {"id": "objeto.beefrotten", "onde": "mesa@9.3,18.1"}, {"id": "objeto.lamp", "onde": "bancada@7,20", "estado": "acesa"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@9.3,18.5", "estado": "apagado: ainda há energia"}],
  "fontes": [{"id": "objeto.lamp", "acesa": true}, {"id": "objeto.lantern_hurricane", "acesa": false, "apagada": "ainda há energia"}],
  "sons": [{"id": "som.casa_e_construcao_fridgehum_ogg", "causa": "zumbido da geladeira ligada"}],
- "entra_de": "T1.fim"}
+ "entra_de": "T1.fim",
+ "exemplo": {"tipo": "numero", "partes": [{"palavra": "dois", "onde": "modal", "ve": "contador de dias sobe de 0 a 2, em verde"}, {"palavra": "quarto", "onde": "modal", "ve": "o contador sobe de 2 a 4 em amarelo (Não Fresco) e, no 4, vira PODRE em verde-mofo"}, {"palavra": "podre", "onde": "cena", "id": "objeto.beefrotten", "ve": "a carne podre ao lado da fresca"}]}}
 ```
 
 ### T3 · médio · geladeira ligada
@@ -202,7 +205,7 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
 | transição | corte: andou até a geladeira | troca com motivo |
 | duração | 6,9 s | palavras ÷ 2,6; acertar pela voz |
 | som | `jogo:OpenFridge` abre a porta; `jogo:PutItemInFridge` a carne entra; `som.casa_e_construcao_fridgehum_ogg`* zumbido da geladeira ligada; `jogo:CloseFridge` fecha a porta | no quadro da ação |
-| modal | B · `Q.bloco`: FORA 2 DIAS · GELADEIRA 10 DIAS (duas barras) · selo ×5 em "cinco" | entra na palavra |
+| modal | B · `Q.bloco`: selo ×5 · FORA 2 DIAS em "dois" · GELADEIRA contador 2 → 10 DIAS em "dez" em "cinco" | entra na palavra |
 | fato | est-geladeira, comida-carne-bovina | 2 ÷ 0,2 = 10 |
 
 ```tomada
@@ -219,7 +222,8 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
  "objetos": [{"id": "movel.appliances_refrigeration_01_0", "onde": "parede sul@6,20"}, {"id": "objeto.eggcarton", "onde": "geladeira@6,20", "dentro": "movel.appliances_refrigeration_01_0"}, {"id": "movel.appliances_cooking_01_12", "onde": "parede sul@8,20"}, {"id": "objeto.lamp", "onde": "bancada@7,20", "estado": "acesa"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@9.3,18.5", "estado": "apagado: ainda há energia"}],
  "fontes": [{"id": "objeto.lamp", "acesa": true}, {"id": "objeto.lantern_hurricane", "acesa": false, "apagada": "ainda há energia"}],
  "sons": [{"id": "jogo:OpenFridge", "causa": "abre a porta"}, {"id": "jogo:PutItemInFridge", "causa": "a carne entra"}, {"id": "som.casa_e_construcao_fridgehum_ogg", "causa": "zumbido da geladeira ligada"}, {"id": "jogo:CloseFridge", "causa": "fecha a porta"}],
- "entra_de": "corte"}
+ "entra_de": "corte",
+ "exemplo": {"tipo": "numero", "partes": [{"palavra": "geladeira", "onde": "cena", "id": "movel.appliances_refrigeration_01_0", "ve": "a carne entra na geladeira ligada"}, {"palavra": "dois", "onde": "modal", "ve": "FORA: 2 dias, parado"}, {"palavra": "dez", "onde": "modal", "ve": "GELADEIRA: contador sobe de 2 a 10 dias"}]}}
 ```
 
 ### T4 · médio · congelar para o relógio
@@ -255,7 +259,8 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
  "objetos": [{"id": "movel.appliances_refrigeration_01_0", "onde": "parede sul@6,20"}, {"id": "objeto.beef", "onde": "freezer@6,20", "estado": "cheio", "dentro": "movel.appliances_refrigeration_01_0"}, {"id": "movel.fixtures_counters_01_26", "onde": "parede sul@10,20"}, {"id": "objeto.lamp", "onde": "bancada@7,20", "estado": "acesa"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@9.3,18.5", "estado": "apagado: ainda há energia"}],
  "fontes": [{"id": "objeto.lamp", "acesa": true}, {"id": "objeto.lantern_hurricane", "acesa": false, "apagada": "ainda há energia"}],
  "sons": [{"id": "jogo:OpenFridge", "causa": "abre a porta"}, {"id": "jogo:PutItemInFridge", "causa": "a carne entra"}, {"id": "jogo:CloseFridge", "causa": "fecha a porta"}],
- "entra_de": "corte"}
+ "entra_de": "corte",
+ "exemplo": {"tipo": "causa", "partes": [{"palavra": "freezer", "onde": "cena", "id": "objeto.beef", "ve": "a carne entra no freezer, em cima"}, {"palavra": "quatro", "onde": "modal", "ve": "4 HORAS → CONGELADO"}, {"palavra": "envelhecer", "onde": "modal", "ve": "IDADE PARADA"}]}}
 ```
 
 ### T5 · médio · a energia cai
@@ -291,7 +296,8 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
  "objetos": [{"id": "movel.appliances_refrigeration_01_0", "onde": "parede sul@6,20"}, {"id": "movel.furniture_tables_high_01_8", "onde": "cozinha@9,18"}, {"id": "objeto.lamp", "onde": "bancada@7,20", "estado": "apaga em \"cai\""}, {"id": "objeto.lantern_hurricane", "onde": "mesa@9.3,18.5", "estado": "apagado; ele acende na passagem para T6"}],
  "fontes": [{"id": "objeto.lamp", "acesa": true, "apaga": 4.6}, {"id": "objeto.lantern_hurricane", "acesa": false, "apagada": "a energia só cai no meio da fala; ele acende na passagem para T6"}],
  "sons": [{"id": "som.casa_e_construcao_fridgehum_ogg", "causa": "o zumbido para em \"cai\""}],
- "entra_de": "corte"}
+ "entra_de": "corte",
+ "exemplo": {"tipo": "causa", "partes": [{"palavra": "cai", "onde": "cena", "id": "objeto.lamp", "ve": "a luminária apaga e ele se assusta"}, {"palavra": "catorze", "onde": "modal", "ve": "CORTE DE ENERGIA · DIA 14 A 30"}]}}
 ```
 
 ### T6 · extra · descongela em 1 h 30
@@ -302,7 +308,7 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
 | luz | 13 h 12 → 14 h 42; sol de verão mais de lado; luminária apagada (sem energia); lampião aceso na mesa (até 3 m) | a hora só avança; fonte do jogo |
 | roupa | `personagem.sobrevivente` (jaqueta verde, camiseta clara, jeans, bota marrom), sem mochila | personagem fixo (CLAUDE.md 4.3) |
 | mão | vazia; tira `objeto.beef` do freezer com a direita | item pousado antes do gesto |
-| animação | `Loot:high` em "descongela"; reação do kit: nojo em "descongela" | abre o freezer, tira a carne e recua o rosto (careta: reação de cabeça, o modelo não tem boca nem pálpebra) |
+| animação | `Loot:high` em "descongela"; reação do kit: decepção em "descongela" | abre o freezer, tira a carne e baixa a cabeça: ela volta a envelhecer, mas ainda não estragou |
 | animais | nenhum: o item é o assunto | não disputa o olho |
 | objetos | `movel.appliances_refrigeration_01_0` parede sul@6,20; `objeto.beef` freezer@6,20 (descongelada); `movel.appliances_cooking_01_12` parede sul@8,20; `objeto.lamp` bancada@7,20 (apagada: sem energia); `objeto.lantern_hurricane` mesa@9.3,18.5 (acende no começo da tomada) | 3 ou mais objetos do lugar, apoiados na superfície |
 | chão | piso de cozinha | piso real do mapa |
@@ -330,7 +336,8 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
  "sons": [{"id": "jogo:OpenFridge", "causa": "abre a porta"}, {"id": "jogo:CloseFridge", "causa": "fecha a porta"}],
  "entra_de": "corte",
  "transicao": {"tipo": "corte", "motivo": "passagem de 1 h 30: o tempo de descongelar falado"},
- "reacoes": [{"tipo": "nojo", "palavra": "descongela"}]}
+ "reacoes": [{"tipo": "decepcao", "palavra": "descongela"}],
+ "exemplo": {"tipo": "causa", "partes": [{"palavra": "Sem energia", "onde": "cena", "id": "objeto.lamp", "ve": "a luminária apagada na bancada"}, {"palavra": "descongela", "onde": "animacao", "ve": "tira a carne do freezer e baixa a cabeça"}, {"palavra": "uma hora", "onde": "modal", "ve": "1 H 30 → DESCONGELADA"}, {"palavra": "envelhecer", "onde": "modal", "ve": "VOLTA A ENVELHECER"}]}}
 ```
 
 ### T7 · extra · de onde parou
@@ -366,7 +373,8 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
  "objetos": [{"id": "movel.furniture_tables_high_01_8", "onde": "cozinha@9,18"}, {"id": "objeto.beef", "onde": "mesa@8.7,18.1", "estado": "a que ele pousa"}, {"id": "objeto.beefrotten", "onde": "mesa@9.1,18.1"}, {"id": "objeto.lamp", "onde": "bancada@7,20", "estado": "apagada: sem energia"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@9.3,18.5", "estado": "aceso"}],
  "fontes": [{"id": "objeto.lamp", "acesa": false, "apagada": "a energia caiu em T5"}, {"id": "objeto.lantern_hurricane", "acesa": true}],
  "sons": [{"id": "som.ambiente_e_clima_ambientinsidewind_ogg", "causa": "casa sem o zumbido da geladeira"}],
- "entra_de": "corte"}
+ "entra_de": "corte",
+ "exemplo": {"tipo": "certo-errado", "partes": [{"palavra": "primeiro", "onde": "cena", "id": "objeto.beef", "ve": "a carne que congelou no primeiro dia, ainda boa"}, {"palavra": "já era", "onde": "cena", "id": "objeto.beefrotten", "ve": "a que congelou quase podre: podre na mesa"}]}}
 ```
 
 ### T8 · extra · a batata segura
@@ -385,7 +393,7 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
 | transição | corte: foi até a bancada | troca com motivo |
 | duração | 6,5 s | palavras ÷ 2,6; acertar pela voz |
 | som | `som.ambiente_e_clima_ambientinsidewind_ogg`* casa sem o zumbido da geladeira | no quadro da ação |
-| modal | B · `Q.bloco`: CARNE 4 DIAS · BATATA 280 DIAS (duas barras) em "duzentos" | entra na palavra |
+| modal | B · `Q.bloco`: CARNE 4 DIAS · BATATA contador 0 → 280 DIAS em "duzentos" | entra na palavra |
 | fato | est-batata | sem conta |
 
 ```tomada
@@ -403,13 +411,14 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
  "fontes": [{"id": "objeto.lamp", "acesa": false, "apagada": "a energia caiu em T5"}, {"id": "objeto.lantern_hurricane", "acesa": true}],
  "derivados": [{"numero": 4, "motivo": "prazo da carne falado em T2"}],
  "sons": [{"id": "som.ambiente_e_clima_ambientinsidewind_ogg", "causa": "casa sem o zumbido da geladeira"}],
- "entra_de": "corte"}
+ "entra_de": "corte",
+ "exemplo": {"tipo": "numero", "partes": [{"palavra": "batata", "onde": "cena", "id": "objeto.potato_ground", "ve": "a batata na mão, tirada da bancada"}, {"palavra": "duzentos", "onde": "modal", "ve": "BATATA: contador sobe de 0 a 280 dias, com CARNE 4 DIAS ao lado"}]}}
 ```
 
 ### T9 · fecho · regra e envio
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Resumindo: congele a carne no primeiro dia e guarde batata. Quantas carnes você já perdeu? Manda pra quem só estoca carne. | regra + pergunta + envio |
+| fala | Resumindo: congele carne fresca e guarde batata. Quantas carnes você já perdeu? Manda pra quem só estoca carne. | regra + pergunta + envio |
 | lugar | `cenario.sb_casaSuburbio`*, cozinha@8,18.5 | o assunto e o lugar no mesmo quadro |
 | luz | 15 h 18 → 15 h 24; sol de verão mais de lado; luminária apagada (sem energia); lampião aceso na mesa (até 3 m) | a hora só avança; fonte do jogo |
 | roupa | `personagem.sobrevivente` (jaqueta verde, camiseta clara, jeans, bota marrom), sem mochila | personagem fixo (CLAUDE.md 4.3) |
@@ -420,13 +429,13 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
 | chão | piso de cozinha | piso real do mapa |
 | câmera | sobe e abre até o lugar inteiro: da cozinha até a casa inteira sem luz | tipo diferente da tomada anterior |
 | transição | corte: meio da cozinha | troca com motivo |
-| duração | 8,1 s | palavras ÷ 2,6; acertar pela voz |
+| duração | 6,9 s | palavras ÷ 2,6; acertar pela voz |
 | som | `som.ambiente_e_clima_ambientinsidewind_ogg`* casa sem energia | no quadro da ação |
-| modal | C · `Q.bloco`: CONGELE NO DIA 1 em "congele" | entra na palavra |
+| modal | C · `Q.bloco`: CONGELE AINDA FRESCA em "congele" | entra na palavra |
 | fato | est-idade-guardada, est-batata | sem conta |
 
 ```tomada
-{"fala": "Resumindo: congele a carne no primeiro dia e guarde batata. Quantas carnes você já perdeu? Manda pra quem só estoca carne.",
+{"fala": "Resumindo: congele carne fresca e guarde batata. Quantas carnes você já perdeu? Manda pra quem só estoca carne.",
  "lugar": "cenario.sb_casaSuburbio:cozinha@8,18.5",
  "hora": [15.3, 15.4],
  "acoes": [{"acao": "Emote:shrug", "palavra": "Quantas", "alvo": "camera"}, {"acao": "Emote:wavehi", "palavra": "Manda", "alvo": "camera"}],
@@ -438,9 +447,9 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
  "modais": [{"palavra": "congele", "numeros": [], "nivel": "C"}],
  "objetos": [{"id": "movel.appliances_refrigeration_01_0", "onde": "parede sul@6,20"}, {"id": "movel.fixtures_counters_01_26", "onde": "parede sul@10,20"}, {"id": "movel.furniture_tables_high_01_8", "onde": "cozinha@9,18"}, {"id": "objeto.potato_ground", "onde": "bancada@10,20"}, {"id": "objeto.lamp", "onde": "bancada@7,20", "estado": "apagada: sem energia"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@9.3,18.5", "estado": "aceso"}],
  "fontes": [{"id": "objeto.lamp", "acesa": false, "apagada": "a energia caiu em T5"}, {"id": "objeto.lantern_hurricane", "acesa": true}],
- "derivados": [{"numero": 1, "motivo": "\"primeiro dia\" da fala"}],
  "sons": [{"id": "som.ambiente_e_clima_ambientinsidewind_ogg", "causa": "casa sem energia"}],
- "entra_de": "corte"}
+ "entra_de": "corte",
+ "exemplo": {"tipo": "recap", "partes": [{"palavra": "congele", "onde": "cena", "id": "movel.appliances_refrigeration_01_0", "ve": "o freezer, onde a carne tem de entrar ainda fresca"}, {"palavra": "batata", "onde": "cena", "id": "objeto.potato_ground", "ve": "as batatas na bancada"}]}}
 ```
 
 ## Modais
@@ -449,15 +458,15 @@ Todas com `Q.bloco` (ícone + título; barras pela linha `barra`). Máximo de 2 
 | T | palavra | componente | conteúdo | ícone | cor | nível |
 |---|---|---|---|---|---|---|
 | T0 | quarenta | `Q.bloco` | 40 CARNES → +4 DIAS → PODRE (cada parte na sua palavra) | `Item_BeefLoin` → `Item_BeefLoinRotten` | verde-mofo → vermelho | A |
-| T1 | três | `Q.bloco` | FRESCO · NÃO FRESCO · PODRE | `Item_BeefLoin` | verde · amarelo · verde-mofo | B |
-| T2 | dois | `Q.bloco` | barra CARNE BOVINA: 2 dias verde + 2 dias amarelo, até o 4 PODRE | `Item_BeefLoin` | verde / amarelo | B |
-| T3 | cinco | `Q.bloco` | FORA 2 DIAS · GELADEIRA 10 DIAS (duas barras) · selo ×5 | `Item_BeefLoin` + `movel.appliances_refrigeration_01_0` | verde | B |
+| T1 | três | `Q.bloco` | FRESCO · NÃO FRESCO · PODRE (cada nome na sua palavra) | `Item_BeefLoin` | verde · amarelo · verde-mofo | B |
+| T2 | dois | `Q.bloco` | CARNE BOVINA: contador de dias 0 → 2 (verde) em "dois", 2 → 4 (amarelo; no 4 vira PODRE, verde-mofo) em "quarto" | `Item_BeefLoin` | verde → amarelo → verde-mofo | B |
+| T3 | cinco | `Q.bloco` | selo ×5 · FORA 2 DIAS em "dois" · GELADEIRA contador 2 → 10 DIAS em "dez" | `Item_BeefLoin` + `movel.appliances_refrigeration_01_0` | verde | B |
 | T4 | quatro | `Q.bloco` | 4 HORAS → CONGELADO · IDADE PARADA | `Item_BeefLoin` | azul-gelo | B |
 | T5 | catorze | `Q.bloco` | CORTE DE ENERGIA · DIA 14 A 30 · APOCALIPSE | `Item_Generator` | vermelho | B |
 | T6 | uma | `Q.bloco` | 1 H 30 → DESCONGELADA · VOLTA A ENVELHECER | `Item_BeefLoin` | vermelho | B |
 | T7 | primeiro | `Q.bloco` | duas barras: CONGELOU NO DIA 1 (sobra quase tudo) · CONGELOU QUASE PODRE (sobra um fio) | `Item_BeefLoin` | verde / verde-mofo | A |
-| T8 | duzentos | `Q.bloco` | CARNE 4 DIAS · BATATA 280 DIAS (duas barras) | `Item_Potato` | verde | B |
-| T9 | congele | `Q.bloco` | CONGELE NO DIA 1 | `Item_BeefLoin` | verde | C |
+| T8 | duzentos | `Q.bloco` | CARNE 4 DIAS · BATATA contador 0 → 280 DIAS | `Item_Potato` | verde | B |
+| T9 | congele | `Q.bloco` | CONGELE AINDA FRESCA | `Item_BeefLoin` | verde | C |
 
 ## Capa
 - **Título:** linha 1 `CARNE CONGELADA`, linha 2 `NÃO REJUVENESCE`.
@@ -523,7 +532,7 @@ Mas tudo isso pede energia, e no modo de jogo Apocalipse ela cai entre o dia cat
 E volta de onde parou: se congelou no primeiro dia, ainda dura; se congelou quase podre, já era.
 Quem segura a base é a batata: fora da geladeira, só apodrece em duzentos e oitenta dias.
 
-[confiante] Resumindo: congele a carne no primeiro dia e guarde batata. Quantas carnes você já perdeu? Manda pra quem só estoca carne.
+[confiante] Resumindo: congele carne fresca e guarde batata. Quantas carnes você já perdeu? Manda pra quem só estoca carne.
 
 ## Ideias para outros vídeos
 - O que nunca vence: lata fechada, cereal e feijão seco (`comida-lata-fechada`, `comida-cereal`, `comida-feijao-preto-seco`).

@@ -5,18 +5,18 @@ responsavel: bruno
 status: validado
 nicho: Estrada e viagem
 build: B42.22
-fatos: [hab-xp-nivel, xp-barra-nivel, perso-forca-aptidao-inicial, xp-fisico-ponto-partida, perk-textos, xp-corpo-a-corpo, xp-movimento]
+fatos: [hab-xp-nivel, perso-forca-aptidao-inicial, armcc-nivel-arma, perk-textos, xp-barra-nivel, xp-fisico-ponto-partida, xp-corpo-a-corpo, xp-movimento]
 luz: 6 h 36 a 8 h 15, exterior, sol nascendo a leste, amanhecer frio, lilás; sem fonte artificial
 estacao: outono
 acao: carregar peso e lutar (animacao.s_walk_bag e animacao.s_attackbat)
-destaque: nível A em T0 (30.000 vs 32.775) e T5 (barra do nível 5), dourado #FFD166 só na modal
+destaque: nível A em T0 (30.000 vs 32.775) e T6 (barra do nível 5), dourado #FFD166 só na modal
 variacoes: objeto.barreira_concreto, objeto.barril_transito, veiculo.car_pickupvancrash_left
-tomadas: aguardando — revisor-roteiro SEM ACHADO em 22/12 (10 tomadas, T0–T9); falta conferir_roteiro.py, que roda com o cfg
+tomadas: aguardando — revisor-roteiro SEM ACHADO em 22/12 (11 tomadas, T0–T10); falta conferir_roteiro.py, que roda com o cfg
 ---
 
 # EP61 — O nível que vale dez · ROTEIRO v1
 
-**Gancho:** "O primeiro nível de Força que você sobe custa quase o mesmo que levar a habilidade Machados do zero ao dez."
+**Gancho:** "O primeiro nível de Força que você sobe custa quase o mesmo que levar Machados do zero ao dez."
 **Virada (capa):** NÍVEL 5 NÃO É METADE
 **Regra prática:** lute e ande carregado; Força sobe aos poucos.
 
@@ -27,106 +27,129 @@ tomadas: aguardando — revisor-roteiro SEM ACHADO em 22/12 (10 tomadas, T0–T9
 - Proteína e Força ficam para outro vídeo: não couberam na duração.
 - Inédito: o preço de cada nível, as duas tabelas e o engano do nível 5.
 - O gancho da pauta "quinze vezes mais" (487.500 contra 32.775) foi trocado: o personagem começa no nível 5, então ninguém paga os 487.500 inteiros.
-- O gancho vale para quem começa no nível 5. Com traço ou profissão o ponto de partida muda, e a T4 diz isso.
+- O gancho vale para quem começa no nível 5. Com traço ou profissão o ponto de partida muda, e a T5 diz isso.
 
 ## Curva de retenção
-T0 choque (um nível = dez níveis) · T1 e T2 a escada comum · T3 segunda tabela, mais cara · T4 alívio (começa no 5) · T5 virada · T6 paga o gancho · T7 e T8 de onde vem a XP · T9 resumo e pergunta.
+T0 choque (um nível = dez níveis) · T1 os dois nomes do gancho · T2 e T3 a escada comum · T4 a tabela mais cara · T5 alívio (começa no 5) · T6 virada · T7 paga o gancho · T8 e T9 de onde vem a XP · T10 resumo e pergunta.
 
 ## Decupagem
 
 ### T0 · gancho · um nível pelo preço de dez
 | campo | decisão | motivo |
 |---|---|---|
-| fala | O primeiro nível de Força que você sobe custa quase o mesmo que levar a habilidade Machados do zero ao dez. | surpresa com comparação que qualquer um entende |
+| fala | O primeiro nível de Força que você sobe custa quase o mesmo que levar Machados do zero ao dez. | surpresa com comparação que qualquer um entende |
 | lugar | `cenario.estrada`*, no meio do engavetamento, x 28,6 z 14,6 | o lugar inteiro no 1º quadro |
 | luz | 6 h 36 a 6 h 39; sol nascendo a leste, rasteiro; amanhecer frio, lilás; exterior | a hora só avança; sol, cor e sombra andam juntos |
 | roupa | `personagem.sobrevivente`*: jaqueta verde, camiseta clara, jeans e bota marrom, sem mochila | personagem fixo dos vídeos de dicas |
 | mão | `objeto.baseballbat` na direita | arma da luta |
 | animação | `animacao.s_attackbat` (zumbi.02) | a luta é uma das fontes de Força |
 | animais | nenhum: o `zumbi.02` é o alvo | nada tira o olho dele |
-| objetos | `veiculo.car_pickupvancrash_left` ((31, 12), batida); `veiculo.car_carstationwagonsmash_front` ((26, 16), batida); `veiculo.car_suvcrash_rear` ((22, 12), batida); `vegetacao.d_floorleaves_1_0` (folhas secas no acostamento) | estrada parada, outono |
+| objetos | `veiculo.car_pickupvancrash_left` ((31, 12), batida); `veiculo.car_carstationwagonsmash_front` ((26, 16), batida); `veiculo.car_suvcrash_rear` ((22, 12), batida); `objeto.duffelbag_ground` ((24.2, 18.3), no acostamento); `vegetacao.d_floorleaves_1_0` (folhas secas no acostamento) | estrada parada, outono |
 | chão | asfalto rachado com manchas de sangue | é o piso do mapa nesse ponto |
 | câmera | abre do alto sobre os carros por 1,5 s e desce até o plano médio, de lado | lugar antes do assunto |
 | transição | corte: sai da abertura | lugar novo |
-| duração | 8,1 s | 21 palavras ÷ 2,6 |
+| duração | 7,3 s | 19 palavras ÷ 2,6 |
 | som | `som.combate_bathit_wav`* (taco no zumbi) | som só com causa no quadro |
-| modal | A · `Q.bloco` "XP PEDIDA": FORÇA, 1 NÍVEL 30.000 "vs" MACHADOS, 0 A 10 32.775 | o choque é o tamanho dos dois números |
-| fato | hab-xp-nivel, perso-forca-aptidao-inicial | nível 6 = 30.000; soma comum = 32.775; vale para quem começa no 5 |
+| modal | A · `Q.bloco` "XP PEDIDA", 2 cel: FORÇA, 1 NÍVEL: 30.000 "vs" MACHADOS, 0 A 10: 32.775 | o choque é o tamanho dos dois números |
+| fato | hab-xp-nivel, perso-forca-aptidao-inicial, armcc-nivel-arma | nível 6 = 30.000; soma comum = 32.775; vale para quem começa no 5; Machados é a habilidade dos machados |
 
 ```tomada
-{"fala": "O primeiro nível de Força que você sobe custa quase o mesmo que levar a habilidade Machados do zero ao dez.", "lugar": "cenario.estrada:engavetamento@28.6,14.6", "hora": [6.6, 6.65], "acoes": [{"acao": "animacao.s_attackbat", "alvo": "zumbi.02", "pega": {}, "larga": {}}], "maos_inicio": {"R": "objeto.baseballbat", "L": null}, "quem": ["S", "zumbi.02"], "bicho_acao": null, "costas": false, "camera": {"tipo": "alto-desce", "excecao": "vista do alto 1,5 s (C5)"}, "modais": [{"palavra": "Força", "numeros": ["30000"], "nivel": "A"}, {"palavra": "Machados", "numeros": ["32775"], "nivel": "A"}], "objetos": [{"id": "veiculo.car_pickupvancrash_left", "onde": "(31, 12), batida"}, {"id": "veiculo.car_carstationwagonsmash_front", "onde": "(26, 16), batida"}, {"id": "veiculo.car_suvcrash_rear", "onde": "(22, 12), batida"}, {"id": "vegetacao.d_floorleaves_1_0", "onde": "folhas secas no acostamento"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [{"id": "som.combate_bathit_wav", "causa": "taco no zumbi"}], "derivados": [{"numero": "30000", "motivo": "custo do nível 6 (começa no 5)"}, {"numero": "32775", "motivo": "soma dos dez níveis de habilidade comum"}], "entra_de": "abertura", "transicao": {"tipo": "corte", "motivo": "sai da abertura"}, "fato": {"ids": ["hab-xp-nivel", "perso-forca-aptidao-inicial"], "conta": "nível 6 = 30.000; soma comum = 32.775; vale para quem começa no 5"}}
+{"fala": "O primeiro nível de Força que você sobe custa quase o mesmo que levar Machados do zero ao dez.", "lugar": "cenario.estrada:engavetamento@28.6,14.6", "hora": [6.6, 6.65], "acoes": [{"acao": "animacao.s_attackbat", "alvo": "zumbi.02", "pega": {}, "larga": {}}], "maos_inicio": {"R": "objeto.baseballbat", "L": null}, "quem": ["S", "zumbi.02"], "bicho_acao": null, "costas": false, "camera": {"tipo": "alto-desce", "excecao": "vista do alto 1,5 s (C5)"}, "modais": [{"palavra": "Força", "numeros": ["30000"], "nivel": "A"}, {"palavra": "Machados", "numeros": ["32775"], "nivel": "A"}], "objetos": [{"id": "veiculo.car_pickupvancrash_left", "onde": "(31, 12), batida"}, {"id": "veiculo.car_carstationwagonsmash_front", "onde": "(26, 16), batida"}, {"id": "veiculo.car_suvcrash_rear", "onde": "(22, 12), batida"}, {"id": "objeto.duffelbag_ground", "onde": "(24.2, 18.3), no acostamento"}, {"id": "vegetacao.d_floorleaves_1_0", "onde": "folhas secas no acostamento"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [{"id": "som.combate_bathit_wav", "causa": "taco no zumbi"}], "derivados": [{"numero": "30000", "motivo": "custo do nível 6 (começa no 5)"}, {"numero": "32775", "motivo": "soma dos dez níveis de habilidade comum"}], "entra_de": "abertura", "transicao": {"tipo": "corte", "motivo": "sai da abertura"}, "fato": {"ids": ["hab-xp-nivel", "perso-forca-aptidao-inicial", "armcc-nivel-arma"], "conta": "nível 6 = 30.000; soma comum = 32.775; vale para quem começa no 5; Machados é a habilidade dos machados"}, "exemplo": {"tipo": "mostra", "partes": [{"palavra": "Força", "onde": "modal", "ve": "um nível de Força: 30.000 de XP"}, {"palavra": "Machados", "onde": "modal", "ve": "do 0 ao 10 em Machados: 32.775, quase igual"}]}, "termos": []}
 ```
 
-### T1 · fácil · o que é XP
+### T1 · fácil · os dois nomes do gancho
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Primeiro, o básico: XP é a experiência que você ganha fazendo. Encheu a barra, sobe um nível. | define XP, barra e nível |
-| lugar | `cenario.estrada`*, no meio do engavetamento, x 28,6 z 14,6 | a mesma luta termina |
+| fala | Primeiro, o básico: Força é bater e carregar mais; Machados é lutar com machado. | explica Força e Machados logo depois do gancho |
+| lugar | `cenario.estrada`*, no meio do engavetamento, x 28,6 z 14,6 | a mesma luta continua |
 | luz | 6 h 42 a 6 h 45; sol nascendo a leste, rasteiro; amanhecer frio, lilás; exterior | a hora só avança; sol, cor e sombra andam juntos |
 | roupa | `personagem.sobrevivente`*: jaqueta verde, camiseta clara, jeans e bota marrom, sem mochila | personagem fixo dos vídeos de dicas |
 | mão | `objeto.baseballbat` na direita | continua da T0 |
-| animação | `animacao.s_attackbat_2` (zumbi.02) | a experiência vem de fazer |
-| animais | nenhum: o `zumbi.02` cai (`animacao.z_death`) | nada tira o olho dele |
-| objetos | `veiculo.car_pickupvancrash_left` ((31, 12), batida); `veiculo.car_carstationwagonsmash_front` ((26, 16), batida); `vegetacao.d_floorleaves_1_0` (folhas secas no acostamento) | mesmo ponto |
+| animação | `animacao.s_attackbat_2` (zumbi.02) | ele bate: é o que a Força melhora |
+| animais | nenhum: o `zumbi.02` recua com o golpe (`animacao.z_hit`) | nada tira o olho dele |
+| objetos | `veiculo.car_pickupvancrash_left` ((31, 12), batida); `veiculo.car_carstationwagonsmash_front` ((26, 16), batida); `objeto.duffelbag_ground` ((24.2, 18.3), no acostamento); `vegetacao.d_floorleaves_1_0` (folhas secas no acostamento) | mesmo ponto |
 | chão | asfalto rachado com manchas de sangue | é o piso do mapa nesse ponto |
-| câmera | plano médio, de perfil | vê o golpe e a queda |
+| câmera | plano médio, de perfil | vê o golpe inteiro |
 | transição | mistura: a pose da T0 emenda no golpe seguinte | mesma luta |
-| duração | 6,5 s | 17 palavras ÷ 2,6 |
-| som | `som.combate_batswing_wav`* (taco no ar) | som só com causa no quadro |
-| modal | B · `Q.bloco` "XP": FAZER → BARRA CHEIA → +1 NÍVEL | três passos, cada um na sua palavra |
-| fato | xp-barra-nivel, hab-xp-nivel | AddXP sobe o nível quando a XP chega ao mínimo do próximo |
+| duração | 5,4 s | 14 palavras ÷ 2,6 |
+| som | `som.combate_batswing_wav`* (taco no ar); `som.combate_bathit_wav`* (taco no zumbi) | som só com causa no quadro |
+| modal | B · `Q.bloco` "HABILIDADES", 3 cel: FORÇA: BATER · CARREGAR; MACHADOS: MACHADO | cada nome com o seu objeto |
+| fato | perk-textos, armcc-nivel-arma | Força: "Aumenta o dano […] além da capacidade de carga"; Machados já citado na T0 |
 
 ```tomada
-{"fala": "Primeiro, o básico: XP é a experiência que você ganha fazendo. Encheu a barra, sobe um nível.", "lugar": "cenario.estrada:engavetamento@28.6,14.6", "hora": [6.7, 6.75], "acoes": [{"acao": "animacao.s_attackbat_2", "alvo": "zumbi.02", "pega": {}, "larga": {}}], "maos_inicio": {"R": "objeto.baseballbat", "L": null}, "quem": ["S", "zumbi.02"], "bicho_acao": null, "costas": false, "camera": {"tipo": "medio", "excecao": null}, "modais": [{"palavra": "XP", "numeros": [], "nivel": "B"}, {"palavra": "barra", "numeros": [], "nivel": "B"}, {"palavra": "nível", "numeros": ["1"], "nivel": "B"}], "objetos": [{"id": "veiculo.car_pickupvancrash_left", "onde": "(31, 12), batida"}, {"id": "veiculo.car_carstationwagonsmash_front", "onde": "(26, 16), batida"}, {"id": "vegetacao.d_floorleaves_1_0", "onde": "folhas secas no acostamento"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [{"id": "som.combate_batswing_wav", "causa": "taco no ar"}], "derivados": [], "entra_de": "T0.fim", "transicao": {"tipo": "mistura", "motivo": "a pose da T0 emenda no golpe seguinte"}, "fato": {"ids": ["xp-barra-nivel", "hab-xp-nivel"], "conta": "AddXP sobe o nível quando a XP chega ao mínimo do próximo"}}
+{"fala": "Primeiro, o básico: Força é bater e carregar mais; Machados é lutar com machado.", "lugar": "cenario.estrada:engavetamento@28.6,14.6", "hora": [6.7, 6.75], "acoes": [{"acao": "animacao.s_attackbat_2", "alvo": "zumbi.02", "pega": {}, "larga": {}}], "maos_inicio": {"R": "objeto.baseballbat", "L": null}, "quem": ["S", "zumbi.02"], "bicho_acao": null, "costas": false, "camera": {"tipo": "medio", "excecao": null}, "modais": [{"palavra": "bater", "numeros": [], "nivel": "B"}, {"palavra": "carregar", "numeros": [], "nivel": "B"}, {"palavra": "machado", "numeros": [], "nivel": "B"}], "objetos": [{"id": "veiculo.car_pickupvancrash_left", "onde": "(31, 12), batida"}, {"id": "veiculo.car_carstationwagonsmash_front", "onde": "(26, 16), batida"}, {"id": "objeto.duffelbag_ground", "onde": "(24.2, 18.3), no acostamento"}, {"id": "vegetacao.d_floorleaves_1_0", "onde": "folhas secas no acostamento"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [{"id": "som.combate_batswing_wav", "causa": "taco no ar"}, {"id": "som.combate_bathit_wav", "causa": "taco no zumbi"}], "derivados": [], "entra_de": "T0.fim", "transicao": {"tipo": "mistura", "motivo": "a pose da T0 emenda no golpe seguinte"}, "fato": {"ids": ["perk-textos", "armcc-nivel-arma"], "conta": "Força: \"Aumenta o dano […] além da capacidade de carga\"; Machados já citado na T0"}, "exemplo": {"tipo": "termo", "partes": [{"palavra": "bater", "onde": "animacao", "ve": "ele acerta o zumbi.02 com o taco"}, {"palavra": "carregar", "onde": "modal", "ve": "a Bolsa de Viagem"}, {"palavra": "machado", "onde": "modal", "ve": "o Machado do jogo"}]}, "termos": [{"termo": "Força", "explica": "Força é bater e carregar mais", "mostra": "objeto.baseballbat"}, {"termo": "Machados", "explica": "Machados é lutar com machado", "mostra": "modal"}]}
 ```
 
-### T2 · fácil · a barra recomeça
+### T2 · fácil · o que é XP
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Depois a barra recomeça, mais cara. Na habilidade Machados, o nível um pede setenta e cinco. | mostra que o preço é por nível |
+| fala | XP é a experiência que você ganha fazendo. Encheu a barra, sobe um nível. | define XP, barra e nível |
+| lugar | `cenario.estrada`*, no meio do engavetamento, x 28,6 z 14,6 | a mesma luta termina |
+| luz | 6 h 47 a 6 h 49; sol nascendo a leste, rasteiro; amanhecer frio, lilás; exterior | a hora só avança; sol, cor e sombra andam juntos |
+| roupa | `personagem.sobrevivente`*: jaqueta verde, camiseta clara, jeans e bota marrom, sem mochila | personagem fixo dos vídeos de dicas |
+| mão | `objeto.baseballbat` na direita | continua da T1 |
+| animação | `animacao.s_attackbat02_hit` (zumbi.02) | a experiência vem de fazer: o golpe que derruba |
+| animais | nenhum: o `zumbi.02` cai (`animacao.z_death`) | nada tira o olho dele |
+| objetos | `veiculo.car_pickupvancrash_left` ((31, 12), batida); `veiculo.car_carstationwagonsmash_front` ((26, 16), batida); `objeto.duffelbag_ground` ((24.2, 18.3), no acostamento); `vegetacao.d_floorleaves_1_0` (folhas secas no acostamento) | mesmo ponto |
+| chão | asfalto rachado com manchas de sangue | é o piso do mapa nesse ponto |
+| câmera | próxima, de lado, no golpe e na queda | o golpe final enche a barra |
+| transição | mistura: a pose da T1 emenda no golpe seguinte | mesma luta |
+| duração | 5,4 s | 14 palavras ÷ 2,6 |
+| som | `som.combate_batswing_wav`* (taco no ar); `som.combate_bathit_wav`* (taco no zumbi) | som só com causa no quadro |
+| modal | B · `Q.bloco` "XP", 3 cel com →: FAZER → BARRA CHEIA → +1 NÍVEL | três passos, cada um na sua palavra |
+| fato | xp-barra-nivel | o nível sobe quando a XP chega ao mínimo do próximo |
+
+```tomada
+{"fala": "XP é a experiência que você ganha fazendo. Encheu a barra, sobe um nível.", "lugar": "cenario.estrada:engavetamento@28.6,14.6", "hora": [6.78, 6.82], "acoes": [{"acao": "animacao.s_attackbat02_hit", "alvo": "zumbi.02", "pega": {}, "larga": {}}], "maos_inicio": {"R": "objeto.baseballbat", "L": null}, "quem": ["S", "zumbi.02"], "bicho_acao": null, "costas": false, "camera": {"tipo": "perto", "excecao": null}, "modais": [{"palavra": "fazendo", "numeros": [], "nivel": "B"}, {"palavra": "barra", "numeros": [], "nivel": "B"}, {"palavra": "nível", "numeros": ["1"], "nivel": "B"}], "objetos": [{"id": "veiculo.car_pickupvancrash_left", "onde": "(31, 12), batida"}, {"id": "veiculo.car_carstationwagonsmash_front", "onde": "(26, 16), batida"}, {"id": "objeto.duffelbag_ground", "onde": "(24.2, 18.3), no acostamento"}, {"id": "vegetacao.d_floorleaves_1_0", "onde": "folhas secas no acostamento"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [{"id": "som.combate_batswing_wav", "causa": "taco no ar"}, {"id": "som.combate_bathit_wav", "causa": "taco no zumbi"}], "derivados": [], "entra_de": "T1.fim", "transicao": {"tipo": "mistura", "motivo": "a pose da T1 emenda no golpe seguinte"}, "fato": {"ids": ["xp-barra-nivel"], "conta": "o nível sobe quando a XP chega ao mínimo do próximo"}, "exemplo": {"tipo": "causa", "partes": [{"palavra": "fazendo", "onde": "animacao", "ve": "o golpe derruba o zumbi.02"}, {"palavra": "barra", "onde": "modal", "ve": "a barra enche"}, {"palavra": "nível", "onde": "modal", "ve": "+1 nível"}]}, "termos": [{"termo": "XP", "explica": "a experiência que você ganha fazendo", "mostra": "modal"}]}
+```
+
+### T3 · fácil · a barra recomeça
+| campo | decisão | motivo |
+|---|---|---|
+| fala | A cada nível, a barra recomeça. Em Machados, o nível um pede setenta e cinco. | mostra que o preço é por nível |
 | lugar | `cenario.estrada`*, no meio do engavetamento, x 28,6 z 14,6 | sai da luta rumo à bolsa |
 | luz | 6 h 51 a 6 h 57; sol nascendo a leste, rasteiro; amanhecer frio, lilás; exterior | a hora só avança; sol, cor e sombra andam juntos |
 | roupa | `personagem.sobrevivente`*: jaqueta verde, camiseta clara, jeans e bota marrom, sem mochila | personagem fixo dos vídeos de dicas |
-| mão | `objeto.baseballbat` na direita | continua da T1 |
+| mão | `objeto.baseballbat` na direita | continua da T2 |
 | animação | `animacao.s_walkbat` (bolsa@24.2,17.6); `animacao.s_lootlow` (chao@23.6,17.9), larga `objeto.baseballbat` (chão, x 23,6 z 17,9) | anda até a bolsa e, no fim, deita o taco inteiro no chão |
-| animais | `animal.raccoon` (28.4, 19.6) | entra no quadro antes da T3 |
-| objetos | `veiculo.car_carstationwagonsmash_front` ((26, 16), batida); `objeto.duffelbag_ground` ((24.2, 18.3), no acostamento); `vegetacao.d_floorleaves_1_0` (folhas secas no acostamento) | a bolsa já aparece à frente |
+| animais | `animal.raccoon` (28.4, 19.6) | entra no quadro antes da T4 |
+| objetos | `veiculo.car_carstationwagonsmash_front` ((26, 16), batida); `objeto.duffelbag_ground` ((24.2, 18.3), no acostamento); `vegetacao.d_floorleaves_1_0` (folhas secas no acostamento) | a bolsa está ali desde a T0; ele anda até ela |
 | chão | asfalto rachado com manchas de sangue | é o piso do mapa nesse ponto |
 | câmera | segue de lado e para quando ele agacha | deslocamento de verdade |
 | transição | mistura: ele baixa o taco e sai andando | mesmo lugar |
-| duração | 6,2 s | 16 palavras ÷ 2,6 |
+| duração | 5,8 s | 15 palavras ÷ 2,6 |
 | som | `som.personagem_pz_footsteps_concrete_01_wav`* (bota no asfalto) | som só com causa no quadro |
-| modal | B · `Q.bloco` com `Item_Axe`, "MACHADOS": NÍVEL 1 · 75 XP | o número na palavra |
+| modal | B · `Q.bloco` "MACHADOS", `conta`: BARRA VOLTA AO 0; NÍVEL 1: 0 a 75 XP | a barra zera e o número sobe até 75 |
 | fato | xp-barra-nivel, hab-xp-nivel | nível 1 comum = 75 |
 
 ```tomada
-{"fala": "Depois a barra recomeça, mais cara. Na habilidade Machados, o nível um pede setenta e cinco.", "lugar": "cenario.estrada:engavetamento@28.6,14.6", "hora": [6.85, 6.95], "acoes": [{"acao": "animacao.s_walkbat", "alvo": "bolsa@24.2,17.6", "pega": {}, "larga": {}}, {"acao": "animacao.s_lootlow", "alvo": "chao@23.6,17.9", "pega": {}, "larga": {"item": "objeto.baseballbat", "mao": "R", "onde": "chão, x 23,6 z 17,9"}}], "maos_inicio": {"R": "objeto.baseballbat", "L": null}, "quem": ["S", "animal.raccoon"], "bicho_acao": null, "costas": false, "camera": {"tipo": "segue", "excecao": null}, "modais": [{"palavra": "setenta", "numeros": ["75"], "nivel": "B"}], "objetos": [{"id": "veiculo.car_carstationwagonsmash_front", "onde": "(26, 16), batida"}, {"id": "objeto.duffelbag_ground", "onde": "(24.2, 18.3), no acostamento"}, {"id": "vegetacao.d_floorleaves_1_0", "onde": "folhas secas no acostamento"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [{"id": "som.personagem_pz_footsteps_concrete_01_wav", "causa": "bota no asfalto"}], "derivados": [], "entra_de": "T1.fim", "transicao": {"tipo": "mistura", "motivo": "ele baixa o taco e sai andando"}, "fato": {"ids": ["xp-barra-nivel", "hab-xp-nivel"], "conta": "nível 1 comum = 75"}}
+{"fala": "A cada nível, a barra recomeça. Em Machados, o nível um pede setenta e cinco.", "lugar": "cenario.estrada:engavetamento@28.6,14.6", "hora": [6.85, 6.95], "acoes": [{"acao": "animacao.s_walkbat", "alvo": "bolsa@24.2,17.6", "pega": {}, "larga": {}}, {"acao": "animacao.s_lootlow", "alvo": "chao@23.6,17.9", "pega": {}, "larga": {"item": "objeto.baseballbat", "mao": "R", "onde": "chão, x 23,6 z 17,9"}}], "maos_inicio": {"R": "objeto.baseballbat", "L": null}, "quem": ["S", "animal.raccoon"], "bicho_acao": null, "costas": false, "camera": {"tipo": "segue", "excecao": null}, "modais": [{"palavra": "recomeça", "numeros": ["0"], "nivel": "B"}, {"palavra": "setenta", "numeros": ["75"], "nivel": "B"}], "objetos": [{"id": "veiculo.car_carstationwagonsmash_front", "onde": "(26, 16), batida"}, {"id": "objeto.duffelbag_ground", "onde": "(24.2, 18.3), no acostamento"}, {"id": "vegetacao.d_floorleaves_1_0", "onde": "folhas secas no acostamento"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [{"id": "som.personagem_pz_footsteps_concrete_01_wav", "causa": "bota no asfalto"}], "derivados": [{"numero": "0", "motivo": "a barra recomeça"}], "entra_de": "T2.fim", "transicao": {"tipo": "mistura", "motivo": "ele baixa o taco e sai andando"}, "fato": {"ids": ["xp-barra-nivel", "hab-xp-nivel"], "conta": "nível 1 comum = 75"}, "exemplo": {"tipo": "numero", "partes": [{"palavra": "recomeça", "onde": "modal", "ve": "a barra volta ao começo"}, {"palavra": "setenta", "onde": "modal", "ve": "o contador vai de 0 a 75 de XP"}]}, "termos": []}
 ```
 
-### T3 · médio · outra tabela
+### T4 · médio · as duas mais caras
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Agora, Força e Aptidão Física, o seu fôlego, têm outra tabela: o nível um já pede mil e quinhentos. | explica Aptidão Física e muda de degrau |
+| fala | Agora, Força e Aptidão Física, o seu fôlego, são mais caras: o nível um pede mil e quinhentos. | explica Aptidão Física e muda de degrau |
 | lugar | `cenario.estrada`*, acostamento, ao lado da bolsa, x 24,2 z 17,6 | mesmo ponto |
 | luz | 7 h 09 a 7 h 15; sol nascendo a leste, rasteiro; amanhecer frio, lilás; exterior | a hora só avança; sol, cor e sombra andam juntos |
 | roupa | `personagem.sobrevivente`*: jaqueta verde, camiseta clara, jeans e bota marrom, sem mochila | personagem fixo dos vídeos de dicas |
 | mão | vazia | o taco ficou no chão |
-| animação | `animacao.s_emoteundecided` (camera) | pesa as duas tabelas |
-| animais | `animal.raccoon` (28.4, 19.6) | já estava na T2; inteiro no quadro |
+| animação | `animacao.s_emoteheavybreathing` (camera) em "fôlego" | ofegante: mostra o que é fôlego |
+| animais | `animal.raccoon` (28.4, 19.6) | já estava na T3; inteiro no quadro |
 | objetos | `objeto.duffelbag_ground` ((24.2, 18.3), no acostamento); `objeto.baseballbat` ((23.6, 17.9), deitado no chão); `veiculo.car_carstationwagonsmash_front` ((26, 16), batida) | continuidade |
 | chão | asfalto na beira do cascalho | é o piso do mapa nesse ponto |
 | câmera | plano médio, de frente | gesto de frente |
 | transição | mistura: levanta e olha para a câmera | mesmo lugar |
-| duração | 7,3 s | 19 palavras ÷ 2,6 |
+| duração | 6,9 s | 18 palavras ÷ 2,6 |
 | som | nenhum: só o ambiente do lugar | som só com causa no quadro |
-| modal | B · `Q.bloco` "NÍVEL 1": MACHADOS 75 "vs" FORÇA 1.500 | compara a mesma linha das tabelas |
+| modal | B · `Q.bloco` "NÍVEL 1", 2 cel: MACHADOS: 75 "vs" FORÇA E APTIDÃO: 1.500 | compara a mesma linha das tabelas; o 1.500 conta a partir de 75 |
 | fato | hab-xp-nivel, perk-textos | nível 1 de Força e Aptidão Física = 1.500; fôlego = "cansar mais devagar" |
 
 ```tomada
-{"fala": "Agora, Força e Aptidão Física, o seu fôlego, têm outra tabela: o nível um já pede mil e quinhentos.", "lugar": "cenario.estrada:bolsa@24.2,17.6", "hora": [7.15, 7.25], "acoes": [{"acao": "animacao.s_emoteundecided", "alvo": "camera", "pega": {}, "larga": {}}], "maos_inicio": {"R": null, "L": null}, "quem": ["S", "animal.raccoon"], "bicho_acao": null, "costas": false, "camera": {"tipo": "medio", "excecao": null}, "modais": [{"palavra": "Força", "numeros": ["75"], "nivel": "B"}, {"palavra": "mil", "numeros": ["1500"], "nivel": "B"}], "objetos": [{"id": "objeto.duffelbag_ground", "onde": "(24.2, 18.3), no acostamento"}, {"id": "objeto.baseballbat", "onde": "(23.6, 17.9), deitado no chão"}, {"id": "veiculo.car_carstationwagonsmash_front", "onde": "(26, 16), batida"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [], "derivados": [{"numero": "75", "motivo": "dito na T2"}], "entra_de": "T2.fim", "transicao": {"tipo": "mistura", "motivo": "levanta e olha para a câmera"}, "fato": {"ids": ["hab-xp-nivel", "perk-textos"], "conta": "nível 1 de Força e Aptidão Física = 1.500; fôlego = \"cansar mais devagar\""}}
+{"fala": "Agora, Força e Aptidão Física, o seu fôlego, são mais caras: o nível um pede mil e quinhentos.", "lugar": "cenario.estrada:bolsa@24.2,17.6", "hora": [7.15, 7.25], "acoes": [{"acao": "animacao.s_emoteheavybreathing", "alvo": "camera", "pega": {}, "larga": {}, "palavra": "fôlego"}], "maos_inicio": {"R": null, "L": null}, "quem": ["S", "animal.raccoon"], "bicho_acao": null, "costas": false, "camera": {"tipo": "medio", "excecao": null}, "modais": [{"palavra": "Força", "numeros": ["75"], "nivel": "B"}, {"palavra": "mil", "numeros": ["1500"], "nivel": "B"}], "objetos": [{"id": "objeto.duffelbag_ground", "onde": "(24.2, 18.3), no acostamento"}, {"id": "objeto.baseballbat", "onde": "(23.6, 17.9), deitado no chão"}, {"id": "veiculo.car_carstationwagonsmash_front", "onde": "(26, 16), batida"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [], "derivados": [{"numero": "75", "motivo": "dito na T3"}], "entra_de": "T3.fim", "transicao": {"tipo": "mistura", "motivo": "levanta e olha para a câmera"}, "fato": {"ids": ["hab-xp-nivel", "perk-textos"], "conta": "nível 1 de Força e Aptidão Física = 1.500; fôlego = \"cansar mais devagar\""}, "exemplo": {"tipo": "numero", "partes": [{"palavra": "Força", "onde": "modal", "ve": "ao lado, os 75 de Machados"}, {"palavra": "fôlego", "onde": "animacao", "ve": "ele respira ofegante"}, {"palavra": "mil", "onde": "modal", "ve": "o contador vai de 75 a 1.500"}]}, "termos": [{"termo": "Aptidão Física", "explica": "o seu fôlego", "mostra": "S"}]}
 ```
 
-### T4 · médio · começa no cinco
+### T5 · médio · começa no cinco
 | campo | decisão | motivo |
 |---|---|---|
 | fala | A boa notícia: se você não mexer nisso ao criar o personagem, começa no nível cinco. | alívio antes da virada |
@@ -135,21 +158,21 @@ T0 choque (um nível = dez níveis) · T1 e T2 a escada comum · T3 segunda tabe
 | roupa | `personagem.sobrevivente`*: jaqueta verde, camiseta clara, jeans e bota marrom, sem mochila | personagem fixo dos vídeos de dicas |
 | mão | vazia | gesto pede mão livre |
 | animação | `animacao.s_thumbsup` (camera) | boa notícia = joinha |
-| animais | `animal.raccoon` (28.4, 19.6) | continua da T3 |
+| animais | `animal.raccoon` (28.4, 19.6) | continua da T4 |
 | objetos | `objeto.duffelbag_ground` ((24.2, 18.3), no acostamento); `objeto.baseballbat` ((23.6, 17.9), deitado no chão); `veiculo.car_carstationwagonsmash_front` ((26, 16), batida); `veiculo.car_suvcrash_rear` ((22, 12), batida) | a estrada toda |
 | chão | asfalto na beira do cascalho | é o piso do mapa nesse ponto |
 | câmera | do alto, com a fila de carros atrás | respiro; outro plano |
 | transição | mistura: o gesto muda no mesmo lugar | mesmo lugar |
 | duração | 6,2 s | 16 palavras ÷ 2,6 |
 | som | nenhum: só o ambiente do lugar | som só com causa no quadro |
-| modal | C · `Q.bloco` "FORÇA E APTIDÃO FÍSICA": COMEÇA NO NÍVEL 5 | apoio curto |
+| modal | C · `Q.bloco` "FORÇA E APTIDÃO FÍSICA", `conta`: COMEÇA NO NÍVEL: 0 a 5 | apoio curto |
 | fato | perso-forca-aptidao-inicial | applyTraits: as duas começam em 5 |
 
 ```tomada
-{"fala": "A boa notícia: se você não mexer nisso ao criar o personagem, começa no nível cinco.", "lugar": "cenario.estrada:bolsa@24.2,17.6", "hora": [7.35, 7.45], "acoes": [{"acao": "animacao.s_thumbsup", "alvo": "camera", "pega": {}, "larga": {}}], "maos_inicio": {"R": null, "L": null}, "quem": ["S", "animal.raccoon"], "bicho_acao": null, "costas": false, "camera": {"tipo": "alto", "excecao": "respiro do alto (C5)"}, "modais": [{"palavra": "cinco", "numeros": ["5"], "nivel": "C"}], "objetos": [{"id": "objeto.duffelbag_ground", "onde": "(24.2, 18.3), no acostamento"}, {"id": "objeto.baseballbat", "onde": "(23.6, 17.9), deitado no chão"}, {"id": "veiculo.car_carstationwagonsmash_front", "onde": "(26, 16), batida"}, {"id": "veiculo.car_suvcrash_rear", "onde": "(22, 12), batida"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [], "derivados": [], "entra_de": "T3.fim", "transicao": {"tipo": "mistura", "motivo": "o gesto muda no mesmo lugar"}, "fato": {"ids": ["perso-forca-aptidao-inicial"], "conta": "applyTraits: as duas começam em 5"}}
+{"fala": "A boa notícia: se você não mexer nisso ao criar o personagem, começa no nível cinco.", "lugar": "cenario.estrada:bolsa@24.2,17.6", "hora": [7.35, 7.45], "acoes": [{"acao": "animacao.s_thumbsup", "alvo": "camera", "pega": {}, "larga": {}}], "maos_inicio": {"R": null, "L": null}, "quem": ["S", "animal.raccoon"], "bicho_acao": null, "costas": false, "camera": {"tipo": "alto", "excecao": "respiro do alto (C5)"}, "modais": [{"palavra": "cinco", "numeros": ["5"], "nivel": "C"}], "objetos": [{"id": "objeto.duffelbag_ground", "onde": "(24.2, 18.3), no acostamento"}, {"id": "objeto.baseballbat", "onde": "(23.6, 17.9), deitado no chão"}, {"id": "veiculo.car_carstationwagonsmash_front", "onde": "(26, 16), batida"}, {"id": "veiculo.car_suvcrash_rear", "onde": "(22, 12), batida"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [], "derivados": [{"numero": "0", "motivo": "partida do contador"}], "entra_de": "T4.fim", "transicao": {"tipo": "mistura", "motivo": "o gesto muda no mesmo lugar"}, "fato": {"ids": ["perso-forca-aptidao-inicial"], "conta": "applyTraits: as duas começam em 5"}, "exemplo": {"tipo": "numero", "partes": [{"palavra": "notícia", "onde": "animacao", "ve": "joinha para a câmera"}, {"palavra": "cinco", "onde": "modal", "ve": "o contador vai de 0 a 5"}]}, "termos": []}
 ```
 
-### T5 · extra · a virada
+### T6 · extra · a virada
 | campo | decisão | motivo |
 |---|---|---|
 | fala | Mas o detalhe: cinco de dez parece metade, e não é nem um décimo da XP. | a ideia que ninguém espera |
@@ -165,17 +188,17 @@ T0 choque (um nível = dez níveis) · T1 e T2 a escada comum · T3 segunda tabe
 | transição | corte: salto curto de tempo, mesmo lugar | muda de degrau |
 | duração | 6,2 s | 16 palavras ÷ 2,6 |
 | som | nenhum: só o ambiente do lugar | som só com causa no quadro |
-| modal | A · `Q.bloco` "NÍVEL 5 DE 10", duas linhas `barra`: NÍVEIS meio a meio; XP com 37.500 contra 450.000 | a barra mostra o engano |
+| modal | A · `Q.bloco` "NÍVEL 5 DE 10", 2 `barra`: NÍVEIS: 5 e 5; XP: 37.500 e 450.000 | a barra mostra o engano |
 | fato | hab-xp-nivel, xp-fisico-ponto-partida | 37.500 ÷ 487.500 = 7,7% |
 
 ```tomada
-{"fala": "Mas o detalhe: cinco de dez parece metade, e não é nem um décimo da XP.", "lugar": "cenario.estrada:bolsa@24.2,17.6", "hora": [7.5, 7.55], "acoes": [{"acao": "animacao.s_emoteno", "alvo": "camera", "pega": {}, "larga": {}}], "maos_inicio": {"R": null, "L": null}, "quem": ["S"], "bicho_acao": null, "costas": false, "camera": {"tipo": "perto", "excecao": null}, "modais": [{"palavra": "metade", "numeros": ["5", "10"], "nivel": "A"}, {"palavra": "décimo", "numeros": ["37500", "450000"], "nivel": "A"}], "objetos": [{"id": "objeto.duffelbag_ground", "onde": "(24.2, 18.3), no acostamento"}, {"id": "objeto.baseballbat", "onde": "(23.6, 17.9), deitado no chão"}, {"id": "veiculo.car_carstationwagonsmash_front", "onde": "(26, 16), batida"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [], "derivados": [{"numero": "37500", "motivo": "1.500+3.000+6.000+9.000+18.000"}, {"numero": "450000", "motivo": "487.500 − 37.500"}], "entra_de": "corte", "transicao": {"tipo": "corte", "motivo": "salto curto de tempo, mesmo lugar"}, "fato": {"ids": ["hab-xp-nivel", "xp-fisico-ponto-partida"], "conta": "37.500 ÷ 487.500 = 7,7%"}}
+{"fala": "Mas o detalhe: cinco de dez parece metade, e não é nem um décimo da XP.", "lugar": "cenario.estrada:bolsa@24.2,17.6", "hora": [7.5, 7.55], "acoes": [{"acao": "animacao.s_emoteno", "alvo": "camera", "pega": {}, "larga": {}}], "maos_inicio": {"R": null, "L": null}, "quem": ["S"], "bicho_acao": null, "costas": false, "camera": {"tipo": "perto", "excecao": null}, "modais": [{"palavra": "metade", "numeros": ["5", "10"], "nivel": "A"}, {"palavra": "décimo", "numeros": ["37500", "450000"], "nivel": "A"}], "objetos": [{"id": "objeto.duffelbag_ground", "onde": "(24.2, 18.3), no acostamento"}, {"id": "objeto.baseballbat", "onde": "(23.6, 17.9), deitado no chão"}, {"id": "veiculo.car_carstationwagonsmash_front", "onde": "(26, 16), batida"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [], "derivados": [{"numero": "37500", "motivo": "1.500+3.000+6.000+9.000+18.000"}, {"numero": "450000", "motivo": "487.500 − 37.500"}], "entra_de": "corte", "transicao": {"tipo": "corte", "motivo": "salto curto de tempo, mesmo lugar"}, "fato": {"ids": ["hab-xp-nivel", "xp-fisico-ponto-partida"], "conta": "37.500 ÷ 487.500 = 7,7%"}, "exemplo": {"tipo": "certo-errado", "partes": [{"palavra": "metade", "onde": "modal", "ve": "o que parece: a barra de níveis cheia até o meio"}, {"palavra": "décimo", "onde": "modal", "ve": "o que é: a barra de XP com um pedaço pequeno"}]}, "termos": []}
 ```
 
-### T6 · extra · a conta do gancho
+### T7 · extra · a conta do gancho
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Só o nível seis pede trinta mil. É a conta lá do começo. | paga o gancho |
+| fala | Só o nível seis pede trinta mil. É a conta do começo. | paga o gancho |
 | lugar | `cenario.estrada`*, acostamento, ao lado da bolsa, x 24,2 z 17,6 | mesmo ponto |
 | luz | 7 h 36 a 7 h 39; sol baixo a leste; claro frio, lilás; exterior | a hora só avança; sol, cor e sombra andam juntos |
 | roupa | `personagem.sobrevivente`*: jaqueta verde, camiseta clara, jeans e bota marrom, sem mochila | personagem fixo dos vídeos de dicas |
@@ -186,42 +209,42 @@ T0 choque (um nível = dez níveis) · T1 e T2 a escada comum · T3 segunda tabe
 | chão | asfalto na beira do cascalho | é o piso do mapa nesse ponto |
 | câmera | plano médio, de lado | vê a mão e o taco |
 | transição | mistura: do gesto para o agachar | mesmo lugar |
-| duração | 5,0 s | 13 palavras ÷ 2,6 |
+| duração | 4,6 s | 12 palavras ÷ 2,6 |
 | som | nenhum: só o ambiente do lugar | som só com causa no quadro |
-| modal | B · `Q.bloco` "FORÇA": NÍVEL 5 → 6 · 30.000 XP | o número do gancho volta explicado |
+| modal | B · `Q.bloco` "FORÇA", `conta`: NÍVEL 5 → 6: 0 a 30.000 XP | o número do gancho volta explicado |
 | fato | hab-xp-nivel | nível 6 = 30.000 |
 
 ```tomada
-{"fala": "Só o nível seis pede trinta mil. É a conta lá do começo.", "lugar": "cenario.estrada:bolsa@24.2,17.6", "hora": [7.6, 7.65], "acoes": [{"acao": "animacao.s_lootlow", "alvo": "chao@23.6,17.9", "pega": {"item": "objeto.baseballbat", "mao": "R"}, "larga": {}}], "maos_inicio": {"R": null, "L": null}, "quem": ["S"], "bicho_acao": null, "costas": false, "camera": {"tipo": "medio", "excecao": null}, "modais": [{"palavra": "seis", "numeros": ["5", "6"], "nivel": "B"}, {"palavra": "trinta", "numeros": ["30000"], "nivel": "B"}], "objetos": [{"id": "objeto.duffelbag_ground", "onde": "(24.2, 18.3), no acostamento"}, {"id": "objeto.baseballbat", "onde": "(23.6, 17.9), deitado no chão"}, {"id": "veiculo.car_carstationwagonsmash_front", "onde": "(26, 16), batida"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [], "derivados": [{"numero": "5", "motivo": "nível inicial, dito na T4"}], "entra_de": "T5.fim", "transicao": {"tipo": "mistura", "motivo": "do gesto para o agachar"}, "fato": {"ids": ["hab-xp-nivel"], "conta": "nível 6 = 30.000"}}
+{"fala": "Só o nível seis pede trinta mil. É a conta do começo.", "lugar": "cenario.estrada:bolsa@24.2,17.6", "hora": [7.6, 7.65], "acoes": [{"acao": "animacao.s_lootlow", "alvo": "chao@23.6,17.9", "pega": {"item": "objeto.baseballbat", "mao": "R"}, "larga": {}}], "maos_inicio": {"R": null, "L": null}, "quem": ["S"], "bicho_acao": null, "costas": false, "camera": {"tipo": "medio", "excecao": null}, "modais": [{"palavra": "seis", "numeros": ["5", "6"], "nivel": "B"}, {"palavra": "trinta", "numeros": ["30000"], "nivel": "B"}], "objetos": [{"id": "objeto.duffelbag_ground", "onde": "(24.2, 18.3), no acostamento"}, {"id": "objeto.baseballbat", "onde": "(23.6, 17.9), deitado no chão"}, {"id": "veiculo.car_carstationwagonsmash_front", "onde": "(26, 16), batida"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [], "derivados": [{"numero": "5", "motivo": "nível inicial, dito na T5"}, {"numero": "0", "motivo": "partida do contador"}], "entra_de": "T6.fim", "transicao": {"tipo": "mistura", "motivo": "do gesto para o agachar"}, "fato": {"ids": ["hab-xp-nivel"], "conta": "nível 6 = 30.000"}, "exemplo": {"tipo": "numero", "partes": [{"palavra": "seis", "onde": "modal", "ve": "nível 5 → 6"}, {"palavra": "trinta", "onde": "modal", "ve": "o contador vai de 0 a 30.000, o número do gancho"}]}, "termos": []}
 ```
 
-### T7 · extra · a luta paga pouco
+### T8 · extra · a luta paga pouco
 | campo | decisão | motivo |
 |---|---|---|
-| fala | E de onde vem essa XP? Na luta, acertar um zumbi dá só um de Força. | mostra por que demora |
+| fala | E de onde vem XP? Acertar um zumbi dá só um de Força. | mostra por que demora |
 | lugar | `cenario.estrada`*, diante da barreira policial, x 37 z 14,4 | lugar novo, ação nova |
 | luz | 7 h 48 a 7 h 51; sol a leste, mais alto; claro frio, ainda azulado; exterior | a hora só avança; sol, cor e sombra andam juntos |
 | roupa | `personagem.sobrevivente`*: jaqueta verde, camiseta clara, jeans e bota marrom, sem mochila | personagem fixo dos vídeos de dicas |
-| mão | `objeto.baseballbat` na direita | o taco pego na T6 |
+| mão | `objeto.baseballbat` na direita | o taco pego na T7 |
 | animação | `animacao.s_attackbat01_hitb` (zumbi.05); `animacao.s_emoteno` (camera) em "Força" | o golpe que dá a XP; depois do +1, balança a cabeça, decepcionado (taco baixo na mão) |
 | animais | nenhum: o `zumbi.05` é o alvo (`animacao.z_hitleft`) | nada tira o olho dele |
 | objetos | `veiculo.car_carnormallights-vehicle_carlights_police` ((42, 12), viatura); `objeto.barreira_concreto` ((40, 13) e (40, 16)); `objeto.cone_transito`* ((38.6, 18)) | barreira policial |
 | chão | asfalto | é o piso do mapa nesse ponto |
 | câmera | do alto, de lado, com a barreira atrás | mostra o lugar novo |
 | transição | corte: andou da bolsa até a barreira | lugar novo |
-| duração | 6,2 s | 16 palavras ÷ 2,6 |
+| duração | 5,0 s | 13 palavras ÷ 2,6 |
 | som | `som.combate_bathit_wav`* (taco no zumbi) | som só com causa no quadro |
-| modal | B · `Q.bloco` com `Item_BaseballBat`, "1 ZUMBI ACERTADO": +1 FORÇA | ganho em verde |
+| modal | B · `Q.bloco` "1 ZUMBI ACERTADO", cel: +1 XP DE FORÇA | ganho em verde |
 | fato | xp-corpo-a-corpo | golpe em alvo único: +1 de Força |
 
 ```tomada
-{"fala": "E de onde vem essa XP? Na luta, acertar um zumbi dá só um de Força.", "lugar": "cenario.estrada:barreira@37,14.4", "hora": [7.8, 7.85], "acoes": [{"acao": "animacao.s_attackbat01_hitb", "alvo": "zumbi.05", "pega": {}, "larga": {}}, {"acao": "animacao.s_emoteno", "alvo": "camera", "pega": {}, "larga": {}, "palavra": "Força"}], "maos_inicio": {"R": "objeto.baseballbat", "L": null}, "quem": ["S", "zumbi.05"], "bicho_acao": null, "costas": false, "camera": {"tipo": "alto", "excecao": "lugar novo visto do alto (C5)"}, "modais": [{"palavra": "Força", "numeros": ["1"], "nivel": "B"}], "objetos": [{"id": "veiculo.car_carnormallights-vehicle_carlights_police", "onde": "(42, 12), viatura"}, {"id": "objeto.barreira_concreto", "onde": "(40, 13) e (40, 16)"}, {"id": "objeto.cone_transito", "onde": "(38.6, 18)"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [{"id": "som.combate_bathit_wav", "causa": "taco no zumbi"}], "derivados": [], "entra_de": "corte", "transicao": {"tipo": "corte", "motivo": "andou da bolsa até a barreira"}, "fato": {"ids": ["xp-corpo-a-corpo"], "conta": "golpe em alvo único: +1 de Força"}}
+{"fala": "E de onde vem XP? Acertar um zumbi dá só um de Força.", "lugar": "cenario.estrada:barreira@37,14.4", "hora": [7.8, 7.85], "acoes": [{"acao": "animacao.s_attackbat01_hitb", "alvo": "zumbi.05", "pega": {}, "larga": {}}, {"acao": "animacao.s_emoteno", "alvo": "camera", "pega": {}, "larga": {}, "palavra": "Força"}], "maos_inicio": {"R": "objeto.baseballbat", "L": null}, "quem": ["S", "zumbi.05"], "bicho_acao": null, "costas": false, "camera": {"tipo": "alto", "excecao": "lugar novo visto do alto (C5)"}, "modais": [{"palavra": "Força", "numeros": ["1"], "nivel": "B"}], "objetos": [{"id": "veiculo.car_carnormallights-vehicle_carlights_police", "onde": "(42, 12), viatura"}, {"id": "objeto.barreira_concreto", "onde": "(40, 13) e (40, 16)"}, {"id": "objeto.cone_transito", "onde": "(38.6, 18)"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [{"id": "som.combate_bathit_wav", "causa": "taco no zumbi"}], "derivados": [], "entra_de": "corte", "transicao": {"tipo": "corte", "motivo": "andou da bolsa até a barreira"}, "fato": {"ids": ["xp-corpo-a-corpo"], "conta": "golpe em alvo único: +1 de Força"}, "exemplo": {"tipo": "causa", "partes": [{"palavra": "Acertar", "onde": "animacao", "ve": "o taco acerta o zumbi.05"}, {"palavra": "Força", "onde": "modal", "ve": "+1 XP de Força, e ele balança a cabeça: é pouco"}]}, "termos": []}
 ```
 
-### T8 · extra · peso treina
+### T9 · extra · peso treina
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Andar com mais da metade do peso máximo também treina: às vezes, pinga um pouco de Força. | a fonte passiva |
+| fala | Andar carregado, com mais da metade do peso máximo, também dá Força, às vezes. | a fonte passiva |
 | lugar | `cenario.estrada`*, diante da barreira policial, x 37 z 14,4 | cruza a barreira rumo à viatura |
 | luz | 8 h 00 a 8 h 06; sol a leste, mais alto; claro frio, ainda azulado; exterior | a hora só avança; sol, cor e sombra andam juntos |
 | roupa | `personagem.sobrevivente`*: jaqueta verde, camiseta clara, jeans e bota marrom, sem mochila | personagem fixo dos vídeos de dicas |
@@ -232,16 +255,16 @@ T0 choque (um nível = dez níveis) · T1 e T2 a escada comum · T3 segunda tabe
 | chão | asfalto | é o piso do mapa nesse ponto |
 | câmera | segue de lado, atravessando a barreira | deslocamento de verdade |
 | transição | corte: salto curto: guardou o taco e voltou com a bolsa | troca de item fora do quadro |
-| duração | 6,5 s | 17 palavras ÷ 2,6 |
+| duração | 5,4 s | 14 palavras ÷ 2,6 |
 | som | `som.personagem_pz_footsteps_concrete_01_wav`* (bota no asfalto) | som só com causa no quadro |
-| modal | B · `Q.bloco` com `Item_Duffelbag`: MAIS DA METADE DO PESO → XP DE FORÇA | condição e resultado |
+| modal | B · `Q.bloco`, 2 cel com →: MAIS DA METADE DO PESO → FORÇA, ÀS VEZES | condição e resultado |
 | fato | xp-movimento | acima de 50% do peso máximo; chance de 1 em 20, no máximo 1 por segundo |
 
 ```tomada
-{"fala": "Andar com mais da metade do peso máximo também treina: às vezes, pinga um pouco de Força.", "lugar": "cenario.estrada:barreira@37,14.4", "hora": [8.0, 8.1], "acoes": [{"acao": "animacao.s_walk_bag", "alvo": "viatura@43.5,15", "pega": {}, "larga": {}}], "maos_inicio": {"R": "objeto.roupa_bag_duffelbag_rhand", "L": null}, "quem": ["S"], "bicho_acao": null, "costas": false, "camera": {"tipo": "segue", "excecao": null}, "modais": [{"palavra": "metade", "numeros": [], "nivel": "B"}, {"palavra": "Força", "numeros": [], "nivel": "B"}], "objetos": [{"id": "veiculo.car_carnormallights-vehicle_carlights_police", "onde": "(42, 12), viatura"}, {"id": "objeto.barreira_concreto", "onde": "(40, 13) e (40, 16)"}, {"id": "objeto.cone_transito", "onde": "(38.6, 18)"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [{"id": "som.personagem_pz_footsteps_concrete_01_wav", "causa": "bota no asfalto"}], "derivados": [], "entra_de": "corte", "transicao": {"tipo": "corte", "motivo": "salto curto: guardou o taco e voltou com a bolsa"}, "fato": {"ids": ["xp-movimento"], "conta": "acima de 50% do peso máximo; chance de 1 em 20, no máximo 1 por segundo"}}
+{"fala": "Andar carregado, com mais da metade do peso máximo, também dá Força, às vezes.", "lugar": "cenario.estrada:barreira@37,14.4", "hora": [8.0, 8.1], "acoes": [{"acao": "animacao.s_walk_bag", "alvo": "viatura@43.5,15", "pega": {}, "larga": {}}], "maos_inicio": {"R": "objeto.roupa_bag_duffelbag_rhand", "L": null}, "quem": ["S"], "bicho_acao": null, "costas": false, "camera": {"tipo": "segue", "excecao": null}, "modais": [{"palavra": "metade", "numeros": [], "nivel": "B"}, {"palavra": "Força", "numeros": [], "nivel": "B"}], "objetos": [{"id": "veiculo.car_carnormallights-vehicle_carlights_police", "onde": "(42, 12), viatura"}, {"id": "objeto.barreira_concreto", "onde": "(40, 13) e (40, 16)"}, {"id": "objeto.cone_transito", "onde": "(38.6, 18)"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [{"id": "som.personagem_pz_footsteps_concrete_01_wav", "causa": "bota no asfalto"}], "derivados": [], "entra_de": "corte", "transicao": {"tipo": "corte", "motivo": "salto curto: guardou o taco e voltou com a bolsa"}, "fato": {"ids": ["xp-movimento"], "conta": "acima de 50% do peso máximo; chance de 1 em 20, no máximo 1 por segundo"}, "exemplo": {"tipo": "causa", "partes": [{"palavra": "carregado", "onde": "cena", "id": "objeto.roupa_bag_duffelbag_rhand", "ve": "a Bolsa de Viagem na mão, andando"}, {"palavra": "metade", "onde": "modal", "ve": "mais da metade do peso"}, {"palavra": "Força", "onde": "modal", "ve": "a Força sobe"}]}, "termos": []}
 ```
 
-### T9 · fecho
+### T10 · fecho
 | campo | decisão | motivo |
 |---|---|---|
 | fala | Resumindo: lute e carregue peso. Em que nível está sua Força? Manda pra quem só treina machado. | resumo, pergunta e envio |
@@ -257,25 +280,25 @@ T0 choque (um nível = dez níveis) · T1 e T2 a escada comum · T3 segunda tabe
 | transição | mistura: para de andar e pousa a bolsa | mesmo caminho |
 | duração | 6,5 s | 17 palavras ÷ 2,6 |
 | som | nenhum: só o ambiente do lugar | som só com causa no quadro |
-| modal | B · `Q.bloco` "FORÇA": `Item_BaseballBat` LUTE · `Item_Duffelbag` CARREGUE | a lista para salvar |
-| fato | xp-corpo-a-corpo, xp-movimento | resumo das T7 e T8 |
+| modal | B · `Q.bloco` "FORÇA", `lista`: LUTE; CARREGUE PESO | a lista para salvar |
+| fato | xp-corpo-a-corpo, xp-movimento | resumo das T8 e T9 |
 
 ```tomada
-{"fala": "Resumindo: lute e carregue peso. Em que nível está sua Força? Manda pra quem só treina machado.", "lugar": "cenario.estrada:viatura@43.5,15", "hora": [8.15, 8.25], "acoes": [{"acao": "animacao.s_lootlow", "alvo": "chao@44.3,15.4", "pega": {}, "larga": {"item": "objeto.roupa_bag_duffelbag_rhand", "mao": "R", "onde": "chão, x 44,3 z 15,4"}}, {"acao": "animacao.s_emotewavebye", "alvo": "camera", "pega": {}, "larga": {}, "palavra": "Manda"}], "maos_inicio": {"R": "objeto.roupa_bag_duffelbag_rhand", "L": null}, "quem": ["S"], "bicho_acao": null, "costas": false, "camera": {"tipo": "sobe", "excecao": null}, "modais": [{"palavra": "lute", "numeros": [], "nivel": "B"}, {"palavra": "peso", "numeros": [], "nivel": "B"}], "objetos": [{"id": "veiculo.car_carnormallights-vehicle_carlights_police", "onde": "(42, 12), viatura"}, {"id": "objeto.barril_transito", "onde": "(47, 11)"}, {"id": "objeto.barreira_concreto", "onde": "(40, 13) e (40, 16)"}, {"id": "objeto.duffelbag_ground", "onde": "(44.3, 15.4), depois de pousada"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [], "derivados": [], "entra_de": "T8.fim", "transicao": {"tipo": "mistura", "motivo": "para de andar e pousa a bolsa"}, "fato": {"ids": ["xp-corpo-a-corpo", "xp-movimento"], "conta": "resumo das T7 e T8"}}
+{"fala": "Resumindo: lute e carregue peso. Em que nível está sua Força? Manda pra quem só treina machado.", "lugar": "cenario.estrada:viatura@43.5,15", "hora": [8.15, 8.25], "acoes": [{"acao": "animacao.s_lootlow", "alvo": "chao@44.3,15.4", "pega": {}, "larga": {"item": "objeto.roupa_bag_duffelbag_rhand", "mao": "R", "onde": "chão, x 44,3 z 15,4"}}, {"acao": "animacao.s_emotewavebye", "alvo": "camera", "pega": {}, "larga": {}, "palavra": "Manda"}], "maos_inicio": {"R": "objeto.roupa_bag_duffelbag_rhand", "L": null}, "quem": ["S"], "bicho_acao": null, "costas": false, "camera": {"tipo": "sobe", "excecao": null}, "modais": [{"palavra": "lute", "numeros": [], "nivel": "B"}, {"palavra": "peso", "numeros": [], "nivel": "B"}], "objetos": [{"id": "veiculo.car_carnormallights-vehicle_carlights_police", "onde": "(42, 12), viatura"}, {"id": "objeto.barril_transito", "onde": "(47, 11)"}, {"id": "objeto.barreira_concreto", "onde": "(40, 13) e (40, 16)"}, {"id": "objeto.duffelbag_ground", "onde": "(44.3, 15.4), depois de pousada"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [], "derivados": [], "entra_de": "T9.fim", "transicao": {"tipo": "mistura", "motivo": "para de andar e pousa a bolsa"}, "fato": {"ids": ["xp-corpo-a-corpo", "xp-movimento"], "conta": "resumo das T8 e T9"}, "exemplo": {"tipo": "recap", "partes": [{"palavra": "lute", "onde": "modal", "ve": "o Taco de Beisebol"}, {"palavra": "peso", "onde": "cena", "id": "objeto.roupa_bag_duffelbag_rhand", "ve": "ele pousa a bolsa que veio carregando"}]}, "termos": []}
 ```
 
 ## Voz (ElevenLabs)
-Um parágrafo por degrau; pausa de 1,2 s entre degraus e de 0,8 s dentro deles. 168 palavras: cerca de 64 s de voz.
+Um parágrafo por degrau; pausa de 1,2 s entre degraus e de 0,8 s dentro deles. 168 palavras: cerca de 65 s de voz.
 
-[curioso] O primeiro nível de Força que você sobe custa quase o mesmo que levar a habilidade Machados do zero ao dez.
+[curioso] O primeiro nível de Força que você sobe custa quase o mesmo que levar Machados do zero ao dez.
 
-[calmo] Primeiro, o básico: XP é a experiência que você ganha fazendo. Encheu a barra, sobe um nível. Depois a barra recomeça, mais cara. Na habilidade Machados, o nível um pede setenta e cinco.
+[calmo] Primeiro, o básico: Força é bater e carregar mais; Machados é lutar com machado. XP é a experiência que você ganha fazendo. Encheu a barra, sobe um nível. A cada nível, a barra recomeça. Em Machados, o nível um pede setenta e cinco.
 
-[sério] Agora, Força e Aptidão Física, o seu fôlego, têm outra tabela: o nível um já pede mil e quinhentos. A boa notícia: se você não mexer nisso ao criar o personagem, começa no nível cinco.
+[sério] Agora, Força e Aptidão Física, o seu fôlego, são mais caras: o nível um pede mil e quinhentos. A boa notícia: se você não mexer nisso ao criar o personagem, começa no nível cinco.
 
-[animado] Mas o detalhe: cinco de dez parece metade, e não é nem um décimo da XP. Só o nível seis pede trinta mil. É a conta lá do começo.
+[animado] Mas o detalhe: cinco de dez parece metade, e não é nem um décimo da XP. Só o nível seis pede trinta mil. É a conta do começo.
 
-[confiante] E de onde vem essa XP? Na luta, acertar um zumbi dá só um de Força. Andar com mais da metade do peso máximo também treina: às vezes, pinga um pouco de Força.
+[confiante] E de onde vem XP? Acertar um zumbi dá só um de Força. Andar carregado, com mais da metade do peso máximo, também dá Força, às vezes.
 
 [animado] Resumindo: lute e carregue peso. Em que nível está sua Força? Manda pra quem só treina machado.
 
@@ -286,16 +309,16 @@ Conferido em 22/12 na lista de aprovados da Central. `*` = ainda não aprovado.
 |---|---|---|---|
 | cenário | `cenario.estrada`* | não | lugar do vídeo |
 | personagem | `personagem.sobrevivente`* | não | protagonista |
-| zumbi | `zumbi.02`, `zumbi.05` | sim | alvos da T0, T1 e T7 |
-| animal | `animal.raccoon` | sim | fundo da T2 à T4 |
+| zumbi | `zumbi.02`, `zumbi.05` | sim | alvos da T0 à T2 e da T8 |
+| animal | `animal.raccoon` | sim | fundo da T3 à T5 |
 | veículo | `veiculo.car_pickupvancrash_left`, `veiculo.car_suvcrash_rear`, `veiculo.car_carstationwagonsmash_front`, `veiculo.car_carnormallights-vehicle_carlights_police` | sim | engavetamento e viatura |
 | objeto | `objeto.baseballbat`, `objeto.duffelbag_ground`, `objeto.roupa_bag_duffelbag_rhand` | sim | arma, bolsa no chão, bolsa na mão |
 | objeto | `objeto.barreira_concreto`, `objeto.barril_transito` | sim | barreira policial |
 | objeto | `objeto.cone_transito`* | não | barreira policial (já está no mapa) |
 | vegetação | `vegetacao.d_floorleaves_1_0` | sim | folhas de outono, a acrescentar no acostamento |
-| animação | `animacao.s_attackbat`, `animacao.s_attackbat_2`, `animacao.s_attackbat01_hitb`, `animacao.z_hitleft`, `animacao.z_death` | sim | luta |
+| animação | `animacao.s_attackbat`, `animacao.s_attackbat_2`, `animacao.s_attackbat02_hit`, `animacao.s_attackbat01_hitb`, `animacao.z_hit`, `animacao.z_hitleft`, `animacao.z_death` | sim | luta |
 | animação | `animacao.s_walkbat`, `animacao.s_walk_bag`, `animacao.s_lootlow` | sim | andar, pousar, pegar |
-| animação | `animacao.s_emoteundecided`, `animacao.s_thumbsup`, `animacao.s_emoteno`, `animacao.s_emotewavebye` | sim | gestos |
+| animação | `animacao.s_emoteheavybreathing`, `animacao.s_thumbsup`, `animacao.s_emoteno`, `animacao.s_emotewavebye` | sim | gestos |
 | efeito | nenhum: a luz do amanhecer basta | - | - |
 | som | `som.combate_bathit_wav`*, `som.combate_batswing_wav`*, `som.personagem_pz_footsteps_concrete_01_wav`* | não | golpe e passos |
 
@@ -313,16 +336,17 @@ Conferido em 22/12 na lista de aprovados da Central. `*` = ainda não aprovado.
 ## Modais
 | T | palavra | componente | conteúdo | ícone | cor | nível |
 |---|---|---|---|---|---|---|
-| 0 | Força / Machados | `Q.bloco` cel | 30.000 "vs" 32.775 | `Item_BaseballBat`, `Item_Axe` | dourado | A |
-| 1 | XP / barra / nível | `Q.bloco` cel com → | FAZER → BARRA CHEIA → +1 NÍVEL | `Item_Axe` | dourado | B |
-| 2 | setenta | `Q.bloco` cel | NÍVEL 1 · 75 XP | `Item_Axe` | osso | B |
-| 3 | Força / mil | `Q.bloco` cel | 75 "vs" 1.500 | `Item_Axe`, `Item_BaseballBat` | vermelho no 1.500 | B |
-| 4 | cinco | `Q.bloco` frase | COMEÇA NO NÍVEL 5 | `Item_BaseballBat` | verde | C |
-| 5 | metade / décimo | `Q.bloco` duas `barra` | níveis meio a meio; XP 37.500 e 450.000 | `Item_BaseballBat` | verde e vermelho | A |
-| 6 | seis / trinta | `Q.bloco` cel com → | NÍVEL 5 → 6 · 30.000 XP | `Item_BaseballBat` | dourado | B |
-| 7 | Força | `Q.bloco` cel | 1 ZUMBI ACERTADO · +1 | `Item_BaseballBat` | verde | B |
-| 8 | metade / Força | `Q.bloco` cel com → | MAIS DA METADE DO PESO → XP DE FORÇA | `Item_Duffelbag` | verde | B |
-| 9 | lute / peso | `Q.bloco` 2 cel | LUTE · CARREGUE | `Item_BaseballBat`, `Item_Duffelbag` | dourado | B |
+| 0 | Força / Machados | `Q.bloco` "XP PEDIDA", 2 cel | FORÇA, 1 NÍVEL: 30.000 "vs" MACHADOS, 0 A 10: 32.775 | `Item_BaseballBat`, `Item_Axe` | dourado | A |
+| 1 | bater / carregar / machado | `Q.bloco` "HABILIDADES", 3 cel | FORÇA: BATER · CARREGAR; MACHADOS: MACHADO | `Item_BaseballBat`, `Item_Duffelbag`, `Item_Axe` | dourado | B |
+| 2 | fazendo / barra / nível | `Q.bloco` "XP", 3 cel com → | FAZER → BARRA CHEIA → +1 NÍVEL | `Item_BaseballBat` | dourado | B |
+| 3 | recomeça / setenta | `Q.bloco` "MACHADOS", `conta` | BARRA VOLTA AO 0; NÍVEL 1: 0 a 75 XP | `Item_Axe` | osso | B |
+| 4 | Força / mil | `Q.bloco` "NÍVEL 1", 2 cel | MACHADOS: 75 "vs" FORÇA E APTIDÃO: 1.500 | `Item_Axe`, `Item_BaseballBat` | vermelho no 1.500 | B |
+| 5 | cinco | `Q.bloco` "FORÇA E APTIDÃO FÍSICA", `conta` | COMEÇA NO NÍVEL: 0 a 5 | `Item_BaseballBat` | verde | C |
+| 6 | metade / décimo | `Q.bloco` "NÍVEL 5 DE 10", 2 `barra` | NÍVEIS: 5 e 5; XP: 37.500 e 450.000 | `Item_BaseballBat` | verde e vermelho | A |
+| 7 | seis / trinta | `Q.bloco` "FORÇA", `conta` | NÍVEL 5 → 6: 0 a 30.000 XP | `Item_BaseballBat` | dourado | B |
+| 8 | Força | `Q.bloco` "1 ZUMBI ACERTADO", cel | +1 XP DE FORÇA | `Item_BaseballBat` | verde | B |
+| 9 | metade / Força | `Q.bloco`, 2 cel com → | MAIS DA METADE DO PESO → FORÇA, ÀS VEZES | `Item_Duffelbag` | verde | B |
+| 10 | lute / peso | `Q.bloco` "FORÇA", `lista` | LUTE; CARREGUE PESO | `Item_BaseballBat`, `Item_Duffelbag` | dourado | B |
 
 O jogo não tem ícone próprio para Força; o Taco de Beisebol faz esse papel no vídeo todo.
 
@@ -335,11 +359,11 @@ O jogo não tem ícone próprio para Força; o Taco de Beisebol faz esse papel n
 
 ## Textos por rede
 **Instagram**
-O primeiro nível de Força que você sobe custa quase o mesmo que levar a habilidade Machados do zero ao dez.
+O primeiro nível de Força que você sobe custa quase o mesmo que levar Machados do zero ao dez.
 ▪ Habilidade comum: 75 de XP no nível 1, e cada nível é mais caro
-▪ Força e Aptidão Física: outra tabela, 1.500 já no nível 1
+▪ Força e Aptidão Física: mais caras, 1.500 já no nível 1
 ▪ Você começa no 5, mas isso é menos de um décimo da XP
-▪ Lute e ande carregado
+▪ Lute e ande carregado: os dois dão Força
 Em que nível está a sua Força?
 Salva e manda pra quem joga com você.
 Conteúdo de fã, sem vínculo com a The Indie Stone. Build 42.22.
