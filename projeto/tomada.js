@@ -59,6 +59,7 @@ window.__JOGO = true;
   // o que já compilou antes do kit (abertura, corpo) recompila com a luz do jogo
   scene.traverse(o => { const m = o.material; (Array.isArray(m) ? m : m ? [m] : []).forEach(x => { x.needsUpdate = true; }); }); }
 import { ik, gira } from './empunhar.js';
+import { mundoVivo } from './mundo.js';
 import { TR, ehAndar, nomesDePonte, emendas, passada, gestosDe } from './fluido.js';
 import { rosto as rostoTex, EXPRESSOES as ROSTOS, DO_MOODLE } from './expressoes.js';
 const { clamp, lerp, face } = U;
@@ -1312,7 +1313,7 @@ export function rodar(shots, o = {}) { SHOTS = shots; RO = o; pisoSemCostura();
     // quemFicha: os objetos da ficha (decupagem `objetos`) perto dele entram no enquadramento sozinhos (portões ITEM CITADO SEM IMAGEM e ALVO CORTADO)
     const roda = (l2) => { const f2 = f - lf + l2; Q = novoQuadro(k, l2, f2, len); window.__tomada = null; esconde(); o.antes?.(f2, k);
       // escala do jogo: a vista encolhe ESC (aproxima 1/ESC): o personagem do jogo fica do tamanho de antes na tela e o mundo de desenho 29% maior
-      const c2 = { ...c, cam: (tx, tz, h, ty = 1.5) => { setCam(tx, tz, h * ESC, ty, { f: f2 }); limiteZoom(); } }; fn(l2, f2, len, c2); quemFicha(k); };
+      const c2 = { ...c, cam: (tx, tz, h, ty = 1.5) => { setCam(tx, tz, h * ESC, ty, { f: f2 }); limiteZoom(); } }; fn(l2, f2, len, c2); mundoVivo(f2); quemFicha(k); };
     if (!PES[k + ':' + len]) pes(k, c);
     if (ACAB[k + ':' + len] === undefined) acab(k, c);
     checaAcende(k, c);

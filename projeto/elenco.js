@@ -202,3 +202,11 @@ export function plano(o) { const h = o.zumbis[0], k = JSON.stringify([o.zumbis.l
 export function vida(lf, f, o) { const t = o.relogio ?? f - (o.desde || 0), p = plano(o).ate(t + 240), R = p.E.map(e => poeCorpo(e.L.h, e.L.em(t), o));
   if (S.g.visible && !o.longe) R.forEach((e, i) => { if (Math.hypot(e.x - S.g.position.x, e.z - S.g.position.z) < 2) kit('zumbi', i, 'da vida a menos de 2 m do personagem: declarar `longe`'); });
   return R.map(e => ({ x: e.x, z: e.z, ry: e.ry, clip: e.clip })); }
+
+// ---------- causa e efeito: o barulho que ele faz ----------
+// raio em ladrilhos (zum-ouvir-passos e zum-janela-barulho, info-validada/zumbis.md): na rua, de sapato, sem traço e sem Discrição; passo dentro de casa cai pela metade
+export const RAIO = { sprint: 14, corre: 11, anda: 7, agachado: 4, janela: 10 };
+// barulho('janela', quadro, ponto) = um barulho; barulho('corre', quadro, a, { ate: quadro, b, dentro }) = os passos de a até b (um aviso a cada 1,5 s).
+// Uso: vida(lf, f, { ..., barulhos: [barulho('janela', 300, J), ...barulho('corre', 330, A, { ate: 420, b: B })] }): quem está ao alcance vira e vai até o som
+export function barulho(tipo, t, p, o = {}) { const raio = RAIO[tipo]; if (!raio) { kit('barulho desconhecido', tipo); return []; } const R = raio * (o.dentro && tipo !== 'janela' ? .5 : 1);
+  if (o.ate == null) return { t, x: p.x, z: p.z, raio: R }; const L = [], b = o.b || p; for (let q = t; q <= o.ate; q += 45) { const k = (q - t) / Math.max(1, o.ate - t); L.push({ t: q, x: lerp(p.x, b.x, k), z: lerp(p.z, b.z, k), raio: R }); } return L; }

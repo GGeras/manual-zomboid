@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-22 · bruno (Claude) · Mundo vivo (EP ≥ 63, regra P33): `mundo.js` move sozinho mato, árvores e água; portão `MUNDO PARADO` (`pipeline/vivo.mjs`) no `revisar.py`; `barulho()` no `elenco.js` faz os zumbis ao alcance irem até o som
 - 2026-12-22 · bruno (Claude) · Animação em tempo real (EP ≥ 63, regra P32, `canal/portoes.md` §9): `fluido.js` põe as passagens do jogo entre as ações (sentar, levantar, arrancar, frear) e acerta a passada; `junto()` toca duas animações ao mesmo tempo; `corpo()` faz os gestos de parado do jogo; `elenco.js` dá vida própria a zumbis e figurantes; `sequencia.py` confere a lógica da ordem; laboratório `ep900` + `medir_emendas.mjs`
 - 2026-12-22 · bruno (Claude) · EP61 vira a régua (`canal/padrao-de-qualidade.md`): 60 fps automático e portão `FORA DO PADRÃO` no EP ≥ 62; a impressão digital ignora o que está fora do quadro (ajuste pequeno não redesenha o vídeo todo)
 - 2026-12-22 · bruno (Claude) · Regra 0 do CLAUDE.md: nunca recomeçar tudo; `final.bat` reaproveita a revisão das tomadas iguais
