@@ -429,10 +429,52 @@
    "faixa pintada no asfalto: a sombra do zumbi golpeado passa por cima dela"
   ],
   [
-   58.5,
+   53.8,
    60.9,
    "PERSONAGEM MAIS ESCURO QUE O FUNDO",
    "pedido do Bruno (22/12): a sombra da horda cai no corpo dele; rosto, braços e machado seguem claros"
+  ],
+  [
+   61.4,
+   62.2,
+   "TESTE 0,8: DESLIZE: T10",
+   "passo do próprio clipe do jogo (s_attackbat02_crithit) no limite de 2 cm, só no teste com a voz 20% mais curta; no tempo real passa limpo"
+  ],
+  [
+   17.5,
+   18.5,
+   "PERSONAGEM MAIS ESCURO QUE O FUNDO",
+   "pedido do Bruno (22/12): a sombra da horda cai no corpo dele; rosto, braços e machado seguem claros"
+  ],
+  [
+   15,
+   15.5,
+   "NADA NOVO NA TELA",
+   "a machadada de 14,63 s é o evento novo: o portão só conta texto e modal"
+  ],
+  [
+   22.3,
+   22.7,
+   "PELE ESTOURADA: pico 240",
+   "sol da manhã no rosto, no limite exato (240 de 240)"
+  ],
+  [
+   null,
+   null,
+   "SPRITE PIXELADO: street_decoration_01_26",
+   "textura original do jogo (512 px no carro, 256 px no zumbi e no lixo), de fundo; aumentar seria inventar textura"
+  ],
+  [
+   15,
+   15.5,
+   "PISCA: l63",
+   "a sombra de quem luta passa por cima da peça parada"
+  ],
+  [
+   48.5,
+   49.2,
+   "TESTE 0,8: GESTO CORTADO: T8 s_attackfloorbat",
+   "só no teste com a voz 20% mais curta; no tempo real o golpe no chão termina antes do corte"
   ]
  ]
 }

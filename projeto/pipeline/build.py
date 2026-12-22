@@ -151,10 +151,10 @@ def st_audio():
     if m['S'] > VOL['curto_max']: print(f'AVISO: trecho de 3 s acima do padrão (máximo {VOL["curto_max"]} LUFS)')
     if m['pico'] > VOL['pico_max']: print(f'AVISO: pico acima do padrão (máximo {VOL["pico_max"]} dBTP)')
 
-def _fps_final():   # 60 fps: 'fps: 60' no epNN.cfg.js (22/12, EP61); o resto do canal fica em 30
+def _fps_final():   # 60 fps: padrão do EP 62 em diante (Bruno 22/12) ou 'fps: 60' no epNN.cfg.js; episódio antigo fica em 30
     import re
     f = f'ep{ep}.cfg.js'; m = re.search(r'^\s*fps:\s*(\d+)', open(f, encoding='utf-8').read(), re.M) if os.path.exists(f) else None
-    return int(m.group(1)) if m else 30
+    return int(m.group(1)) if m else 60 if ep.isdigit() and 62 <= int(ep) < 90 else 30
 FPS_FINAL = _fps_final()
 
 def st_render():

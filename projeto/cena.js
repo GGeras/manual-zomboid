@@ -200,7 +200,7 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
       const vao = def['p' + l];
       if (META[vao]) nome = vao; else o.de = TL.WALL_H * .8;   // o jogo não tem o vão: só a faixa de cima
     }
-    if (p.corte && !take) { if (p.abertura !== 'porta') C.face(lado, def[l], p.x, p.z, { y: o.y, corte: CORTE }); continue; }   // parede da frente cortada (o vão da porta abre até o chão); com take, inteira
+    if (p.corte && !take) { if (p.abertura !== 'porta') C.face(lado, def[l], p.x, p.z, { y: o.y, corte: typeof p.corte === 'number' ? p.corte : CORTE }); continue; }   // parede da frente cortada (o vão da porta abre até o chão); com take, inteira
     C.parede(lado, nome, p.x, p.z, o);
   }
   for (const v of cercas.values()) if (v.poste && (v.sempre || !(v.e && v.o && !v.n && !v.s) && !(v.n && v.s && !v.e && !v.o))) C.mourao(v.poste, v.x, v.z, { y: v.y });   // posteSempre (19/12): cerca cujo desenho do jogo não traz o mourão (arame farpado) ganha um em cada vértice

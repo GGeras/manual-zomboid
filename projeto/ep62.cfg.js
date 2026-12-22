@@ -22,7 +22,7 @@ window.EP = {
   // roupa de treino do jogo (P20), com suor, sujeira e sangue do próprio jogo (pedido do EP61: roupa do episódio, gasta)
   visual: { itens: ['Tshirt_Sport', 'Shorts_LongSport_Red', 'Socks_Ankle_White', 'Shoes_BlueTrainers', 'Hat_Sweatband'],
     gasto: { sangue: { chest: .35, larmr: .5, handr: .6, handl: .35, llegl: .3 }, sujeira: .55 } },
-  vivo: { cor: 1.2, contraste: 1.05, brilho: 1.1 },
+  vivo: { cor: 1.2, contraste: 1.06, brilho: 1.32 },
   sfxDaCena: true,
   itens: [],
   OFF: 2.0, cauda: 30,
