@@ -150,7 +150,8 @@ try:   # o que o .gitignore deixa de fora (renders, logs) não vai para o repo: 
     IGNORADOS = set(subprocess.run(['git', 'ls-files', '-oi', '--exclude-standard', '-z'], capture_output=True, check=True).stdout.decode('utf-8', 'replace').split('\0'))
 except (OSError, subprocess.CalledProcessError): IGNORADOS = set()
 for d, dirs, files in os.walk('.'):
-    dirs[:] = [x for x in dirs if x not in ('.git', 'node_modules', '__pycache__', '.next', '.open-next', '.wrangler')]
+    # .claude/worktrees: cópias de trabalho de outras sessões (não são deste checkout; os renders delas travavam o commit na pasta principal)
+    dirs[:] = [x for x in dirs if x not in ('.git', 'node_modules', '__pycache__', '.next', '.open-next', '.wrangler') and not (x == 'worktrees' and os.path.basename(d) == '.claude')]
     for n in files:
         p = os.path.join(d, n)
         if os.path.relpath(p).replace(os.sep, '/') in IGNORADOS: continue
