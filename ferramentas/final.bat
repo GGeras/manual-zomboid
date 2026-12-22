@@ -38,7 +38,6 @@ goto :render
 copy /y "projeto\audio\n%NN%_elevenlabs.mp3" "projeto\audio\n%NN%.mp3" >nul || goto :erro
 if exist "projeto\audio\n%NN%.tempos.txt" (%PY% ferramentas\aplicar_tempos.py %NN% projeto\audio\n%NN%.tempos.txt || goto :erro) else echo AVISO: sem projeto\audio\n%NN%.tempos.txt: usando os tempos que ja estao no cfg.
 :render
-set PZ_REVISAR_COMPLETA=1
 echo [2/3] Renderizando o EP%NN% FINAL ^(demora; a tela fica parada, e normal^)...
 set NOPAUSE=1
 rem poucos jobs: o PC desligou com 6 renders em paralelo (EP32)

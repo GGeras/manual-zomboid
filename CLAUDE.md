@@ -3,6 +3,11 @@
 Fonte única do canal **Manual Zomboid** (Shorts de Project Zomboid, Build 42). Jose (dono) e Bruno (sócio), cada um com seu Claude.
 Ler este arquivo, `README.md` e `COLABORACAO.md` antes de trabalhar.
 
+## 0. Primeira regra: nunca recomeçar tudo (Bruno, 22/12)
+- Só refazer o que mudou: voz, revisão, render (prévia **e final**). Trecho igual é reaproveitado, sem perda de qualidade; renderizar de novo sem precisar só atrasa. Como funciona: `canal/portoes.md` §8.
+- Achou erro no meio: não parar o que já serve. Juntar todos os achados, corrigir num lote só e refazer só esses trechos.
+- Revisão e render do final rodam ao mesmo tempo, não em fila.
+
 ## 1. Nunca inventar dados do jogo
 - Todo dado do jogo (regra, número, item, habilidade, moodle, menu, texto de ajuda) vem **só** de `info-validada/`. Não achou = não existe.
 - Número só se estiver na tabela; sem número: qualitativo ou barra sem escala.
@@ -55,7 +60,7 @@ Ler este arquivo, `README.md` e `COLABORACAO.md` antes de trabalhar.
    - **Vídeo 3D é cinema** (Bruno, 13/12): filtro, cor de cinema e efeitos liberados; fps livre (24, 30 ou 60); regra é só a resolução (rascunho 480p, final 1080×1920) e os limites de brilho e volume (`canal/video3d-pontos.json`, conferir com `python ferramentas/medir_video.py`). Pontos da aba Câmeras valem para todo vídeo 3D. Montar com a skill **`cinema-3d`** (`.claude/skills/cinema-3d/SKILL.md`: plano de tomadas em JSON, câmeras e looks com nome, legenda medida no áudio, `python projeto/cinema/pos.py`). Ler junto com `canal/qualidade-de-take.md` antes de montar ou ajustar vídeo 3D.
 
 ### Economia de tokens e voz
-- **Só refazer o que mudou** (Bruno, 22/12; `canal/portoes.md` §8): voz, revisão e render reaproveitam o que não mudou (impressão digital por quadro). Ajuste = corrigir tudo de uma vez → `previa.bat NN` uma vez. Não rodar revisão completa, folha inteira nem os 5 revisores a cada ajuste: revisão completa só no final (o `final.bat` liga); revisores só na 1ª prévia e antes do final, nas tomadas que mudaram.
+- **Só refazer o que mudou** (Bruno, 22/12; `canal/portoes.md` §8): voz, revisão e render reaproveitam o que não mudou (impressão digital por quadro). Ajuste = corrigir tudo de uma vez → `previa.bat NN` uma vez. Não rodar revisão completa, folha inteira nem os 5 revisores a cada ajuste: o final também reaproveita (regra 0); revisores só na 1ª prévia e antes do final, nas tomadas que mudaram.
 - Arquivo grande de código (`cenarios.js`, `tomada.js`, `pz.js`, `engine.js`): índice com `python ferramentas/mapa.py <arquivo>` e só o bloco com `mapa.py <arquivo> <nome>`; não ler inteiro.
 - **ElevenLabs = perguntar SEMPRE antes (Bruno, 21/12).** A conta é paga: nenhum uso que gaste crédito (voz, efeito, música, transcrição, design de voz; por conector, API, site, script ou `motionmaxxing/scripts/voice.py`) sem um **SIM** do Bruno ou do Jose no chat, dado para aquele uso.
   - A pergunta diz o que será gerado, o episódio e os caracteres (somando as versões), e pede SIM ou NÃO. Regerar = perguntar de novo.
