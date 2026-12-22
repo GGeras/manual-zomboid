@@ -77,7 +77,7 @@ const MAT = P(23.5, 14), H = P(24.3, 14), D = P(25.6, 16), VAO = P(26, 17.5), FO
 const { fechado: FE, medio: ME, aberto: AB, geral: GE } = PLANO;
 const camera = (c, x, z, h) => camOn(c, x, z, h, .45);
 const zoom = (lf, len, a, b) => a * Math.pow(b / a, sm(lf / len));
-const batida = (q, db = -20, n = 1) => som('thump' + n, { q, causa: GATE[0].g, motivo: 'mão do zumbi na porta', db });
+const batida = (q, db = -20, n = 1) => som(['thump1', 'thump2', 'thumpa1'][n % 3], { q, causa: GATE[0].g, motivo: 'mão do zumbi na porta', db });
 let nG = 0; const gemer = q => som(['JL_MalePlayer_ExerciseGrunts_01', 'JL_MalePlayer_ExerciseGrunts_02'][nG++ % 2], { q, causa: 'S', motivo: 'esforço dele na repetição', db: -20 });
 const esconde = (uid, v) => { const o = porUid(uid); if (o) o.visible = v; };
 const rumoDe = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
@@ -157,7 +157,7 @@ const TOMADAS = [
     porta(sm((lf - 34) / 16));
     seq(lf, f, p, ry, [[0, 's_painarm'], [6, 's_walk', { loop: true }], [14, 's_lootlow', { vel: 1.4 }], [34, 's_walklightlimpl_bat', { loop: true }], [tbr, 's_attackbat', { vel: .7 }], [tl, 's_attackbat02_hit', { vel: .7 }], [tv, 's_shove_bat'], [tv + 24, 's_walkbwdaimbatslow', { loop: true }]], { semGesto: true });
     const comTaco = lf >= 24; objetos({ taco2: comTaco }); maos({ R: comTaco ? 'baseballbat' : null });
-    if (lf === 34) som('thump5', { q: 36, causa: porUid('e62p1'), motivo: 'a porta abre', db: -22 });
+    if (lf === 34) som('thumpsqueak1', { q: 36, causa: porUid('e62p1'), motivo: 'a porta abre', db: -22 });
     const g1 = tbr + 12, g2 = tl + 12, gv = tv + 10;
     if (lf < g1 - 6) andando(0, DE[0], PARA[0], lf, g1); else zumbiEm(GATE[0], PARA[0], NORTE, [[g1, 'z_hit'], [g2, 'z_death']]);
     if (lf < gv - 6) andando(1, DE[1], PARA[1], lf, gv); else zumbiEm(GATE[1], PARA[1], rumoDe(DE[1], PARA[1]), [[gv, 'z_shovefall']]);
@@ -171,7 +171,7 @@ const TOMADAS = [
     seq(lf, f, p, ry, [[0, 's_walkbwdaimbat', { loop: true }], [tg, 's_idle'], [cabe(tm, 's_emotewavebye', len), 's_emotewavebye']], { semGesto: true });
     porta(1 - sm((lf - 40) / 18));
     maos({ R: 'baseballbat' }); if (lf >= tm) aceno();
-    som('thump6', { q: 58, causa: porUid('e62p1'), motivo: 'a porta fecha', db: -18 });
+    som('thumpsqueak1', { q: 58, causa: porUid('e62p1'), motivo: 'a porta fecha', db: -18 });
     zumbiEm(GATE[0], PARA[0], NORTE, [[-200, 'z_death']], { fundo: true });
     [[1, P(26.5, 18.75)], [2, P(25.4, 18.75)]].forEach(([i, al]) => { if (lf < 100) andando(i, PARA[i], al, Math.max(0, lf - 30), 70); else zumbiEm(GATE[i], al, NORTE, [[100, 'z_doorbang'], [150, 'z_doorbang'], [200, 'z_doorbang']], { fundo: true }); });
     [3, 4, 5].forEach(i => zumbiEm(GATE[i], PARA[i], rumoDe(PARA[i], VAO), [], { fundo: true }));
