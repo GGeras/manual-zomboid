@@ -76,15 +76,34 @@ CHAVE = {
 EXTRA = [(p, f, a) for p, f, a in (('tela', 'pipeline/tela.mjs', []), ('carga', 'pipeline/carga.mjs', []), ('cena', 'pipeline/cena_portoes.mjs', []),
                                    ('luz', 'pipeline/luz_portoes.mjs', []), ('teste08', 'pipeline/saltos.mjs', ['--08'])) if os.path.exists(f)]
 for p, f, a in EXTRA: CHAVE[p] = sha(EPF + MOTOR + [f]) + ''.join(a)
+# a voz só depende dos tempos do cfg (título, cor e modal mudam sem mexer nela)
+_tm = ''.join(m.group(0) for m in re.finditer(r'\b(OFF|T|END|PAL|pausas):\s*(\[.*\]|[\d.]+)', open(f'ep{nn}.cfg.js', encoding='utf-8').read()))
+CHAVE['voz'] = sha([man['vo'], NS, '../ferramentas/conferir_voz.py']) + hashlib.sha1(_tm.encode()).hexdigest()[:8] + ('' if QWEN != sys.executable else ':sem-whisper')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import revisao_parcial as RP
+COMPLETA = os.environ.get('PZ_REVISAR_COMPLETA') == '1' or os.environ.get('PZ_REVISAR_SEM_CACHE') == '1'
+SCRIPT = {'quadro': 'pipeline/inspect.mjs', 'saltos': 'pipeline/saltos.mjs', **{p: f for p, f, _ in EXTRA}}
+FICHAS = [f'ep{nn}.ep.json', f'ep{nn}.tomadas.json'] + sorted(glob.glob(f'../roteiros/ep{nn}-*.md')); IMP = None
+def conta(c, t): n = len(re.findall(r'^\s+[\d.]+ s · pose', t, re.M)) + len(re.findall(r'^ERRO', t, re.M)); return n or (0 if c == 0 else 1)
+def le_texto(p, t):   # o inspect escreve o relatório em arquivo
+    try: return open(f'{OUT}/inspecao/relatorio.txt', encoding='utf-8').read() if p == 'quadro' else t
+    except OSError: return t
+def medir(p, cmd):   # mede tudo, só as tomadas que mudaram ou nada (revisao_parcial.py)
+    g = CACHE.get(p) or {}; oque, x = ('tudo', 'revisão completa') if COMPLETA else RP.decide(p, g, sha([SCRIPT[p]] + FICHAS), IMP)
+    if oque == 'igual': DO_CACHE.add(p); print(f'  [{p}] guardado: nenhuma tomada mudou desde {g.get("quando")}', flush=True); return (p, g['erros'], g.get('texto', ''))
+    if oque == 'tudo': print(f'  [{p}] mede tudo ({x})', flush=True); c, t = roda(p, cmd); t = le_texto(p, t); return (p, conta(c, t), t)
+    fx, mud, velho = x; print(f'  [{p}] mede só T{", T".join(map(str, mud))}', flush=True)
+    c, t = roda(p, cmd + ([f'{min(a for a, _ in fx):.2f}', f'{max(b for _, b in fx):.2f}'] if p == 'saltos' else []), {'PZ_FAIXAS': ','.join(f'{a:.2f}-{b:.2f}' for a, b in fx)})
+    if c not in (0, 1): return (p, 1, le_texto(p, t))
+    t = RP.junta(IMP, le_texto(p, t), mud, velho, g.get('quando')); return (p, conta(0, t), t)
 CACHE_F = f'{OUT}/revisao_cache.json'
 try: CACHE = {} if os.environ.get('PZ_REVISAR_SEM_CACHE') == '1' else json.load(open(CACHE_F, encoding='utf-8'))
 except (OSError, ValueError): CACHE = {}
 DO_CACHE = set()
 def cache(p):   # resultado guardado, só se o portão passou com os mesmos insumos
     c = CACHE.get(p)
-    if not (c and c.get('hash') == CHAVE[p] and c.get('erros') == 0): return None
-    DO_CACHE.add(p); print(f'  [{p}] OK (cache de {c.get("quando", "?")})', flush=True)
-    return (p, 0, f'(cache: mesmos arquivos da revisão de {c.get("quando", "?")}; PZ_REVISAR_SEM_CACHE=1 roda de novo)\n' + c.get('texto', ''))
+    if not (c and c.get('hash') == CHAVE[p]) or COMPLETA and p != 'voz': return None   # reprovação também fica guardada: mesmos arquivos = mesmo resultado
+    DO_CACHE.add(p); print(f'  [{p}] {str(c["erros"]) + " ERRO(S)" if c["erros"] else "OK"} (cache de {c.get("quando", "?")})', flush=True)
+    return (p, c['erros'], f'(cache: mesmos arquivos da revisão de {c.get("quando", "?")}; PZ_REVISAR_SEM_CACHE=1 roda de novo)\n' + c.get('texto', ''))
 
 res = []   # (portão, erros, texto)
 T0 = time.time(); print(f'revisar EP{nn}:', flush=True)
@@ -110,13 +129,13 @@ def roteiro(fval):
 # sons da cena (kit, sfxDaCena): gera o sons.json ANTES do roteiro, senão o roteiro confere sons velhos (21/12: SOM CRUZA O CORTE
 # e SOM SEM VARIANTE passaram no revisar e só apareceram no build)
 if man.get('sfxDaCena') or re.search(r'sfxDaCena\s*:\s*true', open(f'ep{nn}.cfg.js', encoding='utf-8').read()):
-    roda('sons', ['node', 'pipeline/sons_cena.mjs', nn])
+    roda('sons', ['node', 'pipeline/sons_cena.mjs', nn]); IMP = RP.le(f'{OUT}/impressao.json')
     CHAVE['roteiro'] = sha(sorted(glob.glob(f'../roteiros/ep{nn}-*.md')) + [f'ep{nn}.cfg.js', f'ep{nn}.ep.json', f'ep{nn}.tomadas.json', f'ep{nn}.js', NS,
                        'pipeline/fatos.json', 'catalogo/catalogo.json', '../ferramentas/conferir_roteiro.py', '../ferramentas/validar.py',
                        '../ferramentas/decupagem.py', '../info-validada/nomes-ptbr.md', f'out/tts{nn}.txt'] + sorted(glob.glob(f'{OUT}/sons.json')) + sorted(glob.glob('../roteiros/ep*.md')))
 with ThreadPoolExecutor(3) as ex:
     rc = cache('roteiro')
-    if rc: er = 0
+    if rc: er = rc[1]
     else:
         fval = ex.submit(roda, 'validar', [sys.executable, '../ferramentas/validar.py', '--ep', nn])
         c, txt = roda('roteiro', [sys.executable, '../ferramentas/conferir_roteiro.py', nn]); er = len(re.findall(r'^ERRO', txt, re.M)) + (c not in (0, 1))
@@ -128,30 +147,24 @@ with ThreadPoolExecutor(3) as ex:
         # disputam a GPU e ficam mais lentos que em fila; medido no EP60, 20/12: fila 84 s × juntos 92 s × tudo em série 99 s)
         vc = cache('voz')
         fv = None if vc else ex.submit(roda, 'voz', [QWEN, '../ferramentas/conferir_voz.py', nn], {'OMP_NUM_THREADS': os.environ.get('PZ_VOZ_THREADS', '4')})
-        q = cache('quadro')
-        if not q:
-            c, txt_q = roda('quadro', ['node', 'pipeline/inspect.mjs', nn])
-            rel = open(f'{OUT}/inspecao/relatorio.txt', encoding='utf-8').read() if os.path.exists(f'{OUT}/inspecao/relatorio.txt') else txt_q
-            m = re.search(r'(\d+) erro\(s\)', rel); q = ('quadro', int(m.group(1)) if m and c == 0 else max(1, int(m.group(1)) if m else 1), rel)
-        sl = cache('saltos')
-        if not sl:
-            cs, ts = roda('saltos', ['node', 'pipeline/saltos.mjs', nn]); sl = ('saltos', 0 if cs == 0 else max(1, len(re.findall(r'^\s+[\d.]+ s · pose', ts, re.M)) + len(re.findall(r'^ERRO', ts, re.M))), ts)
+        q = medir('quadro', ['node', 'pipeline/inspect.mjs', nn])
+        sl = medir('saltos', ['node', 'pipeline/saltos.mjs', nn])
         for p, f, a in EXTRA:
-            x = cache(p)
-            if not x: cx, tx = roda(p, ['node', f, nn] + a); x = (p, 0 if cx == 0 else max(1, len(re.findall(r'^ERRO', tx, re.M))), tx)
-            res.append(x)
+            if p == 'teste08' and not COMPLETA and IMP: res.append((p, 0, 'INFO: teste 0,8 fica para a revisão completa (final.bat ou PZ_REVISAR_COMPLETA=1)')); continue
+            res.append(medir(p, ['node', f, nn] + a))
         if not vc: cv, tv = fv.result(); vc = ('voz', len(re.findall(r'^ERRO', tv, re.M)) + (cv not in (0, 1)), tv)
         res[len(res) - len(EXTRA):len(res) - len(EXTRA)] = [rc or roteiro(fval), vc, q, sl]
 print(f'  total {time.time() - T0:.0f} s', flush=True)
 # grava o cache: só o que rodou agora (o que veio do cache fica como estava)
 for p, e, t in res:
-    if e >= 0 and p not in DO_CACHE: CACHE[p] = dict(hash=CHAVE[p], erros=e, texto=t, quando=time.strftime('%d/%m %H:%M'))
+    if e >= 0 and p not in DO_CACHE and not t.startswith('INFO: teste 0,8 fica'):
+        CACHE[p] = dict(hash=CHAVE[p], erros=e, texto=t, quando=time.strftime('%d/%m %H:%M'), **({'script': sha([SCRIPT[p]] + FICHAS), 'imp': IMP} if p in SCRIPT and IMP else {}))
 try: json.dump(CACHE, open(CACHE_F, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 except OSError as x: print(f'AVISO: cache não gravado ({x})')
 
 tot = sum(max(0, e) for _, e, _ in res)
 cab = f'REVISÃO AUTOMÁTICA — EP{nn} ({man["nome"]}) — {time.strftime("%d/%m %H:%M")}\n' + \
-      '\n'.join(f'  {p:8} {("OK (cache)" if p in DO_CACHE else "OK") if e == 0 else "NÃO RODOU" if e < 0 else f"{e} ERRO(S)"}' for p, e, _ in res) + \
+      '\n'.join(f'  {p:8} {"fica para a revisão completa (final)" if t.startswith("INFO: teste 0,8 fica") else ("OK (cache)" if p in DO_CACHE else "OK") if e == 0 else "NÃO RODOU" if e < 0 else f"{e} ERRO(S)"}' for p, e, t in res) + \
       f'\n{"APROVADA" if tot == 0 else "REPROVADA: corrigir os ERROS (ou declarar em aceitos do ep.json, com motivo) e rodar de novo"}\n'
 open(f'{OUT}/revisao.txt', 'w', encoding='utf-8').write(cab + ''.join(f'\n===== {p} =====\n{t}\n' for p, _, t in res))
 print(cab)

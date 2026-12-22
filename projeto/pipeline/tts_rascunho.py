@@ -30,6 +30,17 @@ pal = lambda s: re.sub(r'[^\w ]', ' ', s).lower().split()
 for i, (x, y) in enumerate(zip(fr, fv)):
     if pal(x) != pal(y): sys.exit(f'ERRO: {voz} fala {i}: palavras diferentes do ns{n}.json (só a pontuação pode mudar).\n  ns:  {x}\n  voz: {y}')
 ditas = [falar(s) for s in fv]
+# VOZ REAPROVEITADA (22/12): mesmas falas, pausas, pronúncia, ajustes e script, e o mp3 é o que saiu daqui -> não gera de novo (minutos de GPU por
+# prévia). PZ_VOZ_REFAZER=1 força. Voz trocada por fora (mp3 real) tem outro sha e segue o caminho normal
+import hashlib
+_sha = lambda b: hashlib.sha1(b).hexdigest()
+_arq = lambda f: _sha(open(f, 'rb').read()) if os.path.exists(f) else ''
+_chave = _sha(json.dumps([ditas, [gap(i) for i in range(len(fr))], LS, sorted((k, v) for k, v in os.environ.items() if k.startswith(('PZ_TTS', 'PZ_QWEN'))), _arq(__file__), _arq('pipeline/tts_qwen.py')], ensure_ascii=False).encode('utf-8'))
+_guarda = f'out/.voz/n{n}.json'
+try: _g = json.load(open(_guarda, encoding='utf-8'))
+except (OSError, ValueError): _g = {}
+if _g.get('chave') == _chave and _g.get('mp3') == _arq(f'audio/n{n}.mp3') and _g.get('T') and os.environ.get('PZ_VOZ_REFAZER') != '1':
+    print(f'Voz provisória reaproveitada: {len(fr)} falas iguais às da última vez.'); print('T:', json.dumps(_g['T']), 'END:', _g['END']); sys.exit(0)
 MASTER = 'highpass=f=70,equalizer=f=200:t=q:w=1:g=-2,equalizer=f=3500:t=q:w=1.2:g=2.5,acompressor=threshold=-20dB:ratio=3:attack=8:release=120,loudnorm=I=-16:TP=-1.5'
 
 QPY = os.environ.get('PZ_QWEN_PY') or os.path.abspath('../.venv-qwen/Scripts/python.exe')
@@ -61,3 +72,5 @@ for i in range(len(parts)):
 open(f'{tmp}/l.txt', 'w').write(''.join(f"file '{p}'\nfile '{SIL[gap(i)]}'\n" for i, p in enumerate(parts)))
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'{tmp}/l.txt'] + (['-af', MASTER] if motor == 'qwen' else []) + ['-ar', '44100', '-b:a', '160k', f'audio/n{n}.mp3'], check=True)
 print('T:', json.dumps(T), 'END:', round(t, 2))
+if motor == 'qwen':   # voz do Piper (reserva) não fica guardada: some quando o Qwen voltar
+    os.makedirs('out/.voz', exist_ok=True); json.dump({'chave': _chave, 'mp3': _arq(f'audio/n{n}.mp3'), 'T': T, 'END': round(t, 2)}, open(_guarda, 'w', encoding='utf-8'))

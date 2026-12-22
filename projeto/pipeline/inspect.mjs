@@ -25,6 +25,8 @@ const ep = process.argv[2]; if (!ep) { console.error('uso: node pipeline/inspect
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'); process.chdir(root);   // fileURLToPath: funciona no Windows (PC com a placa)
 const man = JSON.parse(fs.readFileSync(`ep${ep}.ep.json`, 'utf8'));
 const out = `out/Video ${ep} - ${man.nome}/inspecao`; fs.mkdirSync(out, { recursive: true });
+// REVISÃO SÓ DO QUE MUDOU (22/12): PZ_FAIXAS="12.1-18.4,40-48" (segundos) mede só esses trechos; quem decide é o revisar.py, pela impressão digital
+const FX = (process.env.PZ_FAIXAS || '').split(',').filter(Boolean).map(x => x.split('-').map(Number)), fora = t => FX.length > 0 && !FX.some(([a, b]) => t >= a && t <= b);
 const STEP = 10 / 30;                      // sonda a cada 10 frames
 const LIMIT = +(process.argv[3] || 0);       // opcional: inspeciona só até esse segundo (teste)
 // REGRA 4.3 (22/11): áreas cobertas pela interface dos apps (TikTok / Reels / Shorts, tela 1080×1920) — nada importante pode ficar embaixo
@@ -155,7 +157,7 @@ for (const m of await page.evaluate(() => window.__ORIENT ? window.__ORIENT() : 
 const PROBE = [];
 let camRef = null, lastNew = 0, prevIds = new Set(), prevCut = -1, prevH = new Set();
 let prevO = new Set(); const vistoO = new Set(), OBJ = [];   // objetos: só o parado (mesma posição em 2 sondagens), um aviso por objeto e lugar
-for (let t = 0; t < dur; t += STEP) {
+for (let t = 0; t < dur; t += STEP) { if (fora(t)) continue;
   tCur = t; await page.evaluate(t => window.__seek(t), t);
   const r = await page.evaluate(({ TEXT, IMPORTANT, SAFE, MARGEM, BOXES }) => {
     const vis = el => { let e = el; while (e && e !== document.body) { const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < .08) return false; e = e.parentElement; } return true; };
@@ -288,7 +290,7 @@ for (const a of acts) { const row = []; for (const d of [-.3, -.13, 0, .1, .23, 
   // portões (20/12, L15): além de 35% e 75%, o 1º (+2), o meio e o último (−2) quadro de cada tomada (luz, vazio, chão liso, cabeça × título, borda, portões)
   const Ci = j => j < Tz.length ? Math.round((Tz[j] + OFF) * 30) - 3 : Math.round((ENDz + OFF) * 30);
   for (let i = 0; i < Tz.length; i++) { const amb = luzCfg[i] || luzCfg.padrao, end = (i + 1 < Tz.length ? Tz[i + 1] : ENDz), tA = (Ci(i) + 2) / 30, tZ = (Ci(i + 1) - 2) / 30;
-    for (const [q0, extra] of [[Tz[i] + OFF + (end - Tz[i]) * .35, 0], [Tz[i] + OFF + (end - Tz[i]) * .75, 0], [tA, 1], [(tA + tZ) / 2, 1], [tZ, 1]]) { const tl = Math.min(dur - .05, q0); if (LIMIT && tl > LIMIT) continue; tCur = tl;
+    for (const [q0, extra] of [[Tz[i] + OFF + (end - Tz[i]) * .35, 0], [Tz[i] + OFF + (end - Tz[i]) * .75, 0], [tA, 1], [(tA + tZ) / 2, 1], [tZ, 1]]) { const tl = Math.min(dur - .05, q0); if ((LIMIT && tl > LIMIT) || fora(tl)) continue; tCur = tl;
       const m = await page.evaluate(async t => { await window.__seek(t); const c = document.querySelector('canvas'), k = document.createElement('canvas'); k.width = 270; k.height = 480; const x = k.getContext('2d');
         x.drawImage(c, 0, 0, 270, 480); const d = x.getImageData(0, 0, 270, 480).data, Y = []; for (let p = 0; p < d.length; p += 4) Y.push(.2126 * d[p] + .7152 * d[p + 1] + .0722 * d[p + 2]);
         const so = [...Y].sort((a, b) => a - b), pr = window.__probe && window.__probe().S; let cy = null;
@@ -319,14 +321,14 @@ for (const a of acts) { const row = []; for (const d of [-.3, -.13, 0, .1, .23, 
           const tit = [...document.querySelectorAll('.t1,.t2')].filter(vis).map(e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }).filter(b => b[2] - b[0] > 20);
           const pr = window.__probe(); return { p: pr && pr.S, tit, g }; });
         caixaCorpo(tl, x.p, x.tit); if (x.g && x.g.falha) add(tl, 'PORTÃO NÃO RODOU (sonda dos portões): ' + x.g.falha); else portoesQuadro(tl, x.g); } } }
-  for (let i = 0; i < Tz.length; i++) { const tt = Math.min(dur - .05, Tz[i] + OFF + ((i + 1 < Tz.length ? Tz[i + 1] : ENDz) - Tz[i]) * .7); tCur = tt; await page.evaluate(t => window.__seek(t), tt);
+  for (let i = 0; i < (FX.length ? 0 : Tz.length); i++) { const tt = Math.min(dur - .05, Tz[i] + OFF + ((i + 1 < Tz.length ? Tz[i + 1] : ENDz) - Tz[i]) * .7); tCur = tt; await page.evaluate(t => window.__seek(t), tt);
     const f = `${out}/z/${String(i).padStart(2, '0')}.png`; await page.screenshot({ path: f }); shots.push([tt, f]); }
-  const box = (z, c) => `drawbox=x=${z.x0}:y=${z.y0}:w=${z.x1 - z.x0}:h=${z.y1 - z.y0}:color=${c}@0.38:t=fill`;
+  if (shots.length) { const box = (z, c) => `drawbox=x=${z.x0}:y=${z.y0}:w=${z.x1 - z.x0}:h=${z.y1 - z.y0}:color=${c}@0.38:t=fill`;
   const ov = SAFE.map(z => box(z, 'red')).join(',') + `,drawbox=x=${MARGEM}:y=190:w=${1080 - 2 * MARGEM}:h=1370:color=lime@0.9:t=4`;
   const cols = Math.min(6, shots.length), list = shots.map(s => s[1]);
   execFileSync('ffmpeg', ['-v', 'error', '-y', ...list.flatMap(f => ['-i', f]), '-filter_complex',
     list.map((_, i) => `[${i}]${ov},scale=270:480${TXT ? `,drawtext=text='${shots[i][0].toFixed(1)}s':x=6:y=6:fontsize=22:fontcolor=yellow:box=1:boxcolor=black@0.6` : ''}[v${i}]`).join(';') + ';' +
-    list.map((_, i) => `[v${i}]`).join('') + (list.length > 1 ? `xstack=inputs=${list.length}:layout=` + list.map((_, i) => `${(i % cols) * 270}_${Math.floor(i / cols) * 480}`).join('|') + ':fill=black' : 'null'), `${out}/zonas.png`]);
+    list.map((_, i) => `[v${i}]`).join('') + (list.length > 1 ? `xstack=inputs=${list.length}:layout=` + list.map((_, i) => `${(i % cols) * 270}_${Math.floor(i / cols) * 480}`).join('|') + ':fill=black' : 'null'), `${out}/zonas.png`]); }
   fs.rmSync(out + '/z', { recursive: true, force: true }); }
 // portões (20/12): SOM SEM CAUSA NO QUADRO — cada som do kit (window.__SONS, preenchido no quadro do evento) com a causa visível e fora das modais
 { const temSons = await page.evaluate(() => !!window.__SONS && typeof window.__SONS === 'object');
@@ -335,13 +337,15 @@ for (const a of acts) { const row = []; for (const d of [-.3, -.13, 0, .1, .23, 
     // o som só é registrado no quadro do evento: passa por todos os quadros (sem desenho) ou, sem a flag, ±10 quadros de cada sfx do ep.json
     const whenK = w => { if (typeof w === 'number') return w; const i = w.c != null ? w.c : w.f, L = w.k != null ? (i + 1 < T.length ? C(i + 1) : Math.round(dur * 30)) - C(i) : 0;
       return ((w.c != null ? C(i) : F[i]) + (w.k || 0) * L) / 30 + (w.dt || 0); };
-    const ks = new Set(); if (SEMDES_OK) for (let k = Math.round(ABRE * 30); k < dur * 30; k++) ks.add(k);
+    const ks = new Set(); let SJ = null; try { SJ = JSON.parse(fs.readFileSync(`out/Video ${ep} - ${man.nome}/sons.json`, 'utf8')); } catch { }   // 22/12: os quadros de som já estão no sons.json (sons_cena.mjs roda antes): não percorre o vídeo de novo
+    if (SJ && SJ.length) SJ.forEach(x => { const k0 = Math.round(x.t * 30); for (let k = k0 - 2; k <= k0 + 2; k++) if (k >= 0 && k < dur * 30 && !fora(k / 30)) ks.add(k); });
+    else if (SEMDES_OK) for (let k = Math.round(ABRE * 30); k < dur * 30; k++) ks.add(k);
     else (man.sfx || []).forEach(e => { try { const k0 = Math.round(whenK(e[1]) * 30); for (let k = k0 - 10; k <= k0 + 10; k++) if (k >= 0 && k < dur * 30) ks.add(k); } catch { } });
     await page.evaluate(() => { window.__SEMDESENHO_ANT = window.__SEMDESENHO; window.__SEMDESENHO = true; });
     for (const k of [...ks].sort((a, b) => a - b)) { tCur = k / 30; await page.evaluate(t => window.__seek(t), k / 30); }
     await page.evaluate(() => { window.__SEMDESENHO = window.__SEMDESENHO_ANT; });
     const SONS = await page.evaluate(() => Object.values(window.__SONS));
-    for (const so of SONS) { if (!(so.t >= 0 && so.t < dur)) continue; tCur = so.t;
+    for (const so of SONS) { if (!(so.t >= 0 && so.t < dur) || fora(so.t)) continue; tCur = so.t;
       const why = await page.evaluate(async ([t, c]) => { await window.__seek(t); return window.__causaSom(c); }, [so.t, so.causa]);
       if (why) add(so.t, `SOM SEM CAUSA NO QUADRO: ${so.id} (causa ${so.causa}: ${why})`); }
     INFO.push(`INFO: ${SONS.length} som(ns) do kit conferido(s): causa no quadro e fora das modais` + (SEMDES_OK ? '' : ' (sem __SEMDESENHO: só os quadros perto dos sfx do ep.json)')); } }
