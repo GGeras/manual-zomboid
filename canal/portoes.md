@@ -60,7 +60,7 @@ Mensagem sem `*` = já está no código. `*` = portão pendente (lista de trabal
 | modal fora da palavra, número não falado, modal curta (3 de 3 vídeos) | T3, T4, T9 | MOTOR + PORTÃO | `palavra()` + `Q.bloco({fala})`; `MODAL COM NÚMERO NÃO FALADO`, `PALAVRA DA MODAL NÃO ESTÁ NA FALA`, `MODAL COM NÚMERO NO INÍCIO DA TOMADA`, `NÚMERO SEM FATO`, `MODAL ANTES DA PALAVRA` (o kit adiantou > 3 quadros), `MODAL VAZIA`, `MODAL CURTA` |
 | título comido pela queima, palavra fora da tela, refluxo (3 de 3 vídeos) | K7, T15 | MOTOR + PORTÃO | `TÍTULO SOB A TRANSIÇÃO`, `TÍTULO FORA DA TELA`, `PALAVRAS SOBREPOSTAS`, `TÍTULO REFLUIU` (Rf) |
 | × e = sem sentido; seta para o vazio (3 de 3 vídeos) | T17, T18 | PORTÃO | `SÍMBOLO SEM SENTIDO`, `CONECTOR ANTES DO ELEMENTO` (Rf) |
-| ficha lateral sobre a cena, fora da fala, texto vazando | T16, K5 | MOTOR + PORTÃO | `TEXTO VAZANDO DA CAIXA`; `FICHA FORA DA ZONA`, `FICHA FORA DA FALA`*, `FICHA SOBRE O ASSUNTO`* (Rf) |
+| ficha lateral sobre a cena, fora da fala, texto vazando | T16, K5 | MOTOR + PORTÃO | `TEXTO VAZANDO DA CAIXA`; `FICHA FORA DA ZONA`, `FICHA FORA DA FALA`, `FICHA SOBRE O ASSUNTO`* (Rf) |
 | termo fora do jogo | T5 | PORTÃO | `TERMO PROIBIDO` (ERRO), `TERMO FORA DE info-validada/nomes-ptbr` (aviso) |
 | item citado sem imagem, objeto único em dois lugares (EP60) | D6, N4 | PORTÃO | `ITEM CITADO SEM IMAGEM` (quadro do meio; fala que aponta o item, no quadro da palavra), `OBJETO EM DOIS LUGARES` |
 | parado de frente sem ação, longe do assunto (3 de 3 vídeos) | P25, P1 | DECUPAGEM + PORTÃO | `PARADO SEM AÇÃO`, `NÃO OLHA O ASSUNTO` (Rp) |
