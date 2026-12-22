@@ -1,0 +1,110 @@
+{
+ "_ajuda": "EP62 (rascunho). Prévia: ferramentas/previa.bat 62",
+ "num": "62",
+ "nome": "Flexão não dá fôlego",
+ "vo": "audio/n62.mp3",
+ "vo_db": 1.5,
+ "musica": "where_is_everyone",
+ "musica_lufs": -33,
+ "sfx": [
+  [
+   "ambientOutsideDayBirds",
+   {
+    "f": 0,
+    "dt": 0
+   },
+   -28,
+   {
+    "ate": {
+     "c": 10,
+     "k": 1
+    },
+    "fin": 0.8,
+    "fout": 1
+   }
+  ],
+  [
+   "ambientOutsideWindyDay",
+   {
+    "f": 0,
+    "dt": 0
+   },
+   -34,
+   {
+    "ate": {
+     "c": 10,
+     "k": 1
+    },
+    "fin": 0.8,
+    "fout": 1
+   }
+  ]
+ ],
+ "pausas": [
+  0.6,
+  0.5,
+  0.5,
+  0.5,
+  0.6,
+  0.5,
+  0.6,
+  0.9,
+  0.5,
+  0.5,
+  1.0
+ ],
+ "fatos": [
+  "exe-xp-repeticao",
+  "exe-folego-repeticao",
+  "perk-textos",
+  "xp-barra-nivel",
+  "exe-forca-por-folego",
+  "fad-exercicio-atraso",
+  "exe-regioes",
+  "exe-textos-distensao",
+  "exe-onde-treinar"
+ ],
+ "roteiro": "[curioso] Você fez flexão atrás de flexão para ganhar fôlego. Não ganhou nada. Por quê?\n\n[calmo] Porque são duas habilidades. Força aumenta seu golpe e o peso que carrega. Aptidão Física é o fôlego: você cansa mais devagar. É que a flexão só treina Força. Cada uma dá seis de XP, a experiência que sobe o nível. Então, para ganhar fôlego, faça agachamento: quatro de XP de Aptidão Física.\n\n[confiante] E onde se treina? Abra a aba Saúde e clique em Exercitar-se.\n\n[sério] E se você achar um Haltere, um peso de mão? Cada repetição dá sete vírgula dois de XP de Força, mas cansa mais. Gastando o mesmo fôlego, a flexão rende mais Força que o Haltere.\n\n[sério] Mas o treino dá Distensão Muscular: uma dor que só começa doze horas depois. Na manhã seguinte, onde dói? Do agachamento, nas pernas. Da flexão, nos braços e no peito. Com a perna doendo, você anda mais devagar. Com o braço doendo, luta pior.\n\n[confiante] Vai sair amanhã? Treine pouco hoje.\n\n[animado] Resumindo: flexão para Força, agachamento para fôlego. Qual você faz? Manda pra quem só faz flexão.",
+ "capa": {
+  "t": 4,
+  "zoom": 1.15,
+  "pos": "50% 55%",
+  "tint": "rgba(0,0,0,.15)",
+  "linhas": [
+   [
+    "FLEXÃO GANHA",
+    "osso"
+   ],
+   [
+    "DO HALTERE",
+    "amarelo"
+   ]
+  ],
+  "gancho": {
+   "tipo": "selo",
+   "texto": "MESMO FÔLEGO",
+   "cor": "#FFD166"
+  }
+ },
+ "post": {
+  "titulo": "Project Zomboid: qual exercício sobe Força e Aptidão Física (B42)",
+  "gancho": "Fez flexão para ganhar fôlego e não ganhou nada?",
+  "pontos": [
+   "Flexões: só Força",
+   "Agachamentos: só Aptidão Física",
+   "Onde treinar: aba Saúde, Exercitar-se",
+   "Haltere: mais XP de Força, mas cansa mais",
+   "Pelo mesmo fôlego gasto, a flexão rende mais Força que o haltere",
+   "A dor do treino só começa 12 horas depois"
+  ],
+  "pergunta": "Em que nível está a sua Força?",
+  "tags": [
+   "pzdicas",
+   "projectzomboidbr",
+   "dicasdejogos",
+   "survivalgame"
+  ],
+  "sem_sufixo": true
+ },
+ "aceitos": []
+}
