@@ -67,7 +67,7 @@ window.EP = {
     tira(1, b(1, { n: FORCA, titulo: 'HABILIDADES', cor: A, at: na(1, 'bater') }, [{ cel: [
       { n: FORCA, lab: 'FORÇA', val: 'BATER', cor: A, borda: A, at: na(1, 'bater') },
       { n: BOLSA, lab: 'FORÇA', val: 'CARREGAR', cor: A, borda: A, at: na(1, 'carregar') },
-      { n: MACHADO, lab: 'MACHADOS', val: 'LUTAR', cor: B, at: na(1, 'lutar') }] }]));
+      { n: MACHADO, lab: 'MACHADOS', val: 'LUTAR', cor: B, at: na(1, 'machado') }] }]));
     // T2 (B): três passos, cada um na sua palavra
     tira(2, b(2, { n: FORCA, titulo: 'XP', cor: A, at: na(2, 'fazendo') }, [
       { frase: 'VOCÊ FAZ, GANHA XP', cor: B, at: na(2, 'fazendo') }, { barra: [[1, A, 'BARRA CHEIA']], rot: 'XP', at: na(2, 'barra') },
