@@ -122,7 +122,8 @@ DECUP = ('cabeçalho sem', 'sem decupagem', 'sem decisão ou motivo', 'tomada(s)
 # tempos do cfg × voz (21/12, EP60: a cena foi afinada com T 0,25 s depois do que o previa.bat grava; o build reprovou 6 portões).
 # Com out/ttsNN.txt (saída do tts_rascunho), o cfg tem de estar com os T que o aplicar_tempos grava: 1ª fala igual, as outras − 0,25 s
 def tempos_voz():
-    try: tt = open(f'out/tts{nn}.txt', encoding='utf-8').read()
+    real = f'audio/n{nn}.tempos.txt'   # voz real do ElevenLabs: os tempos dela valem, não os da provisória
+    try: tt = open(real if os.path.exists(f'audio/n{nn}_elevenlabs.mp3') and os.path.exists(real) else f'out/tts{nn}.txt', encoding='utf-8').read()
     except OSError: return ''
     m = re.search(r'T:\s*(\[[^\]]*\])\s*END:\s*([0-9.]+)', tt); c = re.search(r'\bT:\s*(\[[^\]]*\]),\s*END', open(f'ep{nn}.cfg.js', encoding='utf-8').read())
     if not (m and c): return ''

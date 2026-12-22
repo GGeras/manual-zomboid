@@ -189,7 +189,7 @@ def analisa_at(expr):
     if m: return dict(tipo='fim', i=int(m.group(1)) + 1)
     return dict(tipo='outro', expr=expr)
 
-CHAVES_TXT = ('lab', 'val', 'titulo', 'frase', 'tag', 'txt', 'texto', 'a', 'b')
+CHAVES_TXT = ('lab', 'val', 'rot', 'titulo', 'frase', 'tag', 'txt', 'texto', 'a', 'b')
 
 def ler_cfg(nn):
     p = os.path.join(PROJ, f'ep{nn}.cfg.js'); src = open(p, encoding='utf-8').read(); msk = _mascara(src)

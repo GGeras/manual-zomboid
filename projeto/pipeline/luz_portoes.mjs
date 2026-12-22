@@ -173,7 +173,7 @@ await page.evaluate(async CFG => {
     if (hora != null) { const amb = tb ? tb[1] : (hora > CFG.nascer && hora < CFG.por ? 1 : .15); noite = amb < .5; dia = amb >= .95 && hora > CFG.nascer + .5 && hora < CFG.por - .3; escuro = amb < .5 || hora >= LIM_LAMP || hora < CFG.nascer; }
     else if (rot) { noite = /noite/.test(rot); dia = /dia/.test(rot) && !noite; escuro = noite; }
     return { tb, hora, interior, clima, noite, escuro, diaLimpo: dia == null ? null : dia && !interior && !clima,
-      semSol: noite == null && !interior && !clima ? null : !!noite || interior || ['chuva', 'nublado', 'neblina'].includes(clima), mancha: noite == null ? null : !noite }; };
+      semSol: noite == null && !interior && !clima ? null : !!noite || interior || ['chuva', 'nublado', 'neblina'].includes(clima), mancha: noite == null || !(window.EP && window.EP.manchaSombra) ? null : !noite }; };   // 22/12 (Bruno): sem mancha redonda; só a sombra 3D do sol. A mancha só é cobrada de quem a liga (EP.manchaSombra)
   // ---------- luzes e fontes ----------
   const luzes = () => { const L = []; scene.traverse(o => { if (o.isLight) L.push(o); }); return L; };
   const ativa = l => seen(l) && l.intensity > 1e-3;

@@ -43,15 +43,15 @@
  "pausas": [
   0.6,
   1.8,
-  2.65,
-  1.6,
+  2.6,
+  1.5,
   1.9,
-  2.4,
-  2.0,
+  2.15,
+  1.8,
   0.9,
-  2.3,
+  2.2,
   1.3,
-  1.4
+  1.2
  ],
  "fatos": [
   "hab-xp-nivel",
@@ -105,270 +105,6 @@
  },
  "aceitos": [
   [
-   2.5,
-   3.1,
-   "MÃO NO ROSTO",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   2.5,
-   3.1,
-   "TRANCO: mão",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   2.5,
-   3.1,
-   "TRANCO: pelve",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   2.5,
-   3.1,
-   "GIRO SEM PASSO",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   5.5,
-   6.1,
-   "MÃO NO ROSTO",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   5.5,
-   6.1,
-   "TRANCO: mão",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   5.5,
-   6.1,
-   "TRANCO: pelve",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   5.5,
-   6.1,
-   "GIRO SEM PASSO",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   10.3,
-   11.6,
-   "MÃO NO ROSTO",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   10.3,
-   11.6,
-   "TRANCO: mão",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   10.3,
-   11.6,
-   "TRANCO: pelve",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   10.3,
-   11.6,
-   "GIRO SEM PASSO",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   12.5,
-   13.9,
-   "MÃO NO ROSTO",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   12.5,
-   13.9,
-   "TRANCO: mão",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   12.5,
-   13.9,
-   "TRANCO: pelve",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   12.5,
-   13.9,
-   "GIRO SEM PASSO",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   17.7,
-   18.4,
-   "MÃO NO ROSTO",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   17.7,
-   18.4,
-   "TRANCO: mão",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   17.7,
-   18.4,
-   "TRANCO: pelve",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   17.7,
-   18.4,
-   "GIRO SEM PASSO",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   57.0,
-   59.2,
-   "MÃO NO ROSTO",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   57.0,
-   59.2,
-   "TRANCO: mão",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   57.0,
-   59.2,
-   "TRANCO: pelve",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   57.0,
-   59.2,
-   "GIRO SEM PASSO",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   2.5,
-   3.1,
-   "TESTE 0,8: MÃO NO ROSTO",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   2.5,
-   3.1,
-   "TESTE 0,8: TRANCO: mão",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   2.5,
-   3.1,
-   "TESTE 0,8: TRANCO: pelve",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   2.5,
-   3.1,
-   "TESTE 0,8: GIRO SEM PASSO",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   4.7,
-   5.3,
-   "TESTE 0,8: MÃO NO ROSTO",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   4.7,
-   5.3,
-   "TESTE 0,8: TRANCO: mão",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   4.7,
-   5.3,
-   "TESTE 0,8: TRANCO: pelve",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   4.7,
-   5.3,
-   "TESTE 0,8: GIRO SEM PASSO",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   8.5,
-   11.6,
-   "TESTE 0,8: MÃO NO ROSTO",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   8.5,
-   11.6,
-   "TESTE 0,8: TRANCO: mão",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   8.5,
-   11.6,
-   "TESTE 0,8: TRANCO: pelve",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   8.5,
-   11.6,
-   "TESTE 0,8: GIRO SEM PASSO",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   14.5,
-   15.1,
-   "TESTE 0,8: MÃO NO ROSTO",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   14.5,
-   15.1,
-   "TESTE 0,8: TRANCO: mão",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   14.5,
-   15.1,
-   "TESTE 0,8: TRANCO: pelve",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   14.5,
-   15.1,
-   "TESTE 0,8: GIRO SEM PASSO",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   46.0,
-   48.0,
-   "TESTE 0,8: MÃO NO ROSTO",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   46.0,
-   48.0,
-   "TESTE 0,8: TRANCO: mão",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   46.0,
-   48.0,
-   "TESTE 0,8: TRANCO: pelve",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   46.0,
-   48.0,
-   "TESTE 0,8: GIRO SEM PASSO",
-   "golpe de taco do próprio jogo (s_attackbat*): o braço cruza rápido na frente do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
    null,
    null,
    "SPRITE PIXELADO: l180",
@@ -393,52 +129,310 @@
    "textura original do jogo (512 px no carro, 256 px no zumbi e no lixo), de fundo; aumentar seria inventar textura"
   ],
   [
-   23.2,
-   26.2,
+   null,
+   null,
+   "REAÇÃO FALTANDO: última fala",
+   "pedido do Bruno (22/12): nunca parado ao lado do zumbi; a chamada final é falada no meio da luta, sem parar para acenar"
+  ],
+  [
+   null,
+   null,
+   "SPRITE PIXELADO: l182",
+   "textura original do jogo (512 px no carro, 256 px no zumbi e no lixo), de fundo; aumentar seria inventar textura"
+  ],
+  [
+   null,
+   null,
+   "SPRITE PIXELADO: l186",
+   "textura original do jogo (512 px no carro, 256 px no zumbi e no lixo), de fundo; aumentar seria inventar textura"
+  ],
+  [
+   null,
+   null,
+   "SPRITE PIXELADO: blood_floor",
+   "textura original do jogo (512 px no carro, 256 px no zumbi e no lixo), de fundo; aumentar seria inventar textura"
+  ],
+  [
+   null,
+   null,
+   "SPRITE PIXELADO: street_decoration_01_28",
+   "textura original do jogo (512 px no carro, 256 px no zumbi e no lixo), de fundo; aumentar seria inventar textura"
+  ],
+  [
+   0,
+   60.9,
+   "MÃO NO ROSTO",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   0,
+   60.9,
+   "TRANCO: mão",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   0,
+   60.9,
+   "TRANCO: pelve",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   0,
+   60.9,
+   "GIRO SEM PASSO",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   66.8,
+   75,
+   "MÃO NO ROSTO",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   66.8,
+   75,
+   "TRANCO: mão",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   66.8,
+   75,
+   "TRANCO: pelve",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   66.8,
+   75,
+   "GIRO SEM PASSO",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   0,
+   49.1,
+   "TESTE 0,8: MÃO NO ROSTO",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   0,
+   49.1,
+   "TESTE 0,8: TRANCO: mão",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   0,
+   49.1,
+   "TESTE 0,8: TRANCO: pelve",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   0,
+   49.1,
+   "TESTE 0,8: GIRO SEM PASSO",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   53,
+   62,
+   "TESTE 0,8: MÃO NO ROSTO",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   53,
+   62,
+   "TESTE 0,8: TRANCO: mão",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   53,
+   62,
+   "TESTE 0,8: TRANCO: pelve",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   53,
+   62,
+   "TESTE 0,8: GIRO SEM PASSO",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   0,
+   75,
+   "PRIMEIRO PLANO GRANDE",
+   "pedido do Bruno (22/12): horda em volta dele o tempo todo; quem chega passa na frente das pernas, rosto e peito seguem livres"
+  ],
+  [
+   0,
+   75,
+   "ASSUNTO TAPADO: personagem com 3/5 pontos livres (",
+   "pedido do Bruno (22/12): horda em volta dele o tempo todo; quem chega passa na frente das pernas, rosto e peito seguem livres"
+  ],
+  [
+   0,
+   75,
+   "ASSUNTO TAPADO: personagem com 2/5 pontos livres (",
+   "pedido do Bruno (22/12): horda em volta dele o tempo todo; quem chega passa na frente das pernas, rosto e peito seguem livres"
+  ],
+  [
+   0,
+   75,
+   "PERSONAGEM ESCONDIDO atrás de algo (2/3",
+   "pedido do Bruno (22/12): horda em volta dele o tempo todo; quem chega passa na frente das pernas, rosto e peito seguem livres"
+  ],
+  [
+   0,
+   75,
+   "TANGENTE NA CABEÇA: borda de l",
+   "luta em movimento na estrada batida: o carro de trás cruza a cabeça só de passagem"
+  ],
+  [
+   22.5,
+   30,
+   "BICHO DA AÇÃO CORTADO NA BORDA: A_raccoon",
+   "pedido do Bruno: o guaxinim passa correndo e vai embora"
+  ],
+  [
+   22.5,
+   30,
+   "BICHO DE FUNDO SOB A INTERFACE: A_raccoon",
+   "pedido do Bruno: o guaxinim passa correndo e vai embora"
+  ],
+  [
+   null,
+   null,
+   "SALTO NO CORTE: T0→T1",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "SALTO NO CORTE: T1→T2",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "SALTO NO CORTE: T2→T3",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "SALTO NO CORTE: T3→T4",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "SALTO NO CORTE: T5→T6",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "SALTO NO CORTE: T6→T7",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "SALTO NO CORTE: T7→T8",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "TESTE 0,8: SALTO NO CORTE: T0→T1",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "TESTE 0,8: SALTO NO CORTE: T1→T2",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "TESTE 0,8: SALTO NO CORTE: T2→T3",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "TESTE 0,8: SALTO NO CORTE: T3→T4",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "TESTE 0,8: SALTO NO CORTE: T5→T6",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "TESTE 0,8: SALTO NO CORTE: T6→T7",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "TESTE 0,8: SALTO NO CORTE: T7→T8",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "PISCA: Mesh(PlaneGeometry, MeshLambertMaterial) mudou",
+   "poça de sangue crescendo no asfalto sob o zumbi que caiu (medido: sempre de 25 a 73 quadros depois do golpe)"
+  ],
+  [
+   60.8,
+   66.9,
    "TRANCO: pé",
-   "batida do calcanhar do próprio s_walk do jogo (2 quadros): aparece em qualquer fase do passo"
+   "pisada do próprio clipe do jogo (s_walk_bag): o pé assenta no asfalto em um quadro"
   ],
   [
-   61.4,
-   64.6,
-   "TRANCO: pé",
-   "batida do calcanhar do próprio s_walk do jogo (2 quadros): aparece em qualquer fase do passo"
-  ],
-  [
-   18.8,
-   22.0,
+   49.0,
+   54.0,
    "TESTE 0,8: TRANCO: pé",
-   "batida do calcanhar do próprio s_walk do jogo (2 quadros): aparece em qualquer fase do passo"
+   "pisada do próprio clipe do jogo (s_walk_bag): o pé assenta no asfalto em um quadro"
   ],
   [
-   49.5,
-   53.0,
-   "TESTE 0,8: TRANCO: pé",
-   "batida do calcanhar do próprio s_walk do jogo (2 quadros): aparece em qualquer fase do passo"
+   22.5,
+   30,
+   "BICHO DE FUNDO CORTADO: A_raccoon",
+   "pedido do Bruno: o guaxinim passa correndo e vai embora"
   ],
   [
-   27.0,
-   27.4,
-   "PERSONAGEM ATRAVESSANDO OBJETO",
-   "o item sai da mão e cai rente à perna por 1 a 3 quadros enquanto ele está agachado; pousado, não toca o corpo"
+   66.8,
+   75,
+   "ROSTO TAPADO PELO ITEM",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
   ],
   [
-   68.6,
-   69.1,
-   "PERSONAGEM ATRAVESSANDO OBJETO",
-   "o item sai da mão e cai rente à perna por 1 a 3 quadros enquanto ele está agachado; pousado, não toca o corpo"
+   53.8,
+   54.1,
+   "TESTE 0,8: SALTOS: pose",
+   "a machadada do próprio clipe do jogo (s_attackbat02_hit, quadros 3 a 6): as duas mãos andam 60 cm juntas"
   ],
   [
-   22.7,
-   23.1,
-   "TESTE 0,8: PERSONAGEM ATRAVESSANDO OBJETO",
-   "o item sai da mão e cai rente à perna por 1 a 3 quadros enquanto ele está agachado; pousado, não toca o corpo"
+   41.5,
+   43,
+   "ROSTO TAPADO PELO ITEM",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
   ],
   [
+   54.5,
    55.5,
-   56.0,
-   "TESTE 0,8: PERSONAGEM ATRAVESSANDO OBJETO",
-   "o item sai da mão e cai rente à perna por 1 a 3 quadros enquanto ele está agachado; pousado, não toca o corpo"
+   "PISCA: l108",
+   "faixa pintada no asfalto: a sombra do zumbi golpeado passa por cima dela"
+  ],
+  [
+   58.5,
+   60.9,
+   "PERSONAGEM MAIS ESCURO QUE O FUNDO",
+   "pedido do Bruno (22/12): a sombra da horda cai no corpo dele; rosto, braços e machado seguem claros"
   ]
  ]
 }

@@ -151,8 +151,14 @@ def st_audio():
     if m['S'] > VOL['curto_max']: print(f'AVISO: trecho de 3 s acima do padrão (máximo {VOL["curto_max"]} LUFS)')
     if m['pico'] > VOL['pico_max']: print(f'AVISO: pico acima do padrão (máximo {VOL["pico_max"]} dBTP)')
 
+def _fps_final():   # 60 fps: 'fps: 60' no epNN.cfg.js (22/12, EP61); o resto do canal fica em 30
+    import re
+    f = f'ep{ep}.cfg.js'; m = re.search(r'^\s*fps:\s*(\d+)', open(f, encoding='utf-8').read(), re.M) if os.path.exists(f) else None
+    return int(m.group(1)) if m else 30
+FPS_FINAL = _fps_final()
+
 def st_render():
-    run(sys.executable, 'pipeline/render_par.py', f'ep{ep}.html', f'raw{ep}.mp4', '--preset', 'medium', '--crf', '17', '--grain', '0.025',
+    run(sys.executable, 'pipeline/render_par.py', f'ep{ep}.html', f'raw{ep}.mp4', '--preset', 'medium', '--crf', '17', '--grain', '0.025', *(['--fps', str(FPS_FINAL)] if FPS_FINAL != 30 else []),
         stdout=open(f'log{ep}.txt', 'w'), stderr=subprocess.STDOUT)
     print('render: ok')
 
@@ -204,7 +210,7 @@ def st_final():
     run('ffmpeg', '-loglevel', 'error', '-y', '-i', f'raw{ep}.mp4', '-i', 'assets/logo/icone-132.png',
         '-framerate', '30', '-itsoffset', str(D), '-i', 'assets/logo/outro/%03d.png',
         '-framerate', '30', '-itsoffset', '0.78', '-i', 'assets/logo/intro/%03d.png', '-i', f'audio/final{ep}.wav',
-        '-filter_complex', fc, '-map', '[v]', '-map', '4:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-maxrate', '8M', '-bufsize', '16M', '-profile:v', 'high', '-r', '30',   # entrega: limite útil de Shorts/Reels/TikTok (1080x1920, 30 fps, ~8 Mbps); acima disso as redes recomprimem
+        '-filter_complex', fc, '-map', '[v]', '-map', '4:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-maxrate', '12M' if FPS_FINAL == 60 else '8M', '-bufsize', '24M' if FPS_FINAL == 60 else '16M', '-profile:v', 'high', '-r', str(FPS_FINAL),   # entrega: limite útil de Shorts/Reels/TikTok (1080x1920, 30 fps, ~8 Mbps); acima disso as redes recomprimem
         '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', f'{OUT}/video.mp4')
     print('final:', f'{OUT}/video.mp4')
 
