@@ -7,7 +7,7 @@ Fonte única das regras de cena: 2D, 3D, dicas e curta. Substitui `qualidade-de-
 ## Resumo (22/12)
 | área | regras | portão existente | portão pendente (`*`) | só revisor |
 |---|---|---|---|---|
-| D decupagem | 20 | 18 | 0 | 2 (D8, D14) |
+| D decupagem | 22 | 19 | 0 | 3 (D8, D14, D22) |
 | C câmera | 12 | 12 | 0 | 0 |
 | L luz e sombra | 18 | 18 | 0 | 0 |
 | K camadas | 7 | 7 | 0 | 0 |
@@ -19,7 +19,7 @@ Fonte única das regras de cena: 2D, 3D, dicas e curta. Substitui `qualidade-de-
 | N continuidade | 7 | 7 | 0 | 0 |
 | G corte | 6 | 6 | 0 | 0 |
 | V fidelidade ao jogo | 10 | 10 | 0 | 0 |
-| **total** | **169** | **165** | **0** | **4** |
+| **total** | **171** | **166** | **0** | **5** |
 
 - **portão existente:** toda checagem da linha já está no código. **pendente:** a linha tem ao menos um `*` (mensagens novas; lista de trabalho em `canal/portoes.md` §7); até existir, o revisor da área confere. **só revisor:** sem medida possível.
 - **Meta:** só revisor = juízo estético (composição, sentido, didática visual). Hoje: D8 lógica do jogo, D14 entende sem som, P1 ação com sentido, T13 réplica do print. Linha com portão + item de revisor: o portão mede o número, o revisor julga só o sentido. Achado medível de revisor vira portão no mesmo dia.
@@ -88,6 +88,8 @@ Fonte única das regras de cena: 2D, 3D, dicas e curta. Substitui `qualidade-de-
 | D18 (Bruno 22/12) | Uma ideia nova por tomada (EP ≥ 61) | ≤ 1 id novo em `fato` por tomada, fora o gancho (T0) e a recapitulação | DECUPAGEM + PORTÃO | `IDEIA DEMAIS NA TOMADA` |
 | D19 (Bruno 22/12) | Termo do jogo explicado com o objeto ou o ícone à vista (EP ≥ 61) | habilidade, moodle, traço, profissão (grafia de `nomes-ptbr`) e XP: até 2 tomadas depois da 1ª vez, `termos: [{termo, explica, mostra}]` com um trecho da fala de ≥ 3 palavras e um id da tomada (ou `"modal"`) | DECUPAGEM + PORTÃO | `TERMO SEM EXPLICAÇÃO` |
 | D20 (Bruno 22/12) | A recapitulação é curta e paga o gancho (EP ≥ 61) | uma das 2 últimas falas começa com "Resumindo:", ≤ 18 palavras, exemplo `recap`, 0 número ou fato novo, ≥ 1 palavra-chave ou número da T0 | DECUPAGEM + PORTÃO | `RECAPITULAÇÃO AUSENTE`, `RECAPITULAÇÃO LONGA`, `RECAPITULAÇÃO COM DADO NOVO`, `RECAPITULAÇÃO SEM O GANCHO` |
+| D21 (Bruno, 22/12) | Fala clara para quem nunca jogou | EP ≥ 62: frase ≤ 16 palavras, sem palavra vaga, ≤ 3,2 palavras/s, pausa ≤ 1,2 s (`roteiro.md` §6b) | PORTÃO | `FRASE LONGA`, `PALAVRA VAGA`, `RITMO FORA DE 1,8–3,2`, `PAUSA LONGA` |
+| D22 (Bruno, 22/12) | Ordem lógica e emoção | situação → o que acontece e por quê → o que fazer; o novato responde só ouvindo o que é, onde, o que muda e o que fazer; a marca de emoção combina com a frase | REVISOR-r | — |
 
 ## C — Câmera e enquadramento
 | id | regra | critério | dono | checagem |

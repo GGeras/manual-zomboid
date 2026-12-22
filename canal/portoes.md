@@ -71,6 +71,7 @@ Mensagem sem `*` = já está no código. `*` = portão pendente (lista de trabal
 | pausa no meio da fala (10) | S6 | MOTOR + PORTÃO | `voz_pausas.py`; `conferir_voz.py` |
 | voz antes do fim da abertura | S7 | PORTÃO | `VOZ ANTES DO FIM DA ABERTURA` |
 | duração fora de 60–75 s | D15 | PORTÃO | `DURAÇÃO FORA DE 60–75 s` |
+| explicação confusa para quem nunca jogou: fala rápida, buraco sem voz, palavra vaga (EP60) | D21, D22 | PORTÃO + REVISOR | `FRASE LONGA`, `PALAVRA VAGA`, `PAUSA LONGA`, `RITMO FORA DE 1,8–3,2`; ordem e emoção no revisor-roteiro |
 | chão liso, vazio preto, repetição (≥ 9) | A2, A3, A4, C6, V7 | MOTOR + PORTÃO | `espalha()`; `CHÃO LISO`, `VAZIO PRETO NO QUADRO`, `SPRITE REPETIDO`; `SPRITE VIZINHO IGUAL`, `GRAMA DO MOTOR` (Rc) |
 | bicho, planta ou personagem atravessando cerca, bicho ou pé | A6, A7 | MOTOR + PORTÃO | `poe()`, `semAtravessar`; `BICHO NA CERCA`, `PLANTA NO BICHO`; `PERSONAGEM NA CERCA`, `PLANTA NO PERSONAGEM`, `BICHO DENTRO DE BICHO` (Rc) |
 | objeto atravessando objeto, parede ou perna; objeto na água | O12, O13, P17 | MOTOR + PORTÃO | `poe()`; `PERSONAGEM ATRAVESSANDO MÓVEL`; `OBJETO DENTRO DE OBJETO`, `NA ÁGUA`, `PERSONAGEM ATRAVESSANDO OBJETO` (Rp) |

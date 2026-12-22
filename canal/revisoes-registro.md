@@ -130,3 +130,4 @@ Origem: **P** = pedido, **A** = autoanálise.
 | 60 | A | Casaco escuro sumia à noite; capuz brigava com o gorro | reforço P20 | À noite, peça que contrasta; chapéu sem capuz. |
 | 60 | P | Capa: braços bugados e vara sobre o rosto | reforço P29 + `padrao-capas.md` | Gira o item, nunca o punho; item fora do rosto. |
 | 60 | A | Docs ainda diziam "roupa fixa" depois da P20 | docs | Decisão (a), roteiro, capas, pauta, processo e revisores alinhados. |
+| todos | P | Falas vagas, fora de ordem, rápidas e com buracos: quem nunca jogou não entende | **regra D21/D22** + portões | `roteiro.md` §6b; modelo em `revisao-falas-ep60.md`. |
