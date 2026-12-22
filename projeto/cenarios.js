@@ -1349,7 +1349,7 @@ export function lago(x0, z0, o = {}) {
     // agua(f, {ondas: 0..1}): anima brilho e ondulações; ondas = 0 → sem peixe no ponto
     agua(f, op = {}) { const t = f / 30, kO = op.ondas ?? 1;
       baseTex.offset.x = t * .006; baseTex.offset.y = t * .002; glintTex.offset.x = t * .02; glintTex2.offset.x = -t * .013; glintTex2.offset.y = t * .004;
-      const d = clamp(window.LUZ_DIA ?? 1); mAg.emissiveIntensity = .35 * d; mAg.color.copy(corAg).multiplyScalar(.75 + .25 * d);   // brilho próprio e reflexo seguem a hora (21/12, EP60: água mais clara à noite)
+      const d = clamp(window.LUZ_DIA ?? 1); mAg.emissiveIntensity = .35 * d; mAg.color.copy(corAg).multiplyScalar(.55 + .45 * d);   // brilho próprio e reflexo seguem a hora (21/12, EP60: água mais clara à noite)
       gl1.material.opacity = (.17 + .06 * Math.sin(t * .9)) * d; gl2.material.opacity = (.12 + .05 * Math.sin(t * 1.3 + 1)) * d;
       aneis.forEach(m => { const { n } = m.userData, a = (t * .45 + n / 3) % 1; m.scale.setScalar(.12 + a * .9); m.material.opacity = .55 * (1 - a) * kO; });
       return L; },

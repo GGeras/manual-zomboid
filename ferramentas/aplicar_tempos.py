@@ -32,4 +32,4 @@ if PAL:   # a estimativa por oração erra até 0,7 s dentro de uma fala longa (
     import subprocess
     proj = os.path.dirname(cfg); d = proj; qw = os.environ.get('PZ_QWEN_PY', '')
     while not os.path.exists(qw) and os.path.dirname(d) != d: d = os.path.dirname(d); qw = os.path.join(d, '.venv-qwen', 'Scripts', 'python.exe')
-    subprocess.run([qw if os.path.exists(qw) else sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'conferir_voz.py'), str(sys.argv[1]).zfill(2), '--pal'], cwd=proj, env=dict(os.environ, PYTHONUTF8='1'))
+    subprocess.run([qw if os.path.exists(qw) else sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'conferir_voz.py'), str(sys.argv[1]).zfill(2), '--pal'], cwd=proj, env=dict(os.environ, PYTHONUTF8='1', OMP_NUM_THREADS=os.environ.get('PZ_VOZ_THREADS', '4')))   # as mesmas threads do revisar.py: o Whisper muda de um número para outro
