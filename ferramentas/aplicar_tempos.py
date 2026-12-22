@@ -28,3 +28,10 @@ if re.search(r'\bPAL: \[.*\],', s):
 s2, k = re.subn(r'T:\s*\[[^\]]*\],\s*END:\s*[0-9.]+', f'T: {m.group(1)}, END: {m.group(2)}', s, count=1)
 if not k: sys.exit('ERRO: nao achei "T: [...], END: x" em ' + cfg)
 open(cfg, 'w', encoding='utf-8').write(s2); print('tempos aplicados em', cfg, '->', m.group(1), 'END', m.group(2))
+# PAL medido pela própria voz (Whisper do .venv-qwen), quando houver: é a mesma medida do portão PAL FORA DA VOZ
+if PAL is not None:
+    import subprocess
+    d = proj
+    q = os.environ.get('PZ_QWEN_PY', '')
+    while not os.path.exists(q) and os.path.dirname(d) != d: d = os.path.dirname(d); q = os.path.join(d, '.venv-qwen', 'Scripts', 'python.exe')
+    if os.path.exists(q): subprocess.run([q, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pal_voz.py'), str(n)], cwd=proj, check=True, env=dict(os.environ, OMP_NUM_THREADS=os.environ.get('PZ_VOZ_THREADS', '4')))
