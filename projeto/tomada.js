@@ -657,7 +657,8 @@ export function hora(h0, h1 = h0) { const T = ctxT(), h = lerp(h0, h1, clamp(T.l
 // luz do ladrilho no personagem (o jogo pinta o personagem pela luz do ladrilho, sem depender do lado que encara a fonte): a parte da fonte
 // entra como brilho próprio (emissive × textura) na malha do corpo, na cor da fonte; o lado de trás não fica preto com o lampião ao lado
 const CORPO_MATS = () => { const l = []; Object.values(S.pz.meshes || {}).forEach(m => { const a = m && m.material; if (a && !Array.isArray(a) && a.isMeshLambertMaterial && a.map) l.push(a); }); return l; };
-const luzNoCorpo = (cor, k) => CORPO_MATS().forEach(a => { if (!a.emissiveMap) { a.emissiveMap = a.map; a.needsUpdate = true; } a.emissive.copy(cor); a.emissiveIntensity = k; });
+const MATS_MAO = () => Object.values(MAO).map(M => { if (!M.me.userData.mat) M.me.material = M.me.userData.mat = M.me.material.clone(); return M.me.material; });
+const luzNoCorpo = (cor, k) => [...CORPO_MATS(), ...MATS_MAO()].forEach(a => { if (!a.emissiveMap) { a.emissiveMap = a.map; a.needsUpdate = true; } a.emissive.copy(cor); a.emissiveIntensity = k; });
 const SEM_COR = new THREE.Color(0); const COR_DIA = new THREE.Color(1, 1, 1);
 const luzDoQuadro = f => { const T = ctxT(); T._fonteD = null; T._fonteLuz = 0; LAMP.forEach(L => { if (L.pl) L.pl.intensity = 0; });
   if (!LUZ || T.hora == null) { BRILHO.visible = false; luzNoCorpo(SEM_COR, 0); return; } LUZ.PL.intensity = 0; BRILHO.visible = false;

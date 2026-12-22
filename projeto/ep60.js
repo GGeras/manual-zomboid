@@ -138,10 +138,10 @@ cenario(MAPA.C.G);   // cercas e plantas do lugar (o kit tira planta de baixo do
 // janela de 3 h 59 (L18), o salto de hora é a passagem declarada na T6
 // meia lua (2ª revisão: com a lua cheia o chão fora das fontes ficava a 0,26 do meio-dia às 22 h, acima da noite do jogo, 0,12–0,25)
 luz({ metade: 18, estacao: 'verao', lua: .5 });
-// ROUPA POR CENA (Bruno, 22/12): pescando = a jaqueta verde dele + chapéu de pescador; noite no acampamento = jaqueta de couro + gorro;
-// noite de volta ao píer = jaqueta acolchoada de capuz (peças do jogo: Hat_BucketHatFishing, Jacket_Leather, Hat_WoolyHat, PaddedJacket)
+// ROUPA POR CENA (Bruno, 22/12): pescando = a jaqueta verde dele + chapéu de pescador; noite no acampamento = jaqueta caramelo + gorro;
+// noite de volta ao píer = jaqueta acolchoada de capuz (peças do jogo: Hat_BucketHatFishing, Jacket_White, Hat_WoolyHat, PaddedJacket)
 const PESCA_BONE = ['buckethatfishing', 'buckethatfishing'], GORRO = ['woolyhat', 'woolyhat_white', '#a8443a'];
-guardaRoupa({ pescador: { chapeu: PESCA_BONE }, acampamento: { casaco: ['M_jacketleather', 'jacketlong_brownleather'], chapeu: GORRO },
+guardaRoupa({ pescador: { chapeu: PESCA_BONE }, acampamento: { casaco: ['M_jacket', 'jacket_white', '#c29a62'], chapeu: GORRO },
   frio: { casaco: ['M_jacketpadded', 'paddedjacket', '#8a5f3c'] } });
 
 // ---------- água, boia e linha ----------
