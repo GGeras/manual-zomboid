@@ -1,0 +1,79 @@
+// EP 62 — Flexão não dá fôlego (B42.22). Roteiro: roteiros/ep62-exercicio-certo.md (revisado 22/12).
+// Fatos (info-validada): exe-xp-repeticao, exe-folego-repeticao, perk-textos, xp-barra-nivel, exe-forca-por-folego, fad-exercicio-atraso, exe-regioes, exe-textos-distensao, exe-onde-treinar.
+// Modais só pelo kit H.modal (Q.bloco): entram na palavra (PAL da voz) e saem quando a fala seguinte começa.
+const LAB = 'PROJECT ZOMBOID · <b>ACADEMIA</b>';
+const TXT = [
+  "Você fez flexão atrás de flexão para ganhar fôlego. Não ganhou nada. Por quê?",
+  "Porque são duas habilidades. Força aumenta seu golpe e o peso que carrega. Aptidão Física cuida do fôlego: você cansa mais devagar.",
+  "É que a flexão só treina Força. Cada uma vale seis de XP de base, a experiência que sobe o nível.",
+  "Então, para ganhar fôlego, faça agachamento. Cada um dá quatro de XP de Aptidão Física.",
+  "Abra a aba Saúde e clique em Exercitar-se. Ali, escolha o exercício.",
+  "E se você achar um Haltere, um peso de mão? No Desenvolvimento com Halteres, cada repetição vale sete vírgula dois. É XP de Força, mas cansa mais.",
+  "Gastando o mesmo fôlego, a flexão rende mais Força que o Haltere.",
+  "Mas o treino dá Distensão Muscular: uma dor que só começa doze horas de jogo depois.",
+  "No dia seguinte, o agachamento dói nas pernas. A flexão dói nos braços e no peito.",
+  "Com a perna doendo, você anda mais devagar. Com o braço doendo, luta pior. Vai sair amanhã? Hoje, treine menos.",
+  "Resumindo: faça flexão para Força, agachamento para fôlego. Qual você faz? Manda pra quem só faz flexão."
+];
+window.TXT = TXT;
+const NF = TXT.length;
+window.EP = {
+  pz: true, versao: 'BUILD 42.22',
+  vivo: { cor: 1.2, contraste: 1.05, brilho: 1.1 },
+  sfxDaCena: true,
+  itens: [],
+  OFF: 2.0, cauda: 30,
+  pausas: [0.6, 1.0, 0.7, 0.7, 1.0, 0.7, 0.7, 0.7, 0.8, 1.0, 1.0],
+  T: [0.0, 5.19, 14.78, 21.8, 29.46, 33.42, 42.98, 46.96, 52.44, 57.95, 66.57], END: 74.43,
+  PAL: [[0, 0.24, 0.5, 0.76, 1.14, 1.46, 1.9, 2.06, 2.3, 3.18, 3.46, 3.72, 4.36, 4.56], [0.21, 0.43, 0.61, 0.87, 2.05, 2.35, 2.79, 2.93, 3.27, 3.59, 3.71, 3.93, 4.09, 5.11, 5.61, 5.99, 6.49, 6.63, 7.41, 7.63, 8.03, 8.27], [0, 0.38, 0.46, 0.5, 0.92, 1.1, 1.5, 2.36, 2.62, 2.78, 3.46, 3.46, 3.62, 3.96, 4.06, 4.84, 4.96, 5.48, 5.72, 6.06, 6.16], [0.12, 0.58, 0.82, 1.04, 1.82, 2.04, 3.12, 3.36, 3.52, 4.02, 4.02, 4.2, 4.6, 5.12, 5.12], [0, 0, 0, 0, 0, 0, 0.42, 0.62, 1.7, 2.0, 2.54, 2.6], [0.1, 0.38, 0.46, 0.64, 0.98, 1.24, 1.72, 1.8, 2.04, 2.2, 2.92, 3.06, 3.72, 3.88, 4.52, 4.72, 5.28, 5.7, 5.9, 6.31, 7.12, 7.26, 7.64, 7.78, 8.26, 8.36, 8.68], [0.1, 0.66, 0.78, 0.88, 1.6, 1.6, 1.94, 2.28, 2.4, 2.76, 2.96, 2.96], [0.22, 0.44, 0.54, 0.8, 0.98, 1.5, 2.28, 2.44, 2.66, 2.82, 2.96, 3.48, 3.74, 4.06, 4.22, 4.44], [0.06, 0.38, 0.52, 1.18, 1.22, 1.7, 2.04, 2.14, 2.99, 3.24, 3.64, 3.86, 3.94, 4.38, 4.5, 4.58], [0.15, 0.39, 0.47, 0.95, 1.45, 1.55, 1.71, 1.93, 2.87, 2.99, 3.07, 3.52, 3.93, 4.03, 4.85, 5.01, 5.21, 6.51, 7.13, 7.35], [0.29, 1.01, 1.21, 1.61, 1.77, 2.35, 2.77, 2.99, 4.07, 4.21, 4.41, 5.39, 5.72, 5.79, 5.97, 6.17, 6.35]],
+  scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: LAB })),
+  titles: [
+    { i: 0, a: 'MUITA FLEXÃO', b: 'ZERO FÔLEGO', col: 'red', size: 100 },
+    { i: 1, a: 'SÃO DUAS', b: 'HABILIDADES', col: 'yellow', size: 96 },
+    { i: 2, a: 'FLEXÃO TREINA', b: 'SÓ A FORÇA', col: 'yellow', size: 92 },
+    { i: 3, a: 'QUER FÔLEGO?', b: 'AGACHE', col: 'green', size: 100 },
+    { i: 4, a: 'ONDE TREINAR', b: 'NA ABA SAÚDE', col: 'green', size: 96 },
+    { i: 5, a: 'E O HALTERE?', b: 'DÁ MAIS FORÇA', col: 'yellow', size: 92 },
+    { i: 6, a: 'MESMO FÔLEGO', b: 'FLEXÃO GANHA', col: 'green', size: 96 },
+    { i: 7, a: 'CUIDADO', b: 'A DOR VEM DEPOIS', col: 'red', size: 96 },
+    { i: 8, a: 'NO DIA SEGUINTE', b: 'ONDE DÓI', col: 'red', size: 92 },
+    { i: 9, a: 'VAI SAIR AMANHÃ?', b: 'TREINE MENOS', col: 'red', size: 88 },
+    { i: 10, a: 'E VOCÊ', b: 'QUAL VOCÊ FAZ?', col: 'green', size: 96 },
+  ],
+  extras(H) {
+    const Q = H.modal, { fr, V, A, R, B, esconde } = Q;
+    const E = window.EP, ini = i => fr(i, 0) + 2, dur = i => Math.round(((i + 1 < E.T.length ? E.T[i + 1] : E.END) - E.T[i]) * 30);
+    const na = (i, frag) => { const t = TXT[i], p = t.indexOf(frag); if (p < 0) throw new Error('fala ' + i + ' sem "' + frag + '"');
+      const w = t.slice(0, p).split(/\s+/).filter(Boolean).length, fal = Math.max(.5, dur(i) / 30 - (E.pausas[i] || 0));
+      const seg = E.PAL[i] && E.PAL[i][w] != null ? E.PAL[i][w] : p / t.length * fal;
+      return Math.max(ini(i), Math.min(fr(i, 0) + Math.round(seg * 30) - 2, fr(i, 0) + dur(i) - 30)); };
+    const HAL = 'Item_Dumbbell', FOL = 'Status_DifficultyBreathing', DOR = 'Mood_Pained';
+    const b = (k, h, linhas) => { const p = linhas[0], c0 = (p.cel || p.conta || p.lados || p.lista || [p])[0]; if (c0.at != null) { if (c0.at > h.at + 4) h.at = c0.at - 4; else c0.at = h.at + 4; } return Q.bloco(k, h, linhas); };
+    const tira = (k, id) => { if (k + 1 < NF) esconde(id, fr(k + 1, 0)); };
+
+    tira(0, b(0, { n: FOL, titulo: 'FLEXÕES', cor: R, at: na(0, 'nada') }, [{ cel: [{ n: FOL, lab: 'APTIDÃO FÍSICA', val: '+0', cor: R, borda: R, at: na(0, 'nada'), derivado: 'a fala diz que não ganhou nada (exe-xp-repeticao)' }], max: 360 }]));
+    tira(1, b(1, { n: HAL, titulo: 'DUAS HABILIDADES', cor: A, at: na(1, 'Força') }, [{ cel: [
+      { n: HAL, lab: 'FORÇA', val: 'GOLPE E CARGA', cor: A, borda: A, at: na(1, 'Força') },
+      { n: FOL, lab: 'APTIDÃO FÍSICA', val: 'FÔLEGO', cor: B, at: na(1, 'Aptidão') }] }]));
+    tira(2, b(2, { n: HAL, titulo: 'FLEXÕES', cor: V, at: na(2, 'seis') }, [{ conta: [{ n: HAL, lab: 'XP BASE DE FORÇA', de: 0, ate: 6, cor: V, at: na(2, 'seis') }] }]));
+    tira(3, b(3, { n: FOL, titulo: 'AGACHAMENTOS', cor: V, at: na(3, 'quatro') }, [{ conta: [{ n: FOL, lab: 'APTIDÃO, XP BASE', de: 0, ate: 4, cor: V, at: na(3, 'quatro') }] }]));
+    tira(4, b(4, { n: FOL, titulo: 'ONDE TREINAR', cor: A, at: na(4, 'Saúde') }, [{ cel: [
+      { n: FOL, lab: 'ABRA', val: 'ABA SAÚDE', cor: A, at: na(4, 'Saúde') }, { s: '→', at: na(4, 'Exercitar-se') - 2 },
+      { n: HAL, lab: 'CLIQUE', val: 'EXERCITAR-SE', cor: V, borda: V, at: na(4, 'Exercitar-se') }], max: 340 }]));
+    tira(5, b(5, { n: HAL, titulo: 'XP BASE DE FORÇA', cor: A, at: na(5, 'sete') }, [{ cel: [
+      { n: HAL, lab: 'HALTERE', val: '7,2', de: 0, ate: 7.2, fmt: v => v.toFixed(1).replace('.', ','), cor: V, borda: V, at: na(5, 'sete') },
+      { s: 'vs', at: na(5, 'sete') + 6 }, { n: HAL, lab: 'FLEXÕES', val: '6', cor: B, at: na(5, 'sete') + 8, derivado: 'dito na T2' }], max: 340 },
+      { frase: 'CANSA MAIS', cor: R, at: na(5, 'cansa') }]));
+    tira(6, b(6, { n: HAL, titulo: 'FORÇA PELO MESMO FÔLEGO', cor: V, at: na(6, 'flexão') }, [
+      { barra: [[40, V, 'FLEXÕES']], rot: 'FLEXÃO', at: na(6, 'flexão') },
+      { barra: [[37, B, 'HALTERE'], [3, 'transparent', '']], rot: 'HALTERE', at: na(6, 'Haltere') }]));
+    tira(7, b(7, { n: DOR, titulo: 'DISTENSÃO MUSCULAR', cor: R, at: na(7, 'Distensão') }, [{ conta: [{ n: DOR, lab: 'A DOR COMEÇA EM', de: 0, ate: 12, un: 'H', cor: R, at: na(7, 'doze') }] }]));
+    tira(8, b(8, { n: DOR, titulo: 'ONDE DÓI', cor: R, at: na(8, 'pernas') }, [{ cel: [
+      { n: DOR, lab: 'AGACHAMENTOS', val: 'PERNAS', cor: R, at: na(8, 'pernas') },
+      { n: DOR, lab: 'FLEXÕES', val: 'BRAÇOS E PEITO', cor: R, at: na(8, 'braços') }] }]));
+    tira(9, b(9, { n: DOR, titulo: 'DISTENSÃO', cor: R, at: na(9, 'devagar') }, [
+      { cel: [{ n: DOR, lab: 'PERNAS', val: 'MAIS LENTO', cor: R, at: na(9, 'devagar') }, { n: DOR, lab: 'BRAÇOS', val: 'LUTA PIOR', cor: R, at: na(9, 'luta') }] },
+      { frase: 'HOJE: TREINE MENOS', cor: V, at: na(9, 'menos') }]));
+    b(10, { n: HAL, titulo: 'TREINE CERTO', cor: A, at: na(10, 'flexão') }, [{ lista: [{ n: HAL, txt: 'FLEXÕES: FORÇA', at: na(10, 'flexão') }, { n: FOL, txt: 'AGACHAMENTOS: FÔLEGO', at: na(10, 'agachamento') }] }]);
+  },
+};
