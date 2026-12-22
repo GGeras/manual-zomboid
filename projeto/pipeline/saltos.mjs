@@ -248,6 +248,12 @@ r = await p.evaluate(async ([a0, a1, SEMDES, ENC]) => { const E = await import('
         ossos.forEach(os => { const bo = B[os]; q.props[os] = !bo ? [] : bo.children.filter(c => { let ok = false; c.traverse(o => { if (o.isMesh && vis(o)) ok = true; }); return ok; })
           .map(c => { const us = []; c.traverse(o => { if (us.length < 24) us.push(o.uuid); }); return { u: c.uuid, us, it: nomeI(c), tam: +tamI(c).toFixed(3) }; }); });
         // item virado na mão (P5): rotação da malha (com o grupo do encaixe) × frame do jogo · encaixe do kit; escala por eixo × a do jogo
+        // punho torcido (P27): a dobra mão × antebraço (o giro em volta do eixo do antebraço fica fora: os clipes do jogo chegam a 180° nele)
+        q.punho = {}; for (const s of ['R', 'L']) { const F = B[`Bip01_${s}_Forearm`], H = B[`Bip01_${s}_Hand`]; if (!M[s] || !F || !H) continue;
+          const fq = F.getWorldQuaternion(new T3.Quaternion()).invert(), r = fq.clone().multiply(H.getWorldQuaternion(new T3.Quaternion()));
+          const ax = new T3.Vector3().setFromMatrixPosition(H.matrixWorld).sub(new T3.Vector3().setFromMatrixPosition(F.matrixWorld)).applyQuaternion(fq).normalize();
+          const k = ax.x * r.x + ax.y * r.y + ax.z * r.z, tw = new T3.Quaternion(ax.x * k, ax.y * k, ax.z * k, r.w).normalize(), dob = r.multiply(tw.invert());
+          q.punho[s] = Math.round(2 * Math.acos(Math.min(1, Math.abs(dob.w))) * 180 / Math.PI); }
         q.vira = {}; for (const s of ['R', 'L']) { const de = M[s]; if (!de || !de.uuid) continue; const me = byU(de.uuid), fr = fresco(de.item); if (!me || !fr) continue;
           const gp = me.parent && !me.parent.isBone ? me.parent : null, at = (gp ? gp.quaternion.clone() : new T3.Quaternion()).multiply(me.quaternion);
           const ex = (ENC[de.item] ? new T3.Quaternion().fromArray(ENC[de.item].q) : new T3.Quaternion()).multiply(fr.q), ang = at.angleTo(ex) * 180 / Math.PI;
@@ -492,6 +498,11 @@ else {
       if (v[0] > 10) mk.push([`${Tq(q)}|${s}|${it}|girado`, i, v[0]]); if (v[1] > 1.1) mk.push([`${Tq(q)}|${s}|${it}|esticado`, i, v[1]]); } });
     runs(mk).forEach((a, key) => a.forEach(x => { const [T, s, it, tipo] = key.split('|');
       add(R[x.i0].t, R[x.i1].t, tipo === 'girado' ? `ITEM VIRADO NA MÃO: T${T} mão ${s} — ${it} a ${Math.round(Math.max(...x.v))}° do encaixe do jogo (máx 10°)` : `ITEM VIRADO NA MÃO: T${T} mão ${s} — ${it} esticado (eixos ${f2(Math.max(...x.v))}×; máx 1,10×)`, +T); })); }
+  // PUNHO TORCIDO (P27, Bruno 22/12: a mão e o braço deformavam mostrando o peixe): item na mão com o punho dobrado > 80° (medido no EP60:
+  // deformado 89°–129°, natural ≤ 75°)
+  { const mk = []; R.forEach((q, i) => { if (!q || !q.tom || !q.punho) return; for (const s of ['R', 'L']) { const v = q.punho[s]; if (v > 80 && q.tom.maos[s]) mk.push([`${Tq(q)}|${s}|${q.tom.maos[s].item}`, i, v]); } });
+    runs(mk).forEach((a, key) => a.forEach(x => { const [T, s, it] = key.split('|'); if (x.n < 3) return;
+      add(R[x.i0].t, R[x.i1].t, `PUNHO TORCIDO: T${T} mão ${s} dobrada ${Math.round(Math.max(...x.v))}° com ${it} (máx 80°: o kit gira o item, nunca o punho)`, +T); })); }
   // 4. CLIPE FORA DA AÇÃO
   { const CJ = new Map(), conj = a => { if (CJ.has(a)) return CJ.get(a); let s = null;
       if (/^animacao\./.test(a)) s = new Set([a.slice(9)]);

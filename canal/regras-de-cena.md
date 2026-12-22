@@ -12,14 +12,14 @@ Fonte única das regras de cena: 2D, 3D, dicas e curta. Substitui `qualidade-de-
 | L luz e sombra | 18 | 18 | 0 | 0 |
 | K camadas | 7 | 7 | 0 | 0 |
 | A cenário | 18 | 18 | 0 | 0 |
-| P personagem e animação | 26 | 24 | 1 | 1 (P1) |
+| P personagem e animação | 27 | 25 | 1 | 1 (P1) |
 | O objetos e bichos | 12 | 11 | 1 | 0 |
 | T tela | 18 | 17 | 0 | 1 (T13) |
 | S som e voz | 10 | 10 | 0 | 0 |
 | N continuidade | 7 | 7 | 0 | 0 |
 | G corte | 6 | 6 | 0 | 0 |
 | V fidelidade ao jogo | 10 | 10 | 0 | 0 |
-| **total** | **160** | **153** | **3** (D10, P21, O14: parciais, pedem dado novo) | **4** |
+| **total** | **161** | **154** | **3** (D10, P21, O14: parciais, pedem dado novo) | **4** |
 
 - **portão existente:** toda checagem da linha já está no código. **pendente:** a linha tem ao menos um `*` (mensagens novas; lista de trabalho em `canal/portoes.md` §7); até existir, o revisor da área confere. **só revisor:** sem medida possível.
 - **Meta:** só revisor = juízo estético (composição, sentido, didática visual). Hoje: D8 lógica do jogo, D14 entende sem som, P1 ação com sentido, T13 réplica do print. Linha com portão + item de revisor: o portão mede o número, o revisor julga só o sentido. Achado medível de revisor vira portão no mesmo dia.
@@ -184,13 +184,14 @@ Fonte única das regras de cena: 2D, 3D, dicas e curta. Substitui `qualidade-de-
 | P17 (4.6, 4.7, 4.11, olho-a, olho-b) | Corpo apoiado, nada atravessa | sola no chão; sentado com a nádega no assento (0,486 no `Bob_SatChair`); agachado com apoio (pelve < 0,6 m só com superfície a < 0,5 m); corpo fora de móvel, objeto, cerca, carro, parede, bicho e outro personagem (zumbi de fundo incluído) | MOTOR + PORTÃO | `PZ.apoiar`, `encosta()`; `PERSONAGEM AFUNDANDO NO CHÃO`, `PERSONAGEM FLUTUANDO`, `NÁDEGA FORA DO ASSENTO`, `PERSONAGEM ATRAVESSANDO MÓVEL`, `PERSONAGEM ATRAVESSANDO A SUPERFÍCIE`; `AGACHADO NO AR`, `PERSONAGEM ATRAVESSANDO OBJETO` (ossos × Box3 de objeto solto, carro, parede e outro corpo) |
 | P18 (§3) | "Olhar" não gira o corpo | sem passinhos para simular olhar; `Bob_LookLeft/Right` não em pé | PORTÃO | `GIRO SEM PASSO` (≥ 2 giros sem deslocamento em 2 s; clipe Look em pé) |
 | P19 (CA, olho-a) | Mão e roupa não atravessam o corpo | mão e item a ≥ 8 cm da cabeça fora de comer, beber e ler; roupa sem atravessar o corpo | PORTÃO + REVISOR-p | `MÃO NO ROSTO` (mão < 20 cm e item < 18 cm do centro da cabeça no 3D; no plano da câmera, mão < 20 cm e item curto ≤ 0,8 m < 24 cm, 21/12, `saltos.mjs`); `ROSTO TAPADO PELO ITEM` (rosto virado ≤ 100° da câmera: > 20% do rosto à vista coberto pela malha do item da mão, raios na cabeça; item pendurado — sem apoio ou numa linha, base > 30 cm do chão: boia, anzol — a < 12 px da cabeça projetada, Bip01_Head ± 13 cm); item P19 (roupa) |
-| P20 (decisão a) | Roupa fixa nas dicas; a atividade pelo item na mão | `PZ.SOBREVIVENTE` em toda tomada; acessório do jogo só se a ficha pedir | MOTOR + PORTÃO | `ROUPA FORA DO PADRÃO` (lista de roupa da cena × padrão + acessório da ficha) |
+| P20 (Bruno, 22/12) | Roupa por cena | rosto, cabelo, jeans e bota sempre; casaco e chapéu do jogo conforme a cena (pesca: chapéu de pescador; noite: casaco e gorro; frio: capuz), pelo kit `guardaRoupa`/`roupa()`; na mesma cena não troca; sem mochila | MOTOR + PORTÃO | `ROUPA FORA DO PADRÃO` (peça fora do padrão, da ficha e do kit) |
 | P21 (R27) | Objeto lançado sai do ponto e do quadro do clipe | sai da ponta medida (≤ 5 cm) no quadro em que o clipe solta, em arco, com efeito na chegada | MOTOR + PORTÃO | `faz()` (quadro de soltar); `PROJÉTIL FORA DA PONTA`* (1ª posição do projétil × ponta medida) |
 | P22 (§3b, perdida 14) | Zumbi | parado = clipe parado; chega andando ao alcance e o golpe pega no passo; a < 0,8 m ataca em ≤ 15 quadros; golpes do mesmo clipe espaçados ≥ a duração dele; chega pelo lado da tela; cai do lado do golpe; corpo no chão não some nem treme; golpe sem morte: recua e espera longe; câmera centrada entre os dois | MOTOR + PORTÃO + REVISOR-p | `seq()`; `ZUMBI COLADO` (< 0,8 m sem atacar > 15 quadros); item P22 (queda e reação) |
 | P23 (§2, §3) | Recipiente e estação ao alcance | cesto, caixa, balde, armário de perfil, com a mão e a boca no quadro; personagem à distância de uso da estação | MOTOR + PORTÃO | `encosta()`; `MÃO LONGE DO ALVO`, `FRENTE FORA DO ALVO` |
 | P24 (olho-a) | Personagem e bicho sempre opacos | opacidade 1 em todo quadro; some só por corte ou saindo do quadro | MOTOR + PORTÃO | `PERSONAGEM TRANSLÚCIDO` (`material.opacity` < 1 ou `transparent` nos meshes do personagem e do bicho) |
 | P25 (olho-a, olho-b) | Sem ação curto e olhando o assunto | `sem_acao` ≤ 3 s seguidos e nunca em 2 tomadas seguidas; cabeça e peito virados para o assunto ± 45°, a ≤ 0,8 m dele; de frente para a câmera só em emote | DECUPAGEM + PORTÃO | `PARADO SEM AÇÃO` (tempo de `sem_acao`/clipe parado), `NÃO OLHA O ASSUNTO` (rumo da cabeça × vetor até o alvo) |
 | P26 (olho-b) | Obra em parede: parede lateral à câmera | ação em parede, janela ou porta só onde a normal da parede fica a 45°–135° do eixo da câmera; personagem de perfil | DECUPAGEM + PORTÃO | `AÇÃO DE COSTAS NA PAREDE` (normal da parede-alvo × eixo da câmera) |
+| P27 (Bruno, 22/12) | Punho natural segurando | quem vira de perfil é o item, nunca o punho: dobra mão × antebraço ≤ 80° com item na mão; peixe mostrado deitado na palma, antebraço à frente | MOTOR + PORTÃO | kit `mostra`; `PUNHO TORCIDO` |
 
 ### Reações do jogo (P14)
 | a fala | clipe |
@@ -262,7 +263,7 @@ Fonte única das regras de cena: 2D, 3D, dicas e curta. Substitui `qualidade-de-
 | N1 (§3a) | Mãos continuam | estado final das mãos em T(n) = `maos_inicio` de T(n+1); diferença só com corte declarado | MOTOR + PORTÃO | `maos()`; `ITEM SUMIU NO CORTE`, `KIT: mãos mudaram entre tomadas` |
 | N2 (§3a) | Pose e posição continuam | mesmo lugar e mesma câmera: `entra_de: "T<n>.fim"` mistura da última pose; pose ou corpo > 8 cm no corte = ERRO | MOTOR + PORTÃO | `seq()`; `SALTO NO CORTE` |
 | N4 (lacuna) | Objetos no mesmo estado | porta, item gasto, bicho, objeto: mesmo uid, posição (± 5 cm) e estado no par de corte, salvo motivo na ficha | PORTÃO | `ESTADO MUDOU NO CORTE` (uids, xz e estado no último quadro de Tn × 1º de Tn+1); `OBJETO MUDOU NO CORTE` (mesmo lugar: objeto fixo à vista nos dois lados anda > 5 cm, salvo o `entra_de` citar); `OBJETO EM DOIS LUGARES` (o mesmo item solto no mesmo lugar numa tomada antes e numa depois de outra com o mesmo tipo na mão a > 5 m, sem `larga` entre elas, `cena_portoes.mjs`, 21/12) |
-| N5 (lacuna, olho-a) | Roupa igual | mesma roupa em todas as tomadas, salvo troca decupada | MOTOR + PORTÃO | `ROUPA TROCOU` (roupa por tomada; ver P20) |
+| N5 (lacuna, olho-a) | Roupa igual | mesma roupa nas tomadas da mesma cena; troca só com a cena (P20) | MOTOR + PORTÃO | `ROUPA TROCOU` (roupa diferente com o mesmo nome de `roupa()`; ver P20) |
 | N6 (§7) | Ajuste não muda outra tomada | `regressao.py NN depois T<n>` reprova tomada que mudou sem pedido | PORTÃO | `regressao.py` |
 | N8 (rev60) | Luz igual no corte | mesmo lugar ("ponto N" ou o mesmo lugar na ficha) e ≤ 30 min de diferença: o chão comum muda ≤ 15% de brilho entre o último quadro da Tn e o 1º da Tn+1 | MOTOR + PORTÃO | `hora()`; `LUZ PULOU NO CORTE` (os mesmos pontos do mundo, ≤ 4 cm, parados e fora da interface, à vista nos dois lados — ≥ 150 —: brilho da imagem sem o flash do corte e a sombra do título, `luz_portoes.mjs`). O flash branco do corte (`#cutflash`, 5 quadros) é do padrão e não conta |
 | N7 (olho-a) | Fonte de luz no mesmo estado no mesmo lugar | vela, lampião, fogueira: acesa ou apagada igual em todas as tomadas do lugar, salvo `acende`/`apaga` decupado | DECUPAGEM + PORTÃO | `FONTE MUDOU DE ESTADO` (`luz(id).ativa` por tomada) |
