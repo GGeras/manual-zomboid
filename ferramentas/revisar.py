@@ -46,6 +46,16 @@ d = PROJ
 while not os.path.exists(QWEN) and os.path.dirname(d) != d: d = os.path.dirname(d); QWEN = os.path.join(d, '.venv-qwen', 'Scripts', 'python.exe')
 if not os.path.exists(QWEN): QWEN = sys.executable   # sem faster-whisper o conferir_voz só avisa
 env = dict(os.environ, PYTHONUTF8='1')
+# placa de vídeo ligada sozinha, como no env.sh e no previa.bat (22/12, EP61: chamado direto, o Chrome desenhava no processador e a revisão levava
+# uns 19 min; só o quadro caiu de 311 s para 75 s). PZ_GPU=0 = só processador
+def placa():
+    if 'PZ_GPU' in env: return env['PZ_GPU'] != '0'
+    cmd = ['powershell', '-NoProfile', '-Command', "(Get-CimInstance Win32_VideoController).Name -join ' + '"] if os.name == 'nt' else ['nvidia-smi', '--query-gpu=name', '--format=csv,noheader']
+    try: return bool(re.search(r'NVIDIA|AMD|Radeon|Arc|Intel|Iris|UHD', subprocess.run(cmd, capture_output=True, text=True, errors='replace', timeout=20).stdout, re.I))
+    except (OSError, subprocess.TimeoutExpired): return False
+if placa(): env['PZ_GPU'] = '1'
+else: env.pop('PZ_GPU', None)   # os portões só olham se a variável existe
+print('desenho dos portões: ' + ('placa de vídeo' if 'PZ_GPU' in env else 'processador'), flush=True)
 
 def roda(nome, cmd, mais=None):
     t = time.time(); r = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace', env=dict(env, **(mais or {})))
@@ -112,7 +122,8 @@ DECUP = ('cabeçalho sem', 'sem decupagem', 'sem decisão ou motivo', 'tomada(s)
 # tempos do cfg × voz (21/12, EP60: a cena foi afinada com T 0,25 s depois do que o previa.bat grava; o build reprovou 6 portões).
 # Com out/ttsNN.txt (saída do tts_rascunho), o cfg tem de estar com os T que o aplicar_tempos grava: 1ª fala igual, as outras − 0,25 s
 def tempos_voz():
-    try: tt = open(f'out/tts{nn}.txt', encoding='utf-8').read()
+    real = f'audio/n{nn}.tempos.txt'   # voz real do ElevenLabs: os tempos dela valem, não os da provisória
+    try: tt = open(real if os.path.exists(f'audio/n{nn}_elevenlabs.mp3') and os.path.exists(real) else f'out/tts{nn}.txt', encoding='utf-8').read()
     except OSError: return ''
     m = re.search(r'T:\s*(\[[^\]]*\])\s*END:\s*([0-9.]+)', tt); c = re.search(r'\bT:\s*(\[[^\]]*\]),\s*END', open(f'ep{nn}.cfg.js', encoding='utf-8').read())
     if not (m and c): return ''

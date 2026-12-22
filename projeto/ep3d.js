@@ -1,5 +1,5 @@
 // Runner 3D genérico: escolhe a cena pelo frame, aplica "punch" de câmera na entrada e tremida de impacto.
-import { cv, setCam as cam0, frame, draw, U, Z, S, pose, light, cam, scene, THREE, PZ } from './engine.js';
+import { cv, setCam as cam0, frame, draw, desenhaSo, U, Z, S, pose, light, cam, scene, THREE, PZ } from './engine.js';
 export function run(shots) {
   const CUTS = window.__CUTS, RED = window.__RED, END = Math.round(window.__DUR * 30);
   let st = { f: 0, shake: 0, s0: 0 };
@@ -8,8 +8,20 @@ export function run(shots) {
     cam(tx, tz, h, ty = 1.5) { const age = st.f - st.s0; cam0(tx, tz, h, ty, { f: st.f, shake: st.shake, punch: st.s0 === 0 ? 0 : 1 - U.easeOut(age / 12) }); },
     shake(age, amp = .18) { if (age >= 0 && age < 12) st.shake = Math.max(st.shake, amp * (1 - age / 12)); }
   };
-  function render(t) {
-    const f = window.__SUBQ ? Math.round(t * 120) / 4 : Math.round(t * 30); frame(f); st.f = f; st.shake = 0;   // __SUBQ (curta Perdido, 13/12): quarto de quadro = 60 e 24 fps de verdade
+  // 60 FPS DE VERDADE (Bruno 22/12, EP61; EP.fps = 60): o kit posa por quadro inteiro de 30; o meio quadro é a média das duas poses vizinhas
+  // (posição, giro, escala e câmera de todo objeto à vista nas duas). No corte, no salto > 0,6 m (objeto reaproveitado) e no fim vale o quadro de antes.
+  const foto = () => { const m = new Map(); scene.traverseVisible(o => { if (o !== scene) m.set(o, o.matrixAutoUpdate ? { p: o.position.clone(), q: o.quaternion.clone(), s: o.scale.clone() } : { p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3(), M: true }); });
+    m.forEach((v, o) => { if (v.M) o.matrix.decompose(v.p, v.q, v.s); }); return { m, c: ['left', 'right', 'top', 'bottom', 'zoom'].map(k => cam[k]), p: cam.position.clone(), q: cam.quaternion.clone() }; };
+  function meio(f) { const sd = window.__SEMDESENHO, seg = x => x < (window.__INTRO || 0) ? -1 : CUTS.reduce((k, c, i) => x >= c ? i : k, 0);
+    if (seg(f) !== seg(f + 1) || f + 1 >= END) return quadro30(f);
+    window.__SEMDESENHO = true; quadro30(f + 1); const b = foto(); quadro30(f); const a = foto(); window.__SEMDESENHO = sd;
+    a.m.forEach((A, o) => { const B = b.m.get(o); if (!B || A.p.distanceTo(B.p) > .6 && !o.isLight) return; const p = A.p.clone().lerp(B.p, .5), q = A.q.clone().slerp(B.q, .5), s = A.s.clone().lerp(B.s, .5);
+      if (A.M) { o.matrix.compose(p, q, s); o.matrixWorldNeedsUpdate = true; } else { o.position.copy(p); o.quaternion.copy(q); o.scale.copy(s); } });
+    ['left', 'right', 'top', 'bottom', 'zoom'].forEach((k, i) => { cam[k] = (a.c[i] + b.c[i]) / 2; }); cam.position.copy(a.p).lerp(b.p, .5); cam.quaternion.copy(a.q).slerp(b.q, .5); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); scene.updateMatrixWorld(true);
+    desenhaSo(); }
+  function render(t) { const x = t * 30; if (window.EP && window.EP.fps === 60 && Math.abs(x - Math.floor(x) - .5) < .02) return meio(Math.floor(x)); return quadro30(null, t); }
+  function quadro30(f0, t) {
+    const f = f0 != null ? f0 : window.__SUBQ ? Math.round(t * 120) / 4 : Math.round(t * 30); frame(f); st.f = f; st.shake = 0;   // __SUBQ (curta Perdido, 13/12): quarto de quadro = 60 e 24 fps de verdade
     let k = 0; CUTS.forEach((c, i) => { if (f >= c) k = i; });
     st.s0 = CUTS[k]; const len = (k + 1 < CUTS.length ? CUTS[k + 1] : END) - CUTS[k];
     const INTRO = window.__INTRO || 0;
@@ -99,7 +111,7 @@ export function run(shots) {
   // liso = raio que cai no chão sem NADA (planta, pedra, móvel, item, bicho, personagem) a menos de 1,2 m. Retorna as frações (0..1).
   function quadro() { if (cv.style.visibility === 'hidden') return null; scene.updateMatrixWorld(true); cam.updateMatrixWorld();
     const CH = /^(floors|blends)/, cel = new Map(), K = (x, z) => Math.floor(x / 1.2) + ',' + Math.floor(z / 1.2), w = new THREE.Vector3();
-    scene.traverse(o => { if (!seen(o)) return; const t = o.userData.tile; if ((t && !CH.test(t) && !o.isInstancedMesh) || o.userData.item || o.userData.anim || o === S.g) { o.getWorldPosition(w); cel.set(K(w.x, w.z), 1); } });
+    scene.traverse(o => { if (!seen(o)) return; const t = o.userData.tile; if ((t && !CH.test(t) && !o.isInstancedMesh) || /^(vegetacao|objeto|movel|veiculo|animal)\./.test(o.userData.itemMapa || '') || o.userData.item || o.userData.anim || o === S.g) { o.getWorldPosition(w); cel.set(K(w.x, w.z), 1); } });
     const perto = p => { for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) if (cel.has(K(p.x + dx * 1.2, p.z + dz * 1.2))) return true; return false; };
     let n = 0, vaz = 0, chao = 0, liso = 0; const NX = 9, NY = 14;
     for (let i = 0; i < NX; i++) for (let j = 0; j < NY; j++) { const sx = (i + .5) / NX, sy = .22 + (j + .5) / NY * .62;   // faixa do 3D (abaixo do título, acima da descrição)

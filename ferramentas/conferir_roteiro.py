@@ -189,7 +189,7 @@ def analisa_at(expr):
     if m: return dict(tipo='fim', i=int(m.group(1)) + 1)
     return dict(tipo='outro', expr=expr)
 
-CHAVES_TXT = ('lab', 'val', 'titulo', 'frase', 'tag', 'txt', 'texto', 'a', 'b')
+CHAVES_TXT = ('lab', 'val', 'rot', 'titulo', 'frase', 'tag', 'txt', 'texto', 'a', 'b')
 
 def ler_cfg(nn):
     p = os.path.join(PROJ, f'ep{nn}.cfg.js'); src = open(p, encoding='utf-8').read(); msk = _mascara(src)
@@ -1223,6 +1223,14 @@ def main(nn):
                 E(None, 'CABEÇALHO VELHO: o roteiro ainda diz que "espera o seu ok" (sem parada para aprovação, CLAUDE.md regra 5): tirar a frase')
             for qt, a, b in re.findall(r'(\d+)\s+tomadas\s*\(T(\d+)\s*[–-]\s*T(\d+)\)', MDT):
                 if int(qt) != N or int(b) != N - 1: E(None, f'CABEÇALHO VELHO: o roteiro diz "{qt} tomadas (T{a}–T{b})" e o vídeo tem {N} (T0–T{N - 1})')
+
+    # PADRÃO DE QUALIDADE (Bruno 22/12, régua = EP61; canal/padrao-de-qualidade.md): 60 quadros e sol que o cenário inteiro sente
+    if nn.isdigit() and 62 <= int(nn) < 90 and os.path.exists(f'{PROJ}/ep{nn}.js'):
+        c_, j_ = (re.sub(r'(?m)//.*$', '', open(f'{PROJ}/ep{nn}{x}', encoding='utf-8').read()) if os.path.exists(f'{PROJ}/ep{nn}{x}') else '' for x in ('.cfg.js', '.js'))
+        mf = re.search(r'(?m)^\s*fps:\s*(\d+)', c_)
+        if mf and mf[1] != '60': E(None, f'FORA DO PADRÃO: fps {mf[1]} no cfg (o final é 60: apagar a linha)')
+        if re.search(r'exterior', fm.get('luz', ''), re.I) and not re.search(r'noite|madrugada', fm.get('luz', ''), re.I) and not re.search(r'solForte:\s*true', j_):
+            E(None, 'FORA DO PADRÃO: sol fraco: cena de dia em exterior sem luz({ sol: .72, solForte: true }) (V6)')
 
     # exceções declaradas
     ACE = man.get('aceitos', []); aceitos = []

@@ -53,7 +53,7 @@ function condTomada(i) { const t = tomDe(i) || {}, luzT = String(t.luz || ''), l
   const muda = !!t.passagem || (t.fontes || []).some(f => f && (f.acende || f.apaga));
   return { clima, interior, apagada, ficha, fontes, luzTxt: luzT, muda }; }
 
-const browser = await chromium.launch({ ...(process.env.PZ_CHROME ? { executablePath: process.env.PZ_CHROME } : {}), args: process.env.PZ_GPU ? ['--allow-file-access-from-files', '--ignore-gpu-blocklist', '--enable-gpu-rasterization'] : ['--allow-file-access-from-files', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const browser = await chromium.launch({ ...(process.env.PZ_CHROME ? { executablePath: process.env.PZ_CHROME } : {}), args: process.env.PZ_GPU ? ['--allow-file-access-from-files', '--ignore-gpu-blocklist', '--force_high_performance_gpu', '--enable-gpu-rasterization'] : ['--allow-file-access-from-files', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
 const errs = []; page.on('pageerror', e => errs.push(String(e)));
 // teste do portão (mock): script injetado antes da página, como no cena_portoes.mjs
@@ -173,7 +173,7 @@ await page.evaluate(async CFG => {
     if (hora != null) { const amb = tb ? tb[1] : (hora > CFG.nascer && hora < CFG.por ? 1 : .15); noite = amb < .5; dia = amb >= .95 && hora > CFG.nascer + .5 && hora < CFG.por - .3; escuro = amb < .5 || hora >= LIM_LAMP || hora < CFG.nascer; }
     else if (rot) { noite = /noite/.test(rot); dia = /dia/.test(rot) && !noite; escuro = noite; }
     return { tb, hora, interior, clima, noite, escuro, diaLimpo: dia == null ? null : dia && !interior && !clima,
-      semSol: noite == null && !interior && !clima ? null : !!noite || interior || ['chuva', 'nublado', 'neblina'].includes(clima), mancha: noite == null ? null : !noite }; };
+      semSol: noite == null && !interior && !clima ? null : !!noite || interior || ['chuva', 'nublado', 'neblina'].includes(clima), mancha: noite == null || !(window.EP && window.EP.manchaSombra) ? null : !noite }; };   // 22/12 (Bruno): sem mancha redonda; só a sombra 3D do sol. A mancha só é cobrada de quem a liga (EP.manchaSombra)
   // ---------- luzes e fontes ----------
   const luzes = () => { const L = []; scene.traverse(o => { if (o.isLight) L.push(o); }); return L; };
   const ativa = l => seen(l) && l.intensity > 1e-3;
@@ -506,8 +506,11 @@ await page.evaluate(async CFG => {
     if (o.f2 && visS()) { const P2 = await deco(o.f2), I = passeId(), ms = marca(I.lista, [S.g]), M = new Uint8Array(N); let n = 0, d = 0, s2 = 0;
       for (let p = 0; p < N; p++) if (ms[I.ids[p]]) { M[p] = 1; n++; d += Math.abs(Y(P1, p) - Y(P2, p)); s2 += Y(P2, p); }
       if (n >= 150) { const veu = d / Math.max(s2, n * 10); if (veu > .2) out.push(`CLIMA NA FRENTE: véu de ${Math.round(veu * 100)}% sobre o personagem (máx 20%)`);
-        const D = dilata(M, 12); let lc = 0, lr = 0, nr = 0; for (let p = 0; p < N; p++) { if (M[p]) lc += lumRel(P1, p); else if (D[p]) { lr += lumRel(P1, p); nr++; } }
-        if (nr > 100) { lc /= n; lr /= nr; const c = (Math.max(lc, lr) + .05) / (Math.min(lc, lr) + .05); if (c < 1.4) out.push(`CLIMA NA FRENTE: contraste personagem × fundo ${f2(c)}:1 (mín 1,4:1)`); } } }
+        const D = dilata(M, 12), contr = P => { let lc = 0, lr = 0, nr = 0; for (let p = 0; p < N; p++) { if (M[p]) lc += lumRel(P, p); else if (D[p]) { lr += lumRel(P, p); nr++; } }
+          if (nr <= 100) return null; lc /= n; lr /= nr; return (Math.max(lc, lr) + .05) / (Math.min(lc, lr) + .05); };
+        // 22/12 (EP61): só reprova quando é o CLIMA que tira o contraste (quadro com × sem a camada). Jaqueta verde e jeans sobre o asfalto do jogo dão ~1,1:1
+        // a qualquer hora, sem clima nenhum: a poeira do vento não lavava nada e o portão reprovava as 11 tomadas
+        const c = contr(P1), c0 = contr(P2); if (c != null && c0 != null && c < 1.4 && c0 - c > .05) out.push(`CLIMA NA FRENTE: contraste personagem × fundo cai de ${f2(c0)}:1 para ${f2(c)}:1 com o clima (mín 1,4:1)`); } }
     return out; }
   const pintada = () => !!(window.EP && window.EP.semSombraPng);
   window.__LP = { medir, pisca, pulos, antesFoto, semClima, comClima, depoisFoto, pintada, rotulos: () => (window.EP && window.EP.luz) || {} };

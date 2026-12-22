@@ -58,6 +58,12 @@ const FRIDGE = prop(new THREE.Group());
 const CAN = prop(PZ.itemModel('gascan')); scene.add(CAN);
 const CAPA43_RY = +(new URLSearchParams(location.search).get('ry') ?? 3.0);
 const SC = {
+  // 61 O nível que vale dez (B42.22): roupa do vídeo (EP.visual no capa3d.html), Machado de Bombeiro do jogo no clipe de golpe do jogo, o zumbi chegando
+  '61': async () => { const [x, z] = A(0, 0), cl = q.get('clip') || 's_attackbat'; await PZ.addClips(cl); const ax = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_axe', 'fireaxe')); ax.visible = true;
+    pose(S, { x, z, ry: +(q.get('ry') ?? .1), clip: [cl, +(q.get('f') || 4), false] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    const zb = Z[+(q.get('zi') || 3)], zx = x + +(q.get('zx') ?? -.7), zz = z + +(q.get('zz') ?? .6); zb.g.visible = q.get('zb') !== '0';
+    pose(zb, { x: zx, z: zz, ry: face(zx, zz, x, z), clip: ['z_walk', +(q.get('zf') || 12), true] }); PZ.apoiar(zb, 0);
+    fit(zb.g.visible ? [S, zb] : [S], .76); },
   // Bases 01 Quartel de Bombeiros de Rosewood (vídeo gravado, B42) — Machado de Bombeiro do jogo (malha w_axe, textura fireaxe) na mão, em guarda
   'bases01': () => { const [x, z] = A(0, 0); const ax = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_axe', 'fireaxe')); ax.visible = true;
     pose(S, { x, z, ry: +(q.get('ry') ?? .75), clip: ['s_idlebat', +(q.get('f') || 10), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);

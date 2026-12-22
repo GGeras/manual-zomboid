@@ -10,7 +10,7 @@ const { chromium } = (() => { const r = createRequire(import.meta.url); try { re
 import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL, fileURLToPath } from 'node:url';
 const [ep, pasta, larg = '360'] = process.argv.slice(2); if (!ep || !pasta) { console.error('uso: node pipeline/quadros_tomadas.mjs NN <pasta> [largura]'); process.exit(1); }
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'); const dest = path.resolve(pasta); process.chdir(root); fs.mkdirSync(dest, { recursive: true });
-const b = await chromium.launch({ ...(process.env.PZ_CHROME ? { executablePath: process.env.PZ_CHROME } : {}), args: ['--allow-file-access-from-files', '--ignore-gpu-blocklist', '--enable-gpu-rasterization'] });
+const b = await chromium.launch({ ...(process.env.PZ_CHROME ? { executablePath: process.env.PZ_CHROME } : {}), args: ['--allow-file-access-from-files', '--ignore-gpu-blocklist', '--force_high_performance_gpu', '--enable-gpu-rasterization'] });
 const p = await b.newPage({ viewport: { width: 1080, height: 1920 } }); const errs = []; p.on('pageerror', e => errs.push(String(e)));
 await p.goto(pathToFileURL(path.resolve(`ep${ep}.html`)).href);
 await p.waitForFunction(() => typeof window.__seek === 'function', null, { timeout: 90000 });

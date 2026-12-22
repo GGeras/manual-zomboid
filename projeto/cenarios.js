@@ -1628,7 +1628,9 @@ export function luzDoDia(o = {}) { const L = o.metade || 16; luzAutomatica();
 // pelo kit); antes só a face virada para o lampião acendia e o peixe na mão virava silhueta.
 // Só vale com o céu de luzDoJogo.hora(): a marca é céu = chão na hemisférica (a abertura e os episódios até o 59 usam cores diferentes: nada muda).
 const MODELO_JOGO = { amb: .342, dir: .987, volta: 1.35, fonte: .7 };
-function luzDeModelo() { const SC = THREE.ShaderChunk, F = v => v.toFixed(4); if (SC.lights_fragment_end.includes('MODELO_DO_JOGO')) return;
+// contraste (solForte, Bruno 22/12: "não recebem sombra, parecem descolados"): a face de pé levava ~2× o céu do chão e a sombra de outro corpo ou do carro
+// sumia em cima dela; com contraste o céu na face de pé cai à metade (igual ao do chão) e a sombra pesa no corpo como pesa no asfalto
+function luzDeModelo(contraste = 0) { const SC = THREE.ShaderChunk, F = v => v.toFixed(4); if (SC.lights_fragment_end.includes('MODELO_DO_JOGO')) return;
   SC.lights_fragment_end = `#if defined( RE_IndirectDiffuse ) && ( NUM_HEMI_LIGHTS > 0 )
 	// MODELO_DO_JOGO (cenarios.js luzDeModelo)
 	if ( hemisphereLights[ 0 ].skyColor == hemisphereLights[ 0 ].groundColor ) {
@@ -1637,7 +1639,7 @@ function luzDeModelo() { const SC = THREE.ShaderChunk, F = v => v.toFixed(4); if
 		vec3 trM = normalize( ( viewMatrix * vec4( - 2.0, 1.0, - 2.0, 0.0 ) ).xyz );
 		float nuM = dot( geometryNormal, upM );
 		float formaM = ${F(MODELO_JOGO.amb)} + ${F(MODELO_JOGO.dir)} * ( saturate( dot( geometryNormal, frM ) ) + saturate( dot( geometryNormal, trM ) ) );
-		irradiance *= formaM + ${F(MODELO_JOGO.volta)} * ( 0.5 - 0.5 * nuM );
+		irradiance *= ( formaM + ${F(MODELO_JOGO.volta)} * ( 0.5 - 0.5 * nuM ) ) * ( 1.0 - ${F(contraste)} * clamp( 1.0 - nuM, 0.0, 1.0 ) );
 		#if ( NUM_POINT_LIGHTS > 0 ) && ( defined( LAMBERT ) || defined( PHONG ) )
 		if ( max( emissive.r, max( emissive.g, emissive.b ) ) < 0.001 ) {
 			float peM = 1.0 - smoothstep( 0.75, 0.95, nuM );
@@ -1665,7 +1667,7 @@ function luzDeModelo() { const SC = THREE.ShaderChunk, F = v => v.toFixed(4); if
 //   O jogo não tem sol direcional: o motor guarda 25% da luz do dia no sol (sombra suave e forma do corpo; o chão na sombra fica em ≥ 0,75 dele),
 //   sol com a direção da hora (nasce em +x, passa por +z, se põe em −x) e nada à noite. Neblina e fundo = ColFogNew do jogo (0,5/0,5/0,55) × a luz.
 //   o = { estacao: 'verao'|'outono'|'inverno'|'primavera', lua: 0..1, sol: 0,25 (fração do sol), ganho: 1, metade: meio lado da sombra (m) }
-export function luzDoJogo(J, o = {}) { const L = o.metade || 16; luzAutomatica(); luzDeModelo();
+export function luzDoJogo(J, o = {}) { const L = o.metade || 16; luzAutomatica(); luzDeModelo(o.solForte ? .5 : 0);
   sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -L, right: L, top: L, bottom: -L, far: 90 }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.map?.dispose(); sun.shadow.map = null;
   // luz de item do jogo (cor 1 / 0,82 / 0,71; raio do lampião 15): o kit acende uma por fonte (tomada.js lampiao)
   const PL = new THREE.PointLight(new THREE.Color().setRGB(1, .8235, .7059, THREE.SRGBColorSpace), 0, 15, 0); scene.add(PL); const DIR = new THREE.Vector3(-6, 12, 9);
@@ -1680,9 +1682,11 @@ export function luzDoJogo(J, o = {}) { const L = o.metade || 16; luzAutomatica()
     hora(h) { light('day'); PL.intensity = 0; const T = api.tom(h), h24 = ((h % 24) + 24) % 24, dia = h24 > est.nascer && h24 < est.por;
       const q = dia ? (h24 - est.nascer) / (est.por - est.nascer) * Math.PI : 2.2, el = dia ? .1 + .95 * Math.sin(q) : .75, vis = dia ? (1 - T.n) * clamp(Math.sin(q) / .12) : 0;
       // sol baixo pesa menos no chão e o céu pesa mais (22/12): a parte do sol acompanha a altura dele, sem degrau, e quem está contra a luz não perde o céu
-      const Ll = T.rgb.map(lin), s = SF * vis * clamp(Math.sin(el) / .6);
+      const Ll = T.rgb.map(lin), s = SF * vis * (o.solForte ? clamp(Math.sin(el) / .3) : clamp(Math.sin(el) / .6));   // solForte (EP61, Bruno 22/12: "luz dinâmica fraca"): sol da manhã já vale quase inteiro
       hemi.color.setRGB(Ll[0] * (1 - s), Ll[1] * (1 - s), Ll[2] * (1 - s)); hemi.groundColor.copy(hemi.color); hemi.intensity = G;
       const se = Math.max(Math.sin(el), .3); sun.color.setRGB(Ll[0] * s / se, Ll[1] * s / se, Ll[2] * s / se); sun.intensity = G;
+      // sol quente e sombra fria (solForte): a hora se lê na cor da face iluminada e da sombra, com o mesmo brilho total da tabela
+      if (o.solForte) { sun.color.r *= 1.14; sun.color.g *= 1.0; sun.color.b *= .78; hemi.color.r *= .9; hemi.color.g *= 1.0; hemi.color.b *= 1.1; hemi.groundColor.copy(hemi.color); }
       DIR.set(Math.cos(q) * Math.cos(el), Math.sin(el), Math.max(.25, Math.sin(q)) * Math.cos(el)).multiplyScalar(20); sun.position.copy(sun.target.position).add(DIR); window.SOL_DIR = DIR; window.LUZ_DIA = clamp(lum(T.rgb) / LDIA);
       // neblina do jogo (ColFogNew) na luz da hora: a borda nunca é preto nem a grama do motor
       // (o tom de cor fica na cena; a neblina só escurece junto: cinza do jogo × brilho da hora)

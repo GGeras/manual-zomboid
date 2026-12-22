@@ -3,6 +3,7 @@
 if (!window.PZ_ITENS) document.write('<script src="./assets/items/itens.js"><\/script>');
 (function () {
 const EP = window.EP, FPS = 30, OFF = EP.OFF ?? 0.3, L = 3;
+{ const n = +(/ep(\d+)\.html/.exec(location.pathname) || [])[1]; EP.fps ??= n >= 62 && n < 90 ? 60 : 30; }   // 60 quadros no final é o padrão desde o EP62 (Bruno 22/12; canal/padrao-de-qualidade.md)
 window.__INTRO = EP.OFF ? Math.round(EP.OFF * 30) - 3 : 0;
 const F = EP.T.map(t => Math.round((t + OFF) * FPS)), C = i => F[i] - L;
 const VO_END = Math.round((EP.END + OFF) * FPS), DUR = (VO_END + (EP.cauda ?? 24)) / FPS;   // cauda (25/11): quadros depois da última fala (padrão 24)
@@ -306,11 +307,11 @@ Object.defineProperty(H, 'modal', { configurable: true, get() {
     linhas.forEach((L, li) => { if (li) html += '<div style="height:12px"></div>';
       if (L.barra) { const rid = nid('mkb'), tot = L.barra.reduce((a, s) => a + s[0], 0), BW = 500;
         html += `<div id="${rid}" style="display:flex;align-items:center;gap:14px"><div style="flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;font:800 28px/1.1 var(--mono);white-space:normal">` +
-          `${L.n ? `<div style="flex:none">${img(L.n, 36)}</div>` : ''}<div>${L.rot}</div></div><div style="flex:none;display:flex;height:42px;width:${BW}px;border-radius:6px;overflow:hidden;background:#0d0b0b;border:2px solid rgba(239,229,207,.2);box-sizing:border-box">` +
-          L.barra.map(([d, c, t], i) => `<i id="${rid}s${i}" style="display:block;flex:none;width:${Math.max(4, Math.round((BW - 4) * d / tot))}px;background:${c};transform-origin:left center;font:800 28px/38px Inter,sans-serif;color:#0d0b0b;text-align:center;font-style:normal;overflow:hidden">${t || ''}</i>`).join('') + '</div></div>';
+          `${L.n ? `<div style="flex:none">${img(L.n, 36)}</div>` : ''}<div>${L.rot}</div></div><div style="flex:none;display:flex;height:${L.alt || 42}px;width:${BW}px;border-radius:6px;overflow:hidden;background:#0d0b0b;border:2px solid rgba(239,229,207,.2);box-sizing:border-box">` +
+          L.barra.map(([d, c, t], i) => `<i id="${rid}s${i}" style="display:block;flex:none;width:${Math.max(4, Math.round((BW - 4) * d / tot))}px;background:${c};transform-origin:left center;font:800 ${L.alt > 50 ? 34 : 28}px/${(L.alt || 42) - 4}px Inter,sans-serif;color:#0d0b0b;text-align:center;font-style:normal;overflow:hidden">${t || ''}</i>`).join('') + '</div></div>';
         ent.push({ id: rid, k, at: L.at ?? h.at, grupo: id, tipo: 'item', fn: a => { M.enter('#' + rid, { at: a, frames: 9, ease: 'snapSettle', from: { y: 20, scale: 1.08 } });
           L.barra.forEach((_, i) => M.kf(`#${rid}s${i}`, 'scaleX', [[a + 4 + i * 8, 0], [a + 16 + i * 8, 1, 'softLand']])); } }); return; }
-      if (L.frase != null) { const fid = nid('mkf'); html += `<div id="${fid}" style="font:900 34px/1.1 Inter,sans-serif;color:${L.cor || B}">${cabe(L.frase)}</div>`;
+      if (L.frase != null) { const fid = nid('mkf'); html += `<div id="${fid}" style="font:900 ${L.fs || 34}px/1.1 Inter,sans-serif;color:${L.cor || B}">${cabe(L.frase)}</div>`;
         ent.push({ id: fid, k, at: L.at ?? h.at, grupo: id, tipo: 'item', fn: a => M.enter('#' + fid, { at: a, frames: 9, ease: 'snapSettle', from: { y: 20, scale: 1.1 } }) }); return; }
       if (L.lados || L.muda) { html += par(k, L, id, h, ent); return; }
       if (L.conta) { html += contador(k, L, id, h, ent); return; }

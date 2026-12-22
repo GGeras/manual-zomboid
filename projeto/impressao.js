@@ -31,16 +31,27 @@ const mat = (h, m) => { for (const p of MP) if (m[p] !== undefined) h = val(h, m
 const dom = (h, e) => { if (e.nodeType === 3) return ms(h, e.data); if (e.nodeType !== 1 || e.tagName === 'SCRIPT' || e.tagName === 'STYLE') return h; const st = e.style; if (st && (st.display === 'none' || st.visibility === 'hidden' || st.opacity === '0')) return mx(h, 11);
   h = ms(h, e.tagName); for (const a of e.attributes) h = ms(ms(h, a.name), a.value.length > 2000 ? a.value.length + a.value.slice(-300) : a.value); for (const c of e.childNodes) h = dom(h, c); return mx(h, 13); };
 export function cria(THREE, scene, cams) {
+  // FORA DO QUADRO NÃO CONTA (Bruno, 22/12, EP61: um cone fora da câmera mudou o número dos 4.504 quadros e o final foi todo redesenhado).
+  // Só sai da conta a malha parada que a câmera não vê (o three também não a desenha) e cuja sombra do sol não alcança o quadro: a esfera cresce o
+  // comprimento da sombra (altura ÷ tangente do sol) + folga. Corpo com ossos, instâncias, frustumCulled desligado ou lâmpada com sombra: conta sempre.
+  const M4 = new THREE.Matrix4(), ESF = new THREE.Sphere(), VS = new THREE.Vector3(), VT = new THREE.Vector3(); let VISTAS = [], SOL = 0;
+  const olha = () => { VISTAS = cams.filter(Boolean).map(c => { c.updateMatrixWorld(); return new THREE.Frustum().setFromProjectionMatrix(M4.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)); }); SOL = 0;
+    scene.traverseVisible(o => { if (!o.isLight || !o.castShadow || !(o.intensity > 0)) return; if (!o.isDirectionalLight) { SOL = Infinity; return; }
+      VS.setFromMatrixPosition(o.matrixWorld).sub(VT.setFromMatrixPosition(o.target.matrixWorld)); SOL = Math.max(SOL, VS.y > .05 * VS.length() ? Math.hypot(VS.x, VS.z) / VS.y : Infinity); }); };
+  const fora = o => { if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || !o.frustumCulled) return false; const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); if (!(g.boundingSphere.radius >= 0)) return false;
+    ESF.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); if (o.castShadow) ESF.radius += (Math.max(0, ESF.center.y) + ESF.radius + 1) * SOL; ESF.radius += .5; return Number.isFinite(ESF.radius) && !VISTAS.some(v => v.intersectsSphere(ESF)); };
   let CH = null; const shaders = () => CH ??= Object.values(THREE.ShaderChunk).reduce((h, s) => ms(h, s), H0);   // o kit troca trechos do shader do three
   return () => { let h = shaders(); scene.updateMatrixWorld(true);
   for (const c of cams) if (c) { c.updateMatrixWorld(); h = val(h, c.matrixWorld); h = val(h, c.projectionMatrix); }
   h = val(h, scene.background); if (scene.fog) for (const k of ['near', 'far', 'density', 'color']) h = val(h, scene.fog[k]);
+  olha();
   // soma (não encadeia): a ordem de criação dos objetos não muda a imagem
   let s = 0; const anda = (o) => { if (!o.visible) return; let q = val(H0, o.matrixWorld);
     if (o.isLight) { q = val(val(val(val(q, o.intensity), o.color), o.groundColor), o.distance); if (o.target) q = val(q, o.target.matrixWorld); }
-    else if (o.geometry && o.material) { q = mx(mx(q, geo(o.geometry)), o.renderOrder | 0); q = mx(q, (o.castShadow ? 1 : 0) | (o.receiveShadow ? 2 : 0)); for (const m of [].concat(o.material)) if (m) q = mat(q, m);
+    else if ((o.isMesh || o.isLine || o.isPoints || o.isSprite) && o.geometry && o.material) { if (fora(o)) { for (const c of o.children) anda(c); return; } q = mx(mx(q, geo(o.geometry)), o.renderOrder | 0); q = mx(q, (o.castShadow ? 1 : 0) | (o.receiveShadow ? 2 : 0)); for (const m of [].concat(o.material)) if (m) q = mat(q, m);
       if (o.isInstancedMesh) { q = mx(q, o.count); q = atr(q, o.instanceMatrix); if (o.instanceColor) q = atr(q, o.instanceColor); }
       if (o.isSkinnedMesh) for (const b of o.skeleton.bones) q = val(q, b.matrixWorld); }
+    else q = 0;   // grupo (vazio ou com caixa de medida) não aparece: o lugar dele já está na matriz das malhas de dentro
     s = (s + q) >>> 0; for (const c of o.children) anda(c); };
   anda(scene); h = mx(h, s);
   for (const e of document.body.children) h = dom(h, e);
