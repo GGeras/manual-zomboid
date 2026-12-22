@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-21 · bruno (Claude) · Economia de tokens e automação: ferramentas/mapa.py (índice de código), ferramentas/hook_guarda.py + hooks em .claude/settings.json (fetch e notas no início; barra build.py direto, edição de fatos.json e commit com validar reprovado), revisores de câmera e personagem em sonnet
 - 2026-12-21 · bruno (Claude) · ElevenLabs só com SIM no chat antes de cada uso (conta paga); final em alta não exige a dublagem: `final.bat NN provisoria`
 - 2026-12-21 · bruno (Claude) · Portões da 4ª rodada dos revisores (EP60): portão do VÍDEO renderizado depois do encode (`medir_video.py --ep`, `revisar.py --video`, etapa `video` do build: NOITE CLARA NO VÍDEO, ITEM DA MÃO APAGADO NO VÍDEO, LUZ PULOU NO VÍDEO, BRILHO FORA DO PADRÃO, KICKER SUMIU NO VÍDEO, DADOS DA PÁGINA × VÍDEO); KICKER SUMIU por quadro e folha com o kicker no rótulo; COSTURA NA ÁGUA sem a linha da vara; ROSTO ESCONDIDO; PLANO REPETIDO em 3 pontos; PAL FORA DA VOZ; "=" e título na tabela, T antiga e perguntar: no roteiro
 - 2026-12-21 · bruno (Claude) · Lago: o brilho próprio e o reflexo da água seguem a luz da hora (à noite a água ficava mais clara que no fim de tarde); revisar.py 60 APROVADA
