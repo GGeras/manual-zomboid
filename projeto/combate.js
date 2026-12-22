@@ -18,7 +18,7 @@ const SEGUE = 17;       // quadros depois do impacto até ele voltar a andar
 const V_ELE = .9 / 30;  // recuo (m por quadro); o andar do jogo (s_walk) é 1,35 m/s e toca ao contrário
 const V_ZUMBI = .75 / 30;
 const QUEDAS = ['z_death', 'z_deathleft', 'z_death_2', 'z_deathbehind'];
-const CLIP = { golpe: ['s_attackbat', 's_attackbat_2', 's_attackbat02_hit', 's_attackbat01_hitb'], empurra: ['s_shove'], pisa: ['s_stomp'] };
+const CLIP = { golpe: ['s_attackbat', 's_attackbat02_hit', 's_attackbat01_hitb'], empurra: ['s_shove'], pisa: ['s_stomp'] };
 
 const TODOS = [];
 aoEsconder(() => TODOS.forEach(h => { h.g.visible = false; }));
