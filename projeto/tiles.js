@@ -204,12 +204,12 @@ export function cena(x0, z0) {
         const n = o.sorte ? names[Math.floor(R(Math.sin(i * 12.9898 + j * 78.233 + (o.seed || 0)) * 43758.5453) * names.length)] : names[Math.abs((i * 7349 + j * 1931 + (o.seed || 0) * 17) % names.length)]; (by[n] = by[n] || []).push([i, j]); }
       // o.decalque: marca no chão cujo desenho passa do ladrilho (cinzas): plano maior com o sprite no tamanho real, sem cortar as bordas
       if (o.encaixe) { for (const n in by) { const g = uvDireto(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), n, v => [63 + (v.x - v.z) * 64, 224 + (v.x + v.z) * 32]);
-        const m = new THREE.InstancedMesh(g, matEncaixe(n, o), by[n].length), M = new THREE.Matrix4(); by[n].forEach(([i, j], k) => m.setMatrixAt(k, M.makeTranslation(i, o.y ?? .012, j))); m.renderOrder = -1; G.add(m); }
+        const m = new THREE.InstancedMesh(g, matEncaixe(n, o), by[n].length), M = new THREE.Matrix4(); by[n].forEach(([i, j], k) => m.setMatrixAt(k, M.makeTranslation(i, o.y ?? .012, j))); m.renderOrder = -1; m.userData.agua = /^blends_natural_02_/.test(n); G.add(m); }
         return C; }
       for (const n in by) { const g = new THREE.PlaneGeometry(o.decalque || 1.01, o.decalque || 1.01).rotateX(-Math.PI / 2); g.setAttribute('uv', project(new THREE.PlaneGeometry(o.decalque || .955, o.decalque || .955).rotateX(-Math.PI / 2), n).attributes.uv);
         const mm = mat(n, o); if (FP) { mm.map.generateMipmaps = false; mm.map.minFilter = THREE.LinearFilter; }   // 1ª pessoa: piso sem mipmap (a média com a borda vazada do losango riscava a grade dos ladrilhos ao longe)
         const m = new THREE.InstancedMesh(g, mm, by[n].length);   // UV um pouco para dentro: sem fresta entre ladrilhos
-        const M = new THREE.Matrix4(); by[n].forEach(([i, j], k) => m.setMatrixAt(k, M.makeTranslation(i, o.y ?? .012, j))); m.renderOrder = -1; G.add(m); }
+        const M = new THREE.Matrix4(); by[n].forEach(([i, j], k) => m.setMatrixAt(k, M.makeTranslation(i, o.y ?? .012, j))); m.renderOrder = -1; m.userData.agua = /^blends_natural_02_/.test(n); G.add(m); }
       return C; },
     // parede (ou qualquer coisa colada numa parede: janela, cortina, tábuas) na borda N (atrás, ao longo de x) ou W (atrás, ao longo de z)
     // o.y = andar (WALL_H = 2º andar): o sprite é projetado como no chão do andar e depois a peça sobe (antes o 2º andar ficava invisível)

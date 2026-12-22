@@ -4,7 +4,7 @@ Pedido do Bruno (22/12): registrar o trio "Evoluir o personagem" como EP61–63 
 Origem dos temas: `rascunho/ideias/temas-futuros.md` e `rascunho/ideias/pautas-do-codigo.md`. Regras: `canal/roteiro.md` e `canal/regras-de-cena.md`.
 
 ## Identidade de cada vídeo
-Cada linha é exclusiva: lugar + hora + estação + ação não se repetem no lote. Roupa fixa em todos (`PZ.SOBREVIVENTE`); o que muda é o item na mão e, se a ficha pedir, um acessório do jogo.
+Cada linha é exclusiva: lugar + hora + estação + ação não se repetem no lote. Roupa por cenário (P20, 22/12; rosto e cabelo de sempre, sem mochila); a ação aparece pelo item na mão.
 
 | EP | tema | lugar | hora e estação | ação-assinatura | cor de destaque |
 |---|---|---|---|---|---|

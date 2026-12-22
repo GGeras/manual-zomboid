@@ -32,6 +32,8 @@ Português, curto, em tabela.
 13. **Identidade** (D7, D11): `luz:`, `acao:`, `destaque:`, `variacoes:` preenchidos; não repete hora + fonte + canto do vídeo anterior do mesmo nicho.
 14. **Fala cabe** (§4): 1,8 a 3,6 palavras por segundo na duração da ficha.
 15. **Exemplo na tela** (D17–D20, T19, T20; EP ≥ 61): cada fala mostra o que diz, de preferência na cena; uma ideia nova por tomada; termo do jogo explicado com o objeto à vista; a recapitulação paga o gancho.
+16. **Novato** (D22, `roteiro.md` §6b): leia só as falas, como quem nunca jogou. Cada degrau vai de situação → o que acontece e por quê → o que fazer? Depois de ouvir dá para dizer o que é, onde se faz, o que muda e o que fazer? Toda instrução diz o caminho (menu, profissão, item, distância)?
+17. **Emoção** (§6b.7): a marca do ElevenLabs combina com o que a frase faz (pergunta, perda, instrução) e segue o arco do vídeo.
 
 Não invente critério fora do doc. Fato que não está em `info-validada/`: o achado é "cortar a frase ou validar no código" (`CLAUDE.md` 3), nunca "perguntar ao Jose".
 

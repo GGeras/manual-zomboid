@@ -64,10 +64,14 @@ Mensagem sem `*` = já está no código. `*` = portão pendente (lista de trabal
 | item citado sem imagem, objeto único em dois lugares (EP60) | D6, N4 | PORTÃO | `ITEM CITADO SEM IMAGEM` (quadro do meio; fala que aponta o item, no quadro da palavra), `OBJETO EM DOIS LUGARES` |
 | parado de frente sem ação, longe do assunto (3 de 3 vídeos) | P25, P1 | DECUPAGEM + PORTÃO | `PARADO SEM AÇÃO`, `NÃO OLHA O ASSUNTO` (Rp) |
 | o mesmo plano 4–6 vezes no vídeo | D3, G2 | DECUPAGEM + PORTÃO | `PLANO REPETIDO`, `CORTE SEM MUDANÇA` (Rn) |
-| roupa diferente por vídeo e dentro do vídeo | P20, N5 | MOTOR + PORTÃO | `ROUPA FORA DO PADRÃO`, `ROUPA TROCOU` (Rn) |
+| roupa fora do cenário, ou trocando no mesmo momento (EP60) | P20, N5 | MOTOR + PORTÃO | `guardaRoupa`/`roupa()`; `ROUPA FORA DO PADRÃO`, `ROUPA TROCOU`, `ROUPA TROCOU NO MESMO CENÁRIO` (personagem a ≤ 3 m da tomada anterior) |
+| punho torcido e braço deformado mostrando o item (EP60) | P29 | MOTOR + PORTÃO | kit `mostra` (gira o item); `PUNHO TORCIDO` (> 80°) |
+| água clara à noite (EP60) | L1, V4 | MOTOR + PORTÃO | água do mapa e do lago segue a luz da hora; `NOITE CLARA NO VÍDEO` |
+| som antigo de subir de nível (EP60) | S5 | MOTOR | `som()` troca `levelup` por `player_stinger_level_up` |
 | pausa no meio da fala (10) | S6 | MOTOR + PORTÃO | `voz_pausas.py`; `conferir_voz.py` |
 | voz antes do fim da abertura | S7 | PORTÃO | `VOZ ANTES DO FIM DA ABERTURA` |
 | duração fora de 60–75 s | D15 | PORTÃO | `DURAÇÃO FORA DE 60–75 s` |
+| explicação confusa para quem nunca jogou: fala rápida, buraco sem voz, palavra vaga (EP60) | D21, D22 | PORTÃO + REVISOR | `FRASE LONGA`, `PALAVRA VAGA`, `PAUSA LONGA`, `RITMO FORA DE 1,8–3,2`; ordem e emoção no revisor-roteiro |
 | chão liso, vazio preto, repetição (≥ 9) | A2, A3, A4, C6, V7 | MOTOR + PORTÃO | `espalha()`; `CHÃO LISO`, `VAZIO PRETO NO QUADRO`, `SPRITE REPETIDO`; `SPRITE VIZINHO IGUAL`, `GRAMA DO MOTOR` (Rc) |
 | bicho, planta ou personagem atravessando cerca, bicho ou pé | A6, A7 | MOTOR + PORTÃO | `poe()`, `semAtravessar`; `BICHO NA CERCA`, `PLANTA NO BICHO`; `PERSONAGEM NA CERCA`, `PLANTA NO PERSONAGEM`, `BICHO DENTRO DE BICHO` (Rc) |
 | objeto atravessando objeto, parede ou perna; objeto na água | O12, O13, P17 | MOTOR + PORTÃO | `poe()`; `PERSONAGEM ATRAVESSANDO MÓVEL`; `OBJETO DENTRO DE OBJETO`, `NA ÁGUA`, `PERSONAGEM ATRAVESSANDO OBJETO` (Rp) |

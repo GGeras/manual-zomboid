@@ -123,4 +123,15 @@ Origem: **P** = pedido, **A** = autoanálise.
 | 35 | revisores | 4 revisores: revista invisível, pote surgindo no fogão, ações no ar, T10 sem os itens, número antes da palavra | reforço D6/P3/T3 | livro na mão com os dois lados (kit); posições junto da bancada/fogão; T10 na bancada; pausas para a última célula |
 | 60 | P | "Revise o peixe na mão do personagem. Revise a movimentação da cabeça do personagem." | kit (repetível) | Cabeça: o kit e o saltos.mjs achavam o eixo do rosto pelo rumo no chão e pegavam o TOPO da cabeça (x); o certo é o z local do Bip01_Head (fixo). Sem tombo no rosto visível, sem tranco no olhar para trás e no nojo (lado fixo pela mão que larga). Peixe: a malha anda até a palma ficar na base do rabo (assentaPeixe). |
 | 35 | portões novos (#372-#377) | personagem mais escuro que o fundo, móveis soltos, teste 0,8 | L10/A8 | kit: corpoAceso() (a luz da hora zerava o brilho próprio do personagem); piso de madeira; móveis na parede; pausas |
-| 35 | prévia | aplicar_tempos estimava o PAL e a prévia reprovava em PAL FORA DA VOZ | T1 | ferramentas/pal_voz.py: PAL medido pela voz (Whisper) no aplicar_tempos |
+| 35 | prévia | aplicar_tempos estimava o PAL e a prévia reprovava em PAL FORA DA VOZ | T1 | aplicar_tempos mede o PAL pela voz (`conferir_voz.py --pal`, Whisper) |
+| 60 | P | Trocar o efeito de 01:00 pelo som de evoluir habilidade | reforço CLAUDE.md 1 | Som do jogo sai do banco FMOD (`player_stinger_level_up`), não do arquivo solto antigo. |
+| 60 | P | Mão e braço deformados segurando o peixe | **regra P29** + portão `PUNHO TORCIDO` | Gira o item, nunca o punho; antebraço à frente, peixe deitado na palma. |
+| 60 | P | Roupa de acordo com cada take | **regra P20** + CLAUDE.md 3 | Vale para os próximos vídeos: peças do jogo por cena. |
+| 60 | P | Personagem praticamente não trocou de roupa | **regra P20** + CLAUDE.md 3 | Roupa diferente por take: camisa, calça e calçado também, não só casaco e chapéu. |
+| 60 | P | 00:32–00:34: roupa trocava no mesmo momento | **regra N5/P20** + portão | Mesmo cenário = mesma roupa; troca quando muda o cenário, de acordo com ele. |
+| 60 | A | PAL estimado por oração errava até 0,7 s na fala longa | **ferramenta** `aplicar_tempos.py` | O tempo de cada palavra sai da própria voz (Whisper); vale para todo episódio com PAL. |
+| 60 | A | Água do píer clara à noite | **reforço L1/V4** (kit) | A água do mapa e do lago escurece com a luz da hora. |
+| 60 | A | Casaco escuro sumia à noite; capuz brigava com o gorro | reforço P20 | À noite, peça que contrasta; chapéu sem capuz. |
+| 60 | P | Capa: braços bugados e vara sobre o rosto | reforço P29 + `padrao-capas.md` | Gira o item, nunca o punho; item fora do rosto. |
+| 60 | A | Docs ainda diziam "roupa fixa" depois da P20 | docs | Decisão (a), roteiro, capas, pauta, processo e revisores alinhados. |
+| todos | P | Falas vagas, fora de ordem, rápidas e com buracos: quem nunca jogou não entende | **regra D21/D22** + portões | `roteiro.md` §6b; modelo em `revisao-falas-ep60.md`. |

@@ -113,7 +113,8 @@ FALTAM (não existem como arquivo solto; estão no banco FMOD do jogo): alarme d
   PZ_grassFoot_01                     0.2s  passo na grama
   distscream1                         4.3s  grito distante
   heart                               0.5s  batimento do coração
-  levelup                             6.9s  subiu de nível
+  levelup                             6.9s  antigo (arquivo solto); usar player_stinger_level_up
+  player_stinger_level_up            10.1s  subiu de nível (som real, do banco do jogo)
   male_heavybreathpanic              18.4s  respiração de pânico (masc.)
   male_outofbreath_01                 5.5s  respiração cansada (masc.)
   scream1                             2.4s  grito
