@@ -368,7 +368,7 @@ const TOMADAS = [
     const corpo = l => { seq(l, f - lf + l, PE, RY_LAGO, segs); maos({ R: ROD }); };
     corpo(lf); const L = lanca(lf, f, tl, ALVO3, corpo); if (BOIA) quem(BOIA); if (L.caiu && BOIA) expr({ olha: BOIA, peso: .6 * sm((lf - L.t) / 12) });
     som('fishingline', { q: Math.ceil(L.tr), causa: BOIA, motivo: 'a linha corre: a boia solta da ponta da vara', db: -16 });
-    voo(c, lf, [[0, MEIO(.3), AB * 1.35], [len, MEIO(.36), AB * 1.43]]); },   // aberto: o píer até a boia (do médio da T2)
+    voo(c, lf, [[0, MEIO(.52), AB * 1.38], [len, MEIO(.58), AB * 1.45]]); },   // aberto: o píer até a boia (do médio da T2)
   // T4 margem — praia, aberto do alto: a boia perto da beira afunda → fisga → briga com os puxões do jogo (lado conforme o peixe) → o peixe vem
   // em zigue-zague até a beira → tira na areia (s_fishpickup): a vara fica na direita, o peixe pequeno entra na esquerda e vai para o peito (mostra)
   (lf, f, len, c) => { hora(18.45, 18.52); roupa('margem'); const { tb, ts, tf } = T4(len), FT = tf - ts, SEG = 24, tc = Math.ceil(tf + 21 / .8);
@@ -381,7 +381,7 @@ const TOMADAS = [
     segs.push([tf, 'Fishing:pickup', { q0: 0, alvo: AREIA_PEGA, mao: 'L' }]);
     // em "Vale onde a boia cai" o rosto vem para a câmera (DE COSTAS NA FALA-CHAVE: ele tira o peixe virado para a água)
     expr({ olha: 'camera', peso: .75 * sm((lf - palavra(4, 'Vale') + 16) / 12) });
-    const r = seq(lf, f, PRAIA, RY_PRAIA, segs); maos({ R: ROD }, [{ q: tc, mao: 'L', pega: GILL }]); if (lf >= tc) { mostra({ mao: 'L', peso: sm((lf - tc - 14) / 20), alt: -.08 }); quem(malhaDaMao('L')); }
+    const r = seq(lf, f, PRAIA, RY_PRAIA, segs); maos({ R: ROD }, [{ q: tc, mao: 'L', pega: GILL }]); if (lf >= tc) { mostra({ mao: 'L', peso: sm((lf - tc - 14) / 20) }); quem(malhaDaMao('L')); }
     // a seta vermelha fica na boia SÓ enquanto ela está na água rente à margem ("com a boia perto da margem"); recolhida, a seta sai (revisores
     // 21/12, 2ª rodada: o ▼ apontava água vazia em "onde a boia cai")
     if (lf < ts) { pesca(f, BEIRA, bate(lf, tb, 24), tb); SETAS.push([setaR, () => BOIA, lf]); if (lf >= tb) respingo(BEIRA, lf, tb, .6); if (BOIA) quem(BOIA); }

@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-22 · bruno (Claude) · EP60: voz do Tygas (ElevenLabs, pedida pelo Bruno) sincronizada, casaco da noite sem capuz, punho natural com o kit novo; final com 3 itens pequenos/1 lixo na água pendentes no portão da cena.
 - 2026-12-22 · bruno (Claude) · Kit: a água do mapa e a do lago escurecem com a luz da hora (EP60, NOITE CLARA NO VÍDEO); voz e portões da página do EP60 APROVADOS.
 - 2026-12-22 · bruno (Claude) · EP60: erros dos portões corrigidos (gestos cabem a 0,8×, modais, seta, títulos com cor, chão vazio, boia sob a modal). Voz: o `aplicar_tempos.py` mede o PAL palavra por palavra com o Whisper (`conferir_voz.py --pal`).
 - 2026-12-22 · bruno (Claude) · EP60: roupa por cenário (píer, margem, acampamento, píer à noite); no mesmo momento não troca (portão `ROUPA TROCOU NO MESMO CENÁRIO`; P20, N5 e CLAUDE.md 3).
