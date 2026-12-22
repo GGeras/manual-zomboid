@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-22 · bruno (Claude) · Auditoria das marcas `*` das regras: 95 checagens já existiam no código (marca saiu); conferir_roteiro ganhou NOME DA FALA FORA DA FICHA (D6), MODAL ESTÁTICA (T8), FECHO SEM SUBIR (G6); resumo 160 regras: 120 com portão, 36 pendentes, 4 só revisor
 - 2026-12-21 · bruno (Claude) · Portões da 4ª rodada dos revisores (EP60): portão do VÍDEO renderizado depois do encode (`medir_video.py --ep`, `revisar.py --video`, etapa `video` do build: NOITE CLARA NO VÍDEO, ITEM DA MÃO APAGADO NO VÍDEO, LUZ PULOU NO VÍDEO, BRILHO FORA DO PADRÃO, KICKER SUMIU NO VÍDEO, DADOS DA PÁGINA × VÍDEO); KICKER SUMIU por quadro e folha com o kicker no rótulo; COSTURA NA ÁGUA sem a linha da vara; ROSTO ESCONDIDO; PLANO REPETIDO em 3 pontos; PAL FORA DA VOZ; "=" e título na tabela, T antiga e perguntar: no roteiro
 - 2026-12-21 · bruno (Claude) · Lago: o brilho próprio e o reflexo da água seguem a luz da hora (à noite a água ficava mais clara que no fim de tarde); revisar.py 60 APROVADA
 - 2026-12-21 · bruno (Claude) · EP60 3ª rodada dos revisores corrigida (15 achados): gancho com o peixe saindo da água na palavra, joinha no peito, lixo devolvido na T2, peixe de flanco longe da fogueira e do rosto, noite pela tabela, modais na palavra (voz provisória nova ~71 s); kit: gesto na saída por mistura, item que cai/afunda, mostra com tela/dorso (sem salto de quina), quadro do rosto RX 0,25, lampião até 7 m; revisar.py 60 APROVADA
