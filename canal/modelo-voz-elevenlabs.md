@@ -2,6 +2,8 @@
 
 _(convertido de `00 Referencias/10 Roteiro, Voz e Publicacao/02 Modelo de Voz ElevenLabs.txt`)_
 
+**Antes de gerar qualquer coisa: perguntar e ter SIM** (créditos pagos; `CLAUDE.md`, "Economia de tokens e voz"). Final em alta resolução não exige esta voz.
+
 ```text
 MODELO DE VOZ — ELEVENLABS
 
