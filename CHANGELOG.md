@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-22 · bruno (Claude) · Portões pendentes em cena_portoes.mjs (12): CERCA ERRADA PARA O BICHO, FORA DA FICHA, SPRITE PIXELADO, PRIMEIRO PLANO GRANDE, MÓVEL SOBRE O CORPO, FICHA SOBRE O ASSUNTO, PORTEIRA PELA METADE, SPRITE FLUTUANDO, ITEM NA PAREDE DO RECIPIENTE, BICHO DE QUINA, BICHO FORA DO CERCADO, ZUMBIS IGUAIS
 - 2026-12-22 · bruno (Claude) · Portões pendentes implementados: carga.mjs (ÍCONE NO LUGAR DA MALHA, OBJETO TOMBADO, VÃO SEM JANELA, JANELA TAPADA, MÓVEL REPETIDO NO CÔMODO, EMENDA RETA, MARGEM RETA, CERCA ABERTA; parciais DESENHO DO ESTADO ERRADO e BARRICADA FORA DO VÃO) e tela.mjs (ORDEM DA TELA, SETA FORA DO ALVO pela ponta, SELO TAPADO, MODAL CURTA, TÍTULO SEM COR, TÍTULO LONGO, FICHA FORA DA FALA)
 - 2026-12-22 · jose (Claude) · Central: HUB em `/` e espaços PZ · Dicas (câmera de cima) / PZ · Cinema (3D) / Minecraft (reservado); Regras com "vale para" (plataforma/escopo-regras.json: geral, zomboid, dicas, cinema, minecraft), sem mover nem reescrever os docs
 - 2026-12-22 · bruno (Claude) · Auditoria das marcas `*` das regras: 95 checagens já existiam no código (marca saiu); conferir_roteiro ganhou NOME DA FALA FORA DA FICHA (D6), MODAL ESTÁTICA (T8), FECHO SEM SUBIR (G6); resumo 160 regras: 120 com portão, 36 pendentes, 4 só revisor
