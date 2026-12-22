@@ -327,7 +327,9 @@ function clipPose(h, name, f, loop = true, up = null, mix = null) { let c = MODE
       if (tem && b.name === 'Bip01' && !mu && !mix[5]) { const dm = cm.b.Bip01; if ((AJUSTE_CLIP[mix[0]] || {}).raiz) { _pm.x -= dm.t[0]; _pm.y -= dm.t[1]; } else { _pm.x = 0; _pm.y = 0; } }
       b.quaternion.slerp(_qm, wm); if (tem) b.position.lerp(_pm, wm);
       if (mix[5] && b.name === 'Bip01') { b.position.x = 0; b.position.y = 0; } }   // mix[5] = no lugar (EP24 v8)
-    if (cu && (h.camadaUp[4] || UP).test(b.name) && cu.b[b.name]) { sample(cu.b[b.name], fcu, _qm, _pm); b.quaternion.slerp(_qm, Math.min(1, h.camadaUp[3])); }   // camadaUp[4] (18/12, EP58): regex própria (ex.: /Neck|Head/ = "não" só com a cabeça)
+    if (cu && (h.camadaUp[4] || UP).test(b.name) && cu.b[b.name]) { sample(cu.b[b.name], fcu, _qm, _pm); b.quaternion.slerp(_qm, Math.min(1, h.camadaUp[3])); }
+    // h.camadas = [[clipe, quadro, loop, peso, regex dos ossos|null], ...] (22/12, junto() do kit): várias animações por cima, cada uma na sua parte do corpo
+    if (h.camadas) for (const m of h.camadas) { const cc = MODELS.clips[m[0]]; if (cc && m[3] > 0 && cc.b[b.name] && (m[4] || UP).test(b.name)) { sample(cc.b[b.name], frameOf(cc, m[1], m[2] !== false), _qm, _pm); b.quaternion.slerp(_qm, Math.min(1, m[3])); } }   // camadaUp[4] (18/12, EP58): regex própria (ex.: /Neck|Head/ = "não" só com a cabeça)
     // inclina (revisão 04/12, 2ª: "não acontece nada"): girava só o matrixWorld, que o render recalcula e apagava. Agora gira o PRÓPRIO osso
     // (no eixo lateral do corpo, em volta da junta): local' = pai⁻¹ · giro · pai · local
     if (h.inclina && INCLINA[b.name]) { par.matrixWorld.decompose(_p, _q, _s); _ax.set(1, 0, 0).applyQuaternion(h.g.quaternion); _qi.setFromAxisAngle(_ax, h.inclina * INCLINA[b.name]);

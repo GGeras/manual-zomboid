@@ -1232,6 +1232,9 @@ def main(nn):
         if re.search(r'exterior', fm.get('luz', ''), re.I) and not re.search(r'noite|madrugada', fm.get('luz', ''), re.I) and not re.search(r'solForte:\s*true', j_):
             E(None, 'FORA DO PADRÃO: sol fraco: cena de dia em exterior sem luz({ sol: .72, solForte: true }) (V6)')
 
+    # SEQUÊNCIA SEM LÓGICA: ação × mão × lugar × antes e depois (ferramentas/sequencia.py; ERRO do EP63 em diante)
+    if any(TD): import sequencia; sequencia.no_portao(TD, nn, est, E, A)
+
     # exceções declaradas
     ACE = man.get('aceitos', []); aceitos = []
     def aceito(t, msg):
