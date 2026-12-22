@@ -1266,7 +1266,7 @@ export function lago(x0, z0, o = {}) {
     g.addColorStop(0, 'rgba(140,170,140,.30)'); g.addColorStop(.06, 'rgba(120,165,155,.26)'); g.addColorStop(.16, 'rgba(100,150,155,.14)'); g.addColorStop(.3, 'rgba(10,40,60,.18)'); g.addColorStop(.6, 'rgba(10,50,70,.28)'); g.addColorStop(.82, 'rgba(18,48,42,.55)'); g.addColorStop(1, 'rgba(8,24,20,.85)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
     for (let k = 0; k < 90; k++) { const px = R2(k + 500) * w, ww = 6 + R2(k + 520) * 18, hh = 20 + R2(k + 540) * 70; tile(x, w, h, () => { const gg = x.createLinearGradient(0, 0, 0, hh); gg.addColorStop(0, 'rgba(6,22,18,' + (.1 + R2(k + 560) * .2) + ')'); gg.addColorStop(1, 'rgba(6,22,18,0)'); x.fillStyle = gg; x.fillRect(px, 0, ww, hh); }); } });
   prof.wrapS = THREE.ClampToEdgeWrapping; prof.wrapT = THREE.ClampToEdgeWrapping;
-  const LW = 6.2, mAg = new THREE.MeshLambertMaterial({ color: AGUA, map: baseTex, emissive: '#16424f', emissiveIntensity: .35 });
+  const LW = 6.2, mAg = new THREE.MeshLambertMaterial({ color: AGUA, map: baseTex, emissive: '#16424f', emissiveIntensity: .35 }), corAg = mAg.color.clone();
   const ag = new THREE.Mesh(new THREE.PlaneGeometry(45, LW), mAg); ag.rotation.x = -Math.PI / 2; ag.position.set(0, .015, -LW / 2 - .05); ag.receiveShadow = true; C.G.add(ag);
   const cam2 = (tex, op, y, blend) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(45, LW), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: op, depthWrite: false, blending: blend || THREE.NormalBlending })); m.rotation.x = -Math.PI / 2; m.position.set(0, y, -LW / 2 - .05); C.G.add(m); return m; };
   cam2(prof, 1, .02); const gl1 = cam2(glintTex, .2, .03, THREE.AdditiveBlending), gl2 = cam2(glintTex2, .2, .032, THREE.AdditiveBlending);
@@ -1349,11 +1349,11 @@ export function lago(x0, z0, o = {}) {
     // agua(f, {ondas: 0..1}): anima brilho e ondulações; ondas = 0 → sem peixe no ponto
     agua(f, op = {}) { const t = f / 30, kO = op.ondas ?? 1;
       baseTex.offset.x = t * .006; baseTex.offset.y = t * .002; glintTex.offset.x = t * .02; glintTex2.offset.x = -t * .013; glintTex2.offset.y = t * .004;
-      const d = clamp(window.LUZ_DIA ?? 1); mAg.emissiveIntensity = .35 * d;   // brilho próprio e reflexo seguem a hora (21/12, EP60: água mais clara à noite)
+      const d = clamp(window.LUZ_DIA ?? 1); mAg.emissiveIntensity = .35 * d; mAg.color.copy(corAg).multiplyScalar(.75 + .25 * d);   // brilho próprio e reflexo seguem a hora (21/12, EP60: água mais clara à noite)
       gl1.material.opacity = (.17 + .06 * Math.sin(t * .9)) * d; gl2.material.opacity = (.12 + .05 * Math.sin(t * 1.3 + 1)) * d;
       aneis.forEach(m => { const { n } = m.userData, a = (t * .45 + n / 3) % 1; m.scale.setScalar(.12 + a * .9); m.material.opacity = .55 * (1 - a) * kO; });
       return L; },
-    cor(c) { mAg.color.set(c); return L; },
+    cor(c) { corAg.set(c); mAg.color.copy(corAg); return L; },
     // luz(c): cor da luz nos ladrilhos (margem, relva, plantas) e nas faixas da margem — muda junto com amanhecer/entardecer/chuva/neblina
     luz(c) { tileLuz(c); tintOver.forEach(m => m.color.set(c)); prof.userData.t = c; return L; },
     // nevoa(f, k): k 0..1 — bruma baixa andando sobre o lago (0 = desliga)

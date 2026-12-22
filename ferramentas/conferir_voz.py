@@ -66,6 +66,8 @@ if T_ and PAL:
         for (i, w), tv in ini.items():
             if i < len(PAL) and i < len(T_) and w < len(PAL[i]): PAL[i][w] = round(max(0, tv - T_[i]), 2)
         for i, L in enumerate(PAL):
+            for w in range(len(L) - 2, -1, -1):   # a estimada cede à medida: não passa da seguinte
+                if (i, w) not in ini and L[w] > L[w + 1]: L[w] = L[w + 1]
             for w in range(1, len(L)):
                 if L[w] < L[w - 1]: L[w] = L[w - 1]
         cfg = re.sub(r'\bPAL: \[\[.*?\]\]\s*,', lambda _: f'PAL: {json.dumps(PAL)},', cfg, count=1)
