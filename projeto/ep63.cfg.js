@@ -7,10 +7,10 @@ const TXT = [
   "Porque essa receita vem travada. Ela aparece na lista de criação, mas seu personagem não aprendeu.",
   "Quem ensina é a revista Ferraria do Dia a Dia, com dezessete receitas. Ferraria é a habilidade de forjar metal.",
   "Só que você precisa ler até o fim. Se largar no meio, não aprende nada e recomeça do zero.",
-  "Leu tudo? Ainda falta o nível. O prego pede Ferraria nível um, e você está no zero.",
-  "A saída? Não jogue a revista fora. Com ela no inventário, entre os seus itens, a receita aprendida pede um nível a menos. Só não dá no escuro.",
-  "Então vá à forja com Martelo de Ferreiro, Pinça de Ferreiro e Ferramenta de Encabeçamento. Use dois carvões e uma sucata de ferro: saem dez pregos.",
-  "Resumindo: leia a revista até o fim, guarde com você e faça seus pregos.",
+  "Leu tudo? Ainda falta o nível. O prego pede Ferraria nível um, e você está no zero. E agora?",
+  "A saída? Não jogue a revista fora. Com ela no inventário, entre os seus itens, a receita aprendida pede um nível a menos. Só não dá no escuro, sem luz para ler.",
+  "Então vá à forja com Martelo de Ferreiro, Pinça de Ferreiro e Ferramenta de Encabeçamento. Use dois carvões e uma sucata de ferro: saem dez pregos de uma vez.",
+  "Resumindo: leia a revista até o fim e guarde com você. Depois, faça seus pregos na forja.",
   "Qual receita travou para você? Manda pra quem joga revista fora.",
 ];
 window.TXT = TXT;
@@ -18,17 +18,17 @@ const NF = TXT.length;
 window.EP = {
   vivo: { cor: 1.2, contraste: 1.06, brilho: 1.3 },   // terra quente, metal escuro e brasa
   // roupa de ferreiro no verão (Bruno 22/12: nada da verde básica): camisa jeans, avental, luva de couro, bota preta e faixa na testa; sangue da luta e fuligem
-  visual: { itens: ['Shirt_Denim', 'Apron_Black', 'Trousers_Denim', 'Shoes_WorkBoots', 'Gloves_LeatherGloves', 'Hat_BandanaTied'],
-    texturas: { Shirt_Denim: 'zt_clothes_shirt_tshirt_textures_shirt_denimlight', Trousers_Denim: 'zt_clothes_trousers_mesh_trousersmesh_denimblack', Gloves_LeatherGloves: 'leathergloves_brown', Hat_BandanaTied: 'zt_clothes_hat_headbandimp_red' },
+  visual: { itens: ['Shirt_Denim', 'Apron_White', 'Trousers_Denim', 'Shoes_WorkBoots', 'Gloves_LeatherGloves', 'Hat_BandanaTied'],
+    texturas: { Shirt_Denim: 'zt_clothes_shirt_tshirt_textures_shirt_denimlight', Trousers_Denim: 'zt_clothes_trousers_mesh_trousersmesh_denimlight', Gloves_LeatherGloves: 'leathergloves_brown', Hat_BandanaTied: 'zt_clothes_hat_headbandimp_red' },
     gasto: { sangue: { chest: .5, stomach: .45, larmr: .8, uarmr: .5, handr: .7, larml: .4, ulegr: .5, llegl: .4 }, rasgo: ['llegr', 'ulegl'], rasgoPintura: ['uarml', 'larmr'], sujeira: .75 } },
   pz: true, versao: 'BUILD 42.22',
   sfxDaCena: true,
   itens: [],
   OFF: 2.0, cauda: 6,
   fps: 60,
-  pausas: [0.7, 1.2, 1.0, 1.0, 1.2, 1.2, 1.2, 0.9, 1.3],
-  T: [0.0, 7.88, 14.42, 22.24, 28.43, 35.25, 45.45, 56.08, 61.18], END: 66.86,
-  PAL: [[0, 0.24, 0.56, 1.26, 1.62, 1.76, 2.68, 3.02, 3.34, 3.54, 4.72, 5.14, 5.72, 5.94, 6.18, 6.96, 7.14], [0.2, 0.46, 0.62, 1.02, 1.16, 2.48, 2.64, 2.92, 3.16, 3.34, 3.52, 4.08, 4.16, 4.32, 4.8, 5.02], [0, 0.44, 0.92, 1.12, 1.18, 1.72, 1.78, 2.08, 2.3, 2.46, 2.86, 2.92, 3.5, 5.11, 5.34, 5.62, 5.66, 6.1, 6.28, 6.54], [0, 0.46, 0.58, 0.74, 1.06, 1.3, 1.52, 1.64, 2.6, 2.78, 3.04, 3.2, 3.66, 3.7, 4.1, 4.36, 4.56, 5.0, 5.16], [0.47, 0.99, 1.61, 1.83, 2.09, 2.23, 2.97, 3.09, 3.37, 3.73, 4.15, 4.47, 4.59, 4.89, 5.13, 5.39, 5.53], [0.11, 0.39, 0.73, 1.35, 1.69, 1.77, 2.11, 3.09, 3.27, 3.41, 3.55, 4.31, 4.49, 4.67, 4.79, 5.57, 5.63, 6.03, 6.43, 6.67, 6.79, 7.05, 7.17, 8.01, 8.31, 8.47, 8.63, 8.75], [0, 0.49, 0.67, 0.79, 1.01, 1.13, 1.51, 1.65, 2.41, 2.69, 2.83, 3.31, 3.47, 3.95, 4.07, 5.65, 6.01, 6.27, 6.73, 7.03, 7.13, 7.47, 7.67, 8.33, 8.84, 8.99], [0.2, 1.06, 1.32, 1.42, 1.78, 1.94, 2.06, 2.72, 3.02, 3.12, 3.48, 3.68, 3.9, 4.06], [0.56, 1.12, 1.5, 1.8, 1.94, 2.82, 3.12, 3.2, 3.34, 3.66, 3.94]],
+  pausas: [1.2, 1.2, 1.0, 1.2, 1.2, 1.2, 1.2, 1.2, 1.3],
+  T: [0.0, 8.38, 14.85, 22.68, 29.4, 36.69, 47.6, 58.68, 65.68], END: 70.98,
+  PAL: [[0, 0.22, 0.56, 1.26, 1.62, 1.76, 2.68, 3.02, 3.36, 3.54, 4.72, 5.14, 5.7, 5.96, 6.2, 6.98, 7.14], [0.08, 0.44, 0.62, 1.22, 1.38, 2.48, 2.64, 2.92, 3.16, 3.34, 3.52, 4.06, 4.16, 4.3, 4.8, 5.04], [0.29, 0.67, 1.21, 1.41, 1.49, 1.65, 2.11, 2.43, 2.61, 2.77, 2.91, 2.91, 3.59, 5.08, 5.29, 5.61, 5.71, 6.15, 6.29, 6.59], [0, 0.5, 0.64, 0.82, 1.22, 1.44, 1.7, 1.82, 2.7, 2.86, 3.14, 3.32, 3.82, 3.88, 4.32, 4.62, 4.76, 5.26, 5.46], [0, 0.46, 1.08, 1.26, 1.54, 1.66, 2.58, 2.7, 3.0, 3.23, 3.72, 3.89, 4.24, 4.48, 4.76, 5.04, 5.2, 5.8, 5.92], [0.05, 0.37, 1.19, 1.33, 1.69, 1.79, 2.09, 2.87, 3.03, 3.21, 3.35, 4.05, 4.21, 4.33, 4.43, 5.21, 5.27, 5.61, 6.07, 6.37, 6.49, 6.71, 6.83, 7.65, 7.97, 8.15, 8.33, 8.43, 9.05, 9.21, 9.41, 9.65], [0, 0.54, 0.82, 1.0, 1.28, 1.42, 1.8, 1.96, 2.7, 3.02, 3.16, 3.58, 3.7, 4.18, 4.36, 5.9, 6.2, 6.44, 6.92, 7.26, 7.36, 7.7, 7.92, 8.26, 8.88, 9.08, 9.44, 9.58, 9.7], [0.2, 1.16, 1.48, 1.6, 1.98, 2.16, 2.26, 2.5, 2.76, 3.08, 3.22, 3.98, 4.64, 4.94, 5.12, 5.48, 5.62], [0.24, 0.42, 0.9, 1.2, 1.34, 2.24, 2.68, 2.78, 2.96, 3.3, 3.6]],
   scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: LAB })),
   titles: [
     { i: 0, a: 'TEM TUDO', b: 'E FAZ ZERO PREGOS', col: 'red', size: 100 },
@@ -51,37 +51,36 @@ window.EP = {
       return Math.max(ini(i), Math.min(fr(i, 0) + Math.round(seg * 30) - 2, fr(i, 0) + dur(i) - 30)); };
     const REV = 'Item_MagazineBlacksmith1', PREGO = 'Item_Nails', SUC = 'Item_IronScrap', CARV = 'Item_Charcoal', MART = 'Item_SmithingHammer', PINCA = 'Item_Tongs';
     // o quadro entra 4 quadros antes do 1º item: nunca aparece vazio
-    const b = (k, h, linhas) => { const p = linhas[0], c0 = (p.cel || p.conta || p.lista || [p])[0]; if (c0.at != null) { if (c0.at > h.at + 4) h.at = c0.at - 4; else c0.at = h.at + 4; } return Q.bloco(k, h, linhas); };
+    const b = (k, h, linhas) => { const p = linhas[0], c0 = (p.cel || p.conta || p.lista || [p])[0]; if (c0.at != null) { if (c0.at > h.at + 4) h.at = c0.at - 4; else c0.at = h.at + 4; } h.cresce = true; return Q.bloco(k, h, linhas); };
     const tira = (k, id) => { if (k + 1 < NF) esconde(id, fr(k + 1, 0)); };
 
     // T0 gancho (A): o que ele tem acende na palavra; no fim, zero
     tira(0, b(0, { n: PREGO, titulo: 'TEM TUDO, FAZ ZERO', cor: R, at: na(0, 'sucata') }, [{ cel: [
       { n: SUC, lab: 'SUCATA', val: 'TEM', cor: V, at: na(0, 'sucata') }, { n: CARV, lab: 'CARVÃO', val: 'TEM', cor: V, at: na(0, 'carvão') }, { n: MART, lab: 'MARTELO', val: 'TEM', cor: V, at: na(0, 'ferramentas') },
-      { s: '→', cor: R, at: na(0, 'zero') - 2 }, { n: PREGO, lab: 'PREGOS', val: '0', cor: R, borda: R, at: na(0, 'zero') }] }]));
+      { s: '→', cor: R, at: na(0, 'zero') - 5 }, { n: PREGO, lab: 'PREGOS', val: '0', cor: R, borda: R, at: na(0, 'zero') - 3 }] }]));
     // T1 (B): a receita na lista, com o texto do jogo
     tira(1, b(1, { n: PREGO, titulo: 'FORJAR PREGOS', cor: R, at: na(1, 'travada') }, [
-      { frase: 'TRAVADA', cor: R, fs: 56, at: na(1, 'travada') }, { frase: 'APARECE NA LISTA', cor: A, at: na(1, 'lista') }, { frase: '“Você não aprendeu esta receita.”', cor: B, at: na(1, 'não') }]));
+      { frase: 'TRAVADA', cor: R, fs: 56, at: na(1, 'travada') }, { frase: '“Você não aprendeu esta receita.”', cor: B, at: na(1, 'lista') }]));
     // T2 (B): nome e número na voz; depois o que é Ferraria
     tira(2, b(2, { n: REV, titulo: 'QUEM ENSINA?', cor: A, at: na(2, 'revista') }, [
       { conta: [{ n: REV, lab: 'FERRARIA DO DIA A DIA', de: 0, ate: 17, un: 'RECEITAS', cor: A, at: na(2, 'dezessete') }] }, { frase: 'FERRARIA: FORJAR METAL', cor: V, at: na(2, 'habilidade') }]));
     // T3 (B): a leitura cheia até a metade e a barra que zera
     tira(3, b(3, { n: REV, titulo: 'LER A REVISTA', cor: R, at: na(3, 'fim') }, [
       { barra: [[1, V, 'ATÉ O FIM: APRENDE']], rot: 'LEITURA', alt: 64, at: na(3, 'fim') },
-      { barra: [[1, R, 'PAROU'], [1, 'transparent', '']], rot: 'LEITURA', alt: 64, at: na(3, 'meio') },
-      { frase: 'RECOMEÇA DO ZERO', cor: R, fs: 50, at: na(3, 'zero') }]));
+      { barra: [[1, R, 'PERDE TUDO'], [1, 'transparent', '']], rot: 'PAROU NO MEIO', alt: 64, at: na(3, 'meio') }]));
     // T4 (B): pede × tem
     tira(4, b(4, { n: MART, titulo: 'FERRARIA', cor: R, at: na(4, 'Ferraria') }, [{ cel: [
       { n: PREGO, lab: 'O PREGO PEDE', val: '1', cor: A, borda: A, at: na(4, 'um,') }, { s: 'vs', at: na(4, 'zero') - 2 }, { n: MART, lab: 'VOCÊ TEM', val: '0', cor: R, borda: R, at: na(4, 'zero') }], max: 340 }]));
     // T5 VIRADA (A)
     tira(5, b(5, { n: REV, titulo: 'REVISTA NO INVENTÁRIO', cor: A, at: na(5, 'inventário') }, [
-      { frase: 'RECEITA JÁ APRENDIDA', cor: B, at: na(5, 'aprendida') }, { frase: '1 NÍVEL A MENOS', cor: A, fs: 64, at: na(5, 'um nível') }, { frase: 'NO ESCURO NÃO VALE', cor: R, at: na(5, 'escuro') }]));
+      { frase: 'FICA COM VOCÊ', cor: B, at: na(5, 'inventário') }, { frase: '1 NÍVEL A MENOS', cor: A, fs: 64, at: na(5, 'um nível') }, { frase: 'NO ESCURO NÃO VALE', cor: R, at: na(5, 'Só') }]));
     // T6 (B): a ficha da receita ao lado; o resultado na palavra
     Q.receita(6, { ing: [[CARV, 2, 'CARVÃO'], [SUC, 1, 'SUCATA']], res: PREGO, nome: 'PREGOS', at: na(6, 'dois'), ate: fr(7, 0) });
     tira(6, b(6, { n: MART, titulo: 'FORJAR PREGOS', cor: V, at: na(6, 'Martelo') }, [{ cel: [
-      { n: MART, lab: 'MARTELO', val: 'DE FERREIRO', cor: B, at: na(6, 'Martelo') }, { n: PINCA, lab: 'PINÇA', val: 'DE FERREIRO', cor: B, at: na(6, 'Pinça') }, { n: 'Item_HeaderTool', lab: 'FERRAMENTA DE', val: 'ENCABEÇAMENTO', cor: B, at: na(6, 'Encabeçamento') }] },
+      { n: MART, lab: 'MARTELO', val: 'DE FERREIRO', cor: B, at: na(6, 'Martelo') }, { n: PINCA, lab: 'PINÇA', val: 'DE FERREIRO', cor: B, at: na(6, 'Pinça') }], max: 340 }, { frase: 'FERRAMENTA DE ENCABEÇAMENTO', cor: B, at: na(6, 'Encabeçamento') },
       { conta: [{ n: PREGO, lab: 'PREGOS', de: 0, ate: 10, cor: V, at: na(6, 'dez') }] }]));
     // T7 (B): a lista para salvar
     tira(7, b(7, { n: REV, titulo: 'PARA FAZER PREGOS', cor: V, at: na(7, 'fim') }, [{ lista: [
-      { n: REV, txt: 'LEIA ATÉ O FIM', at: na(7, 'fim') }, { n: REV, txt: 'GUARDE A REVISTA', at: na(7, 'guarde') }, { n: PREGO, txt: 'FAÇA OS PREGOS', at: na(7, 'pregos') }] }]));
+      { n: REV, txt: 'LEIA ATÉ O FIM', at: na(7, 'fim') }, { n: REV, txt: 'GUARDE A REVISTA', at: na(7, 'guarde') }, { n: PREGO, txt: 'FAÇA OS PREGOS', at: na(7, 'Depois') }] }]));
   },
 };

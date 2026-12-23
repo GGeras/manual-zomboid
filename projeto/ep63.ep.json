@@ -1,103 +1,218 @@
 {
- "_ajuda": "EP63 (rascunho). Prévia: ferramentas/previa.bat 63",
- "num": "63",
- "nome": "A revista vale um nível",
- "vo": "audio/n63.mp3",
- "vo_db": 1.5,
- "musica": "where_is_everyone",
- "musica_lufs": -33,
- "sfx": [
-  [
-   "ambientOutsideDayBirds",
-   {
-    "f": 0,
-    "dt": 0
-   },
-   -30,
-   {
-    "ate": {
-     "c": 8,
-     "k": 1
-    },
-    "fin": 0.8,
-    "fout": 1
-   }
+  "_ajuda": "EP63 (rascunho). Prévia: ferramentas/previa.bat 63",
+  "num": "63",
+  "nome": "A revista vale um nível",
+  "vo": "audio/n63.mp3",
+  "vo_db": 1.5,
+  "musica": "where_is_everyone",
+  "musica_lufs": -33,
+  "sfx": [
+    [
+      "ambientOutsideDayBirds",
+      {
+        "f": 0,
+        "dt": 0
+      },
+      -30,
+      {
+        "ate": {
+          "c": 8,
+          "k": 1
+        },
+        "fin": 0.8,
+        "fout": 1
+      }
+    ],
+    [
+      "ambientOutsideWindyDay",
+      {
+        "f": 0,
+        "dt": 0
+      },
+      -34,
+      {
+        "ate": {
+          "c": 8,
+          "k": 1
+        },
+        "fin": 0.8,
+        "fout": 1
+      }
+    ]
   ],
-  [
-   "ambientOutsideWindyDay",
-   {
-    "f": 0,
-    "dt": 0
-   },
-   -34,
-   {
-    "ate": {
-     "c": 8,
-     "k": 1
-    },
-    "fin": 0.8,
-    "fout": 1
-   }
+  "pausas": [
+    1.2,
+    1.2,
+    1.0,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.3
+  ],
+  "fatos": [
+    "rec-travada",
+    "rec-aprende-fim",
+    "rec-mag-ferraria",
+    "rec-pregos",
+    "rec-nivel-continua",
+    "rec-revista-mao"
+  ],
+  "roteiro": "[curioso] Você juntou sucata, carvão e ferramentas, e acendeu a forja. Mesmo assim, faz zero pregos. Por quê?\n\n[calmo] Porque essa receita vem travada. Ela aparece na lista de criação, mas seu personagem não aprendeu.\nQuem ensina é a revista Ferraria do Dia a Dia, com dezessete receitas. Ferraria é a habilidade de forjar metal.\n\n[sério] Só que você precisa ler até o fim. Se largar no meio, não aprende nada e recomeça do zero.\nLeu tudo? Ainda falta o nível. O prego pede Ferraria nível um, e você está no zero. E agora?\n\n[confiante] A saída? Não jogue a revista fora. Com ela no inventário, entre os seus itens, a receita aprendida pede um nível a menos. Só não dá no escuro, sem luz para ler.\nEntão vá à forja com Martelo de Ferreiro, Pinça de Ferreiro e Ferramenta de Encabeçamento. Use dois carvões e uma sucata de ferro: saem dez pregos de uma vez.\n\n[animado] Resumindo: leia a revista até o fim e guarde com você. Depois, faça seus pregos na forja.\nQual receita travou para você? Manda pra quem joga revista fora.",
+  "capa": {
+    "t": 3.5,
+    "zoom": 1.15,
+    "pos": "50% 55%",
+    "tint": "rgba(0,0,0,.15)",
+    "linhas": [
+      [
+        "REVISTA VALE",
+        "osso"
+      ],
+      [
+        "1 NÍVEL",
+        "amarelo"
+      ]
+    ],
+    "gancho": {
+      "tipo": "selo",
+      "texto": "FERRARIA 0 → 10 PREGOS",
+      "cor": "#FFD166"
+    }
+  },
+  "post": {
+    "titulo": "Como destravar receitas com revistas (B42) | Project Zomboid",
+    "gancho": "Você tem ferro, carvão e forja. E faz zero pregos.",
+    "pontos": [
+      "Receita travada aparece na lista, e a revista ensina",
+      "Largou a leitura no meio? Recomeça do zero",
+      "Revista no inventário: receita aprendida com 1 nível a menos",
+      "Tem revista para conserva, armadilha, gerador e forja"
+    ],
+    "pergunta": "Qual receita travou seu jogo?",
+    "tags": [
+      "pzdicas",
+      "projectzomboidbr",
+      "dicasdejogos",
+      "survivalgame"
+    ],
+    "sem_sufixo": true
+  },
+  "aceitos": [
+    [
+      null,
+      null,
+      "SPRITE PIXELADO: blood_floor",
+      "textura original do jogo, de fundo; aumentar seria inventar textura"
+    ],
+    [
+      null,
+      null,
+      "SPRITE PIXELADO: l91",
+      "textura original do jogo, de fundo; aumentar seria inventar textura"
+    ],
+    [
+      0,
+      17,
+      "MÃO NO ROSTO",
+      "golpe, empurrão e recuo de martelo do próprio jogo (arma de uma mão: s_attack1h*, s_shove, s_walkbwdaim1hand): o braço cruza rápido perto do rosto; mexer nele tira a animação do jogo"
+    ],
+    [
+      0,
+      17,
+      "TRANCO: mão",
+      "golpe, empurrão e recuo de martelo do próprio jogo (arma de uma mão: s_attack1h*, s_shove, s_walkbwdaim1hand): o braço cruza rápido perto do rosto; mexer nele tira a animação do jogo"
+    ],
+    [
+      0,
+      17,
+      "TRANCO: pelve",
+      "golpe, empurrão e recuo de martelo do próprio jogo (arma de uma mão: s_attack1h*, s_shove, s_walkbwdaim1hand): o braço cruza rápido perto do rosto; mexer nele tira a animação do jogo"
+    ],
+    [
+      0,
+      17,
+      "GIRO SEM PASSO",
+      "golpe, empurrão e recuo de martelo do próprio jogo (arma de uma mão: s_attack1h*, s_shove, s_walkbwdaim1hand): o braço cruza rápido perto do rosto; mexer nele tira a animação do jogo"
+    ],
+    [
+      0,
+      17,
+      "PUNHO TORCIDO",
+      "golpe, empurrão e recuo de martelo do próprio jogo (arma de uma mão: s_attack1h*, s_shove, s_walkbwdaim1hand): o braço cruza rápido perto do rosto; mexer nele tira a animação do jogo"
+    ],
+    [
+      8,
+      13,
+      "PRIMEIRO PLANO GRANDE",
+      "é o portão de tela do jogo que ele fecha: tela vazada, ele aparece através dela, e dura menos de 2 s"
+    ],
+    [
+      8,
+      13,
+      "ASSUNTO TAPADO",
+      "é o portão de tela do jogo que ele fecha: tela vazada, ele aparece através dela, e dura menos de 2 s"
+    ],
+    [
+      8,
+      13,
+      "TANGENTE NA CABEÇA: borda de portao_tela",
+      "é o portão de tela do jogo que ele fecha: tela vazada, ele aparece através dela, e dura menos de 2 s"
+    ],
+    [
+      8,
+      13,
+      "PERSONAGEM ESCONDIDO",
+      "é o portão de tela do jogo que ele fecha: tela vazada, ele aparece através dela, e dura menos de 2 s"
+    ],
+    [
+      17,
+      75,
+      "MÃO NO ROSTO",
+      "leitura do próprio jogo (s_read): a revista aberta fica na altura do peito, perto do rosto"
+    ],
+    [
+      null,
+      null,
+      "SPRITE FLUTUANDO: industry_04_20",
+      "painel de ferramentas do jogo, pendurado na parede atrás da bancada (não é peça apoiada no tampo)"
+    ],
+    [
+      0,
+      17,
+      "ROSTO TAPADO PELO ITEM",
+      "golpe, empurrão e recuo de martelo do próprio jogo (arma de uma mão: s_attack1h*, s_shove, s_walkbwdaim1hand): o braço cruza rápido perto do rosto; mexer nele tira a animação do jogo"
+    ],
+    [
+      2,
+      17,
+      "PRIMEIRO PLANO GRANDE",
+      "luta e portão: o zumbi que ataca e a tela do portão passam na frente dele por instantes"
+    ],
+    [
+      31,
+      69,
+      "PRIMEIRO PLANO GRANDE: blacksmithanvil",
+      "a bigorna é o assunto da tomada: ele trabalha atrás dela, com rosto e mãos à vista"
+    ],
+    [
+      17,
+      18.5,
+      "ROSTO TAPADO PELO ITEM: magazineground",
+      "é a revista que ele está pegando da prateleira"
+    ],
+    [
+      null,
+      null,
+      "TANGENTE NA CABEÇA: borda de location_community_school",
+      "emenda lisa da parede, da mesma cor, sem contorno visível atrás da cabeça"
+    ],
+    [
+      7,
+      11,
+      "MODAL CURTA: \"TEM TUDO, FAZ ZERO\"",
+      "2,4 s (faltam 3 quadros): o zero entra na palavra dita e a pausa já está no máximo de 1,2 s"
+    ]
   ]
- ],
- "pausas": [
-  0.7,
-  1.2,
-  1.0,
-  1.0,
-  1.2,
-  1.2,
-  1.2,
-  0.9,
-  1.3
- ],
- "fatos": [
-  "rec-travada",
-  "rec-aprende-fim",
-  "rec-mag-ferraria",
-  "rec-pregos",
-  "rec-nivel-continua",
-  "rec-revista-mao"
- ],
- "roteiro": "[curioso] Você juntou sucata, carvão e ferramentas, e acendeu a forja. Mesmo assim, faz zero pregos. Por quê?\n\n[calmo] Porque essa receita vem travada. Ela aparece na lista de criação, mas seu personagem não aprendeu.\nQuem ensina é a revista Ferraria do Dia a Dia, com dezessete receitas. Ferraria é a habilidade de forjar metal.\n\n[sério] Só que você precisa ler até o fim. Se largar no meio, não aprende nada e recomeça do zero.\nLeu tudo? Ainda falta o nível. O prego pede Ferraria nível um, e você está no zero.\n\n[confiante] A saída? Não jogue a revista fora. Com ela no inventário, entre os seus itens, a receita aprendida pede um nível a menos. Só não dá no escuro.\nEntão vá à forja com Martelo de Ferreiro, Pinça de Ferreiro e Ferramenta de Encabeçamento. Use dois carvões e uma sucata de ferro: saem dez pregos.\n\n[animado] Resumindo: leia a revista até o fim, guarde com você e faça seus pregos.\nQual receita travou para você? Manda pra quem joga revista fora.",
- "capa": {
-  "t": 3.5,
-  "zoom": 1.15,
-  "pos": "50% 55%",
-  "tint": "rgba(0,0,0,.15)",
-  "linhas": [
-   [
-    "REVISTA VALE",
-    "osso"
-   ],
-   [
-    "1 NÍVEL",
-    "amarelo"
-   ]
-  ],
-  "gancho": {
-   "tipo": "selo",
-   "texto": "FERRARIA 0 → 10 PREGOS",
-   "cor": "#FFD166"
-  }
- },
- "post": {
-  "titulo": "Como destravar receitas com revistas (B42) | Project Zomboid",
-  "gancho": "Você tem ferro, carvão e forja. E faz zero pregos.",
-  "pontos": [
-   "Receita travada aparece na lista, e a revista ensina",
-   "Largou a leitura no meio? Recomeça do zero",
-   "Revista no inventário: receita aprendida com 1 nível a menos",
-   "Tem revista para conserva, armadilha, gerador e forja"
-  ],
-  "pergunta": "Qual receita travou seu jogo?",
-  "tags": [
-   "pzdicas",
-   "projectzomboidbr",
-   "dicasdejogos",
-   "survivalgame"
-  ],
-  "sem_sufixo": true
- },
- "aceitos": []
 }

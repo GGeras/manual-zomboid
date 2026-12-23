@@ -1013,6 +1013,7 @@ const BRILHO = (() => { const c = document.createElement('canvas'); c.width = c.
 // fade = o kit sobe a luz em 20 quadros no começo da tomada; entre = acendeu entre as tomadas (corte com a hora andando). Sem motivo = 'KIT: ...'
 const FONTE_ITEM = n => (LUZJ && LUZJ.fontes && LUZJ.fontes[n]) || null;
 const desdeDe = L => L.desde ?? ((LUZ && LUZ.est && LUZ.est.por) || 19.8);
+const diaClaro = h => h > 7 && h < ((LUZ && LUZ.est && LUZ.est.por) || 19.8) - .5;
 const idFonte = L => L.id || L.obj.userData.uid || L.item;
 const acendeDe = (k, L) => { const f = (DECT(k).fontes || []).find(x => x && (x.id === idFonte(L) || x.id === L.id)); return f && f.acende ? (typeof f.acende === 'string' ? { como: 'entre', motivo: f.acende } : f.acende) : null; };
 // Fogueira do mapa (o.item 'fogueira'): luz de fogo do jogo (IsoFire: cor 0,61 / 0,175 / 0; raio 2–10 ao ar livre conforme a lenha, o.raio,
@@ -1058,10 +1059,11 @@ const luzDoQuadro = f => { const T = ctxT(); T._fonteD = null; T._fonteLuz = 0; 
     // (decay 2 foi tentado: escurecia o personagem a 1–2,5 m da fonte, PERSONAGEM ESCURO, e estourava a mão erguida perto do lampião)
     const HL = 1.85; L.pl.position.set(p.x, yc + HL, p.z); L.pl.distance = Math.hypot(Math.min(L.raio, 7), HL);
     // fade decupado (ficha acende.como 'fade'): sobe em 20 quadros no começo da tomada
-    const fd = L.fadeK === T.T ? sm(T.lf / 20) : 1; L.pl.intensity = Math.PI * Math.min(1, L.forca) * falta * fd * (L.item === 'fogueira' ? tremorFogo(T.f) : 1);
+    const fd = L.fadeK === T.T ? sm(T.lf / 20) : 1; L.pl.intensity = Math.PI * Math.min(1, L.forca) * falta * fd * (L.item === 'fogueira' ? (diaClaro(h) ? 1 : tremorFogo(T.f)) : 1);   // com sol, o tremor do fogo não aparece no chão
     const d = alvo ? Math.hypot(p.x - alvo.x, p.z - alvo.z) : 0; if (d < d0 && d < L.raio) { d0 = d; aceso = { L, p, yc }; } }
   if (aceso) { const { L, p, yc } = aceso;
-    BRILHO.visible = falta > .05; BRILHO.position.set(p.x, yc, p.z); BRILHO.material.opacity = .85 * falta * (L.fadeK === T.T ? sm(T.lf / 20) : 1); BRILHO.scale.setScalar(.8 * ESC);
+    BRILHO.visible = falta > .05 && !(L.item === 'fogueira' && diaClaro(h));   // fogo de dia: só a chama, sem halo (EP63)
+     BRILHO.position.set(p.x, yc, p.z); BRILHO.material.opacity = .85 * falta * (L.fadeK === T.T ? sm(T.lf / 20) : 1); BRILHO.scale.setScalar(.8 * ESC);
     if (alvo) T._fonteD = +d0.toFixed(2);
     T._fonteLuz = alvo ? Math.min(1, L.forca * Math.max(0, 1 - d0 / L.raio)) * falta * (L.fadeK === T.T ? sm(T.lf / 20) : 1) : 0; aceso = L; }
   // outra fonte acesa declarada na tomada (fonte(obj): fogueira, vela...) conta na distância

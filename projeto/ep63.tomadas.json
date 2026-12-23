@@ -95,6 +95,10 @@
      "id": "zumbi.traje_mechanic_m",
      "onde": "pátio@10.2,27.4",
      "estado": "andando para o portão"
+    },
+    {
+     "id": "movel.location_business_machinery_01_16",
+     "onde": "fundo da oficina"
     }
    ],
    "modais": [
@@ -276,6 +280,10 @@
     {
      "id": "zumbi.traje_farmer_m",
      "onde": "chão@11.4,17.2"
+    },
+    {
+     "id": "objeto.charcoal_ground",
+     "onde": "fundo da oficina"
     }
    ],
    "modais": [
@@ -373,14 +381,9 @@
    "luz": "13 h 09 → 13 h 12; sol alto de verão, céu limpo, sombra curta",
    "acoes": [
     {
-     "acao": "animacao.s_walknoaim1hand",
+     "acao": "animacao.s_walk",
      "de": 0,
-     "alvo": "prateleira@17.3,3.8",
-     "larga": {
-      "item": "Base.SmithingHammer",
-      "mao": "R",
-      "onde": "inventário"
-     }
+     "alvo": "prateleira@17.3,3.8"
     },
     {
      "acao": "animacao.s_lootmid",
@@ -404,7 +407,7 @@
    ],
    "sem_acao": "",
    "maos_inicio": {
-    "R": "Base.SmithingHammer",
+    "R": null,
     "L": null
    },
    "quem": [
@@ -425,6 +428,10 @@
     {
      "id": "movel.furniture_shelving_01_26",
      "onde": "parede@17,3"
+    },
+    {
+     "id": "objeto.ironscrap",
+     "onde": "fundo da oficina"
     }
    ],
    "modais": [
@@ -584,6 +591,18 @@
     {
      "id": "objeto.magazine",
      "onde": "mão, bancada@9,3.1 e mão"
+    },
+    {
+     "id": "objeto.blacksmithanvil",
+     "onde": "fundo da oficina"
+    },
+    {
+     "id": "objeto.ironscrap",
+     "onde": "fundo da oficina"
+    },
+    {
+     "id": "objeto.tongs",
+     "onde": "fundo da oficina"
     }
    ],
    "modais": [
@@ -642,9 +661,10 @@
       "ve": "ele nega"
      },
      {
-      "palavra": "zero",
-      "onde": "modal",
-      "ve": "a barra volta para o zero e ele reabre do começo"
+      "palavra": "recomeça",
+      "onde": "cena",
+      "ve": "ele pega a revista e reabre do começo",
+      "id": "objeto.magazine"
      }
     ]
    },
@@ -672,7 +692,7 @@
   {
    "T": 4,
    "titulo": "médio · ainda falta o nível",
-   "fala": "Leu tudo? Ainda falta o nível. O prego pede Ferraria nível um, e você está no zero.",
+   "fala": "Leu tudo? Ainda falta o nível. O prego pede Ferraria nível um, e você está no zero. E agora?",
    "lugar": "cenario.oficinaMetal:bigorna",
    "hora": [
     13.7,
@@ -683,12 +703,7 @@
     {
      "acao": "animacao.s_walk",
      "de": 0,
-     "alvo": "bigorna@12,8.9",
-     "larga": {
-      "item": "Base.SmithingMag1",
-      "mao": "L",
-      "onde": "inventário"
-     }
+     "alvo": "bigorna@12,8.9"
     },
     {
      "acao": "animacao.s_lootmid",
@@ -713,7 +728,7 @@
    "sem_acao": "",
    "maos_inicio": {
     "R": null,
-    "L": "Base.SmithingMag1"
+    "L": null
    },
    "quem": [
     "S",
@@ -779,6 +794,22 @@
     {
      "id": "zumbi.traje_farmer_m",
      "onde": "chão@11.4,17.2"
+    },
+    {
+     "id": "movel.location_business_machinery_01_16",
+     "onde": "fundo da oficina"
+    },
+    {
+     "id": "objeto.headertool",
+     "onde": "fundo da oficina"
+    },
+    {
+     "id": "objeto.ironingot",
+     "onde": "fundo da oficina"
+    },
+    {
+     "id": "objeto.charcoal_ground",
+     "onde": "fundo da oficina"
     }
    ],
    "modais": [
@@ -802,7 +833,7 @@
      "causa": "os zumbis batem no portão fechado"
     }
    ],
-   "entra_de": "corte (leu até o fim e voltou à bigorna)",
+   "entra_de": "corte (leu até o fim, guardou a revista e anda até a bigorna)",
    "fato": {
     "ids": [
      "rec-pregos",
@@ -874,7 +905,7 @@
   {
    "T": 5,
    "titulo": "extra · a revista vale um nível",
-   "fala": "A saída? Não jogue a revista fora. Com ela no inventário, entre os seus itens, a receita aprendida pede um nível a menos. Só não dá no escuro.",
+   "fala": "A saída? Não jogue a revista fora. Com ela no inventário, entre os seus itens, a receita aprendida pede um nível a menos. Só não dá no escuro, sem luz para ler.",
    "lugar": "cenario.oficinaMetal:bigorna",
    "hora": [
     13.95,
@@ -925,13 +956,9 @@
      }
     },
     {
-     "acao": "animacao.s_lootmid",
+     "acao": "Emote:no",
      "palavra": "escuro",
-     "alvo": "pinça@11.8,8.1",
-     "pega": {
-      "item": "Base.Tongs",
-      "mao": "L"
-     }
+     "alvo": "camera"
     }
    ],
    "sem_acao": "",
@@ -1015,6 +1042,18 @@
     {
      "id": "zumbi.traje_farmer_m",
      "onde": "chão@11.4,17.2"
+    },
+    {
+     "id": "objeto.headertool",
+     "onde": "fundo da oficina"
+    },
+    {
+     "id": "movel.location_business_machinery_01_16",
+     "onde": "fundo da oficina"
+    },
+    {
+     "id": "objeto.ironingot",
+     "onde": "fundo da oficina"
     }
    ],
    "modais": [
@@ -1109,7 +1148,7 @@
   {
    "T": 6,
    "titulo": "extra · os dez pregos",
-   "fala": "Então vá à forja com Martelo de Ferreiro, Pinça de Ferreiro e Ferramenta de Encabeçamento. Use dois carvões e uma sucata de ferro: saem dez pregos.",
+   "fala": "Então vá à forja com Martelo de Ferreiro, Pinça de Ferreiro e Ferramenta de Encabeçamento. Use dois carvões e uma sucata de ferro: saem dez pregos de uma vez.",
    "lugar": "cenario.oficinaMetal:bigorna",
    "hora": [
     14.1,
@@ -1173,6 +1212,14 @@
     {
      "id": "objeto.tongs",
      "onde": "mão esquerda"
+    },
+    {
+     "id": "objeto.ironingot",
+     "onde": "fundo da oficina"
+    },
+    {
+     "id": "movel.location_business_machinery_01_16",
+     "onde": "fundo da oficina"
     }
    ],
    "modais": [
@@ -1274,7 +1321,7 @@
   {
    "T": 7,
    "titulo": "fecho · regra que paga o gancho",
-   "fala": "Resumindo: leia a revista até o fim, guarde com você e faça seus pregos.",
+   "fala": "Resumindo: leia a revista até o fim e guarde com você. Depois, faça seus pregos na forja.",
    "lugar": "cenario.oficinaMetal:bigorna",
    "hora": [
     14.2,
@@ -1403,6 +1450,22 @@
     {
      "id": "zumbi.traje_farmer_m",
      "onde": "chão@11.4,17.2"
+    },
+    {
+     "id": "objeto.headertool",
+     "onde": "fundo da oficina"
+    },
+    {
+     "id": "objeto.ironingot",
+     "onde": "fundo da oficina"
+    },
+    {
+     "id": "movel.location_business_machinery_01_16",
+     "onde": "fundo da oficina"
+    },
+    {
+     "id": "objeto.charcoal_ground",
+     "onde": "fundo da oficina"
     }
    ],
    "modais": [
@@ -1581,6 +1644,22 @@
     {
      "id": "objeto.magazine",
      "onde": "inventário"
+    },
+    {
+     "id": "objeto.charcoal_ground",
+     "onde": "fundo da oficina"
+    },
+    {
+     "id": "movel.location_business_machinery_01_16",
+     "onde": "fundo da oficina"
+    },
+    {
+     "id": "objeto.headertool",
+     "onde": "fundo da oficina"
+    },
+    {
+     "id": "objeto.ironingot",
+     "onde": "fundo da oficina"
     }
    ],
    "modais": [],
@@ -1595,7 +1674,7 @@
      "causa": "os passos dele recuando"
     }
    ],
-   "entra_de": "corte",
+   "entra_de": "corte (anda até o portão)",
    "fato": {
     "ids": [],
     "conta": "pergunta"
