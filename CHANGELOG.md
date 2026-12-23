@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-23 · Claude · Live "AO VIVO AGORA" para YouTube (capa e post) e TikTok (`gerar.js live`).
 - 2026-12-23 · Claude · Story de live na Twitch (`gerar.js live`: "AO VIVO AGORA" e "LIVE HOJE").
 - 22/12 EP62: cenário refeito (treino no salão de pesos, porta dupla fechada, saída no dia seguinte) e decupagem atualizada.
 - 2026-12-22 · bruno (Claude) · EP62 pausado em rascunho (sala fechada, trilho contínuo, 12 h na luz; `corte` com altura em cena.js); pendências em `canal/passagem-ep62.md`.
