@@ -717,7 +717,8 @@ export function horda(o) { const K0 = o.tomadas[0], INI = k => { let s = 0; for 
       const g = { t, tipo, z, clip, ang: x.ang ?? (tipo === 'chao' ? null : H_ANG[i % H_ANG.length]), a: t - GOLPE_IMP[clip], b: t - GOLPE_IMP[clip] + PZ.clipLen(clip) - 8, morte: x.morte || H_MORTE[nm % H_MORTE.length] }; if (tipo === 'mata' || tipo === 'volta') nm++; return g; });
     G.forEach((g, i) => { if (g.ang == null) g.ang = G[i - 1].ang; const n = G[i + 1]; if (n && g.b > n.a) g.b = n.a; });
     // recuos: logo depois de cada golpe e, no intervalo longo (respiro), um passo à frente em guarda para receber o próximo
-    const REC = [], segs = [[-60, H_GUARDA, { loop: true }]]; G.forEach((g, i) => { const n = G[i + 1], gap = (n ? n.a : g.b + 50) - g.b; segs.push([g.a, g.clip, { vel: 1, mis: 5 }]);
+    // o.chega: ({ q }) => ({ clip, ate, v }) = ele chega andando até `ate` e então luta (EP62)
+    const REC = [], CH = o.chega ? o.chega({ q: (k, w) => INI(k) + palavra(k, w) }) : null, segs = CH ? [[-60, CH.clip, { loop: true }], [CH.ate, H_GUARDA, { mis: 10, loop: true }]] : [[-60, H_GUARDA, { loop: true }]]; if (CH) REC.push([-1, CH.ate - 10, -CH.v]); G.forEach((g, i) => { const n = G[i + 1], gap = (n ? n.a : g.b + 50) - g.b; segs.push([g.a, g.clip, { vel: 1, mis: 5 }]);
       if (n && n.tipo === 'chao' || gap < 12) { if (gap > 3) segs.push([g.b, H_GUARDA, { mis: 8, loop: true }]); return; }
       // a passada para em 12 quadros, junto com a mistura para a guarda: parar de uma vez fazia o pé escorregar até 10 cm num quadro (22/12)
       const l = Math.max(6, gap < 60 ? gap - 13 : rq), add = (a, b, v = vr) => { REC.push([a, b, v]); segs.push([a, v < 0 ? H_AVANCA : H_RECUO, { mis: v < 0 ? 20 : 10, loop: true }], [b, H_GUARDA, { mis: v < 0 ? 9 : 12, loop: true }]); };
