@@ -9,17 +9,17 @@ Fonte única das regras de cena: 2D, 3D, dicas e curta. Substitui `qualidade-de-
 |---|---|---|---|---|
 | D decupagem | 22 | 19 | 0 | 3 (D8, D14, D22) |
 | C câmera | 12 | 12 | 0 | 0 |
-| L luz e sombra | 18 | 18 | 0 | 0 |
+| L luz e sombra | 19 | 19 | 0 | 0 |
 | K camadas | 7 | 7 | 0 | 0 |
-| A cenário | 18 | 18 | 0 | 0 |
-| P personagem e animação | 31 | 30 | 0 | 1 (P1) |
+| A cenário | 19 | 18 | 0 | 1 |
+| P personagem e animação | 34 | 31 | 0 | 3 (P1) |
 | O objetos e bichos | 12 | 12 | 0 | 0 |
-| T tela | 20 | 19 | 0 | 1 (T13) |
+| T tela | 21 | 19 | 0 | 2 (T13) |
 | S som e voz | 10 | 10 | 0 | 0 |
 | N continuidade | 7 | 7 | 0 | 0 |
 | G corte | 6 | 6 | 0 | 0 |
 | V fidelidade ao jogo | 10 | 10 | 0 | 0 |
-| **total** | **172** | **167** | **0** | **5** |
+| **total** | **178** | **169** | **0** | **9** |
 
 - **portão existente:** toda checagem da linha já está no código. **pendente:** a linha tem ao menos um `*` (mensagens novas; lista de trabalho em `canal/portoes.md` §7); até existir, o revisor da área confere. **só revisor:** sem medida possível.
 - **Meta:** só revisor = juízo estético (composição, sentido, didática visual). Hoje: D8 lógica do jogo, D14 entende sem som, P1 ação com sentido, T13 réplica do print. Linha com portão + item de revisor: o portão mede o número, o revisor julga só o sentido. Achado medível de revisor vira portão no mesmo dia.
@@ -128,6 +128,7 @@ Fonte única das regras de cena: 2D, 3D, dicas e curta. Substitui `qualidade-de-
 | L17 (R24, perdida) | Malha do avesso | 0 malha com > 20% dos triângulos contra a normal | MOTOR + PORTÃO | `geomEspelho`; `MALHA DO AVESSO` (normais na carga) |
 | L18 (olho-a) | Uma janela de hora por vídeo | hora da última tomada − hora da 1ª ≤ 4 h sempre (`passagem` só libera o salto entre duas tomadas dentro das 4 h, nunca o total); cabeçalho `luz: … (A h → B h)` = hora da 1ª e da última tomada (± 15 min); nunca dia ↔ noite ida e volta | DECUPAGEM + PORTÃO | `JANELA DE HORA` (`hora` do `tomadas.json`) |
 | L19 (olho-a) | Clima nunca na frente do assunto | névoa, chuva e neve não lavam o assunto: véu ≤ 20% sobre a máscara do personagem; contraste personagem × fundo imediato ≥ 1,4:1, ou o mesmo do quadro sem o clima (queda ≤ 0,05) | MOTOR + PORTÃO | `CLIMA NA FRENTE` (quadro com e sem a camada de clima, diferença na máscara) |
+| L20 (Bruno 23/12) | Nada pisca no vídeo | porta, objeto e boneco nunca vão e voltam entre quadros seguidos; conferir ajuste em quadros SEGUIDOS do vídeo (amostra espaçada esconde) | MOTOR + PORTÃO | `ep3d.js` (devolve o quadro depois do meio quadro); `PISCA NO VÍDEO` |
 
 ## K — Camadas (ordem de desenho e HUD)
 | id | regra | critério | dono | checagem |
@@ -161,6 +162,7 @@ Fonte única das regras de cena: 2D, 3D, dicas e curta. Substitui `qualidade-de-
 | A16 (CLAUDE 14, R24, cobertura) | Desenho e textura inteiros e limpos | caixa do sprite contém todo o alfa > 0 do PNG; objeto de 2+ ladrilhos com todas as peças; sem linha na emenda; sem borda branca (`alfaLimpo`); textura do topo presente | MOTOR + PORTÃO | `C.obj` (caixa pelo alfa); `SPRITE CORTADO`, `PEÇA FALTANDO` (alfa fora das faces; pares do jogo no catálogo); `COSTURA NA ÁGUA / LINHA DE EMENDA` (linha fina na diagonal do ladrilho, inclinação ± 0,5, com água do jogo de um lado, a mesma cor dos dois lados e ≥ 120 px seguidos na saída 1080); a linha da vara, os pontos e o personagem/item da mão ficam fora da `COSTURA NA ÁGUA` (máscara fina, 21/12) |
 | A17 (cobertura) | Efeito visual registrado | partícula, fumaça, fogo, brilho e poeira só com id `efeito.*` do catálogo: do jogo quando o jogo tem; acabamento do canal (poeira no ar, halo do lampião) permitido pela decisão (g) se não muda a informação, também com id | MOTOR + PORTÃO | `EFEITO FORA DO CATÁLOGO` (Points/Sprite sem uid do catálogo) |
 | A18 (olho-a) | Beira d'água do jogo | margem com a transição do jogo (areia, junco, pedra), sem segmento reto > 3 ladrilhos | MOTOR + PORTÃO | `MARGEM RETA` (polígono da margem no mapa) |
+| A19 (Bruno 23/12) | Interior fechado e porta no vão | cômodo com as quatro paredes na altura do jogo (o lado da câmera só é cortado quando tapa a ação, A15); porta e janela no vão da parede, nunca soltas à frente; porta dupla como no jogo, abrindo na hora em que alguém passa | DECUPAGEM + REVISOR-c | itens A11, A13, A15 |
 
 ### Vida do lugar por nicho (A3)
 - **fazenda:** fardo e tufo de feno, balde, ancinho, enxada, foice, caixote, saco; mudas e plantas fora das cercas.
@@ -204,6 +206,9 @@ Fonte única das regras de cena: 2D, 3D, dicas e curta. Substitui `qualidade-de-
 | P31 (Bruno 22/12) | Arma comprida empunhada com as duas mãos | cabo dentro das duas palmas (≤ 9 cm do eixo; até 6 quadros de passagem), dedos fechados, um palmo entre as mãos; só solta quando o clipe do jogo solta | MOTOR + PORTÃO | `pegaIni`/`pegaFim` (taco e machado); `MÃO FORA DO CABO` |
 | P32 (Bruno 22/12) | Tempo real: uma ação sai da outra | entre duas ações entra a passagem do jogo (sentar, levantar, arrancar, frear), nunca salto de postura; ação que cabe junto toca junto (andar comendo); parado, o corpo reage ao estado (frio, dor, sono); a ordem das ações faz sentido no lugar (`ferramentas/sequencia.py`) | MOTOR + PORTÃO | `fluido.js` (EP ≥ 63), `junto()`, `corpo()`, `elenco.js`; avisos `MUDA DE POSTURA SEM PASSAGEM` e `SEM TEMPO` |
 | P33 (Bruno 22/12) | Mundo vivo em volta dele | tirando o personagem e a câmera, ≥ 3% do quadro se mexe em cada tomada (EP61: 26,5%): vento no mato, água, bicho, gente ou zumbi; interior: cortina, chuva na janela, fogo | MOTOR + PORTÃO | `mundo.js` (sozinho no EP ≥ 63); `MUNDO PARADO` (`vivo.mjs`): ERRO em exterior no EP ≥ 63, AVISO em interior |
+| P34 (Bruno 23/12) | Uma ação clara por tomada | uma ação principal (no máximo duas), no mesmo clipe tempo bastante para se entender, câmera perto; fazer mil coisas rápido parece não fazer nada | DECUPAGEM + REVISOR-p | item P34 |
+| P35 (Bruno 23/12) | Zumbi na parede ou na porta bate por fora | na face do lado dele, mãos encostando, corpo inteiro fora da parede; nunca dentro dela nem do lado errado | DECUPAGEM + REVISOR-p | item P35; conferir o plano da parede (parede `n` em z é o plano z, ladrilho de objeto é centrado em +0,5) |
+| P36 (Bruno 23/12) | Ninguém anda por cima de corpo | zumbi de pé a ≥ 0,4 m do quadril de um corpo no chão; rota e lugar da queda planejados | MOTOR + PORTÃO | `PISA NO CORPO` (EP ≥ 63, kit) |
 
 ### Reações do jogo (P14)
 | a fala | clipe |
@@ -256,6 +261,7 @@ Fonte única das regras de cena: 2D, 3D, dicas e curta. Substitui `qualidade-de-
 | T18 (olho-b) | Conector entra com o 2º elemento | →, +, ×, > entram no quadro do elemento da direita (± 2 quadros); nunca seta para caixa vazia | MOTOR + PORTÃO | `CONECTOR ANTES DO ELEMENTO` (log do `Q.bloco`: tempo do conector × elemento 2) |
 | T19 (Bruno 22/12) | A modal constrói o exemplo junto com a fala, com os dois lados quando compara (EP ≥ 61) | toda parte do exemplo com `onde: "modal"` tem peça que entra na mesma palavra (`na(i, 'palavra')`); fala com dobro, metade, vezes mais/menos, "mais … que" ou "em vez de" tem exemplo de ≥ 2 partes (`Q.bloco` com `lados` ou `muda`) | MOTOR + PORTÃO | `Q.bloco`; `EXEMPLO FORA DA MODAL`, `COMPARAÇÃO SEM DOIS LADOS` |
 | T20 (Bruno 22/12) | O número anda na tela quando a voz diz (EP ≥ 61) | exemplo `numero` na modal = contador (`de`/`ate`) que chega ao número falado e parte de 0 ou de valor já dito pela voz | MOTOR + PORTÃO | `Q.bloco` com `conta`; `NÚMERO PARADO` |
+| T21 (Bruno 23/12) | Janela do jogo com tempo de ler e usando | a réplica fica parada ≥ 3 s depois da última mudança; o cursor escolhe e o que foi escolhido acende; troca de janela em rampa, sem estalo | DECUPAGEM + REVISOR-f | item T21; `LUZ PULOU NO VÍDEO` |
 
 ## S — Som e voz
 | id | regra | critério | dono | checagem |

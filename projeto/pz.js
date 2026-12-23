@@ -257,6 +257,9 @@ export const AJUSTE_CLIP = {
   s_death:       { apoio: true, contato: { Bip01_Head: .1, Bip01_Spine1: .12, Bip01_L_Hand: .03, Bip01_R_Hand: .03 } },
   s_deadfront:   { apoio: true, uso: 'corpo caído de bruços: fim da queda de frente (s_death), sem girar' },
   s_satwipehead: { rot: { Bip01_L_UpperArm: [.2, -.1, 0], Bip01_R_UpperArm: [0, 0, .2] } },
+  // flexão (EP62, Bruno 23/12: "entra no chão"): a malha da mão fica 5 cm abaixo do osso e a ponta do tênis 6,6 cm abaixo do piso
+  s_pushup_in: { contato: { Bip01_L_Hand: .055, Bip01_R_Hand: .055 } }, s_pushup_loop: { contato: { Bip01_L_Hand: .055, Bip01_R_Hand: .055 } },
+  s_pushup_loop02: { contato: { Bip01_L_Hand: .055, Bip01_R_Hand: .055 } }, s_pushup_out: { contato: { Bip01_L_Hand: .055, Bip01_R_Hand: .055 } },
   s_seatedext:   { apoio: true },
   s_shout:       { fecha: 12 },
   s_sitdown:     { vel: .6 },
@@ -511,7 +514,9 @@ export function porta(k) { const n = 'porta_' + k, m = MODELS.mesh[n]; if (!m) t
   const [px, py, pz] = m.piv, dob = new THREE.Group(), g = new THREE.Group(); dob.position.set(px, py, pz); g.add(dob);
   if (m.idx.length) { const me = parte(n); me.position.set(-px, -py, -pz); dob.add(me); }
   if (MODELS.mesh[n + '__fixo']) g.add(parte(n + '__fixo'));   // poste do portão (osso PostBone): não gira
-  g.userData.porta = k; g.userData.abrir = a => { dob.rotation.y = a; }; return g; }
+  g.userData.porta = k;
+  // os 3 eixos: a mistura dos quadros de 60 fps deixa x e z em π (mesma orientação); mexer só no y fazia a porta piscar (EP62, 23/12)
+  g.userData.abrir = a => { dob.rotation.set(0, a, 0); }; return g; }
 // roupa, mochila ou cabelo SOLTO, na pose de repouso do esqueleto (o mesmo desenho que veste o boneco)
 export function pecaDeRoupa(nome, texNome) { const sex = nome[0] === 'F' ? 'F' : 'M', { s } = info(sex), m = MODELS.mesh[nome];
   const g = new THREE.Group(), model = new THREE.Group(); model.rotation.y = Math.PI; model.scale.setScalar(s); g.add(model);

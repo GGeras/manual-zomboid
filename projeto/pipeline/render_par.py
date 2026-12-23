@@ -42,7 +42,7 @@ def main():
     P = max(1, round(2 * fps)); np_ = (nf + P - 1) // P; ks = [None] * np_; guarda = os.path.join(ROOT, 'out', '.pedacos'); os.makedirs(guarda, exist_ok=True)
     imp = impressao(html, fps, nf, tmp, say)
     if imp:
-        base = hashlib.sha1(json.dumps([sorted_opts(rest), fps, P, imp['imagens'], arq_sha(f'{SKILL}/scripts/render.mjs'), bool(os.environ.get('PZ_NVENC'))]).encode()).hexdigest()
+        base = hashlib.sha1(json.dumps([sorted_opts(rest), fps, P, imp['imagens'], arq_sha(f'{SKILL}/scripts/render.mjs'), arq_sha('ep3d.js'), bool(os.environ.get('PZ_NVENC'))]).encode()).hexdigest()
         ks = [hashlib.sha1((base + '|'.join(imp['quadros'][i * P:min(nf, (i + 1) * P)])).encode()).hexdigest() for i in range(np_)]
     arq = [os.path.join(guarda, k + '.mp4') if k else None for k in ks]
     usa = [bool(f and not tudo and os.path.exists(f)) for f in arq]
