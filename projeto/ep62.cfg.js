@@ -56,10 +56,10 @@ window.EP = {
 
     tira(0, b(0, { n: FOL, titulo: 'FLEXÕES', cor: R, at: na(0, 'nada') }, [{ cel: [{ n: FOL, lab: 'APTIDÃO FÍSICA', val: '+0', cor: R, borda: R, at: na(0, 'nada'), derivado: 'a fala diz que não ganhou nada (exe-xp-repeticao)' }], max: 360 }]));
     tira(1, b(1, { n: HAL, titulo: 'DUAS HABILIDADES', cor: A, at: na(1, 'Força') }, [{ cel: [
-      { n: HAL, lab: 'FORÇA', val: 'GOLPE E CARGA', cor: A, borda: A, at: na(1, 'Força') },
-      { n: FOL, lab: 'APTIDÃO FÍSICA', val: 'FÔLEGO', cor: B, at: na(1, 'Aptidão') }] }]));
-    tira(2, b(2, { n: HAL, titulo: 'FLEXÕES', cor: V, at: na(2, 'seis') }, [{ conta: [{ n: HAL, lab: 'XP BASE DE FORÇA', de: 0, ate: 6, cor: V, at: na(2, 'seis') }] }]));
-    tira(3, b(3, { n: FOL, titulo: 'AGACHAMENTOS', cor: V, at: na(3, 'quatro') }, [{ conta: [{ n: FOL, lab: 'APTIDÃO, XP BASE', de: 0, ate: 4, cor: V, at: na(3, 'quatro') }] }]));
+      { n: HAL, lab: 'FORÇA', val: 'BATE MAIS FORTE', cor: A, borda: A, at: na(1, 'Força') },
+      { n: FOL, lab: 'APTIDÃO FÍSICA', val: 'CANSA DEVAGAR', cor: B, at: na(1, 'Aptidão') }] }]));
+    tira(2, b(2, { n: HAL, titulo: 'FLEXÕES', cor: V, at: na(2, 'flexão') }, [{ frase: 'TREINA SÓ FORÇA', cor: A, at: na(2, 'flexão') }, { conta: [{ n: HAL, lab: 'XP BASE DE FORÇA', de: 0, ate: 6, cor: V, at: na(2, 'seis') }] }, { frase: 'XP SOBE O NÍVEL', cor: B, at: na(2, 'experiência') }]));
+    tira(3, b(3, { n: FOL, titulo: 'AGACHAMENTOS', cor: V, at: na(3, 'fôlego') }, [{ frase: 'PARA FÔLEGO, AGACHE', cor: A, at: na(3, 'fôlego') }, { conta: [{ n: FOL, lab: 'APTIDÃO, XP BASE', de: 0, ate: 4, cor: V, at: na(3, 'quatro') }] }, { frase: 'SOBE APTIDÃO FÍSICA', cor: B, at: na(3, 'Aptidão') }]));
     tira(4, b(4, { n: FOL, titulo: 'ONDE TREINAR', cor: A, at: na(4, 'Saúde') }, [{ cel: [
       { n: FOL, lab: 'ABRA', val: 'ABA SAÚDE', cor: A, at: na(4, 'Saúde') }, { s: '→', at: na(4, 'Exercitar-se') - 2 },
       { n: HAL, lab: 'CLIQUE', val: 'EXERCITAR-SE', cor: V, borda: V, at: na(4, 'Exercitar-se') }], max: 340 }]));
@@ -69,8 +69,9 @@ window.EP = {
       { frase: 'CANSA MAIS', cor: R, at: na(5, 'cansa') }]));
     tira(6, b(6, { n: HAL, titulo: 'FORÇA PELO MESMO FÔLEGO', cor: V, at: na(6, 'flexão') }, [
       { barra: [[40, V, 'FLEXÕES']], rot: 'FLEXÃO', at: na(6, 'flexão') },
-      { barra: [[37, B, 'HALTERE'], [3, 'transparent', '']], rot: 'HALTERE', at: na(6, 'Haltere') }]));
-    tira(7, b(7, { n: DOR, titulo: 'DISTENSÃO MUSCULAR', cor: R, at: na(7, 'Distensão') }, [{ conta: [{ n: DOR, lab: 'A DOR COMEÇA EM', de: 0, ate: 12, un: 'H', cor: R, at: na(7, 'doze') }] }]));
+      { barra: [[37, B, 'HALTERE'], [3, 'transparent', '']], rot: 'HALTERE', at: na(6, 'Haltere') },
+      { frase: 'XP DE FORÇA POR FÔLEGO', cor: B, at: na(6, 'Haltere') + 8 }]));
+    tira(7, b(7, { n: DOR, titulo: 'DISTENSÃO MUSCULAR', cor: R, at: na(7, 'Distensão') }, [{ conta: [{ n: DOR, lab: 'A DOR COMEÇA EM', de: 0, ate: 12, un: 'H', cor: R, at: na(7, 'doze') }] }, { frase: 'NÃO DÓI NA HORA', cor: A, at: na(7, 'só') }]));
     tira(8, b(8, { n: DOR, titulo: 'ONDE DÓI', cor: R, at: na(8, 'pernas') }, [{ cel: [
       { n: DOR, lab: 'AGACHAMENTOS', val: 'PERNAS', cor: R, at: na(8, 'pernas') },
       { n: DOR, lab: 'FLEXÕES', val: 'BRAÇOS E PEITO', cor: R, at: na(8, 'braços') }] }]));

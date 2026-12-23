@@ -18,19 +18,6 @@
      "alvo": "colchonete",
      "pega": {},
      "larga": {}
-    },
-    {
-     "acao": "animacao.s_pushup_out",
-     "alvo": "colchonete",
-     "pega": {},
-     "larga": {}
-    },
-    {
-     "acao": "animacao.s_emoteno",
-     "alvo": "camera",
-     "pega": {},
-     "larga": {},
-     "palavra": "Não"
     }
    ],
    "sem_acao": "",
@@ -185,48 +172,28 @@
    "acoes": [
     {
      "acao": "animacao.s_idle",
-     "alvo": "colchonete",
+     "alvo": "salao@22.2,14.2",
      "pega": {},
      "larga": {}
     },
     {
      "acao": "animacao.s_attackbat",
      "alvo": "-",
-     "pega": {
-      "item": "objeto.baseballbat",
-      "mao": "R"
-     },
+     "pega": {},
      "larga": {},
      "palavra": "golpe"
     },
     {
-     "acao": "animacao.s_walkbat",
-     "alvo": "salao@24.9,15.2",
-     "pega": {},
-     "larga": {},
-     "palavra": "peso"
-    },
-    {
      "acao": "animacao.s_run",
-     "alvo": "salao@24.6,13.8",
-     "pega": {},
-     "larga": {
-      "item": "objeto.baseballbat",
-      "onde": "(24.6, 15.4), encostado ao lado do colchonete"
-     },
-     "palavra": "Aptidão"
-    },
-    {
-     "acao": "animacao.s_walk",
      "alvo": "colchonete",
      "pega": {},
      "larga": {},
-     "palavra": "devagar"
+     "palavra": "Aptidão"
     }
    ],
    "sem_acao": "",
    "maos_inicio": {
-    "R": null,
+    "R": "objeto.baseballbat",
     "L": null
    },
    "quem": [
@@ -302,7 +269,7 @@
      "causa": "taco no ar"
     }
    ],
-   "entra_de": "T0.fim",
+   "entra_de": "corte: já com o taco na mão",
    "fato": {
     "ids": [
      "perk-textos"
@@ -311,8 +278,8 @@
    },
    "derivados": [],
    "transicao": {
-    "tipo": "mistura",
-    "motivo": "a flexão termina e ele levanta"
+    "tipo": "corte",
+    "motivo": "já de pé, com o taco"
    },
    "passagem": null,
    "fontes": [],
@@ -385,24 +352,11 @@
    "luz": "8 h 18 a 8 h 24; interior; manhã clara e fria pelas janelas e portas da sala",
    "acoes": [
     {
-     "acao": "animacao.s_pushup_in",
-     "alvo": "colchonete",
-     "pega": {},
-     "larga": {}
-    },
-    {
-     "acao": "animacao.s_pushup_loop02",
-     "alvo": "colchonete",
-     "pega": {},
-     "larga": {},
-     "palavra": "flexão"
-    },
-    {
      "acao": "animacao.s_pushup_loop",
      "alvo": "colchonete",
      "pega": {},
      "larga": {},
-     "palavra": "seis"
+     "palavra": "flexão"
     }
    ],
    "sem_acao": "",
@@ -466,10 +420,20 @@
    ],
    "modais": [
     {
+     "palavra": "flexão",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
      "palavra": "seis",
      "numeros": [
       "6"
      ],
+     "nivel": "B"
+    },
+    {
+     "palavra": "experiência",
+     "numeros": [],
      "nivel": "B"
     }
    ],
@@ -480,7 +444,7 @@
      "causa": "esforço dele na repetição"
     }
    ],
-   "entra_de": "T1.fim",
+   "entra_de": "corte",
    "fato": {
     "ids": [
      "exe-xp-repeticao",
@@ -495,8 +459,8 @@
     }
    ],
    "transicao": {
-    "tipo": "mistura",
-    "motivo": "do passo para o chão"
+    "tipo": "corte",
+    "motivo": "volta à flexão"
    },
    "passagem": null,
    "fontes": [],
@@ -559,24 +523,11 @@
    "luz": "8 h 33 a 8 h 39; interior; manhã clara e fria pelas janelas e portas da sala",
    "acoes": [
     {
-     "acao": "animacao.s_squat_in",
-     "alvo": "colchonete",
-     "pega": {},
-     "larga": {}
-    },
-    {
      "acao": "animacao.s_squatloop",
      "alvo": "colchonete",
      "pega": {},
      "larga": {},
      "palavra": "agachamento"
-    },
-    {
-     "acao": "animacao.s_squatloop02",
-     "alvo": "colchonete",
-     "pega": {},
-     "larga": {},
-     "palavra": "quatro"
     }
    ],
    "sem_acao": "",
@@ -640,10 +591,20 @@
    ],
    "modais": [
     {
+     "palavra": "fôlego",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
      "palavra": "quatro",
      "numeros": [
       "4"
      ],
+     "nivel": "B"
+    },
+    {
+     "palavra": "Aptidão",
+     "numeros": [],
      "nivel": "B"
     }
    ],
@@ -721,7 +682,7 @@
    "luz": "8 h 54 a 9 h 00; interior; manhã clara e fria pelas janelas e portas da sala",
    "acoes": [
     {
-     "acao": "animacao.s_squat_out",
+     "acao": "animacao.s_idle",
      "alvo": "colchonete",
      "pega": {},
      "larga": {}
@@ -732,13 +693,6 @@
      "pega": {},
      "larga": {},
      "palavra": "Exercitar-se"
-    },
-    {
-     "acao": "animacao.s_squat_in",
-     "alvo": "colchonete",
-     "pega": {},
-     "larga": {},
-     "palavra": "escolha"
     }
    ],
    "sem_acao": "",
@@ -886,34 +840,27 @@
    "luz": "9 h 09 a 9 h 15; interior; manhã clara e fria pelas janelas e portas da sala",
    "acoes": [
     {
-     "acao": "animacao.s_squat_out",
+     "acao": "animacao.s_idle",
      "alvo": "colchonete",
      "pega": {},
      "larga": {}
     },
     {
-     "acao": "animacao.s_walk",
-     "alvo": "salao@24.6,14.9",
-     "pega": {},
+     "acao": "animacao.s_lootlow",
+     "alvo": "salao@23.9,13.7",
+     "pega": {
+      "item": "objeto.dumbbell",
+      "mao": "R"
+     },
      "larga": {},
      "palavra": "achar"
     },
     {
      "acao": "animacao.s_idle_dumbbellpress_rhand",
      "alvo": "-",
-     "pega": {
-      "item": "objeto.dumbbell",
-      "mao": "R"
-     },
-     "larga": {},
-     "palavra": "Haltere"
-    },
-    {
-     "acao": "animacao.s_idle_dumbbellpress_rhand02",
-     "alvo": "-",
      "pega": {},
      "larga": {},
-     "palavra": "cansa"
+     "palavra": "Haltere"
     }
    ],
    "sem_acao": "",
@@ -992,7 +939,7 @@
    ],
    "sem_modal": "",
    "sons": [],
-   "entra_de": "T4.fim",
+   "entra_de": "corte",
    "fato": {
     "ids": [
      "exe-xp-repeticao",
@@ -1011,8 +958,8 @@
     }
    ],
    "transicao": {
-    "tipo": "mistura",
-    "motivo": "para o agachamento e vai pegar o Haltere"
+    "tipo": "corte",
+    "motivo": "de pé ao lado do Haltere"
    },
    "passagem": null,
    "fontes": [],
@@ -1075,23 +1022,11 @@
    "luz": "9 h 30 a 9 h 36; interior; manhã clara e fria pelas janelas e portas da sala",
    "acoes": [
     {
-     "acao": "animacao.s_walk",
-     "alvo": "colchonete",
-     "pega": {},
-     "larga": {}
-    },
-    {
-     "acao": "animacao.s_pushup_in",
-     "alvo": "colchonete",
-     "pega": {},
-     "larga": {}
-    },
-    {
-     "acao": "animacao.s_pushup_loop02",
+     "acao": "animacao.s_pushup_loop",
      "alvo": "colchonete",
      "pega": {},
      "larga": {},
-     "palavra": "Haltere"
+     "palavra": "flexão"
     }
    ],
    "sem_acao": "",
@@ -1340,6 +1275,11 @@
      "numeros": [
       "12"
      ],
+     "nivel": "B"
+    },
+    {
+     "palavra": "só",
+     "numeros": [],
      "nivel": "B"
     }
    ],
@@ -1776,32 +1716,11 @@
    "luz": "10 h 00 a 10 h 06; interior; manhã clara e fria pelas janelas e portas da sala",
    "acoes": [
     {
-     "acao": "animacao.s_walkbwdaimbat",
-     "alvo": "salao@25.2,14.2",
-     "pega": {},
-     "larga": {}
-    },
-    {
-     "acao": "animacao.s_lootlow",
-     "alvo": "-",
-     "pega": {},
-     "larga": {
-      "item": "objeto.baseballbat",
-      "onde": "(25.2, 14.2), no chão"
-     }
-    },
-    {
-     "acao": "animacao.s_squat_in",
-     "alvo": "-",
+     "acao": "animacao.s_squatloop",
+     "alvo": "colchonete",
      "pega": {},
      "larga": {},
      "palavra": "agachamento"
-    },
-    {
-     "acao": "animacao.s_squatloop",
-     "alvo": "-",
-     "pega": {},
-     "larga": {}
     },
     {
      "acao": "animacao.s_emotewavebye",
@@ -1813,7 +1732,7 @@
    ],
    "sem_acao": "",
    "maos_inicio": {
-    "R": "objeto.baseballbat",
+    "R": null,
     "L": null
    },
    "quem": [
@@ -1893,7 +1812,7 @@
      "causa": "a porta fecha"
     }
    ],
-   "entra_de": "T9.fim",
+   "entra_de": "corte",
    "fato": {
     "ids": [
      "exe-xp-repeticao"
@@ -1902,8 +1821,8 @@
    },
    "derivados": [],
    "transicao": {
-    "tipo": "mistura",
-    "motivo": "a mesma luta continua"
+    "tipo": "corte",
+    "motivo": "porta fechada, treino de novo"
    },
    "passagem": null,
    "fontes": [],
