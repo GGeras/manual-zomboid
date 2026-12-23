@@ -165,7 +165,7 @@ const TOMADAS = [
     seq(lf, f, p, ry, [[0, 's_walklightlimpl', { loop: true }], [Math.max(50, tp), 's_painleg', { mis: 14 }], [Math.max(96, tb), 's_painarm', { mis: 14 }]], { novo: true, semGesto: true });
     camera(c, p.x, p.z, zoom(lf, len, AB * 1.1, AB * .9)); },
   // T9: a porta dupla abre, ele sai mancando e luta recuando (nunca parado ao lado do zumbi)
-  (lf, f, len, c) => { hora(9.88, 9.95); corpos(f); objetos({ taco: true }); porta(1.15);
+  (lf, f, len, c) => { hora(9.88, 9.95); corpos(f); objetos({ taco: true }); const ab = Math.min(1, lf / 14); porta(1.15 * ab * ab * (3 - 2 * ab));   // abre na hora, no ângulo do jogo
     L9.cena(lf, f); maos({ R: 'baseballbat' });
     // os outros vêm de longe e param a mais de 2 m dos corpos
     [[2, P(23.9, 23)], [3, P(26.6, 23.1)], [4, P(21, 22.9)]].forEach(([i, al]) => andando(i, DE[i], al, lf, 140));
