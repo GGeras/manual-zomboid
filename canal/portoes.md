@@ -31,6 +31,7 @@ Por que mudou: a regra em prosa não segurou o erro (bicho sob a modal 18×, cab
 1. **Todos** os ajustes da lista de uma vez, **no kit** (erro que pode voltar) ou na tomada do episódio (pontual). Ficha da tomada atualizada junto, e `decupagem.py NN` de novo.
 2. `ferramentas/previa.bat NN` uma vez: refaz só o que mudou (seção 8). A saída diz quais tomadas mudaram (`mede só T2, T7`): tomada fora da lista do pedido = conferir antes de entregar.
 3. Reprovou: corrigir todos os ERROS juntos e rodar de novo.
+4. **Pedido de um take só** (Bruno, 23/12): mexer só nele; o render refaz só o que mudou. Antes de subir, olhar o trecho no VÍDEO em quadros SEGUIDOS (6 a 8), não só na página nem de 2 em 2 s: a porta do EP62 piscava e as folhas de conferência não mostravam.
 
 Mudança no kit ou no núcleo em episódio com outro aberto: `regressao.py NN antes` / `depois` no outro (só nesse caso).
 
@@ -140,7 +141,7 @@ Ajustar uma tomada não refaz a voz, a revisão nem o vídeo inteiro. Vale para 
 
 - **Impressão digital** (`projeto/impressao.js`): um número por quadro com tudo que decide a imagem (câmera, luz, objetos, ossos, material, textura, shader, HTML). Número igual = imagem igual, venha a mudança do episódio, do kit ou do motor. Sai na passada dos sons (`sons_cena.mjs`) ou por `pipeline/impressao.mjs pagina.html saida.json --fps N`; HTML escondido não conta.
 - **Voz provisória:** falas, pausas e pronúncia iguais = usa o mp3 que já existe (`PZ_VOZ_REFAZER=1` força).
-- **Placa de vídeo** (Bruno, 22/12): o `revisar.py` liga a placa sozinho; `PZ_GPU=0` força o processador. Em PC com duas placas, os portões abrem o Chrome com `--force_high_performance_gpu` (dedicada); sem ele o Windows escolhe a integrada. Portão chamado avulso (`node pipeline/...`) precisa de `PZ_GPU=1` antes.
+- **Placa de vídeo** (Bruno, 22/12): o `revisar.py` liga a placa sozinho; `PZ_GPU=0` força o processador. Em PC com duas placas, os portões abrem o Chrome com `--force_high_performance_gpu` (dedicada); sem ele o Windows escolhe a integrada. Portão chamado avulso (`node pipeline/...`) precisa de `PZ_GPU=1` e `PZ_CHROME` antes. Placa parada com render lento = o gargalo é o processador (medida dos portões e outros renders no mesmo PC), não a placa (EP62).
 - **Revisão** (`revisar.py` + `revisao_parcial.py`): portão sem mudança = resultado guardado (aprovado ou reprovado); mudou até 60% do vídeo = mede só essas tomadas e as emendas com as vizinhas; achado que compara tomadas entre si, ficha, portão, tempos ou imagens novas = mede tudo.
 - **Revisão completa** (tudo de novo, com o teste 0,8): só à mão, `PZ_REVISAR_COMPLETA=1`. O `final.bat` não liga mais (Bruno, 22/12, regra 0): cobra todos os portões, mas reaproveita o resultado das tomadas iguais.
 - **Fora do quadro não conta** (22/12): malha que a câmera não vê e cuja sombra não alcança o quadro sai do número, e grupo vazio também. Medido no EP61: mexer no cone da T5 mudava 100% dos quadros; agora 53%, e nos demais a imagem é igual pixel a pixel.

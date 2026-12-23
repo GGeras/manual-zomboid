@@ -304,7 +304,10 @@ Object.defineProperty(H, 'modal', { configurable: true, get() {
       `<div style="flex:1;min-width:0;text-align:left;font:800 28px/1 var(--mono);letter-spacing:2px;color:${B}">${cabe(h.titulo)}</div>` +
       (h.tag ? `<div style="flex:none;font:900 28px/1 Inter,sans-serif;color:#0d0b0b;background:${cor};border-radius:8px;padding:7px 12px">${h.tag}</div>` : '') +
       `</div><div style="height:3px;margin:8px 0 10px;background:${cor};opacity:.6;border-radius:2px"></div>`;
-    linhas.forEach((L, li) => { if (li) html += '<div style="height:12px"></div>';
+    const LIN = [];   // h.cresce (EP62, Bruno 23/12: "refinamento das modais"): cada linha depois da 1ª só ocupa espaço na sua palavra, sem caixa preta vazia
+    const cresce = () => { while (LIN.length) { const [wid, de, ate] = LIN.shift(); ent.slice(de, ate ?? ent.length).forEach(e => { const f = e.fn; e.fn = a => { M.hide('#' + wid, 0); M.show('#' + wid, a); f(a); }; }); } };
+    linhas.forEach((L, li) => { if (h.cresce && li) { const wid = nid('mkl'); if (LIN.length) LIN[LIN.length - 1][2] = ent.length; else if (html.endsWith('<!--l-->')) html += '</div>'; html += `${li > 1 ? '</div>' : ''}<div id="${wid}">`; LIN.push([wid, ent.length]); }
+      if (li) html += '<div style="height:12px"></div>';
       if (L.barra) { const rid = nid('mkb'), tot = L.barra.reduce((a, s) => a + s[0], 0), BW = 500;
         html += `<div id="${rid}" style="display:flex;align-items:center;gap:14px"><div style="flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;font:800 28px/1.1 var(--mono);white-space:normal">` +
           `${L.n ? `<div style="flex:none">${img(L.n, 36)}</div>` : ''}<div>${L.rot}</div></div><div style="flex:none;display:flex;height:${L.alt || 42}px;width:${BW}px;border-radius:6px;overflow:hidden;background:#0d0b0b;border:2px solid rgba(239,229,207,.2);box-sizing:border-box">` +
@@ -329,6 +332,7 @@ Object.defineProperty(H, 'modal', { configurable: true, get() {
         const ce = { id: cid, k, at: c.at ?? h.at, grupo: id, tipo: 'item', fn: a => { M.enter('#' + cid, { at: a, frames: 9, ease: 'snapSettle', from: { y: 20, scale: 1.1 } }); if (c.de != null) conta('#' + vid, a + 6, c.de, c.ate, c.fmt, c.fr || 24); } };
         ent.push(ce); if (pend) { pend.dir = ce; pend = null; } a = 'c'; });
       html += '</div>'; });
+    if (h.cresce && linhas.length > 1) html += '</div>'; cresce();
     el('div', null, html, SC[k].sec, QUADRO + `left:140px;top:${top}px;width:800px;padding:12px 22px 14px;border-radius:12px;border-color:${h.cor ? cor + '99' : 'rgba(239,229,207,.45)'}`).id = id;
     document.getElementById(id).dataset.tela = 'modal'; if (linhas.some(L => L.lados || L.muda || L.conta || L.lista)) document.getElementById(id).dataset.did = '1';
     agenda({ id, k, at: h.at, grupo: id, tipo: 'cab', fn: a => M.enter('#' + id, { at: a, frames: 9, ease: 'snapSettle', from: { y: 30, scale: 1.1 } }) }); ent.forEach(agenda); return id; };

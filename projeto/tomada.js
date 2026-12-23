@@ -178,7 +178,7 @@ const posIK = h => { if (!IKV || IKV.w <= 0) return; const B = h.pz.bones, L = I
 // O gesto de fala (emote do jogo nas pausas sem ação) e as reações por palavra-chave saem do seq(). Piscar: o corpo do jogo não tem pálpebra
 // nem olho separado (MaleBody: uma textura só), então fica de fora. API: expr({ olha, peso, respira: false }) dentro da tomada; seq(..., { semExpr }).
 const comeJunto = () => !!(Q && Q._juntos && Q._juntos.some(x => x[3] > .2 && LIVRE_ROSTO.test(x[0])));
-const LIVRE_ROSTO = /eat|drink|read|newspaper|book|magazine|wipe|brow|cough|sneeze|smok|yawn|pill|bandage|facepalm|scratch/i;
+const LIVRE_ROSTO = /eat|drink|read|newspaper|book|magazine|wipe|brow|cough|sneeze|smok|yawn|pill|bandage|facepalm|scratch|pushup|situp|burpee/i;   // exercício de chão: as mãos ficam no chão perto do rosto; afastar a mão a enfiava 17 cm no piso (EP62, Bruno 23/12)
 const _qx = new THREE.Quaternion(), _ax2 = new THREE.Vector3(), _hp = new THREE.Vector3(), UPW = new THREE.Vector3(0, 1, 0);
 const wpos = (B, n) => new THREE.Vector3().setFromMatrixPosition(B[n].matrixWorld);
 // EIXO DO ROSTO = z local do Bip01_Head (esqueleto do jogo: x = para cima, y = lado, z = frente; medido no idle do EP60). 21/12 (Bruno: "revise a
@@ -688,7 +688,7 @@ export function zumbiEm(z, p, ry, golpes = [], o = {}) { const T = ctxT(), lf = 
   let rc = 0; if (o.recua) golpes.forEach(([t, clip]) => { if (/death/.test(clip)) return; const u = lf - t, v0 = PZ.clipLen(clip) - 10, vn = Math.round(o.recua / .011); if (u < 0 || u > v0 + vn) return;
     rc = o.recua * (u < v0 ? sm(u / 9) : 1 - (u - v0) / vn); if (u >= v0) { const w = Math.min(sm((u - v0) / 8), sm((v0 + vn - u) / 8)); c = ['z_walk', (u - v0) * .5, true, null, ['z_idle', ...par, 1 - w, 0]]; } });
   if (rc) p = { x: p.x - Math.sin(ry) * rc, z: p.z - Math.cos(ry) * rc };
-  pose(z, { x: p.x, z: p.z, ry, clip: c }); z.g.scale.setScalar(ESC); z.g.visible = true; PZ.apoiar(z, 0); if (!o.fundo) quem(z.g); (T._zumbis ??= []).push(z); if (!golpes.some(([t, clip]) => lf >= t && /death/.test(clip))) (T._vivos ??= []).push({ x: p.x, z: p.z }); }
+  pose(z, { x: p.x, z: p.z, ry, clip: c }); z.g.scale.setScalar(ESC); z.g.visible = true; PZ.apoiar(z, 0); if (!o.fundo) quem(z.g); (T._zumbis ??= []).push(z); if (!golpes.some(([t, clip]) => lf >= t && /death/.test(clip))) (T._vivos ??= []).push({ x: p.x, z: p.z }); else { const q = z.pz?.bones?.Bip01_Pelvis || z.g.getObjectByName('Bip01_Pelvis'); (T._mortos ??= []).push(q ? q.getWorldPosition(new THREE.Vector3()) : { x: p.x, z: p.z }); } }
 
 // ---------- HORDA (EP61, Bruno 22/12: "matando vários e recuando ao mesmo tempo", "nunca parado ao lado do zumbi") ----------
 // horda({ tomadas: [0, 1, 2], p0, rumo, golpes, zumbis }): UMA luta contínua que atravessa várias tomadas; cada tomada só escolhe a câmera.
@@ -707,7 +707,7 @@ const H_ARMA = { 2: { golpe: H_GOLPE, recuo: H_RECUO, guarda: H_GUARDA, avanca: 
   1: { golpe: ['s_attack1h2', 's_attack1h', 's_attack1hand02_crithit', 's_attack1h3', 's_attack1hand01_crithit'], recuo: 's_walkbwdaim1hand', guarda: 's_idleaim1h', avanca: 's_walkaim1h', empurra: 's_shove', chao: 's_attackfloor1hand', vr: .036 } };
 export const CLIPES_HORDA_1H = [...H_ARMA[1].golpe, 's_walkbwdaim1hand', 's_idleaim1h', 's_walkaim1h', 's_shove', 's_attackfloor1hand', ...H_MORTE, ...H_REAGE, ...H_ANDA, 'z_shovefall', 'z_headreact_back', 'z_floorback'];
 export const CLIPES_HORDA = [...Object.keys(GOLPE_IMP).filter(c => /bat/.test(c)), ...H_MORTE, ...H_REAGE, ...H_ANDA, H_RECUO, H_GUARDA, H_AVANCA, 'z_shovefall', 'z_headreact_back', 'z_floorback'];
-const zPoe = (z, p, ry, clip, vivo) => { const T = ctxT(); pose(z, { x: p.x, z: p.z, ry, clip }); z.g.scale.setScalar(ESC); z.g.visible = true; PZ.apoiar(z, 0); (T._zumbis ??= []).push(z); if (vivo) (T._vivos ??= []).push({ x: p.x, z: p.z }); };
+const zPoe = (z, p, ry, clip, vivo) => { const T = ctxT(); pose(z, { x: p.x, z: p.z, ry, clip }); z.g.scale.setScalar(ESC); z.g.visible = true; PZ.apoiar(z, 0); (T._zumbis ??= []).push(z); if (vivo) (T._vivos ??= []).push({ x: p.x, z: p.z }); else { const b = z.pz?.bones?.Bip01_Pelvis || z.g.getObjectByName('Bip01_Pelvis'); (T._mortos ??= []).push(b ? b.getWorldPosition(new THREE.Vector3()) : { x: p.x, z: p.z }); } };
 // zumbi andando em linha reta de a até b (v m por quadro), pé preso no chão; para onde chega só se o.fica
 export function zumbiAnda(z, a, b, lf, v = .022, i = 0) { const D = Math.hypot(b.x - a.x, b.z - a.z), s = Math.min(D, v * lf), w = H_ANDA[i % 3], k = s / D; zPoe(z, { x: lerp(a.x, b.x, k), z: lerp(a.z, b.z, k) }, Math.atan2(b.x - a.x, b.z - a.z), [w, i * 7 + s / passoDe(w).V, true], true); }
 // ritmo: golpes a cada ~passo quadros entre ini e fim, passando exatamente pelos quadros fixos (as palavras); vazios = [[a, b]] sem golpe
@@ -723,7 +723,8 @@ export function horda(o) { const K0 = o.tomadas[0], INI = k => { let s = 0; for 
       const g = { t, tipo, z, clip, recua: x.recua ?? 1e9, ang: x.ang ?? (tipo === 'chao' ? null : tipo === 'gesto' ? 0 : H_ANG[i % H_ANG.length]), a: t - (GOLPE_IMP[clip] || 0), b: t - (GOLPE_IMP[clip] || 0) + Math.round(PZ.clipLen(clip) / (x.vel || 1)) - 8, vel: x.vel || 1, morte: x.morte || H_MORTE[nm % H_MORTE.length] }; if (tipo === 'mata' || tipo === 'volta') nm++; return g; });
     G.forEach((g, i) => { if (g.ang == null) g.ang = G[i - 1].ang; const n = G[i + 1]; if (n && g.b > n.a) g.b = n.a; });
     // recuos: logo depois de cada golpe e, no intervalo longo (respiro), um passo à frente em guarda para receber o próximo
-    const REC = [], segs = [[-60, AR.guarda, { loop: true }]]; G.forEach((g, i) => { const n = G[i + 1], gap = (n ? n.a : g.b + 50) - g.b; segs.push([g.a, g.clip, { vel: g.vel, mis: g.tipo === 'gesto' ? 8 : 5 }]);
+    // o.chega: ({ q }) => ({ clip, ate, v }) = ele chega andando até `ate` e então luta (EP62)
+    const REC = [], CH = o.chega ? o.chega({ q: (k, w) => INI(k) + palavra(k, w) }) : null, segs = CH ? [[-60, CH.clip, { loop: true }], [CH.ate, AR.guarda, { mis: 10, loop: true }]] : [[-60, AR.guarda, { loop: true }]]; if (CH) REC.push([-1, CH.ate - 10, -CH.v]); G.forEach((g, i) => { const n = G[i + 1], gap = (n ? n.a : g.b + 50) - g.b; segs.push([g.a, g.clip, { vel: g.vel, mis: g.tipo === 'gesto' ? 8 : 5 }]);
       if (n && n.tipo === 'chao' || gap < 12) { if (gap > 3) segs.push([g.b, AR.guarda, { mis: 8, loop: true }]); return; }
       // a passada para em 12 quadros, junto com a mistura para a guarda: parar de uma vez fazia o pé escorregar até 10 cm num quadro (22/12)
       const l = Math.max(6, gap < 60 ? gap - 13 : rq), add = (a, b, v = vr) => { REC.push([a, b, v]); segs.push([a, v < 0 ? AR.avanca : AR.recuo, { mis: v < 0 ? 20 : 10, loop: true }], [b, AR.guarda, { mis: v < 0 ? 9 : 12, loop: true }]); };
@@ -1098,6 +1099,11 @@ const PARADO = new Set();
 const checaParado = (T, k) => { if (PARADO.has(k) || !S.g.visible || !/^s_(idle(?!aim)|emote|thumbs)/.test(T.clipes[0] || '')) return;
   const d = Math.min(...(T._vivos || []).map(z => Math.hypot(z.x - S.g.position.x, z.z - S.g.position.z))); if (d < 2) { PARADO.add(k); kit('PARADO AO LADO DE ZUMBI: T' + k + ', zumbi a ' + d.toFixed(1) + ' m com ' + T.clipes[0]); } };
 
+// PISA NO CORPO (Bruno 23/12, EP62: "o zumbi está bugando no cadáver do outro"): zumbi de pé a menos de 0,4 m do quadril de um corpo no chão
+const PISOU = new Set();
+const checaPisa = (T, k) => { if (+NN < 63 || PISOU.has(k)) return;
+  for (const v of T._vivos || []) for (const m of T._mortos || []) if (Math.hypot(v.x - m.x, v.z - m.z) < .4) { PISOU.add(k); kit('PISA NO CORPO: T' + k + ', zumbi de pé em cima de um corpo (desviar a rota ou o lugar da queda)'); return; } };
+
 // ---------- som no quadro do evento (contrato: window.__SONS) ----------
 window.__SONS = window.__SONS || {};
 // causa = o objeto que faz o som (Object3D, 'S' = o personagem, ou uuid/nome): o portão confere que ele está visível no quadro e fora das modais;
@@ -1348,7 +1354,7 @@ export function rodar(shots, o = {}) { SHOTS = shots; RO = o; pisoSemCostura();
     if (!o.semEnquadra) { const C = naCurva(curva(k, len, roda), lf); if (Q.lf !== lf) roda(lf); aplica(C);
       Q.enquadra = { dy: +C.sy.toFixed(1), dh: +C.z.toFixed(3) }; }
     ground.visible = false;   // grama de reserva do motor: nunca no quadro (a borda é o mapa ou a neblina do jogo; portão GRAMA DO MOTOR)
-    luzDoQuadro(); checaParado(Q, k); plantas(); o.depois?.(f, k); publica(k, f);   // depois: o que projeta na tela com a câmera final (seta sobre objeto)
+    luzDoQuadro(); checaParado(Q, k); checaPisa(Q, k); plantas(); o.depois?.(f, k); publica(k, f);   // depois: o que projeta na tela com a câmera final (seta sobre objeto)
   }));
 }
 const esconde = () => { PONTA_ALVO = null; DUP.forEach(o => { o.visible = true; }); DUP = []; ESCONDE.forEach(f => f()); for (const k in MAO) MAO[k].g.visible = false; for (const k in CHAO) CHAO[k].visible = false; BICHOS.forEach(b => { if (!BV.has(b.g)) b.g.visible = false; }); BV = new Set(); IKV = null; S.posClip = null; S.camadas = null; };
