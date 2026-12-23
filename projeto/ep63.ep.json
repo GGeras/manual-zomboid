@@ -211,8 +211,32 @@
     [
       7,
       11,
-      "MODAL CURTA: \"TEM TUDO, FAZ ZERO\"",
+      "MODAL CURTA",
       "2,4 s (faltam 3 quadros): o zero entra na palavra dita e a pausa já está no máximo de 1,2 s"
+    ],
+    [
+      0,
+      17,
+      "TRANCO: pé",
+      "golpe, empurrão e recuo de martelo do próprio jogo (arma de uma mão: s_attack1h*, s_shove, s_walkbwdaim1hand): o braço cruza rápido perto do rosto; mexer nele tira a animação do jogo (é o passo para trás da luta, 1 a 5 quadros)"
+    ],
+    [
+      0,
+      10,
+      "PÉ ESCORREGANDO",
+      "golpe, empurrão e recuo de martelo do próprio jogo (arma de uma mão: s_attack1h*, s_shove, s_walkbwdaim1hand): o braço cruza rápido perto do rosto; mexer nele tira a animação do jogo (1 quadro, 4 mm acima do limite)"
+    ],
+    [
+      49,
+      61,
+      "TRANCO: mão D",
+      "martelada do próprio jogo (s_idlehammer_surface): a batida seca é a ação"
+    ],
+    [
+      null,
+      null,
+      "SPRITE PIXELADO: e_stumps",
+      "desenho do toco do jogo, 2–20% acima do limite só no plano fechado do martelo"
     ]
   ]
 }

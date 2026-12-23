@@ -603,6 +603,11 @@
     {
      "id": "objeto.tongs",
      "onde": "fundo da oficina"
+    },
+    {
+     "id": "movel.crafted_01_61",
+     "onde": "fundo da oficina",
+     "estado": "brasa acesa"
     }
    ],
    "modais": [
@@ -708,21 +713,12 @@
     {
      "acao": "animacao.s_lootmid",
      "palavra": "prego",
-     "alvo": "pinça@11.8,8.1",
-     "pega": {
-      "item": "Base.Tongs",
-      "mao": "L"
-     }
+     "alvo": "pinça@11.8,8.1"
     },
     {
      "acao": "Emote:undecided",
      "palavra": "zero",
-     "alvo": "camera",
-     "larga": {
-      "item": "Base.Tongs",
-      "mao": "L",
-      "onde": "bigorna@11.8,8.1"
-     }
+     "alvo": "camera"
     }
    ],
    "sem_acao": "",
@@ -1330,28 +1326,13 @@
    "luz": "14 h 12 → 14 h 15; sol alto de verão, céu limpo, sombra curta; brasa da forja ao fundo",
    "acoes": [
     {
-     "acao": "animacao.s_lootmid",
-     "de": 0,
-     "alvo": "bigorna@12,8",
-     "larga": {
-      "item": "Base.SmithingHammer",
-      "mao": "R",
-      "onde": "bigorna@12.3,8"
-     }
-    },
-    {
      "acao": "Read:book",
-     "palavra": "leia",
      "alvo": "revista na mão esquerda",
      "pega": {
       "item": "Base.SmithingMag1",
       "mao": "L"
      },
-     "larga": {
-      "item": "Base.Tongs",
-      "mao": "L",
-      "onde": "bigorna@11.8,8.1"
-     }
+     "de": 0
     },
     {
      "acao": "animacao.s_lootmid",
@@ -1366,17 +1347,13 @@
     {
      "acao": "animacao.s_lootmid",
      "palavra": "pregos",
-     "alvo": "pregos@12.2,8",
-     "pega": {
-      "item": "Base.SmithingHammer",
-      "mao": "R"
-     }
+     "alvo": "pregos@12.2,8"
     }
    ],
    "sem_acao": "",
    "maos_inicio": {
-    "R": "Base.SmithingHammer",
-    "L": "Base.Tongs"
+    "R": null,
+    "L": null
    },
    "quem": [
     "S",
@@ -1486,7 +1463,7 @@
      "causa": "a mão junta os pregos"
     }
    ],
-   "entra_de": "corte (terminou a receita)",
+   "entra_de": "corte (terminou a receita e pousou as ferramentas na bigorna)",
    "fato": {
     "ids": [
      "rec-aprende-fim",
@@ -1674,7 +1651,7 @@
      "causa": "os passos dele recuando"
     }
    ],
-   "entra_de": "corte (anda até o portão)",
+   "entra_de": "corte (pegou o martelo e anda até o portão)",
    "fato": {
     "ids": [],
     "conta": "pergunta"

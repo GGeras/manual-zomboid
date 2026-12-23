@@ -265,7 +265,10 @@ r = await p.evaluate(async ([a0, a1, SEMDES, ENC]) => { const E = await import('
           if (!a && al.ponto) a = al.ponto; if (!a && o) a = W(o); q.alvo = a;
           // caixa do objeto do alvo: corpo dentro (P3), lado de uso do móvel (P4), parede (P26)
           const key = tom.T + '|' + (al.uuid || '') + '|' + (al.ponto || []).join(','); if (!ALVO.has(key)) ALVO.set(key, achaAlvo(al)); const ob = ALVO.get(key);
-          if (ob && vis(ob)) { bb.setFromObject(ob); if (!bb.isEmpty()) { const ti = tileDe(ob), tn = ti ? ti.userData.tile : '';
+          if (ob && vis(ob)) { bb.setFromObject(ob);
+            // móvel de 2+ ladrilhos (tiles.js junto): vale a caixa 3D do jogo, não o desenho em pé que passa 1 m além dela (EP63, 23/12)
+            { const cj = []; ob.traverse(m => { if (m.isMesh && m.userData.caixaJogo && /^Box|^Ext/.test(m.geometry.type)) cj.push(m); }); if (cj.length) { bb.makeEmpty(); const b1 = bb.clone(); cj.forEach(m => { m.geometry.boundingBox || m.geometry.computeBoundingBox(); b1.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld); bb.union(b1); }); } }
+            if (!bb.isEmpty()) { const ti = tileDe(ob), tn = ti ? ti.userData.tile : '';
             q.ab = { min: AR3(bb.min), max: AR3(bb.max), nome: ob.userData.item || tn || ob.name || 'objeto', movel: !!(ti && (typeof ti.userData.h === 'number' || ti.userData.m3d) && !/^(floors|blends|walls|fencing|vegetation|e_|f_bushes|lighting)/.test(tn)),
               parede: /^(walls|fixtures_doors|fixtures_windows|doors|windows)/.test(tn) };
             bb2.copy(bb).expandByScalar(-.02); q.dentro = bb2.isEmpty() ? [] : CORPO.filter(n => B[n] && bb2.containsPoint(V().fromArray(g(n)))); } } } }

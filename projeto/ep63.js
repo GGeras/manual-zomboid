@@ -51,6 +51,7 @@ const porUid = uid => MAPA.C.G.children.find(o => o.userData.uid === uid);
 ['revista', 'revista2'].forEach(u => porUid(u).scale.multiplyScalar(.52));
 porUid('l3').scale.set(.74, .62, .95); porUid('l3').traverse(m => { ['h', 'tampo'].forEach(k => { if (typeof m.userData[k] === 'number') m.userData[k] *= .62; }); });
 // a tábua do meio da prateleira é desenho do sprite do jogo: a revista apoia nela
+['sucata', 'pinca', 'pregos', 'martelo'].forEach(u => { porUid(u).traverse(m => { m.userData.sobreItem = 'em cima da bigorna'; }); });
 porUid('revista').userData.semApoio = 'tábua desenhada da prateleira';
 await PZ.loadIso();
 const PORTAO = portaoTela(MAPA.C.G, 10, 16);   // vão x 10–14 da parede da frente (z 16)
@@ -61,7 +62,7 @@ window.__TILES.push((async () => { for (const c of ['ToolWeapon', 'Tool', 'Recip
 cenario(MAPA.C.G);
 luz({ metade: 15, estacao: 'verao', sol: .75, solForte: true });
 lampiao(porUid('forja_fogueira'), { item: 'fogueira', raio: 4 });
-const FOGO = [0, 9].map(k => { const c = CL2.chama(k); c.m.scale.setScalar(.42); MAPA.C.G.add(c.m); return c; });
+const FOGO = [0, 9].map(k => { const c = CL2.chama(k); c.m.scale.setScalar(.42); c.m.userData.uid = 'efeito.fogo'; c.m.userData.anim = true; c.m.castShadow = false; MAPA.C.G.add(c.m); return c; });
 const FAISCA = Array.from({ length: 14 }, () => { const m = new THREE.Mesh(new THREE.BoxGeometry(.03, .03, .03), new THREE.MeshBasicMaterial({ color: '#ffb347' })); m.visible = false; scene.add(m); return m; });
 
 // ---------- gente ----------
@@ -78,7 +79,7 @@ const zoom = (lf, len, a, b) => a * Math.pow(b / a, sm(lf / len));
 
 // ---------- sangue, corpos e sons ----------
 const MOSCAS = moscas(40), POCAS = {}, MEDIDO = {};
-for (let i = 1; i <= 17; i++) POCAS[i] = [.9, 1.25].map((k, j) => { const g = pocaSangue(0, 0, k); g.rotation.y = i * 1.3 + j * 2; umaLuz(g); g.visible = false; return g; });
+for (let i = 1; i <= 17; i++) POCAS[i] = [.9, 1.25].map((k, j) => { const g = pocaSangue(0, 0, k); g.rotation.y = i * 1.3 + j * 2; umaLuz(g); g.userData.anim = true; g.visible = false; return g; });
 const poca = (z, i, chave, u, final) => { const V = MEDIDO[chave] ??= (() => { final(); z.g.updateMatrixWorld(true); PZ.sync(z); z.g.updateMatrixWorld(true); return ['Bip01_Head', 'Bip01_Spine1'].map(n => z.pz.bones[n].getWorldPosition(new THREE.Vector3())); })();
   POCAS[i].forEach((g, k) => { const c = clamp((u - 22 - k * 6) / 60); g.visible = c > 0; g.position.set(V[k].x, 0, V[k].z); g.crescer(c); }); return V[1]; };
 const sangue = (g, u, E, ry) => { if (g.tipo !== 'empurra') burst(E.x, g.tipo === 'chao' ? .2 : 1.1, E.z, u, g.tipo === 'bate' ? 8 : 14, 3 + g.t % 37, ry, .4); };
@@ -104,7 +105,7 @@ const ANDAM = {}, chegam = t => VAGAS.forEach(([x, bate], k) => { const [a, b] =
   const n = ANDAM[k] ??= atua(Z[9 + k], 0, [vai], o).fim, sai = Math.max(1, Math.round(tPortao() + 16 + k * 9 - n));
   atua(Z[9 + k], Math.max(0, t), [{ faz: 'z_idle', loop: true, dur: sai }, vai, { faz: bate, loop: true, dur: 1e6 }], o); });
 const xz = p => ({ x: p.x, z: p.z });
-const caidos = () => [...A.plano().ZS.map(z => { const e = z.ev[z.ev.length - 1]; return { x: e.E.x - Math.sin(e.ry) * .9, z: e.E.z - Math.cos(e.ry) * .9, ry: 0 }; }), ...MORTOS.map(([, p]) => ({ x: p.x, z: p.z, ry: 0 }))];
+const caidos = () => [...A.plano().ZS.map(z => { const e = z.ev[z.ev.length - 1]; return { x: e.E.x - Math.sin(e.ry) * .25, z: e.E.z - Math.cos(e.ry) * .25, ry: 0 }; }), ...MORTOS.map(([, p]) => ({ x: p.x, z: p.z, ry: 0 }))];
 // depois: a vida deles no portão continua sozinha, no relógio do vídeo
 const cerco = (lf, f) => vida(lf, f, { zumbis: [9, 10, 11, 12, 13].map(i => Z[i]), semente: 4, corpos: caidos(), come: false, area: { x0: X0 + 12.6, x1: X0 + 16, z0: Z0 + 17.2, z1: Z0 + 21 }, portas: [10.4, 12.3, 13, 13.7].map(x => ({ ...xz(P(x, 16.55)), ry: NORTE })), longe: [{ ...xz(P(12, 8)), r: 3 }] });
 const batidas = (len, qs) => qs.forEach((q, i) => { if (q < len - 12) som(['thump1', 'thump2', 'thumpa1'][i % 3], { q, causa: PORTAO.g, motivo: 'zumbi batendo na tela do portão', db: -24 }); });
@@ -117,8 +118,8 @@ const mostraObj = (uid, v) => { const o = porUid(uid); if (o) o.visible = v; };
 const mesa = (o = {}) => { mostraObj('sucata', o.sucata ?? true); mostraObj('pinca', o.pinca ?? true); mostraObj('pregos', !!o.pregos); mostraObj('encabecar', o.encabecar ?? true); mostraObj('martelo', !!o.martelo); mostraObj('revista', !!o.revista); mostraObj('revista2', !!o.revista2); };
 const REV_PRAT = P(17.95, 4.12, .84), E_PRAT = encosta('s_lootmid', REV_PRAT, { ry: -NORTE * .82, mao: 'L' });
 // a revista fica a 12 cm da borda da bancada; ele para com o quadril a 35 cm dela e a mão termina o caminho (IK)
-const REV_BANC = P(10.1, 3.84, .76), E_BANC = encosta('s_lootmid', P(10.1, 3.92, .88), { ry: 2.6, mao: 'L' });
-const BIG = P(12.1, 8.45, .8), E_BIG = encosta('s_lootmid', P(11.94, 8.45, .94), { ry: LESTE, mao: 'L' }), CARV = P(10.1, 9.6, .2), E_CARV = encosta('s_lootlow', CARV, { ry: -LESTE * .4 });
+const REV_BANC = P(10.06, 3.84, .72), E_BANC = encosta('s_lootmid', P(10.1, 3.99, .88), { ry: 2.6, mao: 'L' });
+const BIG = P(12.02, 8.45, .74), E_BIG = encosta('s_lootmid', P(12.0, 8.45, .94), { ry: LESTE, mao: 'L' }), CARV = P(10.1, 9.6, .2), E_CARV = encosta('s_lootlow', CARV, { ry: -LESTE * .4 });
 // trilho: chaves [quadro, ponto, rumo?]; sem rumo, olha para onde anda. O caminho é a média de ± 10 quadros: arranca e para em rampa e faz a curva redonda; o giro é limitado
 const trilhoEm = (K, t) => { let i = 0; while (i + 1 < K.length && t >= K[i + 1][0]) i++; const a = K[i], b = K[i + 1] || a, k = clamp((t - a[0]) / Math.max(1, b[0] - a[0]));
   return { x: lerp(a[1].x, b[1].x, k), z: lerp(a[1].z, b[1].z, k), alvo: b[2] ?? null, atual: a[2] ?? null, anda: Math.hypot(a[1].x - b[1].x, a[1].z - b[1].z) > .05, dir: Math.atan2(b[1].x - a[1].x, b[1].z - a[1].z), falta: b[0] - t }; };
@@ -137,36 +138,36 @@ const TOMADAS = [
     som('thumpsqueak1', { q: g + 1, causa: PORTAO.g, motivo: 'o portão de tela fecha', db: -17 }); batidas(len, [g + 70, g + 104, g + 131]);
     const m = A.centro(lf, 1.2); camera(c, m.x + .25, m.z, zoom(lf, len, AB * .84, AB * .92)); },
   // T2: a sala das prateleiras (o martelo já está no inventário); tira a revista, lê e confirma
-  (lf, f, len, c) => { hora(13.15, 13.2); const tr = Math.max(34, palavra(2, 'revista') - 4), tl = Math.max(tr + 74, palavra(2, 'dezessete') - 12), ty = palavra(2, 'habilidade') - 4, LE = P(18.9, 5.9);
-    const K = [[-10, P(19.2, 6.4)], [tr - 14, E_PRAT.p, E_PRAT.ry], [tl - 34, E_PRAT.p, E_PRAT.ry], [tl - 2, LE, FRENTE], [len + 40, LE, FRENTE]], { p, ry } = trilho(lf, K);
-    seq(lf, f, p, ry, [[0, 's_walk', { loop: true }], [tr - 8, 's_lootmid', { vel: 1.2, alvo: REV_PRAT, mao: 'L', q0: 30 }], [tl - 36, 's_walk', { loop: true }], [tl, 's_read', { vel: .6, loop: true }]], { semGesto: true, semGiro: true });
+  (lf, f, len, c) => { hora(13.15, 13.2); const tr = Math.max(34, palavra(2, 'revista') - 4), tl = Math.max(tr + 74, palavra(2, 'dezessete') - 12), ty = palavra(2, 'habilidade') - 4, LE = P(18.4, 5.45);
+    const K = [[-10, P(18.6, 5.75)], [tr - 14, E_PRAT.p, E_PRAT.ry], [tl - 16, E_PRAT.p, E_PRAT.ry], [tl + 10, LE, FRENTE], [len + 40, LE, FRENTE]], { p, ry } = trilho(lf, K);
+    seq(lf, f, p, ry, [[0, 's_walk', { loop: true }], [tr - 8, 's_lootmid', { vel: 1.2, alvo: REV_PRAT, mao: 'L', q0: 30 }], [tl - 28, 's_walk', { mis: 12, loop: true }], [tl + 12, 's_read', { mis: 12, vel: .6, loop: true }]], { semGesto: true, semGiro: true });
     if (lf >= ty) junto('s_emoteyes', ty, ty + 44, { parte: 'cabeca', vel: 1 });
     const pega = tr + 12; mesa({ revista: lf < pega }); maos({}, [{ q: pega, mao: 'L', pega: REVISTA }]);
     som('player_rummage_in_inventory_loop_02', { q: tr, causa: 'S', motivo: 'a mão tira a revista da prateleira', db: -22 }); som('player_reading_book_open_01', { q: tl + 4, causa: 'S', motivo: 'ele abre a revista', db: -19 }); folheia([tl + 70]);
     const o = olho(lf, K); camera(c, o.x - .2, o.z - .1, zoom(lf, len, AB * .8, ME * .98)); },
   // T3: lê na bancada; larga no "meio", pega de volta em "recomeça" e relê do começo
-  (lf, f, len, c) => { hora(13.35, 13.4); const LER = 1.72, tm = palavra(3, 'meio') - 8, tp = palavra(3, 'recomeça') - 6, q1 = tm + 24, q2 = tp + 20, tz = q2 + 16;
-    seq(lf, f, E_BANC.p, lerp(LER, E_BANC.ry, sm((lf - tm + 38) / 26)), [[0, 's_read', { q0: 40, vel: .6, loop: true }], [tm, 's_lootmid', { vel: 1.2, alvo: REV_BANC, mao: 'L', q0: 30 }], [q2 - 22, 's_lootmid', { vel: 1.2, alvo: REV_BANC, mao: 'L', q0: 30 }], [tz, 's_read', { vel: .6, loop: true }]], { semGesto: true, semGiro: true });
+  (lf, f, len, c) => { hora(13.35, 13.4); const LER = 1.72, tm = palavra(3, 'meio') - 8, tp = palavra(3, 'recomeça') - 6, q1 = tm + 10, q2 = Math.max(tm + 66, tp + 6), tz = q2 + 18;
+    seq(lf, f, E_BANC.p, lerp(LER, E_BANC.ry, sm((lf - tm + 38) / 26)), [[0, 's_read', { q0: 40, vel: .6, loop: true }], [tm, 's_lootmid', { vel: .8, alvo: REV_BANC, mao: 'L', q0: 30 }], [q2 + 4, 's_idle', { mis: 14, loop: true }], [tz, 's_read', { vel: .6, loop: true }]], { semGesto: true, semGiro: true });
     if (lf >= q1) junto('s_emoteno', q1 + 6, q1 + 44, { parte: 'cabeca', vel: 1.4 });
     mesa({ revista2: lf >= q1 && lf < q2 }); maos({ L: REVISTA }, [{ q: q1, mao: 'L', larga: REVISTA }, { q: q2, mao: 'L', pega: REVISTA }]);
     folheia([14]); som('player_reading_magazine_close_01', { q: q1, causa: 'S', motivo: 'ele larga a revista na bancada', db: -18 }); som('player_reading_book_open_01', { q: tz + 4, causa: 'S', motivo: 'ele abre a revista de novo', db: -19 });
-    camera(c, E_BANC.p.x + .1, E_BANC.p.z + .1, zoom(lf, len, ME * 1.08, FE * 1.12)); },
-  // T4: chega à bigorna (a revista foi para o inventário); pega a pinça em "prego", fica em dúvida em "zero"
-  (lf, f, len, c) => { hora(13.7, 13.75); A.corpos(); portao(1e4); cerco(lf, f); const tp = palavra(4, 'prego') - 4, tz = palavra(4, 'zero') - 10, chega = Math.min(tp - 16, 58), pin = tp + 20, solta = tz - 6;
-    const K = [[-10, P(10.75, 6.2)], [chega, E_BIG.p, LESTE], [len + 40, E_BIG.p, LESTE]], { p, ry } = trilho(lf, K);
+    camera(c, E_BANC.p.x + .45, E_BANC.p.z + .3, zoom(lf, len, ME * 1.08, FE * 1.12)); },
+  // T4: chega à bigorna (a revista foi para o inventário); põe a mão nas ferramentas em "prego", fica em dúvida em "zero"
+  (lf, f, len, c) => { hora(13.7, 13.75); A.corpos(); portao(1e4); cerco(lf, f); const tp = palavra(4, 'prego') - 4, tz = palavra(4, 'zero') - 10, chega = Math.min(tp - 16, 58), pin = tp + 20;
+    const K = [[-10, P(10.9, 6.6)], [chega, E_BIG.p, LESTE], [len + 40, E_BIG.p, LESTE]], { p, ry } = trilho(lf, K);
     seq(lf, f, p, ry, [[0, 's_walk', { loop: true }], [chega + 4, 's_lootmid', { mis: 14, vel: 1, alvo: BIG, mao: 'L', q0: 10 }], [tz, 's_emoteundecided', { vel: 1.3 }]], { semGesto: true, semGiro: true });
-    mesa({ pinca: lf < pin || lf >= solta }); maos({}, [{ q: pin, mao: 'L', pega: PINCA }, { q: solta, mao: 'L', larga: PINCA }]);
-    som('player_rummage_in_inventory_loop_02', { q: pin - 4, causa: 'S', motivo: 'a mão pega a pinça', db: -22 });
-    const o = olho(lf, K); camera(c, o.x + .1, o.z + .9, zoom(lf, len, AB * 1.12, AB * 1.04)); },
+    mesa(); maos({});
+    som('player_rummage_in_inventory_loop_02', { q: pin - 4, causa: 'S', motivo: 'a mão mexe nas ferramentas da bigorna', db: -22 });
+    const o = olho(lf, K); camera(c, o.x + .1, o.z + .9, zoom(lf, len, AB * 1.2, AB * 1.13)); },
   // T5 VIRADA: nega com a revista na mão, guarda, junta o carvão e volta com o martelo; em "escuro" nega com a cabeça
-  (lf, f, len, c) => { hora(13.95, 14); A.corpos(); portao(1e4); cerco(lf, f); const tn = palavra(5, 'Não') - 4, ti = palavra(5, 'inventário') - 20, tr = ti + 88, te = palavra(5, 'Só'), volta = tr + 104;
-    const K = [[0, E_BIG.p, LESTE], [ti + 14, E_BIG.p, LESTE], [tr - 24, E_CARV.p, E_CARV.ry], [tr + 46, E_CARV.p, E_CARV.ry], [volta, E_BIG.p, LESTE], [len + 40, E_BIG.p, LESTE]], { p, ry } = trilho(lf, K);
-    seq(lf, f, p, ry, [[0, 's_idle', { loop: true }], [6, 's_read', { q0: 60, vel: .5, loop: true }], [tn, 's_emoteno', { vel: 1.4 }], [Math.min(ti, tn + 40), 's_idle', { mis: 10, loop: true }], [ti + 12, 's_walk', { loop: true }], [tr - 4, 's_lootlow', { mis: 18, vel: 1.4, alvo: CARV }], [tr + 40, 's_walknoaim1hand', { mis: 20, loop: true }], [volta + 2, 's_idlenoaim1hand', { mis: 14, loop: true }]], { semGesto: true, semGiro: true });
+  (lf, f, len, c) => { hora(13.95, 14); A.corpos(); portao(1e4); cerco(lf, f); const tn = palavra(5, 'Não') - 4, ti = palavra(5, 'inventário') - 20, tr = ti + 88, te = palavra(5, 'Só'), volta = tr + 118;
+    const K = [[0, E_BIG.p, LESTE], [ti + 22, E_BIG.p, LESTE], [tr - 24, E_CARV.p, E_CARV.ry], [tr + 66, E_CARV.p, E_CARV.ry], [volta, E_BIG.p, LESTE], [len + 40, E_BIG.p, LESTE]], { p, ry } = trilho(lf, K);
+    seq(lf, f, p, ry, [[0, 's_idle', { loop: true }], [6, 's_read', { q0: 60, vel: .5, loop: true }], [tn, 's_emoteno', { vel: 1.4 }], [Math.min(ti, tn + 30), 's_idle', { mis: 14, loop: true }], [ti + 14, 's_walk', { mis: 12, loop: true }], [tr - 4, 's_lootlow', { mis: 18, vel: 1.4, alvo: CARV }], [tr + 34, 's_idlenoaim1hand', { mis: 26, loop: true }], [tr + 60, 's_walknoaim1hand', { mis: 12, loop: true }], [volta + 2, 's_idlenoaim1hand', { mis: 14, loop: true }]], { semGesto: true, semGiro: true });
     if (lf >= te) junto('s_emoteno', Math.max(te, volta + 4), Math.max(te, volta + 4) + 50, { parte: 'cabeca', vel: 1 });
     mesa(); mostraObj('l2', lf < tr + 14);
     maos({ L: REVISTA }, [{ q: ti + 4, mao: 'L', larga: REVISTA }, { q: tr + 48, mao: 'R', pega: MARTELO }]);
     som('player_reading_magazine_close_01', { q: ti + 3, causa: 'S', motivo: 'ele fecha e guarda a revista', db: -18 }); som('player_rummage_in_inventory_loop_02', { q: tr + 8, causa: 'S', motivo: 'ele junta o carvão', db: -22 }); passos(len);
-    const o = olho(lf, K); camera(c, o.x + .15, o.z + .2, zoom(lf, len, ME * .98, ME * 1.05)); },
+    const o = olho(lf, K); camera(c, o.x + .15, o.z + .2, zoom(lf, len, ME * 1.1, ME * 1.17)); },
   // T6: martela; a cada batida, faísca; em "saem" os pregos aparecem na bigorna e ele confirma
   (lf, f, len, c) => { hora(14.1, 14.15); A.corpos(); portao(1e4); cerco(lf, f); const ts = palavra(6, 'saem') - 2, V = .7, N = PZ.clipLen('s_idlehammer_surface') - 1, per = N / V;
     seq(lf, f, E_BIG.p, LESTE, [[0, 's_idlenoaim1hand', { loop: true }], [8, 's_idlehammer_surface', { loop: true, vel: V, acao: 'TA:HammerMetalStanding' }], [ts, 's_idlenoaim1hand', { mis: 14, loop: true }]], { semGesto: true, semGiro: true });
@@ -174,11 +175,11 @@ const TOMADAS = [
     mesa({ pinca: false, sucata: lf < ts, pregos: lf >= ts }); maos({ R: MARTELO, L: PINCA });
     for (let n = 0; n * per + 30 < ts; n++) { const q = 8 + Math.round(n * per + BATE / V); som('player_crafting_smash_metal_dry_0' + (1 + n % 2), { q, causa: 'S', motivo: 'o martelo bate no metal', db: -17 }); faisca(lf - q, n); }
     som('player_crafting_smash_metal_stop_01', { q: ts, causa: 'S', motivo: 'fim da receita: surgem os pregos', db: -16 });
-    camera(c, E_BIG.p.x - .05, E_BIG.p.z + .5, zoom(lf, len, FE * 1.1, FE * 1.02)); },
-  // T7: resumo: pousa as ferramentas, abre a revista em "leia", guarda em "guarde", junta os pregos em "pregos" e pega o martelo de volta
-  (lf, f, len, c) => { hora(14.2, 14.24); A.corpos(); portao(1e4); cerco(lf, f); const tl = Math.max(46, palavra(7, 'leia') - 6), tg = palavra(7, 'guarde') - 4, tp = Math.max(tg + 24, palavra(7, 'pregos') - 12);
-    seq(lf, f, E_BIG.p, LESTE, [[0, 's_idlenoaim1hand', { loop: true }], [14, 's_lootmid', { mis: 16, vel: 1.3, alvo: BIG, mao: 'L', q0: 32 }], [tl, 's_read', { q0: 10, vel: .6, loop: true }], [tg, 's_idle', { mis: 10, loop: true }], [tp, 's_lootmid', { vel: 1.2, alvo: BIG, mao: 'L', q0: 30 }], [tp + 44, 's_idlenoaim1hand', { mis: 14, loop: true }]], { semGesto: true, semGiro: true });
-    const pou = 34, jun = tp + 20; mesa({ sucata: false, pregos: lf < jun, pinca: lf >= pou, martelo: lf >= pou && lf < tp + 50 }); maos({ R: MARTELO, L: PINCA }, [{ q: pou, mao: 'R', larga: MARTELO }, { q: pou, mao: 'L', larga: PINCA }, { q: tl, mao: 'L', pega: REVISTA }, { q: tg + 6, mao: 'L', larga: REVISTA }, { q: tp + 50, mao: 'R', pega: MARTELO }]);
+    camera(c, E_BIG.p.x - .05, E_BIG.p.z + .5, zoom(lf, len, FE * 1.22, FE * 1.2)); },
+  // T7: resumo (ferramentas já na bigorna): abre a revista em "leia", guarda em "guarde", junta os pregos em "pregos"
+  (lf, f, len, c) => { hora(14.2, 14.24); A.corpos(); portao(1e4); cerco(lf, f); const tl = palavra(7, 'leia') - 6, tg = palavra(7, 'guarde') - 4, tp = Math.max(tg + 24, palavra(7, 'pregos') - 12);
+    seq(lf, f, E_BIG.p, LESTE, [[0, 's_idlenoaim1hand', { loop: true }], [tl, 's_read', { q0: 10, vel: .6, loop: true }], [tg, 's_idle', { mis: 10, loop: true }], [tp, 's_lootmid', { vel: 1.2, alvo: BIG, mao: 'L', q0: 30 }], [tp + 44, 's_idle', { mis: 14, loop: true }]], { semGesto: true, semGiro: true });
+    const jun = tp + 20; mesa({ sucata: false, pregos: lf < jun, pinca: true, martelo: true }); maos({}, [{ q: tl, mao: 'L', pega: REVISTA }, { q: tg + 6, mao: 'L', larga: REVISTA }]);
     som('player_reading_magazine_close_01', { q: tg + 5, causa: 'S', motivo: 'ele fecha e guarda a revista', db: -18 }); som('player_rummage_in_inventory_loop_02', { q: jun - 4, causa: 'S', motivo: 'a mão junta os pregos', db: -22 });
     camera(c, E_BIG.p.x + .15, E_BIG.p.z + .8, zoom(lf, len, AB * 1.14, AB * 1.08)); },
   // T8: de frente para o portão, recua de martelo na mão; acena em "Manda"; a câmera sobe e mostra a oficina inteira e a horda na tela

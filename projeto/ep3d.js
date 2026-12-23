@@ -82,8 +82,8 @@ export function run(shots) {
     const preso = o => { for (let p = o.parent; p; p = p.parent) { if (p.isBone || p.userData.semApoio || p.userData.sobreSprite) return true; if (p === S.g || Z.some(z => z.g === p)) return true; } return false; };
     const itens = [], moveis = [], pisos = []; scene.updateMatrixWorld(true);
     scene.traverse(o => { if (o.isInstancedMesh && o.renderOrder === -1 && seen(o)) pisos.push(o); });   // ladrilhos de C.chao
-    scene.traverse(o => { if (o.userData.item && seen(o) && !o.userData.semApoio && !preso(o)) { let dentro = false; for (let p = o.parent; p; p = p.parent) if (p.userData.item) dentro = true; if (!dentro) itens.push(o); }
-      else if (o.userData.tile && typeof o.userData.h === 'number' && seen(o) && !/^(floors|blends|walls|fencing|f_bushes|e_|vegetation|lighting)/.test(o.userData.tile)) moveis.push(o); });
+    scene.traverse(o => { if (o.userData.item && seen(o) && !o.userData.semApoio && !o.userData.sobreItem && !preso(o)) { let dentro = false; for (let p = o.parent; p; p = p.parent) if (p.userData.item) dentro = true; if (!dentro) itens.push(o); }
+      else if (o.userData.tile && typeof o.userData.h === 'number' && seen(o) && !/^(floors|blends|walls|fencing|f_bushes|e_(?!stumps)|vegetation|lighting)/.test(o.userData.tile)) moveis.push(o); });
     const bb = new THREE.Box3(), bm = new THREE.Box3(), c = new THREE.Vector3(), w = new THREE.Vector3(), out = [];
     cam.updateMatrixWorld(); const quadro = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));   // só o que aparece no quadro (18/12)
     const tops = moveis.map(m => { bm.setFromObject(m); return { n: m.userData.tile, x0: bm.min.x + .03, x1: bm.max.x - .03, z0: bm.min.z + .03, z1: bm.max.z - .03, y: m.getWorldPosition(w).y + m.userData.h }; });

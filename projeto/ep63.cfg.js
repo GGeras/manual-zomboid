@@ -57,7 +57,7 @@ window.EP = {
     // T0 gancho (A): o que ele tem acende na palavra; no fim, zero
     tira(0, b(0, { n: PREGO, titulo: 'TEM TUDO, FAZ ZERO', cor: R, at: na(0, 'sucata') }, [{ cel: [
       { n: SUC, lab: 'SUCATA', val: 'TEM', cor: V, at: na(0, 'sucata') }, { n: CARV, lab: 'CARVÃO', val: 'TEM', cor: V, at: na(0, 'carvão') }, { n: MART, lab: 'MARTELO', val: 'TEM', cor: V, at: na(0, 'ferramentas') },
-      { s: '→', cor: R, at: na(0, 'zero') - 5 }, { n: PREGO, lab: 'PREGOS', val: '0', cor: R, borda: R, at: na(0, 'zero') - 3 }] }]));
+      { s: '→', cor: R, at: na(0, 'zero') - 8 }, { n: PREGO, lab: 'PREGOS', val: '0', cor: R, borda: R, at: na(0, 'zero') - 6 }] }]));
     // T1 (B): a receita na lista, com o texto do jogo
     tira(1, b(1, { n: PREGO, titulo: 'FORJAR PREGOS', cor: R, at: na(1, 'travada') }, [
       { frase: 'TRAVADA', cor: R, fs: 56, at: na(1, 'travada') }, { frase: '“Você não aprendeu esta receita.”', cor: B, at: na(1, 'lista') }]));
