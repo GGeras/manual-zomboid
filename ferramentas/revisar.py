@@ -23,7 +23,7 @@ Conferências (cada uma é um portão de canal/portoes.md), nesta ordem:
   + teste08  pipeline/saltos.mjs NN --08: TESTE 0,8 (P12, 22/12) — os mesmos portões com as tomadas × 0,8 (T, END, PAL e pausas do cfg);
              0 saltos e 0 erro (cada linha sai "ERRO … TESTE 0,8: …")
 Depois do encode (21/12):  python ../ferramentas/revisar.py NN --video [arquivo.mp4]   (o build.py chama na etapa `video`, depois da prévia e do final)
-  5. vídeo    ferramentas/medir_video.py --ep NN: mede o VÍDEO renderizado, não a página (NOITE CLARA NO VÍDEO, LUZ PULOU NO VÍDEO,
+  5. vídeo    ferramentas/medir_video.py --ep NN: mede o VÍDEO renderizado, não a página (NOITE CLARA NO VÍDEO, LUZ PULOU NO VÍDEO, PISCA NO VÍDEO,
               BRILHO FORA DO PADRÃO, KICKER SUMIU NO VÍDEO); usa o luz_video.json e o kicker.json que o luz e o tela gravam no passo acima
 Saída: out/Video NN - Nome/revisao.txt (o que o Claude lê e o Bruno vê). Exceção só pelo "aceitos" do epNN.ep.json, com o motivo.
 """
