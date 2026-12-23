@@ -480,7 +480,7 @@ def inventario():
     OBJ = {'arvore', 'ARBUSTO', 'arbustoFruta', 'COLCHAO'}
     UTIL = {'camOn', 'rota', 'VEL', 'PISO',  # ajudantes, não são elementos visuais
             'ARBUSTO_FRUTA', 'animalParado', 'borda', 'enfeita',
-            'cochoCheio', 'porteiraFerro', 'PECAS_JOGO', 'pecaDoJogo', 'PECAS_3D', 'peca3d',   # 15/12: viram objeto.cocho_comida, cocho_agua, porteira_ferro e as peças de PECAS_JOGO (abaixo)
+            'cochoCheio', 'porteiraFerro', 'PECAS_JOGO', 'pecaDoJogo', 'PECAS_3D', 'peca3d', 'em3d', 'luzAutomatica', 'semAtravessar', 'luzDoJogo',   # 15/12: viram objeto.cocho_comida, cocho_agua, porteira_ferro e as peças de PECAS_JOGO (abaixo)
             'arvore3d', 'arbusto3d', 'arbustoFruta3d',  # 14/12: a versão 3D entra no hash do item (arvore, ARBUSTO, arbustoFruta), não é item próprio
             'fecharCercas', 'umaLuz', 'sombras', 'DIA_DO_JOGO', 'luzDoDia'}   # 17/12: cerca fechada e luz única (ajustes de cena, não elementos)
             # 10/12: auxiliares dos lugares (lista de arbustos, animal parado, mato de borda, enfeite), não cenários
@@ -498,15 +498,16 @@ def inventario():
 
     # peças em 3D (16/12, cenarios.js PECAS_3D): o hash leva o molde de moveis3d.py e a linha da peça
     m3d_py = ler('pipeline/pz/moveis3d.py').split('# ---------- peças de rua e de fazenda')[1].split('def _alinhar')[0]
+    m3d_py2 = ler('pipeline/pz/moveis3d.py').split('# ---------- peças de rua redondas')[1].split('def pecas_rua')[0]   # 23/12: hidrante, poste, placas e fogueira (bloco próprio: não reabre os outros)
     def em3d(n):
         bl = cen.split('PECAS_3D = {')[1].split('};')[0]
         m = re.search(r"\b%s: '([^']+)'" % n, bl)
-        return (m.group(0) + bloco(cen, 'peca3d') + metodo(ler('tiles.js'), 'peca3d') + m3d_py) if m else ''
+        return (m.group(0) + bloco(cen, 'peca3d') + metodo(ler('tiles.js'), 'peca3d') + (m3d_py2 if n in ('fogueira', 'hidrante', 'poste_rua', 'placa_pare', 'placa_curva') else m3d_py)) if m else ''
     for n, nome in (('cocho_comida', 'Cocho cheio de ração'), ('cocho_agua', 'Cocho cheio de água')):   # 15/12: peça vazia + conteúdo do jogo
         add('objeto.' + n, nome, 'objeto', 'cenarios.js#' + n, n + bloco(cen, 'cochoCheio') + em3d(n), [], 'imagem')
 
     for n, nome in PECAS_JOGO.items():   # peças do jogo que são só desenho no mapa (15/12)
-        add('objeto.' + n, nome, 'objeto', 'cenarios.js#' + n, next(l for l in cen.split('PECAS_JOGO = {')[1].splitlines() if n + ': [' in l or (n.startswith('faixa_rua_') and 'faixa_rua_' in l)) + (n if n.startswith('faixa_rua_') else '') + bloco(cen, 'pecaDoJogo') + em3d(n) + ('grupo: Animais/Fazenda' if n == 'abrigo_animal' else ''), [], 'imagem')
+        add('objeto.' + n, nome, 'objeto', 'cenarios.js#' + n, next(l for l in cen.split('PECAS_JOGO = {')[1].splitlines() if n + ': [' in l or (n.startswith('faixa_rua_') and 'faixa_rua_' in l)) + (n if n.startswith('faixa_rua_') else '') + bloco(cen, 'pecaDoJogo') + em3d(n) + ('grupo: Animais/Fazenda' if n == 'abrigo_animal' else ''), [], 'video' if n == 'fogueira' else 'imagem')
     add('objeto.porteira_ferro', 'Porteira de ferro fechada (2 ladrilhos)', 'objeto', 'cenarios.js#porteira_ferro', bloco(cen, 'porteiraFerro') + metodo(ler('tiles.js'), 'face'), [], 'imagem')
 
     # lugares montados na Sandbox (assets/sandbox/<fn>.cena.json, 12/12): mapa na aba Mapas pelo montarSandbox (cena.js), como no vídeo

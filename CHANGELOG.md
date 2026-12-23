@@ -4,6 +4,7 @@ Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima.
 
 - 2026-12-23 · Claude · Story de live na Twitch (`gerar.js live`: "AO VIVO AGORA" e "LIVE HOJE").
 - 22/12 EP62: cenário refeito (treino no salão de pesos, porta dupla fechada, saída no dia seguinte) e decupagem atualizada.
+- 2026-12-23 · bruno (Claude) · Tempo real: passante ao fundo, item largado e porta que ficam entre tomadas, pé dos zumbis pisa na troca; fogueira, hidrante, poste e placas em 3D (EP ≥ 63; publicados não mudam).
 - 2026-12-22 · bruno (Claude) · EP62 pausado em rascunho (sala fechada, trilho contínuo, 12 h na luz; `corte` com altura em cena.js); pendências em `canal/passagem-ep62.md`.
 - 2026-12-22 · bruno (Claude) · EP62 (Flexão não dá fôlego): roteiro revisado, cena na academia, voz provisória e roupa de treino gasta; 1ª prévia.
 - 2026-12-22 · bruno (Claude) · Noite e interior vivos (EP ≥ 63): fogueira com a chama do jogo, luz do fogo tremendo, cortina e `tvLigada()` no `mundo.js`; `teste_mundo.html` abre qualquer mapa; pendências em `canal/pendencias-tempo-real.md`

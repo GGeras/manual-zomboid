@@ -570,16 +570,17 @@ export const IDS = {
 // peças dos lugares novos (15/12): a mesma função que monta o cenário, 1 ou 2 ladrilhos, câmera do jogo.
 // No fim do arquivo de propósito: o código de objeto() entra no hash de outros itens.
 const LUGAR_NOVO = /^cocho_|^porteira_ferro$/;
-function pecaDeLugar(nome) {
+async function pecaDeLugar(nome) {
   const C = cena(LX, LZ), p = C.at(0, 0), rua = nome.startsWith('faixa_rua') || nome === 'bueiro';
   C.chao(rua ? CEN.PISO.asfalto : CEN.PISO.grama, -4, -4, 4, 4, { seed: 7 });
   const m3 = CEN.PECAS_3D[nome] && CEN.peca3d(C, nome, nome.startsWith('cocho_') ? .5 : 0, 0);   // peça em 3D: gira para mostrar os lados
-  if (nome === 'porteira_ferro') CEN.porteiraFerro(C, 0, 0, true);
+  if (nome === 'porteira_ferro') { const j = window.__JOGO; window.__JOGO = true; CEN.porteiraFerro(C, -1, 0, true); window.__JOGO = j; }   // a porteira inteira do jogo (4 peças)
   else if (!m3 && nome.startsWith('cocho_')) CEN.cochoCheio(C, 0, 0, nome === 'cocho_agua', true);
   else if (!m3) CEN.pecaDoJogo(C, nome, 0, 0);
-  const alto = { poste_rua: [8.5, .72], galinheiro: [5.6, .5], porteira_ferro: [4.2, .5], cocho_comida: [4.6, .5], cocho_agua: [4.6, .5], abrigo_animal: [4.6, .5], placa_pare: [4.6, .62], placa_curva: [4.6, .62] }[nome] || [3.6, .5];
+  const fogo = nome === 'fogueira' ? (await import('./extra/clima2.js')).chama(0) : null; if (fogo) { C.G.add(fogo.m); fogo.em(0, .4, 0); }   // a chama do jogo por cima da brasa
+  const alto = { poste_rua: [8.5, .72], galinheiro: [5.6, .5], porteira_ferro: [6.4, .5], cocho_comida: [4.6, .5], cocho_agua: [4.6, .5], abrigo_animal: [4.6, .5], placa_pare: [4.6, .62], placa_curva: [4.6, .62] }[nome] || [3.6, .5];
   const dx = /^cocho_|^porteira_|^galinheiro$/.test(nome) ? .5 : 0, dz = nome === 'galinheiro' ? .5 : nome === 'porteira_ferro' ? -.5 : 0;   // porteira: na borda norte
-  return { FR: 60, render: f => { soZ(); CEN.tileLuz('#ffffff'); C.show(); if (m3) m3.rotation.y = f / 60 * Math.PI * 2; CEN.camOn(CAM, p.x + dx, p.z + dz, alto[0], alto[1]); } };
+  return { FR: 60, render: f => { soZ(); CEN.tileLuz('#ffffff'); C.show(); if (fogo) fogo.set(f); if (m3) m3.rotation.y = f / 60 * Math.PI * 2; CEN.camOn(CAM, p.x + dx, p.z + dz, alto[0], alto[1]); } };
 }
 
 // vento, tempestade e incêndio do jogo (extra/clima2.js, add_clima.py; 18/12): o mesmo lugar das prévias de clima, 5 s.
