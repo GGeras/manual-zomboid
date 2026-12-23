@@ -173,6 +173,12 @@ export function porteiraFerro(C, i, j, aoLongoDeX = true) {
   return (aoLongoDeX ? [['N', 114, 0, 0], ['N', 115, 1, 0]] : [['W', 113, 0, 0], ['W', 112, 0, 1]]).map(([l, n, di, dj]) => C.face(l, F(n), i + di, j + dj));
 }
 
+// PORTÃO DE TELA do jogo em 3D, duas folhas de 2 ladrilhos (EP63; fixtures_doors_fences_01_66 e _75, malha do jogo): fecha um vão de 4 ladrilhos na borda norte.
+// (x, z) = canto noroeste do vão no mundo. Antes: await PZ.loadIso(). Devolve { g, abre(esq, dir) }: ângulo de cada folha em rad, 0 = fechada, + = para dentro (−z)
+export function portaoTela(raiz, x, z) { const g = new THREE.Group(), E = PZ.porta('cerca_75'), D = PZ.porta('cerca_66'); g.add(E, D); raiz.add(g); g.position.set(x, 0, z); E.position.set(.02, 0, .03); D.position.set(4.05, 0, .03);   // dobradiças nas pontas do vão (a 66 traz o poste)
+ 
+  g.userData.uid = 'portao_tela'; g.updateMatrixWorld(true); return { g, E, D, abre: (e = 0, d = 0) => { E.userData.abrir(e); D.userData.abrir(-d); } }; }
+
 // peças do jogo que são só desenho no mapa (não viram móvel no inventário), para colocar numa cena: objeto.<nome> no catálogo (15/12).
 // [tipo, sprites]: 'pe' = em pé; 'caixa' = ladrilho cheio; 'chao' = pintado no chão; 'grupo' = várias peças num objeto ([sprite, di, dj], di/dj a partir do noroeste)
 // galinheiro = lua/shared/Definitions/animal/HutchDefinitions.lua (hutchhen): base _50, extras _42/_43/_41 e a porta com rampa aberta _46/_47

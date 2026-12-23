@@ -1,0 +1,103 @@
+{
+ "_ajuda": "EP63 (rascunho). Prévia: ferramentas/previa.bat 63",
+ "num": "63",
+ "nome": "A revista vale um nível",
+ "vo": "audio/n63.mp3",
+ "vo_db": 1.5,
+ "musica": "where_is_everyone",
+ "musica_lufs": -33,
+ "sfx": [
+  [
+   "ambientOutsideDayBirds",
+   {
+    "f": 0,
+    "dt": 0
+   },
+   -30,
+   {
+    "ate": {
+     "c": 8,
+     "k": 1
+    },
+    "fin": 0.8,
+    "fout": 1
+   }
+  ],
+  [
+   "ambientOutsideWindyDay",
+   {
+    "f": 0,
+    "dt": 0
+   },
+   -34,
+   {
+    "ate": {
+     "c": 8,
+     "k": 1
+    },
+    "fin": 0.8,
+    "fout": 1
+   }
+  ]
+ ],
+ "pausas": [
+  0.7,
+  1.2,
+  1.0,
+  1.0,
+  1.2,
+  1.2,
+  1.2,
+  0.9,
+  1.3
+ ],
+ "fatos": [
+  "rec-travada",
+  "rec-aprende-fim",
+  "rec-mag-ferraria",
+  "rec-pregos",
+  "rec-nivel-continua",
+  "rec-revista-mao"
+ ],
+ "roteiro": "[curioso] Você juntou sucata, carvão e ferramentas, e acendeu a forja. Mesmo assim, faz zero pregos. Por quê?\n\n[calmo] Porque essa receita vem travada. Ela aparece na lista de criação, mas seu personagem não aprendeu.\nQuem ensina é a revista Ferraria do Dia a Dia, com dezessete receitas. Ferraria é a habilidade de forjar metal.\n\n[sério] Só que você precisa ler até o fim. Se largar no meio, não aprende nada e recomeça do zero.\nLeu tudo? Ainda falta o nível. O prego pede Ferraria nível um, e você está no zero.\n\n[confiante] A saída? Não jogue a revista fora. Com ela no inventário, entre os seus itens, a receita aprendida pede um nível a menos. Só não dá no escuro.\nEntão vá à forja com Martelo de Ferreiro, Pinça de Ferreiro e Ferramenta de Encabeçamento. Use dois carvões e uma sucata de ferro: saem dez pregos.\n\n[animado] Resumindo: leia a revista até o fim, guarde com você e faça seus pregos.\nQual receita travou para você? Manda pra quem joga revista fora.",
+ "capa": {
+  "t": 3.5,
+  "zoom": 1.15,
+  "pos": "50% 55%",
+  "tint": "rgba(0,0,0,.15)",
+  "linhas": [
+   [
+    "REVISTA VALE",
+    "osso"
+   ],
+   [
+    "1 NÍVEL",
+    "amarelo"
+   ]
+  ],
+  "gancho": {
+   "tipo": "selo",
+   "texto": "FERRARIA 0 → 10 PREGOS",
+   "cor": "#FFD166"
+  }
+ },
+ "post": {
+  "titulo": "Como destravar receitas com revistas (B42) | Project Zomboid",
+  "gancho": "Você tem ferro, carvão e forja. E faz zero pregos.",
+  "pontos": [
+   "Receita travada aparece na lista, e a revista ensina",
+   "Largou a leitura no meio? Recomeça do zero",
+   "Revista no inventário: receita aprendida com 1 nível a menos",
+   "Tem revista para conserva, armadilha, gerador e forja"
+  ],
+  "pergunta": "Qual receita travou seu jogo?",
+  "tags": [
+   "pzdicas",
+   "projectzomboidbr",
+   "dicasdejogos",
+   "survivalgame"
+  ],
+  "sem_sufixo": true
+ },
+ "aceitos": []
+}

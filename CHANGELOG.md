@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-23 · bruno (Claude) · EP63 (A revista vale um nível) montado para a 1ª prévia: roupa de ferreiro, luta com martelo, horda no portão. Kit: `horda({ mao: 1 })`, golpe `gesto`, `estar`, `portaoTela()`; Forja Primitiva não sai mais cortada.
 - 2026-12-23 · bruno (Claude) · Tempo real 6: chuva não entra no cômodo fechado (EP ≥ 63); porteira de ferro em 3D; nomes e grupos do catálogo corrigidos (arbustos, varal de couro, portões de garagem); `sandbox_modelos.py` não apaga mais o registro das figuras.
 - 2026-12-23 · bruno (Claude) · Tempo real 5: malha lisa no lugar das caixas (`malhas3d.py`: bueiro, correios, cone, hidrante, barril, poste, arbustos, mesa de piquenique); luz da janela viva no quarto fechado; pé dos zumbis pousa na troca (EP ≥ 63).
 - 2026-12-23 · bruno (Claude) · Tempo real 4: laboratório do mundo (`ep901`), bicho que entra e foge, rastro de sangue do jogo; galinheiro 3D; vaso, pia, armários e balcões inteiros na prévia; traçante visível; chapéus sem prévia vazia; catálogo não reabre móvel sem mudança.

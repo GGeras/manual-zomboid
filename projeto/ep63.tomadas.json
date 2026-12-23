@@ -1,0 +1,1653 @@
+{
+ "_ajuda": "Gerado de roteiros\\ep63-revistas-receitas.md por ferramentas/decupagem.py 63; o bloco ```tomada de cada ficha manda, a tabela completa o que ele não traz; à mão no json só o que o bloco não diz (o gerador não apaga). Lido pelo kit (tomada.js) e pelo ferramentas/conferir_roteiro.py (portão).",
+ "estacao": "verão",
+ "tomadas": [
+  {
+   "T": 0,
+   "titulo": "gancho · tem tudo, faz zero pregos",
+   "fala": "Você juntou sucata, carvão e ferramentas, e acendeu a forja. Mesmo assim, faz zero pregos. Por quê?",
+   "lugar": "cenario.oficinaMetal:patio",
+   "hora": [
+    13.0,
+    13.05
+   ],
+   "luz": "13 h 00 → 13 h 03; sol alto de verão, céu limpo, sombra curta; brasa da forja ao fundo",
+   "acoes": [
+    {
+     "acao": "animacao.s_attack1h2",
+     "de": 0,
+     "alvo": "zumbi.traje_metalworker_m@11.4,18.4"
+    },
+    {
+     "acao": "animacao.s_walkbwdaim1hand",
+     "palavra": "sucata",
+     "alvo": "recua@11.4,18.2"
+    },
+    {
+     "acao": "animacao.s_attack1h",
+     "palavra": "carvão",
+     "alvo": "zumbi.traje_waiter_diner_f@11.4,18.6"
+    },
+    {
+     "acao": "animacao.s_attack1hand02_crithit",
+     "palavra": "forja",
+     "alvo": "zumbi.traje_farmer_m@11.4,17.6"
+    },
+    {
+     "acao": "animacao.s_attack1h3",
+     "palavra": "zero",
+     "alvo": "zumbi.traje_waiter_diner_f@11.4,17.2"
+    },
+    {
+     "acao": "animacao.s_walkbwdaim1hand",
+     "palavra": "quê",
+     "alvo": "recua@11.35,14.5"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "Base.SmithingHammer",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "zumbi.traje_metalworker_m",
+    "zumbi.traje_waiter_diner_f",
+    "zumbi.traje_farmer_m",
+    "zumbi.traje_mechanic_m",
+    "zumbi.traje_honorstudent_f"
+   ],
+   "bicho_acao": "zumbi.traje_metalworker_m",
+   "costas": false,
+   "camera": {
+    "tipo": "alto-desce",
+    "excecao": "vista do alto 1,5 s (C5)",
+    "texto": "abre do alto (oficina e pátio) e desce até o plano aberto que segue o recuo"
+   },
+   "objetos": [
+    {
+     "id": "movel.crafted_01_61",
+     "onde": "forja@10,7",
+     "estado": "brasa acesa"
+    },
+    {
+     "id": "objeto.blacksmithanvil",
+     "onde": "toco@12,8"
+    },
+    {
+     "id": "objeto.ironscrap",
+     "onde": "bigorna@12,8"
+    },
+    {
+     "id": "objeto.charcoal_ground",
+     "onde": "chao@8.2,8.4"
+    },
+    {
+     "id": "objeto.smithinghammer",
+     "onde": "mão direita"
+    },
+    {
+     "id": "jogo:portão de cerca de tela alta (fixtures_doors_fences_01) no vão x 10–14, z 16",
+     "onde": "vão@10-14,16",
+     "estado": "folha esquerda aberta para dentro"
+    },
+    {
+     "id": "zumbi.traje_mechanic_m",
+     "onde": "pátio@10.2,27.4",
+     "estado": "andando para o portão"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "zero",
+     "numeros": [
+      "0"
+     ],
+     "nivel": "A"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.combate_batswing_wav",
+     "causa": "o martelo no ar em cada golpe"
+    },
+    {
+     "id": "som.jogo_b42_melee_hit_small_hammer_heavy_01_ogg",
+     "causa": "o martelo acerta o zumbi"
+    }
+   ],
+   "entra_de": "abertura",
+   "fato": {
+    "ids": [
+     "rec-pregos"
+    ],
+    "conta": "a receita existe e os itens estão ali"
+   },
+   "derivados": [
+    {
+     "numero": "0",
+     "motivo": "sem a receita aprendida, não sai nenhum prego (rec-travada)"
+    }
+   ],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "da abertura para a oficina"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "movel.crafted_01_61",
+     "acesa": true
+    }
+   ],
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "sucata",
+      "onde": "modal",
+      "ve": "Sucata: TEM"
+     },
+     {
+      "palavra": "carvão",
+      "onde": "modal",
+      "ve": "Carvão: TEM"
+     },
+     {
+      "palavra": "forja",
+      "onde": "cena",
+      "ve": "a forja acesa na oficina, no plano do alto",
+      "id": "movel.crafted_01_61"
+     },
+     {
+      "palavra": "zero",
+      "onde": "modal",
+      "ve": "Pregos: 0"
+     }
+    ]
+   },
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 1,
+   "titulo": "fácil · por que não sai: receita travada",
+   "fala": "Porque essa receita vem travada. Ela aparece na lista de criação, mas seu personagem não aprendeu.",
+   "lugar": "cenario.oficinaMetal:portao",
+   "hora": [
+    13.05,
+    13.1
+   ],
+   "luz": "13 h 03 → 13 h 06; sol alto de verão, céu limpo, sombra curta; brasa da forja ao fundo",
+   "acoes": [
+    {
+     "acao": "animacao.s_walkbwdaim1hand",
+     "de": 0,
+     "alvo": "recua@11.35,13.75"
+    },
+    {
+     "acao": "animacao.s_shove",
+     "palavra": "travada",
+     "alvo": "portão@11.8,16"
+    },
+    {
+     "acao": "animacao.s_walkbwdaim1hand",
+     "palavra": "lista",
+     "alvo": "recua@11.35,12.3"
+    },
+    {
+     "acao": "Emote:no",
+     "palavra": "não",
+     "alvo": "camera"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "Base.SmithingHammer",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "zumbi.traje_mechanic_m",
+    "zumbi.traje_honorstudent_f",
+    "zumbi.traje_fossoil_m",
+    "zumbi.traje_chef_m"
+   ],
+   "bicho_acao": "zumbi.traje_constructionworker_m",
+   "costas": false,
+   "camera": {
+    "tipo": "segue",
+    "excecao": null,
+    "texto": "segue: médio no vão, recua junto com ele"
+   },
+   "objetos": [
+    {
+     "id": "jogo:portão de cerca de tela alta (fixtures_doors_fences_01) no vão x 10–14, z 16",
+     "onde": "vão@10-14,16",
+     "estado": "fecha em travada"
+    },
+    {
+     "id": "objeto.smithinghammer",
+     "onde": "mão direita"
+    },
+    {
+     "id": "zumbi.traje_mechanic_m",
+     "onde": "fora do portão@10.7,16.6"
+    },
+    {
+     "id": "zumbi.traje_honorstudent_f",
+     "onde": "fora do portão@11.7,16.6"
+    },
+    {
+     "id": "zumbi.traje_fossoil_m",
+     "onde": "fora do portão@12.7,16.6"
+    },
+    {
+     "id": "zumbi.traje_chef_m",
+     "onde": "fora do portão@13.5,16.6"
+    },
+    {
+     "id": "zumbi.traje_metalworker_m",
+     "onde": "chão@11.4,18.4"
+    },
+    {
+     "id": "zumbi.traje_waiter_diner_f",
+     "onde": "chão@11.4,17.6"
+    },
+    {
+     "id": "zumbi.traje_farmer_m",
+     "onde": "chão@11.4,17.2"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "lista",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.portas_e_janelas_thumpsqueak1_wav",
+     "causa": "o portão de tela fecha"
+    },
+    {
+     "id": "som.portas_e_janelas_thump1_wav",
+     "causa": "os zumbis batem na tela"
+    }
+   ],
+   "entra_de": "corte (mais um zumbi chegou ao vão)",
+   "fato": {
+    "ids": [
+     "rec-travada"
+    ],
+    "conta": "345 das 965 receitas da tabela pedem aprender"
+   },
+   "derivados": [
+    {
+     "numero": "10",
+     "motivo": "nome da receita no jogo: Forjar 10 Pregos"
+    }
+   ],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "passou um instante: outro zumbi no vão"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "movel.crafted_01_61",
+     "acesa": true
+    }
+   ],
+   "exemplo": {
+    "tipo": "termo",
+    "partes": [
+     {
+      "palavra": "travada",
+      "onde": "modal",
+      "ve": "a tag TRAVADA na receita"
+     },
+     {
+      "palavra": "lista",
+      "onde": "modal",
+      "ve": "Forjar 10 Pregos na lista, com a tag TRAVADA"
+     },
+     {
+      "palavra": "aprendeu",
+      "onde": "animacao",
+      "ve": "ele nega com a cabeça enquanto volta"
+     }
+    ]
+   },
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 2,
+   "titulo": "fácil · a revista que ensina",
+   "fala": "Quem ensina é a revista Ferraria do Dia a Dia, com dezessete receitas. Ferraria é a habilidade de forjar metal.",
+   "lugar": "cenario.oficinaMetal:prateleira",
+   "hora": [
+    13.15,
+    13.2
+   ],
+   "luz": "13 h 09 → 13 h 12; sol alto de verão, céu limpo, sombra curta",
+   "acoes": [
+    {
+     "acao": "animacao.s_walknoaim1hand",
+     "de": 0,
+     "alvo": "prateleira@17.3,3.8",
+     "larga": {
+      "item": "Base.SmithingHammer",
+      "mao": "R",
+      "onde": "inventário"
+     }
+    },
+    {
+     "acao": "animacao.s_lootmid",
+     "palavra": "revista",
+     "alvo": "revista@17.3,3",
+     "pega": {
+      "item": "Base.SmithingMag1",
+      "mao": "L"
+     }
+    },
+    {
+     "acao": "Read:book",
+     "palavra": "dezessete",
+     "alvo": "revista na mão esquerda"
+    },
+    {
+     "acao": "Emote:yes",
+     "palavra": "habilidade",
+     "alvo": "camera"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "Base.SmithingHammer",
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "alto",
+    "excecao": null,
+    "texto": "do alto, de 3/4: prateleira inteira e ele de perfil"
+   },
+   "objetos": [
+    {
+     "id": "objeto.magazine",
+     "onde": "prateleira@17.3,3"
+    },
+    {
+     "id": "movel.furniture_shelving_01_26",
+     "onde": "parede@17,3"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "dezessete",
+     "numeros": [
+      "17"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_player_rummage_in_inventory_loop_02_ogg",
+     "causa": "a mão tira a revista da prateleira"
+    },
+    {
+     "id": "som.jogo_b42_player_reading_book_open_01_ogg",
+     "causa": "ele abre a revista"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "rec-mag-ferraria"
+    ],
+    "conta": "LearnedRecipes de Base.SmithingMag1 = 17"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "muda de lugar: sala das prateleiras"
+   },
+   "passagem": null,
+   "fontes": [],
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "revista",
+      "onde": "cena",
+      "ve": "ele tira a revista da prateleira",
+      "id": "objeto.magazine"
+     },
+     {
+      "palavra": "dezessete",
+      "onde": "modal",
+      "ve": "17 RECEITAS"
+     },
+     {
+      "palavra": "habilidade",
+      "onde": "animacao",
+      "ve": "ele confirma com a revista na mão"
+     }
+    ]
+   },
+   "termos": [
+    {
+     "termo": "Ferraria",
+     "explica": "a habilidade de forjar metal",
+     "mostra": "Base.SmithingMag1"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 3,
+   "titulo": "médio · largou no meio, não aprende",
+   "fala": "Só que você precisa ler até o fim. Se largar no meio, não aprende nada e recomeça do zero.",
+   "lugar": "cenario.oficinaMetal:bancada",
+   "hora": [
+    13.35,
+    13.4
+   ],
+   "luz": "13 h 21 → 13 h 24; sol alto de verão, céu limpo, sombra curta",
+   "acoes": [
+    {
+     "acao": "Read:book",
+     "de": 0,
+     "alvo": "revista na mão esquerda"
+    },
+    {
+     "acao": "animacao.s_lootmid",
+     "palavra": "meio",
+     "alvo": "bancada@9,3.1",
+     "larga": {
+      "item": "Base.SmithingMag1",
+      "mao": "L",
+      "onde": "bancada@9,3.1"
+     }
+    },
+    {
+     "acao": "Emote:no",
+     "palavra": "nada",
+     "alvo": "camera"
+    },
+    {
+     "acao": "animacao.s_lootmid",
+     "palavra": "recomeça",
+     "alvo": "revista@9,3.1",
+     "pega": {
+      "item": "Base.SmithingMag1",
+      "mao": "L"
+     }
+    },
+    {
+     "acao": "Read:book",
+     "palavra": "zero",
+     "alvo": "revista na mão esquerda"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": "Base.SmithingMag1"
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "médio de lado; aproxima no \"nada\""
+   },
+   "objetos": [
+    {
+     "id": "movel.location_business_machinery_01_16",
+     "onde": "parede@9,3"
+    },
+    {
+     "id": "objeto.ironingot",
+     "onde": "bancada@9.2,3.05"
+    },
+    {
+     "id": "objeto.magazine",
+     "onde": "mão, bancada@9,3.1 e mão"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "meio",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_player_reading_book_page_flip_01_ogg",
+     "causa": "ele vira a página"
+    },
+    {
+     "id": "som.jogo_b42_player_reading_magazine_close_01_ogg",
+     "causa": "ele fecha e larga a revista"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "rec-aprende-fim"
+    ],
+    "conta": "só complete() chama ReadLiterature; revista não guarda página"
+   },
+   "derivados": [
+    {
+     "numero": "0",
+     "motivo": "a leitura interrompida volta ao começo (rec-aprende-fim)"
+    }
+   ],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "muda de lugar: bancada"
+   },
+   "passagem": null,
+   "fontes": [],
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "fim",
+      "onde": "animacao",
+      "ve": "ele lê a revista"
+     },
+     {
+      "palavra": "meio",
+      "onde": "animacao",
+      "ve": "ele larga a revista na bancada no meio da leitura"
+     },
+     {
+      "palavra": "nada",
+      "onde": "animacao",
+      "ve": "ele nega"
+     },
+     {
+      "palavra": "zero",
+      "onde": "modal",
+      "ve": "a barra volta para o zero e ele reabre do começo"
+     }
+    ]
+   },
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 4,
+   "titulo": "médio · ainda falta o nível",
+   "fala": "Leu tudo? Ainda falta o nível. O prego pede Ferraria nível um, e você está no zero.",
+   "lugar": "cenario.oficinaMetal:bigorna",
+   "hora": [
+    13.7,
+    13.75
+   ],
+   "luz": "13 h 42 → 13 h 45; sol alto de verão, céu limpo, sombra curta; brasa da forja ao fundo",
+   "acoes": [
+    {
+     "acao": "animacao.s_walk",
+     "de": 0,
+     "alvo": "bigorna@12,8.9",
+     "larga": {
+      "item": "Base.SmithingMag1",
+      "mao": "L",
+      "onde": "inventário"
+     }
+    },
+    {
+     "acao": "animacao.s_lootmid",
+     "palavra": "prego",
+     "alvo": "pinça@11.8,8.1",
+     "pega": {
+      "item": "Base.Tongs",
+      "mao": "L"
+     }
+    },
+    {
+     "acao": "Emote:undecided",
+     "palavra": "zero",
+     "alvo": "camera",
+     "larga": {
+      "item": "Base.Tongs",
+      "mao": "L",
+      "onde": "bigorna@11.8,8.1"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": "Base.SmithingMag1"
+   },
+   "quem": [
+    "S",
+    "zumbi.traje_mechanic_m",
+    "zumbi.traje_honorstudent_f",
+    "zumbi.traje_fossoil_m",
+    "zumbi.traje_chef_m"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "alto",
+    "excecao": null,
+    "texto": "do alto, de perfil: bigorna na frente e o portão com os zumbis ao fundo"
+   },
+   "objetos": [
+    {
+     "id": "movel.crafted_01_61",
+     "onde": "forja@10,7",
+     "estado": "brasa acesa"
+    },
+    {
+     "id": "objeto.blacksmithanvil",
+     "onde": "toco@12,8"
+    },
+    {
+     "id": "objeto.ironscrap",
+     "onde": "bigorna@12,8"
+    },
+    {
+     "id": "objeto.tongs",
+     "onde": "bigorna@11.8,8.1"
+    },
+    {
+     "id": "jogo:portão de cerca de tela alta (fixtures_doors_fences_01) no vão x 10–14, z 16",
+     "onde": "vão@10-14,16",
+     "estado": "fechado, com 3 zumbis do lado de fora"
+    },
+    {
+     "id": "zumbi.traje_mechanic_m",
+     "onde": "fora do portão@10.7,16.6"
+    },
+    {
+     "id": "zumbi.traje_honorstudent_f",
+     "onde": "fora do portão@11.7,16.6"
+    },
+    {
+     "id": "zumbi.traje_fossoil_m",
+     "onde": "fora do portão@12.7,16.6"
+    },
+    {
+     "id": "zumbi.traje_chef_m",
+     "onde": "fora do portão@13.5,16.6"
+    },
+    {
+     "id": "zumbi.traje_metalworker_m",
+     "onde": "chão@11.4,18.4"
+    },
+    {
+     "id": "zumbi.traje_waiter_diner_f",
+     "onde": "chão@11.4,17.6"
+    },
+    {
+     "id": "zumbi.traje_farmer_m",
+     "onde": "chão@11.4,17.2"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "um",
+     "numeros": [
+      "1",
+      "0"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_player_rummage_in_inventory_loop_02_ogg",
+     "causa": "a mão pega a pinça"
+    },
+    {
+     "id": "som.portas_e_janelas_thump1_wav",
+     "causa": "os zumbis batem no portão fechado"
+    }
+   ],
+   "entra_de": "corte (leu até o fim e voltou à bigorna)",
+   "fato": {
+    "ids": [
+     "rec-pregos",
+     "rec-nivel-continua"
+    ],
+    "conta": "SkillRequired = Blacksmith:1"
+   },
+   "derivados": [
+    {
+     "numero": "0",
+     "motivo": "exemplo: personagem sem nenhum nível de Ferraria"
+    }
+   ],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "terminou de ler e voltou à bigorna"
+   },
+   "passagem": "terminou de ler: dez minutos de jogo",
+   "fontes": [
+    {
+     "id": "movel.crafted_01_61",
+     "acesa": true
+    }
+   ],
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "prego",
+      "onde": "animacao",
+      "ve": "ele pega a pinça para forjar"
+     },
+     {
+      "palavra": "um",
+      "onde": "modal",
+      "ve": "PEDE 1"
+     },
+     {
+      "palavra": "zero",
+      "onde": "modal",
+      "ve": "VOCÊ TEM 0"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "passagem",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 5,
+   "titulo": "extra · a revista vale um nível",
+   "fala": "A saída? Não jogue a revista fora. Com ela no inventário, entre os seus itens, a receita aprendida pede um nível a menos. Só não dá no escuro.",
+   "lugar": "cenario.oficinaMetal:bigorna",
+   "hora": [
+    13.95,
+    14.0
+   ],
+   "luz": "13 h 57 → 14 h 00; sol alto de verão, céu limpo, sombra curta; brasa da forja ao fundo",
+   "acoes": [
+    {
+     "acao": "Emote:no",
+     "palavra": "Não",
+     "alvo": "camera"
+    },
+    {
+     "acao": "animacao.s_lootmid",
+     "palavra": "inventário",
+     "alvo": "jaqueta",
+     "larga": {
+      "item": "Base.SmithingMag1",
+      "mao": "L",
+      "onde": "inventário"
+     }
+    },
+    {
+     "acao": "animacao.s_walk",
+     "alvo": "carvão@8.6,8.8"
+    },
+    {
+     "acao": "animacao.s_lootlow",
+     "palavra": "receita",
+     "alvo": "carvão@8.2,8.4",
+     "pega": {
+      "item": "Base.Charcoal",
+      "mao": "L"
+     },
+     "larga": {
+      "item": "Base.Charcoal",
+      "mao": "L",
+      "onde": "inventário"
+     }
+    },
+    {
+     "acao": "animacao.s_walk",
+     "palavra": "um",
+     "alvo": "bigorna@12,8.9",
+     "pega": {
+      "item": "Base.SmithingHammer",
+      "mao": "R"
+     }
+    },
+    {
+     "acao": "animacao.s_lootmid",
+     "palavra": "escuro",
+     "alvo": "pinça@11.8,8.1",
+     "pega": {
+      "item": "Base.Tongs",
+      "mao": "L"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": "Base.SmithingMag1"
+   },
+   "quem": [
+    "S",
+    "zumbi.traje_mechanic_m",
+    "zumbi.traje_honorstudent_f",
+    "zumbi.traje_fossoil_m",
+    "zumbi.traje_chef_m"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "segue",
+    "excecao": null,
+    "texto": "segue: da revista na mão ao carvão e de volta à bigorna, portão aparecendo ao fundo"
+   },
+   "objetos": [
+    {
+     "id": "movel.crafted_01_61",
+     "onde": "forja@10,7",
+     "estado": "brasa acesa"
+    },
+    {
+     "id": "objeto.blacksmithanvil",
+     "onde": "toco@12,8"
+    },
+    {
+     "id": "objeto.ironscrap",
+     "onde": "bigorna@12,8"
+    },
+    {
+     "id": "objeto.charcoal_ground",
+     "onde": "chao@8.2,8.4"
+    },
+    {
+     "id": "objeto.smithinghammer",
+     "onde": "inventário e depois mão"
+    },
+    {
+     "id": "objeto.tongs",
+     "onde": "bigorna@11.8,8.1"
+    },
+    {
+     "id": "objeto.magazine",
+     "onde": "mão e depois inventário"
+    },
+    {
+     "id": "jogo:portão de cerca de tela alta (fixtures_doors_fences_01) no vão x 10–14, z 16",
+     "onde": "vão@10-14,16",
+     "estado": "fechado, com 3 zumbis do lado de fora"
+    },
+    {
+     "id": "zumbi.traje_mechanic_m",
+     "onde": "fora do portão@10.7,16.6"
+    },
+    {
+     "id": "zumbi.traje_honorstudent_f",
+     "onde": "fora do portão@11.7,16.6"
+    },
+    {
+     "id": "zumbi.traje_fossoil_m",
+     "onde": "fora do portão@12.7,16.6"
+    },
+    {
+     "id": "zumbi.traje_chef_m",
+     "onde": "fora do portão@13.5,16.6"
+    },
+    {
+     "id": "zumbi.traje_metalworker_m",
+     "onde": "chão@11.4,18.4"
+    },
+    {
+     "id": "zumbi.traje_waiter_diner_f",
+     "onde": "chão@11.4,17.6"
+    },
+    {
+     "id": "zumbi.traje_farmer_m",
+     "onde": "chão@11.4,17.2"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "um",
+     "numeros": [
+      "1"
+     ],
+     "nivel": "A"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_player_reading_magazine_close_01_ogg",
+     "causa": "ele fecha e guarda a revista"
+    },
+    {
+     "id": "som.jogo_b42_player_rummage_in_inventory_loop_02_ogg",
+     "causa": "ele junta o carvão e pega a pinça"
+    },
+    {
+     "id": "som.portas_e_janelas_thump1_wav",
+     "causa": "os zumbis batem no portão"
+    }
+   ],
+   "entra_de": "corte (tirou a revista do inventário)",
+   "fato": {
+    "ids": [
+     "rec-revista-mao"
+    ],
+    "conta": "nível pedido − nível atual = 1"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "muda de lugar e de assunto"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "movel.crafted_01_61",
+     "acesa": true
+    }
+   ],
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "Não",
+      "onde": "animacao",
+      "ve": "ele nega com a revista na mão"
+     },
+     {
+      "palavra": "inventário",
+      "onde": "animacao",
+      "ve": "ele guarda a revista"
+     },
+     {
+      "palavra": "receita",
+      "onde": "animacao",
+      "ve": "ele junta o carvão da receita"
+     },
+     {
+      "palavra": "um",
+      "onde": "modal",
+      "ve": "1 NÍVEL A MENOS"
+     }
+    ]
+   },
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 6,
+   "titulo": "extra · os dez pregos",
+   "fala": "Então vá à forja com Martelo de Ferreiro, Pinça de Ferreiro e Ferramenta de Encabeçamento. Use dois carvões e uma sucata de ferro: saem dez pregos.",
+   "lugar": "cenario.oficinaMetal:bigorna",
+   "hora": [
+    14.1,
+    14.15
+   ],
+   "luz": "14 h 06 → 14 h 09; sol alto de verão, céu limpo, sombra curta; brasa da forja ao fundo",
+   "acoes": [
+    {
+     "acao": "TA:HammerMetalStanding",
+     "de": 0,
+     "alvo": "bigorna@12,8"
+    },
+    {
+     "acao": "Emote:yes",
+     "palavra": "pregos",
+     "alvo": "pregos@12.2,8"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "Base.SmithingHammer",
+    "L": "Base.Tongs"
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "fechado de perfil no martelo e na bigorna"
+   },
+   "objetos": [
+    {
+     "id": "movel.crafted_01_61",
+     "onde": "forja@10,7",
+     "estado": "brasa acesa"
+    },
+    {
+     "id": "objeto.blacksmithanvil",
+     "onde": "toco@12,8"
+    },
+    {
+     "id": "objeto.ironscrap",
+     "onde": "bigorna@12,8"
+    },
+    {
+     "id": "objeto.charcoal_ground",
+     "onde": "chao@8.2,8.4"
+    },
+    {
+     "id": "objeto.headertool",
+     "onde": "chão@12.9,9.1"
+    },
+    {
+     "id": "objeto.nails",
+     "onde": "bigorna@12.2,8",
+     "estado": "surge em \"saem\", no fim da ação"
+    },
+    {
+     "id": "objeto.tongs",
+     "onde": "mão esquerda"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "dez",
+     "numeros": [
+      "2",
+      "1",
+      "10"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_player_crafting_smash_metal_dry_01_ogg",
+     "causa": "cada batida do martelo na bigorna"
+    },
+    {
+     "id": "som.jogo_b42_player_crafting_smash_metal_stop_01_ogg",
+     "causa": "fim da receita: surgem os pregos"
+    }
+   ],
+   "entra_de": "corte (pegou a pinça da bigorna)",
+   "fato": {
+    "ids": [
+     "rec-pregos",
+     "rec-revista-mao"
+    ],
+    "conta": "2 carvões + 1 sucata = 10 pregos"
+   },
+   "derivados": [],
+   "ficha": {
+    "palavra": "dois",
+    "item": "Base.Nails"
+   },
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "passa um instante: começa a martelar"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "movel.crafted_01_61",
+     "acesa": true
+    }
+   ],
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "carvões",
+      "onde": "cena",
+      "ve": "o carvão que a receita gasta",
+      "id": "objeto.charcoal_ground"
+     },
+     {
+      "palavra": "sucata",
+      "onde": "cena",
+      "ve": "a sucata na bigorna, sob o martelo",
+      "id": "objeto.ironscrap"
+     },
+     {
+      "palavra": "dez",
+      "onde": "modal",
+      "ve": "Pregos: 10"
+     },
+     {
+      "palavra": "pregos",
+      "onde": "cena",
+      "ve": "os pregos surgem na bigorna",
+      "id": "objeto.nails"
+     }
+    ]
+   },
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "ficha",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 7,
+   "titulo": "fecho · regra que paga o gancho",
+   "fala": "Resumindo: leia a revista até o fim, guarde com você e faça seus pregos.",
+   "lugar": "cenario.oficinaMetal:bigorna",
+   "hora": [
+    14.2,
+    14.25
+   ],
+   "luz": "14 h 12 → 14 h 15; sol alto de verão, céu limpo, sombra curta; brasa da forja ao fundo",
+   "acoes": [
+    {
+     "acao": "animacao.s_lootmid",
+     "de": 0,
+     "alvo": "bigorna@12,8",
+     "larga": {
+      "item": "Base.SmithingHammer",
+      "mao": "R",
+      "onde": "bigorna@12.3,8"
+     }
+    },
+    {
+     "acao": "Read:book",
+     "palavra": "leia",
+     "alvo": "revista na mão esquerda",
+     "pega": {
+      "item": "Base.SmithingMag1",
+      "mao": "L"
+     },
+     "larga": {
+      "item": "Base.Tongs",
+      "mao": "L",
+      "onde": "bigorna@11.8,8.1"
+     }
+    },
+    {
+     "acao": "animacao.s_lootmid",
+     "palavra": "guarde",
+     "alvo": "jaqueta",
+     "larga": {
+      "item": "Base.SmithingMag1",
+      "mao": "L",
+      "onde": "inventário"
+     }
+    },
+    {
+     "acao": "animacao.s_lootmid",
+     "palavra": "pregos",
+     "alvo": "pregos@12.2,8",
+     "pega": {
+      "item": "Base.SmithingHammer",
+      "mao": "R"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "Base.SmithingHammer",
+    "L": "Base.Tongs"
+   },
+   "quem": [
+    "S",
+    "zumbi.traje_mechanic_m",
+    "zumbi.traje_honorstudent_f",
+    "zumbi.traje_fossoil_m",
+    "zumbi.traje_chef_m"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "médio, de frente, pregos na bigorna no terço esquerdo"
+   },
+   "objetos": [
+    {
+     "id": "movel.crafted_01_61",
+     "onde": "forja@10,7",
+     "estado": "brasa acesa"
+    },
+    {
+     "id": "objeto.blacksmithanvil",
+     "onde": "toco@12,8"
+    },
+    {
+     "id": "objeto.nails",
+     "onde": "bigorna@12.2,8"
+    },
+    {
+     "id": "objeto.smithinghammer",
+     "onde": "bigorna@12.3,8 e mão"
+    },
+    {
+     "id": "objeto.tongs",
+     "onde": "bigorna@11.8,8.1"
+    },
+    {
+     "id": "objeto.magazine",
+     "onde": "mão e inventário"
+    },
+    {
+     "id": "jogo:portão de cerca de tela alta (fixtures_doors_fences_01) no vão x 10–14, z 16",
+     "onde": "vão@10-14,16",
+     "estado": "fechado, com 3 zumbis do lado de fora"
+    },
+    {
+     "id": "zumbi.traje_mechanic_m",
+     "onde": "fora do portão@10.7,16.6"
+    },
+    {
+     "id": "zumbi.traje_honorstudent_f",
+     "onde": "fora do portão@11.7,16.6"
+    },
+    {
+     "id": "zumbi.traje_fossoil_m",
+     "onde": "fora do portão@12.7,16.6"
+    },
+    {
+     "id": "zumbi.traje_chef_m",
+     "onde": "fora do portão@13.5,16.6"
+    },
+    {
+     "id": "zumbi.traje_metalworker_m",
+     "onde": "chão@11.4,18.4"
+    },
+    {
+     "id": "zumbi.traje_waiter_diner_f",
+     "onde": "chão@11.4,17.6"
+    },
+    {
+     "id": "zumbi.traje_farmer_m",
+     "onde": "chão@11.4,17.2"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "fim",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_player_reading_magazine_close_01_ogg",
+     "causa": "ele fecha e guarda a revista"
+    },
+    {
+     "id": "som.jogo_b42_player_rummage_in_inventory_loop_02_ogg",
+     "causa": "a mão junta os pregos"
+    }
+   ],
+   "entra_de": "corte (terminou a receita)",
+   "fato": {
+    "ids": [
+     "rec-aprende-fim",
+     "rec-revista-mao",
+     "rec-pregos"
+    ],
+    "conta": "resumo"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "terminou a receita"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "movel.crafted_01_61",
+     "acesa": true
+    }
+   ],
+   "exemplo": {
+    "tipo": "recap",
+    "partes": [
+     {
+      "palavra": "fim",
+      "onde": "modal",
+      "ve": "LEIA ATÉ O FIM"
+     },
+     {
+      "palavra": "guarde",
+      "onde": "animacao",
+      "ve": "ele põe a revista no inventário"
+     },
+     {
+      "palavra": "pregos",
+      "onde": "cena",
+      "ve": "os dez pregos na bigorna, que ele junta",
+      "id": "objeto.nails"
+     }
+    ]
+   },
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 8,
+   "titulo": "fecho · pergunta e envio",
+   "fala": "Qual receita travou para você? Manda pra quem joga revista fora.",
+   "lugar": "cenario.oficinaMetal:patio",
+   "hora": [
+    14.25,
+    14.3
+   ],
+   "luz": "14 h 15 → 14 h 18; sol alto de verão, céu limpo, sombra curta; brasa da forja ao fundo",
+   "acoes": [
+    {
+     "acao": "animacao.s_walkbwdaim1hand",
+     "de": 0,
+     "alvo": "recua@11.6,9.8"
+    },
+    {
+     "acao": "Emote:wavehi",
+     "palavra": "Manda",
+     "alvo": "camera"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "Base.SmithingHammer",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "zumbi.traje_mechanic_m",
+    "zumbi.traje_honorstudent_f",
+    "zumbi.traje_fossoil_m",
+    "zumbi.traje_chef_m"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "sobe",
+    "excecao": null,
+    "texto": "médio de frente; sobe no fim e segura 1 s"
+   },
+   "objetos": [
+    {
+     "id": "movel.crafted_01_61",
+     "onde": "forja@10,7",
+     "estado": "brasa acesa"
+    },
+    {
+     "id": "objeto.blacksmithanvil",
+     "onde": "toco@12,8"
+    },
+    {
+     "id": "objeto.smithinghammer",
+     "onde": "mão direita"
+    },
+    {
+     "id": "objeto.tongs",
+     "onde": "bigorna@11.8,8.1"
+    },
+    {
+     "id": "jogo:portão de cerca de tela alta (fixtures_doors_fences_01) no vão x 10–14, z 16",
+     "onde": "vão@10-14,16",
+     "estado": "fechado, com 3 zumbis do lado de fora"
+    },
+    {
+     "id": "zumbi.traje_mechanic_m",
+     "onde": "fora do portão@10.7,16.6"
+    },
+    {
+     "id": "zumbi.traje_honorstudent_f",
+     "onde": "fora do portão@11.7,16.6"
+    },
+    {
+     "id": "zumbi.traje_fossoil_m",
+     "onde": "fora do portão@12.7,16.6"
+    },
+    {
+     "id": "zumbi.traje_chef_m",
+     "onde": "fora do portão@13.5,16.6"
+    },
+    {
+     "id": "zumbi.traje_metalworker_m",
+     "onde": "chão@11.4,18.4"
+    },
+    {
+     "id": "zumbi.traje_waiter_diner_f",
+     "onde": "chão@11.4,17.6"
+    },
+    {
+     "id": "zumbi.traje_farmer_m",
+     "onde": "chão@11.4,17.2"
+    },
+    {
+     "id": "objeto.magazine",
+     "onde": "inventário"
+    }
+   ],
+   "modais": [],
+   "sem_modal": "sem modal: pergunta ao público, sem dado novo",
+   "sons": [
+    {
+     "id": "som.portas_e_janelas_thump1_wav",
+     "causa": "os zumbis batem no portão"
+    },
+    {
+     "id": "som.personagem_pz_footsteps_concrete_01_wav",
+     "causa": "os passos dele recuando"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [],
+    "conta": "pergunta"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "muda de lugar: frente da oficina"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "movel.crafted_01_61",
+     "acesa": true
+    }
+   ],
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "receita",
+      "onde": "cena",
+      "ve": "a bigorna da receita atrás dele",
+      "id": "objeto.blacksmithanvil"
+     },
+     {
+      "palavra": "Manda",
+      "onde": "animacao",
+      "ve": "ele acena, recuando"
+     }
+    ]
+   },
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "sons",
+    "transicao"
+   ]
+  }
+ ]
+}
