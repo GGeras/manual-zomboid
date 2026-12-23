@@ -171,4 +171,6 @@ Origem: **P** = pedido, **A** = autoanálise.
 | todos | Bruno | "animações mais fluidas nas transições", "não um mundo parado artificial" | motor + P32 | O jogo já tinha as passagens e o kit não usava. `fluido.js`, `junto()`, `corpo()`, `elenco.js` e `sequencia.py` (`portoes.md` §9). |
 | todos | Claude | andar ↔ parado com `s_idletowalk` e `s_walktostop` | medido e descartado | O tranco p95 subiu de 3,0 para 4,1 cm/quadro²; o jogo também só mistura nesse par. |
 | todos | Bruno | "melhorar ainda mais o realismo, tempo real" | motor + P33 + portão | Medido: EP60 tinha 0,7% do quadro vivo em volta dele (27 de 29 trechos parados), EP61 26,5%. Com `mundo.js` o EP60 vai a 26,0%. |
+| todos | Bruno | "rode todas as frentes" do tempo real (23/12) | motor | `passante.js`, `fica()`, item largado que continua, pé que pisa na troca (acima de 2 cm: 38 → 31 e 76 → 64 casos) e fogueira 3D. EP60 e EP61 sem mudança. |
+| todos | Jose | fogueira, hidrante, placas e poste: "adapte o objeto para 3D" | catálogo | Peças em 3D com o desenho do jogo (`moveis3d.py`, bloco "peças de rua redondas"). EP ≤ 62 segue com o desenho de antes (`em3d` em `cenarios.js`). |
 | todos | Claude | o golpe com o taco "dá tranco" (29,2 cm/quadro²) | não é defeito | O clipe puro do jogo tem 33,3 no mesmo golpe: é a força da pancada. |

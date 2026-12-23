@@ -190,7 +190,12 @@ export const PECAS_3D = {
   caixa_correio: 'street_decoration_01_18', caixa_correio_azul: 'street_decoration_01_8', cone_transito: 'street_decoration_01_26',
   barril_transito: 'street_decoration_01_27', barreira_concreto: 'street_decoration_01_28', bueiro: 'street_decoration_01_15',
   cocho_comida: 'cocho_comida', cocho_agua: 'cocho_agua',
+  hidrante: 'street_decoration_01_12', poste_rua: 'lighting_outdoor_01_1', placa_pare: 'street_decoration_01_0', placa_curva: 'street_roadsigns_01_9',
+  fogueira: 'camping_01_5',
 };
+// peças que ganharam 3D em 23/12: episódio até o 62 (publicado ou em montagem) segue com o desenho de antes; daí em diante, Sandbox e catálogo usam o 3D
+const PECA_NOVA = /^(hidrante|poste_rua|placa_pare|placa_curva|fogueira)$/, epN = () => +((/ep(\d+)\.html/.exec(typeof location === 'undefined' ? '' : location.pathname) || [])[1] || 99);
+export const em3d = nome => !!PECAS_3D[nome] && (!PECA_NOVA.test(nome) || epN() >= 63);
 export function peca3d(C, nome, i, j) { return C.peca3d(PECAS_3D[nome], i, j); }
 export function pecaDoJogo(C, nome, i, j, o = {}) {
   const [tipo, l] = PECAS_JOGO[nome], n = l[(o.v || 0) % l.length];

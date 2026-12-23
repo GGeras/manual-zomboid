@@ -30,7 +30,7 @@ function agua(m) { if (OK.has(m)) return; OK.add(m); const ant = m.onBeforeCompi
 const BRASA = ligado() ? await new THREE.TextureLoader().loadAsync('assets/tiles/camping_01_5.png').then(t => { t.colorSpace = THREE.SRGBColorSpace; return t; }, () => null) : null;
 export const tremorFogo = f => ligado() ? .88 + .07 * Math.sin(f * .37) + .05 * Math.sin(f * .83 + 1.7) : 1;
 function fogueira(m, n) { if (BRASA && m.userData.tile === 'camping_01_4') m.traverse(x => { if (x.isMesh && x.material.map) { const b = BRASA.clone(); b.flipY = x.material.map.flipY; b.magFilter = x.material.map.magFilter; b.minFilter = x.material.map.minFilter; b.generateMipmaps = x.material.map.generateMipmaps; b.needsUpdate = true; x.material = x.material.clone(); x.material.map = b; } });
-  const c = CL2.chama(n * 11), p = m.getWorldPosition(new THREE.Vector3()); m.parent.add(c.m); m.parent.worldToLocal(p); c.em(p.x, p.y + .1, p.z); return { m, c }; }
+  const c = CL2.chama(n * 11), p = m.getWorldPosition(new THREE.Vector3()); m.parent.add(c.m); m.parent.worldToLocal(p); c.em(p.x, p.y + (m.isGroup ? .4 : .1), p.z); return { m, c }; }
 
 // cortina: presa em cima, a barra anda de leve no plano da parede (EP.mundo.cortina: 0..1, 0 = janela fechada sem corrente de ar)
 const _c = new THREE.Matrix4(), _bx = new THREE.Box3();
@@ -48,7 +48,7 @@ const luzTV = f => TVS.forEach((t, n) => { let v = t.obj; while (v && v.visible)
 
 const LISTA = new WeakMap();
 const partes = mp => { let r = LISTA.get(mp); if (r) return r; const aguas = [], plantas = [], fogos = [], cortinas = [];
-  for (const C of [mp.C, mp.lugar]) if (C && C.G) { C.G.traverse(m => { if (m.userData.agua && m.material) aguas.push(m); if (m.isMesh && /^camping_01_[45]$/.test(m.userData.tile || '')) fogos.push(m); if (/^fixtures_windows_curtains/.test(m.userData.tile || '') && m.parent.userData.tile !== m.userData.tile) cortinas.push(m); }); C.G.children.forEach(g => { if (PLANTA3D.test(g.userData.itemMapa || g.userData.item || '')) plantas.push(g); }); }
+  for (const C of [mp.C, mp.lugar]) if (C && C.G) { C.G.traverse(m => { if (m.userData.agua && m.material) aguas.push(m); if ((m.isMesh || m.isGroup) && /^camping_01_[45]$/.test(m.userData.tile || '')) fogos.push(m); if (/^fixtures_windows_curtains/.test(m.userData.tile || '') && m.parent.userData.tile !== m.userData.tile) cortinas.push(m); }); C.G.children.forEach(g => { if (PLANTA3D.test(g.userData.itemMapa || g.userData.item || '')) plantas.push(g); }); }
   LISTA.set(mp, r = { aguas, plantas, cortinas, fogos: [...new Map(fogos.map(m => { const p = m.getWorldPosition(new THREE.Vector3()); return [p.x.toFixed(1) + ',' + p.z.toFixed(1), m]; })).values()].map(fogueira) }); return r; };
 /** Um quadro do lugar vivo. Chamado pelo rodar() do kit a cada quadro, depois da tomada (o mapa só aparece quando ela o mostra). */
 export function mundoVivo(f) { if (!ligado()) return; const mapas = (window.__MAPAS || []).filter(m => m.C && m.C.G.visible !== false); if (!mapas.length) return;
