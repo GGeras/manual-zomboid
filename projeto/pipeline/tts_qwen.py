@@ -47,7 +47,14 @@ def cortes(w, sr, n):
     q = int(0.01 * sr); rms = np.sqrt(np.mean(w[:len(w) // q * q].reshape(-1, q) ** 2, axis=1)); res = []
     for i in range(n - 1):
         fim = [hyp[par[k]][2] for k, r in enumerate(ref) if r[1] == i and k in par]
-        ini = [hyp[par[k]][1] for k, r in enumerate(ref) if r[1] == i + 1 and k in par]
+        # 23/12 (EP62: Whisper não casou "Abra a aba Saúde e clique" e o corte caiu no meio da fala): se a 1ª palavra casada da fala seguinte
+        # não é a 1ª dela, volta no áudio o mesmo número de palavras que ficaram sem casar
+        k0 = next((k for k, r in enumerate(ref) if r[1] == i + 1 and k in par), None)
+        ini = []
+        if k0 is not None and fim:
+            j = par[k0] - (k0 - next(k for k, r in enumerate(ref) if r[1] == i + 1))
+            j = max(j, max(par[k] for k, r in enumerate(ref) if r[1] == i and k in par) + 1)
+            ini = [hyp[min(j, par[k0])][1]]
         if not fim or not ini: return None
         a, b = int(fim[-1] * 100), max(int(ini[0] * 100), int(fim[-1] * 100) + 1)
         # 20/12 (EP60: "pesa | um quilo e quatrocentos"): número dito por extenso e escrito em algarismo pelo Whisper não casa, a última palavra
