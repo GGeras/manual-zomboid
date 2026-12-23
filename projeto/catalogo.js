@@ -35,7 +35,9 @@ const TEX = {
 const TEX_VESTIR = { greave_l: 'greaves_left', greave_r: 'greaves_right', M_alicepack: 'alicepack_green', M_chestrig: 'chestrig', M_codpiece: 'codpiece_metal', M_cuirass: 'cuirass_metal', M_cuirassfull: 'cuirass_coatofplates', M_framepack3: 'craftedframepack_lrg3', M_garbagehand: 'garbagebag_hand', M_gorget: 'gorget_metal', M_necklace_crucifix: 'necklacecrucifix', M_satchel: 'satchel_leather', shoulderpad_l: 'metalshoulderpads', shoulderpad_r: 'metalshoulderpads', vambrace_l: 'vambrace', vambrace_r: 'vambrace', vambracefull_l: 'vambracefullmetal', vambracefull_r: 'vambracefullmetal' };
 // revisão 17/12 (Jose: "render erro"): as demais peças do EP44 e a jaqueta acolchoada (textureChoices do clothingItem do jogo)
 const TEX_VESTIR2 = { M_bulletvest: 'vest_bulletcamogreen', M_catchervest: 'vest_catchervest_blue', M_icehockeygloves: 'icehockeygloves_black', M_jacketleather: 'jacketlong_brownleather', M_jacketpadded: 'paddedjacket', M_suittrousers: 'suittrousersmesh_sheepskin' };
-const texDe = n => TEX_VESTIR2[n] || TEX_VESTIR[n] || TEX[n] || (/^[mf]_hair/i.test(n) ? (n.startsWith('F_') ? 'f_hair_brown' : 'hairshort') : n);
+// chapéus do jogo (23/12: a prévia saía vazia por falta do par de textura)
+const TEX_CHAPEU = { baseballcap: 'baseballcapgreen', bonniehat: 'bonniehat_camoolivedrab', rainhat: 'fishermanrainhat', woolyhat: 'woolyhat_white', cowboyhat: 'cowboyhat_brown' };
+const texDe = n => TEX_CHAPEU[n] || TEX_VESTIR2[n] || TEX_VESTIR[n] || TEX[n] || (/^[mf]_hair/i.test(n) ? (n.startsWith('F_') ? 'f_hair_brown' : 'hairshort') : n);
 
 // ângulo do 1º quadro (rad a mais) de quem começava mostrando o verso em branco (revisão 17/12, Jose: cartão "textura faltando"; no jogo o verso é branco)
 const GIRO_INI = { card_birthday: Math.PI };
@@ -53,6 +55,7 @@ function giro(n, cat) {
   if (cat === 'veiculo') o = PZ.vehicle(n.replace('car_', ''));
   else if (/^a_/.test(n)) o = PZ.animal(n);
   else o = PZ.itemModel(n, texDe(n));
+  if (TEX_CHAPEU[n]) o.rotation.z -= Math.PI / 2;   // a malha vem deitada (osso da cabeça): copa para cima
   const g = new THREE.Group(); g.add(o); scene.add(g);
   const bb = new THREE.Box3().setFromObject(g), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
   o.position.x -= c.x; o.position.z -= c.z; o.position.y -= bb.min.y;

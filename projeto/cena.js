@@ -86,7 +86,7 @@ function pecaDeCodigo(nome, C, i, j, CN, SETS, VG, o = {}) {
   if (nome.startsWith('plantio_')) { const s = spriteVegetal(VG, nome, o.anim); return o.d3 ? VG.cruzadas(C, i, j, [s]) : C.placa(s, i, j, { fz: .3 }); }   // na câmera do jogo, o desenho inteiro de frente
   if (nome.startsWith('veg_') || nome.startsWith('grupo_')) return VG.doGrupo(C, i, j, nome.slice(nome.indexOf('_') + 1), spriteVegetal(VG, nome, o.anim), o.d3);   // em pé (veg_) ou no chão (grupo_: folhas, rachadura, lixo, feno)
   if (nome === 'porteira_ferro') { const r = (o.rot % 4 + 4) % 4; return CN.porteiraFerro(C, o.x + (r === 1), o.z + (r === 2), r % 2 === 0); }   // giro 0 = borda norte, 1 leste, 2 sul, 3 oeste
-  if (CN.em3d(nome)) return CN.peca3d(C, nome, i, j);
+  if (CN.em3d(nome)) { const g = nome === 'galinheiro' ? .5 : 0; return CN.peca3d(C, nome, g ? o.x + g : i, g ? o.z + g : j); }   // 2 x 2: âncora no ladrilho noroeste
   if (nome === 'cocho_comida' || nome === 'cocho_agua') return CN.cochoCheio(C, o.x, o.z, nome === 'cocho_agua', o.rot % 2 === 0, o.d3);
   if (CN.PECAS_JOGO[nome]) { const g = CN.PECAS_JOGO[nome][0] === 'grupo'; return CN.pecaDoJogo(C, nome, g ? o.x : i, g ? o.z : j, { v: +o.anim || 0, d3: o.d3 }); }
   if (nome === 'ARBUSTO') return CN.arbusto3d(C, i, j, CN.ARBUSTO[k % CN.ARBUSTO.length]);
