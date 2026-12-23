@@ -44,7 +44,7 @@ novo('e62mat1', 'movel.recreational_sports_01_35', 20.6, 13.4, { d: 2 });
 novo('e62bolsa', 'objeto.duffelbag_ground', 18.1, 14.3);
 novo('e62cantil', 'objeto.canteenclay_ground', 18.6, 14.5);
 novo('e62bola', 'objeto.soccerball', 26.9, 11.2);
-novo('e62d1', 'objeto.dumbbell', 23.95, 13.75);
+novo('e62d1', 'objeto.dumbbell', 24.25, 13.75);
 // paredes altas nos quatro lados; a porta dupla (moldura do jogo sem pilar no meio) fica na parede sul
 PAREDES.tijolo_dd1 = { ...PAREDES.tijolo, pn: 'walls_exterior_house_01_dd1' };
 PAREDES.tijolo_dd2 = { ...PAREDES.tijolo, pn: 'walls_exterior_house_01_dd2' };
@@ -78,7 +78,7 @@ const corpos = f => LUGAR_CORPO.forEach(([p, ry, clip], i) => { zumbiEm(CORPOS[i
 
 // ---------- pontos ----------
 const FRENTE = Math.PI / 4, SUL = 0, NORTE = Math.PI;
-const MAT = P(23, 13.5), H = P(23.55, 13.75), D = P(25.2, 13.8);
+const MAT = P(23, 13.5), H = P(23.85, 13.75), D = P(25.2, 13.8);
 const { fechado: FE, medio: ME, aberto: AB, geral: GE } = PLANO;
 const camera = (c, x, z, h) => camOn(c, x, z, h, .45);
 const zoom = (lf, len, a, b) => a * Math.pow(b / a, sm(lf / len));
@@ -120,15 +120,13 @@ const TOMADAS = [
     seq(lf, f, MAT, SUL, [[0, 's_pushup_loop', { loop: true, vel: .8 }]], { novo: true, semGesto: true });
     for (let q = 6; q < len; q += 45) gemer(q); [14, 50].forEach((q, i) => batida(q, -22, 2 + i));
     camera(c, lerp(MAT.x + 1.3, MAT.x, k), lerp(MAT.z + 1.6, MAT.z + .5, k), zoom(lf, 100, GE, ME)); },
-  // T1: dois golpes de taco (Força) e depois uma volta correndo pela sala (Aptidão Física)
+  // T1: dois golpes de taco no lugar (Força); depois baixa o taco e respira (Aptidão Física)
   (lf, f, len, c) => { hora(8.1, 8.2); base(f);
-    const tg = palavra(1, 'golpe') - 8, tp = palavra(1, 'peso') - 8, ta = palavra(1, 'Aptidão') - 4;
-    const A1 = P(22.2, 14.2), B1 = P(22.4, 12.4), C1 = P(25.4, 12.4), D1 = P(25.6, 14.1);
-    const { p, ry } = trilho(lf, [[0, A1, FRENTE], [ta, A1], [ta + 34, B1], [ta + 80, C1], [ta + 106, D1], [len, MAT]]);
-    seq(lf, f, p, ry, [[0, 's_idle'], [tg, 's_attackbat', { vel: .7 }], [tg + 40, 's_idle'], [Math.max(tg + 44, tp), 's_attackbat', { vel: .7 }], [ta, 's_run', { loop: true, mis: 14 }]], { novo: true, semGesto: true });
+    const tg = palavra(1, 'golpe') - 8, tp = Math.max(tg + 44, palavra(1, 'peso') - 8);
+    seq(lf, f, MAT, FRENTE, [[0, 's_idle'], [tg, 's_attackbat', { vel: .7 }], [tg + 40, 's_idle'], [tp, 's_attackbat', { vel: .7 }], [tp + 40, 's_idle', { mis: 14 }]], { novo: true, semGesto: true });
     objetos({}); maos({ R: 'baseballbat' });
-    [tg, Math.max(tg + 44, tp)].forEach(q => som('batSwing', { q: q + 8, causa: 'S', motivo: 'o taco corta o ar', db: -22 }));
-    camera(c, p.x, p.z, ME * 1.1); },
+    [tg, tp].forEach(q => som('batSwing', { q: q + 8, causa: 'S', motivo: 'o taco corta o ar', db: -22 }));
+    camera(c, MAT.x, MAT.z, zoom(lf, len, AB * .95, AB * .85)); },
   // T2: só flexão, de perto, no mesmo ritmo do contador
   (lf, f, len, c) => { hora(8.3, 8.4); base(f);
     seq(lf, f, MAT, SUL, [[0, 's_pushup_loop', { loop: true, vel: .8 }]], { novo: true, semGesto: true });
@@ -136,7 +134,7 @@ const TOMADAS = [
   // T3: só agachamento
   (lf, f, len, c) => { hora(8.55, 8.65); base(f);
     seq(lf, f, MAT, FRENTE, [[0, 's_squatloop', { loop: true, vel: .75 }]], { novo: true, semGesto: true });
-    for (let q = 30; q < len; q += 50) gemer(q); camera(c, MAT.x, MAT.z, zoom(lf, len, ME, ME * .92)); },
+    for (let q = 30; q < len; q += 50) gemer(q); camera(c, MAT.x, MAT.z, zoom(lf, len, ME * 1.45, ME * 1.3)); },
   // T4: de pé, olha a câmera e explica; em "Exercitar-se", um sim com a cabeça
   (lf, f, len, c) => { hora(8.9, 9); base(f); const te = palavra(4, 'Exercitar-se') - 4;
     seq(lf, f, MAT, FRENTE, [[0, 's_idle'], [te, 's_emoteyes']], { novo: true, semGesto: true });
@@ -148,10 +146,10 @@ const TOMADAS = [
   // T6 virada: flexões com o Haltere largado ao lado
   (lf, f, len, c) => { hora(9.5, 9.6); base(f);
     seq(lf, f, MAT, SUL, [[0, 's_pushup_loop', { loop: true, vel: .8 }]], { novo: true, semGesto: true });
-    batida(30, -20, 4); camera(c, MAT.x + .5, MAT.z + .5, zoom(lf, len, ME * 1.15, ME * 1.05)); },
+    batida(30, -20, 4); camera(c, MAT.x + .5, MAT.z + .5, zoom(lf, len, AB * 1.35, AB * 1.2)); },
   // T7: levanta, enxuga a testa; em "só começa" as 12 horas passam na luz e o braço começa a doer
   (lf, f, len, c) => { const tw = Math.max(36, palavra(7, 'Distensão') - 4), ts = palavra(7, 'só') - 6, k = sm((lf - ts) / Math.max(1, len - ts - 12));
-    hora(9.75 + 9.5 * k); base(f);
+    hora(9.75 + 8.3 * k); base(f);
     seq(lf, f, MAT, FRENTE, [[0, 's_pushup_out'], [tw, 's_emotewipebrow', { fica: true }], [tw + 46, 's_idle'], [cabe(ts + 20, 's_emotepainleftarm', len), 's_emotepainleftarm']], { novo: true, semGesto: true });
     camera(c, MAT.x, MAT.z, zoom(lf, len, ME * .95, FE * 1.1)); },
   // T8: dia seguinte: dois passos mancando; mão na perna e depois no braço
@@ -159,7 +157,7 @@ const TOMADAS = [
     DE.forEach((d, i) => { const q = i < 5 ? L9.plano().ZS[i].S(0) : d; zumbiEm(GATE[i], new THREE.Vector3(q.x, 0, q.z), rumoDe(q, D), [], { fundo: true }); });
     const { p, ry } = trilho(lf, [[0, MAT, FRENTE], [Math.max(50, tp), D], [len, D, FRENTE]]);
     seq(lf, f, p, ry, [[0, 's_walklightlimpl', { loop: true }], [Math.max(50, tp), 's_painleg', { mis: 14 }], [Math.max(96, tb), 's_painarm', { mis: 14 }]], { novo: true, semGesto: true });
-    camera(c, p.x, p.z, zoom(lf, len, ME * 1.15, FE * 1.25)); },
+    camera(c, p.x, p.z, zoom(lf, len, AB * 1.1, AB * .9)); },
   // T9: a porta dupla abre, ele sai mancando e luta recuando (nunca parado ao lado do zumbi)
   (lf, f, len, c) => { hora(9.88, 9.95); corpos(f); objetos({}); porta(1);
     L9.cena(lf, f); maos({ R: 'baseballbat' });
@@ -172,7 +170,6 @@ const TOMADAS = [
     seq(lf, f, MAT, FRENTE, [[0, 's_squatloop', { loop: true, vel: .75 }], [cabe(tm, 's_emotewavebye', len), 's_emotewavebye', { mis: 18 }]], { novo: true, semGesto: true });
     if (lf >= tm) aceno();
     [[3, P(26.5, 18.75)], [4, P(25.4, 18.75)], [5, P(24.6, 19.4)]].forEach(([i, al]) => zumbiEm(GATE[i], al, NORTE, [[-20, 'z_doorbang'], [60, 'z_doorbang'], [140, 'z_doorbang'], [200, 'z_doorbang']], { fundo: true }));
-    [20, 110, 170].forEach((q, i) => batida(q, -22, 1 + i));
     camera(c, MAT.x, MAT.z + .4, lf < len - 70 ? zoom(lf, len, FE * 1.3, ME) : lerp(zoom(len - 70, len, FE * 1.3, ME), AB * 1.5, sm((lf - len + 70) / 60))); },
 ];
 rodar(TOMADAS, { antes: f => { nG = 0; MOSCAS.zera(); porta(0); GATE.concat(CORPOS).forEach(z => { z.g.visible = false; }); MAPA.atualizar?.(f); } });

@@ -76,7 +76,7 @@
   ],
   "sem_sufixo": true
  },
- "aceitos": [[null, null, "REAÇÃO FALTANDO", "T0: o não está no título vermelho e na modal +0; um gesto no meio cortaria a série de flexões (pedido do Bruno 23/12: uma ação clara por vez)"], [null, null, "dentro de recreational_sports_01_3", "colchonete do jogo: piso macio de 6 cm, se pisa em cima"], [null, null, "ATRAVESSANDO MÓVEL: recreational_sports_01_3", "colchonete do jogo: piso macio, se pisa em cima"], 
+ "aceitos": [[null, null, "OBJETO NO CAMINHO: pé do personagem dentro de recreational_sports_01_3", "colchonete do jogo: piso macio de 6 cm, se pisa e se deita em cima"], [null, null, "PERSONAGEM ATRAVESSANDO MÓVEL: recreational_sports_01_3", "colchonete do jogo: piso macio de 6 cm, se pisa e se deita em cima"], [null, null, "KIT: hora voltou T8", "T8 é a manhã seguinte (a dor só começa 12 h depois do treino)"], [null, null, "REAÇÃO FALTANDO", "T0: o não está no título vermelho e na modal +0; um gesto no meio cortaria a série de flexões (pedido do Bruno 23/12: uma ação clara por vez)"], [null, null, "dentro de recreational_sports_01_3", "colchonete do jogo: piso macio de 6 cm, se pisa em cima"], [null, null, "ATRAVESSANDO MÓVEL: recreational_sports_01_3", "colchonete do jogo: piso macio, se pisa em cima"], 
   [
    null,
    null,

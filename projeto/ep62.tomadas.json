@@ -182,13 +182,6 @@
      "pega": {},
      "larga": {},
      "palavra": "golpe"
-    },
-    {
-     "acao": "animacao.s_run",
-     "alvo": "colchonete",
-     "pega": {},
-     "larga": {},
-     "palavra": "Aptidão"
     }
    ],
    "sem_acao": "",
