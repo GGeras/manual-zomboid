@@ -237,6 +237,36 @@
       null,
       "SPRITE PIXELADO: e_stumps",
       "desenho do toco do jogo, 2–20% acima do limite só no plano fechado do martelo"
+    ],
+    [
+      26,
+      32,
+      "NÃO OLHA O ASSUNTO",
+      "nega com a cabeça enquanto a mão larga a revista na bancada (fala: não aprende nada)"
+    ],
+    [
+      30,
+      32,
+      "CABEÇA AGITADA",
+      "ele abre a revista e baixa a cabeça para reler: começo da leitura, não tremor"
+    ],
+    [
+      17,
+      50,
+      "TRANCO: pé",
+      "primeiro ou último passo da caminhada, 1 quadro"
+    ],
+    [
+      null,
+      null,
+      "TANGENTE NA CABEÇA: borda de furniture_shelving",
+      "ele está diante da prateleira de onde tira a revista: é o objeto da ação"
+    ],
+    [
+      null,
+      null,
+      "TANGENTE NA CABEÇA: borda de location_business_machinery",
+      "ele está diante da bancada em que larga a revista: é o objeto da ação"
     ]
   ]
 }
