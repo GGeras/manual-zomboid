@@ -1692,7 +1692,7 @@ export function luzDoJogo(J, o = {}) { const L = o.metade || 16; luzAutomatica()
       const se = Math.max(Math.sin(el), .3); sun.color.setRGB(Ll[0] * s / se, Ll[1] * s / se, Ll[2] * s / se); sun.intensity = G;
       // sol quente e sombra fria (solForte): a hora se lê na cor da face iluminada e da sombra, com o mesmo brilho total da tabela
       if (o.solForte) { sun.color.r *= 1.14; sun.color.g *= 1.0; sun.color.b *= .78; hemi.color.r *= .9; hemi.color.g *= 1.0; hemi.color.b *= 1.1; hemi.groundColor.copy(hemi.color); }
-      DIR.set(Math.cos(q) * Math.cos(el), Math.sin(el), Math.max(.25, Math.sin(q)) * Math.cos(el)).multiplyScalar(20); sun.position.copy(sun.target.position).add(DIR); window.SOL_DIR = DIR; window.LUZ_DIA = clamp(lum(T.rgb) / LDIA);
+      DIR.set(Math.cos(q) * Math.cos(el), Math.sin(el), Math.max(.25, Math.sin(q)) * Math.cos(el)).multiplyScalar(20); sun.position.copy(sun.target.position).add(DIR); window.SOL_DIR = DIR; window.LUZ_DIA = clamp(lum(T.rgb) / LDIA); window.LUZ_NOITE = dia ? clamp(T.n) : 1;
       // neblina do jogo (ColFogNew) na luz da hora: a borda nunca é preto nem a grama do motor
       // (o tom de cor fica na cena; a neblina só escurece junto: cinza do jogo × brilho da hora)
       const nb = J.neblina || [.5, .5, .55], lz = Math.min(1, lum(T.rgb) / LDIA); cor.setRGB(nb[0] * lz, nb[1] * lz, nb[2] * lz, THREE.SRGBColorSpace);

@@ -575,7 +575,12 @@ function movelJogo(nome, x0 = LX, z0 = LZ, raio = 4) {   // x0/z0/raio: centro e
 // móvel que encosta na parede mas fica no chão (vaso, pia de coluna, armário): colado no plano da parede saía cortado ao meio (Jose, 'peça pela metade'; 23/12)
 const NO_PISO = /^(fixtures_bathroom_01_[0-7]|fixtures_sinks_01_(12|13|28|29)|furniture_storage_02_(3[2-9]|4[0-7])|location_restaurant_spiffos_03_(3[2-9]|4[0-5])|location_restaurant_pileocrepe_01_[45])$/;
 // os itens do orient.js (já revisados) mantêm a prévia deles; os objetos de moveis.js usam movelJogo
-const movel = nome => (!MOVEIS[nome] || ORIENT0[nome]) ? movelManual(nome) : movelJogo(nome);
+// mesa de piquenique (Jose: "junção de texturas com listra"; 23/12): peça única em 3D, girando
+function mesaInteira(nome) {
+  const C = cena(LX, LZ), p = C.at(0, 0); C.chao(CEN.PISO.grama, -4, -4, 4, 4, { seed: 7 }); const g = C.peca3d(nome, 0, 0), r = g.children[0]; if (r) r.position.set(0, 0, 0);
+  return { FR: 90, render: f => { soZ(); light('day'); CEN.tileLuz('#ffffff'); C.show(); g.rotation.y = f / 90 * Math.PI * 2; CEN.camOn(CAM, p.x, p.z, 4.6, .5); } };
+}
+const movel = nome => nome === 'camping_01_9' ? mesaInteira(nome) : (!MOVEIS[nome] || ORIENT0[nome]) ? movelManual(nome) : movelJogo(nome);
 // ids que têm prévia aqui (o previas_catalogo.py usa a mesma lista: manter em dia)
 export const IDS = {
   clima: ['neve', 'nevada', 'manchasNeve', 'pocas', 'chuvaChao', 'rain', 'calor', 'calorOff', 'clarao', 'clima', 'coneLuz', 'luzInterior', 'neblina', 'vento', 'tempestade', 'incendio'],

@@ -139,9 +139,9 @@ class Linha {
       F.push([4, 5].map(j => { const [p, q] = gira(lerp(A[j].x, B[j].x, w), lerp(A[j].z, B[j].z, w), ry); return { x: x + p, z: z + q, y: lerp(A[j].y, B[j].y, w) }; })); }
     const chao = Math.min(...F.flat().map(p => p.y)), arrasta = G => { let m = 0; for (let k = 1; k < G.length; k++) { const j = G[k][0].y + G[k - 1][0].y <= G[k][1].y + G[k - 1][1].y ? 0 : 1; m = Math.max(m, Math.hypot(G[k][j].x - G[k - 1][j].x, G[k][j].z - G[k - 1][j].z)); } return m; };
     const base = arrasta(F); if (base < .012) return null; let melhor = null, mv = base * .8;
-    for (const pr of [0, 1]) for (const c of [.4, .5, .6]) { const G = F.map((f, k) => f.map((p, j) => { const u = clamp((k - 1) / n), v = clamp(j === pr ? u / c : (u - c) / (1 - c)), e = sm(v), a = F[1][j], b = F[n + 1][j], g = Math.hypot(a.x - b.x, a.z - b.z);
+    for (const pr of [0, 1]) for (const c of [.3, .4, .5, .6, .7]) { const G = F.map((f, k) => f.map((p, j) => { const u = clamp((k - 1) / n), v = clamp(j === pr ? u / c : (u - c) / (1 - c)), e = sm(v), a = F[1][j], b = F[n + 1][j], g = Math.hypot(a.x - b.x, a.z - b.z);
         return k < 1 || k > n + 1 ? p : { x: lerp(a.x, b.x, e), z: lerp(a.z, b.z, e), y: lerp(a.y, b.y, e) + Math.min(.08, g * .4) * Math.sin(Math.PI * v) }; }));
-      const longe = Math.max(...G.map((g, k) => Math.max(...g.map((p, j) => Math.hypot(p.x - F[k][j].x, p.z - F[k][j].z))))), m = arrasta(G); if (longe <= .22 && m < mv) { mv = m; melhor = G; } }
+      const longe = Math.max(...G.map((g, k) => Math.max(...g.map((p, j) => Math.hypot(p.x - F[k][j].x, p.z - F[k][j].z))))), m = arrasta(G); if (longe <= .36 && m < mv) { mv = m; melhor = G; } }
     return s.pisa = melhor; }
   // desvio de cada pé no quadro t (soma sobre a pose da mistura)
   passoEm(i, t) { const G = this.troca(i), s = this.L[i]; if (!G) return null; const k = clamp(t - s.t0 + 1, 0, G.length - 1), a = Math.floor(k), b = Math.min(G.length - 1, a + 1), u = k - a; return [0, 1].map(j => ({ x: lerp(G[a][j].x, G[b][j].x, u), y: lerp(G[a][j].y, G[b][j].y, u), z: lerp(G[a][j].z, G[b][j].z, u) })); }
@@ -168,8 +168,8 @@ const junta = R => R.reduce((l, s) => { const a = l[l.length - 1]; if (s.vai && 
 const wp = (B, n) => new THREE.Vector3().setFromMatrixPosition(B[n].matrixWorld);
 // EP ≥ 63 (publicado não muda); página de teste (sem episódio) liga sempre
 const passoLigado = () => !window.__SEMPASSO && (!window.__CUTS || FLUIDO());
-const pisa = (h, P) => { const B = h.pz.bones; ['L', 'R'].forEach((l, i) => { const d = 'Bip01_' + l + '_Toe0', t = wp(B, d), a = wp(B, 'Bip01_' + l + '_Foot'), p = P[i], dx = p.x - t.x, dz = p.z - t.z, m = Math.hypot(dx, dz); if (m < .004 && p.y - t.y < .004) return; const k = m > .3 ? .3 / m : 1;
-  perna(B, l, a.add(new THREE.Vector3(dx * k, Math.max(0, p.y - t.y), dz * k))); }); };
+const pisa = (h, P) => { const B = h.pz.bones; ['L', 'R'].forEach((l, i) => { const d = 'Bip01_' + l + '_Toe0', t = wp(B, d), a = wp(B, 'Bip01_' + l + '_Foot'), p = P[i], dx = p.x - t.x, dz = p.z - t.z, m = Math.hypot(dx, dz); if (m < .004 && Math.abs(p.y - t.y) < .004) return; const k = m > .36 ? .36 / m : 1;
+  perna(B, l, a.add(new THREE.Vector3(dx * k, p.y - t.y, dz * k))); }); };
 const poeCorpo = (h, e, o) => { h.posClip = null; pose(h, { x: e.x, z: e.z, ry: e.ry, clip: e.clip }); h.g.scale.setScalar(ESC); h.g.visible = true; PZ.apoiar(h, o.y || 0); if (e.passo && o.passo !== false && passoLigado()) h.posClip = x => pisa(x, e.passo); if (o.perto) quem(h.g);
   const dePe = !/death|floor|shot.*fall|shovefall|getup/.test(e.s.clip); if (h.o.zombie && dePe && o.vivo !== false) zumbiVivo(e.x, e.z); return e; };
 export function linha(h, roteiro, o = {}) { const k = JSON.stringify([roteiro, o.em, o.clip, o.anda, o.semente, o.ritmo]); let M = LINHAS.get(h); if (!M) LINHAS.set(h, M = new Map()); if (M.has(k)) return M.get(k);

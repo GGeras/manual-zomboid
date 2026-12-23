@@ -1,9 +1,9 @@
 // teste_mundo.js — página de TESTE do lugar vivo (mundo.js): abre um mapa da Sandbox sem personagem e mede quanto do quadro se mexe.
 // ?mapa=casaDentro&x=6&z=5&w=9&luz=day|night&tv=1 &bicho=raccoon ; __seek(t s) desenha com o mundo vivo; __mede(f) = % do quadro que muda em 10 quadros
-window.EP = { ...(window.EP || {}), mundo: true };
+window.EP = { ...(window.EP || {}), mundo: { janela: +(new URLSearchParams(location.search).get('janela') ?? .8) } };   // &janela=0..1 (luz da janela), &clima=chuva, &hora=23
 const { setCam, frame, draw, light, S, Z, THREE, scene } = await import('./engine.js'); const { montarSandbox } = await import('./cena.js'); const M = await import('./mundo.js');
 const q = new URLSearchParams(location.search), nome = q.get('mapa') || 'casaDentro', le = u => fetch(u).then(r => r.json()), X0 = 500, Z0 = 500;
-const antes = [...scene.children], CAT = Object.fromEntries((await le('catalogo/catalogo.json')).itens.map(i => [i.id, i])), SB = await montarSandbox(await le(`assets/sandbox/${nome}.cena.json`), CAT, { x: X0, z: Z0 });
+const antes = [...scene.children], CAT = Object.fromEntries((await le('catalogo/catalogo.json')).itens.map(i => [i.id, i])), SB = await montarSandbox({ ...await le(`assets/sandbox/${nome}.cena.json`), ...(q.get('clima') && { clima: q.get('clima') }), ...(q.get('hora') && { hora: +q.get('hora') }) }, CAT, { x: X0, z: Z0 });
 if (q.get('tv')) SB.C.G.traverse(o => { if (/television/.test(o.userData.tile || '') && !window.__tv) { window.__tv = o; M.tvLigada(o); } });
 const K = await import('./tomada.js'), PS = await import('./passante.js'), GUAX = q.get('bicho') ? K.bichoDoJogo('A_' + q.get('bicho')) : null;   // &bicho=raccoon&clip=raccoon_walk: atravessa atrás de (x, z)
 const L = q.get('luz') || 'day', x = +(q.get('x') || 6), z = +(q.get('z') || 6), w = +(q.get('w') || 9); window.__SB = SB; const BX = SB.C.G.position;   // x, z = ladrilho do mapa

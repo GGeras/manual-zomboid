@@ -7,11 +7,13 @@ Conferido em 23/12 no laboratório `projeto/ep901.html`: fogueira e TV com a luz
 - **Pegada no chão:** não existe no jogo (procurado no `projectzomboid.jar` B42.22). Não criar.
 - **Sombra das nuvens:** testada de dia com força 0,4: não se percebe. Continua desligada (`EP.mundo = { nuvens: 0..1 }`).
 
-## Próximas melhorias
-1. **Quarto fechado:** só a cortina se mexe (0 a 3% do quadro). Usar chuva na janela, TV ligada ou zumbi lá fora, quando a história permitir.
-2. **Pé dos zumbis:** ainda há trocas de até 4,8 cm num quadro, onde o passo não ajuda.
-3. **Mesa de piquenique** (`movel.camping_01_9`): linha fina na emenda dos 4 ladrilhos.
-4. **Bueiro, caixas de correio e cone:** já são 3D; esperar o Jose dizer o que falta na versão atual.
-5. **Arbustos grandes** (`f_bushes_2`): conferir com o Jose se a versão 3D atual resolve.
+## Resolvido em 23/12 (rodada 5)
+- **Quarto fechado:** a luz entra pela janela com a sombra da folhagem balançando (na chuva, água escorrendo no vidro); movimento de 2,5–6,3% para 7,9–11,3% do quadro.
+- **Pé dos zumbis:** o pé agora também abaixa e alcança 36 cm; trocas acima de 2 cm caíram de 142 para 62 (3 sementes). Pior caso: 5,7 cm num quadro (era 7,2).
+- **Bueiro, caixas de correio, cone, hidrante, barril, poste, arbustos e mesa de piquenique:** malha lisa (`pipeline/pz/malhas3d.py`).
 
-Testar um mapa sem episódio: `projeto/teste_mundo.html?mapa=lago&x=17&z=19&w=10&bicho=raccoon` (`&tv=1` liga a TV, `&luz=night`).
+## Próximas melhorias
+1. **Chuva dentro de casa:** o clima `chuva` do mapa cai também no cômodo fechado. Falta recortar por telhado.
+2. **Cômodo sem janela:** continua com pouco movimento; usar TV, vela ou barulho lá fora quando a história permitir.
+
+Testar um mapa sem episódio: `projeto/teste_mundo.html?mapa=lago&x=17&z=19&w=10&bicho=raccoon` (`&tv=1` liga a TV, `&luz=night`, `&clima=chuva`, `&janela=0`). Noite de verdade: `projeto/ep901.html?casa&h=22`.

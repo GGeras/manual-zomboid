@@ -72,6 +72,10 @@ def moveis3d():
     """moveis3d.json partido por família (campo f do modelo): índice leve + um pacote por família."""
     if not _M3D:
         d = json.loads((ASSETS / 'tiles' / 'moveis3d.json').read_text(encoding='utf-8'))
+        lisas = ASSETS / 'tiles' / 'malhas3d.json'   # malha lisa (malhas3d.py) vai junto do modelo de caixas
+        for m, v in (json.loads(lisas.read_text(encoding='utf-8'))['modelos'] if lisas.exists() else {}).items():
+            if m in d['modelos']:
+                d['modelos'][m]['malha'] = v
         pac = {m: v.get('f', 'outros') for m, v in d['modelos'].items()}
         _M3D['indice'] = json.dumps({'itens': {s: {**i, 'p': pac[i['m']]} for s, i in d['itens'].items() if i['m'] in pac}},
                                     separators=(',', ':')).encode()
