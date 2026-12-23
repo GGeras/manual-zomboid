@@ -58,6 +58,32 @@ const FRIDGE = prop(new THREE.Group());
 const CAN = prop(PZ.itemModel('gascan')); scene.add(CAN);
 const CAPA43_RY = +(new URLSearchParams(location.search).get('ry') ?? 3.0);
 const SC = {
+  // 62 Flexão não dá fôlego (B42.22): flexão do jogo (s_pushup_loop) no Colchonete de Ginástica do jogo, rosto para a câmera, Haltere do jogo no
+  // chão à frente; roupa de treino do vídeo (EP.visual no capa3d.html). Mão e colchonete como no EP62: corpo na escala do jogo, colchonete rente ao chão
+  '62': async () => { const cl = 's_pushup_loop'; await PZ.addClips(cl);
+    const { montarSandbox } = await import('./cena.js'), { umaLuz, sombras } = await import('./cenarios.js');
+    const cat = Object.fromEntries((await (await fetch('./catalogo/catalogo.json')).json()).itens.map(i => [i.id, i]));
+    const X0 = -173, Z0 = 136, x = X0 + 23, z = Z0 + 13.5;   // MAT do ep62.js
+    const obj = (uid, item, ox, oz, o = {}) => ({ uid, item, categoria: item.split('.')[0], x: ox, z: oz, andar: 0, rot: 0, w: 1, d: 1, ...o });
+    const M = await montarSandbox({ pisos: [], paredes: [], objetos: [obj('cmat', 'movel.recreational_sports_01_35', 22.5, 12.35, { d: 2 }),
+      obj('cdb', 'objeto.dumbbell', +(q.get('hx') ?? 23.9), +(q.get('hz') ?? 13.65))] }, cat, { x: X0, z: Z0 });
+    const mat = M.C.G.children.find(o => o.userData.uid === 'cmat'), db = M.C.G.children.find(o => o.userData.uid === 'cdb');
+    // o colchonete é desenho de piso no jogo: vai inteiro, sem achatar, e sempre por baixo do corpo (não grava profundidade)
+    mat.traverse(o => { if (o.isMesh) { o.renderOrder = -2; o.material.depthWrite = false; o.material.depthTest = false; o.castShadow = false; } });
+    // haltere deitado no chão (a malha nasce em pé), de flanco para a câmera
+    db.rotation.order = 'YXZ'; db.rotation.set(0, +(q.get('hr') ?? .785), Math.PI / 2); db.updateMatrixWorld(true); db.position.y -= new THREE.Box3().setFromObject(db, true).min.y - .008;
+    // rosto para a câmera: só o pescoço e a cabeça giram, por cima do clipe (eixo do rosto = z local do Bip01_Head)
+    const V = THREE.Vector3, Q = THREE.Quaternion, kn = +(q.get('kn') ?? .45), kh = +(q.get('kh') ?? .8);
+    S.posClip = h => { const B = h.pz.bones; const vira = (osso, k) => { h.g.updateMatrixWorld(true); const fr = new V(0, 0, 1).applyQuaternion(B.Bip01_Head.getWorldQuaternion(new Q()));
+        const alvo = cam.getWorldDirection(new V()).negate(); alvo.y = +(q.get('ay') ?? .1); alvo.normalize();
+        const d = new Q().slerp(new Q().setFromUnitVectors(fr.normalize(), alvo), k), w = osso.getWorldQuaternion(new Q()), pw = osso.parent.getWorldQuaternion(new Q());
+        osso.quaternion.copy(pw.invert().multiply(d).multiply(w)); h.g.updateMatrixWorld(true); };
+      if (B.Bip01_Neck) vira(B.Bip01_Neck, kn); vira(B.Bip01_Head, kh); };
+    fit([mat, db], .8);   // primeiro enquadro: a câmera define para onde o rosto vira
+    pose(S, { x, z, ry: +(q.get('ry') ?? 0), clip: [cl, +(q.get('f') || 8), true] }); S.g.scale.setScalar(PZ.fatorJogo()); S.bat.visible = false; S.hammer.visible = false;
+    if (S.pz.meshes.pack) S.pz.meshes.pack.visible = false; if (S.shadow) S.shadow.visible = false; PZ.apoiar(S, +(q.get('base') ?? .012));
+    umaLuz(M.C.G); sombras(db); sombras(S.g); umaLuz(S.g);
+    fit([mat, db, S], +(q.get('fill') ?? 1.12)); },
   // 61 O nível que vale dez (B42.22): roupa do vídeo (EP.visual no capa3d.html), Machado de Bombeiro do jogo no clipe de golpe do jogo, o zumbi chegando
   '61': async () => { const [x, z] = A(0, 0), cl = q.get('clip') || 's_attackbat'; await PZ.addClips(cl); const ax = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_axe', 'fireaxe')); ax.visible = true;
     pose(S, { x, z, ry: +(q.get('ry') ?? .1), clip: [cl, +(q.get('f') || 4), false] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);

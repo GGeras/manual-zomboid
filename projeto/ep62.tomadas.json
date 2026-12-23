@@ -11,20 +11,13 @@
     8.0,
     8.05
    ],
-   "luz": "8 h 00 a 8 h 03; interior; manhã clara e fria pelo corte do prédio",
+   "luz": "8 h 00 a 8 h 03; interior; manhã clara e fria pelas janelas e portas da sala",
    "acoes": [
     {
      "acao": "animacao.s_pushup_loop",
      "alvo": "colchonete",
      "pega": {},
      "larga": {}
-    },
-    {
-     "acao": "animacao.s_emoteno",
-     "alvo": "camera",
-     "pega": {},
-     "larga": {},
-     "palavra": "Não"
     }
    ],
    "sem_acao": "",
@@ -175,52 +168,25 @@
     8.1,
     8.2
    ],
-   "luz": "8 h 06 a 8 h 12; interior; manhã clara e fria pelo corte do prédio",
+   "luz": "8 h 06 a 8 h 12; interior; manhã clara e fria pelas janelas e portas da sala",
    "acoes": [
     {
-     "acao": "animacao.s_pushup_out",
-     "alvo": "colchonete",
+     "acao": "animacao.s_idlebat",
+     "alvo": "salao@22.2,14.2",
      "pega": {},
      "larga": {}
     },
     {
      "acao": "animacao.s_attackbat",
      "alvo": "-",
-     "pega": {
-      "item": "objeto.baseballbat",
-      "mao": "R"
-     },
+     "pega": {},
      "larga": {},
      "palavra": "golpe"
-    },
-    {
-     "acao": "animacao.s_walkbat",
-     "alvo": "salao@24.9,15.2",
-     "pega": {},
-     "larga": {},
-     "palavra": "peso"
-    },
-    {
-     "acao": "animacao.s_run",
-     "alvo": "salao@24.6,13.8",
-     "pega": {},
-     "larga": {
-      "item": "objeto.baseballbat",
-      "onde": "(24.6, 15.4), encostado ao lado do colchonete"
-     },
-     "palavra": "Aptidão"
-    },
-    {
-     "acao": "animacao.s_walk",
-     "alvo": "colchonete",
-     "pega": {},
-     "larga": {},
-     "palavra": "devagar"
     }
    ],
    "sem_acao": "",
    "maos_inicio": {
-    "R": null,
+    "R": "objeto.baseballbat",
     "L": null
    },
    "quem": [
@@ -231,7 +197,7 @@
    "camera": {
     "tipo": "segue",
     "excecao": null,
-    "texto": "segue o levantar e o trajeto, de três quartos, com o portão no quadro"
+    "texto": "segue o levantar e o trajeto, de três quartos, com a porta no quadro"
    },
    "objetos": [
     {
@@ -296,7 +262,7 @@
      "causa": "taco no ar"
     }
    ],
-   "entra_de": "T0.fim",
+   "entra_de": "corte: já com o taco na mão",
    "fato": {
     "ids": [
      "perk-textos"
@@ -305,8 +271,8 @@
    },
    "derivados": [],
    "transicao": {
-    "tipo": "mistura",
-    "motivo": "a flexão termina e ele levanta"
+    "tipo": "corte",
+    "motivo": "já de pé, com o taco"
    },
    "passagem": null,
    "fontes": [],
@@ -376,27 +342,14 @@
     8.3,
     8.4
    ],
-   "luz": "8 h 18 a 8 h 24; interior; manhã clara e fria pelo corte do prédio",
+   "luz": "8 h 18 a 8 h 24; interior; manhã clara e fria pelas janelas e portas da sala",
    "acoes": [
-    {
-     "acao": "animacao.s_pushup_in",
-     "alvo": "colchonete",
-     "pega": {},
-     "larga": {}
-    },
-    {
-     "acao": "animacao.s_pushup_loop02",
-     "alvo": "colchonete",
-     "pega": {},
-     "larga": {},
-     "palavra": "flexão"
-    },
     {
      "acao": "animacao.s_pushup_loop",
      "alvo": "colchonete",
      "pega": {},
      "larga": {},
-     "palavra": "seis"
+     "palavra": "flexão"
     }
    ],
    "sem_acao": "",
@@ -412,7 +365,7 @@
    "camera": {
     "tipo": "perto",
     "excecao": null,
-    "texto": "baixa e próxima, de perfil; o portão atrás/abaixo, desfocado só pela distância"
+    "texto": "baixa e próxima, de perfil; a porta atrás/abaixo, desfocado só pela distância"
    },
    "objetos": [
     {
@@ -460,10 +413,20 @@
    ],
    "modais": [
     {
+     "palavra": "flexão",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
      "palavra": "seis",
      "numeros": [
       "6"
      ],
+     "nivel": "B"
+    },
+    {
+     "palavra": "experiência",
+     "numeros": [],
      "nivel": "B"
     }
    ],
@@ -474,7 +437,7 @@
      "causa": "esforço dele na repetição"
     }
    ],
-   "entra_de": "T1.fim",
+   "entra_de": "corte",
    "fato": {
     "ids": [
      "exe-xp-repeticao",
@@ -489,8 +452,8 @@
     }
    ],
    "transicao": {
-    "tipo": "mistura",
-    "motivo": "do passo para o chão"
+    "tipo": "corte",
+    "motivo": "volta à flexão"
    },
    "passagem": null,
    "fontes": [],
@@ -550,27 +513,14 @@
     8.55,
     8.65
    ],
-   "luz": "8 h 33 a 8 h 39; interior; manhã clara e fria pelo corte do prédio",
+   "luz": "8 h 33 a 8 h 39; interior; manhã clara e fria pelas janelas e portas da sala",
    "acoes": [
-    {
-     "acao": "animacao.s_squat_in",
-     "alvo": "colchonete",
-     "pega": {},
-     "larga": {}
-    },
     {
      "acao": "animacao.s_squatloop",
      "alvo": "colchonete",
      "pega": {},
      "larga": {},
      "palavra": "agachamento"
-    },
-    {
-     "acao": "animacao.s_squatloop02",
-     "alvo": "colchonete",
-     "pega": {},
-     "larga": {},
-     "palavra": "quatro"
     }
    ],
    "sem_acao": "",
@@ -634,10 +584,20 @@
    ],
    "modais": [
     {
+     "palavra": "fôlego",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
      "palavra": "quatro",
      "numeros": [
       "4"
      ],
+     "nivel": "B"
+    },
+    {
+     "palavra": "Aptidão",
+     "numeros": [],
      "nivel": "B"
     }
    ],
@@ -712,10 +672,10 @@
     8.9,
     9.0
    ],
-   "luz": "8 h 54 a 9 h 00; interior; manhã clara e fria pelo corte do prédio",
+   "luz": "8 h 54 a 9 h 00; interior; manhã clara e fria pelas janelas e portas da sala",
    "acoes": [
     {
-     "acao": "animacao.s_squat_out",
+     "acao": "animacao.s_idle",
      "alvo": "colchonete",
      "pega": {},
      "larga": {}
@@ -726,13 +686,6 @@
      "pega": {},
      "larga": {},
      "palavra": "Exercitar-se"
-    },
-    {
-     "acao": "animacao.s_squat_in",
-     "alvo": "colchonete",
-     "pega": {},
-     "larga": {},
-     "palavra": "escolha"
     }
    ],
    "sem_acao": "",
@@ -794,19 +747,8 @@
      "onde": "no estacionamento"
     }
    ],
-   "modais": [
-    {
-     "palavra": "Saúde",
-     "numeros": [],
-     "nivel": "B"
-    },
-    {
-     "palavra": "Exercitar-se",
-     "numeros": [],
-     "nivel": "B"
-    }
-   ],
-   "sem_modal": "",
+   "modais": [],
+   "sem_modal": "a explicação é a réplica das telas do jogo (aba Saúde e janela Exercitar-se)",
    "sons": [],
    "entra_de": "corte",
    "fato": {
@@ -828,12 +770,12 @@
     "partes": [
      {
       "palavra": "Saúde",
-      "onde": "modal",
+      "onde": "animacao",
       "ve": "ABA SAÚDE"
      },
      {
       "palavra": "Exercitar-se",
-      "onde": "modal",
+      "onde": "animacao",
       "ve": "JANELA DE EXERCÍCIOS"
      },
      {
@@ -863,6 +805,7 @@
     "passagem",
     "primeiro_plano",
     "quem",
+    "sem_modal",
     "sons",
     "termos",
     "transicao"
@@ -877,37 +820,30 @@
     9.15,
     9.25
    ],
-   "luz": "9 h 09 a 9 h 15; interior; manhã clara e fria pelo corte do prédio",
+   "luz": "9 h 09 a 9 h 15; interior; manhã clara e fria pelas janelas e portas da sala",
    "acoes": [
     {
-     "acao": "animacao.s_squat_out",
+     "acao": "animacao.s_idle",
      "alvo": "colchonete",
      "pega": {},
      "larga": {}
     },
     {
-     "acao": "animacao.s_walk",
-     "alvo": "salao@24.6,14.9",
-     "pega": {},
+     "acao": "animacao.s_lootlow",
+     "alvo": "salao@23.9,13.7",
+     "pega": {
+      "item": "objeto.dumbbell",
+      "mao": "R"
+     },
      "larga": {},
      "palavra": "achar"
     },
     {
      "acao": "animacao.s_idle_dumbbellpress_rhand",
      "alvo": "-",
-     "pega": {
-      "item": "objeto.dumbbell",
-      "mao": "R"
-     },
-     "larga": {},
-     "palavra": "Haltere"
-    },
-    {
-     "acao": "animacao.s_idle_dumbbellpress_rhand02",
-     "alvo": "-",
      "pega": {},
      "larga": {},
-     "palavra": "cansa"
+     "palavra": "Haltere"
     }
    ],
    "sem_acao": "",
@@ -923,7 +859,7 @@
    "camera": {
     "tipo": "medio",
     "excecao": null,
-    "texto": "plano médio, de perfil; vê o braço subir e o portão"
+    "texto": "plano médio, de perfil; vê o braço subir e a porta"
    },
    "objetos": [
     {
@@ -986,7 +922,7 @@
    ],
    "sem_modal": "",
    "sons": [],
-   "entra_de": "T4.fim",
+   "entra_de": "corte",
    "fato": {
     "ids": [
      "exe-xp-repeticao",
@@ -1005,8 +941,8 @@
     }
    ],
    "transicao": {
-    "tipo": "mistura",
-    "motivo": "para o agachamento e vai pegar o Haltere"
+    "tipo": "corte",
+    "motivo": "de pé ao lado do Haltere"
    },
    "passagem": null,
    "fontes": [],
@@ -1066,30 +1002,14 @@
     9.5,
     9.6
    ],
-   "luz": "9 h 30 a 9 h 36; interior; manhã clara e fria pelo corte do prédio",
+   "luz": "9 h 30 a 9 h 36; interior; manhã clara e fria pelas janelas e portas da sala",
    "acoes": [
-    {
-     "acao": "animacao.s_pushup_in",
-     "alvo": "colchonete",
-     "pega": {},
-     "larga": {
-      "item": "objeto.dumbbell",
-      "onde": "(24.6, 14.9), no chão"
-     }
-    },
     {
      "acao": "animacao.s_pushup_loop",
      "alvo": "colchonete",
      "pega": {},
      "larga": {},
      "palavra": "flexão"
-    },
-    {
-     "acao": "animacao.s_pushup_loop02",
-     "alvo": "colchonete",
-     "pega": {},
-     "larga": {},
-     "palavra": "Haltere"
     }
    ],
    "sem_acao": "",
@@ -1105,7 +1025,7 @@
    "camera": {
     "tipo": "alto",
     "excecao": "compara os dois vistos do alto (C5)",
-    "texto": "do alto, com os Halteres no chão ao lado dele e o portão cheio embaixo"
+    "texto": "do alto, com os Halteres no chão ao lado dele e a porta cheio embaixo"
    },
    "objetos": [
     {
@@ -1239,17 +1159,11 @@
     9.7,
     9.75
    ],
-   "luz": "9 h 42 a 9 h 45; interior; manhã clara e fria pelo corte do prédio",
+   "luz": "9 h 42 a 9 h 45; interior; manhã clara e fria pelas janelas e portas da sala",
    "acoes": [
     {
      "acao": "animacao.s_pushup_out",
      "alvo": "colchonete",
-     "pega": {},
-     "larga": {}
-    },
-    {
-     "acao": "animacao.s_walk",
-     "alvo": "salao@24.6,13.8",
      "pega": {},
      "larga": {}
     },
@@ -1264,8 +1178,14 @@
      "acao": "animacao.s_idle",
      "alvo": "-",
      "pega": {},
+     "larga": {}
+    },
+    {
+     "acao": "animacao.s_emotepainleftarm",
+     "alvo": "camera",
+     "pega": {},
      "larga": {},
-     "palavra": "doze"
+     "palavra": "só"
     }
    ],
    "sem_acao": "",
@@ -1281,7 +1201,7 @@
    "camera": {
     "tipo": "perto",
     "excecao": null,
-    "texto": "próxima, de frente; o portão atrás dele no fim do trajeto"
+    "texto": "próxima, de frente"
    },
    "objetos": [
     {
@@ -1339,6 +1259,11 @@
       "12"
      ],
      "nivel": "B"
+    },
+    {
+     "palavra": "só",
+     "numeros": [],
+     "nivel": "B"
     }
    ],
    "sem_modal": "",
@@ -1358,7 +1283,7 @@
    ],
    "transicao": {
     "tipo": "corte",
-    "motivo": "fim da série: levanta e pega a toalha"
+    "motivo": "fim da série: levanta"
    },
    "passagem": null,
    "fontes": [],
@@ -1418,11 +1343,11 @@
     9.8,
     9.84
    ],
-   "luz": "9 h 48 a 9 h 50; interior; manhã clara e fria pelo corte do prédio",
+   "luz": "9 h 48 a 9 h 50; interior; manhã clara e fria pelas janelas e portas da sala",
    "acoes": [
     {
      "acao": "animacao.s_walklightlimpl",
-     "alvo": "salao@25,15.4",
+     "alvo": "salao@25.6,14.8",
      "pega": {},
      "larga": {}
     },
@@ -1439,12 +1364,6 @@
      "pega": {},
      "larga": {},
      "palavra": "braços"
-    },
-    {
-     "acao": "animacao.s_walklightlimpl",
-     "alvo": "entrada@24.7,16.2",
-     "pega": {},
-     "larga": {}
     }
    ],
    "sem_acao": "",
@@ -1460,7 +1379,7 @@
    "camera": {
     "tipo": "segue",
     "excecao": null,
-    "texto": "segue o andar mancando, de frente, corpo inteiro; portão no quadro"
+    "texto": "segue o andar mancando, de frente, corpo inteiro; porta no quadro"
    },
    "objetos": [
     {
@@ -1520,7 +1439,7 @@
    ],
    "sem_modal": "",
    "sons": [],
-   "entra_de": "corte: volta à manhã seguinte",
+   "entra_de": "corte",
    "fato": {
     "ids": [
      "exe-regioes"
@@ -1579,20 +1498,17 @@
    "T": 9,
    "titulo": "extra · o que a dor atrapalha",
    "fala": "Com a perna doendo, você anda mais devagar. Com o braço doendo, luta pior. Vai sair amanhã? Hoje, treine menos.",
-   "lugar": "cenario.academia:entrada@25.5,18",
+   "lugar": "cenario.academia:entrada@25.5,17.5",
    "hora": [
     9.88,
     9.95
    ],
-   "luz": "9 h 53 a 9 h 57; interior; manhã clara e fria pelo corte do prédio",
+   "luz": "9 h 53 a 9 h 57; interior; manhã clara e fria pelas janelas e portas da sala",
    "acoes": [
     {
      "acao": "animacao.s_walklightlimpl_bat",
-     "alvo": "-",
-     "pega": {
-      "item": "objeto.baseballbat",
-      "mao": "R"
-     },
+     "alvo": "entrada@25.8,18",
+     "pega": {},
      "larga": {}
     },
     {
@@ -1603,30 +1519,23 @@
      "palavra": "braço"
     },
     {
-     "acao": "animacao.s_attackbat_2",
+     "acao": "animacao.s_shove_bat",
      "alvo": "-",
      "pega": {},
      "larga": {},
      "palavra": "luta"
     },
     {
-     "acao": "animacao.s_shove_bat",
+     "acao": "animacao.s_walkbwdaimbat",
      "alvo": "-",
      "pega": {},
      "larga": {},
-     "palavra": "Vai"
-    },
-    {
-     "acao": "animacao.s_walkbwdaimbatslow",
-     "alvo": "-",
-     "pega": {},
-     "larga": {},
-     "palavra": "menos"
+     "palavra": "treine"
     }
    ],
    "sem_acao": "",
    "maos_inicio": {
-    "R": null,
+    "R": "objeto.baseballbat",
     "L": null
    },
    "quem": [
@@ -1713,7 +1622,7 @@
      "causa": "taco no zumbi"
     }
    ],
-   "entra_de": "T8.fim",
+   "entra_de": "corte: já com o taco na mão",
    "fato": {
     "ids": [
      "exe-textos-distensao"
@@ -1722,8 +1631,8 @@
    },
    "derivados": [],
    "transicao": {
-    "tipo": "mistura",
-    "motivo": "o portão cede e ele pega o taco"
+    "tipo": "corte",
+    "motivo": "ele já está armado junto da porta"
    },
    "passagem": null,
    "fontes": [],
@@ -1782,29 +1691,23 @@
    "T": 10,
    "titulo": "fecho",
    "fala": "Resumindo: faça flexão para Força, agachamento para fôlego. Qual você faz? Manda pra quem só faz flexão.",
-   "lugar": "cenario.academia:entrada@25.5,18",
+   "lugar": "cenario.academia:entrada@25.5,17.5",
    "hora": [
     10.0,
     10.1
    ],
-   "luz": "10 h 00 a 10 h 06; interior; manhã clara e fria pelo corte do prédio",
+   "luz": "10 h 00 a 10 h 06; interior; manhã clara e fria pelas janelas e portas da sala",
    "acoes": [
     {
-     "acao": "animacao.s_walkbwdaimbat",
-     "alvo": "-",
-     "pega": {},
-     "larga": {}
-    },
-    {
-     "acao": "animacao.s_idle",
-     "alvo": "-",
+     "acao": "animacao.s_squatloop",
+     "alvo": "colchonete",
      "pega": {},
      "larga": {},
      "palavra": "agachamento"
     },
     {
      "acao": "animacao.s_emotewavebye",
-     "alvo": "-",
+     "alvo": "camera",
      "pega": {},
      "larga": {},
      "palavra": "Manda"
@@ -1812,12 +1715,11 @@
    ],
    "sem_acao": "",
    "maos_inicio": {
-    "R": "objeto.baseballbat",
+    "R": null,
     "L": null
    },
    "quem": [
-    "S",
-    "zumbi.traje_varsity_m"
+    "S"
    ],
    "bicho_acao": null,
    "costas": false,
@@ -1893,7 +1795,7 @@
      "causa": "a porta fecha"
     }
    ],
-   "entra_de": "T9.fim",
+   "entra_de": "corte",
    "fato": {
     "ids": [
      "exe-xp-repeticao"
@@ -1902,8 +1804,8 @@
    },
    "derivados": [],
    "transicao": {
-    "tipo": "mistura",
-    "motivo": "a mesma luta continua"
+    "tipo": "corte",
+    "motivo": "porta fechada, treino de novo"
    },
    "passagem": null,
    "fontes": [],

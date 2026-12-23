@@ -224,6 +224,8 @@ Pedido do Bruno. Migração `20261215130000_perfil_avaliacao_tags.sql`.
 - O Supabase só entra por e-mail: cada conta usa um **e-mail interno** `<usuario>@usuarios.manualzomboid.site` (nunca recebe nada). O e-mail de verdade vai para `public.contatos` (só o dono lê; some com a conta).
 - Banco (`20261214170000_login_usuario_senha.sql`): `usuario_livre(p)` (formato, reservados, em uso) para o aviso "Livre" no cadastro; `novo_perfil()` já cria o perfil com o nome e recusa nome tomado.
 - O nome **não muda** depois (o login depende dele). Senha mínima: 8.
+- **Entrar por e-mail** (23/12, `20261223120000_login_por_email.sql`): o campo aceita usuário ou o e-mail do cadastro. `email_de_login(email, senha)` devolve o e-mail interno só com a senha certa; 8 erros por e-mail e 30 por IP a cada 15 min (tabela `tentativas_email`, códigos md5). Não usa SMTP. **Migração antes do site.** Ela confere a senha sem passar pelo CAPTCHA do Supabase (vale o limite próprio).
+- **Contas antigas** (mesma migração): card no próprio perfil (`#email`, `aviso-email.tsx`) e aviso no sino (tipo `email`) pedem para conferir o e-mail com a senha (`salvar_email`; `contatos.revisado_em`). Contas novas já nascem revisadas. O e-mail **não é verificado** (não há envio): código por e-mail e recuperar senha dependem de SMTP (Resend).
 - **Não religar "Confirm email"** sem antes trocar o login: o e-mail interno não recebe a confirmação e ninguém mais entraria.
 
 ### Não fazer (nem na v2)
