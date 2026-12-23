@@ -69,6 +69,13 @@ const DESTAQUES = [
   ]},
 ];
 
+// --- avulsos: fora dos destaques; só saem quando pedidos pelo nome (ex.: gerar.js live) ---
+const TWITCH = 'twitch.tv/klistrowtgeras';
+const AVULSOS = [['agora', 'AO VIVO', 'AGORA'], ['hoje', 'LIVE', 'HOJE']].map(([k, t1, t2]) => ({
+  id: `live-${k}`, rotulo: '● PROJECT ZOMBOID', cor: '#A970FF', avulso: true, stories: [
+    { fundo: ['61:1.6', 340, 880, 1.1, 840], t1, t2, seta: '↓ ASSISTA NA TWITCH', link: TWITCH, ligar: 'https://www.' + TWITCH },
+  ] }));
+
 // --- estilo ---
 const tint = (cor, a) => cor + Math.round(a * 255).toString(16).padStart(2, '0');
 const GRAO = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")`;
@@ -115,7 +122,7 @@ function storyHTML(d, s, i, n) {
   if (s.canais && s.corpo) bloco = '';
   const canalUnico = s.item === 'HamRadioMilitary' ? `<div class="chip"><span class="h">#</span> Jogar junto</div>` : '';
   const corpo = s.corpo ? `<div class="painel corpo">${s.item ? slot(s.item, 132) : ''}<p>${s.corpo}</p></div>` : '';
-  const link = s.link ? `<div class="seta">↓ TOQUE NO LINK</div><div class="sticker"></div><div class="url">${s.link}</div>` : '';
+  const link = s.link ? `<div class="seta">${s.seta || '↓ TOQUE NO LINK'}</div><div class="sticker"></div><div class="url">${s.link}</div>` : '';
   const k = 600 / 780, fone = s.print ? `<div class="fone" style="height:${Math.round(s.print[2] * k)}px"><img src="${TELA(s.print[0])}" style="margin-top:${-Math.round(s.print[1] * k)}px"></div>` : '';
   const dots = Array.from({ length: n }, (_, k) => (k === i ? '■' : '□')).join('');
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${BASE_CSS}
@@ -154,6 +161,7 @@ function storyHTML(d, s, i, n) {
   .seta{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:40px;letter-spacing:6px;color:${cor};text-shadow:0 2px 10px #000}
   .sticker{height:200px}
   .url{font-family:'JetBrains Mono',monospace;font-size:30px;color:#a89f90;white-space:nowrap;display:inline-block}
+  ${d.avulso ? `.l1{font-size:110px}.l2{font-size:170px}.url{font-size:48px;font-weight:800;color:${C.bege}}` : ''}
   .fone{position:absolute;left:240px;top:670px;width:600px;overflow:hidden;border-radius:46px;border:12px solid #0c0c0c;outline:3px solid ${tint(cor, .7)};box-shadow:0 40px 90px #000e,0 0 60px ${tint(cor, .25)};transform:rotate(-2.5deg)}
   .fone img{display:block;width:600px}
   .base{position:absolute;left:0;right:0;top:1610px;display:flex;justify-content:center}.base img{width:300px}
@@ -208,7 +216,7 @@ function pacote(v) {
 
 (async () => {
   const args = process.argv.slice(2), pi = args.indexOf('--pacote'), versao = pi >= 0 ? args.splice(pi, 2)[1] : null, so = args[0];
-  const lista = DESTAQUES.filter((d) => !so || d.id.includes(so));
+  const lista = so ? [...DESTAQUES, ...AVULSOS].filter((d) => d.id.includes(so)) : DESTAQUES;
   // fundos que faltam: captura dos episódios (fundos.mjs)
   const falta = [...new Set(lista.flatMap((d) => d.stories.map((s) => s.fundo[0])))].filter((k) => !fs.existsSync(FUNDO(k).slice(7)));
   if (falta.length) execFileSync('node', [path.join(__dirname, 'fundos.mjs'), ...falta], { stdio: 'inherit' });
@@ -216,7 +224,7 @@ function pacote(v) {
   if (telas.length) execFileSync('node', [path.join(__dirname, 'site.mjs'), ...telas], { stdio: 'inherit' });
   // confere se as imagens são PNG/JPG de verdade (não ponteiro do LFS)
   const usados = new Set([LOGO, LOGO_H]);
-  lista.forEach((d) => { if (!d.logo) usados.add(d.icone); d.stories.forEach((s) => {
+  lista.forEach((d) => { if (!d.logo && !d.avulso) usados.add(d.icone); d.stories.forEach((s) => {
     usados.add(FUNDO(s.fundo[0])); if (s.item) usados.add(IT(s.item));
     (s.lista || []).forEach(([ic]) => usados.add(IT(ic))); if (s.print) usados.add(TELA(s.print[0])); (s.capas || []).forEach((e) => usados.add(CAPA(e))); }); });
   const ruins = [...usados].filter((u) => { try { const b = fs.readFileSync(u.slice(7)).subarray(0, 4).toString('hex'); return b !== '89504e47' && !b.startsWith('ffd8'); } catch { return true; } });
@@ -228,7 +236,7 @@ function pacote(v) {
   for (const d of lista) {
     const pasta = path.join(OUT, d.id);
     fs.rmSync(pasta, { recursive: true, force: true }); fs.mkdirSync(pasta, { recursive: true });
-    const jobs = [['0-capa.png', capaHTML(d)], ...d.stories.map((s, i) => [`${i + 1}.png`, storyHTML(d, s, i, d.stories.length)])];
+    const jobs = [...(d.avulso ? [] : [['0-capa.png', capaHTML(d)]]), ...d.stories.map((s, i) => [`${i + 1}.png`, storyHTML(d, s, i, d.stories.length)])];
     for (const [nome, html] of jobs) {
       const tmp = path.join(pasta, '_tmp.html');
       fs.writeFileSync(tmp, html);
