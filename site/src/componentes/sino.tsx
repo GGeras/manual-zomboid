@@ -1,5 +1,5 @@
 'use client'
-// Sino (site.md §4 v2): respostas no seu tópico, respostas à sua resposta, melhor resposta, menções @usuario, reações (comentários e chat), recados no perfil e Jogar junto (topou seu chamado / chamou pelo cadastro).
+// Sino (site.md §4 v2): respostas no seu tópico, respostas à sua resposta, melhor resposta, menções @usuario, reações (comentários e chat), recados no perfil, pedido de e-mail e Jogar junto (topou seu chamado / chamou pelo cadastro).
 // Só no modo real. Atualiza na hora (Supabase Realtime; a RLS só entrega as da própria pessoa).
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
@@ -9,7 +9,7 @@ import { tempoRelativo } from '@/lib/util'
 import { Sino as SinoIcone } from './icones'
 
 const real = () => import('@/lib/comunidade/cliente-real')
-const TEXTO: Record<Exclude<Notificacao['tipo'], 'moderacao' | 'recado' | 'jogar'>, string> = { resposta: 'respondeu em', melhor: 'marcou sua resposta como a melhor em', mencao: 'mencionou você em', reacao: 'reagiu ao seu comentário em' }
+const TEXTO: Record<Exclude<Notificacao['tipo'], 'moderacao' | 'recado' | 'jogar' | 'email'>, string> = { resposta: 'respondeu em', melhor: 'marcou sua resposta como a melhor em', mencao: 'mencionou você em', reacao: 'reagiu ao seu comentário em' }
 
 export function Sino() {
   const conta = useConta()
@@ -66,6 +66,15 @@ export function Sino() {
                         <strong className="text-alerta">Aviso da moderação</strong>
                         <span className="mt-0.5 block whitespace-pre-line break-words text-osso">{n.texto}</span>
                         <span className="mt-0.5 block text-xs text-apagado">{tempoRelativo(n.criado_em)} · ver as regras</span>
+                      </span>
+                    </Link>
+                  ) : n.tipo === 'email' ? (
+                    <Link href={conta ? `/comunidade/u/${conta.usuario}#email` : '/comunidade'} onClick={() => setAberto(false)} className="flex gap-2.5 rounded-lg border border-alerta/30 bg-alerta/[.06] px-3 py-2.5 text-sm hover:bg-alerta/10">
+                      <span aria-hidden className={`mt-1.5 size-2 shrink-0 rounded-full ${n.lida ? 'bg-transparent' : 'bg-alerta'}`} />
+                      <span className="min-w-0">
+                        <strong className="text-alerta">Adicione seu e-mail</strong>
+                        <span className="mt-0.5 block text-osso">Recomendado para recuperar a conta e confirmar que ela é sua.</span>
+                        <span className="mt-0.5 block text-xs text-apagado">{tempoRelativo(n.criado_em)} · abrir meu perfil</span>
                       </span>
                     </Link>
                   ) : n.tipo === 'reacao' && n.sala ? (

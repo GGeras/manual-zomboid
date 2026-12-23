@@ -1,4 +1,4 @@
-// Conta por nome de usuário e senha, de ponta a ponta no banco REAL: criar, votar, sair, entrar, nome repetido e apagar.
+// Conta por nome de usuário e senha, de ponta a ponta no banco REAL: criar, votar, sair, entrar (por nome e por e-mail), nome repetido e apagar.
 // Cria uma conta de verdade e apaga no fim. No CI só roda com E2E_LOGIN=1 (para não encher o banco de cadastros).
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { createClient } from '@supabase/supabase-js'
@@ -8,6 +8,7 @@ test.skip(!!process.env.CI && !process.env.E2E_LOGIN, 'fluxo logado: só no PC o
 
 const usuario = `e2e_${Date.now().toString(36)}`
 const senha = 'senha-de-teste-123'
+const email = `${usuario}@example.com`
 
 // rede de segurança: se o teste cair no meio, a conta de teste não fica no banco
 test.afterAll(async () => {
@@ -57,7 +58,7 @@ test('criar conta, votar, sair, entrar e apagar', async ({ page }) => {
   await modal.getByRole('tab', { name: 'Criar conta' }).click()
   await modal.getByLabel('Nome de usuário').fill(usuario)
   await expect(modal.getByText('Livre. É seu se criar agora.')).toBeVisible()
-  await modal.getByLabel('E-mail').fill('teste-e2e@example.com')
+  await modal.getByLabel('E-mail').fill(email)
   await modal.getByLabel('Senha', { exact: true }).fill(senha)
   await modal.getByRole('button', { name: 'Criar conta' }).last().click()
   await expect(page.getByLabel(`Conta de ${usuario}`)).toBeVisible({ timeout: 30_000 })
@@ -71,10 +72,18 @@ test('criar conta, votar, sair, entrar e apagar', async ({ page }) => {
   // sair e entrar de novo só com usuário e senha
   await sair(page)
   await ate(page, page.getByRole('button', { name: 'Entrar', exact: true }).first(), page.getByRole('dialog', { name: 'Entre e poste' }))
-  await page.getByRole('dialog', { name: 'Entre e poste' }).getByLabel('Nome de usuário').fill(usuario)
+  await page.getByRole('dialog', { name: 'Entre e poste' }).getByLabel('Usuário ou e-mail').fill(usuario)
   await page.getByRole('dialog', { name: 'Entre e poste' }).getByLabel('Senha', { exact: true }).fill('senha-errada-000')
   await page.getByRole('dialog', { name: 'Entre e poste' }).locator('form').getByRole('button', { name: 'Entrar', exact: true }).click()
   await expect(page.getByText('Usuário ou senha errados.')).toBeVisible()
+  await page.getByRole('dialog', { name: 'Entre e poste' }).getByLabel('Senha', { exact: true }).fill(senha)
+  await page.getByRole('dialog', { name: 'Entre e poste' }).locator('form').getByRole('button', { name: 'Entrar', exact: true }).click()
+  await expect(page.getByLabel(`Conta de ${usuario}`)).toBeVisible({ timeout: 30_000 })
+
+  // entrar com o e-mail do cadastro
+  await sair(page)
+  await ate(page, page.getByRole('button', { name: 'Entrar', exact: true }).first(), page.getByRole('dialog', { name: 'Entre e poste' }))
+  await page.getByRole('dialog', { name: 'Entre e poste' }).getByLabel('Usuário ou e-mail').fill(email)
   await page.getByRole('dialog', { name: 'Entre e poste' }).getByLabel('Senha', { exact: true }).fill(senha)
   await page.getByRole('dialog', { name: 'Entre e poste' }).locator('form').getByRole('button', { name: 'Entrar', exact: true }).click()
   await expect(page.getByLabel(`Conta de ${usuario}`)).toBeVisible({ timeout: 30_000 })
