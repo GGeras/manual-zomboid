@@ -290,6 +290,8 @@ def inventario():
             cod += bm['face']
         if junta_prev(o):   # revisão 14/12: peças vizinhas numa textura só (sem linha na emenda)
             cod += bloco(prev_cj, 'pecasJuntas') or ''
+        if k == 'camping_01_9':   # 23/12 (Jose: listra na junção): mesa de piquenique em peça única
+            cod += bloco(prev_cj, 'mesaInteira') + json.dumps(json.loads(ler('assets/tiles/malhas3d.json'))['modelos']['camping_01_8@0@1+camping_01_9@0@0+camping_01_10@1@1+camping_01_11@1@0'])
         nome = o.get('pt') or o['n']
         add('movel.' + k, '%s: %s' % ({'porta': 'Porta', 'janela': 'Janela', 'escada': 'Escada'}.get(o['tipo'], 'Móvel'), nome) + ('' if o.get('pt') else ' (nome do jogo)'),
             'movel', 'assets/tiles/moveis.js#' + k, cod, usos(citado(k)), 'video', '%s %s · grupo %s' % (o['tipo'], o['n'], o['g']))
@@ -501,10 +503,12 @@ def inventario():
     m3d_py = ler('pipeline/pz/moveis3d.py').split('# ---------- peças de rua e de fazenda')[1].split('def _alinhar')[0]
     m3d_py2 = ler('pipeline/pz/moveis3d.py').split('# ---------- peças de rua redondas')[1].split('# ---------- galinheiro')[0]   # 23/12: hidrante, poste, placas e fogueira (bloco próprio: não reabre os outros)
     m3d_gal = ler('pipeline/pz/moveis3d.py').split('# ---------- galinheiro')[1].split('def pecas_rua')[0]
+    _it3d, _lisas = json.loads(ler('assets/tiles/moveis3d.json'))['itens'], json.loads(ler('assets/tiles/malhas3d.json'))['modelos']   # 23/12: malha lisa no lugar das caixas entra no hash só da peça que tem
+    lisa = lambda s: json.dumps(_lisas[_it3d[s]['m']]) if s in _it3d and _it3d[s]['m'] in _lisas else ''
     def em3d(n):
         bl = cen.split('PECAS_3D = {')[1].split('};')[0]
         m = re.search(r"\b%s: '([^']+)'" % n, bl)
-        return (m.group(0) + bloco(cen, 'peca3d') + metodo(ler('tiles.js'), 'peca3d') + (m3d_gal if n == 'galinheiro' else m3d_py2 if n in ('fogueira', 'hidrante', 'poste_rua', 'placa_pare', 'placa_curva') else m3d_py)) if m else ''
+        return (m.group(0) + bloco(cen, 'peca3d') + metodo(ler('tiles.js'), 'peca3d') + (m3d_gal if n == 'galinheiro' else m3d_py2 if n in ('fogueira', 'hidrante', 'poste_rua', 'placa_pare', 'placa_curva') else m3d_py) + lisa(m.group(1))) if m else ''
     for n, nome in (('cocho_comida', 'Cocho cheio de ração'), ('cocho_agua', 'Cocho cheio de água')):   # 15/12: peça vazia + conteúdo do jogo
         add('objeto.' + n, nome, 'objeto', 'cenarios.js#' + n, n + bloco(cen, 'cochoCheio') + em3d(n), [], 'imagem')
 
@@ -931,6 +935,7 @@ def vegetacao(add):
             add('vegetacao.toco_%s_%d' % (e, k + 1), 'Toco da árvore do jogo: %s (e_%s), desenho %d%s' % (v['nome'], e, k + 1, ', com neve' if len(sp) > 1 else ''), 'vegetacao',
                 'assets/tiles/vegetacao.js#arvores.%s_toco%d' % (e, k + 1), lista(sp) + oid(sp) + cod('toco', 'previaToco') + cruz, [], 'video',
                 "toco(C, i, j, '%s', { k: %d, neve })" % (e, k))
+    lisas = json.loads(ler('assets/tiles/malhas3d.json'))['modelos']   # 23/12: arbusto de malha lisa (malhas3d.py)
     for g, v in V['grupos'].items():
         couro = g == 'crafted_skins_drying_01'   # 16/12 (Jose: não é vegetação): aba Objetos; o id continua vegetacao.*
         extra = cod('previaDesenho', 'BLOCO') + (cod('VEG3D') + cruz if g in VEG3D else '') + (tres if g in G3D else '') + ('categoria: objeto' if couro else '')
@@ -938,7 +943,7 @@ def vegetacao(add):
             if not tem(n):
                 continue
             add('vegetacao.' + id_desenho(n), '%s: desenho %d (%s)' % (v['nome'], k + 1, n), 'objeto' if couro else 'vegetacao', 'assets/tiles/vegetacao.js#grupos.%s.%s' % (g, n),
-                lista([g, n, tipo]) + oid([n]) + extra, usos(citado(n)), 'video',
+                lista([g, n, tipo]) + oid([n]) + extra + (json.dumps(lisas['veg_' + n]) if g in G3D and 'veg_' + n in lisas else ''), usos(citado(n)), 'video',
                 "C.placa('%s', i, j)  # %s%s" % (n, 'na parede' if tipo == 'parede' else 'desenho do tileset ' + g, ('; no jogo: ' + ', '.join(v['jogo'])) if v['jogo'] else ''))
 
 

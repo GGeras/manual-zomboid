@@ -8,6 +8,7 @@
 // O vídeo mostra a faixa central 9:16 do visor (a Sandbox tem o "Quadro do vídeo").
 import { THREE, scene, PZ, S as SOBREV, Z, pose, setCam, livre, camP, ACTD, relogio, flashAt } from './engine.js';
 import * as TL from './tiles.js';
+import { geoMalha } from './tiles.js';
 import META from './assets/tiles/meta.js';
 import GIROS from './assets/tiles/giros.js';
 import PALETAS from './assets/tiles/paletas.js';
@@ -105,14 +106,21 @@ async function carregarItem(c) {
 
 let tamanhos = null;
 let moveis3d = null;
+// janela com cômodo do lado de cá (a que a câmera vê por dentro): mundo.js põe nela a luz que se mexe
+const RUA = /grama|terra|asfalto|calcada|areia|neve|agua|mata|cascalho|estrada|^concreto$/;
+const janelasDeDentro = cena => { const P = new Map((cena.pisos || []).map(p => [[p.x, p.z, p.andar].join(), p.tex])), fora = (x, z, a) => { const t = P.get([x, z, a].join()); return !t || RUA.test(t); };
+  return (cena.paredes || []).filter(p => p.abertura === 'janela' && !fora(p.x, p.z, p.andar) && fora(p.x - (p.lado === 'o'), p.z - (p.lado !== 'o'), p.andar)).map(p => ({ x: p.x, z: p.z, y: p.andar * TL.WALL_H, lado: p.lado })); };
+let malhas3d = null;   // malha lisa (pipeline/pz/malhas3d.py; 23/12): cone, correio, bueiro, hidrante, poste, arbustos e mesa de piquenique no lugar das caixas
 async function movel3d(sprite) {
   const d = await (moveis3d ||= fetch(new URL('./assets/tiles/moveis3d.json', import.meta.url)).then(r => r.json()));
   const item = d.itens[sprite];
   if (!item) return null;
-  const m = d.modelos[item.m], tex = await new THREE.TextureLoader().loadAsync(m.tex);
+  const lisas = await (malhas3d ||= +((/ep(\d+)\.html/.exec(location.pathname) || [])[1] || 99) >= 63 ? fetch(new URL('./assets/tiles/malhas3d.json', import.meta.url)).then(r => r.ok ? r.json() : { modelos: {} }) : Promise.resolve({ modelos: {} }));
+  const lisa = lisas.modelos[item.m], m = d.modelos[item.m], tex = await new THREE.TextureLoader().loadAsync((lisa || m).tex);
   tex.colorSpace = THREE.SRGBColorSpace;
   const mat = new THREE.MeshBasicMaterial({ map: tex, alphaTest: .5, side: THREE.DoubleSide }), g = new THREE.Group();
-  for (const [w, h, p, x, y, z, faces] of m.caixas) {
+  if (lisa) { const me = new THREE.Mesh(geoMalha(lisa), mat); me.castShadow = true; g.add(me); }
+  else for (const [w, h, p, x, y, z, faces] of m.caixas) {
     const caixa = new THREE.BoxGeometry(w, h, p).translate(x, y, z), uv = caixa.attributes.uv;
     faces.forEach(([u0, v0, u1, v1], f) => { for (let i = f * 4; i < f * 4 + 4; i++) uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), v0 + uv.getY(i) * (v1 - v0)); });
     const me = new THREE.Mesh(caixa, mat); me.castShadow = true; g.add(me);
@@ -293,6 +301,6 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
     TL.fpCamera(camP);
     return true;
   };
-  (window.__MAPAS ??= []).push({ C, lugar, clima: cena.clima });   // mundo.js: vento e água sozinhos
+  (window.__MAPAS ??= []).push({ C, lugar, clima: cena.clima, janelas: janelasDeDentro(cena) });   // mundo.js: vento e água sozinhos
   return { C, lugar, faltando, camera, proprios, atualizar: f => { C.show(); lugar?.show(); anims.forEach(a => a(f)); } };
 }
