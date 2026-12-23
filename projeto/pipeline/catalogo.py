@@ -268,8 +268,9 @@ def inventario():
             usos(citado(t)), 'video', "obj('%s', i, j)  # frente %s%s" % (t, fr, ', encosta na parede' if enc else ''))
     # 07/12: os outros objetos do jogo (assets/tiles/moveis.js, gerado por pipeline/pz/add_moveis.py): 1 item por objeto, id = sprite da frente.
     # Hash = linha do objeto + md5 dos PNG da prévia + obj/assento (+ parede para porta/janela/cortina/quadro, + placa para luz, + malha .glb e portas3d.js da porta 3D).
-    cm = metodo(tl, 'obj') + metodo(tl, 'assento')
-    mv = ler('assets/tiles/moveis.js'); pd = metodo(tl, 'parede'); pl = metodo(tl, 'placa'); p3 = ler('portas3d.js')
+    # 23/12: o método vem da base salva, não do tiles.js: código que só roda no kit reabria 1.400 móveis (327 aprovados) sem mudar a prévia
+    bm = json.loads(ler('pipeline/catalogo_moveis_base.json')); cm = bm['obj'] + bm['assento']
+    mv = ler('assets/tiles/moveis.js'); pd = bm['parede']; pl = bm['placa']; p3 = ler('portas3d.js')
     prev_cj = ler('catalogo-prev.js')
     portas = ler_lfs('assets/pz/portas_moveis.js'); PJ = json.loads(portas[portas.index('{'):portas.rindex('}') + 1])['mesh']
     # 1 item por objeto do jogo (moveis.js): as peças de um mesmo objeto já vêm juntas em "d" (SpriteGridPos do jogo; tapete sem
@@ -286,7 +287,7 @@ def inventario():
         if o['tipo'] == 'porta' and o.get('ab') and not o.get('garagem') and not g3:   # revisão 14/12: porta aberta sem malha (portaAberta) entra no hash
             cod += bloco(prev_cj, 'portaAberta') or ''
         if k in ('walls_garage_01_0', 'walls_garage_02_0'):   # 15/12 (Jose: "dá para ver a costura entre as partes"): as 3 peças num plano só também na cena e na Sandbox
-            cod += metodo(tl, 'face')
+            cod += bm['face']
         if junta_prev(o):   # revisão 14/12: peças vizinhas numa textura só (sem linha na emenda)
             cod += bloco(prev_cj, 'pecasJuntas') or ''
         nome = o.get('pt') or o['n']
@@ -401,7 +402,7 @@ def inventario():
             _h(k, v, armas) + _arma, usos('tiro'), 'video', "FX.disparo(FX.armaNaMao(S, '%s'), quadro)" % (armas[0] if armas else k))
     for k, v in sorted((_fx.get('tracantes') or {}).items()):
         add('efeito.tracante_' + k, 'Traçante do jogo: %s' % k, 'efeito', 'extra/fx.js#tracante:' + k,
-            _h(k, v) + _arma, usos('tiro'), 'video', "FX.tracante('%s', de, para)" % k)
+            _h(k, v) + _arma + (bloco(ler('catalogo-prev.js'), 'efeitoTracante') or ''), usos('tiro'), 'video', "FX.tracante('%s', de, para)" % k)
     # vento, tempestade e incêndio do jogo (add_clima.py, extra/clima2.js; ligados em 18/12): clima da cena (Sandbox: Clima; cena.js), sem peça para colocar
     _c2, _c2p = ler('extra/clima2.js'), (bloco(prev, 'clima2') or '') + (bloco(prev, 'lugar') or '')
     _c2a = ler('assets/clima/_index.json') if os.path.exists(os.path.join(PROJ, 'assets', 'clima', '_index.json')) else ''
@@ -498,11 +499,12 @@ def inventario():
 
     # peças em 3D (16/12, cenarios.js PECAS_3D): o hash leva o molde de moveis3d.py e a linha da peça
     m3d_py = ler('pipeline/pz/moveis3d.py').split('# ---------- peças de rua e de fazenda')[1].split('def _alinhar')[0]
-    m3d_py2 = ler('pipeline/pz/moveis3d.py').split('# ---------- peças de rua redondas')[1].split('def pecas_rua')[0]   # 23/12: hidrante, poste, placas e fogueira (bloco próprio: não reabre os outros)
+    m3d_py2 = ler('pipeline/pz/moveis3d.py').split('# ---------- peças de rua redondas')[1].split('# ---------- galinheiro')[0]   # 23/12: hidrante, poste, placas e fogueira (bloco próprio: não reabre os outros)
+    m3d_gal = ler('pipeline/pz/moveis3d.py').split('# ---------- galinheiro')[1].split('def pecas_rua')[0]
     def em3d(n):
         bl = cen.split('PECAS_3D = {')[1].split('};')[0]
         m = re.search(r"\b%s: '([^']+)'" % n, bl)
-        return (m.group(0) + bloco(cen, 'peca3d') + metodo(ler('tiles.js'), 'peca3d') + (m3d_py2 if n in ('fogueira', 'hidrante', 'poste_rua', 'placa_pare', 'placa_curva') else m3d_py)) if m else ''
+        return (m.group(0) + bloco(cen, 'peca3d') + metodo(ler('tiles.js'), 'peca3d') + (m3d_gal if n == 'galinheiro' else m3d_py2 if n in ('fogueira', 'hidrante', 'poste_rua', 'placa_pare', 'placa_curva') else m3d_py)) if m else ''
     for n, nome in (('cocho_comida', 'Cocho cheio de ração'), ('cocho_agua', 'Cocho cheio de água')):   # 15/12: peça vazia + conteúdo do jogo
         add('objeto.' + n, nome, 'objeto', 'cenarios.js#' + n, n + bloco(cen, 'cochoCheio') + em3d(n), [], 'imagem')
 

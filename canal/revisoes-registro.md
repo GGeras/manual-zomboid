@@ -174,3 +174,6 @@ Origem: **P** = pedido, **A** = autoanálise.
 | todos | Bruno | "rode todas as frentes" do tempo real (23/12) | motor | `passante.js`, `fica()`, item largado que continua, pé que pisa na troca (acima de 2 cm: 38 → 31 e 76 → 64 casos) e fogueira 3D. EP60 e EP61 sem mudança. |
 | todos | Jose | fogueira, hidrante, placas e poste: "adapte o objeto para 3D" | catálogo | Peças em 3D com o desenho do jogo (`moveis3d.py`, bloco "peças de rua redondas"). EP ≤ 62 segue com o desenho de antes (`em3d` em `cenarios.js`). |
 | todos | Claude | o golpe com o taco "dá tranco" (29,2 cm/quadro²) | não é defeito | O clipe puro do jogo tem 33,3 no mesmo golpe: é a força da pancada. |
+| todos | Bruno | "faça todos e todos mais que achar" (23/12) | motor + catálogo | Laboratório `ep901`, bicho que entra e foge, rastro de sangue do jogo; galinheiro 3D. Pegada recusada: o jogo não tem. |
+| todos | Jose | vaso e pia "pela metade"; traçante 9 mm "vazio" | catálogo | Móvel de chão era recortado no plano da parede (`NO_PISO` em `catalogo-prev.js`: vaso, pia, armário, balcão suspenso, toldo). Traçante agora de lado e em câmera lenta. |
+| todos | Claude | regerar o catálogo reabria 1.432 móveis sem mudança | catálogo | A base do desenho mora em `pipeline/catalogo_moveis_base.json`: mudar o kit não reabre mais o móvel. |

@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-23 · bruno (Claude) · Tempo real 4: laboratório do mundo (`ep901`), bicho que entra e foge, rastro de sangue do jogo; galinheiro 3D; vaso, pia, armários e balcões inteiros na prévia; traçante visível; chapéus sem prévia vazia; catálogo não reabre móvel sem mudança.
 - 2026-12-23 · Claude · Story de live na Twitch (`gerar.js live`: "AO VIVO AGORA" e "LIVE HOJE").
 - 22/12 EP62: cenário refeito (treino no salão de pesos, porta dupla fechada, saída no dia seguinte) e decupagem atualizada.
 - 2026-12-23 · bruno (Claude) · Tempo real: passante ao fundo, item largado e porta que ficam entre tomadas, pé dos zumbis pisa na troca; fogueira, hidrante, poste e placas em 3D (EP ≥ 63; publicados não mudam).
