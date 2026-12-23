@@ -1,5 +1,6 @@
 // teste_mundo.js — página de TESTE do lugar vivo (mundo.js): abre um mapa da Sandbox sem personagem e mede quanto do quadro se mexe.
 // ?mapa=casaDentro&x=6&z=5&w=9&luz=day|night&tv=1 &bicho=raccoon ; __seek(t s) desenha com o mundo vivo; __mede(f) = % do quadro que muda em 10 quadros
+if (new URLSearchParams(location.search).get('jogo')) window.__JOGO = true;   // &jogo=1: regras do kit (porteira inteira)
 window.EP = { ...(window.EP || {}), mundo: { janela: +(new URLSearchParams(location.search).get('janela') ?? .8) } };   // &janela=0..1 (luz da janela), &clima=chuva, &hora=23
 const { setCam, frame, draw, light, S, Z, THREE, scene } = await import('./engine.js'); const { montarSandbox } = await import('./cena.js'); const M = await import('./mundo.js');
 const q = new URLSearchParams(location.search), nome = q.get('mapa') || 'casaDentro', le = u => fetch(u).then(r => r.json()), X0 = 500, Z0 = 500;

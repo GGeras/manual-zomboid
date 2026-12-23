@@ -219,6 +219,8 @@ def main():
 
     with ThreadPoolExecutor(paralelo) as ex:
         list(ex.map(um, falta))
+    # as figuras são geradas à parte (figuras.mjs): as que não estão neste PC continuam no registro
+    novos = {**{k: v for k, v in velhos.items() if k.startswith('figuras/')}, **novos}
     req('POST', f'{url}/storage/v1/object/catalogo/modelos/_hash.json', cab, novos, extra={'x-upsert': 'true'})
     print(f'{subiu[0]} de {len(lista)} arquivo(s) enviados')
 

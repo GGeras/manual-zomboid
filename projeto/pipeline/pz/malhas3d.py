@@ -404,7 +404,56 @@ def copa(n):
     return pacote([P], [cor])
 
 
-PECAS = {'rua_cone': cone, 'rua_barril': barril, 'rua_hidrante': hidrante, 'rua_poste': poste, 'rua_bueiro': bueiro, 'rua_correio': correio, 'rua_correio_azul': correio_azul,
+# ---------- porteira de ferro ----------
+def tubo(pontos, r, lados=10):
+    """Tubo redondo por uma linha de pontos (plano z = 0). Coluna 0 = topo; de fora."""
+    p = np.array(pontos, float); t = np.gradient(p, axis=0); t /= np.linalg.norm(t, axis=1, keepdims=True)
+    n = np.stack([-t[:, 1], t[:, 0], 0 * t[:, 0]], 1); b = np.array([0, 0, 1.])
+    a = np.linspace(0, 2 * math.pi, lados + 1)
+    return np.array([[q + r * (math.cos(v) * m + math.sin(v) * b) for v in a] for q, m in zip(p, n)])
+
+def porteira(inteira=True):
+    """Porteira de ferro do jogo (fixtures_doors_fences_01_114, _115, _122, _123): duas folhas de 2 ladrilhos, cada uma com 4 tubos, coluna com rodinha,
+    e o mourão com as dobradiças. Origem = canto do 1º ladrilho; corre em +x, em cima da linha da cerca. Medidas tiradas do desenho."""
+    F = lambda n: f'fixtures_doors_fences_01_{n}'; sups, cores = [], []
+    rail, _ = desenho(F(115)); mour, okm = desenho(F(114)); r = .025; S = .08   # S: o desenho fica .1 para dentro do ladrilho
+    alt = [.802, .597, .393, .189]; CIMA = np.array([0, 1, 0]) - VER[1] * VER; CIMA /= np.linalg.norm(CIMA)   # 'para cima' na tela: beirada de cima do tubo = clara, de baixo = escura
+    def pinta(P, claro=1):   # cor real do tubo do desenho: a fatia do trilho de cima, do topo (clara) à barriga (escura)
+        n, m = tamanho(P); m = max(m, 24); n = max(n, 4); G = grade(P, n, m); C = grade(P.mean(1, keepdims=True).repeat(2, 1), n, m); d = G - C; d /= np.maximum(np.linalg.norm(d, axis=-1, keepdims=True), 1e-6)
+        lado = np.clip(d @ CIMA, -1, 1); sx = 72 + (np.abs((G[..., 0] * 64) % 96 - 48)); y = 192 + (sx - 64) / 2 - (alt[0] - S) * PY
+        cores.append(np.clip(pega(rail, sx, y - lado * 2.1), 0, 255) * claro); sups.append(P)
+    def folha(a, b, roda, giro):
+        R = .06; topo, pe = alt[0], alt[-1]
+        q = lambda cx, cy, de: [(cx + R * math.cos(math.radians(de + 15 * k)), cy + R * math.sin(math.radians(de + 15 * k)), 0) for k in range(7)]
+        v = q(b - R, pe + R, -90) + q(b - R, topo - R, 0) + q(a + R, topo - R, 90) + q(a + R, pe + R, 180)
+        v.append(v[0]); P = tubo(v, r); P[-1] = P[0] = (P[0] + P[-1]) / 2; pinta(P)
+        for h in alt[1:3]: pinta(tubo([(a, h, 0), ((a + b) / 2, h, 0), (b, h, 0)], r))
+        pinta(tubo([(roda, .05, 0), (roda, .3, 0), (roda, alt[1], 0)], .021))
+        W = np.array([[(roda + .036 * math.sin(math.pi * i / 8) * math.sin(t), .037 - .036 * math.cos(math.pi * i / 8), .036 * math.sin(math.pi * i / 8) * math.cos(t)) for t in np.linspace(0, 2 * math.pi, 13)] for i in range(9)])
+        sups.append(W); n, m = tamanho(W); cores.append(np.linspace(14, 52, n)[:, None, None] * np.ones((n, m, 1)) * (1, 1.08, .96))
+    folha(.21, 1.96, 1.72, 0)
+    if inteira: folha(2.115, 3.87, 2.36, 1)   # sem ela = a folha de 2 ladrilhos que a Sandbox coloca
+    # mourão: cada face recebe a face do desenho, coluna por coluna
+    m, h = .05, .985; cx = .02
+    fx = caixa(cx - m, cx + m, 0, h, -m, m)
+    def face(P, x0, x1):
+        n, k = tamanho(P); sx = x0 + (np.arange(k) + .5) / k * (x1 - x0); v = 1 - (np.arange(n) + .5) / n
+        c = np.zeros((n, k, 3))
+        for j, x in enumerate(sx):
+            ys = np.nonzero(okm[:, int(x)])[0]; ys = ys[ys < 206]; tampa = 6.5 * (1 - abs(x - 66) / 7.5); c[:, j] = pega(mour, np.full(n, x), ys[0] + tampa + .5 + v * (ys[-1] - ys[0] - tampa - .5))
+        return c
+    A, B = face(fx[0], 59.5, 65.8), face(fx[1], 66.3, 69.6)
+    B = B[:, :max(2, B.shape[1])]
+    for P, c in zip(fx, (A, B, A * .92, A, None, None)):
+        if c is None: n, k = tamanho(P); c = pega(mour, *np.meshgrid(np.linspace(63, 69, k), np.linspace(120, 124, n)))
+        sups.append(P); cores.append(c)
+    for y in (.66, .303):   # dobradiça: chapa clara no mourão e o pino escuro até o tubo
+        for x0, x1, a, z, c in ((cx + m - .004, cx + m + .01, .062, .034, (150, 138, 132)), (cx + m + .008, .2, .036, .02, (32, 37, 31))):
+            for j, P in enumerate(caixa(x0, x1, y - a, y + a, -z, z)): sups.append(P); cores.append(np.tile(np.array(c, float) * (1, .85, .8, .9, 1.15, .7)[j], (*tamanho(P), 1)))
+    return pacote(sups, cores)
+
+
+PECAS = {'porteira_ferro': porteira, 'porteira_folha': lambda: porteira(False), 'rua_cone': cone, 'rua_barril': barril, 'rua_hidrante': hidrante, 'rua_poste': poste, 'rua_bueiro': bueiro, 'rua_correio': correio, 'rua_correio_azul': correio_azul,
          'camping_01_8@0@1+camping_01_9@0@0+camping_01_10@1@1+camping_01_11@1@0': piquenique}
 
 def main():
