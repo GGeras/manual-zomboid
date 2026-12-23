@@ -24,7 +24,7 @@
    }
   ]
  ],
- "pausas": [0.9, 0.75, 0.45, 0.45, 2.6, 1.05, 1.35, 0.45, 0.6, 1.25, 0.8],
+ "pausas": [0.9, 0.75, 0.95, 0.45, 2.1, 1.05, 1.15, 0.45, 0.6, 1.15, 0.8],
  "fatos": [
   "exe-xp-repeticao",
   "exe-folego-repeticao",
@@ -59,7 +59,7 @@
   }
  },
  "post": {"titulo": "Como ganhar Força e fôlego: qual exercício fazer (B42)", "gancho": "Fez flexão para ganhar fôlego e não ganhou nada?", "pontos": ["Flexões: só Força (6 de XP de base)", "Agachamentos: só Aptidão Física, o seu fôlego (4 de XP de base)", "Onde treinar: aba Saúde, Exercitar-se", "Gastando o mesmo fôlego, a flexão rende mais Força que o Desenvolvimento com Halteres", "A dor do treino só começa 12 horas de jogo depois"], "pergunta": "Qual exercício você faz?", "tags": ["pzdicas", "projectzomboidbr", "dicasdejogos", "survivalgame"], "sem_sufixo": true},
- "aceitos": [[null, null, "OBJETO NO CAMINHO: pé do personagem dentro de recreational_sports_01_3", "colchonete do jogo: piso macio de 6 cm, se pisa e se deita em cima"], [null, null, "PERSONAGEM ATRAVESSANDO MÓVEL: recreational_sports_01_3", "colchonete do jogo: piso macio de 6 cm, se pisa e se deita em cima"], [null, null, "KIT: hora voltou T8", "T8 é a manhã seguinte (a dor só começa 12 h depois do treino)"], [null, null, "REAÇÃO FALTANDO", "T0: o não está no título vermelho e na modal +0; um gesto no meio cortaria a série de flexões (pedido do Bruno 23/12: uma ação clara por vez)"], [null, null, "dentro de recreational_sports_01_3", "colchonete do jogo: piso macio de 6 cm, se pisa em cima"], [null, null, "ATRAVESSANDO MÓVEL: recreational_sports_01_3", "colchonete do jogo: piso macio, se pisa em cima"], 
+ "aceitos": [[28, 32, "PAUSA LONGA", "T4: Bruno pediu mais tempo na tela de exercício (23/12, 00:31)"], [null, null, "OBJETO NO CAMINHO: pé do personagem dentro de recreational_sports_01_3", "colchonete do jogo: piso macio de 6 cm, se pisa e se deita em cima"], [null, null, "PERSONAGEM ATRAVESSANDO MÓVEL: recreational_sports_01_3", "colchonete do jogo: piso macio de 6 cm, se pisa e se deita em cima"], [null, null, "KIT: hora voltou T8", "T8 é a manhã seguinte (a dor só começa 12 h depois do treino)"], [null, null, "REAÇÃO FALTANDO", "T0: o não está no título vermelho e na modal +0; um gesto no meio cortaria a série de flexões (pedido do Bruno 23/12: uma ação clara por vez)"], [null, null, "dentro de recreational_sports_01_3", "colchonete do jogo: piso macio de 6 cm, se pisa em cima"], [null, null, "ATRAVESSANDO MÓVEL: recreational_sports_01_3", "colchonete do jogo: piso macio, se pisa em cima"], 
   [
    null,
    null,
