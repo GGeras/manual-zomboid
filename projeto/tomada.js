@@ -688,7 +688,7 @@ export function zumbiEm(z, p, ry, golpes = [], o = {}) { const T = ctxT(), lf = 
   let rc = 0; if (o.recua) golpes.forEach(([t, clip]) => { if (/death/.test(clip)) return; const u = lf - t, v0 = PZ.clipLen(clip) - 10, vn = Math.round(o.recua / .011); if (u < 0 || u > v0 + vn) return;
     rc = o.recua * (u < v0 ? sm(u / 9) : 1 - (u - v0) / vn); if (u >= v0) { const w = Math.min(sm((u - v0) / 8), sm((v0 + vn - u) / 8)); c = ['z_walk', (u - v0) * .5, true, null, ['z_idle', ...par, 1 - w, 0]]; } });
   if (rc) p = { x: p.x - Math.sin(ry) * rc, z: p.z - Math.cos(ry) * rc };
-  pose(z, { x: p.x, z: p.z, ry, clip: c }); z.g.scale.setScalar(ESC); z.g.visible = true; PZ.apoiar(z, 0); if (!o.fundo) quem(z.g); (T._zumbis ??= []).push(z); if (!golpes.some(([t, clip]) => lf >= t && /death/.test(clip))) (T._vivos ??= []).push({ x: p.x, z: p.z }); }
+  pose(z, { x: p.x, z: p.z, ry, clip: c }); z.g.scale.setScalar(ESC); z.g.visible = true; PZ.apoiar(z, 0); if (!o.fundo) quem(z.g); (T._zumbis ??= []).push(z); if (!golpes.some(([t, clip]) => lf >= t && /death/.test(clip))) (T._vivos ??= []).push({ x: p.x, z: p.z }); else { const q = z.pz?.bones?.Bip01_Pelvis || z.g.getObjectByName('Bip01_Pelvis'); (T._mortos ??= []).push(q ? q.getWorldPosition(new THREE.Vector3()) : { x: p.x, z: p.z }); } }
 
 // ---------- HORDA (EP61, Bruno 22/12: "matando vários e recuando ao mesmo tempo", "nunca parado ao lado do zumbi") ----------
 // horda({ tomadas: [0, 1, 2], p0, rumo, golpes, zumbis }): UMA luta contínua que atravessa várias tomadas; cada tomada só escolhe a câmera.
