@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-23 · bruno (Claude) · EP62 final: voz do Tygas (ElevenLabs, Eleven v4), flexão levanta e pega o taco no chão (sem corte seco), tela de exercício com mais tempo, luta da T9 sem zumbi sobre corpo ou um no outro, zumbis do lado de fora encostados na porta, capa v5 e texto por rede.
 - EP62 (23/12, revisores): flexão sem entrar no chão (kit: exercício de chão sem afastar a mão do rosto; contato das mãos em `AJUSTE_CLIP`), colchonete sob o corpo, modais que crescem a cada palavra (`h.cresce`), telas de exercício maiores com cursor e clique (escolhe Agachamentos e começa), T7 sem dor antes das 12 h.
 - EP62: colchonete rente ao chão, taco na guarda do jogo (s_idlebat), haltere no tamanho do jogo (0,47 m), barras sem flutuar e T4 com a réplica da aba Saúde e da janela Exercitar-se.
 - EP62 (23/12): uma ação clara por tomada, câmera mais perto, porta dupla como no jogo, sala rearrumada com piso de madeira e modais mais explicativas.
