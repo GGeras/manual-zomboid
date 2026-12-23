@@ -84,6 +84,8 @@ def main():
 #                             mesmo chão na hora mais clara (noite do jogo ≈ 0,15 do dia → ≤ 0,5 do brilho da tarde)
 #   LUZ PULOU NO VÍDEO        entre dois quadros seguidos da mesma tomada (fora do corte, do clarão do corte e da abertura): ≥ 70% das células da
 #                             faixa da cena (y 720–1500 de 1920, grade 8 × 6) mudam para o mesmo lado e a mediana muda > 20% por quadro de 30 fps
+#   PISCA NO VÍDEO            um pedaço do quadro vai e volta (A, B, A) em 2 ou 4 quadros seguidos, várias vezes em 16 quadros: porta, objeto ou
+#                             peça que troca de estado quadro sim, quadro não (EP62, porta do 01:02; amostra espaçada não vê). Só vídeo de 60 fps, fora da abertura (fogo)
 #   BRILHO FORA DO PADRÃO     janela de 0,5 s (fora do preto proposital, Y < 20) abaixo de 30 ou acima de 140 por ≥ 1 s (vídeo 3D: os limites do
 #                             canal/video3d-pontos.json, 35–140 e média 55–85, como ERRO; dicas: a média fora de 55–85 é AVISO)
 #   ITEM DA MÃO APAGADO NO VÍDEO  à noite (tabela ≤ 0,3) o item da mão (pixels do luz_video.json) mede < 0,6 × o mesmo item de dia (≥ 0,7)
@@ -130,6 +132,8 @@ def portao(nn, video=None, d3=False):
     y0b, y1b = int(720 / 1920 * H), int(1500 / 1920 * H)
     proc = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', video, '-vf', f'scale={W}:{H}', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
     cel, red, k = [], {}, 0
+    ant, vai = [], []   # PISCA NO VÍDEO: os 5 últimos quadros a 180 × 320 e, por quadro, os blocos de 10 × 10 que foram e voltaram
+    bl = lambda x: x.reshape(32, 10, 18, 10).mean(axis=(1, 3))
     while True:
         buf = proc.stdout.read(FR)
         if len(buf) < FR: break
@@ -137,6 +141,12 @@ def portao(nn, video=None, d3=False):
         Y = .2126 * fr[..., 0] + .7152 * fr[..., 1] + .0722 * fr[..., 2]
         band = Y[y0b:y1b]; hh, ww = band.shape[0] // 8 * 8, W // 6 * 6
         cel.append(band[:hh, :ww].reshape(8, hh // 8, 6, ww // 6).mean(axis=(1, 3)).ravel())
+        ant = (ant + [Y.reshape(320, 2, 180, 2).mean(axis=(1, 3))])[-5:]
+        m = np.zeros((32, 18), bool)
+        for p2 in (1, 2):
+            if len(ant) > 2 * p2:
+                d1 = bl(np.abs(ant[-1] - ant[-1 - p2])); m |= (d1 > 11) & (bl(np.abs(ant[-1] - ant[-1 - 2 * p2])) < .35 * d1)
+        vai.append(m)
         if k in quer: quer[k] = Y
         for t, (bx, q0, q1) in KB.items():
             if q0 <= k <= q1:
@@ -186,6 +196,18 @@ def portao(nn, video=None, d3=False):
             if yi < .6 * yd and ct < 1.5:
                 vistos2.add((a['i'], nm))
                 add(a['t'], f'ITEM DA MÃO APAGADO NO VÍDEO: {nm} na T{a["i"]} mede {yi:.0f} no vídeo (de dia {yd:.0f}; mín 60%) e o fundo em volta {yb:.0f} (contraste {ct:.2f}, mín 1,5): à noite o item vira silhueta — no raio da fonte, de flanco para a câmera, ou luz de recorte nele'.replace(f'{ct:.2f}', f'{ct:.2f}'.replace('.', ',')))
+    # ---- PISCA NO VÍDEO
+    V = np.array(vai); i = int((OFFS + .2) * fps) if fps > 45 else n; trecho = []   # só 60 fps (a falha é do meio quadro); [início, fim, bloco]
+    while i < min(n, int(fim_util * fps)):
+        c = V[i:i + 16].sum(axis=0)
+        if c.max() >= 8:
+            y, x = np.unravel_index(c.argmax(), c.shape)
+            if trecho and i - trecho[-1][1] <= 16: trecho[-1][1] = i + 16
+            else: trecho.append([i, i + 16, (int(x) * 60 + 30, int(y) * 60 + 30)])
+            i += 16
+        else: i += 4
+    for q0, q1, (x, y) in trecho:
+        add(q0 / fps, f'PISCA NO VÍDEO: de {q0 / fps:.1f} a {min(n, q1) / fps:.1f} s um pedaço do quadro perto de x {x}, y {y} (em 1080 × 1920) vai e volta entre quadros seguidos (porta, objeto ou peça trocando de estado; olhar 6 quadros em sequência)')
     # ---- LUZ PULOU NO VÍDEO
     C = np.array(cel) + 1.0; thr = 1.2 ** (30 / fps) - 1; perto = lambda kk: any(c - 1 <= kk * 30 / fps <= c + 7 for c in cuts)
     for kk in range(1, n):

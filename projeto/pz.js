@@ -511,7 +511,9 @@ export function porta(k) { const n = 'porta_' + k, m = MODELS.mesh[n]; if (!m) t
   const [px, py, pz] = m.piv, dob = new THREE.Group(), g = new THREE.Group(); dob.position.set(px, py, pz); g.add(dob);
   if (m.idx.length) { const me = parte(n); me.position.set(-px, -py, -pz); dob.add(me); }
   if (MODELS.mesh[n + '__fixo']) g.add(parte(n + '__fixo'));   // poste do portão (osso PostBone): não gira
-  g.userData.porta = k; g.userData.abrir = a => { dob.rotation.y = a; }; return g; }
+  g.userData.porta = k;
+  // os 3 eixos: a mistura dos quadros de 60 fps deixa x e z em π (mesma orientação); mexer só no y fazia a porta piscar (EP62, 23/12)
+  g.userData.abrir = a => { dob.rotation.set(0, a, 0); }; return g; }
 // roupa, mochila ou cabelo SOLTO, na pose de repouso do esqueleto (o mesmo desenho que veste o boneco)
 export function pecaDeRoupa(nome, texNome) { const sex = nome[0] === 'F' ? 'F' : 'M', { s } = info(sex), m = MODELS.mesh[nome];
   const g = new THREE.Group(), model = new THREE.Group(); model.rotation.y = Math.PI; model.scale.setScalar(s); g.add(model);
