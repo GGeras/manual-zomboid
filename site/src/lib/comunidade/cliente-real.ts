@@ -37,8 +37,16 @@ export async function criarContaSenha(usuario: string, email: string, senha: str
   if (error) throw new Error(erroLogin(error.message))
   if (!data.session) throw new Error('Conta criada, mas não deu para entrar agora. Tente entrar com o usuário e a senha.')
 }
-export async function entrarSenha(usuario: string, senha: string, captchaToken?: string) {
-  const { error } = await supabase().auth.signInWithPassword({ email: emailInterno(usuario), password: senha, options: { captchaToken } })
+/** login: nome de usuário ou o e-mail do cadastro (migração 20261223120000_login_por_email.sql) */
+export async function entrarSenha(login: string, senha: string, captchaToken?: string) {
+  let email = emailInterno(login)
+  if (login.includes('@')) {
+    const r = await supabase().rpc('email_de_login', { p_email: login.trim(), p_senha: senha })
+    if (r.error) throw new Error(erroLogin(r.error.message))
+    if (!r.data) throw new Error('E-mail ou senha errados.')
+    email = r.data as string
+  }
+  const { error } = await supabase().auth.signInWithPassword({ email, password: senha, options: { captchaToken } })
   if (error) throw new Error(erroLogin(error.message))
 }
 function erroLogin(m: string) {
@@ -47,8 +55,22 @@ function erroLogin(m: string) {
   if (x.includes('captcha')) return 'A verificação anti-robô falhou. Tente de novo.'
   if (x.includes('already registered') || x.includes('usuario_em_uso') || x.includes('database error saving')) return 'Esse nome já tem dono. Tente outro.'
   if (x.includes('password') && (x.includes('least') || x.includes('weak') || x.includes('short'))) return `A senha precisa de pelo menos ${SENHA_MIN} caracteres.`
-  if (x.includes('rate limit') || x.includes('too many')) return 'Muitas tentativas seguidas. Espere uns minutos e tente de novo.'
+  if (x.includes('rate limit') || x.includes('too many') || x.includes('muitas_tentativas')) return 'Muitas tentativas seguidas. Espere uns minutos e tente de novo.'
   return 'A conexão caiu como a energia no dia 7. Tente de novo.'
+}
+
+/** e-mail da própria conta; revisado = false nas contas antigas até salvar de novo (pede o aviso no perfil) */
+export async function meuEmail() {
+  const uid = (await supabase().auth.getSession()).data.session?.user.id
+  if (!uid) return null
+  const { data, error } = await supabase().from('contatos').select('email,revisado_em').eq('id', uid).maybeSingle()
+  if (error) return null
+  return { email: (data?.email as string | undefined) ?? '', revisado: Boolean(data?.revisado_em) }
+}
+export async function salvarEmail(email: string, senha: string) {
+  const { data, error } = await supabase().rpc('salvar_email', { p_email: email.trim(), p_senha: senha })
+  if (error) throw new Error(error.message.includes('email_invalido') ? 'Confira o e-mail.' : erroLogin(error.message))
+  if (data !== true) throw new Error('Senha errada.')
 }
 
 export async function definirUsuario(usuario: string) {
@@ -128,7 +150,7 @@ export async function apagarConta() {
 }
 
 // ---------- sino ----------
-export interface Notificacao { id: number; tipo: 'resposta' | 'melhor' | 'mencao' | 'moderacao' | 'reacao' | 'recado' | 'jogar'; lida: boolean; criado_em: string; topico: string | null; titulo: string | null; comentario: string | null; de: string | null; texto: string | null; tierlist?: string | null; /** sala do chat (reação numa mensagem do chat) */ sala?: string | null }
+export interface Notificacao { id: number; tipo: 'resposta' | 'melhor' | 'mencao' | 'moderacao' | 'reacao' | 'recado' | 'jogar' | 'email'; lida: boolean; criado_em: string; topico: string | null; titulo: string | null; comentario: string | null; de: string | null; texto: string | null; tierlist?: string | null; /** sala do chat (reação numa mensagem do chat) */ sala?: string | null }
 export async function notificacoes(): Promise<Notificacao[]> {
   const { data } = await supabase().rpc('minhas_notificacoes', { p_limite: 30 })
   return (data ?? []) as Notificacao[]
