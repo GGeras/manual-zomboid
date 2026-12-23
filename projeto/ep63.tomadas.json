@@ -106,6 +106,18 @@
      "id": "zumbi.traje_gigamart_employee_f",
      "onde": "pátio@14.6,17.6",
      "estado": "anda atrás dos quatro"
+    },
+    {
+     "id": "objeto.headertool",
+     "onde": "fundo da oficina"
+    },
+    {
+     "id": "objeto.ironingot",
+     "onde": "fundo da oficina"
+    },
+    {
+     "id": "objeto.tongs",
+     "onde": "fundo da oficina"
     }
    ],
    "modais": [
@@ -620,6 +632,10 @@
      "id": "movel.crafted_01_61",
      "onde": "fundo da oficina",
      "estado": "brasa acesa"
+    },
+    {
+     "id": "objeto.headertool",
+     "onde": "fundo da oficina"
     }
    ],
    "modais": [

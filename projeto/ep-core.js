@@ -117,8 +117,7 @@ const montaTitulos = () => { if (tPronto) return; tPronto = true;
     if (q.b.textContent.trim()) { const B = tEncaixa(q.b, TESC); M.words('#' + q.b.id, { at: q.at + (q.o.d || 6), mech: 'pop', gaps: 3, dist: tEsc(B.m, TESC), frames: 10, ease: 'crashIn' }); } }); };
 const tFontes = (document.fonts ? Promise.all([document.fonts.load('900 100px "Inter"').catch(() => 0), document.fonts.ready]) : Promise.resolve()).then(montaTitulos);
 { const s0 = window.__seek; if (s0) window.__seek = t => { montaTitulos(); return s0(t); }; }
-// h.cresce: linha ainda escondida sai do fluxo (visibility guarda o lugar dela e a caixa abria no tamanho final, com vazio preto: EP63, 23/12)
-const CRESCE = []; { const s0 = window.__seek, ve = () => CRESCE.forEach(id => { const e = document.getElementById(id); if (e) e.style.position = e.style.visibility === 'hidden' ? 'absolute' : ''; }); if (s0) window.__seek = t => { const r = s0(t); ve(); return r && r.then ? r.then(x => { ve(); return x; }) : r; }; }
+// h.cresce: linha ainda escondida (data-cresce) sai do fluxo em runtime/motion.js: visibility guardava o lugar dela e a caixa abria no tamanho final, com vazio preto (EP63, 23/12)
 titles.forEach((t, n) => { const at = Math.max(TRANS, (n === 0 || titles[n - 1].s !== t.s) ? Math.max(t.s.f0, C(t.i)) + (t.delay || 0) : C(t.i));
   const nxt = titles.slice(n + 1).find(u => u.s === t.s); const end = nxt ? C(nxt.i) : null;
   if (n > 0 && titles[n - 1].s === t.s) { M.show('#' + t.a.id, at); M.show('#' + t.b.id, at); }
@@ -308,7 +307,7 @@ Object.defineProperty(H, 'modal', { configurable: true, get() {
       `</div><div style="height:3px;margin:8px 0 10px;background:${cor};opacity:.6;border-radius:2px"></div>`;
     const LIN = [];   // h.cresce (EP62, Bruno 23/12: "refinamento das modais"): cada linha depois da 1ª só ocupa espaço na sua palavra, sem caixa preta vazia
     const cresce = () => { while (LIN.length) { const [wid, de, ate] = LIN.shift(); ent.slice(de, ate ?? ent.length).forEach(e => { const f = e.fn; e.fn = a => { M.hide('#' + wid, 0); M.show('#' + wid, a); f(a); }; }); } };
-    linhas.forEach((L, li) => { if (h.cresce && li) { const wid = nid('mkl'); if (LIN.length) LIN[LIN.length - 1][2] = ent.length; else if (html.endsWith('<!--l-->')) html += '</div>'; html += `${li > 1 ? '</div>' : ''}<div id="${wid}">`; LIN.push([wid, ent.length]); CRESCE.push(wid); }
+    linhas.forEach((L, li) => { if (h.cresce && li) { const wid = nid('mkl'); if (LIN.length) LIN[LIN.length - 1][2] = ent.length; else if (html.endsWith('<!--l-->')) html += '</div>'; html += `${li > 1 ? '</div>' : ''}<div id="${wid}" data-cresce="1">`; LIN.push([wid, ent.length]); }
       if (li) html += '<div style="height:12px"></div>';
       if (L.barra) { const rid = nid('mkb'), tot = L.barra.reduce((a, s) => a + s[0], 0), BW = 500;
         html += `<div id="${rid}" style="display:flex;align-items:center;gap:14px"><div style="flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;font:800 28px/1.1 var(--mono);white-space:normal">` +

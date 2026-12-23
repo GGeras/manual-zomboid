@@ -30,6 +30,7 @@ novo('caixa_red', 'movel.location_business_machinery_01_32', 5, 14, { rot: 2 });
 const TOPO = .94;   // alto da bigorna (0,465 do toco + 0,47)
 { const u = id => CENA.objetos.find(o => o.uid === id); u('l4').y = .465; u('l17').x = 5.6; u('l20').x = 8.1; Object.assign(u('l36'), { x: 5.6, z: 8 }); u('l21').x = 7.4; u('l22').x = 7.7; }
 [[7, 3]].forEach(([x, z]) => novo('janela_n' + x, 'movel.fixtures_windows_01_24', x, z));
+novo('janela_o', 'movel.fixtures_windows_01_24', 4, 12, { rot: 3 });
 novo('lampada', 'movel.lighting_outdoor_01_49', 19, 17);
 novo('sucata', 'objeto.ironscrap', 12.0, 8.16, { y: TOPO });
 novo('pinca', 'objeto.tongs', 12.0, 7.72, { y: TOPO });
@@ -37,7 +38,7 @@ novo('encabecar', 'objeto.headertool', 12.9, 9.1);
 novo('pregos', 'objeto.nails', 12.0, 8.12, { y: TOPO });
 novo('martelo', 'objeto.smithinghammer', 12.0, 7.92, { y: TOPO + .02 });
 novo('revista', 'objeto.magazineground', 17.45, 3.64, { y: 1.02 });
-novo('revista2', 'objeto.magazineground', 9.8, 3.2, { y: .72 });
+novo('revista2', 'objeto.magazineground', 9.37, 3.2, { y: .72 });
 novo('carvao3', 'objeto.charcoal_ground', 9.0, 8.7);
 { const u = id => CENA.objetos.find(o => o.uid === id); Object.assign(u('l1'), { x: 9.1, z: 9.3 }); Object.assign(u('l2'), { x: 9.6, z: 9.1 }); }
 [['objeto.ironore', 9, 12.6], ['objeto.ironchunk', 12.7, 12.2], ['objeto.copperscrap', 8.3, 13.6], ['objeto.ironore', 13.3, 13.6]].forEach(([it, x, z], i) => novo('chao' + i, it, x, z));
@@ -118,7 +119,7 @@ const mostraObj = (uid, v) => { const o = porUid(uid); if (o) o.visible = v; };
 const mesa = (o = {}) => { mostraObj('sucata', o.sucata ?? true); mostraObj('pinca', o.pinca ?? true); mostraObj('pregos', !!o.pregos); mostraObj('encabecar', o.encabecar ?? true); mostraObj('martelo', !!o.martelo); mostraObj('revista', !!o.revista); mostraObj('revista2', !!o.revista2); };
 const REV_PRAT = P(17.95, 4.12, .84), E_PRAT = encosta('s_lootmid', REV_PRAT, { ry: -NORTE * .82, mao: 'L' });
 // a revista fica a 12 cm da borda da bancada; ele para com o quadril a 35 cm dela e a mão termina o caminho (IK)
-const REV_BANC = P(10.31, 3.84, .72), E_BANC = encosta('s_lootmid', P(10.35, 3.99, .88), { ry: 2.6, mao: 'L' });
+const REV_BANC = P(9.88, 3.84, .72), E_BANC = encosta('s_lootmid', P(9.92, 3.99, .88), { ry: 2.6, mao: 'L' });
 const BIG = P(12.02, 8.45, .74), E_BIG = encosta('s_lootmid', P(12.0, 8.45, .94), { ry: LESTE, mao: 'L' }), CARV = P(10.1, 9.6, .2), E_CARV = encosta('s_lootlow', CARV, { ry: -LESTE * .4 });
 // trilho: chaves [quadro, ponto, rumo?]; sem rumo, olha para onde anda. O caminho é a média de ± 10 quadros: arranca e para em rampa e faz a curva redonda; o giro é limitado
 const trilhoEm = (K, t) => { let i = 0; while (i + 1 < K.length && t >= K[i + 1][0]) i++; const a = K[i], b = K[i + 1] || a, k = clamp((t - a[0]) / Math.max(1, b[0] - a[0]));
@@ -131,7 +132,7 @@ const folheia = (qs, n = 'player_reading_book_page_flip_01') => qs.forEach(q => 
 
 const TOMADAS = [
   // T0 gancho: do alto, a oficina com a forja acesa e a horda vindo pelo pátio; desce até ele, que recua para o portão batendo com o martelo
-  (lf, f, len, c) => { hora(13, 13.05); mesa(); const t = A.t(lf); A.cena(lf, f); chegam(t); portao(t); maos({ R: MARTELO }); passos(len); const m = A.centro(lf, .9), kf = palavra(0, 'forja') + 8, k = sm((lf - kf) / 70);   // a forja acesa fica no quadro até a palavra
+  (lf, f, len, c) => { hora(13, 13.05); mesa(); const t = A.t(lf); A.cena(lf, f); chegam(t); portao(t); maos({ R: MARTELO }); passos(len); const m = A.centro(lf, .9), kf = palavra(0, 'forja') + 8, k = sm((lf - kf) / 105);   // a forja acesa fica no quadro até a palavra
     
     camera(c, lerp(X0 + 9.1, m.x, k), lerp(Z0 + 12.9, m.z, k), lerp(GE * lerp(1.8, 1.62, sm(lf / 90)), AB * 1.18, k)); },
   // T1: o último cai na entrada; ele recua, empurra o portão em "travada" e nega em "não"; os outros batem na tela
@@ -139,8 +140,8 @@ const TOMADAS = [
     som('thumpsqueak1', { q: g + 1, causa: PORTAO.g, motivo: 'o portão de tela fecha', db: -17 }); batidas(len, [g + 70, g + 104, g + 131]);
     const m = A.centro(lf, 1.2); camera(c, m.x + .25, m.z, zoom(lf, len, AB * .84, AB * .92)); },
   // T2: a sala das prateleiras (o martelo já está no inventário); tira a revista, lê e confirma
-  (lf, f, len, c) => { hora(13.15, 13.2); const tr = Math.max(34, palavra(2, 'revista') - 4), tl = Math.max(tr + 64, palavra(2, 'dezessete') - 12), ty = palavra(2, 'habilidade') - 4, LE = P(18.4, 5.45);
-    const K = [[-10, P(18.6, 5.75)], [tr - 14, E_PRAT.p, E_PRAT.ry], [tl - 22, E_PRAT.p, E_PRAT.ry], [tl + 12, LE, FRENTE], [len + 40, LE, FRENTE]], { p, ry } = trilho(lf, K);
+  (lf, f, len, c) => { hora(13.15, 13.2); const tr = Math.max(34, palavra(2, 'revista') - 4), tl = Math.max(tr + 64, palavra(2, 'dezessete') - 12), ty = palavra(2, 'habilidade') - 4, LE = P(18.3, 5.2);
+    const K = [[-10, P(18.4, 5.35)], [tr - 14, E_PRAT.p, E_PRAT.ry], [tl - 26, E_PRAT.p, E_PRAT.ry], [tl + 12, LE, FRENTE], [len + 40, LE, FRENTE]], { p, ry } = trilho(lf, K);
     seq(lf, f, p, ry, [[0, 's_walk', { loop: true }], [tr - 8, 's_lootmid', { vel: 1.2, alvo: REV_PRAT, mao: 'L', q0: 30 }], [tl - 28, 's_walk', { mis: 12, loop: true }], [tl + 14, 's_read', { mis: 12, vel: .6, loop: true }]], { semGesto: true, semGiro: true });
     if (lf >= ty) junto('s_emoteyes', ty, ty + 44, { parte: 'cabeca', vel: 1 });
     const pega = tr + 12; mesa({ revista: lf < pega }); maos({}, [{ q: pega, mao: 'L', pega: REVISTA }]);
@@ -189,7 +190,7 @@ const TOMADAS = [
     seq(lf, f, new THREE.Vector3(px, 0, pz), SUL + .25 * sm((lf - tm + 12) / 14), [[0, 's_walkbwdaim1hand', { loop: true }]], { novo: true, semGesto: true, semGiro: true });
     if (lf >= tm - 8) { junto('s_emotewavehi', tm, len - 6, { parte: 'bracoE', vel: .9 }); aceno(); }
     maos({ R: MARTELO }); passos(len); batidas(len, [10, 46, 80]);
-    camera(c, lerp(px + .2, X0 + 11.4, u), lerp(pz + .8, Z0 + 13.2, u), lerp(zoom(lf, len, ME * 1.05, ME * 1.12), GE * 1.2, u)); },
+    camera(c, lerp(px + .2, X0 + 8.6, u), lerp(pz + .8, Z0 + 10.2, u), lerp(zoom(lf, len, ME * 1.05, ME * 1.12), GE * 1.2, u)); },
 ];
 const BATE = 14;   // quadro do s_idlehammer_surface em que a cabeça do martelo chega embaixo
 function faisca(u, n) { if (u < 0 || u > 12) return; FAISCA.forEach((m, i) => { const a = i * 2.4 + n, v = .5 + ((i * 7 + n) % 5) * .16, t = u / 30; m.visible = true; m.position.set(BIG.x + .26 + Math.cos(a) * v * t, TOPO + .05 + (1.1 + (i % 4) * .35) * t - 4.9 * t * t, BIG.z + Math.sin(a) * v * t); m.scale.setScalar(1 - u / 13); }); }
