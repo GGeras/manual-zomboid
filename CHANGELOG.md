@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-23 · bruno (Claude) · EP63, lote dos revisores: luta sem salto na mão do martelo (kit), itens da mão no tamanho do jogo, câmera mais perto no gancho e nos pregos, horda de volta na T4, modais mais claras (Ferraria 1 → 0), paredes altas nos quatro lados e capa v5 pronta para o final.
 - 2026-12-23 · bruno (Claude) · EP63 (A revista vale um nível) montado para a 1ª prévia: roupa de ferreiro, luta com martelo, horda no portão. Kit: `horda({ mao: 1 })`, golpe `gesto`, `estar`, `portaoTela()`; Forja Primitiva não sai mais cortada.
 - 2026-12-23 · bruno (Claude) · Motor: porta 3D não pisca mais nos vídeos de 60 fps (`pz.js`: `abrir` define os 3 eixos); EP62: porta abre na hora na T9.
 - 2026-12-23 · bruno (Claude) · EP62 final: voz do Tygas (ElevenLabs, Eleven v4), flexão levanta e pega o taco no chão (sem corte seco), tela de exercício com mais tempo, luta da T9 sem zumbi sobre corpo ou um no outro, zumbis do lado de fora encostados na porta, capa v5 e texto por rede.

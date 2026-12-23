@@ -324,6 +324,10 @@ GRUPOS.append(dict(nome="EVOLUÇÃO", cor="#FFD166", fundo=("#141003", "#3d2f08"
     dict(ep="62", l1="FLEXÃO GANHA", l2="DO HALTERE", slot=1, ordem=1, area=(30, 600, 1050, 1235), res=[(30, 1370, 1050, 1530)],
          els=[("ic", "Item_Dumbbell", 160, -8, "tl", None), ("ic", "Status_DifficultyBreathing", 160, 10, "tr", None),
               ("chip", "\u00a0MESMO FÔLEGO\u00a0", 76, 6, "br", None)]),
+    # EP63 Revista: esquerda. Gancho = virada do roteiro (rec-revista-mao: com a revista no inventário, a receita aprendida pede 1 nível a menos); chip = Ferraria 0 e já saem 10 pregos (rec-pregos)
+    dict(ep="63", l1="REVISTA VALE", l2="1 NÍVEL", slot=0, ordem=2, area=(30, 600, 1050, 1235), res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_MagazineBlacksmith1", 160, -8, "tl", None), ("ic", "Item_Nails", 160, 10, "tr", None),
+              ("chip", "0 → 10 PREGOS", 80, 6, "br", None)]),
 ]))
 GRUPOS.append(dict(nome="TEASER", cor="#FF8A2A", fundo=("#0d0603", "#2e1407"), marca="DIÁRIO", eps=[
     # Teaser "Diário de sobrevivente" (10/12): capa avulsa, fora dos grupos de 3; no lugar do EP vai NOVO / 3D (anuncia os vídeos em 3D)

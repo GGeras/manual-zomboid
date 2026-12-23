@@ -94,7 +94,9 @@ if (!CONT) console.error('KIT: sem assets/pz/contato.json (mão no alvo desligad
 const DECT = k => (DEC && DEC.tomadas || []).find(t => t.T === k) || {};
 // tamanho do jogo (maior lado, m) dos itens de mão que ainda não estão no tamanho_jogo.json (medidos pelo pipeline/pz/tamanho_jogo.py, EP60)
 const TAM_MAO = { fishingrod_modern: 1.354, fishingrod_crafted: 1.8, largemouthbass_hand_medium: .539, bluegill_hand_little: .191, fishingtrash: .448,
-  lantern_hurricane_handleupon: .465, roupa_bag_duffelbag_rhand: .702 };
+  lantern_hurricane_handleupon: .465, roupa_bag_duffelbag_rhand: .702,
+  // EP63 (23/12): da malha em assets/pz/itens (malha da mão já na referência 1,94; malha de chão × 1,94 × 0,711, a razão de todas as medidas)
+  smithinghammer: .497, magazine: .442, tongs: .844, charcoal_ground: .246 };
 // encaixe na mão quando o anexo do jogo é de outro osso (vara: Prop2 −85,274° do jogo, medido no Prop1 no EP49)
 // bolsa de viagem na mão (EP61, 22/12): DuffelBag_RHand.X é malha com ossos (80% Bip01_Prop1): encaixe = matriz de ligação do Prop1 no arquivo do jogo
 const ENCAIXE = { roupa_bag_duffelbag_rhand: { p: [.1056, .027, -.1459], q: [-.6528, .3393, -.3579, -.5751] }, fishingrod_modern: { p: [.0655, -.0649, -.0605], q: [.2025, .1487, .525, .8132] }, fishingrod_crafted: { p: [.0655, -.0649, -.0605], q: [.2025, .1487, .525, .8132] } };
@@ -594,7 +596,8 @@ const punhoNatural = h => { const B = h.pz.bones; for (const L of ['L', 'R']) { 
 // LUTA COM AS DUAS MÃOS (Bruno 22/12, EP61: "revise a postura e os braços"): no recuo, na guarda e nos golpes do jogo a pose do clipe é a certa
 // (machado no ombro, cotovelos dobrados, lâmina no chão no golpe no caído). Os ajustes de item segurado (afastar do rosto, deitar o item, limitar o
 // punho, erguer a cabeça) esticavam os braços e viravam a lâmina para cima: ficam de fora; só a pegada (pegaIni/pegaFim) e os pés valem.
-const emLuta = h => !!(h.clip && /bat|attack|shove/.test(h.clip[0]) && armaDuas());
+// ARMA DE UMA MÃO (EP63): o mesmo vale na horda({ mao: 1 }) inteira (golpe, guarda, recuo e gesto): só a mão do martelo saltava 10–30 cm num quadro
+const emLuta = h => !!(h.clip && (/bat|attack|shove/.test(h.clip[0]) && armaDuas() || Q && Q._luta1));
 const posTudo = h => { vesteRoupa(); const luta = emLuta(h); const T = Q, E = T && T._exprO || {}; armaFirme(h); pegaIni(h); marca(h.pz.bones); const AC = acabDe(T); passos(h, AC);
   if (E.respira !== false) respira(h);
   antecipa(h, AC);
@@ -757,7 +760,7 @@ export function horda(o) { const K0 = o.tomadas[0], INI = k => { let s = 0; for 
   return { plano: pl, t: lf => lf + INI(ctxT().T), centro: (lf, d = .55) => { const t = lf + INI(ctxT().T), m = pl().meio(t); return { x: m.x + Math.sin(o.rumo) * d, z: m.z + Math.cos(o.rumo) * d }; },
     // corpos da luta que já acabou, no lugar em que caíram (tomadas seguintes no mesmo lugar)
     corpos: () => pl().ZS.forEach(z => { const e = morreu(z); if (e && e.t < pl().FIM) { zumbi(z, e.t + 200); o.morto?.(o.zumbis[z.i], 200, z.i, () => zumbi(z, e.t + 200)); } }),
-    cena(lf, f, op = {}) { const p = pl(), t = lf + INI(ctxT().T), t0 = t - lf, len = ctxT().len; if (ctxT().T === K0) op = { novo: true, ...op };
+    cena(lf, f, op = {}) { if (o.mao === 1) ctxT()._luta1 = true; const p = pl(), t = lf + INI(ctxT().T), t0 = t - lf, len = ctxT().len; if (ctxT().T === K0) op = { novo: true, ...op };
       const perto = p.segs.filter(([a], i) => a < t0 + len + 5 && (p.segs[i + 1] ? p.segs[i + 1][0] > t0 - 40 : true)).map(([a, c, x]) => [a - t0, c, x]);
       const q = p.em(t); seq(lf, f, new THREE.Vector3(q.x, 0, q.z), p.ry(t), perto, { semGesto: true, semGiro: true, ...op }); cenaZ(t);
       p.G.forEach(g => { if (g.z < 0) return; const l = g.t - t0; if (t >= g.t && t - g.t <= 60) o.sangue?.(g, t - g.t, p.ZS[g.z].ev.find(e => e.t === g.t).E, p.ry(g.t)); if (l >= 2 && l < len - 9) o.sons?.(g, l, o.zumbis[g.z]); }); } }; }

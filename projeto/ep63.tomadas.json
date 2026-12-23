@@ -1,5 +1,5 @@
 {
- "_ajuda": "Gerado de roteiros\\ep63-revistas-receitas.md por ferramentas/decupagem.py 63; o bloco ```tomada de cada ficha manda, a tabela completa o que ele não traz; à mão no json só o que o bloco não diz (o gerador não apaga). Lido pelo kit (tomada.js) e pelo ferramentas/conferir_roteiro.py (portão).",
+ "_ajuda": "Gerado de roteiros/ep63-revistas-receitas.md por ferramentas/decupagem.py 63; o bloco ```tomada de cada ficha manda, a tabela completa o que ele não traz; à mão no json só o que o bloco não diz (o gerador não apaga). Lido pelo kit (tomada.js) e pelo ferramentas/conferir_roteiro.py (portão).",
  "estacao": "verão",
  "tomadas": [
   {
@@ -746,7 +746,7 @@
     {
      "acao": "animacao.s_lootmid",
      "palavra": "prego",
-     "alvo": "pinça@12,7.72"
+     "alvo": "bigorna@12,8.45"
     },
     {
      "acao": "Emote:undecided",
@@ -772,7 +772,7 @@
    "camera": {
     "tipo": "alto",
     "excecao": null,
-    "texto": "do alto, de perfil: bigorna na frente e o portão com os zumbis ao fundo"
+    "texto": "abre do alto, com a horda batendo no portão, e desce até ele na bigorna"
    },
    "objetos": [
     {
@@ -890,7 +890,7 @@
     "tipo": "corte",
     "motivo": "terminou de ler e voltou à bigorna"
    },
-   "passagem": "terminou de ler: dez minutos de jogo",
+   "passagem": "terminou de ler: 18 minutos de jogo",
    "fontes": [
     {
      "id": "movel.crafted_01_61",
@@ -903,7 +903,7 @@
      {
       "palavra": "prego",
       "onde": "animacao",
-      "ve": "ele pega a pinça para forjar"
+      "ve": "ele confere a sucata e as ferramentas na bigorna"
      },
      {
       "palavra": "um",
@@ -974,11 +974,6 @@
      "pega": {
       "item": "Base.Charcoal",
       "mao": "L"
-     },
-     "larga": {
-      "item": "Base.Charcoal",
-      "mao": "L",
-      "onde": "inventário"
      }
     },
     {
@@ -1014,7 +1009,7 @@
    "camera": {
     "tipo": "segue",
     "excecao": null,
-    "texto": "segue: da revista na mão ao carvão e de volta à bigorna, portão aparecendo ao fundo"
+    "texto": "segue: da revista na mão ao carvão e de volta à bigorna; aproxima 13% em \"nível\""
    },
    "objetos": [
     {
@@ -1032,7 +1027,7 @@
     },
     {
      "id": "objeto.charcoal_ground",
-     "onde": "chao@9.6,9.1"
+     "onde": "chao@9.6,9.1 e depois mão"
     },
     {
      "id": "objeto.smithinghammer",
@@ -1105,7 +1100,8 @@
     {
      "palavra": "um",
      "numeros": [
-      "1"
+      "1",
+      "0"
      ],
      "nivel": "A"
     }
@@ -1119,23 +1115,24 @@
     {
      "id": "som.jogo_b42_player_rummage_in_inventory_loop_02_ogg",
      "causa": "ele junta o carvão"
-    },
-    {
-     "id": "som.portas_e_janelas_thump1_wav",
-     "causa": "os zumbis batem no portão"
     }
    ],
-   "entra_de": "corte (15 min depois: volta a ler a revista ao lado da bigorna)",
+   "entra_de": "corte (12 min depois: volta a ler a revista ao lado da bigorna)",
    "fato": {
     "ids": [
      "rec-revista-mao"
     ],
     "conta": "nível pedido − nível atual = 1"
    },
-   "derivados": [],
+   "derivados": [
+    {
+     "numero": "0",
+     "motivo": "Ferraria 1 pedida menos o nível que a revista cobre (rec-revista-mao)"
+    }
+   ],
    "transicao": {
     "tipo": "corte",
-    "motivo": "muda de lugar e de assunto"
+    "motivo": "passam 12 min: tirou a revista do inventário; muda o assunto e fecha o plano"
    },
    "passagem": null,
    "fontes": [
@@ -1165,7 +1162,7 @@
      {
       "palavra": "um",
       "onde": "modal",
-      "ve": "1 NÍVEL A MENOS"
+      "ve": "PEDE FERRARIA 1 → 0"
      }
     ]
    },
@@ -1207,6 +1204,16 @@
      "alvo": "bigorna@12,8"
     },
     {
+     "acao": "animacao.s_lootmid",
+     "palavra": "saem",
+     "alvo": "bigorna@12,8.2",
+     "larga": {
+      "item": "Base.Tongs",
+      "mao": "L",
+      "onde": "bigorna@12,7.72"
+     }
+    },
+    {
      "acao": "Emote:yes",
      "palavra": "pregos",
      "alvo": "pregos@12,8.12"
@@ -1226,7 +1233,7 @@
    "camera": {
     "tipo": "perto",
     "excecao": null,
-    "texto": "fechado de perfil no martelo e na bigorna"
+    "texto": "forja e bigorna de perfil; em \"saem\" chega nos pregos"
    },
    "objetos": [
     {
@@ -1248,7 +1255,7 @@
     },
     {
      "id": "objeto.headertool",
-     "onde": "chão@12.9,9.1"
+     "onde": "bigorna@12.1,8"
     },
     {
      "id": "objeto.nails",
@@ -1257,7 +1264,7 @@
     },
     {
      "id": "objeto.tongs",
-     "onde": "mão esquerda"
+     "onde": "mão esquerda e depois bigorna@12,7.72"
     },
     {
      "id": "objeto.ironingot",
@@ -1295,7 +1302,7 @@
      "causa": "fim da receita: surgem os pregos"
     }
    ],
-   "entra_de": "corte (9 min depois: volta ao trabalho com martelo e pinça)",
+   "entra_de": "corte (6 min depois: volta ao trabalho com martelo e pinça)",
    "fato": {
     "ids": [
      "rec-pregos",
@@ -1423,9 +1430,13 @@
    "camera": {
     "tipo": "medio",
     "excecao": null,
-    "texto": "aberto, ele de 3/4"
+    "texto": "médio, ele de 3/4, com a pinça e os pregos à vista"
    },
    "objetos": [
+    {
+     "id": "objeto.tongs",
+     "onde": "bigorna@12,7.72"
+    },
     {
      "id": "movel.crafted_01_61",
      "onde": "forja@8,6.4",
@@ -1597,7 +1608,7 @@
     {
      "acao": "animacao.s_walkbwdaim1hand",
      "de": 0,
-     "alvo": "recua@11.7,10.4"
+     "alvo": "recua@11.7,10"
     },
     {
      "acao": "Emote:wavehi",
@@ -1626,6 +1637,10 @@
     "texto": "médio de frente; sobe no fim e segura 1 s"
    },
    "objetos": [
+    {
+     "id": "objeto.tongs",
+     "onde": "bigorna@12,7.72"
+    },
     {
      "id": "movel.crafted_01_61",
      "onde": "forja@8,6.4",
