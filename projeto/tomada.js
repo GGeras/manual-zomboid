@@ -178,7 +178,7 @@ const posIK = h => { if (!IKV || IKV.w <= 0) return; const B = h.pz.bones, L = I
 // O gesto de fala (emote do jogo nas pausas sem ação) e as reações por palavra-chave saem do seq(). Piscar: o corpo do jogo não tem pálpebra
 // nem olho separado (MaleBody: uma textura só), então fica de fora. API: expr({ olha, peso, respira: false }) dentro da tomada; seq(..., { semExpr }).
 const comeJunto = () => !!(Q && Q._juntos && Q._juntos.some(x => x[3] > .2 && LIVRE_ROSTO.test(x[0])));
-const LIVRE_ROSTO = /eat|drink|read|newspaper|book|magazine|wipe|brow|cough|sneeze|smok|yawn|pill|bandage|facepalm|scratch/i;
+const LIVRE_ROSTO = /eat|drink|read|newspaper|book|magazine|wipe|brow|cough|sneeze|smok|yawn|pill|bandage|facepalm|scratch|pushup|situp|burpee/i;   // exercício de chão: as mãos ficam no chão perto do rosto; afastar a mão a enfiava 17 cm no piso (EP62, Bruno 23/12)
 const _qx = new THREE.Quaternion(), _ax2 = new THREE.Vector3(), _hp = new THREE.Vector3(), UPW = new THREE.Vector3(0, 1, 0);
 const wpos = (B, n) => new THREE.Vector3().setFromMatrixPosition(B[n].matrixWorld);
 // EIXO DO ROSTO = z local do Bip01_Head (esqueleto do jogo: x = para cima, y = lado, z = frente; medido no idle do EP60). 21/12 (Bruno: "revise a

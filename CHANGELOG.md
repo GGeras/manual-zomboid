@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- EP62 (23/12, revisores): flexão sem entrar no chão (kit: exercício de chão sem afastar a mão do rosto; contato das mãos em `AJUSTE_CLIP`), colchonete sob o corpo, modais que crescem a cada palavra (`h.cresce`), telas de exercício maiores com cursor e clique (escolhe Agachamentos e começa), T7 sem dor antes das 12 h.
 - EP62: colchonete rente ao chão, taco na guarda do jogo (s_idlebat), haltere no tamanho do jogo (0,47 m), barras sem flutuar e T4 com a réplica da aba Saúde e da janela Exercitar-se.
 - EP62 (23/12): uma ação clara por tomada, câmera mais perto, porta dupla como no jogo, sala rearrumada com piso de madeira e modais mais explicativas.
 - 2026-12-23 · bruno (Claude) · Voz provisória: quando o Whisper pula o começo de uma fala, o corte passa a ser estimado pelas palavras que faltam (EP62: fala 4 entrava 1,8 s atrasada). EP62: armários soltos, halteres na mesa, mochila e saída pela porta.
