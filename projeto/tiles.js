@@ -83,7 +83,7 @@ function malhaLisa(m) { if (MALHAS === undefined) { MALHAS = null; const ep = +(
   return MALHAS && MALHAS[m]; }
 export function geoMalha(d) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(d.p.map(v => v / 1000), 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(d.u.map(v => v / 10000), 2)); g.setIndex(d.i); g.computeVertexNormals(); return g; }
-function m3dGrupo(name, o) { const d = m3dDados(), it = d && d.itens[name]; if (!it) return null; const md = d.modelos[it.m], lisa = malhaLisa(it.m);
+function m3dGrupo(name, o) { const d = m3dDados(), it = d && d.itens[name] || (malhaLisa(name) && { m: name, base: 0 }); if (!it) return null; const md = d.modelos[it.m], lisa = malhaLisa(it.m);   // sem caixas: peça que só tem malha lisa (porteira_ferro)
   const k = it.m + '#m3d|' + (o.tint || ''); let mt = MAT[k];
   if (!mt) { const t = filtro(new THREE.Texture()); PEND.push(new Promise(res => { const im = new Image(); im.onload = () => { t.image = im; t.needsUpdate = true; res(); }; im.onerror = res; im.src = (lisa || md).tex; }));
     mt = MAT[k] = alfaLimpo(new THREE.MeshBasicMaterial({ map: t, alphaTest: .5, side: THREE.DoubleSide })); mt.userData.tint = new THREE.Color(o.tint || '#ffffff'); mt.color.copy(mt.userData.tint); MATS.push(mt); }

@@ -602,12 +602,12 @@ async function pecaDeLugar(nome) {
   const C = cena(LX, LZ), p = C.at(0, 0), rua = nome.startsWith('faixa_rua') || nome === 'bueiro';
   C.chao(rua ? CEN.PISO.asfalto : CEN.PISO.grama, -4, -4, 4, 4, { seed: 7 });
   const m3 = CEN.PECAS_3D[nome] && CEN.peca3d(C, nome, nome.startsWith('cocho_') || nome === 'galinheiro' ? .5 : 0, nome === 'galinheiro' ? .5 : 0);   // peça em 3D: gira para mostrar os lados
-  if (nome === 'porteira_ferro') { const j = window.__JOGO; window.__JOGO = true; CEN.porteiraFerro(C, -1, 0, true); window.__JOGO = j; }   // a porteira inteira do jogo (4 peças)
+  if (nome === 'porteira_ferro') m3.children[0].position.x = -2;   // a porteira inteira do jogo (4 ladrilhos): gira pelo meio
   else if (!m3 && nome.startsWith('cocho_')) CEN.cochoCheio(C, 0, 0, nome === 'cocho_agua', true);
   else if (!m3) CEN.pecaDoJogo(C, nome, 0, 0);
   const fogo = nome === 'fogueira' ? (await import('./extra/clima2.js')).chama(0) : null; if (fogo) { C.G.add(fogo.m); fogo.em(0, .4, 0); }   // a chama do jogo por cima da brasa
-  const alto = { poste_rua: [8.5, .72], galinheiro: [5.6, .5], porteira_ferro: [6.4, .5], cocho_comida: [4.6, .5], cocho_agua: [4.6, .5], abrigo_animal: [4.6, .5], placa_pare: [4.6, .62], placa_curva: [4.6, .62] }[nome] || [3.6, .5];
-  const dx = /^cocho_|^porteira_|^galinheiro$/.test(nome) ? .5 : 0, dz = nome === 'galinheiro' ? .5 : nome === 'porteira_ferro' ? -.5 : 0;   // porteira: na borda norte
+  const alto = { poste_rua: [8.5, .72], galinheiro: [5.6, .5], porteira_ferro: [7.8, .5], cocho_comida: [4.6, .5], cocho_agua: [4.6, .5], abrigo_animal: [4.6, .5], placa_pare: [4.6, .62], placa_curva: [4.6, .62] }[nome] || [3.6, .5];
+  const dx = /^cocho_|^galinheiro$/.test(nome) ? .5 : 0, dz = nome === 'galinheiro' ? .5 : 0;
   return { FR: 60, render: f => { soZ(); CEN.tileLuz('#ffffff'); C.show(); if (fogo) fogo.set(f); if (m3) m3.rotation.y = f / 60 * Math.PI * 2; CEN.camOn(CAM, p.x + dx, p.z + dz, alto[0], alto[1]); } };
 }
 

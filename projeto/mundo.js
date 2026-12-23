@@ -71,6 +71,23 @@ function janela(C, j, n) { const o = j.lado === 'o', g = new THREE.Group(), L = 
     const a = pg.attributes.position; for (let q = 0; q < Q; q++) { const r = i => { const x = Math.sin((q * 7 + i) * 12.9898 + n * 3.1) * 43758.5453; return x - Math.floor(x); }, v = r(1), h = ((r(2) - f / 30 * (.01 + .02 * r(3))) % 1 + 1) % 1, [x, , z] = pt(r(4) + .05 * Math.sin(f * .02 + q), v * .9);
       a.setXYZ(q, x + .06 * Math.sin(f * .013 + q * 2), j.y + .08 + h * 1.5 * (1 - v * .75), z + .06 * Math.sin(f * .017 + q * 3)); } a.needsUpdate = true; } }; }
 
+// CHUVA × TELHADO (23/12): o risco e o respingo somem em cima do ladrilho coberto (a câmera do jogo tira o telhado da vista, mas a chuva não entra)
+const UC = { uTeto: { value: null }, uTetoO: { value: new THREE.Vector4(0, 0, 1, 1) }, uTetoOn: { value: 0 } };
+function semChuvaDentro(m) { if (OK.has(m)) return; OK.add(m); const ant = m.onBeforeCompile, k0 = m.customProgramCacheKey;
+  m.onBeforeCompile = (sh, r) => { if (ant) ant.call(m, sh, r); Object.assign(sh.uniforms, UC);
+    sh.vertexShader = 'varying vec2 vTeto; varying vec2 vPiso;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+      { vec4 oT = vec4( transformed, 1.0 );
+      #ifdef USE_INSTANCING
+        oT = instanceMatrix * oT;
+      #endif
+        oT = modelMatrix * oT; vTeto = oT.xz; vec3 oV = vec3( viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2] ); vPiso = oT.xz - oV.xz * oT.y / max( oV.y, .1 ); }`);   // vPiso: o chão que está atrás da gota na tela
+    sh.fragmentShader = 'varying vec2 vTeto; varying vec2 vPiso; uniform sampler2D uTeto; uniform vec4 uTetoO; uniform float uTetoOn;\nbool coberto( vec2 p ) { vec2 q = ( p - uTetoO.xy ) / uTetoO.zw; return q.x > 0.0 && q.y > 0.0 && q.x < 1.0 && q.y < 1.0 && texture2D( uTeto, q ).r > .5; }\n' + sh.fragmentShader.replace('void main() {', `void main() {
+      if ( uTetoOn > .5 && ( coberto( vTeto ) || coberto( vPiso ) ) ) discard;`); };
+  m.customProgramCacheKey = () => (k0 ? k0.call(m) : '') + '|teto'; m.needsUpdate = true; }
+function telhado(mapas) { const mp = mapas.find(m => m.cobertos); UC.uTetoOn.value = mp ? 1 : 0; if (!mp) return; const c = mp.cobertos, t = c.tex ??= Object.assign(new THREE.DataTexture(Uint8Array.from({ length: c.d.length * 4 }, (_, i) => c.d[i >> 2] * 255), c.w, c.h), { needsUpdate: true });
+  const p = mp.C.G.getWorldPosition(new THREE.Vector3()); UC.uTeto.value = t; UC.uTetoO.value.set(p.x - 1.5, p.z - 1.5, c.w, c.h);
+  [...scene.children.filter(m => m.userData.chuva), ...CL2.malhasDaChuva()].forEach(m => semChuvaDentro(m.material)); }
+
 const LISTA = new WeakMap();
 const partes = mp => { let r = LISTA.get(mp); if (r) return r; const aguas = [], plantas = [], fogos = [], cortinas = [];
   for (const C of [mp.C, mp.lugar]) if (C && C.G) { C.G.traverse(m => { if (m.userData.agua && m.material) aguas.push(m); if ((m.isMesh || m.isGroup) && /^camping_01_[45]$/.test(m.userData.tile || '')) fogos.push(m); if (/^fixtures_windows_curtains/.test(m.userData.tile || '') && m.parent.userData.tile !== m.userData.tile) cortinas.push(m); }); C.G.children.forEach(g => { if (PLANTA3D.test(g.userData.itemMapa || g.userData.item || '')) plantas.push(g); }); }
@@ -80,5 +97,5 @@ export function mundoVivo(f) { if (!ligado()) return; const mapas = (window.__MA
   const o = typeof window.EP.mundo === 'object' ? window.EP.mundo : {}, chove = mapas.some(m => /vento|tempestade/.test(m.clima || '')), P = mapas.map(partes);
   P.forEach(p => p.aguas.forEach(m => agua(m.material))); P.forEach(p => { p.fogos.forEach(x => { x.c.m.visible = x.m.visible; x.c.set(f); }); if ((o.cortina ?? .5) > 0) p.cortinas.forEach(m => cortina(m, f, o.cortina ?? .5)); }); luzTV(f);
   mapas.forEach((m, i) => P[i].janelas.forEach(j => j.set(f, o.janela ?? .8, /chuva|tempestade/.test(m.clima || ''))));
-  U.uOndaT.value = f / 30; U.uOndaK.value = o.agua ?? 1;
+  telhado(mapas); U.uOndaT.value = f / 30; U.uOndaK.value = o.agua ?? 1;
   if (!chove) CL2.vento(f, o.vento ?? .4, { C: mapas.flatMap(m => [m.C, m.lugar]).filter(Boolean), alvos: P.flatMap(p => p.plantas), dir: o.dir, nuvens: o.nuvens ?? false }); }   // clima vento/tempestade do mapa já move tudo

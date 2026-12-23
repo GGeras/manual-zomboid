@@ -93,6 +93,7 @@ function nuvens(f, k, dir = 1) { if (k <= .01) { if (NUV) NUV.d.style.opacity = 
 // =====================================================================================================================
 const GOTAS = 1500, RESP = 160;
 let CH = null;
+export const malhasDaChuva = () => CH ? [CH.risco, ...CH.resp] : [];   // mundo.js: a chuva não cai dentro do cômodo fechado
 function montarChuva() { const g = new THREE.PlaneGeometry(1, 1).translate(0, .5, 0);   // risco: base (a ponta da gota, parte mais forte do Rain_00_0) na origem
   const risco = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ map: tex('rain_00_0'), transparent: true, depthWrite: false, opacity: .75, side: THREE.DoubleSide, color: '#dfe8f2' }), GOTAS);
   risco.frustumCulled = false; risco.renderOrder = 6; prop(risco);

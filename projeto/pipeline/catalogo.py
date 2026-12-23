@@ -292,7 +292,7 @@ def inventario():
             cod += bloco(prev_cj, 'pecasJuntas') or ''
         if k == 'camping_01_9':   # 23/12 (Jose: listra na junção): mesa de piquenique em peça única
             cod += bloco(prev_cj, 'mesaInteira') + json.dumps(json.loads(ler('assets/tiles/malhas3d.json'))['modelos']['camping_01_8@0@1+camping_01_9@0@0+camping_01_10@1@1+camping_01_11@1@0'])
-        nome = o.get('pt') or o['n']
+        nome = 'Portão de garagem' if k.startswith('walls_garage') else o.get('pt') or o['n']   # 23/12 (Jose): os 6 portões inteiros; textura.walls_garage = só as paredes
         add('movel.' + k, '%s: %s' % ({'porta': 'Porta', 'janela': 'Janela', 'escada': 'Escada'}.get(o['tipo'], 'Móvel'), nome) + ('' if o.get('pt') else ' (nome do jogo)'),
             'movel', 'assets/tiles/moveis.js#' + k, cod, usos(citado(k)), 'video', '%s %s · grupo %s' % (o['tipo'], o['n'], o['g']))
     for key, vv in sorted(VARI.items()):
@@ -496,7 +496,7 @@ def inventario():
         cat = 'clima' if n in CLIMA else 'objeto' if n in OBJ else 'cenario'
         arbusto = n in ('ARBUSTO', 'arbustoFruta')   # 16/12 (Jose: categoria errada): aba Vegetação; o id continua objeto.* (cenas salvas usam)
         # a mata viva faz parte do lugar floresta: mudou ela, a floresta volta para revisão
-        add('%s.%s' % (cat, n), n, 'vegetacao' if arbusto else cat, 'cenarios.js#' + n, bloco(cen, n) + (bloco(cen, 'mataViva') if n == 'floresta' else '') + (bloco(cen, 'arvore3d') + metodo(ler('tiles.js'), 'cruzada') if n == 'arvore' else '') + (''.join(l for l in prev.splitlines() if 's_tosleep' in l) if n == 'COLCHAO' else '') + (''.join(l for l in prev.splitlines() if "nome === 'ARBUSTO'" in l or 'const girando' in l) + bloco(cen, 'arbusto3d') + metodo(ler('tiles.js'), 'cruzada') if n == 'ARBUSTO' else '') + (''.join(l for l in prev.splitlines() if "nome === 'arbustoFruta'" in l or 'const girando' in l) + bloco(cen, 'arbustoFruta3d') + metodo(ler('tiles.js'), 'cruzada') if n == 'arbustoFruta' else '') + (''.join(l for l in prev.splitlines() if "nome === 'neblina'" in l or 'CEN.neblina(' in l) if n == 'neblina' else '') + ('categoria: vegetacao' if arbusto else ''), usos(r'neblina\(' if n == 'neblina' else palavra(n)),   # neblina(): a função do jogo, não a camada clima('neblina')
+        add('%s.%s' % (cat, n), {'ARBUSTO': 'Arbusto do jogo', 'arbustoFruta': 'Arbusto com fruta'}.get(n, n), 'vegetacao' if arbusto else cat, 'cenarios.js#' + n, bloco(cen, n) + (bloco(cen, 'mataViva') if n == 'floresta' else '') + (bloco(cen, 'arvore3d') + metodo(ler('tiles.js'), 'cruzada') if n == 'arvore' else '') + (''.join(l for l in prev.splitlines() if 's_tosleep' in l) if n == 'COLCHAO' else '') + (''.join(l for l in prev.splitlines() if "nome === 'ARBUSTO'" in l or 'const girando' in l) + bloco(cen, 'arbusto3d') + metodo(ler('tiles.js'), 'cruzada') if n == 'ARBUSTO' else '') + (''.join(l for l in prev.splitlines() if "nome === 'arbustoFruta'" in l or 'const girando' in l) + bloco(cen, 'arbustoFruta3d') + metodo(ler('tiles.js'), 'cruzada') if n == 'arbustoFruta' else '') + (''.join(l for l in prev.splitlines() if "nome === 'neblina'" in l or 'CEN.neblina(' in l) if n == 'neblina' else '') + ('categoria: vegetacao' if arbusto else ''), usos(r'neblina\(' if n == 'neblina' else palavra(n)),   # neblina(): a função do jogo, não a camada clima('neblina')
             'video' if cat == 'clima' or n == 'arvore' else 'imagem')   # árvore 3D (14/12): girando
 
     # peças em 3D (16/12, cenarios.js PECAS_3D): o hash leva o molde de moveis3d.py e a linha da peça
@@ -514,7 +514,7 @@ def inventario():
 
     for n, nome in PECAS_JOGO.items():   # peças do jogo que são só desenho no mapa (15/12)
         add('objeto.' + n, nome, 'objeto', 'cenarios.js#' + n, next(l for l in cen.split('PECAS_JOGO = {')[1].splitlines() if n + ': [' in l or (n.startswith('faixa_rua_') and 'faixa_rua_' in l)) + (n if n.startswith('faixa_rua_') else '') + bloco(cen, 'pecaDoJogo') + em3d(n) + ('grupo: Animais/Fazenda' if n == 'abrigo_animal' else ''), [], 'video' if n == 'fogueira' else 'imagem')
-    add('objeto.porteira_ferro', 'Porteira de ferro fechada (2 ladrilhos)', 'objeto', 'cenarios.js#porteira_ferro', bloco(cen, 'porteiraFerro') + metodo(ler('tiles.js'), 'face'), [], 'imagem')
+    add('objeto.porteira_ferro', 'Porteira de ferro fechada', 'objeto', 'cenarios.js#porteira_ferro', bloco(cen, 'porteiraFerro') + em3d('porteira_ferro') + metodo(ler('tiles.js'), 'face'), [], 'imagem')
 
     # lugares montados na Sandbox (assets/sandbox/<fn>.cena.json, 12/12): mapa na aba Mapas pelo montarSandbox (cena.js), como no vídeo
     for f in sorted(glob.glob(os.path.join(PROJ, 'assets', 'sandbox', '*.cena.json'))):
