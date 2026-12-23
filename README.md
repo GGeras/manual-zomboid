@@ -16,6 +16,7 @@ Dados validados do jogo, roteiros, padrões do canal, referências e a pipeline 
 | `referencias/` | marca, estilo, **prints de telas do jogo**, fichas de modelos, capas | imagens (LFS) |
 | `projeto/` | pipeline de vídeo + assets do jogo: `assets/items` (ícones), `moodles`, `pz` (modelos/texturas), `sfx` (sons), `music` | código + LFS |
 | `ferramentas/` | instalar, rodar, `validar.py`, skill de render `motionmaxxing` | scripts |
+| `live/` | layouts de live para o OBS, painel e comandos de chat (`live/README.md`) | HTML/JS |
 | `videos/` | **só status**: os vídeos ficam no PC de quem renderizou | Markdown |
 
 - Regras para o Claude: **`CLAUDE.md`**.

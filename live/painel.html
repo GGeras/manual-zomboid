@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Painel da live</title>
+<meta name="viewport" content="width=device-width">
+<style>
+@font-face{font-family:Inter;src:url(../projeto/runtime/fonts/InterVariable.woff2);font-weight:100 900}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;padding:12px;background:#16130f;color:#e8dcc4;font:15px/1.4 Inter,sans-serif}
+h2{font-size:15px;margin:18px 0 8px;color:#ffb020}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px}
+button,input,select{font:inherit;color:inherit;border-radius:6px;min-height:44px;padding:8px 10px;border:1px solid #57493a;background:#2a231c;width:100%}
+button{font-weight:600;cursor:pointer}button:hover{background:#3a3026}button.no{background:#c8102e;border-color:#c8102e;color:#fff}button.mortal{background:#5d0a15;border-color:#8a0f1f}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #ffb020;outline-offset:1px}
+.luz{display:flex;gap:8px;align-items:center;padding:4px 0}.luz i{width:11px;height:11px;border-radius:50%;background:#c8102e;flex:none}.luz.ok i{background:#8fe04a}
+.l{display:flex;gap:8px;align-items:center;margin-bottom:8px}.l b{font-size:26px;min-width:44px;text-align:center}.l span{width:64px;flex:none}
+#marcas,#log{margin:0;padding:0;list-style:none;font-size:14px;max-height:190px;overflow:auto}#marcas li,#log li{padding:5px 0;border-top:1px solid #352c23;overflow-wrap:anywhere}
+.erro{color:#ff8a98}
+</style></head><body>
+<div class="luz" id="lobs"><i></i><span></span></div><div class="luz" id="lbot"><i></i><span></span></div>
+<h2>Cenas</h2><div class="g" id="cenas"></div>
+<h2>Partida</h2>
+<div class="l"><span>Dia</span><button id="dmenos" aria-label="Um dia a menos">−</button><b id="dia">1</b><button id="dmais" aria-label="Um dia a mais">+</button></div>
+<div class="l"><span>Mortes</span><button id="mmenos" aria-label="Uma morte a menos">−</button><b id="mortes">0</b><button id="morreu" class="mortal">Morri</button></div>
+<div class="l"><input id="objetivo" maxlength="70" aria-label="Objetivo de hoje"><button id="salvaobj" style="width:90px">Salvar</button></div>
+<h2>Cronômetro</h2><div class="g" id="crono"></div>
+<h2>Shorts</h2><button id="clipe">Salvar o replay</button><ul id="marcas"></ul>
+<h2>Enquete</h2><input id="enq" aria-label="Enquete" placeholder="Pergunta | opção 1 | opção 2"><div class="g" style="margin-top:8px"><button id="abre">Abrir</button><button id="fecha">Encerrar</button></div>
+<h2>Testar alertas</h2><div class="g" id="testes"></div>
+<h2>Montagem do OBS</h2>
+<div class="l"><select id="estilo" aria-label="Estilo"><option value="hud">Estilo HUD</option><option value="manual">Estilo Manual</option><option value="barricada">Estilo Barricada</option></select></div>
+<div class="g"><button id="monta">Montar 1920×1080</button><button id="montav">Montar vertical</button></div>
+<h2>Registro</h2><ul id="log"></ul>
+<script src="config.js"></script><script src="config.local.js"></script><script src="rede.js"></script><script src="comandos.js"></script><script src="montagem.js"></script><script src="painel.js"></script>
+</body></html>
