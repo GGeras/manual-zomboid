@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-23 · Claude · Site: login da Comunidade também por e-mail + senha e pedido de e-mail às contas antigas no perfil e no sino (migração `20261223120000_login_por_email.sql`, aplicar antes de publicar o site).
 - 2026-12-23 · bruno (Claude) · Ajustes do EP62 que servem a todo vídeo: flexão sem entrar no chão (`tomada.js`, `pz.js`), `horda` com `o.chega`, modal que cresce com a fala (`h.cresce`), corte da voz provisória quando o Whisper pula o começo da fala (`tts_qwen.py`), nomes dos exercícios, porta dupla de tijolo (`add_porta_dupla.py`), tamanhos de haltere e barra e o print da janela Exercitar-se.
 - 2026-12-23 · bruno (Claude) · Regras do EP62: motor não suja mais o giro nos 60 fps (porta piscando), portões `PISCA NO VÍDEO` e `PISA NO CORPO`, regras L20, A19, P34–P36 e T21 (`regras-de-cena.md`), pedido de um take só (`portoes.md` §3).
 - 2026-12-23 · bruno (Claude) · Tempo real 6: chuva não entra no cômodo fechado (EP ≥ 63); porteira de ferro em 3D; nomes e grupos do catálogo corrigidos (arbustos, varal de couro, portões de garagem); `sandbox_modelos.py` não apaga mais o registro das figuras.
