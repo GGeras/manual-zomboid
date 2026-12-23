@@ -54,13 +54,19 @@ def cortes(w, sr, n):
         if k0 is not None and fim:
             j = par[k0] - (k0 - next(k for k, r in enumerate(ref) if r[1] == i + 1))
             j = max(j, max(par[k] for k, r in enumerate(ref) if r[1] == i and k in par) + 1)
+            falta = k0 - next(k for k, r in enumerate(ref) if r[1] == i + 1)
             ini = [hyp[min(j, par[k0])][1]]
+            if par[k0] - j < falta:   # o Whisper pulou o trecho (nem palavra trocada há): estima 0,3 s por palavra que falta
+                est = hyp[par[k0]][1] - .3 * falta
+                ini = [est + .4]; fim = [est - .4]   # procura o silêncio em volta da estimativa; o fim da palavra anterior vem esticado
+                print(f'  corte {i}: "{ref[k0][0]}" casada em {hyp[par[k0]][1]:.2f} s, fim anterior {fim[-1]:.2f}', file=sys.stderr)
+            if falta: print(f'  corte {i}: {falta} palavra(s) sem casar no começo da fala {i + 1}; início em {ini[0]:.2f} s', file=sys.stderr)
         if not fim or not ini: return None
         a, b = int(fim[-1] * 100), max(int(ini[0] * 100), int(fim[-1] * 100) + 1)
         # 20/12 (EP60: "pesa | um quilo e quatrocentos"): número dito por extenso e escrito em algarismo pelo Whisper não casa, a última palavra
         # "achada" da fala fica antes do fim real e o maior silêncio da janela caía no meio da frase → o corte procura só no último 0,6 s antes
         # da 1ª palavra da fala seguinte (o fim real da fala está sempre ali)
-        a = max(a, b - 60, res[-1] // q + 1 if res else 0); b = min(max(b, a + 1), len(rms))
+        a = max(a, b - 80, res[-1] // q + 1 if res else 0); b = min(max(b, a + 1), len(rms))
         res.append((a + int(np.argmin(np.convolve(rms[a:b], np.ones(5) / 5, 'same')))) * q if b - a > 1 else a * q)
     return res
 
