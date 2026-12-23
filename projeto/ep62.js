@@ -43,16 +43,16 @@ novo('e62d2', 'objeto.dumbbell', 24.9, 14.5);
 novo('e62bb', 'objeto.barbell', 19.4, 16.4);
 novo('e62taco', 'objeto.baseballbat', 22.55, 15.3);
 novo('e62taco2', 'objeto.baseballbat', 26.05, 16.25);
-// paredes: inteiras ao fundo (norte e oeste, com janelas), mureta baixa na frente (sul e leste) para a câmera ver dentro
+// paredes: inteiras ao fundo (norte e oeste, com janelas), paredes altas também na frente: o treino fica a 4 m ou mais da parede sul, para a câmera ver por cima
 const parede = (x, z, lado, o = {}) => ({ x, z, andar: 0, lado, tex: 'tijolo', ...o });
 CENA.paredes = CENA.paredes.filter(p => !(p.z === 18 && p.lado === 'n' && p.x >= 17) && !(p.x === 30 && p.lado === 'o'));
 for (let x = 17; x < 30; x++) {
   CENA.paredes.push(parede(x, 10, 'n', [19, 22, 25, 28].includes(x) ? { abertura: 'janela' } : {}));
-  CENA.paredes.push(parede(x, 18, 'n', x === 25 || x === 26 ? { abertura: 'porta' } : { corte: .8 }));
+  CENA.paredes.push(parede(x, 18, 'n', x === 25 || x === 26 ? { abertura: 'porta' } : [19, 22].includes(x) ? { abertura: 'janela' } : {}));
 }
-for (let z = 10; z < 18; z++) { CENA.paredes.push(parede(17, z, 'o', z === 11 || z === 15 ? { abertura: 'janela' } : {})); CENA.paredes.push(parede(30, z, 'o', { corte: .8 })); }
-novo('e62p1', 'cenario.porta_casa_e', 25, 18);
-novo('e62p2', 'cenario.porta_casa_d', 26, 18);
+for (let z = 10; z < 18; z++) { CENA.paredes.push(parede(17, z, 'o', z === 11 || z === 15 ? { abertura: 'janela' } : {})); CENA.paredes.push(parede(30, z, 'o')); }
+novo('e62p1', 'cenario.porta_casa_e', 25, 17.5);
+novo('e62p2', 'cenario.porta_casa_d', 26, 17.5);
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 });
 const P = (x, z) => new THREE.Vector3(X0 + x, 0, Z0 + z);
 const porUid = uid => MAPA.C.G.children.find(o => o.userData.uid === uid);
@@ -73,7 +73,7 @@ const corpos = f => LUGAR_CORPO.forEach(([p, ry, clip], i) => { zumbiEm(CORPOS[i
 
 // ---------- pontos ----------
 const FRENTE = Math.PI / 4, SUL = 0, NORTE = Math.PI;
-const MAT = P(23.5, 14), H = P(24.3, 14), D = P(25.6, 16), VAO = P(26, 17.5), FORA = P(26, 19.4);
+const MAT = P(23.5, 14), H = P(24.3, 14), D = P(25.6, 14.8), VAO = P(26, 17.5), FORA = P(26, 19.4);
 const { fechado: FE, medio: ME, aberto: AB, geral: GE } = PLANO;
 const camera = (c, x, z, h) => camOn(c, x, z, h, .45);
 const zoom = (lf, len, a, b) => a * Math.pow(b / a, sm(lf / len));
@@ -102,8 +102,8 @@ const PARA = [P(26, 20.55), P(27.1, 20.1), P(24, 21), P(28, 22.6), P(22.4, 20.4)
 const andando = (i, a, b, lf, dur) => { const D = a.distanceTo(b); if (lf < dur && D > .15) zumbiAnda(GATE[i], a, b, lf, D / dur, i); else zumbiEm(GATE[i], b, rumoDe(a, b), [], { fundo: true }); };
 
 // a luta da T9 (horda do kit): chega mancando até a porta e golpeia na palavra, recuando
-const L9 = horda({ tomadas: [9], p0: P(25.8, 16.2), rumo: SUL, pista: SUL, vr: .012, leque: .02, zumbis: () => GATE.slice(0, 5),
-  chega: ({ q }) => ({ clip: 's_walklightlimpl_bat', ate: q(9, 'braço') - 12, v: .03 }),
+const L9 = horda({ tomadas: [9], p0: P(25.8, 15.2), rumo: SUL, pista: SUL, vr: .012, leque: .02, zumbis: () => GATE.slice(0, 5),
+  chega: ({ q }) => ({ clip: 's_walklightlimpl_bat', ate: q(9, 'braço') - 12, v: .038 }),
   golpes: ({ q, fim }) => [[q(9, 'braço') + 6, 'bate'], [q(9, 'luta') + 14, 'empurra'], [q(9, 'luta') + 52, 'chao'], [q(9, 'treine') - 4, 'volta'], [fim + 40, 'mata'], [fim + 100, 'mata'], [fim + 160, 'mata']],
   sons: (g, l, z) => { som('batSwing', { q: Math.max(0, l - 4), causa: 'S', motivo: 'o taco corta o ar', db: -22 }); som(g.tipo === 'empurra' ? 'zombieImpact' : 'bathit', { q: l, causa: g.tipo === 'chao' ? 'S' : z.g, motivo: 'o golpe acerta o zumbi', db: -16 }); } });
 const LEN9 = () => L9.plano().FIM, fim9 = () => { const q = L9.plano().em(LEN9()); return new THREE.Vector3(q.x, 0, q.z); };
@@ -111,8 +111,7 @@ const LEN9 = () => L9.plano().FIM, fim9 = () => { const q = L9.plano().em(LEN9()
 const TOMADAS = [
   // T0 gancho: a sala fechada, zumbis na porta; desce até a flexão; em "Não", olha a câmera
   (lf, f, len, c) => { hora(8, 8.05); base(f); const tn = palavra(0, 'Não') - 4, k = sm(lf / 80);
-    seq(lf, f, MAT, SUL, [[0, 's_pushup_loop', { loop: true, vel: .9 }]], { novo: true, semGesto: true });
-    if (lf >= tn) expr({ olha: 'camera', peso: .6 });
+    seq(lf, f, MAT, SUL, [[0, 's_pushup_loop', { loop: true, vel: .9 }], [Math.max(40, tn - 34), 's_pushup_out'], [Math.max(74, tn), 's_emoteno']], { novo: true, semGesto: true });
     for (let q = 6; q < len; q += 40) gemer(q); [14, 50].forEach((q, i) => batida(q, -22, 2 + i));
     camera(c, lerp(MAT.x + 1.6, MAT.x, k), lerp(MAT.z + 1.2, MAT.z + .5, k), zoom(lf, 100, GE, ME * 1.25)); },
   // T1: levanta, pega o taco do lado; golpe em "golpe", carrega em "peso", corre em "Aptidão", volta andando em "devagar" e larga o taco
@@ -120,7 +119,7 @@ const TOMADAS = [
     const tg = palavra(1, 'golpe') - 6, tp = tg + 34, ta = palavra(1, 'Aptidão') - 6, td = ta + 50, tl = len - 30;
     const PE = P(22.95, 15.2), W = P(21.4, 14.7), V = P(21.6, 16.2), Z = P(23.1, 14.3);
     const { p, ry } = trilho(lf, [[0, MAT, SUL], [30, MAT, SUL], [44, PE], [tg, PE, FRENTE], [tp, PE, FRENTE], [ta, W], [ta + 22, V], [td, P(22.6, 15.6)], [tl, Z], [len, Z, FRENTE]]);
-    seq(lf, f, p, ry, [[0, 's_pushup_out'], [30, 's_walk', { loop: true }], [44, 's_lootlow', { vel: 1.4 }], [tg, 's_attackbat'], [tp, 's_walkbat', { loop: true }], [ta, 's_run', { loop: true }], [td, 's_walk', { loop: true }], [tl, 's_lootlow', { vel: 1.4 }]], { semGesto: true });
+    seq(lf, f, p, ry, [[0, 's_idle'], [30, 's_walk', { loop: true }], [44, 's_lootlow', { vel: 1.4 }], [tg, 's_attackbat'], [tp, 's_walkbat', { loop: true }], [ta, 's_run', { loop: true }], [td, 's_walk', { loop: true }], [tl, 's_lootlow', { vel: 1.4 }]], { semGesto: true });
     const comTaco = lf >= tg - 8 && lf < len - 14; objetos({ taco: comTaco }); maos({ R: comTaco ? 'baseballbat' : null });
     if (lf === tg) som('batSwing', { q: tg + 6, causa: 'S', motivo: 'o taco corta o ar', db: -22 });
     camera(c, p.x, p.z, zoom(lf, len, AB, AB * .92)); },
@@ -165,7 +164,7 @@ const TOMADAS = [
     const m = L9.centro(lf, .9); camera(c, m.x, m.z, zoom(lf, len, AB, ME * 1.1)); },
   // T10: recua para dentro, a porta fecha; larga o taco, agacha no "agachamento" e acena
   (lf, f, len, c) => { hora(10, 10.1); corpos(f); L9.corpos();
-    const tg = Math.max(70, palavra(10, 'agachamento') - 36), tm = Math.max(tg + 70, palavra(10, 'Manda') - 6), R1 = P(25.2, 15.4), P9 = L9.plano(), fim = fim9();
+    const tg = Math.max(70, palavra(10, 'agachamento') - 36), tm = Math.max(tg + 70, palavra(10, 'Manda') - 6), R1 = P(25.2, 14.2), P9 = L9.plano(), fim = fim9();
     const { p, ry } = trilho(lf, [[0, fim, SUL], [30, P(26, 17.4), SUL], [tg - 4, R1, SUL], [len, R1, FRENTE]]);
     seq(lf, f, p, ry, [[0, 's_walkbwdaimbat', { loop: true }], [tg - 4, 's_lootlow', { vel: 1.4 }], [tg + 26, 's_squat_in', { mis: 14 }], [tg + 46, 's_squatloop', { loop: true }], [cabe(tm, 's_emotewavebye', len), 's_emotewavebye', { mis: 16 }]], { semGesto: true });
     porta(1 - sm((lf - 40) / 18));

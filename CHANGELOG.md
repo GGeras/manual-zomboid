@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-23 · bruno (Claude) · EP62: paredes altas nos 4 lados, porta no plano da parede, treino afastado da parede sul; fichas e tomadas.json no staging novo (Bruno).
 - 2026-12-23 · bruno (Claude) · EP62 retomado: luta da T9 com `horda()` (opção nova `o.chega`: chega andando até o 1º golpe), 12 h na luz sem Lampião (estourava as luzes da placa), T10 larga o taco e agacha.
 - 2026-12-23 · Claude · Story de live na Twitch (`gerar.js live`: "AO VIVO AGORA" e "LIVE HOJE").
 - 22/12 EP62: cenário refeito (treino no salão de pesos, porta dupla fechada, saída no dia seguinte) e decupagem atualizada.
