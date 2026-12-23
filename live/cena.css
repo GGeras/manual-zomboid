@@ -52,7 +52,7 @@ ul{list-style:none}
 .espera .fala{left:130px;bottom:266px;transform:translateX(-50%);align-items:center;text-shadow:0 2px 6px #000,0 0 3px #000}
 .espera .fala b{font-size:30px;color:var(--osso)}.espera .fala span{font-size:24px;color:#fff;max-width:420px;overflow:hidden;text-overflow:ellipsis}
 .relogio{font-variant-numeric:tabular-nums}
-.c-embreve .logo,.c-fim .logo,.c-volto .logo{left:56px;top:44px;width:440px}
+.c-embreve.c-embreve .logo,.c-fim.c-fim .logo,.c-volto.c-volto .logo{left:56px;top:44px;width:440px}
 .c-embreve .titulo{right:72px;top:92px;width:740px}
 .c-volto .titulo{left:72px;top:260px;width:800px}
 .c-fim .titulo{left:72px;top:250px;width:980px}
@@ -178,6 +178,32 @@ ul{list-style:none}
 .e-barricada.c-volto .relogio{font-size:140px;color:var(--ambar)}.e-barricada .dicona{font-size:50px;line-height:1.12}
 .e-barricada .links li{font-size:46px}.e-barricada .links .r{font-size:34px}.e-barricada .rolo{font-size:46px}
 
+/* ==================== MISTO: jogo em tela cheia e janelas do jogo (HUD) com foto, papel e letra do Manual. Herda .e-manual ==================== */
+.e-misto .barra,.e-misto.espera .titulo::before,.e-misto .alerta::before{height:34px;padding:0 10px;font:600 20px Inter,sans-serif;color:#fff;background:url(../projeto/assets/ui-jogo/janela/Dialog_Titlebar_Middle.png) 0 0/auto 100%;border-bottom:1px solid #5a5a5a}
+.e-misto.e-misto .barra{font:600 20px Inter,sans-serif;padding:0 10px}.e-misto .barra b{font-weight:600}
+.e-misto .barra::after{content:"";margin-left:auto;width:15px;height:15px;background:url(../projeto/assets/ui-jogo/janela/Dialog_Titlebar_CloseIcon.png) center/contain no-repeat}
+.e-misto .j{border:1px solid #6a6a6a}
+.e-misto .corpo{padding:10px 18px 14px}
+.e-misto.espera .titulo{padding-top:74px}.e-misto.espera .titulo::before{content:"Manual Zomboid";position:absolute;left:0;right:0;top:0;display:flex;align-items:center}
+.e-misto .alerta{padding-top:52px}.e-misto .alerta::before{content:"Aviso";position:absolute;left:0;right:0;top:0;display:flex;align-items:center}
+.e-misto .legenda{position:absolute;left:0;right:0;top:100%;height:54px;display:flex;align-items:center;justify-content:center;gap:10px;font-family:Mao,cursive;font-size:32px;color:#1c1814;background:#f4efe3;margin:0 -14px}
+.e-misto .legenda img{width:38px;height:38px}
+.e-misto.c-jogo .cam,.e-misto.c-conversa .cam{box-shadow:0 0 0 14px #f4efe3,0 44px 22px 12px rgba(0,0,0,.45)}
+.e-misto.c-jogo .chat,.e-misto.c-semcam .chat{left:auto;top:auto;right:28px;bottom:37px;width:430px;height:352px;background:rgba(8,8,8,.74);box-shadow:none}
+.e-misto.c-jogo .chat .corpo,.e-misto.c-semcam .chat .corpo{padding:8px 14px 10px;background:repeating-linear-gradient(0deg,transparent 0 9px,rgba(232,220,196,.13) 9px 10px,transparent 10px 34px)}
+.e-misto.c-jogo .lista,.e-misto.c-semcam .lista{font-size:28px;line-height:34px;color:#fff}
+.e-misto.c-jogo .lista b,.e-misto.c-semcam .lista b{color:#ff8a98}.e-misto.c-jogo .lista .mod b,.e-misto.c-semcam .lista .mod b{color:var(--verde)}
+.e-misto.c-jogo .logo,.e-misto.c-semcam .logo{left:478px;top:auto;bottom:164px;width:246px}
+.e-misto.c-jogo .status,.e-misto.c-semcam .status{left:478px;top:auto;bottom:37px;gap:10px}
+.e-misto.c-jogo .num,.e-misto.c-semcam .num{width:118px;height:116px}.e-misto.c-jogo .num .v,.e-misto.c-semcam .num .v{font-size:52px;height:62px}.e-misto.c-jogo .num .r,.e-misto.c-semcam .num .r{font-size:22px}
+.e-misto.c-semcam .logo,.e-misto.c-semcam .status{left:28px}
+.e-misto.c-semcam .humor{display:flex}.e-misto.c-semcam .humor img{display:block;width:46px;height:46px}.e-misto.c-semcam .humor{width:190px}.e-misto.c-semcam .humor .v{font:28px Mao,cursive;height:auto}.e-misto.c-semcam .humor .r{display:none}
+.e-misto.c-jogo .dica,.e-misto.c-semcam .dica{left:28px;top:auto;bottom:384px;width:428px;height:auto}.e-misto.c-semcam .dica{bottom:270px}
+.e-misto.c-jogo .dica .corpo,.e-misto.c-semcam .dica .corpo{font-size:30px;line-height:1.15}
+.e-misto.c-jogo .enquete,.e-misto.c-semcam .enquete{left:auto;top:auto;right:28px;bottom:404px;width:430px;min-height:0}
+.e-misto .enquete .barra.barra{height:auto;min-height:34px;padding:5px 10px;background:#262626}.e-misto .enquete .barra::after{display:none}
+.e-misto.c-conversa .chat{background-position:0 34px}
+.e-misto.c-conversa .dica .corpo{padding-top:8px}
 /* ==================== vertical 1080×1920 (o chat fica por conta do app) ==================== */
 .vertical .logo{left:260px;top:96px;width:560px;right:auto;bottom:auto}.c-vertical .logo{left:300px;top:52px;width:480px}
 .c-vertical .status{left:40px;top:1552px;bottom:auto;right:auto;width:880px;flex-direction:row;gap:14px;align-items:stretch}

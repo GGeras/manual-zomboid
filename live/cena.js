@@ -1,8 +1,9 @@
-// Uma cena da live. ?cena=embreve|jogo|semcam|conversa|volto|fim|vertical|verticalespera  &estilo=hud|manual|barricada  &demo=1 (sem OBS nem chat). Também aceita #cena=…
+// Uma cena da live. ?cena=embreve|jogo|semcam|conversa|volto|fim|vertical|verticalespera  &estilo=misto|manual|hud|barricada  &demo=1 (sem OBS nem chat). Também aceita #cena=…
 {
   const Q = new URLSearchParams(location.search || location.hash.slice(1)), CFG = window.LIVE, SEG = window.SEGREDOS || {};
   const cena = Q.get('cena') || 'jogo', demo = Q.has('demo'), calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let estilo = Q.get('estilo') || CFG.estilo; if (!window.GEO[estilo] || estilo === 'vertical') estilo = 'manual';
+  let estilo = Q.get('estilo') || CFG.estilo; if (!window.GEO[estilo] || estilo === 'vertical') estilo = 'misto';
+  const cheia = ['hud', 'misto'].includes(estilo), papel = ['manual', 'misto'].includes(estilo);   // jogo em tela cheia; peças de papel. O misto herda o CSS do manual
   const vert = cena.startsWith('vertical'), W = vert ? 1080 : 1920, H = vert ? 1920 : 1080;
   const geo = cena === 'vertical' ? window.GEO.vertical : window.GEO[estilo][cena] || {};
   const espera = ['embreve', 'volto', 'fim', 'verticalespera'].includes(cena);
@@ -13,7 +14,7 @@
   const caixa = (e, [x, y, w, h]) => Object.assign(e.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
   const img = (src, cls, pai) => { const i = el(cls, pai, null, 'img'); i.src = src; i.alt = ''; return i; };
   const J = '../projeto/assets/', LOGO = J + 'logo/logo-horizontal-3x1.png';
-  palco.className = `e-${estilo} c-${cena}${vert ? ' vertical' : ''}${espera ? ' espera' : ''}`;
+  palco.className = `${estilo === 'misto' ? 'e-manual ' : ''}e-${estilo} c-${cena}${vert ? ' vertical' : ''}${espera ? ' espera' : ''}`;
   Object.assign(palco.style, { width: W + 'px', height: H + 'px' });
 
   // ---------- montagem ----------
@@ -26,16 +27,17 @@
     const f = el('fundo'); f.style.backgroundImage = `url(arte/${fundo}.jpg)`;
     E.fogo = el('fogo', f); caixa(E.fogo, FOGO[fundo]); const [, , w, h] = FOGO[fundo];
     E.fogo.style.backgroundImage = `url(arte/${fundo}-fogo.webp)`; E.fogo.tam = [w, h]; el('veu', f);
-  } else if (estilo !== 'hud' || cena === 'conversa' || vert) {   // moldura opaca com buracos onde o jogo e a câmera aparecem
+  } else if (!cheia || cena === 'conversa' || vert) {   // moldura opaca com buracos onde o jogo e a câmera aparecem
     const m = el('moldura'); const furo = ([x, y, w, h]) => `M${x} ${y}V${y + h}H${x + w}V${y}Z`;
     m.style.clipPath = `path(evenodd,'M0 0H${W}V${H}H0Z${Object.values(geo).map(furo).join('')}')`;
     if (estilo === 'barricada' && !vert && cena !== 'conversa') el('rua', m);
   }
-  if (geo.jogo && (estilo !== 'hud' || vert)) caixa(el('borda-jogo'), geo.jogo);
+  if (geo.jogo && (!cheia || vert)) caixa(el('borda-jogo'), geo.jogo);
   if (geo.cam) {
     const c = E.cam = el('cam'); caixa(c, geo.cam);
     if (estilo === 'hud') barra(c, 'Sobrevivente');
-    if (estilo === 'manual') el('clipe', c);
+    if (papel) el('clipe', c);
+    if (estilo === 'misto' && !vert) { E.legenda = el('legenda', c); E.legenda.i = img('', '', E.legenda); E.legenda.v = el('', E.legenda, '', 'span'); }
     if (estilo === 'barricada') { E.tabuas = el('tabuas', c); for (let i = 0; i < 6; i++) el('tabua t' + i, E.tabuas); }
   }
   function barra(pai, t) { const b = el('barra', pai); el('', b, t, 'b'); return b; }
@@ -49,6 +51,7 @@
     const o = el('objetivo'); el('r', o, 'Objetivo'); E.objetivo = el('v', o);
     const d = el('j dica'); barra(d, 'Dica do manual'); E.dica = el('corpo', d);
     if (estilo !== 'hud' || vert || cena === 'conversa') img(LOGO, 'logo');
+    if (E.legenda) E.humor.style.display = 'none';
   }
   if (cena === 'embreve' || cena === 'verticalespera') {
     img(LOGO, 'logo'); const t = el('titulo j'); el('sobre', t, 'A live começa em'); E.relogio = el('relogio', t); const o = el('linha', t); el('r', o, 'Hoje: ', 'span'); E.objetivo = el('v', o, null, 'span'); el('chamada', t, 'Fale no chat e entre na horda');
@@ -71,9 +74,10 @@
     S = { ...S, ...n };
     if (!demo && !Q.get('estilo') && n.estilo && n.estilo !== estilo) return location.reload();
     if (E.dia) E.dia.textContent = S.dia;
-    if (E.mortes) { E.mortes.replaceChildren(); if (estilo === 'manual' && S.mortes > 0 && S.mortes <= 15) for (let i = 0; i < S.mortes; i += 5) { const g = el('riscos', E.mortes); for (let k = 0; k < Math.min(5, S.mortes - i); k++) el('', g, null, 'i'); } else E.mortes.textContent = S.mortes; }
+    if (E.mortes) { E.mortes.replaceChildren(); if (papel && S.mortes > 0 && S.mortes <= 15) for (let i = 0; i < S.mortes; i += 5) { const g = el('riscos', E.mortes); for (let k = 0; k < Math.min(5, S.mortes - i); k++) el('', g, null, 'i'); } else E.mortes.textContent = S.mortes; }
     if (E.objetivo) E.objetivo.textContent = S.objetivo;
     if (E.humor) { E.humor.hidden = !S.humor; if (S.humor) { E.humor.i.src = `${J}moodles/${S.humor.icone}.png`; E.humor.v.textContent = S.humor.nome; E.humor.dataset.n = S.humor.nivel; } }
+    if (E.legenda) { E.legenda.i.hidden = !S.humor; if (S.humor) E.legenda.i.src = `${J}moodles/${S.humor.icone}.png`; E.legenda.v.textContent = S.humor ? 'Chat: ' + S.humor.nome : 'Sobrevivente'; }
     if (E.tabuas) [...E.tabuas.children].forEach((t, i) => { t.hidden = i >= S.tabuas; });
     if (E.creditos) { E.creditos.replaceChildren(); const n2 = S.nomes.length ? S.nomes : ['Chat quietinho hoje']; for (let v = 0; v < (n2.length > 9 ? 2 : 1); v++) n2.forEach(x => el('', E.creditos, x)); E.creditos.classList.toggle('anda', n2.length > 9); E.creditos.style.animationDuration = n2.length * 1.6 + 's'; }
     const e = S.enquete; E.enq.q.hidden = !e;
@@ -115,7 +119,8 @@
   let fimMorte;
   function morte(m) { const q = E.morte; q.replaceChildren(); img(J + 'moodles/Mood_Dead.png', '', q); el('grande', q, 'Morte nº ' + m.n); el('sobre', q, m.dia === 1 ? 'Durou 1 dia. Erro anotado no manual.' : `Durou ${m.dia} dias. Erro anotado no manual.`); q.hidden = false; reinicia(q); som('Zumbis/zombiebite.wav'); clearTimeout(fimMorte); fimMorte = setTimeout(() => { q.hidden = true; }, 5500); }
   const reinicia = e => { e.classList.remove('entra'); void e.offsetWidth; e.classList.add('entra'); };
-  let nd = Math.floor(Math.random() * CFG.dicas.length); const trocaDica = () => { if (E.dica) { nd = (nd + 1) % CFG.dicas.length; E.dica.textContent = CFG.dicas[nd][1]; } };
+  let nd = Math.floor(Math.random() * CFG.dicas.length); let vez = 0; const some = estilo === 'misto' && ['jogo', 'semcam'].includes(cena);   // no misto a dica aparece 20 s por minuto, para não tapar o jogo
+  const trocaDica = () => { if (E.dica) { if (some) E.dica.parentNode.hidden = vez++ % 3 > 0; if (some && E.dica.parentNode.hidden) return; nd = (nd + 1) % CFG.dicas.length; E.dica.textContent = CFG.dicas[nd][1]; } };
   function recebe(m) { if (m.tipo === 'estado') aplica(m.estado); else if (m.tipo === 'chat') chat(m); else if (m.tipo === 'historico') { if (E.chat) E.chat.replaceChildren(); m.lista.forEach(x => E.chat && chat(x)); } else if (m.tipo === 'alerta') alerta(m); else if (m.tipo === 'morte') morte(m); }
 
   aplica({}); trocaDica(); setInterval(trocaDica, 20000); setInterval(relogio, 250); pinta();

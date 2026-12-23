@@ -1,6 +1,6 @@
 // CONFIGURAÇÃO DA LIVE — é o único arquivo que se edita no dia a dia. Senhas ficam em config.local.js (fora do git).
 window.LIVE = {
-  estilo: 'manual',                       // 'hud' | 'manual' | 'barricada' (o painel também troca)
+  estilo: 'misto',                        // 'misto' (Manual + HUD) | 'manual' | 'hud' | 'barricada' (o painel também troca)
   canal: 'Manual Zomboid',
   plataforma: 'twitch',                   // onde o bot responde antes da 1ª mensagem do chat: 'twitch' | 'youtube'
   twitch: 'twitch.tv/klistrowtgeras',
@@ -75,6 +75,7 @@ window.LIVE = {
 };
 // Lugares do jogo e da câmera em cada estilo × cena: [x, y, largura, altura]. A moldura e o OBS leem daqui, então nunca desencontram.
 window.GEO = {
+  misto:     { jogo: { jogo: [0, 0, 1920, 1080], cam: [42, 764, 400, 225] }, semcam: { jogo: [0, 0, 1920, 1080] }, conversa: { cam: [104, 150, 1120, 680] } },
   hud:       { jogo: { jogo: [0, 0, 1920, 1080], cam: [28, 806, 416, 234] }, semcam: { jogo: [0, 0, 1920, 1080] }, conversa: { cam: [72, 170, 1240, 698] } },
   manual:    { jogo: { jogo: [24, 24, 1472, 828], cam: [1550, 74, 316, 237] }, semcam: { jogo: [24, 24, 1472, 828] }, conversa: { cam: [104, 150, 1120, 720] } },
   barricada: { jogo: { jogo: [336, 0, 1584, 891], cam: [48, 128, 240, 312] }, semcam: { jogo: [336, 0, 1584, 891] }, conversa: { cam: [150, 170, 1060, 640] } },

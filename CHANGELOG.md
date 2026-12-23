@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-23 · Claude · Live: estilo padrão `misto` (Manual + HUD, escolha do dono do canal): jogo em tela cheia, webcam em foto, notas de papel e chat na janela do jogo.
 - 2026-12-23 · Claude · Kit de live para o OBS (`live/`): 3 estilos de moldura, 6 cenas e versão vertical, painel que monta o OBS sozinho, comandos de chat pelo Streamer.bot, alertas, enquete e replay para Shorts. Guia em `live/README.md`.
 - 2026-12-23 · bruno (Claude) · Motor: porta 3D não pisca mais nos vídeos de 60 fps (`pz.js`: `abrir` define os 3 eixos); EP62: porta abre na hora na T9.
 - 2026-12-23 · bruno (Claude) · EP62 final: voz do Tygas (ElevenLabs, Eleven v4), flexão levanta e pega o taco no chão (sem corte seco), tela de exercício com mais tempo, luta da T9 sem zumbi sobre corpo ou um no outro, zumbis do lado de fora encostados na porta, capa v5 e texto por rede.

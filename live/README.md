@@ -1,6 +1,6 @@
 # Live — cenas, painel e bot (OBS + Streamer.bot)
 
-Três estilos (`manual`, `hud`, `barricada`), seis cenas, versão vertical e comandos de chat. Tudo em HTML local: nada passa por site de terceiros.
+Estilo padrão: `misto` (jogo em tela cheia do HUD com foto, papel e letra do Manual). Também há `manual`, `hud` e `barricada`. São seis cenas, versão vertical e comandos de chat. Tudo em HTML local: nada passa por site de terceiros.
 
 ## Instalar (uma vez, no PC da live)
 
@@ -38,7 +38,7 @@ Textos, tempos de espera, avisos automáticos e dicas: `config.js`. Dica nova le
 | arquivo | função |
 |---|---|
 | `config.js` | textos, comandos, dicas, posições das cenas (`GEO`) |
-| `cena.html/.css/.js` | uma cena; `?cena=jogo&estilo=manual&demo=1` abre no navegador sem OBS |
+| `cena.html/.css/.js` | uma cena; `?cena=jogo&estilo=misto&demo=1` abre no navegador sem OBS |
 | `painel.html/.js` | doca do OBS; dono dos contadores e único ligado ao Streamer.bot |
 | `montagem.js` | monta as cenas no OBS |
 | `rede.js`, `comandos.js` | conexões; motor dos comandos |

@@ -30,9 +30,9 @@ window.montaObs = async (obs, { estilo, vertical, base, diz }) => {
   for (const [c, nome] of CENAS) {
     if (!existentes.has(nome)) await VAI('CreateScene', { sceneName: nome });
     const g = c === 'vertical' ? window.GEO.vertical : window.GEO[estilo][c] || {}, ordem = [];
-    // de baixo para cima. No HUD o jogo ocupa a tela toda, então a câmera vai por cima dele; nos outros, por baixo, e a moldura esconde a sobra
+    // de baixo para cima. No HUD e no misto o jogo ocupa a tela toda, então a câmera vai por cima dele; nos outros, por baixo, e a moldura esconde a sobra
     const cam = async () => g.cam && ordem.push(await poe(nome, 'Câmera', T.cam, {}, g.cam)), jogo = async () => g.jogo && ordem.push(await poe(nome, 'Jogo', T.jogo, win ? { capture_mode: 'any_fullscreen' } : {}, g.jogo));
-    if (estilo === 'hud' && !vertical) { await jogo(); await cam(); } else { await cam(); await jogo(); }
+    if (['hud', 'misto'].includes(estilo) && !vertical) { await jogo(); await cam(); } else { await cam(); await jogo(); }
     if (['embreve', 'volto', 'fim', 'verticalespera'].includes(c)) await poe(nome, 'Música de espera', T.musica, { is_local_file: true, looping: true, local_file: caminho(new URL('../projeto/assets/music/where_is_everyone.ogg', base)) });
     ordem.push(await poe(nome, 'Moldura ' + nome, T.web, { url: url(c), width: W, height: H, shutdown: true, reroute_audio: true, css: '' }, [0, 0, W, H]));
     const ids = ordem.filter(x => x != null); for (const id of ids) await VAI('SetSceneItemIndex', { sceneName: nome, sceneItemId: id, sceneItemIndex: (await P('GetSceneItemList', { sceneName: nome })).sceneItems.length - 1 });
