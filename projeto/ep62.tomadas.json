@@ -171,7 +171,7 @@
    "luz": "8 h 06 a 8 h 12; interior; manhã clara e fria pelas janelas e portas da sala",
    "acoes": [
     {
-     "acao": "animacao.s_idle",
+     "acao": "animacao.s_idlebat",
      "alvo": "salao@22.2,14.2",
      "pega": {},
      "larga": {}
@@ -747,19 +747,8 @@
      "onde": "no estacionamento"
     }
    ],
-   "modais": [
-    {
-     "palavra": "Saúde",
-     "numeros": [],
-     "nivel": "B"
-    },
-    {
-     "palavra": "Exercitar-se",
-     "numeros": [],
-     "nivel": "B"
-    }
-   ],
-   "sem_modal": "",
+   "modais": [],
+   "sem_modal": "a explicação é a réplica das telas do jogo (aba Saúde e janela Exercitar-se)",
    "sons": [],
    "entra_de": "corte",
    "fato": {
@@ -781,12 +770,12 @@
     "partes": [
      {
       "palavra": "Saúde",
-      "onde": "modal",
+      "onde": "animacao",
       "ve": "ABA SAÚDE"
      },
      {
       "palavra": "Exercitar-se",
-      "onde": "modal",
+      "onde": "animacao",
       "ve": "JANELA DE EXERCÍCIOS"
      },
      {
@@ -816,6 +805,7 @@
     "passagem",
     "primeiro_plano",
     "quem",
+    "sem_modal",
     "sons",
     "termos",
     "transicao"

@@ -14,7 +14,7 @@ const ler = url => fetch(url, { cache: 'no-store' }).then(r => r.json());
 [...scene.children].forEach(c => { if (!c.isLight) c.visible = false; });
 await prepararAbertura(); window.EP.abertura = aberturaFogueira;
 prepara(CLIPES_HORDA, 's_emotetiredstretch2h', 's_pushup_in', 's_pushup_loop', 's_pushup_loop02', 's_pushup_out', 's_squat_in', 's_squatloop', 's_squatloop02', 's_squat_out',
-  's_idle', 's_walk', 's_run', 's_attackbat', 's_attackbat02_hit', 's_shove_bat', 's_walkbat', 's_emoteno', 's_emoteyes', 's_emotewipebrow', 's_emotewavebye',
+  's_idle', 's_idlebat', 's_walk', 's_run', 's_attackbat', 's_attackbat02_hit', 's_shove_bat', 's_walkbat', 's_emoteno', 's_emoteyes', 's_emotewipebrow', 's_emotewavebye',
   's_idle_dumbbellpress_rhand', 's_idle_dumbbellpress_rhand02', 's_walklightlimpl', 's_walklightlimpl_bat', 's_walkbwdaimbat', 's_walkbwdaimbatslow', 's_painleg', 's_painarm', 's_lootlow', 's_emotepainleftarm');
 
 // ---------- lugar ----------
@@ -33,7 +33,8 @@ const novo = (uid, item, x, z, o = {}) => CENA.objetos.push({ uid, item, categor
 [18, 19, 20, 24, 25, 26].forEach((x, i) => novo('e62esp' + x, 'movel.recreational_sports_01_' + [74, 76, 75][i % 3], x, 10));
 [22, 28].forEach(x => { novo('e62mesa' + x, 'movel.furniture_tables_low_01_3', x, 10); [-.24, 0, .24].forEach((d, i) => novo('e62r' + x + i, 'objeto.dumbbell', x + d, 9.95, { y: .34 })); });
 // bancos com a barra no apoio, encostados a noroeste, com 2 ladrilhos entre eles
-[18.4, 20.6].forEach((x, i) => { novo('e62banco' + i, 'movel.recreational_sports_01_41', x, 11.2, { d: 2 }); novo('e62barra' + i, 'objeto.barbell', x, 11.25, { y: .5 }); });
+[18.4, 20.6].forEach((x, i) => { novo('e62banco' + i, 'movel.recreational_sports_01_41', x, 11.2, { d: 2 }); });
+novo('e62barra', 'objeto.barbell', 19.5, 12.5);
 [11.6, 13.1, 14.6].forEach((z, i) => novo('e62maq' + i, 'movel.recreational_sports_01_39', 28.5, z, { rot: 3 }));
 [12.6, 13.6, 14.6].forEach((z, i) => novo('e62arm' + i, 'movel.furniture_storage_02_0', 17, z, { rot: 3 }));
 novo('e62planta', 'movel.vegetation_indoor_01_9', 29, 10);
@@ -61,6 +62,8 @@ novo('e62p2', 'cenario.porta_casa_e', 25.89, 17.5);
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 });
 const P = (x, z) => new THREE.Vector3(X0 + x, 0, Z0 + z);
 const porUid = uid => MAPA.C.G.children.find(o => o.userData.uid === uid);
+// colchonete rente ao chão (no jogo é desenho do piso, por cima dele se pisa e deita): sem isso o corpo entrava na caixa
+['e62mat0', 'e62mat1'].forEach(u => { const o = porUid(u); if (o) o.scale.y = .04; });
 umaLuz(MAPA.C.G); sombras(MAPA.C.G); sombras(S.g); umaLuz(S.g);
 mundoDoJogo(MAPA.C.G, CENA.objetos, catalogo);
 cenario(MAPA.C.G);
@@ -123,7 +126,7 @@ const TOMADAS = [
   // T1: dois golpes de taco no lugar (Força); depois baixa o taco e respira (Aptidão Física)
   (lf, f, len, c) => { hora(8.1, 8.2); base(f);
     const tg = palavra(1, 'golpe') - 8, tp = Math.max(tg + 44, palavra(1, 'peso') - 8);
-    seq(lf, f, MAT, FRENTE, [[0, 's_idle'], [tg, 's_attackbat', { vel: .7 }], [tg + 40, 's_idle'], [tp, 's_attackbat', { vel: .7 }], [tp + 40, 's_idle', { mis: 14 }]], { novo: true, semGesto: true });
+    seq(lf, f, MAT, FRENTE, [[0, 's_idlebat'], [tg, 's_attackbat', { vel: .7 }], [tg + 40, 's_idlebat'], [tp, 's_attackbat', { vel: .7 }], [tp + 40, 's_idlebat', { mis: 14 }]], { novo: true, semGesto: true });
     objetos({}); maos({ R: 'baseballbat' });
     [tg, tp].forEach(q => som('batSwing', { q: q + 8, causa: 'S', motivo: 'o taco corta o ar', db: -22 }));
     camera(c, MAT.x, MAT.z, zoom(lf, len, AB * .95, AB * .85)); },
@@ -138,7 +141,7 @@ const TOMADAS = [
   // T4: de pé, olha a câmera e explica; em "Exercitar-se", um sim com a cabeça
   (lf, f, len, c) => { hora(8.9, 9); base(f); const te = palavra(4, 'Exercitar-se') - 4;
     seq(lf, f, MAT, FRENTE, [[0, 's_idle'], [te, 's_emoteyes']], { novo: true, semGesto: true });
-    camera(c, MAT.x, MAT.z, zoom(lf, len, FE * 1.2, FE * 1.05)); },
+    camOn(c, MAT.x, MAT.z, zoom(lf, len, ME * 1.05, ME), .34); },
   // T5: pega o Haltere do chão, devagar, e faz o desenvolvimento até o fim
   (lf, f, len, c) => { hora(9.15, 9.25); base(f); const ta = palavra(5, 'achar') - 4, th = ta + 44;
     seq(lf, f, H, FRENTE, [[0, 's_idle'], [ta, 's_lootlow', { vel: 1 }], [th, 's_idle_dumbbellpress_rhand', { loop: true, vel: .7, mis: 14 }]], { novo: true, semGesto: true });

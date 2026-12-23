@@ -173,3 +173,4 @@ Origem: **P** = pedido, **A** = autoanálise.
 | todos | Claude | andar ↔ parado com `s_idletowalk` e `s_walktostop` | medido e descartado | O tranco p95 subiu de 3,0 para 4,1 cm/quadro²; o jogo também só mistura nesse par. |
 | todos | Bruno | "melhorar ainda mais o realismo, tempo real" | motor + P33 + portão | Medido: EP60 tinha 0,7% do quadro vivo em volta dele (27 de 29 trechos parados), EP61 26,5%. Com `mundo.js` o EP60 vai a 26,0%. |
 | todos | Claude | o golpe com o taco "dá tranco" (29,2 cm/quadro²) | não é defeito | O clipe puro do jogo tem 33,3 no mesmo golpe: é a força da pancada. |
+| EP62 | Bruno | 00:03 entra no colchonete; 00:08 taco na mão; 00:30 tela de exercício igual ao jogo; 00:36 animação e tamanho do haltere | episódio | Colchonete rente ao chão; taco em `s_idlebat`; `dumbbell` e `barbell` medidos no `tamanho_jogo.json`; T4 com réplica das duas janelas (print `janela-exercicio-en.png`, textos PTBR). |
