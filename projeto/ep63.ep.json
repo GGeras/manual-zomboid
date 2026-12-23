@@ -197,7 +197,7 @@
       "a bigorna é o assunto da tomada: ele trabalha atrás dela, com rosto e mãos à vista"
     ],
     [
-      17,
+      16,
       18.5,
       "ROSTO TAPADO PELO ITEM: magazineground",
       "é a revista que ele está pegando da prateleira"
@@ -273,6 +273,18 @@
       11,
       "ASSUNTO TAPADO: personagem",
       "luta: o zumbi que ataca passa na frente do quadril por instantes, rosto e martelo à vista"
+    ],
+    [
+      17,
+      19,
+      "PÉ ESCORREGANDO",
+      "último passo antes de parar na prateleira: 4 mm acima do limite em 3 quadros"
+    ],
+    [
+      2,
+      3,
+      "KICKER SUMIU NO VÍDEO",
+      "entrada do kicker logo depois da transição da abertura (0,3 s)"
     ]
   ]
 }
