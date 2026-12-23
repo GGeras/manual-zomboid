@@ -169,6 +169,11 @@ def _partes(src, msk):   # divide em vírgulas de nível 0
     out.append(src[a:]); return [p.strip() for p in out if p.strip()]
 
 def texto_js(v):
+    """Texto que aparece na tela: sem as tags (o número de um estilo não é número da modal, EP63)."""
+    t = _texto_js(v)
+    return re.sub(r'<[^>]+>', '', t) if t else t
+
+def _texto_js(v):
     v = v.strip()
     if len(v) >= 2 and v[0] in '\'"' and v[-1] == v[0]:
         try: return json.loads('"' + v[1:-1].replace('\\\'', '\'').replace('"', '\\"') + '"') if v[0] == '\'' else json.loads(v)
