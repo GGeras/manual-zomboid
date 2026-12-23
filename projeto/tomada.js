@@ -79,7 +79,7 @@ const ler = u => fetch(u, { cache: 'no-store' }).then(r => r.ok ? r.json() : nul
 const NN = (location.pathname.match(/ep(\d+)\.html/) || [])[1];
 // EMENDAS DO JOGO (fluido.js, Bruno 22/12): pontes, fase da passada, mistura do AnimSet e gestos de quem está parado. Padrão no EP ≥ 63; antes disso só com
 // EP.fluido: true (publicado não muda; o EP62 já estava em montagem). EP.fluido: false desliga
-const FLUIDO = () => { const v = window.EP && window.EP.fluido; return !!TR && (v ?? +NN >= 63); };
+export const FLUIDO = () => { const v = window.EP && window.EP.fluido; return !!TR && (v ?? +NN >= 63); };
 const [DEC, ACAO, CONT, TAMJ, LUZJ] = await Promise.all([ler(`./ep${NN}.tomadas.json`), ler('../referencias/dados-do-jogo/acao-clipe.json'),
   ler('./assets/pz/contato.json'), ler('./assets/pz/tamanho_jogo.json'), ler('./assets/pz/luz_do_jogo.json')]);
 if (!LUZJ) console.error('KIT: sem assets/pz/luz_do_jogo.json (rode pipeline/pz/luz_do_jogo.py)');
@@ -483,7 +483,7 @@ const ACAB = {}; let REC = null;
 const acabDe = T => { if (!T || MEDIR || (REC && !REC.falta)) return null; const A = ACAB[T.T + ':' + T.len]; if (!A) return null; const l = Math.max(0, Math.min(T.len - 1, Math.round(T._lfP ?? T.lf))); return { A, l }; };
 const wq = o => o.getWorldQuaternion(new THREE.Quaternion());
 // IK da perna: leva o tornozelo a T, joelho para o lado em que já está
-const perna = (B, L, T) => { const U = B['Bip01_' + L + '_Thigh'], F = B['Bip01_' + L + '_Calf'], H = 'Bip01_' + L + '_Foot', s = wpos(B, U.name), e = wpos(B, F.name), h = wpos(B, H), a = e.distanceTo(s), b = h.distanceTo(e);
+export const perna = (B, L, T) => { const U = B['Bip01_' + L + '_Thigh'], F = B['Bip01_' + L + '_Calf'], H = 'Bip01_' + L + '_Foot', s = wpos(B, U.name), e = wpos(B, F.name), h = wpos(B, H), a = e.distanceTo(s), b = h.distanceTo(e);
   const d = Math.min(a + b - 1e-3, Math.max(Math.abs(a - b) + 1e-3, T.distanceTo(s))), dir = T.clone().sub(s).normalize(), cos = (a * a + d * d - b * b) / (2 * a * d), sen = Math.sqrt(Math.max(0, 1 - cos * cos));
   const j = e.clone().sub(s), lado = j.addScaledVector(dir, -j.dot(dir)); if (lado.lengthSq() < 1e-8) return; lado.normalize(); const e2 = s.clone().addScaledVector(dir, a * cos).addScaledVector(lado, a * sen);
   gira(U, new THREE.Quaternion().setFromUnitVectors(e.sub(s).normalize(), e2.sub(s).normalize()));
@@ -916,11 +916,23 @@ const malhaMao = (nome, lado) => { const k = nome + '|' + lado; if (MAO[k]) retu
   // tam = maior lado no mundo: o osso está na escala 1,5 do jogo → t × 1,5 / 1,94 = t × TAM_K (portão ITEM FORA DO TAMANHO compara com ele)
   return MAO[k] = { g, me, nome, base: g.position.clone(), baseQ: g.quaternion.clone(), tam: t ? +(t * TAM_K).toFixed(3) : t }; };
 export const malhaDaMao = (lado = 'R') => { const T = ctxT(), it = T.maos[lado]; return it ? MAO[it.item + '|' + lado]?.me : null; };
+// O QUE MUDOU FICA (Bruno 22/12: mundo real; EP ≥ 63). Item largado no chão continua no lugar nas tomadas seguintes, até ser pego de novo ou aparecer na
+// mão (larga com `fica: false` = não continua). Lido das tomadas anteriores, sem estado entre quadros.
+// fica(T, lf, fn): porta aberta, vidro quebrado, luz apagada... fn(passou, quadros) roda em todo quadro antes da tomada (passou = já aconteceu)
+const LARG = {}, FICA = [], mapasVistos = () => (window.__MAPAS || []).map(m => m.C && m.C.G.visible !== false ? 1 : 0).join('');
+export function fica(T, lf, fn) { FICA.push({ T, lf, fn }); }
+const aplicaFica = f => FICA.forEach(x => { const d = f - (window.__CUTS[x.T] + x.lf); x.fn(d >= 0, Math.max(0, d)); });
+const lidas = (k, c) => { for (let j = 0; j < k; j++) if (LARG[j] === undefined) { rodaMedida(j, Math.max(0, LEN(j) - 1), c, false); LARG[j] ??= null; } };
+const largados = k => { const V = new Map(), sai = n => V.delete(n); for (let j = 0; j <= k; j++) { const L = LARG[j]; if (!L) continue; L.ini.forEach(sai);
+    [...L.ev].sort((a, b) => a.q - b.q).forEach(e => { if (j === k && Q.lf < e.q) return; if (e.pega) sai(e.pega); if (e.larga && e.onde && j < k) V.set(e.larga, { e, onde: L.onde }); }); }
+  const v = mapasVistos(); V.forEach(({ e, onde }) => { if (onde !== v) return; const g = chaoDe(e.chao, e.larga + '@' + [e.onde.x, e.onde.z, e.giro || 0].map(x => x.toFixed(2)).join(), e.chaoTex); if (g.visible) return;
+    g.visible = true; g.position.set(e.onde.x, 0, e.onde.z); g.rotation.set(0, e.giro || 0, 0); apoia(g, e.onde.y || 0); }); };
 const ESTADO_FIM = {};   // T → estado final das mãos (continuidade entre tomadas)
 export function maos(ini = {}, ev = []) { const T = ctxT(), st = { R: ini.R || null, L: ini.L || null };
   const ant = ESTADO_FIM[T.T - 1], entra = String(DECT(T.T).entra_de || '');
   if (!ENSAIO && ant && (ant.R !== st.R || ant.L !== st.L) && !/corte/i.test(entra)) kit('mãos mudaram entre tomadas', 'T' + (T.T - 1) + '→T' + T.T, JSON.stringify(ant), '→', JSON.stringify(st));
   const fim = { ...st }; ev.forEach(e => { fim[e.mao] = e.pega || null; }); ESTADO_FIM[T.T] = fim;
+  LARG[T.T] = { onde: mapasVistos(), ini: [st.R, st.L].filter(Boolean), ev: ev.filter(e => e.pega || (e.larga && e.onde && e.chao && !e.afunda && e.fica !== false)) };
   // lado do nojo = a mão que larga o item na tomada (ou a que o segura): fixo, não vira quando o item sai da mão (21/12: tranco de 46° no EP60 T2)
   T._maoNojo = (ev.find(e => e.larga) || {}).mao || (ini.L ? 'L' : ini.R ? 'R' : 'L');
   T._cai = []; ev.filter(e => T.lf >= e.q).forEach(e => { st[e.mao] = e.pega || null;
@@ -1312,9 +1324,10 @@ export function rodar(shots, o = {}) { SHOTS = shots; RO = o; pisoSemCostura();
   run(shots.map((fn, k) => (lf, f, len, c) => {
     // a mesma câmera no ensaio e no quadro (sem punch: o jogo não tem zoom de entrada; sem tremor: o kit não usa shake)
     // quemFicha: os objetos da ficha (decupagem `objetos`) perto dele entram no enquadramento sozinhos (portões ITEM CITADO SEM IMAGEM e ALVO CORTADO)
-    const roda = (l2) => { const f2 = f - lf + l2; Q = novoQuadro(k, l2, f2, len); window.__tomada = null; esconde(); o.antes?.(f2, k);
+    const roda = (l2) => { const f2 = f - lf + l2; Q = novoQuadro(k, l2, f2, len); window.__tomada = null; esconde(); o.antes?.(f2, k); aplicaFica(f2);
       // escala do jogo: a vista encolhe ESC (aproxima 1/ESC): o personagem do jogo fica do tamanho de antes na tela e o mundo de desenho 29% maior
-      const c2 = { ...c, cam: (tx, tz, h, ty = 1.5) => { setCam(tx, tz, h * ESC, ty, { f: f2 }); limiteZoom(); } }; fn(l2, f2, len, c2); mundoVivo(f2); quemFicha(k); };
+      const c2 = { ...c, cam: (tx, tz, h, ty = 1.5) => { setCam(tx, tz, h * ESC, ty, { f: f2 }); limiteZoom(); } }; fn(l2, f2, len, c2); if (FLUIDO()) largados(k); mundoVivo(f2); quemFicha(k); };
+    if (FLUIDO()) lidas(k, c);
     if (!PES[k + ':' + len]) pes(k, c);
     if (ACAB[k + ':' + len] === undefined) acab(k, c);
     checaAcende(k, c);

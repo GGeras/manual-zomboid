@@ -9,8 +9,12 @@ Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima.
 - 2026-12-23 · bruno (Claude) · Voz provisória: quando o Whisper pula o começo de uma fala, o corte passa a ser estimado pelas palavras que faltam (EP62: fala 4 entrava 1,8 s atrasada). EP62: armários soltos, halteres na mesa, mochila e saída pela porta.
 - 2026-12-23 · bruno (Claude) · EP62: paredes altas nos 4 lados, porta no plano da parede, treino afastado da parede sul; fichas e tomadas.json no staging novo (Bruno).
 - 2026-12-23 · bruno (Claude) · EP62 retomado: luta da T9 com `horda()` (opção nova `o.chega`: chega andando até o 1º golpe), 12 h na luz sem Lampião (estourava as luzes da placa), T10 larga o taco e agacha.
+- 2026-12-23 · bruno (Claude) · Tempo real 6: chuva não entra no cômodo fechado (EP ≥ 63); porteira de ferro em 3D; nomes e grupos do catálogo corrigidos (arbustos, varal de couro, portões de garagem); `sandbox_modelos.py` não apaga mais o registro das figuras.
+- 2026-12-23 · bruno (Claude) · Tempo real 5: malha lisa no lugar das caixas (`malhas3d.py`: bueiro, correios, cone, hidrante, barril, poste, arbustos, mesa de piquenique); luz da janela viva no quarto fechado; pé dos zumbis pousa na troca (EP ≥ 63).
+- 2026-12-23 · bruno (Claude) · Tempo real 4: laboratório do mundo (`ep901`), bicho que entra e foge, rastro de sangue do jogo; galinheiro 3D; vaso, pia, armários e balcões inteiros na prévia; traçante visível; chapéus sem prévia vazia; catálogo não reabre móvel sem mudança.
 - 2026-12-23 · Claude · Story de live na Twitch (`gerar.js live`: "AO VIVO AGORA" e "LIVE HOJE").
 - 22/12 EP62: cenário refeito (treino no salão de pesos, porta dupla fechada, saída no dia seguinte) e decupagem atualizada.
+- 2026-12-23 · bruno (Claude) · Tempo real: passante ao fundo, item largado e porta que ficam entre tomadas, pé dos zumbis pisa na troca; fogueira, hidrante, poste e placas em 3D (EP ≥ 63; publicados não mudam).
 - 2026-12-22 · bruno (Claude) · EP62 pausado em rascunho (sala fechada, trilho contínuo, 12 h na luz; `corte` com altura em cena.js); pendências em `canal/passagem-ep62.md`.
 - 2026-12-22 · bruno (Claude) · EP62 (Flexão não dá fôlego): roteiro revisado, cena na academia, voz provisória e roupa de treino gasta; 1ª prévia.
 - 2026-12-22 · bruno (Claude) · Noite e interior vivos (EP ≥ 63): fogueira com a chama do jogo, luz do fogo tremendo, cortina e `tvLigada()` no `mundo.js`; `teste_mundo.html` abre qualquer mapa; pendências em `canal/pendencias-tempo-real.md`

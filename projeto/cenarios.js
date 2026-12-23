@@ -166,6 +166,9 @@ export function cochoCheio(C, i, j, agua = false, aoLongoDeX = true, d3 = false)
 // (episódios publicados seguem assim)
 export function porteiraFerro(C, i, j, aoLongoDeX = true) {
   const F = n => 'fixtures_doors_fences_01_' + n;
+  // 23/12 (Jose: "adapte o objeto para 3D"): malha inteira das 4 peças, com a origem no canto do 1º ladrilho; EP até o 62 segue com o desenho
+  // fora do kit (Sandbox) = só a 1ª folha, 2 ladrilhos, como nas cenas salvas. O giro vai no miolo: o de fora é do montador
+  if (em3d('porteira_ferro')) { const g = C.peca3d(window.__JOGO ? 'porteira_ferro' : 'porteira_folha', i - .5, j - .5); if (g) { g.children[0].rotation.y = aoLongoDeX ? 0 : -Math.PI / 2; return [g]; } }
   if (window.__JOGO) return (aoLongoDeX ? [114, 115, 122, 123].map((n, k) => ['N', n, k, 0]) : [113, 112, 121, 120].map((n, k) => ['W', n, 0, k])).map(([l, n, di, dj]) => C.face(l, F(n), i + di, j + dj));
   return (aoLongoDeX ? [['N', 114, 0, 0], ['N', 115, 1, 0]] : [['W', 113, 0, 0], ['W', 112, 0, 1]]).map(([l, n, di, dj]) => C.face(l, F(n), i + di, j + dj));
 }
@@ -190,7 +193,12 @@ export const PECAS_3D = {
   caixa_correio: 'street_decoration_01_18', caixa_correio_azul: 'street_decoration_01_8', cone_transito: 'street_decoration_01_26',
   barril_transito: 'street_decoration_01_27', barreira_concreto: 'street_decoration_01_28', bueiro: 'street_decoration_01_15',
   cocho_comida: 'cocho_comida', cocho_agua: 'cocho_agua',
+  hidrante: 'street_decoration_01_12', poste_rua: 'lighting_outdoor_01_1', placa_pare: 'street_decoration_01_0', placa_curva: 'street_roadsigns_01_9',
+  fogueira: 'camping_01_5', galinheiro: 'galinheiro', porteira_ferro: 'porteira_ferro',
 };
+// peças que ganharam 3D em 23/12: episódio até o 62 (publicado ou em montagem) segue com o desenho de antes; daí em diante, Sandbox e catálogo usam o 3D
+const PECA_NOVA = /^(hidrante|poste_rua|placa_pare|placa_curva|fogueira|galinheiro|porteira_ferro)$/, epN = () => +((/ep(\d+)\.html/.exec(typeof location === 'undefined' ? '' : location.pathname) || [])[1] || 99);
+export const em3d = nome => !!PECAS_3D[nome] && (!PECA_NOVA.test(nome) || epN() >= 63);
 export function peca3d(C, nome, i, j) { return C.peca3d(PECAS_3D[nome], i, j); }
 export function pecaDoJogo(C, nome, i, j, o = {}) {
   const [tipo, l] = PECAS_JOGO[nome], n = l[(o.v || 0) % l.length];
@@ -1687,7 +1695,7 @@ export function luzDoJogo(J, o = {}) { const L = o.metade || 16; luzAutomatica()
       const se = Math.max(Math.sin(el), .3); sun.color.setRGB(Ll[0] * s / se, Ll[1] * s / se, Ll[2] * s / se); sun.intensity = G;
       // sol quente e sombra fria (solForte): a hora se lê na cor da face iluminada e da sombra, com o mesmo brilho total da tabela
       if (o.solForte) { sun.color.r *= 1.14; sun.color.g *= 1.0; sun.color.b *= .78; hemi.color.r *= .9; hemi.color.g *= 1.0; hemi.color.b *= 1.1; hemi.groundColor.copy(hemi.color); }
-      DIR.set(Math.cos(q) * Math.cos(el), Math.sin(el), Math.max(.25, Math.sin(q)) * Math.cos(el)).multiplyScalar(20); sun.position.copy(sun.target.position).add(DIR); window.SOL_DIR = DIR; window.LUZ_DIA = clamp(lum(T.rgb) / LDIA);
+      DIR.set(Math.cos(q) * Math.cos(el), Math.sin(el), Math.max(.25, Math.sin(q)) * Math.cos(el)).multiplyScalar(20); sun.position.copy(sun.target.position).add(DIR); window.SOL_DIR = DIR; window.LUZ_DIA = clamp(lum(T.rgb) / LDIA); window.LUZ_NOITE = dia ? clamp(T.n) : 1;
       // neblina do jogo (ColFogNew) na luz da hora: a borda nunca é preto nem a grama do motor
       // (o tom de cor fica na cena; a neblina só escurece junto: cinza do jogo × brilho da hora)
       const nb = J.neblina || [.5, .5, .55], lz = Math.min(1, lum(T.rgb) / LDIA); cor.setRGB(nb[0] * lz, nb[1] * lz, nb[2] * lz, THREE.SRGBColorSpace);

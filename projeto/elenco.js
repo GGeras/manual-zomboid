@@ -15,7 +15,7 @@
 //   ouvir     IsoZombie.RespondToSound → turnalerted (Zombie_Turn*_Alerted) e vai até o som; audição Normal ×1 ou Ruim ×0,45 (zum-ouvir-audicao)
 //   andar     walktoward: o tipo de andar é de cada zumbi (não troca no meio): z_walk 0,92, z_walk2 1,04, z_walk3 0,8, z_walk4 0,6, z_walk5 0,8
 import { THREE, PZ, S, pose } from './engine.js';
-import { ESC, quem, zumbiVivo } from './tomada.js';
+import { ESC, quem, zumbiVivo, perna, FLUIDO } from './tomada.js';
 
 const ler = u => fetch(u, { cache: 'no-store' }).then(r => r.json());
 const [FL, TR] = await Promise.all([ler('./assets/pz/fluidez.json'), ler('./assets/pz/transicoes.json')]);
@@ -131,9 +131,23 @@ class Linha {
     if (best > .1) { let a = q0, b = q0 + (L / m.D[N] + 2) * N; for (let i = 0; i < 30; i++) { const c2 = (a + b) / 2; if (emD(m, c2) - d0 < L) a = c2; else b = c2; } q1 = a; }   // trecho curto: chega no ponto, sem esticar o passo
     const dq = q1 - q0, na = Math.min(8, dq / vel), nd = Math.min(10, dq / vel), T = dq / vel + (na + nd) / 2;
     return this.poe({ clip: c, loop: true, vel, q0, q1, esc: L / Math.max(1e-6, emD(m, q1) - d0), rota, T, na, nd, fim: T, x: e.x, z: e.z, ry: e.ry }, e.salto); }
+  // PÉ QUE PISA NA TROCA (23/12): na mistura de dois clipes o pé arrastava (até 4,6 cm num quadro). O plano da troca é feito uma vez: cada pé que está no chão fica
+  // onde pisou e, se precisa mudar de lugar, vai num passo (levanta), um de cada vez. Só vale se arrasta menos que a mistura pura e se a perna alcança (≤ 22 cm)
+  troca(i) { const L = this.L, s = L[i], sa = L[i - 1]; if (s.pisa !== undefined) return s.pisa; const ma = this.med(sa.clip), mb = this.med(s.clip), n = Math.ceil(s.M); s.pisa = null;
+    if (n < 6 || /costas|brucos|rasteja|joelhos|sentado/.test([ma.de, ma.ate, mb.de].join())) return null;
+    const F = []; for (let k = -1; k <= n + 1; k++) { const t = s.t0 + k, w = k <= 0 ? 0 : sm(Math.min(1, k / s.M)), a = this.trecho(sa, t), b = this.trecho(s, Math.max(t, s.t0)), A = pontos(ma, a.q, sa.loop), B = pontos(mb, b.q, s.loop), x = lerp(a.x, b.x, w), z = lerp(a.z, b.z, w), ry = a.ry + ang(b.ry - a.ry) * w;
+      F.push([4, 5].map(j => { const [p, q] = gira(lerp(A[j].x, B[j].x, w), lerp(A[j].z, B[j].z, w), ry); return { x: x + p, z: z + q, y: lerp(A[j].y, B[j].y, w) }; })); }
+    const chao = Math.min(...F.flat().map(p => p.y)), arrasta = G => { let m = 0; for (let k = 1; k < G.length; k++) { const j = G[k][0].y + G[k - 1][0].y <= G[k][1].y + G[k - 1][1].y ? 0 : 1; m = Math.max(m, Math.hypot(G[k][j].x - G[k - 1][j].x, G[k][j].z - G[k - 1][j].z)); } return m; };
+    const base = arrasta(F); if (base < .012) return null; let melhor = null, mv = base * .8;
+    for (const pr of [0, 1]) for (const c of [.3, .4, .5, .6, .7]) { const G = F.map((f, k) => f.map((p, j) => { const u = clamp((k - 1) / n), v = clamp(j === pr ? u / c : (u - c) / (1 - c)), e = sm(v), a = F[1][j], b = F[n + 1][j], g = Math.hypot(a.x - b.x, a.z - b.z);
+        return k < 1 || k > n + 1 ? p : { x: lerp(a.x, b.x, e), z: lerp(a.z, b.z, e), y: lerp(a.y, b.y, e) + Math.min(.08, g * .4) * Math.sin(Math.PI * v) }; }));
+      const longe = Math.max(...G.map((g, k) => Math.max(...g.map((p, j) => Math.hypot(p.x - F[k][j].x, p.z - F[k][j].z))))), m = arrasta(G); if (longe <= .36 && m < mv) { mv = m; melhor = G; } }
+    return s.pisa = melhor; }
+  // desvio de cada pé no quadro t (soma sobre a pose da mistura)
+  passoEm(i, t) { const G = this.troca(i), s = this.L[i]; if (!G) return null; const k = clamp(t - s.t0 + 1, 0, G.length - 1), a = Math.floor(k), b = Math.min(G.length - 1, a + 1), u = k - a; return [0, 1].map(j => ({ x: lerp(G[a][j].x, G[b][j].x, u), y: lerp(G[a][j].y, G[b][j].y, u), z: lerp(G[a][j].z, G[b][j].z, u) })); }
   // estado no quadro t: lugar + h.clip com a mistura
   em(t) { const L = this.L; let i = L.length - 1; while (i > 0 && L[i].t0 > t) i--; const s = L[i], b = this.trecho(s, t), aj = (PZ.AJUSTE_CLIP[s.clip] || {}).vel || 1, r = { x: b.x, z: b.z, ry: b.ry, i, s, clip: [s.clip, b.q / aj, s.loop] };
-    const w = s.M && i ? sm((t - s.t0) / s.M) : 1; if (w < 1) { const a = this.trecho(L[i - 1], t); r.x = lerp(a.x, b.x, w); r.z = lerp(a.z, b.z, w); r.clip = [s.clip, b.q / aj, s.loop, null, [L[i - 1].clip, a.q, L[i - 1].loop, 1 - w, ang(a.ry - b.ry)]]; }
+    const w = s.M && i ? sm((t - s.t0) / s.M) : 1; if (w < 1) { const a = this.trecho(L[i - 1], t); r.x = lerp(a.x, b.x, w); r.z = lerp(a.z, b.z, w); r.clip = [s.clip, b.q / aj, s.loop, null, [L[i - 1].clip, a.q, L[i - 1].loop, 1 - w, ang(a.ry - b.ry)]]; r.passo = this.passoEm(i, t); }
     return r; } }
 // quadros do clipe andados até u: arranque em na, freada em nd (o pé acompanha: quem freia é o clipe, não o corpo)
 const qAnda = (s, u) => { u = clamp(u, 0, s.T); const { na, nd, T, vel } = s, a = Math.min(u, na), f = Math.max(0, u - (T - nd)); return vel * (na ? a * a / 2 / na : 0) + vel * Math.max(0, u - na) - vel * (nd ? f * f / 2 / nd : 0); };
@@ -151,7 +165,12 @@ const naRota = (r, d) => { const q = clamp(d / r.ds, 0, r.X.length - 1), i = Mat
 const LINHAS = new WeakMap();
 // junta { vai } seguidos com o mesmo clipe: passa pelos pontos sem parar
 const junta = R => R.reduce((l, s) => { const a = l[l.length - 1]; if (s.vai && a && a.vai && a.clip === s.clip && a.vel === s.vel && [a.vai].flat().every(p => p.ry == null)) l[l.length - 1] = { ...a, vai: [a.vai, s.vai].flat() }; else l.push(s); return l; }, []);
-const poeCorpo = (h, e, o) => { pose(h, { x: e.x, z: e.z, ry: e.ry, clip: e.clip }); h.g.scale.setScalar(ESC); h.g.visible = true; PZ.apoiar(h, o.y || 0); if (o.perto) quem(h.g);
+const wp = (B, n) => new THREE.Vector3().setFromMatrixPosition(B[n].matrixWorld);
+// EP ≥ 63 (publicado não muda); página de teste (sem episódio) liga sempre
+const passoLigado = () => !window.__SEMPASSO && (!window.__CUTS || FLUIDO());
+const pisa = (h, P) => { const B = h.pz.bones; ['L', 'R'].forEach((l, i) => { const d = 'Bip01_' + l + '_Toe0', t = wp(B, d), a = wp(B, 'Bip01_' + l + '_Foot'), p = P[i], dx = p.x - t.x, dz = p.z - t.z, m = Math.hypot(dx, dz); if (m < .004 && Math.abs(p.y - t.y) < .004) return; const k = m > .36 ? .36 / m : 1;
+  perna(B, l, a.add(new THREE.Vector3(dx * k, p.y - t.y, dz * k))); }); };
+const poeCorpo = (h, e, o) => { h.posClip = null; pose(h, { x: e.x, z: e.z, ry: e.ry, clip: e.clip }); h.g.scale.setScalar(ESC); h.g.visible = true; PZ.apoiar(h, o.y || 0); if (e.passo && o.passo !== false && passoLigado()) h.posClip = x => pisa(x, e.passo); if (o.perto) quem(h.g);
   const dePe = !/death|floor|shot.*fall|shovefall|getup/.test(e.s.clip); if (h.o.zombie && dePe && o.vivo !== false) zumbiVivo(e.x, e.z); return e; };
 export function linha(h, roteiro, o = {}) { const k = JSON.stringify([roteiro, o.em, o.clip, o.anda, o.semente, o.ritmo]); let M = LINHAS.get(h); if (!M) LINHAS.set(h, M = new Map()); if (M.has(k)) return M.get(k);
   const R = junta(roteiro), p0 = o.em || { x: 0, z: 0 }, al = R[0] && R[0].vai && [R[0].vai].flat()[0], L = new Linha(h, { ...o, em: { ...p0, ry: p0.ry ?? (al ? Math.atan2(al.x - p0.x, al.z - p0.z) : 0) } });
