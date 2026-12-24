@@ -252,7 +252,8 @@ Origem: **P** = pedido, **A** = autoanálise.
 | 65 | P | Despejar com a mão baixa deixava a lata dentro do caldo | reforço P3 | No fogão, `Loot:high` com o alvo acima da panela; colher em malha atravessava a borda e saiu. |
 | 65 | Bruno (EP64) | "Ajuste a animação da cabeça e braços dos personagem, está muito solto e bugado." | **motor** | `firme.js` do EP64 nas 12 tomadas. Graus por quadro, antes → depois: cabeça 43 → 6, braços 60 → 20, punhos 81 → 22. |
 | 65 | R | T1: a faca ficava dentro do tampo, longe da mão | **motor** | `tomada.js`: o osso do item segue a mão de novo depois do `aposPose` que refaz o braço (`firme.js`). |
-| 65 | R | T3, T4, T7 e T9: a lata atravessava a panela na subida e na volta | corrigido | A lata sobe por fora da borda, despeja e volta por cima. |
+| 65 | R | T3, T4, T7 e T9: a lata atravessava a panela na subida e na volta | corrigido em parte | A volta passa por cima da borda. Na subida ainda há 1 quadro (15 fps) com a lata rente ou dentro do ensopado em T4, T7 e T9. |
 | 65 | R | T9: a mesma lata despejada duas vezes contradiz "seis diferentes" | corrigido | Cenoura em "posto", batata em "seis"; a troca é com o braço abaixado. |
 | 65 | P | T2 e T7: título da modal curta e peça antes da palavra por 1 quadro | corrigido | T2 virou frase + 2 peças; pausa depois da T7 de 0,80 para 0,84 s. |
 | 65 | R | T11: a mão do aceno ficava no pescoço | corrigido | Mão ao lado do rosto. |
+| 65 | R | Avisos da prévia (nenhum ERRO) | pendente | T1: lâmina escondida no repolho e mão perto do queixo; T4: boca aberta de 26,8 a 28,1 s; T2 e T6: ~3,5 s parado; T9: troca de lata em 0,3 s; T11: câmera para só 0,2 s antes do fim. |
