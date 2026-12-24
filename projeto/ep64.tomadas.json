@@ -1298,7 +1298,7 @@
    "T": 9,
    "titulo": "extra · quem já começa sabendo",
    "fala": "Quer começar já sabendo? Pegue a profissão Guarda Florestal. Ou um traço, característica do personagem: Herbalista ou Sobrevivencialista. Eles revelam cogumelo e baga com veneno.",
-   "lugar": "cenario.floresta:pé de azevinho, na beira da mata@26.6,23.7",
+   "lugar": "cenario.floresta:pé de azevinho, na beira da mata@26.7,23.8",
    "hora": [
     9.87,
     9.92
@@ -1313,7 +1313,7 @@
     {
      "acao": "Loot:low",
      "palavra": "Eles",
-     "alvo": "baga@26.7,24",
+     "alvo": "baga@26.82,24.12",
      "pega": {
       "item": "objeto.hollyberries_ground",
       "mao": "L"
@@ -1338,11 +1338,11 @@
    "objetos": [
     {
      "id": "objeto.hollyberries_ground",
-     "onde": "chão@26.7,24"
+     "onde": "chão@26.82,24.12"
     },
     {
      "id": "vegetacao.arvore_americanholly_muda",
-     "onde": "chão@27.2,23.4"
+     "onde": "chão@27.32,23.52"
     },
     {
      "id": "vegetacao.d_generic_1_24",

@@ -33,7 +33,7 @@ const TAMPO = .78;   // tampo da mesa do acampamento; a 3D abaixo é a mesma alt
 const novo = (uid, item, x, z, giro = 0, y = 0) => CENA.objetos.push({ uid, item, categoria: item.split('.')[0], x, z, andar: 0, rot: 0, w: 1, d: 1, giro: [0, giro, 0], ...(y ? { y } : {}) });
 novo('c4', 'objeto.mushroomgeneric4', 20, 29.4, 40);
 if (catalogo['vegetacao.d_floorleaves_1_11']) novo('cfolhas', 'vegetacao.d_floorleaves_1_11', 20.9, 28.4);
-novo('azev', 'vegetacao.arvore_americanholly_muda', 27.2, 23.4); novo('bag1', 'objeto.hollyberries_ground', 26.7, 24, 30);   // pé de azevinho (T9): a baga venenosa do jogo
+novo('azev', 'vegetacao.arvore_americanholly_muda', 27.32, 23.52); novo('bag1', 'objeto.hollyberries_ground', 26.82, 24.12, 30);   // pé de azevinho (T9): a baga venenosa do jogo
 // toco: quatro tipos bem diferentes lado a lado
 const TOCO = .6;
 novo('t1', 'objeto.mushroomgeneric1', 20.93, 33.8, 20, TOCO); novo('t4', 'objeto.mushroomgeneric4', 21.11, 33.73, 200, TOCO); novo('t5', 'objeto.mushroomgeneric5', 20.9, 34.1, 90, TOCO); novo('t7', 'objeto.mushroomgeneric7', 21.2, 34.1, 300, TOCO);
@@ -108,7 +108,7 @@ const cena = (...l) => { SOLTOS.forEach(u => mostra(u, l.includes(u))); ['l45', 
 firme({ s_lootmid: 4, s_lootlow: 3, s_forage: 3, s_making: 2, s_emoteno: 2, s_emotewavehi: 2, s_emotepainstomach: 2 }, { s_lootmid: .4, s_lootlow: .5, s_forage: .6, s_making: .5 });
 const C1 = P(20.4, 29, .27), C8 = P(20.8, 29, .27), C2 = P(8.5, 15.3, .27);
 const E0 = encosta('s_lootlow', C1, { mao: 'R' }), E8 = encosta('s_lootlow', C8, { mao: 'R' }), E2 = encosta('s_lootlow', C2, { mao: 'R' });
-const C9 = P(26.7, 24, .27), E9 = encosta('s_lootlow', C9, { mao: 'L' }), T1A = P(20.93, 33.8, TOCO + .13), T1B = P(21.11, 33.73, TOCO + .13), E1 = { p: P(21.18, 33.5), ry: -.2 };
+const C9 = P(26.82, 24.12, .27), E9 = encosta('s_lootlow', C9, { mao: 'L' }), T1A = P(20.93, 33.8, TOCO + .13), T1B = P(21.11, 33.73, TOCO + .13), E1 = { p: P(21.18, 33.5), ry: -.2 };
 const P3 = P(17.8, 24.2), MESA = P(19.42, 17), P5 = P(16.4, 19.4), CESTA = P(CX - .06, CZ - .03, TAMPO + .2), TRAB = P(TX, TZ, TAMPO + .05), MESA9 = P(19.42, 16.77), REV = P(19.74, 16.88, TAMPO + .09);
 let ALVO = null;   // alvo da seta neste quadro (desenhada depois da câmera da tomada)
 const COGR = 'mushroomgeneric1_hand', SETA = setaObjeto(), TIG = P(BX, BZ, TAMPO + .16), MESA7 = P(19.42, BZ - .1);
@@ -116,7 +116,7 @@ const COGR = 'mushroomgeneric1_hand', SETA = setaObjeto(), TIG = P(BX, BZ, TAMPO
 const toca = (q, contato, vel, q0 = 0) => Math.max(0, Math.round(q - (contato - q0) / vel));
 const LOW = 19, MID = 64;
 const seq = (lf, f, p, ry, segs, o) => { contatos(segs.filter(([, n, op]) => /^Loot/.test(n) && op.alvo).map(([t, n, op]) => { const baixo = n === 'Loot:low', q = t + ((baixo ? LOW : MID) - (op.q0 || 0)) / op.vel; return { q, clip: baixo ? 's_lootlow' : 's_lootmid', mao: op.mao, alvo: op.alvo, ...(baixo ? {} : { antes: 28, fica: 14, depois: 24 }) }; }), lf);
-  cabeca(segs.map(([t, n, op], k) => /^(Loot|Craft)/.test(n) && op.alvo ? { de: k ? t : -99, ate: segs[k + 1] ? segs[k + 1][0] + 8 : 9999, alvo: op.alvo, max: 28 } : op.cima ? { de: t, ate: 9999, cima: op.cima } : null).filter(Boolean));
+  cabeca(segs.map(([t, n, op], k) => /^(Loot|Craft)/.test(n) && op.alvo ? { de: k ? t : -99, ate: segs[k + 1] ? segs[k + 1][0] + 8 : 9999, alvo: op.alvo, max: 28 } : op.cima ? { de: t, ate: segs[k + 1] ? segs[k + 1][0] + 8 : 9999, cima: op.cima } : null).filter(Boolean));
   return seqKit(lf, f, p, ry, segs, { ...o, semExpr: true }); };
 let NEVOA = null;   // desenhada uma vez por quadro em `depois`: dentro da tomada, o ensaio do kit a repetia centenas de vezes (30 s no 1º quadro)
 const nevoa = (f, k, p) => { NEVOA = [k, { at: [p.x, 1, p.z], raio: 520 }]; };
@@ -150,7 +150,7 @@ const TOMADAS = [
   // T4: pega o cogumelo da mesa, olha e guarda na cesta
   (lf, f, len, c) => { hora(9, 9.1); const q1 = Math.max(34, palavra(4, 'qual')), q2 = palavra(4, 'itens') + 4;
     cena('mcesta', 'mc4', 'mrev0', ...(lf < q1 ? ['mm1'] : []), ...(lf >= q2 - 25 ? ['mc1'] : []));
-    seq(lf, f, MESA, LESTE, [[0, 's_idle', { loop: true }], [toca(q1, MID, 1, 30), 'Loot', { vel: 1, q0: 30, alvo: TRAB, mao: 'L' }], [q1 + 12, 's_read', { vel: .5, q0: 60, mis: 16 }], [toca(q2, MID, .9, 30), 'Loot', { vel: .9, q0: 30, mis: 14, alvo: CESTA, mao: 'L' }], [q2 + 24, 's_idle', { mis: 16, loop: true }]], { novo: true, semGesto: true, semGiro: true });
+    seq(lf, f, MESA, LESTE, [[0, 's_idle', { loop: true }], [toca(q1, MID, 1, 30), 'Loot', { vel: 1, q0: 30, alvo: TRAB, mao: 'L' }], [q1 + 12, 's_read', { vel: .3, q0: 60, mis: 16 }], [toca(q2, MID, .9, 30), 'Loot', { vel: .9, q0: 30, mis: 14, alvo: CESTA, mao: 'L' }], [q2 + 24, 's_idle', { mis: 16, loop: true }]], { novo: true, semGesto: true, semGiro: true });
     maos({}, [{ q: q1, mao: 'L', pega: COGR }, { q: q2 - 25, mao: 'L', larga: COGR }]);   // assim que a mão chega: parado na borda, atravessava o vime
     nevoa(f, .2, MESA); camera(c, MESA.x + .3, MESA.z, zoom(lf, len, ME * 1.03, ME * .9)); },
   // T5: lê a revista diante da barraca
@@ -177,7 +177,7 @@ const TOMADAS = [
     nevoa(f, .12, E8.p); camera(c, E8.p.x, E8.p.z + .1, zoom(lf, len, ME * 1.14, ME * .9)); },
   // T9: chega ao pé do azevinho, procura no chão, pega a baga e se levanta olhando para ela
   (lf, f, len, c) => { hora(9.87, 9.92); cena('bag1'); const q = palavra(9, 'Eles') + 4, t = toca(q, LOW, .8); ALVO = lf >= q - 120 && lf < q - 6 ? [porUid('bag1'), lf - q + 120] : null;
-    seq(lf, f, E9.p, E9.ry, [[0, 's_idle', { loop: true }], [10, 'Forage', { vel: 1, q0: 100, mis: 22, loop: true }], [t, 'Loot:low', { vel: .8, mis: 14, alvo: C9, mao: 'L' }], [q + 14, 's_read', { vel: .5, q0: 60, mis: 20 }]], { novo: true, semGesto: true, semGiro: true });
+    seq(lf, f, E9.p, E9.ry, [[0, 's_idle', { loop: true }], [6, 'Forage', { vel: 1, q0: 100, mis: 64, loop: true, cima: 14 }], [t, 'Loot:low', { vel: .8, mis: 14, alvo: C9, mao: 'L' }], [q + 14, 's_read', { vel: .3, q0: 60, mis: 20, loop: true }]], { novo: true, semGesto: true, semGiro: true });
     if (lf >= q) mostra('bag1', false); maos({}, [{ q, mao: 'L', pega: 'hollyberries_ground' }]);
     [60, 190].forEach(k => som('bushes1', { q: k, causa: 'S', motivo: 'a mão afasta as folhas', db: -22 }));
     nevoa(f, .12, E9.p); camera(c, E9.p.x + .3, E9.p.z + .1, zoom(lf, len, FE * 1.35, FE * 1.18)); },

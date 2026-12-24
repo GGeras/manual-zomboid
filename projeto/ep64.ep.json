@@ -206,6 +206,12 @@
    80.1,
    "PISCA: Mesh(PlaneGeometry, MeshLambertMaterial) mudou",
    "água do rio do mapa em movimento, no canto da T9"
+  ],
+  [
+   null,
+   null,
+   "MÃO NO ROSTO: T9 mão",
+   "clipe do próprio jogo (s_forage): agachado procurando no chão, a mão passa perto do rosto na tela (igual a T0, T2 e T8)"
   ]
  ]
 }
