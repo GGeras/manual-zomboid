@@ -511,7 +511,7 @@ const INI = await page.evaluate(async ({ TOM }) => {
           const ruim = []; if (pq) ruim.push(`${pq} de ${g.length} peças < 70 px (menor ${Math.round(Math.min(...px))} px)`); if (comp > 0 && dv > .2 * comp) ruim.push(`fora da linha ${Math.round(dv)} px (máx 20% de ${Math.round(comp)} px)`);
           if (ruim.length) add(`FILEIRA ILEGÍVEL: grupo de ${g.length} (${[...new Set(g.map(x => x.n))].slice(0, 3).join(', ')}) que a fala cita ("${m[0]}"): ${ruim.join('; ')} — cada peça ≥ 70 px, em linha reta`, pq); }); }); }
     // dados para os portões entre amostras: altura do corpo em pé (V3), objetos soltos e mãos (O2)
-    if (Sv) G('ESCALA', () => { const me = S.pz.meshes && S.pz.meshes.body; const cl = (tom && tom.clipes) || (S.clip ? [S.clip[0]] : []); if (!me || !cl.some(c => /idle(?!aim)/i.test(String(c)))) return;
+    if (Sv) G('ESCALA', () => { const me = S.pz.meshes && S.pz.meshes.body; const cl = (tom && tom.clipes) || (S.clip ? [S.clip[0]] : []); if (!me || !cl.some(c => /idle(?!aim|hammer)/i.test(String(c)))) return;   // martelando (s_idlehammer) o braço passa da cabeça
       me.computeBoundingBox(); const bb = me.boundingBox.clone().applyMatrix4(me.matrixWorld); out.altura = { h: bb.max.y - bb.min.y, andar: WALL_H }; });
     G('OBJETO SE MOVEU', () => { const maos = Sv ? ['Bip01_L_Hand', 'Bip01_R_Hand'].map(pS).filter(Boolean) : []; out.objs = [];
       for (const x of itens) { if (x.o.userData.kitChao) continue; const c = x.bb.getCenter(V()), mao = maos.length ? Math.min(...maos.map(m => m.distanceTo(c) - x.bb.getSize(V()).length() / 2)) : 99;

@@ -24,7 +24,7 @@ window.EP = {
   pz: true, versao: 'BUILD 42.22',
   sfxDaCena: true,
   itens: [],
-  OFF: 2.0, cauda: 6,
+  OFF: 2.0, cauda: 52,   // 1,7 s depois da fala: ele ainda mata os últimos do portão (T8)
   fps: 60,
   pausas: [1.2, 1.2, 1.0, 1.2, 1.2, 1.2, 1.2, 1.2, 1.3],
   T: [0.0, 8.38, 14.85, 22.68, 29.4, 36.69, 47.6, 58.68, 65.68], END: 70.98,

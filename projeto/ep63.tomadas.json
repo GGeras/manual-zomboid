@@ -1,5 +1,5 @@
 {
- "_ajuda": "Gerado de roteiros/ep63-revistas-receitas.md por ferramentas/decupagem.py 63; o bloco ```tomada de cada ficha manda, a tabela completa o que ele não traz; à mão no json só o que o bloco não diz (o gerador não apaga). Lido pelo kit (tomada.js) e pelo ferramentas/conferir_roteiro.py (portão).",
+ "_ajuda": "Gerado de roteiros\\ep63-revistas-receitas.md por ferramentas/decupagem.py 63; o bloco ```tomada de cada ficha manda, a tabela completa o que ele não traz; à mão no json só o que o bloco não diz (o gerador não apaga). Lido pelo kit (tomada.js) e pelo ferramentas/conferir_roteiro.py (portão).",
  "estacao": "verão",
  "tomadas": [
   {
@@ -16,27 +16,32 @@
     {
      "acao": "animacao.s_attack1h2",
      "de": 0,
-     "alvo": "zumbi.traje_metalworker_m@11.4,18.4"
+     "alvo": "zumbi.traje_metalworker_m@11.3,18.7"
     },
     {
      "acao": "animacao.s_walkbwdaim1hand",
      "palavra": "sucata",
-     "alvo": "recua@11.4,18.2"
+     "alvo": "recua@11.5,17.6"
     },
     {
      "acao": "animacao.s_attack1h",
      "palavra": "ferramentas",
-     "alvo": "zumbi.traje_waiter_diner_f@11.4,18.6"
+     "alvo": "zumbi.traje_waiter_diner_f@11.1,18.2"
     },
     {
      "acao": "animacao.s_attack1hand02_crithit",
      "palavra": "forja",
-     "alvo": "zumbi.traje_farmer_m@11.4,17.6"
+     "alvo": "zumbi.traje_farmer_m@11.9,17.6"
     },
     {
      "acao": "animacao.s_attack1h3",
      "palavra": "zero",
-     "alvo": "zumbi.traje_constructionworker_m@11.4,17.6"
+     "alvo": "zumbi.traje_constructionworker_m@11.5,17.5"
+    },
+    {
+     "acao": "animacao.s_attack1hand01_crithit",
+     "palavra": "pregos",
+     "alvo": "zumbi.traje_biker_m@11.1,17.2"
     },
     {
      "acao": "animacao.s_walkbwdaim1hand",
@@ -57,7 +62,9 @@
     "zumbi.traje_mechanic_m",
     "zumbi.traje_honorstudent_f",
     "zumbi.traje_gigamart_employee_f",
-    "zumbi.traje_constructionworker_m"
+    "zumbi.traje_constructionworker_m",
+    "zumbi.traje_biker_m",
+    "zumbi.traje_nurse_f"
    ],
    "bicho_acao": "zumbi.traje_metalworker_m",
    "costas": false,
@@ -295,24 +302,32 @@
     },
     {
      "id": "zumbi.traje_metalworker_m",
-     "onde": "chão@10.7,19.9"
+     "onde": "chão@10.4,19.1"
     },
     {
      "id": "zumbi.traje_waiter_diner_f",
-     "onde": "chão@11.9,19.8"
+     "onde": "chão@10.9,18.8"
     },
     {
      "id": "zumbi.traje_farmer_m",
-     "onde": "chão@12.1,19.2"
+     "onde": "chão@12.3,18.1"
     },
     {
      "id": "zumbi.traje_constructionworker_m",
-     "onde": "chão@11.4,18"
+     "onde": "chão@11.5,18.1"
     },
     {
      "id": "zumbi.traje_gigamart_employee_f",
      "onde": "pátio@14.6,17.6",
      "estado": "anda atrás dos quatro"
+    },
+    {
+     "id": "zumbi.traje_biker_m",
+     "onde": "chão@10.9,17.8"
+    },
+    {
+     "id": "zumbi.traje_nurse_f",
+     "onde": "chão@12.3,17.3"
     }
    ],
    "modais": [
@@ -741,12 +756,26 @@
     {
      "acao": "animacao.s_walk",
      "de": 0,
-     "alvo": "bigorna@12,8.9"
+     "alvo": "bigorna@11.95,8.8"
     },
     {
      "acao": "animacao.s_lootmid",
      "palavra": "prego",
-     "alvo": "bigorna@12,8.45"
+     "alvo": "martelo@12,7.95",
+     "pega": {
+      "item": "Base.SmithingHammer",
+      "mao": "R"
+     }
+    },
+    {
+     "acao": "animacao.s_lootmid",
+     "palavra": "você",
+     "alvo": "martelo@12,7.95",
+     "larga": {
+      "item": "Base.SmithingHammer",
+      "mao": "R",
+      "onde": "bigorna@12,7.95"
+     }
     },
     {
      "acao": "Emote:undecided",
@@ -786,11 +815,11 @@
     },
     {
      "id": "objeto.ironscrap",
-     "onde": "bigorna@12,8"
+     "onde": "bigorna@12,8.15"
     },
     {
      "id": "objeto.tongs",
-     "onde": "bigorna@12,7.72"
+     "onde": "bigorna@12,8.38"
     },
     {
      "id": "jogo:portão de cerca de tela alta (fixtures_doors_fences_01) no vão x 10–14, z 16",
@@ -831,24 +860,36 @@
     },
     {
      "id": "zumbi.traje_metalworker_m",
-     "onde": "chão@10.7,19.9"
+     "onde": "chão@10.4,19.1"
     },
     {
      "id": "zumbi.traje_waiter_diner_f",
-     "onde": "chão@11.9,19.8"
+     "onde": "chão@10.9,18.8"
     },
     {
      "id": "zumbi.traje_farmer_m",
-     "onde": "chão@12.1,19.2"
+     "onde": "chão@12.3,18.1"
     },
     {
      "id": "zumbi.traje_constructionworker_m",
-     "onde": "chão@11.4,18"
+     "onde": "chão@11.5,18.1"
     },
     {
      "id": "zumbi.traje_gigamart_employee_f",
      "onde": "pátio@14.6,17.6",
      "estado": "anda atrás dos quatro"
+    },
+    {
+     "id": "zumbi.traje_biker_m",
+     "onde": "chão@10.9,17.8"
+    },
+    {
+     "id": "zumbi.traje_nurse_f",
+     "onde": "chão@12.3,17.3"
+    },
+    {
+     "id": "objeto.smithinghammer",
+     "onde": "bigorna@12,7.95, mão e bigorna"
     }
    ],
    "modais": [
@@ -865,7 +906,7 @@
    "sons": [
     {
      "id": "som.jogo_b42_player_rummage_in_inventory_loop_02_ogg",
-     "causa": "a mão mexe nas ferramentas da bigorna"
+     "causa": "a mão pega o martelo na bigorna"
     },
     {
      "id": "som.portas_e_janelas_thump1_wav",
@@ -903,7 +944,7 @@
      {
       "palavra": "prego",
       "onde": "animacao",
-      "ve": "ele confere a sucata e as ferramentas na bigorna"
+      "ve": "ele pega o martelo na bigorna"
      },
      {
       "palavra": "um",
@@ -958,14 +999,19 @@
      "alvo": "camera"
     },
     {
-     "acao": "animacao.s_walk",
-     "alvo": "carvão@8.6,8.8",
+     "acao": "animacao.s_lootmid",
+     "palavra": "inventário",
+     "alvo": "quadril@11.95,8.8",
      "larga": {
       "item": "Base.SmithingMag1",
       "mao": "L",
       "onde": "inventário"
-     },
-     "palavra": "inventário"
+     }
+    },
+    {
+     "acao": "animacao.s_walk",
+     "palavra": "itens",
+     "alvo": "carvão@9.8,9.4"
     },
     {
      "acao": "animacao.s_lootlow",
@@ -979,7 +1025,12 @@
     {
      "acao": "animacao.s_walk",
      "palavra": "um",
-     "alvo": "bigorna@12,8.9",
+     "alvo": "bigorna@11.95,8.8"
+    },
+    {
+     "acao": "animacao.s_lootmid",
+     "palavra": "menos",
+     "alvo": "martelo@12,7.95",
      "pega": {
       "item": "Base.SmithingHammer",
       "mao": "R"
@@ -1023,7 +1074,7 @@
     },
     {
      "id": "objeto.ironscrap",
-     "onde": "bigorna@12,8"
+     "onde": "bigorna@12,8.15"
     },
     {
      "id": "objeto.charcoal_ground",
@@ -1031,11 +1082,11 @@
     },
     {
      "id": "objeto.smithinghammer",
-     "onde": "inventário e depois mão"
+     "onde": "bigorna@12,7.95 e depois mão"
     },
     {
      "id": "objeto.tongs",
-     "onde": "bigorna@12,7.72"
+     "onde": "bigorna@12,8.38"
     },
     {
      "id": "objeto.magazine",
@@ -1076,24 +1127,32 @@
     },
     {
      "id": "zumbi.traje_metalworker_m",
-     "onde": "chão@10.7,19.9"
+     "onde": "chão@10.4,19.1"
     },
     {
      "id": "zumbi.traje_waiter_diner_f",
-     "onde": "chão@11.9,19.8"
+     "onde": "chão@10.9,18.8"
     },
     {
      "id": "zumbi.traje_farmer_m",
-     "onde": "chão@12.1,19.2"
+     "onde": "chão@12.3,18.1"
     },
     {
      "id": "zumbi.traje_constructionworker_m",
-     "onde": "chão@11.4,18"
+     "onde": "chão@11.5,18.1"
     },
     {
      "id": "zumbi.traje_gigamart_employee_f",
      "onde": "pátio@14.6,17.6",
      "estado": "anda atrás dos quatro"
+    },
+    {
+     "id": "zumbi.traje_biker_m",
+     "onde": "chão@10.9,17.8"
+    },
+    {
+     "id": "zumbi.traje_nurse_f",
+     "onde": "chão@12.3,17.3"
     }
    ],
    "modais": [
@@ -1201,22 +1260,32 @@
     {
      "acao": "TA:HammerMetalStanding",
      "de": 0,
-     "alvo": "bigorna@12,8"
+     "alvo": "sucata@12,8.15"
     },
     {
      "acao": "animacao.s_lootmid",
      "palavra": "saem",
-     "alvo": "bigorna@12,8.2",
+     "alvo": "bigorna@12,8.38",
      "larga": {
       "item": "Base.Tongs",
       "mao": "L",
-      "onde": "bigorna@12,7.72"
+      "onde": "bigorna@12,8.38"
+     }
+    },
+    {
+     "acao": "animacao.s_lootmid",
+     "palavra": "dez",
+     "alvo": "bigorna@12,7.95",
+     "larga": {
+      "item": "Base.SmithingHammer",
+      "mao": "R",
+      "onde": "bigorna@12,7.95"
      }
     },
     {
      "acao": "Emote:yes",
      "palavra": "pregos",
-     "alvo": "pregos@12,8.12"
+     "alvo": "pregos@12,8.15"
     }
    ],
    "sem_acao": "",
@@ -1247,7 +1316,7 @@
     },
     {
      "id": "objeto.ironscrap",
-     "onde": "bigorna@12,8"
+     "onde": "bigorna@12,8.15"
     },
     {
      "id": "objeto.charcoal_ground",
@@ -1255,16 +1324,16 @@
     },
     {
      "id": "objeto.headertool",
-     "onde": "bigorna@12.1,8"
+     "onde": "bigorna@12,7.72"
     },
     {
      "id": "objeto.nails",
-     "onde": "bigorna@12,8.12",
+     "onde": "bigorna@12,8.15",
      "estado": "surge em \"saem\", no fim da ação"
     },
     {
      "id": "objeto.tongs",
-     "onde": "mão esquerda e depois bigorna@12,7.72"
+     "onde": "mão esquerda e depois bigorna@12,8.38"
     },
     {
      "id": "objeto.ironingot",
@@ -1278,6 +1347,10 @@
      "id": "zumbi.traje_gigamart_employee_f",
      "onde": "pátio@14.6,17.6",
      "estado": "anda atrás dos quatro"
+    },
+    {
+     "id": "objeto.smithinghammer",
+     "onde": "mão direita e depois bigorna@12,7.95"
     }
    ],
    "modais": [
@@ -1388,18 +1461,23 @@
    "luz": "14 h 12 → 14 h 15; sol alto de verão, céu limpo, sombra curta; brasa da forja ao fundo",
    "acoes": [
     {
-     "acao": "Read:book",
-     "alvo": "revista na mão esquerda",
+     "acao": "animacao.s_lootmid",
+     "alvo": "quadril@11.95,8.8",
+     "de": 0,
      "pega": {
       "item": "Base.SmithingMag1",
       "mao": "L"
-     },
-     "de": 0
+     }
+    },
+    {
+     "acao": "Read:book",
+     "palavra": "leia",
+     "alvo": "revista na mão esquerda"
     },
     {
      "acao": "animacao.s_lootmid",
      "palavra": "guarde",
-     "alvo": "jaqueta",
+     "alvo": "quadril@11.95,8.8",
      "larga": {
       "item": "Base.SmithingMag1",
       "mao": "L",
@@ -1409,7 +1487,16 @@
     {
      "acao": "animacao.s_lootmid",
      "palavra": "pregos",
-     "alvo": "pregos@12,8.12"
+     "alvo": "pregos@12,8.15"
+    },
+    {
+     "acao": "animacao.s_lootmid",
+     "palavra": "forja",
+     "alvo": "martelo@12,7.95",
+     "pega": {
+      "item": "Base.SmithingHammer",
+      "mao": "R"
+     }
     }
    ],
    "sem_acao": "",
@@ -1435,7 +1522,7 @@
    "objetos": [
     {
      "id": "objeto.tongs",
-     "onde": "bigorna@12,7.72"
+     "onde": "bigorna@12,8.38"
     },
     {
      "id": "movel.crafted_01_61",
@@ -1448,7 +1535,7 @@
     },
     {
      "id": "objeto.nails",
-     "onde": "bigorna@12,8.12"
+     "onde": "bigorna@12,8.15"
     },
     {
      "id": "objeto.magazine",
@@ -1493,24 +1580,36 @@
     },
     {
      "id": "zumbi.traje_metalworker_m",
-     "onde": "chão@10.7,19.9"
+     "onde": "chão@10.4,19.1"
     },
     {
      "id": "zumbi.traje_waiter_diner_f",
-     "onde": "chão@11.9,19.8"
+     "onde": "chão@10.9,18.8"
     },
     {
      "id": "zumbi.traje_farmer_m",
-     "onde": "chão@12.1,19.2"
+     "onde": "chão@12.3,18.1"
     },
     {
      "id": "zumbi.traje_constructionworker_m",
-     "onde": "chão@11.4,18"
+     "onde": "chão@11.5,18.1"
     },
     {
      "id": "zumbi.traje_gigamart_employee_f",
      "onde": "pátio@14.6,17.6",
      "estado": "anda atrás dos quatro"
+    },
+    {
+     "id": "zumbi.traje_biker_m",
+     "onde": "chão@10.9,17.8"
+    },
+    {
+     "id": "zumbi.traje_nurse_f",
+     "onde": "chão@12.3,17.3"
+    },
+    {
+     "id": "objeto.smithinghammer",
+     "onde": "bigorna@12,7.95 e depois mão"
     }
    ],
    "modais": [
@@ -1598,7 +1697,7 @@
    "T": 8,
    "titulo": "fecho · pergunta e envio",
    "fala": "Qual receita travou para você? Manda pra quem joga revista fora.",
-   "lugar": "cenario.oficinaMetal:patio",
+   "lugar": "cenario.oficinaMetal:portao",
    "hora": [
     14.25,
     14.3
@@ -1606,14 +1705,37 @@
    "luz": "14 h 15 → 14 h 18; sol alto de verão, céu limpo, sombra curta; brasa da forja ao fundo",
    "acoes": [
     {
-     "acao": "animacao.s_walkbwdaim1hand",
+     "acao": "animacao.s_lootmid",
      "de": 0,
-     "alvo": "recua@11.7,10"
+     "alvo": "trinco do portão@12,15.8"
     },
     {
-     "acao": "Emote:wavehi",
+     "acao": "animacao.s_attack1h",
+     "palavra": "travou",
+     "alvo": "zumbi.traje_honorstudent_f@11.6,16"
+    },
+    {
+     "acao": "animacao.s_attack1hand02_crithit",
      "palavra": "Manda",
-     "alvo": "camera"
+     "alvo": "zumbi.traje_fossoil_m@12.1,15.8"
+    },
+    {
+     "acao": "animacao.s_walkbwdaim1hand",
+     "palavra": "joga",
+     "alvo": "recua@11.8,14.8"
+    },
+    {
+     "acao": "animacao.s_attack1h3",
+     "palavra": "fora",
+     "alvo": "zumbi.traje_chef_m@12.6,15.2"
+    },
+    {
+     "acao": "animacao.s_attack1hand01_crithit",
+     "alvo": "zumbi.traje_gigamart_employee_f@12.1,15.4"
+    },
+    {
+     "acao": "animacao.s_attack1h2",
+     "alvo": "zumbi.traje_mechanic_m@11.1,15.1"
     }
    ],
    "sem_acao": "",
@@ -1629,17 +1751,17 @@
     "zumbi.traje_chef_m",
     "zumbi.traje_gigamart_employee_f"
    ],
-   "bicho_acao": null,
+   "bicho_acao": "zumbi.traje_honorstudent_f",
    "costas": false,
    "camera": {
     "tipo": "sobe",
     "excecao": null,
-    "texto": "médio de frente; sobe no fim e segura 1 s"
+    "texto": "médio perto da luta; abre e sobe no fim, com todos no chão"
    },
    "objetos": [
     {
      "id": "objeto.tongs",
-     "onde": "bigorna@12,7.72"
+     "onde": "bigorna@12,8.38"
     },
     {
      "id": "movel.crafted_01_61",
@@ -1657,23 +1779,27 @@
     {
      "id": "jogo:portão de cerca de tela alta (fixtures_doors_fences_01) no vão x 10–14, z 16",
      "onde": "vão@10-14,16",
-     "estado": "fechado, com 4 zumbis do lado de fora"
+     "estado": "abre para dentro no começo e fica aberto"
     },
     {
      "id": "zumbi.traje_mechanic_m",
-     "onde": "fora do portão@10.7,16.2"
+     "onde": "fora do portão@10.7,16.2",
+     "estado": "entra pelo portão e morre com um golpe"
     },
     {
      "id": "zumbi.traje_honorstudent_f",
-     "onde": "fora do portão@12.4,16.2"
+     "onde": "fora do portão@12.4,16.2",
+     "estado": "entra pelo portão e morre com um golpe"
     },
     {
      "id": "zumbi.traje_fossoil_m",
-     "onde": "fora do portão@13,16.2"
+     "onde": "fora do portão@13,16.2",
+     "estado": "entra pelo portão e morre com um golpe"
     },
     {
      "id": "zumbi.traje_chef_m",
-     "onde": "fora do portão@13.6,16.2"
+     "onde": "fora do portão@13.6,16.2",
+     "estado": "entra pelo portão e morre com um golpe"
     },
     {
      "id": "objeto.magazine",
@@ -1697,32 +1823,52 @@
     },
     {
      "id": "zumbi.traje_metalworker_m",
-     "onde": "chão@10.7,19.9"
+     "onde": "chão@10.4,19.1"
     },
     {
      "id": "zumbi.traje_waiter_diner_f",
-     "onde": "chão@11.9,19.8"
+     "onde": "chão@10.9,18.8"
     },
     {
      "id": "zumbi.traje_farmer_m",
-     "onde": "chão@12.1,19.2"
+     "onde": "chão@12.3,18.1"
     },
     {
      "id": "zumbi.traje_constructionworker_m",
-     "onde": "chão@11.4,18"
+     "onde": "chão@11.5,18.1"
     },
     {
      "id": "zumbi.traje_gigamart_employee_f",
      "onde": "pátio@14.6,17.6",
-     "estado": "anda atrás dos quatro"
+     "estado": "entra pelo portão e morre com um golpe"
+    },
+    {
+     "id": "zumbi.traje_biker_m",
+     "onde": "chão@10.9,17.8"
+    },
+    {
+     "id": "zumbi.traje_nurse_f",
+     "onde": "chão@12.3,17.3"
     }
    ],
    "modais": [],
    "sem_modal": "sem modal: pergunta ao público, sem dado novo",
    "sons": [
     {
+     "id": "som.portas_e_janelas_thumpsqueak1_wav",
+     "causa": "o portão de tela abre"
+    },
+    {
+     "id": "som.combate_batswing_wav",
+     "causa": "o martelo no ar em cada golpe"
+    },
+    {
+     "id": "som.jogo_b42_melee_hit_small_hammer_heavy_01_ogg",
+     "causa": "o martelo acerta o zumbi"
+    },
+    {
      "id": "som.portas_e_janelas_thump1_wav",
-     "causa": "os zumbis batem no portão"
+     "causa": "os zumbis batem no portão até ele abrir"
     },
     {
      "id": "som.personagem_pz_footsteps_concrete_01_wav",
@@ -1737,7 +1883,7 @@
    "derivados": [],
    "transicao": {
     "tipo": "corte",
-    "motivo": "muda de lugar: frente da oficina"
+    "motivo": "muda de lugar: portão da oficina"
    },
    "passagem": null,
    "fontes": [
@@ -1750,15 +1896,15 @@
     "tipo": "mostra",
     "partes": [
      {
-      "palavra": "receita",
+      "palavra": "travou",
       "onde": "cena",
-      "ve": "a bigorna da receita atrás dele",
-      "id": "objeto.blacksmithanvil"
+      "ve": "o portão que travava a horda está aberto e ele acerta o primeiro",
+      "id": "objeto.smithinghammer"
      },
      {
       "palavra": "Manda",
       "onde": "animacao",
-      "ve": "ele acena, recuando"
+      "ve": "ele acerta o segundo zumbi"
      }
     ]
    },

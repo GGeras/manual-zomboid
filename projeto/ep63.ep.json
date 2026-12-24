@@ -155,7 +155,7 @@
       "é o portão de tela do jogo que ele fecha: tela vazada, ele aparece através dela, e dura menos de 2 s"
     ],
     [
-      8,
+      6,
       13,
       "TANGENTE NA CABEÇA: borda de portao_tela",
       "é o portão de tela do jogo que ele fecha: tela vazada, ele aparece através dela, e dura menos de 2 s"
@@ -300,9 +300,87 @@
     ],
     [
       67,
-      71,
+      75,
       "PRIMEIRO PLANO GRANDE: 3",
-      "T8 é sobre o portão que segura a horda: portão e parede da frente (altura do jogo, pedido do Bruno 23/12) são o assunto, sem modal, e não cobrem ele"
+      "parede da frente e portão na altura do jogo (pedido do Bruno 23/12): são o lugar da luta e não cobrem ele"
+    ],
+    [
+      67,
+      75,
+      "TRANCO: mão",
+      "fecho pedido pelo Bruno (24/12): ele mata os cinco do portão. Golpe e recuo de martelo do próprio jogo (s_attack1h*, s_walkbwdaim1hand), os mesmos da T0: a batida seca é a ação"
+    ],
+    [
+      67,
+      75,
+      "TRANCO: pé",
+      "fecho pedido pelo Bruno (24/12): ele mata os cinco do portão. Golpe e recuo de martelo do próprio jogo (s_attack1h*, s_walkbwdaim1hand), os mesmos da T0: a batida seca é a ação"
+    ],
+    [
+      67,
+      75,
+      "GIRO SEM PASSO",
+      "fecho pedido pelo Bruno (24/12): ele mata os cinco do portão. Golpe e recuo de martelo do próprio jogo (s_attack1h*, s_walkbwdaim1hand), os mesmos da T0: a batida seca é a ação"
+    ],
+    [
+      67,
+      75,
+      "RITMO FORA DE 1,8–3,2",
+      "pedido do Bruno (24/12): o vídeo fecha com ele matando os cinco do portão; a luta segue 3 s depois da pergunta, com um golpe a cada 1,2 s"
+    ],
+    [
+      70,
+      75,
+      "NADA NOVO NA TELA",
+      "pedido do Bruno (24/12): o vídeo fecha com ele matando os cinco do portão; a luta segue 3 s depois da pergunta, com um golpe a cada 1,2 s"
+    ],
+    [
+      67,
+      75,
+      "PRIMEIRO PLANO GRANDE: SkinnedMesh",
+      "luta: o zumbi que ataca passa na frente dele por instantes, rosto e martelo à vista"
+    ],
+    [
+      68,
+      75,
+      "ASSUNTO TAPADO: personagem",
+      "luta: o zumbi que ataca passa na frente das pernas por instantes, rosto e martelo à vista"
+    ],
+    [
+      27,
+      31,
+      "ROSTO TAPADO PELO ITEM: magazineground",
+      "é a revista que ele está pegando da bancada"
+    ],
+    [
+      4,
+      9,
+      "PERSONAGEM MAIS ESCURO QUE O FUNDO",
+      "luta: o zumbi de roupa escura que ataca está na frente dele nesses quadros; rosto e avental dele claros"
+    ],
+    [
+      67,
+      68,
+      "PERSONAGEM MAIS ESCURO QUE O FUNDO",
+      "luta: os zumbis do portão estão na frente dele no primeiro quadro; rosto e avental dele claros"
+    ],
+    [
+      5,
+      6,
+      "PERSONAGEM ESCONDIDO",
+      "luta: o zumbi que ataca passa na frente dele por instantes, rosto e martelo à vista"
+    ],
+    [
+      67,
+      68,
+      "TANGENTE NA CABEÇA: borda de portao_tela",
+      "é o portão de tela que ele está abrindo: passa por ele em menos de 0,2 s"
+    ],
+    [
+      46,
+      47,
+      "TRANCO: pelve",
+      "primeiro passo da caminhada, 1 quadro"
     ]
   ]
 }
