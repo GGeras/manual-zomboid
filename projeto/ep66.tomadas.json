@@ -841,7 +841,7 @@
    "acoes": [
     {
      "acao": "Loot",
-     "palavra": "freezer",
+     "palavra": "energia",
      "alvo": "porta da geladeira@8.6,17.3"
     },
     {
@@ -1518,7 +1518,7 @@
   {
    "T": 9,
    "titulo": "extra · o que fazer",
-   "fala": "Por isso, sem energia, coma primeiro a carne do freezer.",
+   "fala": "Sem energia, coma primeiro a carne do freezer.",
    "lugar": "cenario.sb_casaSuburbio:geladeira@8.45,17.66",
    "hora": [
     16.4,

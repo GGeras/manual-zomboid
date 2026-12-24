@@ -165,7 +165,7 @@ const TOMADAS = [
     seq(lf, f, E_GEL, lerp(R_GEL, FRENTE + .9, sm((lf - q - 26) / 34)), [PARADO, ...pega('Loot:high', q, naPorta(gp), 'L', { fica: 16, segura: 18 })]); maos({}); olha(lf, E_GEL, [q]); som('object_container_fridge_door_close_01', { q: q2 - 2, causa: 'S', motivo: 'a porta do freezer fecha', db: -14 });
     camera(c, E_GEL.x + .3, E_GEL.z - .05, zoom(lf, len, FE * .95, FE * .92)); },
   // T5: confere a geladeira com a mão; a energia acaba e ele se assusta
-  (lf, f, len, c) => { hora(14.5, 14.55); const q = palavra(5, 'acaba'), qm = palavra(5, 'freezer') + 6; freezer(0, 1 - sm((lf - q) / 16)); cena(5, { menos: ['m_fresca'] }); zumbiFora(lf, 19.3, 14.6); const ts = cabe(q + 8, 's_emotespooked', len, 1.5);
+  (lf, f, len, c) => { hora(14.5, 14.55); const q = palavra(5, 'acaba'), qm = palavra(5, 'energia') + 6; freezer(0, 1 - sm((lf - q) / 16)); cena(5, { menos: ['m_fresca'] }); zumbiFora(lf, 19.3, 14.6); const ts = cabe(q + 8, 's_emotespooked', len, 1.5);
     seq(lf, f, E_GEL, lerp(R_GEL, FRENTE + .7, sm((lf - ts + 4) / 24)), [PARADO, ...pega('Loot', qm, A_GEL, 'L'), [ts, 's_emotespooked', { vel: 1.5, mis: 18 }]]); maos({}); olha(lf, E_GEL, [qm], [{ de: ts, ate: len + 20, cima: 18 }]); som('lightswitch', { q, causa: LUMI, motivo: 'a luminária se apaga quando a energia cai', db: -10 });
     camera(c, E_GEL.x - .55, E_GEL.z + .45, zoom(lf, len, FE * 2.54, FE * 2.48)); },
   // T6: uma hora e meia depois: a carne sai pingando
@@ -175,18 +175,18 @@ const TOMADAS = [
   // T7: nega com a cabeça e toca a carne descongelada
   (lf, f, len, c) => { hora(16.2, 16.25); freezer(0, 0); cena(7); const q = palavra(7, 'continua') + 12;
     seq(lf, f, E_BAN, R_BAN, [[0, 's_emoteno', { vel: 1, mis: 1, q0: 6 }], ...pega('Loot', Math.max(q, 62), BORDA('b_quase', -.06, .11), 'L')]); maos({});
-    camera(c, E_BAN.x - .5, E_BAN.z - .36, zoom(lf, len, FE * 1.85, FE * 1.81)); },
+    camera(c, E_BAN.x - .68, E_BAN.z - .36, zoom(lf, len, FE * 1.85, FE * 1.81)); },
   // T8: a que entrou fresca × a que entrou quase podre
   (lf, f, len, c) => { hora(16.3, 16.35); freezer(0, 0); const q = palavra(8, 'fresca') + 20, qe = palavra(8, 'estraga') - 8, ts = cabe(qe + 6, 's_emotethumbsdown', len, 1.2); cena(8, lf >= qe ? { menos: ['b_quase'], mais: ['b_podre'] } : {});
     seq(lf, f, E_BAN, R_BAN, [PARADO, ...pega('Loot', q, BORDA('b_boa', .06, .13), 'L'), [ts, 's_emotethumbsdown', { vel: 1.2, mis: 18 }]]); maos({}); MOFO = lf - qe + 6;
-    camera(c, E_BAN.x - .3, E_BAN.z - .4, zoom(lf, len, FE * 1.0, FE * .97)); },
+    camera(c, E_BAN.x - .3, E_BAN.z - .4, zoom(lf, len, FE * 1.0, FE * .99)); },
   // T9: a carne do freezer é a primeira a usar
-  (lf, f, len, c) => { hora(16.4, 16.45); const q1 = 26, q = Math.max(q1 + 50, palavra(9, 'freezer') + 2), gp = ABERTA * sm((lf - q1) / 28); freezer(gp, 0); cena(9, { carnes: lf >= q ? 13 : 14 });
+  (lf, f, len, c) => { hora(16.4, 16.45); const q1 = 22, q = Math.max(q1 + 47, palavra(9, 'freezer') - 6), gp = ABERTA * sm((lf - q1) / 28); freezer(gp, 0); cena(9, { carnes: lf >= q ? 13 : 14 });
     seq(lf, f, E_GEL, R_GEL, [PARADO, ...pega('Loot:high', q1, naPorta(gp), 'L', { q0: 40, antes: 26, fica: 6, segura: 10, depois: 24 }), ...pega('Loot:high', q, A_FRE, 'L', { q0: 40, antes: 25 })]); maos({}, [{ q, mao: 'L', pega: 'beef' }]); olha(lf, E_GEL, [q1, q], [{ de: q1 - 24, ate: q1 + 14, alvo: A_POR, max: 24 }]); som('object_container_fridge_door_open_01', { q: q1, causa: 'S', motivo: 'ele abre o freezer', db: -14 }); som('object_container_fridge_transfer_items_01', { q, causa: 'S', motivo: 'a carne sai do freezer', db: -16 });
     camera(c, E_GEL.x - .1, E_GEL.z + .1, zoom(lf, len, FE * 2.52, FE * 2.48)); },
   // T10: a batata vai para o caixote
-  (lf, f, len, c) => { hora(16.5, 16.55); freezer(0, 0); const q = Math.max(33, palavra(10, 'batata') + 4), ts = palavra(10, 'duzentos') - 4; cena(10, { mais: lf >= q ? ['batnova'] : [] });
-    seq(lf, f, E_CX, lerp(R_CX, FRENTE + .4, sm((lf - q - 14) / 30)), [PARADO, ...pega('Loot:low', q, A_CX, 'R', { vel: .6, mis: 30, fica: 6, segura: 22 }), [ts, 's_emoteclap', { vel: .7, mis: 18, loop: true, fica: true }], [ts + 52, 's_idle', { mis: 18, loop: true }]]); maos({ R: 'potato_ground' }, [{ q, mao: 'R', larga: 'potato_ground' }]); cabeca([{ de: -99, ate: q + 14, alvo: A_CX, max: 45 }, { de: q + 20, ate: 9999, alvo: E_CX.clone().add(new THREE.Vector3(4, 2.2, 4)), max: 45 }], lf);
+  (lf, f, len, c) => { hora(16.5, 16.55); freezer(0, 0); const q = Math.max(33, palavra(10, 'batata') + 4), ts = palavra(10, 'duzentos') - 8; cena(10, { mais: lf >= q ? ['batnova'] : [] });
+    seq(lf, f, E_CX, lf < q ? lerp(FRENTE + 1.1, R_CX, sm((lf + 4) / 22)) : lerp(R_CX, FRENTE + .4, sm((lf - q - 12) / 26)), [PARADO, ...pega('Loot:low', q, A_CX, 'R', { vel: .6, mis: 30, fica: 6, segura: 22 }), [ts, 's_emoteclap', { vel: .7, mis: 18, loop: true, fica: true }], [ts + 52, 's_idle', { mis: 18, loop: true }]]); maos({ R: 'potato_ground' }, [{ q, mao: 'R', larga: 'potato_ground' }]); cabeca([{ de: q - 24, ate: q + 8, alvo: A_CX, max: 45 }, { de: q + 14, ate: 9999, alvo: E_CX.clone().add(new THREE.Vector3(4, 2.2, 4)), max: 45 }], lf);
     camera(c, E_CX.x + .75, E_CX.z + .4, zoom(lf, len, FE * 1.76, FE * 1.72)); },
   // T11: a regra, com a carne e a batata na mesa
   (lf, f, len, c) => { hora(16.6, 16.62); freezer(0, 0); cena(11); const ts = cabe(palavra(11, 'guarde') - 6, 's_thumbsup', len, 1);
