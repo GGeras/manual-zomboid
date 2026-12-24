@@ -1168,7 +1168,7 @@ const luzDoQuadro = f => { const T = ctxT(); T._fonteD = null; T._fonteLuz = 0; 
     const fd = L.fadeK === T.T ? sm(T.lf / 20) : 1; L.pl.intensity = Math.PI * Math.min(1, L.forca) * falta * fd * (L.item === 'fogueira' ? (diaClaro(h) ? 1 : tremorFogo(T.f)) : 1);   // com sol, o tremor do fogo não aparece no chão
     // BRASA (Bruno 24/12: "a fornalha iluminando de leve"): fogo ao entardecer faz uma poça que cai com a distância. Cor = o que o fogo do jogo (sRGB 0,61/0,175/0)
     // soma à luz do ladrilho dessa hora, passado para linear (sem cortar em 1: cortado dava verde)
-    if (L.brasa) { const t = I.rgb, F = [.61, .175, 0], pot = v => Math.pow(v, 2.2), D = t.map((v, i) => pot(v + F[i]) - pot(v)); L.pl.decay = 1; L.pl.color.setRGB(D[0] / D[0], D[1] / D[0], D[2] / D[0]); L.pl.intensity = Math.PI * L.brasa * falta; }
+    if (L.brasa) { const t = I.rgb, F = [.61, .175, 0], pot = v => Math.pow(v, 2.2), D = t.map((v, i) => pot(v + F[i]) - pot(v)); L.pl.decay = 1; L.pl.color.setRGB(D[0] / D[0], D[1] / D[0], D[2] / D[0]); L.pl.intensity = Math.PI * L.brasa * falta * Math.pow(tremorFogo(T.f), 1.4); }
     const d = alvo ? Math.hypot(p.x - alvo.x, p.z - alvo.z) : 0; if (d < d0 && d < L.raio) { d0 = d; aceso = { L, p, yc }; } }
   if (aceso) { const { L, p, yc } = aceso;
     BRILHO.visible = falta > .05 && !(L.item === 'fogueira' && diaClaro(h));   // fogo de dia: só a chama, sem halo (EP63)

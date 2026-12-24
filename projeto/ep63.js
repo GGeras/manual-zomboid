@@ -133,6 +133,10 @@ const camera = (c, x, z, h) => camOn(c, x, z, h, .45);
 const zoom = (lf, len, a, b) => a * Math.pow(b / a, sm(lf / len));
 
 // ---------- sangue, corpos e sons ----------
+// pó dourado na luz da janela (T2) e fagulhas que o vento leva da forja (T6): tudo função do quadro
+const PO = Array.from({ length: 40 }, () => { const m = new THREE.Mesh(new THREE.SphereGeometry(.012, 5, 4), new THREE.MeshBasicMaterial({ color: '#ffffff' })); m.visible = false; m.userData.uid = 'efeito.poeira_ar'; m.userData.luzViva = true; m.castShadow = false; scene.add(m); return m; });
+const enxame = (p, f, n, r) => { for (let i = 0; i < n; i++) { const m = PO[i], a = f * (.05 + i % 5 * .012) * (i % 2 ? 1 : -1) + i * 2.4, s = r * (.35 + i % 4 * .22); m.visible = true; m.scale.setScalar(1); m.material.color.set('#ffdc9a'); m.position.set(p.x + Math.cos(a) * s, .35 + i % 6 * .2 + Math.sin(f * .09 + i * 1.7) * .12, p.z + Math.sin(a * 1.13) * s * .8); } };
+const fagulhas = (p, f, n) => { for (let i = 0; i < n; i++) { const V = 44 + i % 5 * 7, u = ((f + i * 17) % V) / V, m = PO[i], k = i % 7 / 7; m.visible = true; m.scale.setScalar(1.15 * (1 - u * .8)); m.material.color.set(u < .5 ? '#ffb347' : '#ff7a2a'); m.position.set(p.x + (k - .3) * .5 + u * (1.6 + k * 1.2), .75 + u * (1.1 + k * .7), p.z + (i % 4 - 1.5) * .15 + Math.sin(f * .12 + i * 2) * .12 * u + u * .5 * k); } };
 const MOSCAS = moscas(40), POCAS = {}, MEDIDO = {};
 for (let i = 1; i <= 17; i++) POCAS[i] = [.9, 1.25].map((k, j) => { const g = pocaSangue(0, 0, k); g.rotation.y = i * 1.3 + j * 2; umaLuz(g); g.userData.luzViva = true; g.visible = false; return g; });
 const poca = (z, i, chave, u, final) => { const V = MEDIDO[chave] ??= (() => { final(); z.g.updateMatrixWorld(true); PZ.sync(z); z.g.updateMatrixWorld(true); return ['Bip01_Head', 'Bip01_Spine1'].map(n => z.pz.bones[n].getWorldPosition(new THREE.Vector3())); })();
@@ -218,7 +222,7 @@ const TOMADAS = [
     if (lf >= ty) junto('s_emoteyes', ty, ty + 44, { parte: 'cabeca', vel: 1 });
     mesa({ revista: true, martelo: true }); maos({}, [{ q: pega, mao: 'L', pega: REVISTA, no: porUid('revista'), sobe: 7 }]);
     som('player_rummage_in_inventory_loop_02', { q: tr, causa: 'S', motivo: 'a mão tira a revista da prateleira', db: -22 }); som('player_reading_magazine_open_01', { q: sai + 12, causa: 'S', motivo: 'ele abre a revista', db: -19 }); folheia([tl + 30, tl + 78]);
-    passos(len); const o = olho(lf, K); camera(c, o.x - .2, o.z - .1, zoom(lf, len, AB * .8, ME * .98)); },
+    passos(len); enxame(P(21.5, 5.1), f, 40, 1.15); const o = olho(lf, K); camera(c, o.x - .2, o.z - .1, zoom(lf, len, AB * .8, ME * .98)); },
   // T3: lê na bancada; larga no "meio", pega de volta em "recomeça" e relê do começo. A revista só troca de lugar com a mão encostada nela
   (lf, f, len, c) => { hora(18.14, 18.17); const LER = 1.72, tm = palavra(3, 'meio') - 14, tp = palavra(3, 'recomeça') - 6, q1 = tm + 17, q2 = Math.max(tm + 66, tp + 6), tz = q2 + 2, NA = porUid('revista2');
     seq(lf, f, E_BANC.p, lerp(lerp(LER, E_BANC.ry, sm((lf - tm + 38) / 26)), 2.25, sm((lf - q1 - 6) / 16) * (1 - sm((lf - q2 + 26) / 16))), [[0, 's_read', { q0: 40, vel: .8, loop: true }], [tm, 's_lootmid', { mis: 12, vel: .7, alvo: REV_BANC, mao: 'L', q0: 56 }], [q1 + 18, 's_idle', { mis: 14, loop: true }], [q2 - 20, 's_lootmid', { mis: 12, vel: .8, alvo: REV_BANC, mao: 'L', q0: 56 }], [tz, 's_read', { mis: 12, vel: .8, loop: true }]], { semGesto: true, semGiro: true });
@@ -259,7 +263,7 @@ const TOMADAS = [
     if (lf >= ts) junto('s_emoteyes', ts + 46, ts + 84, { parte: 'cabeca', vel: 1.1 });
     mesa({ pinca: false, sucata: lf < ts, pregos: lf >= ts }); maos({ R: MARTELO, L: PINCA }, [{ q: ts + 1, mao: 'L', larga: PINCA, no: porUid('pinca'), cai: 13 }, { q: ts + 2, mao: 'R', larga: MARTELO, no: porUid('martelo'), cai: 20 }]);
     for (let n = 0; n * per + 22 < ts; n++) { const q = Math.round(n * per + BATE / V); som('player_crafting_smash_metal_dry_0' + (1 + n % 2), { q, causa: 'S', motivo: 'o martelo bate no metal', db: -17 }); faisca(lf - q, n); }
-    som('player_crafting_smash_metal_stop_01', { q: ts, causa: 'S', motivo: 'fim da receita: surgem os pregos', db: -16 });
+    fagulhas(P(8.2, 6.6), f, 24); som('player_crafting_smash_metal_stop_01', { q: ts, causa: 'S', motivo: 'fim da receita: surgem os pregos', db: -16 });
     const kz = sm((lf - ts + 4) / 40);   // os pregos pagam o gancho: a câmera chega na bigorna em "saem"
     camera(c, E_BIG.p.x - lerp(.3, -.16, kz), E_BIG.p.z - lerp(.3, .06, kz), lerp(FE, FE * .74, kz)); },
   // T7: resumo (pinça e martelo na bigorna): tira a revista do bolso e lê em "leia", guarda em "guarde", junta os pregos em "pregos" e pega o martelo
@@ -280,6 +284,6 @@ const _vf = new THREE.Vector3(), _zf = new THREE.Vector3(0, 0, 1);   // risco cu
 function faisca(u, n) { if (u < 0 || u > 10) return; FAISCA.forEach((m, i) => { const h = k => { const x = Math.sin((i + 1) * 127.1 + (n + 1) * 311.7 + k * 74.7) * 43758.5; return x - Math.floor(x); }, vida = 5 + h(3) * 5; if (u > vida) return;
   const a = h(0) * Math.PI * 2, v = .8 + h(1) * 1.9, vy = .5 + h(2) * 1.9, t = u / 30; m.visible = true; m.position.set(PECA.x + Math.cos(a) * v * t, PECA.y + vy * t - 4.9 * t * t, PECA.z + Math.sin(a) * v * t);
   m.quaternion.setFromUnitVectors(_zf, _vf.set(Math.cos(a) * v, vy - 9.8 * t, Math.sin(a) * v).normalize()); m.scale.set(.35, .35, 1.5).multiplyScalar(1 - .6 * u / vida); }); }
-rodar(TOMADAS.map(fn => (lf, f, len, c) => { fn(lf, f, len, c); mortos(f); }), { antes: f => { MOSCAS.zera(); FAISCA.forEach(m => { m.visible = false; }); Object.values(POCAS).flat().forEach(g => { g.visible = false; }); ['l1', 'l2'].forEach(u => mostraObj(u, f < window.__CUTS[6]));
+rodar(TOMADAS.map(fn => (lf, f, len, c) => { fn(lf, f, len, c); mortos(f); }), { antes: f => { MOSCAS.zera(); PO.forEach(m => { m.visible = false; }); FAISCA.forEach(m => { m.visible = false; }); Object.values(POCAS).flat().forEach(g => { g.visible = false; }); ['l1', 'l2'].forEach(u => mostraObj(u, f < window.__CUTS[6]));
   FOGO.forEach((c, i) => { c.em(8.35 + i * .25, .22, 6.9 + i * .05); c.set(f); }); MAPA.atualizar?.(f); Z.forEach(z => { z.g.visible = false; }); } });
 window.__E63 = { horda, ritmo, palavra, chegam, VAGAS, FILA8, ANDAM, tPortao, P, porUid, S, Z, scene, THREE, PZ, A, MAPA, PORTAO, E_BIG, E_BANC, E_PRAT, E_CARV, B };
