@@ -329,6 +329,13 @@ GRUPOS.append(dict(nome="EVOLUÇÃO", cor="#FFD166", fundo=("#141003", "#3d2f08"
          els=[("ic", "Item_MagazineBlacksmith1", 160, -8, "tl", None), ("ic", "Item_Nails", 160, 10, "tr", None),
               ("chip", "0 → 10 PREGOS", 80, 6, "br", None)]),
 ]))
+# EP64–66: COMIDA (proposta do Bruno; aguarda ok do Jose). Cogumelo, prato montado e comida estragando. Motivo: bolhas de panela subindo, mais cheias da direita (EP64) para a esquerda
+GRUPOS.append(dict(nome="COMIDA", cor="#C77DFF", fundo=("#0e0616", "#2c1247"), eps=[
+    # EP64 Cogumelo: direita. Gancho = 1ª fala (cog-veneno-chance: 4 em 10 no começo); chip = a virada (cog-tipos-iguais, cog-veneno-sorteio: o tipo não diz nada)
+    dict(ep="64", l1="4 EM CADA 10", l2="TÊM VENENO", slot=2, ordem=0, area=(30, 600, 1050, 1235), res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_MushroomGeneric1", 160, -8, "tl", None), ("ic", "Item_Magazine_Survival1", 160, 10, "tr", None),
+              ("chip", "OLHAR NÃO AJUDA", 76, 6, "br", None)]),
+]))
 GRUPOS.append(dict(nome="TEASER", cor="#FF8A2A", fundo=("#0d0603", "#2e1407"), marca="DIÁRIO", eps=[
     # Teaser "Diário de sobrevivente" (10/12): capa avulsa, fora dos grupos de 3; no lugar do EP vai NOVO / 3D (anuncia os vídeos em 3D)
     dict(ep="diario", num="3D", rotulo="NOVO", l1="DIA 34", l2="AINDA ESCREVO", slot=0, ordem=0, res=[(30, 1370, 1050, 1530)],
@@ -611,6 +618,12 @@ def motivo(nome, cor):
         for k in range(30):
             x = W3 - (k + 1) * (W3 / 30); h = 30 + 17 * k; o = .55 if k < 10 else .3 if k < 20 else .16
             P.append(f'<rect x="{x + 6:.0f}" y="{1337 - h:.0f}" width="{W3 / 30 - 12:.0f}" height="{h:.0f}" fill="{cor}" opacity="{o:.2f}"/>')
+    elif nome == "COMIDA":         # bolhas de panela fervendo: sobem da linha-base, mais altas e cheias da direita (EP64) para a esquerda
+        L(0, 1337, W3, 1337, 5, .45)
+        for k in range(66):
+            t = k / 65; x = W3 - 40 - k * (W3 - 80) / 65; h = 60 + (k * 137 % 100) / 100 * (260 + 420 * t); rr = 10 + (k * 61 % 34); o = .16 + .26 * t if k > 21 else .3
+            P.append(f'<circle cx="{x:.0f}" cy="{1337 - h:.0f}" r="{rr}" fill="none" stroke="{cor}" stroke-width="6" opacity="{o:.2f}"/>')
+            P.append(f'<circle cx="{x - rr * .35:.0f}" cy="{1337 - h - rr * .35:.0f}" r="{rr * .22:.0f}" fill="{cor}" opacity="{o:.2f}"/>')
     elif nome == "PRAZO":          # relógio: marcas de hora na linha-base, acendendo da direita (EP55) para a esquerda
         L(0, 1337, W3, 1337, 5, .45)
         for k in range(73):
