@@ -8,10 +8,10 @@
    "fala": "Você juntou sucata, carvão e ferramentas, e acendeu a forja. Mesmo assim, faz zero pregos. Por quê?",
    "lugar": "cenario.oficinaMetal:patio",
    "hora": [
-    16.3,
-    16.33
+    17.95,
+    17.98
    ],
-   "luz": "16 h 18 → 16 h 19; sol de lado do fim da tarde de verão, céu limpo, sombra comprida; brasa da forja ao fundo",
+   "luz": "17 h 57 → 17 h 58; sol baixo e fraco do entardecer de verão, céu limpo, sombra comprida; a forja acesa clareia o chão em volta",
    "acoes": [
     {
      "acao": "animacao.s_attack1h2",
@@ -224,10 +224,10 @@
    "fala": "Porque essa receita vem travada. Ela aparece na lista de criação, mas seu personagem não aprendeu.",
    "lugar": "cenario.oficinaMetal:portao",
    "hora": [
-    16.33,
-    16.36
+    17.98,
+    18.01
    ],
-   "luz": "16 h 19 → 16 h 21; sol de lado do fim da tarde de verão, céu limpo, sombra comprida; brasa da forja ao fundo",
+   "luz": "17 h 58 → 18 h 00; sol baixo e fraco do entardecer de verão, céu limpo, sombra comprida; a forja acesa clareia o chão em volta",
    "acoes": [
     {
      "acao": "animacao.s_walkbwdaim1hand",
@@ -376,7 +376,7 @@
       "ve": "a tag TRAVADA na receita"
      },
      {
-      "palavra": "lista",
+      "palavra": "mas",
       "onde": "modal",
       "ve": "a frase 'Você não aprendeu esta receita.'"
      },
@@ -414,10 +414,10 @@
    "fala": "Quem ensina é a revista Ferraria do Dia a Dia, com dezessete receitas. Ferraria é a habilidade de forjar metal.",
    "lugar": "cenario.oficinaMetal:prateleira",
    "hora": [
-    16.38,
-    16.41
+    18.03,
+    18.06
    ],
-   "luz": "16 h 22 → 16 h 24; sol de lado do fim da tarde de verão, céu limpo, sombra comprida",
+   "luz": "18 h 01 → 18 h 03; sol baixo e fraco do entardecer de verão, céu limpo, sombra comprida",
    "acoes": [
     {
      "acao": "animacao.s_walk",
@@ -563,10 +563,10 @@
    "fala": "Só que você precisa ler até o fim. Se largar no meio, não aprende nada e recomeça do zero.",
    "lugar": "cenario.oficinaMetal:bancada",
    "hora": [
-    16.49,
-    16.52
+    18.14,
+    18.17
    ],
-   "luz": "16 h 29 → 16 h 31; sol de lado do fim da tarde de verão, céu limpo, sombra comprida",
+   "luz": "18 h 08 → 18 h 10; sol baixo e fraco do entardecer de verão, céu limpo, sombra comprida",
    "acoes": [
     {
      "acao": "Read:book",
@@ -630,6 +630,10 @@
     {
      "id": "objeto.magazine",
      "onde": "mão, bancada@10.3,3.8 e mão"
+    },
+    {
+     "id": "objeto.smithinghammer",
+     "onde": "fundo da oficina"
     },
     {
      "id": "objeto.blacksmithanvil",
@@ -748,10 +752,10 @@
    "fala": "Leu tudo? Ainda falta o nível. O prego pede Ferraria nível um, e você está no zero. E agora?",
    "lugar": "cenario.oficinaMetal:bigorna",
    "hora": [
-    16.68,
-    16.71
+    18.33,
+    18.36
    ],
-   "luz": "16 h 40 → 16 h 42; sol de lado do fim da tarde de verão, céu limpo, sombra comprida; brasa da forja ao fundo",
+   "luz": "18 h 19 → 18 h 21; sol baixo e fraco do entardecer de verão, céu limpo, sombra comprida; a forja acesa clareia o chão em volta",
    "acoes": [
     {
      "acao": "animacao.s_walk",
@@ -819,7 +823,7 @@
     },
     {
      "id": "objeto.tongs",
-     "onde": "bigorna@12,8.38"
+     "onde": "bigorna@11.9,8"
     },
     {
      "id": "jogo:portão de cerca de tela alta (fixtures_doors_fences_01) no vão x 10–14, z 16",
@@ -931,7 +935,7 @@
     "tipo": "corte",
     "motivo": "terminou de ler e voltou à bigorna"
    },
-   "passagem": "terminou de ler: 18 minutos de jogo",
+   "passagem": "terminou de ler: 10 minutos de jogo",
    "fontes": [
     {
      "id": "movel.crafted_01_61",
@@ -988,10 +992,10 @@
    "fala": "A saída? Não jogue a revista fora. Com ela no inventário, entre os seus itens, a receita aprendida pede um nível a menos. Só não dá no escuro, sem luz para ler.",
    "lugar": "cenario.oficinaMetal:bigorna",
    "hora": [
-    16.82,
-    16.85
+    18.47,
+    18.5
    ],
-   "luz": "16 h 49 → 16 h 51; sol de lado do fim da tarde de verão, céu limpo, sombra comprida; brasa da forja ao fundo",
+   "luz": "18 h 28 → 18 h 30; sol baixo e fraco do entardecer de verão, céu limpo, sombra comprida; a forja acesa clareia o chão em volta",
    "acoes": [
     {
      "acao": "Emote:no",
@@ -1086,7 +1090,7 @@
     },
     {
      "id": "objeto.tongs",
-     "onde": "bigorna@12,8.38"
+     "onde": "bigorna@11.9,8"
     },
     {
      "id": "objeto.magazine",
@@ -1176,7 +1180,7 @@
      "causa": "ele junta o carvão"
     }
    ],
-   "entra_de": "corte (12 min depois: volta a ler a revista ao lado da bigorna)",
+   "entra_de": "corte (7 min depois: volta a ler a revista ao lado da bigorna)",
    "fato": {
     "ids": [
      "rec-revista-mao"
@@ -1191,7 +1195,7 @@
    ],
    "transicao": {
     "tipo": "corte",
-    "motivo": "passam 12 min: tirou a revista do inventário; muda o assunto e fecha o plano"
+    "motivo": "passam 7 min: tirou a revista do inventário; muda o assunto e fecha o plano"
    },
    "passagem": null,
    "fontes": [
@@ -1252,10 +1256,10 @@
    "fala": "Então vá à forja com Martelo de Ferreiro, Pinça de Ferreiro e Ferramenta de Encabeçamento. Use dois carvões e uma sucata de ferro: saem dez pregos de uma vez.",
    "lugar": "cenario.oficinaMetal:bigorna",
    "hora": [
-    16.91,
-    16.93
+    18.56,
+    18.58
    ],
-   "luz": "16 h 54 → 16 h 55; sol de lado do fim da tarde de verão, céu limpo, sombra comprida; brasa da forja ao fundo",
+   "luz": "18 h 33 → 18 h 34; sol baixo e fraco do entardecer de verão, céu limpo, sombra comprida; a forja acesa clareia o chão em volta",
    "acoes": [
     {
      "acao": "TA:HammerMetalStanding",
@@ -1265,11 +1269,11 @@
     {
      "acao": "animacao.s_lootmid",
      "palavra": "saem",
-     "alvo": "bigorna@12,8.38",
+     "alvo": "bigorna@11.9,8",
      "larga": {
       "item": "Base.Tongs",
       "mao": "L",
-      "onde": "bigorna@12,8.38"
+      "onde": "bigorna@11.9,8"
      }
     },
     {
@@ -1328,12 +1332,12 @@
     },
     {
      "id": "objeto.nails",
-     "onde": "bigorna@12,8.15",
+     "onde": "bigorna@12.05,8.2",
      "estado": "surge em \"saem\", no fim da ação"
     },
     {
      "id": "objeto.tongs",
-     "onde": "mão esquerda e depois bigorna@12,8.38"
+     "onde": "mão esquerda e depois bigorna@11.9,8"
     },
     {
      "id": "objeto.ironingot",
@@ -1375,7 +1379,7 @@
      "causa": "fim da receita: surgem os pregos"
     }
    ],
-   "entra_de": "corte (6 min depois: volta ao trabalho com martelo e pinça)",
+   "entra_de": "corte (4 min depois: o carvão foi para o inventário e daí para a forja; trabalha com martelo e pinça)",
    "fato": {
     "ids": [
      "rec-pregos",
@@ -1390,7 +1394,7 @@
    },
    "transicao": {
     "tipo": "corte",
-    "motivo": "passa um instante: começa a martelar"
+    "motivo": "passam 4 min: começa a martelar"
    },
    "passagem": null,
    "fontes": [
@@ -1455,10 +1459,10 @@
    "fala": "Resumindo: leia a revista até o fim e guarde com você. Depois, faça seus pregos na forja.",
    "lugar": "cenario.oficinaMetal:bigorna",
    "hora": [
-    16.96,
-    16.98
+    18.61,
+    18.63
    ],
-   "luz": "16 h 57 → 16 h 58; sol de lado do fim da tarde de verão, céu limpo, sombra comprida; brasa da forja ao fundo",
+   "luz": "18 h 36 → 18 h 37; sol baixo e fraco do entardecer de verão, céu limpo, sombra comprida; a forja acesa clareia o chão em volta",
    "acoes": [
     {
      "acao": "animacao.s_lootmid",
@@ -1522,7 +1526,7 @@
    "objetos": [
     {
      "id": "objeto.tongs",
-     "onde": "bigorna@12,8.38"
+     "onde": "bigorna@11.9,8"
     },
     {
      "id": "movel.crafted_01_61",
@@ -1535,7 +1539,7 @@
     },
     {
      "id": "objeto.nails",
-     "onde": "bigorna@12,8.15"
+     "onde": "bigorna@12.05,8.2"
     },
     {
      "id": "objeto.magazine",
@@ -1630,7 +1634,7 @@
      "causa": "a mão junta os pregos"
     }
    ],
-   "entra_de": "corte (terminou a receita, guardou as ferramentas e volta a ler)",
+   "entra_de": "corte (terminou a receita, deixou as ferramentas na bigorna e volta a ler)",
    "fato": {
     "ids": [
      "rec-aprende-fim",
@@ -1699,10 +1703,10 @@
    "fala": "Qual receita travou para você? Manda pra quem joga revista fora.",
    "lugar": "cenario.oficinaMetal:portao",
    "hora": [
-    16.99,
-    17.02
+    18.64,
+    18.67
    ],
-   "luz": "16 h 59 → 17 h 01; sol de lado do fim da tarde de verão, céu limpo, sombra comprida; brasa da forja ao fundo",
+   "luz": "18 h 38 → 18 h 40; sol baixo e fraco do entardecer de verão, céu limpo, sombra comprida; a forja acesa clareia o chão em volta",
    "acoes": [
     {
      "acao": "animacao.s_lootmid",
@@ -1761,7 +1765,7 @@
    "objetos": [
     {
      "id": "objeto.tongs",
-     "onde": "bigorna@12,8.38"
+     "onde": "bigorna@11.9,8"
     },
     {
      "id": "movel.crafted_01_61",

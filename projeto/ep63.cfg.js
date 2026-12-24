@@ -56,12 +56,12 @@ window.EP = {
     const tira = (k, id) => { if (k + 1 < NF) esconde(id, fr(k + 1, 0)); };
 
     // T0 gancho (A): o que ele tem acende na palavra; no fim, zero
-    tira(0, b(0, { n: PREGO, titulo: 'O QUE VOCÊ TEM', cor: R, at: na(0, 'sucata') }, [{ cel: [
+    tira(0, b(0, { titulo: 'O QUE VOCÊ TEM', cor: R, at: na(0, 'sucata') }, [{ cel: [
       { n: SUC, lab: 'SUCATA', val: 'TEM', cor: V, at: na(0, 'sucata') }, { n: CARV, lab: 'CARVÃO', val: 'TEM', cor: V, at: na(0, 'carvão') }, { n: MART, lab: '<span style="letter-spacing:-1.5px">MARTELO</span>', val: 'TEM', cor: V, at: na(0, 'ferramentas') }, { icone: FORJA, lab: 'FORJA', val: 'ACESA', cor: V, at: na(0, 'forja') },
       { s: '→', cor: R, at: na(0, 'zero') - 8 }, { n: PREGO, lab: 'PREGOS', val: '0', cor: R, borda: R, at: na(0, 'zero') - 6 }] }]));
     // T1 (B): a receita na lista, com o texto do jogo
     tira(1, b(1, { n: PREGO, titulo: 'RECEITA DE PREGOS', cor: R, at: na(1, 'travada') }, [
-      { frase: 'TRAVADA', cor: R, fs: 56, at: na(1, 'travada') }, { frase: '“Você não aprendeu esta receita.”', cor: B, at: na(1, 'lista') }]));
+      { frase: 'TRAVADA', cor: R, fs: 56, at: na(1, 'travada') }, { frase: '“Você não aprendeu esta receita.”', cor: B, at: na(1, 'mas') }]));
     // T2 (B): nome e número na voz; depois o que é Ferraria
     tira(2, b(2, { n: REV, titulo: 'FERRARIA DO DIA A DIA', cor: A, at: na(2, 'revista') }, [
       { conta: [{ n: REV, lab: 'ENSINA', de: 17, ate: 17, un: 'RECEITAS', cor: A, at: na(2, 'dezessete') }] }, { frase: 'FERRARIA: FORJAR METAL', cor: B, at: na(2, 'habilidade') }]));
@@ -70,13 +70,13 @@ window.EP = {
       { barra: [[1, V, 'ATÉ O FIM: APRENDE']], rot: 'LEITURA', alt: 64, at: na(3, 'fim') },
       { barra: [[1, 'transparent', `<span style="color:${R}">NÃO APRENDE</span>`]], rot: 'PAROU NO MEIO', alt: 64, at: na(3, 'não aprende') }]));
     // T4 (B): pede × tem
-    tira(4, b(4, { n: MART, titulo: 'FERRARIA', cor: R, at: na(4, 'Ferraria') }, [{ cel: [
-      { n: PREGO, lab: 'O PREGO PEDE', val: '1', cor: A, borda: A, at: na(4, 'um,') }, { s: 'vs', at: na(4, 'zero') - 2 }, { n: MART, lab: 'VOCÊ TEM', val: '0', cor: R, borda: R, at: na(4, 'zero') }], max: 340 }]));
+    tira(4, b(4, { n: MART, titulo: 'NÍVEL DE FERRARIA', cor: R, at: na(4, 'Ferraria') }, [{ conta: [
+      { lab: 'O PREGO PEDE', de: 1, ate: 1, cor: A, at: na(4, 'um,') }, { lab: 'VOCÊ TEM', de: 0, ate: 0, cor: R, at: na(4, 'zero') }] }]));
     // T5 VIRADA (A)
-    tira(5, b(5, { n: REV, titulo: 'REVISTA NO INVENTÁRIO', cor: A, at: na(5, 'inventário') }, [
+    tira(5, b(5, { n: REV, titulo: 'O QUE O PREGO PEDE', cor: A, at: na(5, 'inventário') }, [
       { muda: [{ n: PREGO, lab: 'PEDE FERRARIA', val: '1', faixa: 'SEM A REVISTA', at: na(5, 'inventário') + 4 }, { n: PREGO, lab: 'PEDE FERRARIA', val: '0', faixa: 'COM A REVISTA', cor: V, derivado: 'Ferraria 1 pedida menos o nível que a revista cobre (rec-revista-mao)', at: na(5, 'um nível') }] }, { frase: 'NO ESCURO NÃO VALE', cor: R, at: na(5, 'escuro') - 2 }]));
     // T6 (B): a ficha da receita ao lado; o resultado na palavra
-    Q.receita(6, { ing: [[CARV, 2, 'CARVÃO'], [SUC, 1, 'SUCATA']], res: PREGO, nome: 'PREGOS', at: na(6, 'dois'), ate: fr(7, 0) });
+    Q.receita(6, { ing: [[CARV, 2, 'CARVÃO'], [SUC, 1, 'SUCATA', na(6, 'uma')]], res: PREGO, nome: 'PREGOS', resAt: na(6, 'saem'), at: na(6, 'dois'), ate: fr(7, 0) });
     esconde(b(6, { n: MART, titulo: 'O QUE USAR', cor: V, at: na(6, 'Martelo') }, [{ lista: [
       { n: MART, txt: 'MARTELO DE FERREIRO', at: na(6, 'Martelo') }, { n: PINCA, txt: 'PINÇA DE FERREIRO', at: na(6, 'Pinça') }, { n: 'Item_HeaderTool', txt: 'FERRAMENTA DE ENCABEÇAMENTO', at: na(6, 'Ferramenta') }] }]), na(6, 'saem'));
     tira(6, b(6, { n: PREGO, titulo: 'PREGOS', cor: V, at: na(6, 'dez') }, [{ conta: [{ n: PREGO, lab: 'SAEM', de: 0, ate: 10, fr: 8, un: 'PREGOS', cor: V, at: na(6, 'dez') }] }]));

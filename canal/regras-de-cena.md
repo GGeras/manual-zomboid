@@ -209,6 +209,7 @@ Fonte única das regras de cena: 2D, 3D, dicas e curta. Substitui `qualidade-de-
 | P34 (Bruno 23/12) | Uma ação clara por tomada | uma ação principal (no máximo duas), no mesmo clipe tempo bastante para se entender, câmera perto; fazer mil coisas rápido parece não fazer nada | DECUPAGEM + REVISOR-p | item P34 |
 | P35 (Bruno 23/12) | Zumbi na parede ou na porta bate por fora | na face do lado dele, mãos encostando, corpo inteiro fora da parede; nunca dentro dela nem do lado errado | DECUPAGEM + REVISOR-p | item P35; conferir o plano da parede (parede `n` em z é o plano z, ladrilho de objeto é centrado em +0,5) |
 | P36 (Bruno 23/12) | Ninguém anda por cima de corpo | zumbi de pé a ≥ 0,4 m do quadril de um corpo no chão; rota e lugar da queda planejados | MOTOR + PORTÃO | `PISA NO CORPO` (EP ≥ 63, kit) |
+| P37 (Bruno 24/12) | Cabeça, pescoço e quadril sem tranco | o giro da cabeça muda no máximo 7° por quadro de um quadro para o outro e a altura da pelve 2,5 cm; o pescoço acompanha a cabeça (45%); o tronco inclina no máximo ~22° para alcançar, numa rampa só | MOTOR + PORTÃO | `cabecaViva`, `quadrilMacio`, `inclinaJunto` (EP ≥ 63); `CABEÇA AOS TRANCOS` e `QUADRIL AOS TRANCOS` (`saltos.mjs`) |
 
 ### Reações do jogo (P14)
 | a fala | clipe |
