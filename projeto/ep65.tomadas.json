@@ -1,0 +1,1929 @@
+{
+ "_ajuda": "Gerado de roteiros\\ep65-pratos-evoluidos.md por ferramentas/decupagem.py 65; o bloco ```tomada de cada ficha manda, a tabela completa o que ele não traz; à mão no json só o que o bloco não diz (o gerador não apaga). Lido pelo kit (tomada.js) e pelo ferramentas/conferir_roteiro.py (portão).",
+ "estacao": "inverno",
+ "tomadas": [
+  {
+   "T": 0,
+   "titulo": "gancho · seis milhos e mais triste",
+   "fala": "Seis latas de milho no ensopado. Você comeu tudo e ficou mais triste. Por quê?",
+   "lugar": "cenario.casaDentro:mesa@17.2,6",
+   "hora": [
+    17.8,
+    17.85
+   ],
+   "luz": "17 h 12 → 17 h 15; depois do pôr do sol de inverno (17 h 11), azul escuro na janela; Lampião (Aceso) na mesa e Fogão Antigo a lenha aceso, luz quente",
+   "acoes": [
+    {
+     "acao": "Eat:pot",
+     "de": 0,
+     "alvo": "panela nas mãos"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "Base.PotOfStew",
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "alto-desce",
+    "excecao": "vista do alto 1,5 s (C5)",
+    "texto": "abre do alto na cozinha inteira e desce até ele na mesa"
+   },
+   "objetos": [
+    {
+     "id": "movel.furniture_tables_high_01_8"
+    },
+    {
+     "id": "objeto.cookingpot",
+     "onde": "mãos",
+     "estado": "com ensopado"
+    },
+    {
+     "id": "objeto.canopencorn",
+     "onde": "mesa@18.25,5.8",
+     "estado": "aberta e vazia"
+    },
+    {
+     "id": "objeto.canopencorn",
+     "onde": "mesa@18.42,5.8",
+     "estado": "aberta e vazia"
+    },
+    {
+     "id": "objeto.canopencorn",
+     "onde": "mesa@18.59,5.8",
+     "estado": "aberta e vazia"
+    },
+    {
+     "id": "objeto.canopencorn",
+     "onde": "mesa@18.25,6.15",
+     "estado": "aberta e vazia"
+    },
+    {
+     "id": "objeto.canopencorn",
+     "onde": "mesa@18.42,6.15",
+     "estado": "aberta e vazia"
+    },
+    {
+     "id": "objeto.canopencorn",
+     "onde": "mesa@18.59,6.15",
+     "estado": "aberta e vazia"
+    },
+    {
+     "id": "objeto.lantern_hurricane",
+     "onde": "mesa@18.7,5.65",
+     "estado": "aceso"
+    },
+    {
+     "id": "movel.appliances_cooking_01_17",
+     "onde": "parede@17,3",
+     "estado": "a lenha, aceso"
+    },
+    {
+     "id": "zumbi.traje_postal_m",
+     "onde": "fora@18,1.6",
+     "estado": "passa andando pelo quintal"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Seis",
+     "numeros": [
+      "6"
+     ],
+     "nivel": "A"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.itens_e_comida_pz_eating_wav",
+     "causa": "ele mastiga o ensopado"
+    },
+    {
+     "id": "som.ambiente_e_clima_campfire_wav",
+     "causa": "a lenha estala no Fogão Antigo",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "abertura",
+   "fato": {
+    "ids": [
+     "prato-repetido",
+     "ted-tri-limiar"
+    ],
+    "conta": "6 iguais: +25 de tristeza (teto); Triste acima de 20"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "da abertura para a cozinha"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "objeto.lantern_hurricane",
+     "acesa": true
+    },
+    {
+     "id": "movel.appliances_cooking_01_17",
+     "acesa": true
+    }
+   ],
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "Seis",
+      "onde": "cena",
+      "ve": "as seis latas vazias na mesa",
+      "id": "objeto.canopencorn"
+     },
+     {
+      "palavra": "comeu",
+      "onde": "animacao",
+      "ve": "ele come o ensopado direto da panela"
+     },
+     {
+      "palavra": "triste",
+      "onde": "modal",
+      "ve": "o ícone de Triste"
+     }
+    ]
+   },
+   "reacoes": [
+    {
+     "tipo": "decepcao",
+     "palavra": "triste"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "reacoes",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 1,
+   "titulo": "fácil · o prato que você monta",
+   "fala": "Primeiro, o básico: o ensopado você monta na panela, com até seis ingredientes.",
+   "lugar": "cenario.casaDentro:bancada da direita@19,3.5",
+   "hora": [
+    17.9,
+    17.95
+   ],
+   "luz": "17 h 18 → 17 h 21; depois do pôr do sol de inverno (17 h 11), azul escuro na janela; Lampião (Aceso) na mesa e Fogão Antigo a lenha aceso, luz quente",
+   "acoes": [
+    {
+     "acao": "TA:SliceFood_Surface",
+     "de": 0,
+     "alvo": "repolho@19.3,3"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "Base.KitchenKnife",
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto, de perfil: mãos, faca e a fila de ingredientes"
+   },
+   "objetos": [
+    {
+     "id": "movel.fixtures_counters_01_45"
+    },
+    {
+     "id": "objeto.cabbage_ground",
+     "onde": "bancada@19.3,3"
+    },
+    {
+     "id": "objeto.canopencorn",
+     "onde": "bancada@19.55,2.85",
+     "estado": "aberta, cheia"
+    },
+    {
+     "id": "objeto.canopenpeas",
+     "onde": "bancada@19.65,3",
+     "estado": "aberta, cheia"
+    },
+    {
+     "id": "objeto.canopentomatoes",
+     "onde": "bancada@19.8,2.8",
+     "estado": "aberta, cheia"
+    },
+    {
+     "id": "objeto.canopencarrots",
+     "onde": "bancada@19.9,3",
+     "estado": "aberta, cheia"
+    },
+    {
+     "id": "objeto.canopenpotatoes",
+     "onde": "bancada@20,2.85",
+     "estado": "aberta, cheia"
+    },
+    {
+     "id": "objeto.lantern_hurricane",
+     "onde": "mesa@18.7,5.65",
+     "estado": "aceso"
+    },
+    {
+     "id": "movel.appliances_cooking_01_17",
+     "onde": "parede@17,3",
+     "estado": "a lenha, aceso"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "seis",
+     "numeros": [
+      "6"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.itens_e_comida_pz_foodslicing_wav",
+     "causa": "cada corte da faca"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "cozinha-panela"
+    ],
+    "conta": "Stew: MaxItems 6"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "muda de lugar: da mesa para a bancada"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "objeto.lantern_hurricane",
+     "acesa": true
+    },
+    {
+     "id": "movel.appliances_cooking_01_17",
+     "acesa": true
+    }
+   ],
+   "exemplo": {
+    "tipo": "numero",
+    "partes": [
+     {
+      "palavra": "monta",
+      "onde": "cena",
+      "ve": "ele corta o repolho; as cinco latas ao lado",
+      "id": "objeto.cabbage_ground"
+     },
+     {
+      "palavra": "com",
+      "onde": "modal",
+      "ve": "contador de 0 a 6 ingredientes"
+     }
+    ]
+   },
+   "termos": [
+    {
+     "termo": "ensopado",
+     "explica": "você monta na panela",
+     "mostra": "modal"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 2,
+   "titulo": "fácil · panela com água e Criar Ensopado",
+   "fala": "Encha uma panela com água, clique nela com o botão direito e escolha Criar Ensopado. Depois, leve ao fogo.",
+   "lugar": "cenario.casaDentro:pia@18,3.35",
+   "hora": [
+    18,
+    18.05
+   ],
+   "luz": "17 h 24 → 17 h 27; depois do pôr do sol de inverno (17 h 11), azul escuro na janela; Lampião (Aceso) na mesa e Fogão Antigo a lenha aceso, luz quente",
+   "acoes": [
+    {
+     "acao": "Fill_container_tap:pot",
+     "de": 0,
+     "alvo": "torneira@18,2.9"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "Base.Pot",
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "alto",
+    "excecao": null,
+    "texto": "do alto, de 3/4: pia, torneira e panela no quadro, janela atrás"
+   },
+   "objetos": [
+    {
+     "id": "movel.fixtures_sinks_01_22"
+    },
+    {
+     "id": "objeto.cookingpot",
+     "onde": "mãos"
+    },
+    {
+     "id": "movel.appliances_cooking_01_17",
+     "onde": "parede@17,3",
+     "estado": "a lenha, aceso"
+    },
+    {
+     "id": "objeto.lantern_hurricane",
+     "onde": "mesa@18.7,5.65",
+     "estado": "aceso"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "panela",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.itens_e_comida_pz_getwater_wav",
+     "causa": "a água cai na panela"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "prato-menu",
+     "cozinha-panela"
+    ],
+    "conta": "sem conta"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "muda de lugar: da bancada para a pia"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "objeto.lantern_hurricane",
+     "acesa": true
+    },
+    {
+     "id": "movel.appliances_cooking_01_17",
+     "acesa": true
+    }
+   ],
+   "exemplo": {
+    "tipo": "passo",
+    "partes": [
+     {
+      "palavra": "panela",
+      "onde": "modal",
+      "ve": "COM ÁGUA"
+     },
+     {
+      "palavra": "botão",
+      "onde": "modal",
+      "ve": "CRIAR ENSOPADO"
+     },
+     {
+      "palavra": "Depois",
+      "onde": "modal",
+      "ve": "LEVE AO FOGO"
+     }
+    ]
+   },
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 3,
+   "titulo": "médio · diferente tira tristeza",
+   "fala": "E o humor? No começo, cada ingrediente diferente tira cinco de tristeza.",
+   "lugar": "cenario.casaDentro:fogão@16.35,3.5",
+   "hora": [
+    18.2,
+    18.25
+   ],
+   "luz": "17 h 36 → 17 h 39; depois do pôr do sol de inverno (17 h 11), azul escuro na janela; Lampião (Aceso) na mesa e Fogão Antigo a lenha aceso, luz quente",
+   "acoes": [
+    {
+     "acao": "Loot:high",
+     "palavra": "ingrediente",
+     "alvo": "panela@16.9,2.9"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": "Base.CannedPeasOpen"
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto, de perfil: lata, mão e boca da panela"
+   },
+   "objetos": [
+    {
+     "id": "movel.fixtures_counters_01_45"
+    },
+    {
+     "id": "movel.appliances_cooking_01_17",
+     "onde": "parede@17,3",
+     "estado": "a lenha, aceso"
+    },
+    {
+     "id": "objeto.cookingpotsoup_ground",
+     "onde": "fogao@16.9,2.9",
+     "estado": "com caldo"
+    },
+    {
+     "id": "objeto.canopenpeas",
+     "onde": "mão esquerda"
+    },
+    {
+     "id": "objeto.cabbage_ground",
+     "onde": "bancada@15.4,2.9",
+     "estado": "o que sobrou do corte"
+    },
+    {
+     "id": "objeto.lantern_hurricane",
+     "onde": "mesa@18.7,5.65",
+     "estado": "aceso"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "cinco",
+     "numeros": [
+      "5"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg",
+     "causa": "o ingrediente cai na panela"
+    },
+    {
+     "id": "som.jogo_b42_player_cooking_boiling_ogg",
+     "causa": "o ensopado ferve no fogão",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "prato-variedade"
+    ],
+    "conta": "−5 por ingrediente novo"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "muda de lugar e de hora: a panela já ferve no fogão"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "objeto.lantern_hurricane",
+     "acesa": true
+    },
+    {
+     "id": "movel.appliances_cooking_01_17",
+     "acesa": true
+    }
+   ],
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "ingrediente",
+      "onde": "animacao",
+      "ve": "as ervilhas caem na panela"
+     },
+     {
+      "palavra": "diferente",
+      "onde": "modal",
+      "ve": "tristeza a menos: 5"
+     }
+    ]
+   },
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 4,
+   "titulo": "médio · repetido piora",
+   "fala": "Só que repetir estraga. O segundo milho não muda nada. Do terceiro em diante, cada um põe tristeza.",
+   "lugar": "cenario.casaDentro:fogão@16.35,3.5",
+   "hora": [
+    18.3,
+    18.35
+   ],
+   "luz": "17 h 42 → 17 h 45; depois do pôr do sol de inverno (17 h 11), azul escuro na janela; Lampião (Aceso) na mesa e Fogão Antigo a lenha aceso, luz quente",
+   "acoes": [
+    {
+     "acao": "Making_Surface",
+     "de": 0,
+     "alvo": "lata nas mãos"
+    },
+    {
+     "acao": "Loot:high",
+     "palavra": "segundo",
+     "alvo": "panela@16.9,2.9"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": "Base.CannedCornOpen"
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "médio: ele, a panela e o milho que falta na bancada"
+   },
+   "objetos": [
+    {
+     "id": "movel.fixtures_counters_01_45"
+    },
+    {
+     "id": "movel.appliances_cooking_01_17",
+     "onde": "parede@17,3",
+     "estado": "a lenha, aceso"
+    },
+    {
+     "id": "objeto.cookingpotsoup_ground",
+     "onde": "fogao@16.9,2.9",
+     "estado": "com caldo"
+    },
+    {
+     "id": "objeto.canopencorn",
+     "onde": "mão esquerda"
+    },
+    {
+     "id": "objeto.canopencorn",
+     "onde": "bancada@15.6,3",
+     "estado": "aberta, cheia: o terceiro milho"
+    },
+    {
+     "id": "objeto.cabbage_ground",
+     "onde": "bancada@15.4,2.9",
+     "estado": "o que sobrou do corte"
+    },
+    {
+     "id": "objeto.lantern_hurricane",
+     "onde": "mesa@18.7,5.65",
+     "estado": "aceso"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "segundo",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg",
+     "causa": "o ingrediente cai na panela"
+    },
+    {
+     "id": "som.jogo_b42_player_cooking_boiling_ogg",
+     "causa": "o ensopado ferve no fogão",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "prato-repetido"
+    ],
+    "conta": "2º igual: 0; 3º: +5; 4º: +10 ou mais"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "mesmo fogão, outro ingrediente: muda o enquadramento"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "objeto.lantern_hurricane",
+     "acesa": true
+    },
+    {
+     "id": "movel.appliances_cooking_01_17",
+     "acesa": true
+    }
+   ],
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "repetir",
+      "onde": "cena",
+      "ve": "a lata de milho na mão e outra esperando",
+      "id": "objeto.canopencorn"
+     },
+     {
+      "palavra": "segundo",
+      "onde": "modal",
+      "ve": "segundo milho: não muda"
+     },
+     {
+      "palavra": "terceiro",
+      "onde": "modal",
+      "ve": "terceiro milho: põe tristeza"
+     }
+    ]
+   },
+   "reacoes": [
+    {
+     "tipo": "nojo",
+     "palavra": "terceiro"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "reacoes",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 5,
+   "titulo": "médio · paga o gancho: vinte e cinco",
+   "fala": "Por isso, seis milhos dão vinte e cinco de tristeza. Acima de vinte, você fica Triste, e suas ações passam a demorar mais.",
+   "lugar": "cenario.casaDentro:mesa@17.2,6",
+   "hora": [
+    18.45,
+    18.5
+   ],
+   "luz": "17 h 51 → 17 h 54; depois do pôr do sol de inverno (17 h 11), azul escuro na janela; Lampião (Aceso) na mesa e Fogão Antigo a lenha aceso, luz quente",
+   "acoes": [
+    {
+     "acao": "Loot",
+     "palavra": "milhos",
+     "alvo": "mesa@18.25,6.15",
+     "larga": {
+      "item": "Base.CannedCornOpen",
+      "mao": "L",
+      "onde": "mesa@18.25,6.15"
+     }
+    },
+    {
+     "acao": "Emote:thumbsdown",
+     "palavra": "Triste",
+     "alvo": "camera"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": "Base.CannedCornOpen"
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "alto",
+    "excecao": "de cima: contar as seis latas",
+    "texto": "do alto: ele e as seis latas na mesa"
+   },
+   "objetos": [
+    {
+     "id": "movel.furniture_tables_high_01_8"
+    },
+    {
+     "id": "objeto.canopencorn",
+     "onde": "mesa@18.25,5.8",
+     "estado": "aberta e vazia"
+    },
+    {
+     "id": "objeto.canopencorn",
+     "onde": "mesa@18.42,5.8",
+     "estado": "aberta e vazia"
+    },
+    {
+     "id": "objeto.canopencorn",
+     "onde": "mesa@18.59,5.8",
+     "estado": "aberta e vazia"
+    },
+    {
+     "id": "objeto.canopencorn",
+     "onde": "mesa@18.25,6.15",
+     "estado": "entra ao pousar"
+    },
+    {
+     "id": "objeto.canopencorn",
+     "onde": "mesa@18.42,6.15",
+     "estado": "aberta e vazia"
+    },
+    {
+     "id": "objeto.canopencorn",
+     "onde": "mesa@18.59,6.15",
+     "estado": "aberta e vazia"
+    },
+    {
+     "id": "objeto.cookingpotground",
+     "onde": "mesa@17.95,5.7",
+     "estado": "a panela vazia do gancho"
+    },
+    {
+     "id": "objeto.lantern_hurricane",
+     "onde": "mesa@18.7,5.65",
+     "estado": "aceso"
+    },
+    {
+     "id": "movel.appliances_cooking_01_17",
+     "onde": "parede@17,3",
+     "estado": "a lenha, aceso"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "vinte e cinco",
+     "numeros": [
+      "25",
+      "20"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_campfire_wav",
+     "causa": "a lenha estala no Fogão Antigo",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "prato-repetido",
+     "ted-tri-limiar",
+     "tri-acoes-lentas"
+    ],
+    "conta": "−5, −5, 0, +15, 25, 25: para em +25; Triste acima de 20"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "muda de lugar: do fogão para a mesa do gancho"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "objeto.lantern_hurricane",
+     "acesa": true
+    },
+    {
+     "id": "movel.appliances_cooking_01_17",
+     "acesa": true
+    }
+   ],
+   "exemplo": {
+    "tipo": "numero",
+    "partes": [
+     {
+      "palavra": "seis",
+      "onde": "cena",
+      "ve": "as seis latas vazias",
+      "id": "objeto.canopencorn"
+     },
+     {
+      "palavra": "vinte e cinco",
+      "onde": "modal",
+      "ve": "tristeza de 0 a 25"
+     },
+     {
+      "palavra": "suas",
+      "onde": "modal",
+      "ve": "suas ações mais lentas"
+     }
+    ]
+   },
+   "termos": [
+    {
+     "termo": "Triste",
+     "explica": "suas ações passam a demorar mais",
+     "mostra": "modal"
+    }
+   ],
+   "reacoes": [
+    {
+     "tipo": "suspiro",
+     "palavra": "Triste"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "reacoes",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 6,
+   "titulo": "extra · variar tem limite",
+   "fala": "Então é só variar até seis? Não, se a sua Culinária for zero. Ela é a habilidade de cozinhar.",
+   "lugar": "cenario.casaDentro:estante de latas@16.2,5.9",
+   "hora": [
+    18.6,
+    18.65
+   ],
+   "luz": "18 h 00 → 18 h 03; depois do pôr do sol de inverno (17 h 11), azul escuro na janela; Lampião (Aceso) na mesa e Fogão Antigo a lenha aceso, luz quente",
+   "acoes": [
+    {
+     "acao": "Loot",
+     "de": 0,
+     "alvo": "estante@15.3,6.75"
+    },
+    {
+     "acao": "Emote:no",
+     "palavra": "Não",
+     "alvo": "camera"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "médio: ele de lado para a estante e depois de frente"
+   },
+   "objetos": [
+    {
+     "id": "movel.furniture_shelving_01_26"
+    },
+    {
+     "id": "objeto.canclosedcorn"
+    },
+    {
+     "id": "objeto.canclosedpeas"
+    },
+    {
+     "id": "objeto.canclosedtomatoes"
+    },
+    {
+     "id": "objeto.canclosedchilli"
+    },
+    {
+     "id": "objeto.canclosedsoup"
+    },
+    {
+     "id": "objeto.lantern_hurricane",
+     "onde": "mesa@18.7,5.65",
+     "estado": "aceso"
+    },
+    {
+     "id": "movel.appliances_cooking_01_17",
+     "onde": "parede@17,3",
+     "estado": "a lenha, aceso"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Culinária",
+     "numeros": [
+      "0"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_campfire_wav",
+     "causa": "a lenha estala no Fogão Antigo",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "corte: chega à estante",
+   "fato": {
+    "ids": [
+     "prato-limite-nivel"
+    ],
+    "conta": "Culinária 0: do 4º em diante há penalidade mesmo sem repetir"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "muda de lugar: da mesa para a estante"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "objeto.lantern_hurricane",
+     "acesa": true
+    },
+    {
+     "id": "movel.appliances_cooking_01_17",
+     "acesa": true
+    }
+   ],
+   "exemplo": {
+    "tipo": "termo",
+    "partes": [
+     {
+      "palavra": "variar",
+      "onde": "cena",
+      "ve": "as latas diferentes na estante",
+      "id": "objeto.canclosedpeas"
+     },
+     {
+      "palavra": "zero",
+      "onde": "modal",
+      "ve": "Culinária no nível 0"
+     }
+    ]
+   },
+   "termos": [
+    {
+     "termo": "Culinária",
+     "explica": "a habilidade de cozinhar",
+     "mostra": "modal"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 7,
+   "titulo": "extra · o quarto e o quinto",
+   "fala": "Com zero, o quarto ingrediente diferente não ajuda. O quinto já devolve tristeza.",
+   "lugar": "cenario.casaDentro:fogão@16.35,3.5",
+   "hora": [
+    18.7,
+    18.75
+   ],
+   "luz": "18 h 06 → 18 h 09; depois do pôr do sol de inverno (17 h 11), azul escuro na janela; Lampião (Aceso) na mesa e Fogão Antigo a lenha aceso, luz quente",
+   "acoes": [
+    {
+     "acao": "Making_Surface",
+     "de": 0,
+     "alvo": "lata nas mãos"
+    },
+    {
+     "acao": "Loot:high",
+     "palavra": "quarto",
+     "alvo": "panela@16.9,2.9"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": "Base.CannedTomatoOpen"
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto, de cima para a panela"
+   },
+   "objetos": [
+    {
+     "id": "movel.fixtures_counters_01_45"
+    },
+    {
+     "id": "movel.appliances_cooking_01_17",
+     "onde": "parede@17,3",
+     "estado": "a lenha, aceso"
+    },
+    {
+     "id": "objeto.cookingpotsoup_ground",
+     "onde": "fogao@16.9,2.9",
+     "estado": "com caldo"
+    },
+    {
+     "id": "objeto.canopentomatoes",
+     "onde": "mão esquerda"
+    },
+    {
+     "id": "objeto.canopencarrots",
+     "onde": "bancada@15.6,3",
+     "estado": "aberta, cheia: seria o quinto"
+    },
+    {
+     "id": "objeto.cabbage_ground",
+     "onde": "bancada@15.4,2.9",
+     "estado": "o que sobrou do corte"
+    },
+    {
+     "id": "objeto.lantern_hurricane",
+     "onde": "mesa@18.7,5.65",
+     "estado": "aceso"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "quarto",
+     "numeros": [
+      "0"
+     ],
+     "nivel": "A"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg",
+     "causa": "o ingrediente cai na panela"
+    },
+    {
+     "id": "som.jogo_b42_player_cooking_boiling_ogg",
+     "causa": "o ensopado ferve no fogão",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "prato-limite-nivel"
+    ],
+    "conta": "1 a 6 diferentes: −5, −10, −15, −15, −10, 0"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "muda de lugar: da estante para o fogão"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "objeto.lantern_hurricane",
+     "acesa": true
+    },
+    {
+     "id": "movel.appliances_cooking_01_17",
+     "acesa": true
+    }
+   ],
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "quarto",
+      "onde": "modal",
+      "ve": "quarto: não ajuda"
+     },
+     {
+      "palavra": "diferente",
+      "onde": "animacao",
+      "ve": "o tomate cai na panela"
+     },
+     {
+      "palavra": "quinto",
+      "onde": "modal",
+      "ve": "quinto: piora"
+     }
+    ]
+   },
+   "reacoes": [
+    {
+     "tipo": "decepcao",
+     "palavra": "ajuda"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "reacoes",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 8,
+   "titulo": "extra · três e pare",
+   "fala": "Então, com Culinária zero, ponha três diferentes e pare: isso tira quinze de tristeza.",
+   "lugar": "cenario.casaDentro:bancada da direita@19,3.5",
+   "hora": [
+    18.8,
+    18.85
+   ],
+   "luz": "18 h 12 → 18 h 15; depois do pôr do sol de inverno (17 h 11), azul escuro na janela; Lampião (Aceso) na mesa e Fogão Antigo a lenha aceso, luz quente",
+   "acoes": [
+    {
+     "acao": "Loot",
+     "palavra": "ponha",
+     "alvo": "bancada@19.6,3.05",
+     "larga": {
+      "item": "Base.CannedPotatoOpen",
+      "mao": "L",
+      "onde": "bancada@19.6,3.05"
+     }
+    },
+    {
+     "acao": "Emote:stop",
+     "palavra": "pare",
+     "alvo": "camera"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": "Base.CannedPotatoOpen"
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "médio: ele e as três latas, com a quarta de fora"
+   },
+   "objetos": [
+    {
+     "id": "movel.fixtures_counters_01_45"
+    },
+    {
+     "id": "objeto.canopencorn",
+     "onde": "bancada@19.75,2.85",
+     "estado": "aberta"
+    },
+    {
+     "id": "objeto.canopenpeas",
+     "onde": "bancada@19.9,3",
+     "estado": "aberta"
+    },
+    {
+     "id": "objeto.canopenpotatoes",
+     "onde": "bancada@19.6,3.05",
+     "estado": "entra ao pousar"
+    },
+    {
+     "id": "objeto.canopencarrots",
+     "onde": "bancada@20.1,2.8",
+     "estado": "aberta, cheia: a quarta, que fica de fora"
+    },
+    {
+     "id": "objeto.lantern_hurricane",
+     "onde": "mesa@18.7,5.65",
+     "estado": "aceso"
+    },
+    {
+     "id": "movel.appliances_cooking_01_17",
+     "onde": "parede@17,3",
+     "estado": "a lenha, aceso"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "três",
+     "numeros": [
+      "15",
+      "0",
+      "3"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_campfire_wav",
+     "causa": "a lenha estala no Fogão Antigo",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "prato-limite-nivel"
+    ],
+    "conta": "3 × −5 = −15"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "muda de lugar: do fogão para a bancada"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "objeto.lantern_hurricane",
+     "acesa": true
+    },
+    {
+     "id": "movel.appliances_cooking_01_17",
+     "acesa": true
+    }
+   ],
+   "exemplo": {
+    "tipo": "numero",
+    "partes": [
+     {
+      "palavra": "três",
+      "onde": "cena",
+      "ve": "três latas diferentes juntas",
+      "id": "objeto.canopenpeas"
+     },
+     {
+      "palavra": "pare",
+      "onde": "animacao",
+      "ve": "a mão aberta para; a quarta lata fica de fora"
+     },
+     {
+      "palavra": "isso",
+      "onde": "modal",
+      "ve": "tristeza a menos: 15"
+     }
+    ]
+   },
+   "reacoes": [
+    {
+     "tipo": "alegria",
+     "palavra": "quinze"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 9,
+   "titulo": "extra · treinar libera os seis",
+   "fala": "Cada ingrediente posto treina a Culinária. No nível três, seis diferentes tiram trinta de tristeza.",
+   "lugar": "cenario.casaDentro:fogão@16.35,3.5",
+   "hora": [
+    19.05,
+    19.1
+   ],
+   "luz": "18 h 27 → 18 h 30; depois do pôr do sol de inverno (17 h 11), azul escuro na janela; Lampião (Aceso) na mesa e Fogão Antigo a lenha aceso, luz quente",
+   "acoes": [
+    {
+     "acao": "Loot:high",
+     "palavra": "posto",
+     "alvo": "panela@16.9,2.9"
+    },
+    {
+     "acao": "Making_Surface",
+     "de": 2,
+     "alvo": "lata nas mãos"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": "Base.CannedPotatoOpen"
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "alto",
+    "excecao": null,
+    "texto": "do alto: ele no fogão, a fila de latas usadas e a cozinha em volta"
+   },
+   "objetos": [
+    {
+     "id": "movel.fixtures_counters_01_45"
+    },
+    {
+     "id": "movel.appliances_cooking_01_17",
+     "onde": "parede@17,3",
+     "estado": "a lenha, aceso"
+    },
+    {
+     "id": "objeto.cookingpotsoup_ground",
+     "onde": "fogao@16.9,2.9",
+     "estado": "cheio"
+    },
+    {
+     "id": "objeto.canopencorn",
+     "onde": "bancada@15.2,2.85",
+     "estado": "aberta e vazia: já foi para a panela"
+    },
+    {
+     "id": "objeto.canopenpeas",
+     "onde": "bancada@15.35,3",
+     "estado": "aberta e vazia: já foi para a panela"
+    },
+    {
+     "id": "objeto.canopentomatoes",
+     "onde": "bancada@15.5,2.85",
+     "estado": "aberta e vazia: já foi para a panela"
+    },
+    {
+     "id": "objeto.canopencarrots",
+     "onde": "bancada@15.6,3",
+     "estado": "aberta e vazia: já foi para a panela"
+    },
+    {
+     "id": "objeto.canopenpotatoes",
+     "onde": "mão esquerda"
+    },
+    {
+     "id": "objeto.cabbage_ground",
+     "onde": "bancada@15,3",
+     "estado": "o que sobrou do corte: o sexto ingrediente"
+    },
+    {
+     "id": "objeto.lantern_hurricane",
+     "onde": "mesa@18.7,5.65",
+     "estado": "aceso"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "treina",
+     "numeros": [
+      "3",
+      "30"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg",
+     "causa": "o ingrediente cai na panela"
+    },
+    {
+     "id": "som.jogo_b42_player_cooking_boiling_ogg",
+     "causa": "o ensopado ferve no fogão",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "prato-xp",
+     "prato-limite-nivel"
+    ],
+    "conta": "nível 3 em diante: 6 × −5 = −30"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "passagem de tempo: o ensopado já encheu"
+   },
+   "passagem": "passagem de tempo",
+   "fontes": [
+    {
+     "id": "objeto.lantern_hurricane",
+     "acesa": true
+    },
+    {
+     "id": "movel.appliances_cooking_01_17",
+     "acesa": true
+    }
+   ],
+   "exemplo": {
+    "tipo": "numero",
+    "partes": [
+     {
+      "palavra": "três",
+      "onde": "modal",
+      "ve": "Culinária no nível 3"
+     },
+     {
+      "palavra": "diferentes",
+      "onde": "cena",
+      "ve": "as latas diferentes já usadas",
+      "id": "objeto.canopenpeas"
+     },
+     {
+      "palavra": "tiram",
+      "onde": "modal",
+      "ve": "tristeza a menos: 30"
+     }
+    ]
+   },
+   "reacoes": [
+    {
+     "tipo": "alegria",
+     "palavra": "trinta"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "reacoes",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 10,
+   "titulo": "fecho · resumo e pergunta",
+   "fala": "Resumindo: varie o ensopado e, com Culinária zero, pare no terceiro ingrediente.",
+   "lugar": "cenario.casaDentro:mesa@17.2,6",
+   "hora": [
+    19.2,
+    19.25
+   ],
+   "luz": "18 h 36 → 18 h 42; depois do pôr do sol de inverno (17 h 11), azul escuro na janela; Lampião (Aceso) na mesa e Fogão Antigo a lenha aceso, luz quente",
+   "acoes": [
+    {
+     "acao": "Loot",
+     "palavra": "varie",
+     "alvo": "mesa@17.95,5.95",
+     "larga": {
+      "item": "Base.StewBowl",
+      "mao": "L",
+      "onde": "mesa@17.95,5.95"
+     }
+    },
+    {
+     "acao": "Emote:stop",
+     "palavra": "pare",
+     "alvo": "camera"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": "Base.StewBowl"
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto: a tigela, as três latas e ele"
+   },
+   "objetos": [
+    {
+     "id": "movel.furniture_tables_high_01_8"
+    },
+    {
+     "id": "objeto.bowlsoup_ground",
+     "onde": "mesa@17.95,5.95",
+     "estado": "entra ao pousar"
+    },
+    {
+     "id": "objeto.canopencorn",
+     "onde": "mesa@18.3,5.8",
+     "estado": "aberta"
+    },
+    {
+     "id": "objeto.canopenpeas",
+     "onde": "mesa@18.47,6",
+     "estado": "aberta"
+    },
+    {
+     "id": "objeto.canopenpotatoes",
+     "onde": "mesa@18.64,5.8",
+     "estado": "aberta"
+    },
+    {
+     "id": "objeto.lantern_hurricane",
+     "onde": "mesa@18.7,5.65",
+     "estado": "aceso"
+    },
+    {
+     "id": "movel.appliances_cooking_01_17",
+     "onde": "parede@17,3",
+     "estado": "a lenha, aceso"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "varie",
+     "numeros": [
+      "0"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_campfire_wav",
+     "causa": "a lenha estala no Fogão Antigo",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "corte: volta para a mesa",
+   "fato": {
+    "ids": [
+     "prato-variedade",
+     "prato-limite-nivel"
+    ],
+    "conta": "sem conta nova"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "muda de lugar: do fogão para a mesa"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "objeto.lantern_hurricane",
+     "acesa": true
+    },
+    {
+     "id": "movel.appliances_cooking_01_17",
+     "acesa": true
+    }
+   ],
+   "exemplo": {
+    "tipo": "recap",
+    "partes": [
+     {
+      "palavra": "varie",
+      "onde": "cena",
+      "ve": "três latas diferentes ao lado do prato",
+      "id": "objeto.canopenpeas"
+     },
+     {
+      "palavra": "pare",
+      "onde": "animacao",
+      "ve": "a mão aberta para"
+     }
+    ]
+   },
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 11,
+   "titulo": "fecho · pergunta e aceno",
+   "fala": "O que vai no seu? Manda pra quem só põe milho.",
+   "lugar": "cenario.casaDentro:mesa@17.2,6",
+   "hora": [
+    19.25,
+    19.3
+   ],
+   "luz": "18 h 39 → 18 h 42; depois do pôr do sol de inverno (17 h 11), azul escuro na janela; Lampião (Aceso) na mesa e Fogão Antigo a lenha aceso, luz quente",
+   "acoes": [
+    {
+     "acao": "Emote:wavehi",
+     "palavra": "Manda",
+     "alvo": "camera"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "sobe",
+    "excecao": null,
+    "texto": "sobe dele até a cozinha inteira e segura"
+   },
+   "objetos": [
+    {
+     "id": "movel.furniture_tables_high_01_8"
+    },
+    {
+     "id": "objeto.bowlsoup_ground",
+     "onde": "mesa@17.95,5.95",
+     "estado": "servida em T10"
+    },
+    {
+     "id": "objeto.canopencorn",
+     "onde": "mesa@18.3,5.8",
+     "estado": "aberta"
+    },
+    {
+     "id": "objeto.canopenpeas",
+     "onde": "mesa@18.47,6",
+     "estado": "aberta"
+    },
+    {
+     "id": "objeto.canopenpotatoes",
+     "onde": "mesa@18.64,5.8",
+     "estado": "aberta"
+    },
+    {
+     "id": "objeto.lantern_hurricane",
+     "onde": "mesa@18.7,5.65",
+     "estado": "aceso"
+    },
+    {
+     "id": "movel.appliances_cooking_01_17",
+     "onde": "parede@17,3",
+     "estado": "a lenha, aceso"
+    },
+    {
+     "id": "zumbi.traje_postal_m",
+     "onde": "fora@19,1.6",
+     "estado": "passa andando pelo quintal"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "seu",
+     "numeros": [],
+     "nivel": "C"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_campfire_wav",
+     "causa": "a lenha estala no Fogão Antigo",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "T10.fim",
+   "fato": {
+    "ids": [],
+    "conta": "nenhum: pergunta"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "mesma pose e mesmo lugar: a câmera continua"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "objeto.lantern_hurricane",
+     "acesa": true
+    },
+    {
+     "id": "movel.appliances_cooking_01_17",
+     "acesa": true
+    }
+   ],
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "seu",
+      "onde": "cena",
+      "ve": "a tigela de ensopado servida",
+      "id": "objeto.bowlsoup_ground"
+     }
+    ]
+   },
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "sons",
+    "transicao"
+   ]
+  }
+ ]
+}

@@ -56,7 +56,9 @@ if T_ and PAL:
     for b in difflib.SequenceMatcher(None, [r[0] for r in ref], [h[0] for h in hyp], autojunk=False).get_matching_blocks():
         for k in range(b.size):
             iw = tok_w[b.a + k] if b.a + k < len(tok_w) else None
-            if iw and iw not in ini and (b.a + k == 0 or tok_w[b.a + k - 1] != iw): ini[iw] = hyp[b.b + k][1]
+            if iw and iw not in ini and (b.a + k == 0 or tok_w[b.a + k - 1] != iw):
+                _, tv, te, _ = hyp[b.b + k]   # silêncio medido inteiro dentro da palavra, logo no começo: ela começa no fim dele (24/12, EP65: Whisper "Cada" em 54,72 e a faixa muda de 54,78 a 55,47)
+                ini[iw] = next((fim for ini_s, fim in P if ini_s - .1 < tv < fim < te), tv)
     piores = []
     for (i, w), tv in ini.items():
         if i >= len(PAL) or i >= len(T_) or w >= len(PAL[i]) or PAL[i][w] is None: continue

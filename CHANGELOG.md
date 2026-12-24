@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-24 · bruno (Claude) · EP65 (ensopado que deixa triste): roteiro v2, cena na cozinha com o kit, voz provisória e prévia. Motor: contagem de quadros do render aproveita os iguais (`render_par.py`, com teste); corte da voz quando a última palavra da fala não casa (`tts_qwen.py`, `conferir_voz.py`); luz da janela, poeira e fumaça com nome (`mundo.js`, `engine.js`); portões não acusam mais janela do jogo como móvel, móvel 3D inteiro como peça faltando nem luz viva como pisca.
 - 2026-12-23 · bruno (Claude) · Motor: porta 3D não pisca mais nos vídeos de 60 fps (`pz.js`: `abrir` define os 3 eixos); EP62: porta abre na hora na T9.
 - 2026-12-23 · bruno (Claude) · EP62 final: voz do Tygas (ElevenLabs, Eleven v4), flexão levanta e pega o taco no chão (sem corte seco), tela de exercício com mais tempo, luta da T9 sem zumbi sobre corpo ou um no outro, zumbis do lado de fora encostados na porta, capa v5 e texto por rede.
 - EP62 (23/12, revisores): flexão sem entrar no chão (kit: exercício de chão sem afastar a mão do rosto; contato das mãos em `AJUSTE_CLIP`), colchonete sob o corpo, modais que crescem a cada palavra (`h.cresce`), telas de exercício maiores com cursor e clique (escolhe Agachamentos e começa), T7 sem dor antes das 12 h.

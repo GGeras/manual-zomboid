@@ -1,0 +1,167 @@
+// EP 65 — O ensopado que deixa triste — cenas 3D. Roteiro: roteiros/ep65-pratos-evoluidos.md; decupagem: ep65.tomadas.json (12 tomadas).
+// Lugar: a cozinha da casaDentro do Sandbox, anoitecer de inverno, com fogão a lenha, pia sob a janela, bancada à direita, estante de latas e mesa.
+// Tudo que tem item em cima é móvel 3D (assets/tiles/moveis3d.json): o desenho plano do mapa escondia o que fica no tampo (EP64).
+import { THREE, PZ, S, scene, U, puff } from './engine.js';
+import { camOn, sombras, umaLuz } from './cenarios.js';
+import { aberturaFogueira, prepararAbertura } from './animacoes.js';
+import { montarSandbox } from './cena.js';
+import { rodar, palavra, cabe, prepara, seq, maos, hora, luz, som, cenario, sm, mundoDoJogo, lampiao, aceno, zumbiAnda, tamanho, TAM_K, PLANO } from './tomada.js';
+import { zumbiDoTraje } from './extra/zumbis.js';
+import { tremorFogo } from './mundo.js';
+const { lerp, clamp } = U;
+const ler = url => fetch(url, { cache: 'no-store' }).then(r => r.json());
+
+[...scene.children].forEach(c => { if (!c.isLight) c.visible = false; });
+await prepararAbertura(); window.EP.abertura = aberturaFogueira;
+prepara('s_idle', 's_lootmid', 's_loothigh', 's_idledrinkcookingpot', 's_idleslicingfood_surface', 's_fillpot', 's_idlemaking_surface', 's_emoteno', 's_emotestop', 's_emotethumbsdown', 's_emotewavehi', 'z_walk');
+
+// ---------- lugar ----------
+const catalogo = Object.fromEntries((await ler('./catalogo/catalogo.json')).itens.map(i => [i.id, i]));
+const CENA = await ler('./assets/sandbox/casaDentro.cena.json');
+delete CENA.clima;
+const SAI = ['l1', 'l2', 'l55', 'l58', 'l66', 'l67', 'l68', 'l69', 'l80', 'l92', 'l20', 'l24', 'l27', 'l31', 'l37', 'l38', 'l32', 'l33', 'l34', 'l35', 'l39', 'l40', 'l41', 'l42', 'l43', 'l44', 'l45', 'l46', 'l47', 'l48', 'l49', 'l50', 'l70', 'l82', 'l83', 'l84', 'l85', 'l86', 'l124', 'l163'];
+CENA.objetos = CENA.objetos.filter(o => !/^(animal|personagem|zumbi)\./.test(o.item) && !SAI.includes(o.uid));
+const novo = (uid, item, x, z, y = 0, giro = 0, o = {}) => CENA.objetos.push({ uid, item, categoria: item.split('.')[0], x, z, andar: 0, rot: 0, w: 1, d: 1, giro: [0, giro, 0], ...(y ? { y } : {}), ...o });
+novo('jan18', 'movel.fixtures_windows_01_16', 18, 3, 0, 0, { rot: 1 });
+novo('fogao', 'movel.appliances_cooking_01_17', 17, 3); novo('banc20', 'movel.fixtures_counters_01_45', 20, 3); novo('estante', 'movel.furniture_shelving_01_26', 15, 6, 0, 0, { rot: 3, w: 2 });
+// parede oeste da cozinha inteira, como no jogo (o mapa a guardava cortada); ela fica atrás dele em toda câmera
+CENA.paredes.forEach(p => { if (p.x === 15 && p.lado === 'o' && p.z >= 3 && p.z < 8) delete p.corte; });
+const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 });
+const P = (x, z, y = 0) => new THREE.Vector3(X0 + x + .5, y, Z0 + z + .5);   // o mapa centra o objeto no ladrilho (+.5)
+const porUid = uid => MAPA.C.G.children.find(o => o.userData.uid === uid);
+
+// móveis em 3D no lugar do desenho plano: mesmo modelo e mesma textura do jogo
+const M3 = await ler('./assets/tiles/moveis3d.json'), TEX = {};
+const movel = async (uid, sprite, cx, cz, rot = 0) => { const it = M3.itens[sprite], m = M3.modelos[it.m];
+  const tex = TEX[it.m] ||= await new THREE.TextureLoader().loadAsync(m.tex); tex.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.MeshBasicMaterial({ map: tex, alphaTest: .5, side: THREE.DoubleSide }), g = new THREE.Group(), b3 = new THREE.Group(); b3.userData.h = 1; g.userData.h = 1;
+  for (const [w, h, p, x, y, z, faces] of m.caixas) { const cx = new THREE.BoxGeometry(w, h, p).translate(x, y, z), uv = cx.attributes.uv;
+    faces.forEach(([u0, v0, u1, v1], f) => { for (let i = f * 4; i < f * 4 + 4; i++) uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), v0 + uv.getY(i) * (v1 - v0)); });
+    const me = new THREE.Mesh(cx, mat); me.castShadow = me.receiveShadow = true; g.add(me); }
+  g.rotation.y = it.base * Math.PI / 2 - rot * Math.PI / 2; b3.add(g); b3.position.copy(P(cx, cz)); scene.add(b3); umaLuz(b3); sombras(b3);
+  const plano = porUid(uid); if (plano) { plano.visible = false; plano.userData.fora = true; }
+  b3.updateMatrixWorld(true); const cx3 = new THREE.Box3().setFromObject(b3); b3.userData.tile = sprite; b3.userData.pecas3d = it.m.split('+').map(k => k.split('@')[0]).filter(k => k !== sprite); b3.userData.h = cx3.max.y; b3.userData.uid3 = uid; return b3; };
+const FOGAO = await movel('fogao', 'appliances_cooking_01_17', 17, 3), T_FOGAO = .896, T_BANC = .864, T_MESA = .736, T_EST = .859;
+for (const [u, s, x, z, r] of [['l18', 'fixtures_counters_01_44', 15, 3, 0], ['l19', 'fixtures_counters_01_45', 16, 3, 0], ['l21', 'fixtures_counters_01_45', 18, 3, 0], ['l22', 'fixtures_counters_01_45', 19, 3, 0], ['banc20', 'fixtures_counters_01_45', 20, 3, 0], ['l29', 'fixtures_counters_01_45', 15, 4, 3],
+  ['l23', 'fixtures_sinks_01_22', 18, 3, 0], ['l25', 'appliances_refrigeration_01_0', 21, 3, 0], ['l26', 'fixtures_counters_01_26', 16, 3, 0], ['l28', 'fixtures_counters_01_26', 19, 3, 0], ['l36', 'furniture_tables_high_01_8', 18.5, 6, 0], ['estante', 'furniture_shelving_01_26', 15, 6.5, 3]]) await movel(u, s, x, z, r);
+
+// ---------- itens (malhas do jogo): cada tomada mostra os seus ----------
+for (const l of ['Food', 'Cooking', 'CookingWeapon', 'LightSource']) await PZ.addModelos((await import(`./assets/pz/itens/${l}.js`)).default);
+const TAM = await ler('../plataforma/app/src/sandbox/tamanhos.json'), ITENS = {}, GI = MAPA.C.G;
+const poeItem = (uid, malha, x, z, y, giro = 0, cat = malha) => { const m = PZ.itemModel(malha), alvo = TAM.itens[malha] || TAM.models[malha], g = new THREE.Group();
+  if (tamanho(malha)) { const t = new THREE.Box3().setFromObject(m, true).getSize(new THREE.Vector3()); m.scale.multiplyScalar(tamanho(malha) * TAM_K / Math.max(t.x, t.y, t.z)); }   // tamanho do jogo, igual ao da mão
+  else if (alvo) { const t = new THREE.Box3().setFromObject(m, true).getSize(new THREE.Vector3()); m.scale.setScalar(alvo / Math.max(t.x, t.y, t.z)); }
+  g.add(m); g.rotation.y = giro * Math.PI / 180; g.position.set(x + .5 - .5, 0, z); GI.add(g); g.updateMatrixWorld(true); const w = P(x, z), b = new THREE.Box3();
+  const l = g.position; GI.worldToLocal(l.copy(w)); g.updateMatrixWorld(true); b.setFromObject(g, true); l.y += y - b.min.y; g.updateMatrixWorld(true); g.userData.uid = uid; g.userData.item = cat; g.visible = false; ITENS[uid] = g; return g; };
+const MI = 'canopencorn', ER = 'canopenpeas', TO = 'canopentomatoes', CE = 'canopencarrots', BA = 'canopenpotatoes';
+const LATA = (uid, m, x, z, y, giro = 200) => poeItem(uid, m, x, z, y, giro);
+// mesa: seis milhos em duas filas, a panela vazia, o prato servido
+[[17.9, 6.02], [18.06, 6.02], [18.22, 6.02], [17.9, 6.2], [18.06, 6.2], [18.22, 6.2]].forEach(([x, z], i) => LATA('mi' + i, MI, x, z, T_MESA, 200 + i * 23));
+poeItem('panvazia', 'cookingpotground', 18.12, 5.7, T_MESA, 30); poeItem('tigela', 'bowlsoup_ground', 17.8, 6.04, T_MESA);
+[[MI, 18.2, 5.8], [ER, 18.36, 5.96], [BA, 18.22, 6.12]].forEach(([m, x, z], i) => LATA('fim' + i, m, x, z, T_MESA, 190 + i * 40));
+const LUZ_M = poeItem('lampiao', 'lantern_hurricane', 18.7, 5.65, T_MESA); LUZ_M.visible = true;
+// fogão e bancada da esquerda
+const POT = P(16.86, 3.1, T_FOGAO + .42); poeItem('panela', 'cookingpotsoup_ground', 16.9, 2.9, T_FOGAO, 30);
+poeItem('resto', 'cabbage_ground', 15.4, 2.92, T_BANC, 40); LATA('espera4', MI, 15.62, 3.0, T_BANC); LATA('espera7', CE, 15.62, 3.0, T_BANC);
+[[MI, 15.2, 2.86], [ER, 15.34, 3.02], [TO, 15.42, 2.86], [CE, 15.62, 3.02]].forEach(([m, x, z], i) => LATA('uso' + i, m, x, z, T_BANC, 200 + i * 31)); poeItem('uso5', 'cabbage_ground', 15.0, 3.05, T_BANC, 70);
+// bancada da direita
+poeItem('repolho', 'cabbage_ground', 19.29, 3.0, T_BANC, 20);
+[[MI, 19.55, 2.84], [ER, 19.66, 3.02], [TO, 19.77, 2.84], [CE, 19.88, 3.02], [BA, 19.99, 2.84]].forEach(([m, x, z], i) => LATA('seis' + i, m, x, z, T_BANC, 200 + i * 27));
+LATA('tres0', MI, 19.74, 2.86, T_BANC); LATA('tres1', ER, 19.88, 3.0, T_BANC, 230); LATA('tres2', BA, 19.6, 3.07, T_BANC, 215); LATA('quarta', CE, 20.1, 2.8, T_BANC);
+// estante
+[['canclosedcorn', 6.0], ['canclosedpeas', 6.24], ['canclosedtomatoes', 6.48], ['canclosedchilli', 6.72], ['canclosedsoup', 6.96]].forEach(([m, z], i) => { const g = poeItem('est' + i, m, 15.24, z, T_EST, 90 + i * 17); g.visible = true; g.userData.dentro = 'furniture_shelving_01_26'; });
+[['canclosedsoup', 6.05], ['canclosedcorn', 6.35], ['canclosedpeas', 6.75]].forEach(([m, z], i) => { const g = poeItem('estb' + i, m, 15.2, z, .1, 60 + i * 50); g.visible = true; g.userData.dentro = 'furniture_shelving_01_26'; });
+
+umaLuz(MAPA.C.G); sombras(MAPA.C.G); sombras(S.g); umaLuz(S.g);
+mundoDoJogo(MAPA.C.G, CENA.objetos, catalogo);
+cenario(MAPA.C.G);
+luz({ metade: 12, estacao: 'inverno' });
+lampiao(LUZ_M, { id: 'objeto.lantern_hurricane', desde: 17 }); lampiao(FOGAO, { item: 'fogueira', raio: 5 });
+FOGAO.userData.uid = 'movel.appliances_cooking_01_17'; FOGAO.name = 'fogão a lenha aceso';
+// zumbi do quintal: passa do lado de fora da janela
+const ZB = await zumbiDoTraje('Postal', scene); umaLuz(ZB.g); sombras(ZB.g); ZB.g.visible = false;
+
+// ---------- pontos ----------
+const FRENTE = Math.PI / 4, LESTE = Math.PI / 2;
+const { fechado: FE, medio: ME, aberto: AB, geral: GE } = PLANO;
+const camera = (c, x, z, h, sy = .45) => camOn(c, x, z, h, sy);
+const zoom = (lf, len, a, b) => a * Math.pow(b / a, sm(lf / len));
+const cena = (...l) => Object.keys(ITENS).forEach(u => { if (u !== 'lampiao' && !/^est/.test(u)) ITENS[u].visible = l.includes(u); });
+const E_FOG = P(16.66, 3.4), R_FOG = 2.6, E_PIA = P(17.98, 3.34), R_PIA = 3.1, E_BAN = P(19.0, 3.47), E_BAN8 = P(19.27, 3.47), R_BAN = 2.6, E_MESA = P(17.33, 5.98), E_COME = P(17.12, 6.12), R_COME = LESTE + .2, E_EST = P(15.84, 6.5), R_EST = -.95;
+const EM = (uid, dy = .06) => { const p = ITENS[uid].getWorldPosition(new THREE.Vector3()), b = new THREE.Box3().setFromObject(ITENS[uid]); p.y = b.max.y - .02 + (dy - .06); return p; };
+const A6 = EM('mi3'), A8 = EM('tres2'), A10 = EM('tigela'), AEST = P(15.29, 6.74, T_EST + .08);
+const MIN = ['mi0', 'mi1', 'mi2'], MID6 = ['mi4', 'mi5'], OP = { novo: true, semGesto: true, semGiro: true, ancora: true };
+// começo do clipe para a mão tocar o alvo no quadro q (contato = quadro medido do clipe)
+const toca = (q, contato, vel, q0 = 0) => Math.max(0, Math.round(q - (contato - q0) / vel));
+const MID = 64, ALTA = 62, OL = 'player_cooking_add_item_in_recipe_01';
+let VAPOR = 0;
+const vapor = k => { VAPOR = k; };
+const zumbiFora = (lf, x0, x1) => zumbiAnda(ZB, P(x0, 1.6), P(x1, 1.6), lf, .02);
+
+const TOMADAS = [
+  // T0 gancho: come o ensopado direto da panela, com as seis latas vazias na frente; a câmera desce do alto
+  (lf, f, len, c) => { hora(17.8, 17.85); cena(...MIN, 'mi3', ...MID6); zumbiFora(lf, 16.6, 20.4);
+    seq(lf, f, E_COME, R_COME, [[0, 'Eat:pot', { vel: .55, q0: 6 }]], OP);
+    maos({ R: 'cookingpotsoup_ground' }); som('PZ_Eating', { q: 20, causa: 'S', motivo: 'ele come o ensopado', db: -18 });
+    const h = lf < 48 ? lerp(ME * 2.5, ME * 2.4, lf / 48) : zoom(lf - 48, 70, ME * 2.4, ME * .95), k = sm((lf - 40) / 78);
+    camera(c, lerp(E_MESA.x + 1, E_MESA.x + .35, k), lerp(E_MESA.z - .6, E_MESA.z, k), h); },
+  // T1: corta o repolho; os outros cinco ingredientes esperam em fila
+  (lf, f, len, c) => { hora(17.9, 17.95); cena('repolho', 'seis0', 'seis1', 'seis2', 'seis3', 'seis4');
+    seq(lf, f, E_BAN, R_BAN, [[0, 'TA:SliceFood_Surface', { vel: .8, loop: true }]], OP);
+    maos({ R: 'knife' }); [10, 48, 86, 124, 162].forEach(q => { if (q < len - 52) som('PZ_FoodSlicing', { q, causa: 'S', motivo: 'corte da faca', db: -20 }); });
+    camera(c, E_BAN.x + .25, E_BAN.z - .1, zoom(lf, len, FE * 1.12, FE * 1)); },
+  // T2: enche a panela na torneira
+  (lf, f, len, c) => { hora(18, 18.05); cena();
+    seq(lf, f, E_PIA, R_PIA, [[0, 'Fill_container_tap:pot', { vel: .5, loop: true }]], OP);
+    maos({ R: 'cookingpot' }); som('PZ_GetWater', { q: 6, causa: 'S', motivo: 'a água cai na panela', db: -18 });
+    camera(c, E_PIA.x + .1, E_PIA.z, zoom(lf, len, ME * 1.13, ME * 1.07)); },
+  // T3: as ervilhas entram na panela
+  (lf, f, len, c) => { hora(18.2, 18.25); cena('panela', 'resto'); vapor(1); const q = palavra(3, 'ingrediente') + 6;
+    seq(lf, f, E_FOG, R_FOG, [[0, 's_idle', { loop: true }], [toca(q, ALTA, .9, 20), 'Loot:high', { vel: .9, q0: 20, mis: 14, alvo: POT, mao: 'L' }], [q + 26, 'Making_Surface', { vel: .6, mis: 22, loop: true }]], OP);
+    maos({ L: ER }); som(OL, { q, causa: 'S', motivo: 'as ervilhas caem na panela', db: -18 });
+    camera(c, E_FOG.x + .15, E_FOG.z - .1, zoom(lf, len, FE * 1.12, FE * .98)); },
+  // T4: prepara a lata e põe mais um milho
+  (lf, f, len, c) => { hora(18.3, 18.35); cena('panela', 'espera4', 'resto'); vapor(1); const q = palavra(4, 'segundo') + 6;
+    seq(lf, f, E_FOG, R_FOG, [[0, 'Making_Surface', { vel: .7, loop: true }], [toca(q, ALTA, 1, 24), 'Loot:high', { vel: 1, q0: 24, mis: 14, alvo: POT, mao: 'L' }], [q + 26, 'Making_Surface', { vel: .6, mis: 22, loop: true }]], OP);
+    maos({ L: MI }); som(OL, { q, causa: 'S', motivo: 'o segundo milho cai na panela', db: -18 });
+    camera(c, E_FOG.x + .3, E_FOG.z, zoom(lf, len, ME * 1.15, ME * 1.09)); },
+  // T5: a sexta lata fecha a conta
+  (lf, f, len, c) => { hora(18.45, 18.5); const q = palavra(5, 'milhos') + 4, td = cabe(palavra(5, 'Triste') - 6, 's_emotethumbsdown', len, 1); cena(...MIN, ...MID6, 'panvazia', ...(lf >= q ? ['mi3'] : []));
+    seq(lf, f, E_MESA, LESTE - .2, [[0, 's_idle', { loop: true }], [toca(q, MID, 1, 30), 'Loot', { vel: 1, q0: 30, mis: 12, alvo: A6, mao: 'L' }], [q + 14, 's_idle', { mis: 18, loop: true }], [td, 's_emotethumbsdown', { vel: 1, mis: 14 }]], OP);
+    maos({ L: MI }, [{ q, mao: 'L', larga: MI }]);
+    camera(c, E_MESA.x + .5, E_MESA.z + .05, zoom(lf, len, ME * 1.72, ME * 1.64), .5); },
+  // T6: vai pegar mais uma lata diferente e desiste
+  (lf, f, len, c) => { hora(18.6, 18.65); cena(); const tn = cabe(palavra(6, 'Não') - 6, 's_emoteno', len, 1);
+    seq(lf, f, E_EST, lerp(R_EST, FRENTE - .35, sm((lf - tn + 10) / 24)), [[0, 'Loot', { vel: .88, q0: 26, alvo: AEST, mao: 'L' }], [Math.max(38, tn - 18), 's_idle', { mis: 15, loop: true }], [tn, 's_emoteno', { vel: .8, mis: 14 }]], OP);
+    maos({}); camera(c, E_EST.x - .24, E_EST.z + .1, zoom(lf, len, ME * 1.56, ME * 1.48)); },
+  // T7: o quarto ingrediente
+  (lf, f, len, c) => { hora(18.7, 18.75); cena('panela', 'espera7', 'resto'); vapor(1); const q = palavra(7, 'quarto') + 8;
+    seq(lf, f, E_FOG, R_FOG, [[0, 'Making_Surface', { vel: .7, loop: true }], [toca(q, ALTA, 1.05, 30), 'Loot:high', { vel: 1.05, q0: 30, mis: 12, alvo: POT, mao: 'L' }], [q + 16, 'Making_Surface', { vel: .6, mis: 15, loop: true }]], OP);
+    maos({ L: TO }); som(OL, { q, causa: 'S', motivo: 'o tomate cai na panela', db: -18 });
+    camera(c, E_FOG.x + .25, E_FOG.z - .1, zoom(lf, len, FE * .92, FE * .83)); },
+  // T8: a terceira lata entra na fila e ele faz o gesto de parar
+  (lf, f, len, c) => { hora(18.8, 18.85); const q = palavra(8, 'ponha') - 6, tp = Math.max(q + 30, cabe(palavra(8, 'pare') - 6, 's_emotestop', len, 1.2)); cena('tres0', 'tres1', 'quarta', ...(lf >= q ? ['tres2'] : []));
+    seq(lf, f, E_BAN8, lerp(R_BAN, FRENTE + .5, sm((lf - tp + 4) / 24)), [[0, 's_idle', { loop: true }], [toca(q, MID, .8, 30), 'Loot', { vel: .8, q0: 30, mis: 12, alvo: A8, mao: 'L' }], ...(tp - q > 24 ? [[q + 8, 's_idle', { mis: 16, loop: true }]] : []), [tp, 's_emotestop', { vel: 1.2, mis: 22 }]], OP);
+    maos({ L: BA }, [{ q, mao: 'L', larga: BA }]);
+    camera(c, E_BAN8.x + .2, E_BAN8.z, zoom(lf, len, FE * 1.13, FE * 1.04)); },
+  // T9: o sexto ingrediente diferente entra na panela
+  (lf, f, len, c) => { hora(19.05, 19.1); cena('panela', 'uso0', 'uso1', 'uso2', 'uso3', 'uso5'); vapor(1.1); const q = palavra(9, 'posto') + 6;
+    seq(lf, f, E_FOG, R_FOG, [[0, 's_idle', { loop: true }], [toca(q, ALTA, 1.1, 30), 'Loot:high', { vel: 1.1, q0: 30, mis: 12, alvo: POT, mao: 'L' }], [q + 18, 'Making_Surface', { vel: .6, mis: 18, loop: true }]], OP);
+    maos({ L: BA }); som(OL, { q, causa: 'S', motivo: 'a batata cai na panela', db: -18 }); camera(c, E_FOG.x + .3, E_FOG.z + .1, zoom(lf, len, ME * 1.72, ME * 1.6), .5); },
+  // T10: serve o prato certo
+  (lf, f, len, c) => { hora(19.2, 19.25); const q = palavra(10, 'varie') + 10, tp = cabe(palavra(10, 'pare') - 6, 's_emotestop', len, 1.25); cena('fim0', 'fim1', 'fim2', ...(lf >= q ? ['tigela'] : []));
+    seq(lf, f, E_MESA, lerp(LESTE - .1, FRENTE + .3, sm((lf - q - 30) / 40)), [[0, 's_idle', { loop: true }], [toca(q, MID, 1, 30), 'Loot', { vel: 1, q0: 30, mis: 14, alvo: A10, mao: 'L' }], [q + 14, 's_idle', { mis: 18, loop: true }], [tp, 's_emotestop', { vel: 1.25, mis: 14 }]], OP);
+    maos({ L: 'bowlsoup_ground' }, [{ q, mao: 'L', larga: 'bowlsoup_ground' }]);
+    camera(c, E_MESA.x + .3, E_MESA.z + .05, zoom(lf, len, FE * 1.4, FE * 1.28)); },
+  // T11: pergunta e acena; a câmera sobe até a cozinha inteira
+  (lf, f, len, c) => { hora(19.25, 19.3); cena('fim0', 'fim1', 'fim2', 'tigela'); zumbiFora(lf, 20.4, 16.6); const tm = cabe(palavra(11, 'Manda') - 4, 's_emotewavehi', len);
+    seq(lf, f, E_MESA, FRENTE + .3, [[-20, 's_idle', { loop: true }], [tm, 's_emotewavehi', { mis: 14 }]], OP);
+    maos({}); if (lf >= tm) aceno();
+    const t0 = len - 62; camera(c, lerp(E_MESA.x + .3, E_MESA.x + .8, sm((lf - t0) / 60)), E_MESA.z + .05, lf < t0 ? lerp(FE * 1.28, FE * 1.26, lf / t0) : lerp(FE * 1.26, AB * 1.35, sm((lf - t0) / 58))); },
+];
+rodar(TOMADAS.map(fn => (lf, f, len, c) => { VAPOR = 0; ZB.g.visible = false; fn(lf, f, len, c); }), {
+  antes: f => { ZB.g.visible = false; MAPA.atualizar?.(f); },
+  // fogão fechado: a luz do fogo no jogo é firme (IsoFire); sem o tremor da fogueira aberta
+  depois: f => { scene.children.forEach(o => { if (o.isPointLight && o.userData.fonte === 'fogueira') o.intensity /= tremorFogo(f); });
+    if (VAPOR) for (let i = 0; i < 3; i++) { const n = Math.floor((f + i * 14) / 42); puff(POT.x, POT.y - .02, POT.z, (f + i * 14) % 42, { n: 3, seed: 11 + n * 7 + i, life: 42, spread: .07, rise: .5, size: .045, color: '#d8d4cc', op: .24 * VAPOR }); } } });
+window.__E65 = { P, porUid, ITENS, POT, A6, A8, A10, AEST, THREE, S, scene, PZ, MAPA, FOGAO, ZB };

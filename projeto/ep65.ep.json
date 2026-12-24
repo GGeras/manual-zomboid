@@ -1,0 +1,137 @@
+{
+ "_ajuda": "EP65 (rascunho). Prévia: ferramentas/previa.bat 65",
+ "num": 65,
+ "nome": "Ensopado que deixa triste",
+ "vo": "audio/n65.mp3",
+ "vo_db": 1.5,
+ "musica": "where_is_everyone",
+ "musica_lufs": -33,
+ "sfx": [
+  [
+   "campfire",
+   {
+    "f": 0,
+    "dt": 0
+   },
+   -30,
+   {
+    "ate": {
+     "c": 11,
+     "k": 1
+    },
+    "fin": 0.8,
+    "fout": 1
+   }
+  ]
+ ],
+ "pausas": [
+  1.2,
+  0.8,
+  1.2,
+  0.8,
+  0.6,
+  1.2,
+  0.8,
+  0.8,
+  0.8,
+  1.2,
+  0.8,
+  0.8
+ ],
+ "fatos": [
+  "prato-repetido",
+  "ted-tri-limiar",
+  "cozinha-panela",
+  "prato-menu",
+  "prato-variedade",
+  "prato-limite-nivel",
+  "prato-xp",
+  "tri-acoes-lentas"
+ ],
+ "roteiro": "[curioso] Seis latas de milho no ensopado. Você comeu tudo e ficou mais triste. Por quê?\n\n[calmo] Primeiro, o básico: o ensopado você monta na panela, com até seis ingredientes.\nEncha uma panela com água, clique nela com o botão direito e escolha Criar Ensopado. Depois, leve ao fogo.\n\n[sério] E o humor? No começo, cada ingrediente diferente tira cinco de tristeza.\nSó que repetir estraga. O segundo milho não muda nada. Do terceiro em diante, cada um põe tristeza.\nPor isso, seis milhos dão vinte e cinco de tristeza. Acima de vinte, você fica Triste, e suas ações passam a demorar mais.\nEntão é só variar até seis? Não, se a sua Culinária for zero. Ela é a habilidade de cozinhar.\nCom zero, o quarto ingrediente diferente não ajuda. O quinto já devolve tristeza.\n\n[confiante] Então, com Culinária zero, ponha três diferentes e pare: isso tira quinze de tristeza.\nCada ingrediente posto treina a Culinária. No nível três, seis diferentes tiram trinta de tristeza.\n\n[animado] Resumindo: varie o ensopado e, com Culinária zero, pare no terceiro ingrediente.\nO que vai no seu? Manda pra quem só põe milho.",
+ "post": {
+  "titulo": "Ensopado que deixa triste no Project Zomboid (B42)",
+  "gancho": "Seis latas de milho no ensopado deixam você mais triste.",
+  "pontos": [
+   "Ingrediente diferente tira tristeza; do terceiro igual em diante, põe",
+   "Culinária 0: pare no terceiro ingrediente",
+   "Culinária 3: os seis diferentes valem"
+  ],
+  "pergunta": "O que vai no seu ensopado?",
+  "tags": [
+   "pzdicas",
+   "projectzomboidbr",
+   "dicasdejogos",
+   "survivalgame"
+  ],
+  "sem_sufixo": true
+ },
+ "aceitos": [
+  [
+   7,
+   8.2,
+   "EXPRESSÃO CURTA: duvida na T0",
+   "a pergunta \"Por quê?\" fecha a fala: a expressão entra na palavra e fica até o corte; a pausa já está no máximo de 1,2 s"
+  ],
+  [
+   3,
+   5.5,
+   "ROSTO TAPADO PELO ITEM",
+   "é a panela de que ele bebe (s_idledrinkcookingpot, clipe do próprio jogo): sobe à boca por instantes, como no jogo"
+  ],
+  [
+   40,
+   43.5,
+   "NÃO OLHA O ASSUNTO: T6",
+   "curvado para a estante, a cabeça fica quase em cima da lata: o ângulo medido no chão não vale; no quadro ele olha para a lata que toca"
+  ],
+  [
+   13.5,
+   21.6,
+   "TANGENTE NA CABEÇA: borda de fixtures_sinks",
+   "ele está diante da pia em que enche a panela: é o objeto da ação"
+  ],
+  [
+   21,
+   54,
+   "PISCA: location_restaurant_pizzawhirled",
+   "é o vapor da panela passando na frente da parede"
+  ],
+  [
+   40,
+   48.5,
+   "TANGENTE NA CABEÇA: borda de canclosed",
+   "são as latas da estante em que ele mexe: é o assunto da tomada"
+  ],
+  [
+   60,
+   66.5,
+   "TANGENTE NA CABEÇA: borda de location_restaurant_pizzawhirled",
+   "emenda da parede com a bancada em que ele trabalha, 9 a 12 px num plano aberto: curvado sobre a panela, a cabeça passa por ela em qualquer posição"
+  ],
+  [
+   18,
+   22,
+   "MODAL CURTA: \"ENSOPADO: COMO COMEÇAR\"",
+   "\"LEVE AO FOGO\" fica 2,2 s: são três palavras, entra na palavra dita e a pausa já está no máximo de 1,2 s"
+  ],
+  [
+   50,
+   51.5,
+   "MODAL ANTES DA PALAVRA",
+   "1 quadro além do limite (0,13 s): a peça entra em \"O quinto\" e a pausa de dentro do degrau já está no máximo de 0,8 s"
+  ],
+  [
+   57,
+   61,
+   "PERSONAGEM MAIS ESCURO QUE O FUNDO",
+   "78% (mín 80%): é o avental escuro de frente; rosto, camisa e mãos claros"
+  ],
+  [
+   69,
+   75,
+   "PERSONAGEM MAIS ESCURO QUE O FUNDO",
+   "77 a 78% (mín 80%): é o avental escuro de frente; rosto, camisa e mãos claros"
+  ]
+ ]
+}

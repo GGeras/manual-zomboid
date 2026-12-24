@@ -191,3 +191,10 @@ Origem: **P** = pedido, **A** = autoanálise.
 | 62 | Bruno | "paredes altas, portas fora da parede"; "uma coisa de cada vez" | **regras A19, P34** | Vale para qualquer cômodo, não só a academia. |
 | todos | Bruno | "certifique-se de que paredes e cenário fazem e recebem sombra" | reforço V6/L1 | Conferido no EP62: paredes com `castShadow` e `receiveShadow`; com o sol do lado da câmera a sombra cai atrás delas. |
 | todos | Claude | o meio quadro dos 60 fps deixava o giro "sujo" em qualquer objeto | **motor + regra L20** | `ep3d.js` devolve o quadro depois de desenhar; `PISCA NO VÍDEO` reprova (testado nos vídeos com a porta quebrada e no corrigido). |
+| 65 | R | T1 a T10: silêncio de 1,1 a 1,3 s entre falas do mesmo degrau | corrigido | `pausas` em 0,8 s dentro do degrau e 1,2 s entre degraus. Peça de modal que ficava curta foi para o começo da frase dela. |
+| 65 | R | T2: a modal só entrava em "Criar", 3,4 s depois do que a ficha diz | corrigido | PANELA: COM ÁGUA entra em "panela"; os outros dois passos, na palavra deles. |
+| 65 | R | T7 a T9: a lata de tomate despejada voltava cheia na mão | corrigido | A terceira lata da T8 é a de batata, que só vai para a panela na T9. |
+| 65 | P | Render: quadro igual redesenhado porque a contagem dava 1111 numa parte e 1110 na outra | **motor** | `render_par.py` arredonda uma vez só; teste em `ferramentas/test_render_par.py`. |
+| 65 | P | Voz provisória: última palavra da fala que o Whisper não casa cortava a frase | **motor** | `tts_qwen.py` usa a última palavra ouvida antes da fala seguinte; `conferir_voz.py` não conta o silêncio do começo como palavra. |
+| 65 | P | Portões acusavam a janela do jogo como móvel atravessado e a mesa 3D inteira como peça faltando | **portão** | Janela conta como parede (`ep3d.js`, `inspect.mjs`); bloco 3D diz as peças que tem (`userData.pecas3d`, `carga.mjs`). |
+| 65 | P | Despejar com a mão baixa deixava a lata dentro do caldo | reforço P3 | No fogão, `Loot:high` com o alvo acima da panela; colher em malha atravessava a borda e saiu. |

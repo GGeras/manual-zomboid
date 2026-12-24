@@ -232,7 +232,8 @@ const r = await p.evaluate(async ([TG, LJ, MASC, DADOS]) => {
 
   // ---------- PEÇA FALTANDO (A16): peças do objeto de 2+ ladrilhos do jogo (moveis.js d[dir] = [[sprite, x, y]])
   if (tiles && tiles.movelDe) { const POS = [], ch = [];
-    RAIZES.forEach(({ rz, n }) => { const L0 = lugar(rz); if (!L0) return; POS.push({ n, pr: L0.pr.uuid, x: L0.x, z: L0.z }); });
+    RAIZES.forEach(({ rz, n }) => { const L0 = lugar(rz); if (!L0) return; POS.push({ n, pr: L0.pr.uuid, x: L0.x, z: L0.z });
+      (rz.userData.pecas3d || []).forEach(nm => POS.push({ n: nm, pr: L0.pr.uuid, x: L0.x, z: L0.z })); });   // bloco 3D inteiro (moveis3d.json): um modelo só faz as peças do móvel (EP65)
     // móvel junto (desenho composto): as peças vêm da chave da textura composta (window.__TILE_NAMES) "nome,di,dj+nome,di,dj"
     const COMP = (window.__TILE_NAMES ? window.__TILE_NAMES() : []).filter(k => k.includes('+') || /,-?\d/.test(k)).map(k => k.split('+').map(s => { const [nm, di, dj] = s.split(','); return [nm, +di, +dj]; }));
     RAIZES.forEach(({ rz, n }) => { const m = rz.material && rz.material.map; if (!m || !m.userData || m.userData.ax == null || !rz.parent) return;
