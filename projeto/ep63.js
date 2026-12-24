@@ -150,7 +150,7 @@ const passos = len => { for (let q = 0; q < len - 14; q += 6) som('PZ_FootSteps_
 // ---------- a luta: do pátio para dentro da oficina, uma só, T0–T1; em "travada" ele empurra o portão, em "não" nega ----------
 const MORTE_FRENTE = { morte: 'z_deathleft' };
 // ângulo do golpe, de onde o zumbi chega e como cai: achados por busca (ninguém pisa em corpo, atravessa outro nem encosta antes da hora)
-const LUGAR_A = [[-.6, .49, 'z_death'], [-.41, .59, 'z_shotheadfallfwd'], [.75, .23, 'z_death_2'], [.18, .16, 'z_death'], [-.325, -.9, 'z_death'], [.63, .77, 'z_death_2']].map(([ang, apr, morte]) => ({ ang, apr, morte }));
+const LUGAR_A = [[-.58, .16, 'z_death'], [-.23, .49, 'z_death_2'], [.12, .9, 'z_hitdeath_uppercut'], [.47, .9, 'z_hitdeath_headright'], [-.34, -.9, 'z_deathleft'], [.52, .34, 'z_death_2']].map(([ang, apr, morte]) => ({ ang, apr, morte }));
 const A = horda({ mao: 1, tomadas: [0, 1], p0: P(11.35, 21.3), alcance: .92, estar: { gesto: 's_shove', p: P(11.2, 14.3) }, vr: .038, rumo: SUL, leque: .14, zumbis: () => [1, 2, 3, 4, 5, 6, 7, 8].map(i => Z[i]), sangue, sons, morto,
   golpes: ({ q, ini }) => { const nao = q(1, 'não') - 8, L = [...ritmo(14, q(0, 'zero'), [q(0, 'carvão'), q(0, 'forja')], 40), q(0, 'zero') + 42];   // nunca mais de 1,6 s sem golpe
    
