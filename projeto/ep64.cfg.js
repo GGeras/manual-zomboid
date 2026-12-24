@@ -23,7 +23,7 @@ window.EP = {
     gasto: { sujeira: .5 } },
   sfxDaCena: true,
   itens: [],
-  vivo: { cor: 1.15, contraste: 1.04, brilho: 1.7 },
+  vivo: { cor: 1.15, contraste: 1.04, brilho: 1.95 },
   OFF: 2.0, cauda: 30,
   pausas: [0.9, 0.8, 1.1, 1.2, 0.8, 0.8, 1.1, 1.2, 0.9, 1.2],
   T: [0.0, 6.59, 12.16, 18.4, 25.75, 32.88, 41.38, 48.63, 55.54, 63.89], END: 70.74,
@@ -33,9 +33,9 @@ window.EP = {
     { i: 0, a: 'ACHOU COGUMELO?', b: 'PODE TER VENENO', col: 'red', size: 88 },
     { i: 1, a: 'OLHAR', b: 'NÃO AJUDA', col: 'red', size: 100 },
     { i: 2, a: 'É SORTEIO', b: 'A CADA ACHADO', col: 'yellow', size: 96 },
-    { i: 3, a: 'COMEU VENENO?', b: 'SUA VIDA CAI', col: 'red', size: 92 },
+    { i: 3, a: 'MUITO VENENO?', b: 'SUA VIDA CAI', col: 'red', size: 92 },
     { i: 4, a: 'QUAL É QUAL?', b: 'O NOME ESCONDE', col: 'yellow', size: 92 },
-    { i: 5, a: 'QUEM MOSTRA', b: 'É A REVISTA', col: 'green', size: 100 },
+    { i: 5, a: 'PARA DESCOBRIR', b: 'LEIA A REVISTA', col: 'green', size: 88 },
     { i: 6, a: 'DEPOIS DE LER', b: 'A CAVEIRA APARECE', col: 'green', size: 88 },
     { i: 7, a: 'SEM REVISTA?', b: 'FAÇA UMA SALADA', col: 'green', size: 92 },
     { i: 8, a: 'MENOS VENENO', b: 'SUBA A COLETA', col: 'green', size: 92 },
@@ -60,39 +60,41 @@ window.EP = {
     // T0 gancho (A): dez achados numa fila; em "quatro", quatro acendem em roxo com a caveira, um a um, e o contador anda junto
     const t4 = na(0, 'quatro');
     tira(0, b(0, { n: COG, titulo: 'NO COMEÇO, A CADA 10 ACHADOS', cor: X, at: na(0, 'dez') }, [{ at: na(0, 'dez'), frase: `<div style="display:flex;gap:8px">${Array.from({ length: 10 }, (_, k) =>
-      `<div style="position:relative;width:67px;height:72px;border:2px solid rgba(239,229,207,.2);border-radius:8px;box-sizing:border-box;display:flex;align-items:center;justify-content:center">${k < 4 ? `<div id="e64f${k}" style="position:absolute;inset:-2px;border:3px solid ${X};border-radius:8px;background:rgba(199,125,255,.35)"></div>` : ''}<div style="position:relative">${Q.img(COG, 52)}</div>${k < 4 ? `<div id="e64c${k}" style="position:absolute;right:-4px;bottom:-6px">${Q.img(CAV, 34)}</div>` : ''}</div>`).join('')}</div>` },
+      `<div style="position:relative;width:67px;height:50px;border:2px solid rgba(239,229,207,.2);border-radius:8px;box-sizing:border-box;display:flex;align-items:center;justify-content:center">${k < 4 ? `<div id="e64f${k}" style="position:absolute;inset:-2px;border:3px solid ${X};border-radius:8px;background:rgba(199,125,255,.35)"></div>` : ''}<div style="position:relative">${Q.img(COG, 44)}</div>${k < 4 ? `<div id="e64c${k}" style="position:absolute;right:-4px;bottom:-6px">${Q.img(CAV, 28)}</div>` : ''}</div>`).join('')}</div>` },
       { conta: [{ n: COG, lab: 'COM VENENO', de: 0, ate: 4, un: 'EM 10', cor: X, fr: 10, at: na(0, 'quatro') }] }]));
     [0, 1, 2, 3].forEach(k => { const a = t4 + k * 2; ['f', 'c'].forEach(p => { M.hide('#e64' + p + k, 0); M.show('#e64' + p + k, a); }); M.kf('#e64c' + k, 'scale', [[a, 1.7], [a + 8, 1, 'softLand']]); });
-    // T1 (B): os sete tipos na mesma linha, com o mesmo risco
-    tira(1, b(1, { n: COG, titulo: '7 TIPOS DE COGUMELO', cor: B, at: na(1, 'sete') }, [{ at: na(1, 'sete'), frase: `<div style="display:flex;gap:14px">${[1, 2, 3, 4, 5, 6, 7].map(n => `<div style="width:88px;height:88px;border:2px solid rgba(239,229,207,.5);border-radius:10px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:rgba(239,229,207,.08)">${Q.img('Item_MushroomGeneric' + n, 64)}</div>`).join('')}</div>` },
-      { frase: 'MESMO RISCO', cor: B, fs: 44, at: na(1, 'sete') }]));
+    // T1 (B): os sete tipos na mesma linha; em "mesmo" os sete acendem iguais em roxo (o risco é um só)
+    tira(1, b(1, { n: COG, titulo: '7 TIPOS DE COGUMELO', cor: B, at: na(1, 'sete') }, [{ at: na(1, 'sete'), frase: `<div style="display:flex;gap:14px">${[1, 2, 3, 4, 5, 6, 7].map(n => `<div style="position:relative;width:88px;height:88px;border:2px solid rgba(239,229,207,.5);border-radius:10px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:rgba(239,229,207,.08)"><div id="e64r1${n}" style="position:absolute;inset:-2px;border:4px solid ${X};border-radius:10px;background:rgba(199,125,255,.35)"></div><div style="position:relative">${Q.img('Item_MushroomGeneric' + n, 64)}</div></div>`).join('')}</div>` }]));
+    [1, 2, 3, 4, 5, 6, 7].forEach(n => { M.hide('#e64r1' + n, 0); M.show('#e64r1' + n, na(1, 'mesmo') + n - 1); M.kf('#e64r1' + n, 'scale', [[na(1, 'mesmo') + n - 1, 1.3], [na(1, 'mesmo') + n + 6, 1, 'softLand']]); });
     // T2 (B): o mesmo tipo, dois resultados
     tira(2, b(2, { n: COG, titulo: 'O MESMO TIPO', cor: A, at: na(2, 'bom') }, [{ cel: [
-      { icone: Q.img(COG, 64), lab: 'PODE SER', val: 'BOM', cor: V, borda: V, at: na(2, 'bom') }, { s: 'OU', at: na(2, 'venenoso') - 3 },
+      { icone: Q.img(COG, 64), lab: 'PODE SER', val: 'BOM', cor: V, borda: V, at: na(2, 'bom') }, { s: '<span style="font-size:30px">OU</span>', at: na(2, 'venenoso') - 3 },
       { icone: comCaveira(COG, 64), lab: 'PODE SER', val: 'VENENOSO', cor: X, borda: X, at: na(2, 'venenoso') }], max: 340 }]));
     // T3 (B): entra o aviso, com o ícone do jogo, e a vida desce (sem escala)
     const tv = na(3, 'vida');
-    tira(3, b(3, { n: CAV, titulo: 'COMEU VENENO', cor: R, at: na(3, 'Mal-estar') }, [{ cel: [{ n: 'Mood_Nauseous', lab: 'AVISO DE DOENÇA', val: 'MAL-ESTAR', cor: X, borda: X, at: na(3, 'Mal-estar') }] },
+    tira(3, b(3, { n: CAV, titulo: 'O QUE ACONTECE', cor: R, at: na(3, 'Mal-estar') }, [{ cel: [{ n: 'Mood_Nauseous', lab: 'AVISO DE DOENÇA', val: 'MAL-ESTAR', cor: X, borda: X, at: na(3, 'Mal-estar') }], max: 340 },
       { rot: 'VIDA', at: na(3, 'vida'), frase: barra('e64v', 'VIDA', R) }]));
     M.kf('#e64v', 'scaleX', [[tv, 1], [tv + 8, 1], [tv + 30, .3, 'softLand']]);
     // T4 (C): o inventário e o nome que o jogo mostra
-    tira(4, b(4, { n: 'ui-jogo/hud/Inventory_On_128', titulo: 'INVENTÁRIO', cor: A, at: na(4, 'inventário') }, [{ frase: 'SUA LISTA DE ITENS', cor: B, fs: 34, at: na(4, 'inventário') }, { frase: `<div style="display:flex;align-items:center;gap:18px">${Q.img(COG, 64)}<div>COGUMELO DESCONHECIDO</div></div>`, cor: A, fs: 42, at: na(4, 'mostra') }]));
+    tira(4, b(4, { n: 'ui-jogo/hud/Inventory_On_128', titulo: 'INVENTÁRIO', cor: A, at: na(4, 'sua lista') }, [{ frase: 'SUA LISTA DE ITENS', cor: B, fs: 34, at: na(4, 'sua lista') }, { frase: `<div style="display:flex;align-items:center;gap:18px">${Q.img(COG, 64)}<div>COGUMELO DESCONHECIDO</div></div>`, cor: A, fs: 42, at: na(4, 'só Cogumelo') }]));
     // T5 (B): a revista e onde ela aparece, um lugar por palavra
-    tira(5, b(5, { n: REV, titulo: 'REVISTA: SOBREVIVÊNCIA NA NATUREZA', cor: V, at: na(5, 'Revista') }, [{ frase: 'LEIA PARA DESCOBRIR', cor: B, fs: 38, at: na(5, 'Revista') }, { frase: 'ONDE PROCURAR', cor: V, fs: 34, at: na(5, 'Ela') }, { cel: [
-      { n: REV, lab: 'LIVRARIA', at: na(5, 'livraria') }, { n: REV, lab: 'BIBLIOTECA', at: na(5, 'livraria') + 3 }, { n: REV, lab: 'LOJA DE CAMPING', at: na(5, 'livraria') + 6 }] }]));
+    tira(5, b(5, { n: REV, titulo: 'REVISTA: SOBREVIVÊNCIA NA NATUREZA', cor: V, at: na(5, 'Revista') }, [{ frase: `<div style="position:relative;width:750px;height:38px"><div id="e64l0" style="position:absolute;inset:0">MOSTRA QUAL TEM VENENO</div><div id="e64l1" style="position:absolute;inset:0;color:${V}">ONDE PROCURAR</div></div>`, cor: B, fs: 34, at: na(5, 'Revista') }, { cel: [
+      { n: REV, lab: 'LIVRARIA', at: na(5, 'livraria') }, { n: REV, lab: 'BIBLIOTECA', at: na(5, 'livraria') + 3 }, { n: REV, lab: 'CAMPING', at: na(5, 'livraria') + 6 }] }]));
+    M.hide('#e64l1', 0); M.hide('#e64l0', na(5, 'Ela')); M.show('#e64l1', na(5, 'Ela'));
     // T6 (B): o nome muda
-    tira(6, b(6, { n: REV, titulo: 'DEPOIS DE LER', cor: X, at: na(6, 'Cogumelo') - 6 }, [{ muda: [{ n: COG, lab: 'COGUMELO', val: 'DESCONHECIDO', at: na(6, 'Cogumelo') - 6 }, { n: CAV, lab: 'COGUMELO', val: 'VENENOSO', cor: X, at: na(6, 'caveira') }] }, { frase: 'VALE PARA OS JÁ GUARDADOS', cor: X, fs: 36, at: na(6, 'Vale') }]));
+    tira(6, b(6, { n: REV, titulo: 'NOME NO INVENTÁRIO', cor: X, at: na(6, 'ler') }, [{ muda: [{ n: COG, lab: 'COGUMELO', val: 'DESCONHECIDO', at: na(6, 'ler') }, { n: CAV, lab: 'COGUMELO', val: 'VENENOSO', cor: X, at: na(6, 'Cogumelo') }] }, { frase: 'VALE PARA OS JÁ GUARDADOS', cor: X, fs: 36, at: na(6, 'Vale') }]));
     // T7 (A): cogumelo → salada (a tigela está na cena); a caveira cai em cima da salada e denuncia
     const tc = na(7, 'caveira');
     tira(7, b(7, { n: 'Item_TZ_CraftSalat', titulo: 'TESTE SEM REVISTA', cor: X, at: na(7, 'cogumelo') }, [{ cel: [
-      { n: 'Item_MushroomGeneric5', lab: 'COGUMELO', val: 'NA TIGELA', at: na(7, 'cogumelo') }, { s: '→', cor: X, at: na(7, 'caveira') - 3 },
-      { icone: comCaveira('Item_TZ_CraftSalat', 64, 'e64sal'), lab: 'SALADA', val: '<span id="e64ven">TEM VENENO</span>', cor: X, borda: X, at: na(7, 'caveira') }], max: 340 }]));
+      { n: COG, lab: 'COGUMELO', val: 'NA TIGELA', at: na(7, 'cogumelo') }, { s: '→', cor: X, at: na(7, 'caveira') - 3 },
+      { icone: comCaveira('Item_TZ_CraftSalat', 64, 'e64sal'), lab: 'SE TEM CAVEIRA', val: '<span id="e64ven">TEM VENENO</span>', cor: X, borda: X, at: na(7, 'caveira') }], max: 340 }]));
     M.hide('#e64sal', 0); M.show('#e64sal', tc); M.kf('#e64sal', 'scale', [[tc, 2.4], [tc + 9, 1, 'softLand']]);
     // T8 (B): Coleta sobe, veneno desce e para antes do fim
     const tk = na(8, 'Coleta');
-    tira(8, b(8, { n: COG, titulo: 'HABILIDADE: COLETA', cor: V, at: na(8, 'Coleta') }, [{ frase: barra('e64k', 'COLETA', V), at: na(8, 'Coleta') }, { frase: barra('e64r', 'VENENO', X), at: tk + 14 }, { frase: 'DESCE, MAS NÃO SOME', cor: X, fs: 38, at: na(8, 'treina') }]));
+    tira(8, b(8, { n: COG, titulo: 'HABILIDADE: COLETA', cor: V, at: na(8, 'Coleta') }, [{ frase: barra('e64k', 'COLETA', V), at: na(8, 'Coleta') }, { frase: barra('e64r', 'RISCO', X), at: tk + 14 }]));
+    const nz = na(8, 'nunca'); M.kf('#e64r', 'scaleY', [[nz, 1], [nz + 5, 1.45, 'softLand'], [nz + 12, 1, 'softLand'], [nz + 17, 1.45, 'softLand'], [nz + 24, 1, 'softLand']]);   // o resto da barra pulsa: não zera
     const sobe = na(8, 'cada'); M.kf('#e64k', 'scaleX', [[tk, .06], [tk + 16, .06], [sobe + 34, .92, 'softLand']]); M.kf('#e64r', 'scaleX', [[tk, .8], [tk + 16, .8], [sobe + 34, .22, 'softLand']]);
     // T9 (C): a regra
-    b(9, { n: REV, titulo: 'COGUMELO DA MATA', cor: V, at: na(9, 'revista') }, [{ frase: 'LEIA ANTES DE COMER', cor: V, fs: 50, at: na(9, 'revista') }, { frase: 'VOCÊ ARRISCARIA UM?', cor: B, fs: 40, at: na(9, 'Você') }]);
+    b(9, { n: REV, titulo: 'COGUMELO DA MATA', cor: V, at: na(9, 'leia') }, [{ cel: [{ n: REV, lab: 'PRIMEIRO', val: 'LEIA', cor: V, borda: V, at: na(9, 'leia') }, { s: '→', cor: V, at: na(9, 'comer') - 3 }, { n: COG, lab: 'SÓ DEPOIS', val: 'COMA', at: na(9, 'comer') }], max: 340 }, { frase: 'VOCÊ ARRISCARIA UM?', cor: B, fs: 40, at: na(9, 'Você') }]);
   },
 };

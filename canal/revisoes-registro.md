@@ -202,3 +202,11 @@ Origem: **P** = pedido, **A** = autoanálise.
 | 64 | A | mão a 24 cm do lugar em que pousa a revista | reforço P3 | `ancora: true` no `seq`: o desvio do rosto não vale no contato. |
 | 64 | A | cogumelo sumia atrás da mesa depois de pego | pontual | Depois de pegar, a mão fica à altura do peito (T4) ou da barriga (T6, pose de leitura: no peito o cogumelo tapava o rosto) até ele guardar. |
 | 64 | A | mata parada, bicho cortado na borda e sob o título | pontual | Vento do jogo nas copas e no mato e folhas de outono caindo (recorte do desenho do jogo, crescem e somem aos poucos e nunca passam entre ele e a câmera); só ficam o coelho parado (T2) e o guaxinim (T3). |
+| 64 | R | salada: o cogumelo não se via entrar na tigela | reforço P5 | Segura à vista, põe na tigela (fica nela), mistura e só então vira salada; item largado aparece no destino no mesmo quadro. |
+| 64 | R | pedra cortada, flor branca e coelho morto do varal liam como falha | pontual | Três peças do mapa tiradas do episódio (l460, l293, l23). |
+| 64 | R | enjoo durava 2 s e voltava a ficar reto | reforço P14 | Clipe começa já perto da curvatura e anda mais devagar: fica curvado até a vida cair. |
+| 64 | R | cogumelo do chão pequeno | reforço K6 | Seta do kit (`setaObjeto`) nas três colheitas, chamada depois da câmera da tomada. |
+| 64 | R | "OU" da modal por cima dos cartões | pontual | Conector de texto a 30 px (o do kit, 48 px, só serve para seta). |
+| 64 | R | peça da modal antes da palavra, título repetido na modal | reforço T3, T12 | Nome novo entra em "Cogumelo Venenoso"; modal do fecho virou PRIMEIRO LEIA → SÓ DEPOIS COMA. |
+| 64 | R | cogumelo e revista na mão diferentes dos do chão e da mesa | mantido | É o modelo de mão do próprio jogo, no tamanho do jogo (P5, V10). |
+| 64 | R | três lugares da revista juntos em "livraria" | mantido | Declarado no roteiro aprovado: um por palavra deixaria o último menos de 2,5 s (T9). |

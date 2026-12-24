@@ -3,7 +3,7 @@
 // Na mesa ele fica na ponta esquerda, de 3/4 para a câmera: o tampo sai para a direita do quadro e nada tapa o corpo.
 import { THREE, PZ, S, scene, U } from './engine.js';
 import { camOn, sombras, umaLuz, neblina } from './cenarios.js';
-import { aberturaFogueira, prepararAbertura } from './animacoes.js';
+import { aberturaFogueira, prepararAbertura, setaObjeto } from './animacoes.js';
 import { montarSandbox } from './cena.js';
 import { rodar, palavra, cabe, prepara, seq, maos, hora, luz, som, cenario, junto, sm, mundoDoJogo, bichoDoJogo, poe, aceno, encosta, PLANO } from './tomada.js';
 import { passa } from './passante.js';
@@ -19,8 +19,8 @@ prepara('s_idle', 's_forage', 's_lootlow', 's_lootmid', 's_making', 's_read', 's
 const catalogo = Object.fromEntries((await ler('./catalogo/catalogo.json')).itens.map(i => [i.id, i]));
 const CENA = await ler('./assets/sandbox/floresta.cena.json');
 delete CENA.clima;
-// sem bicho nem gente soltos do mapa; a faca, a carne e a bússola saem do tampo para dar lugar à cesta, à tigela e à revista; a machadinha do toco e o rifle do banco também (sem apoio medido)
-CENA.objetos = CENA.objetos.filter(o => !/^(animal|personagem|zumbi)\./.test(o.item) && !['l6', 'l7', 'l8', 'l18', 'l21'].includes(o.uid));
+// sem bicho nem gente soltos do mapa; a faca, a carne e a bússola saem do tampo para dar lugar à cesta, à tigela e à revista; a machadinha do toco e o rifle do banco também (sem apoio medido); coelho do varal, flor branca e pedra cortada (revisores, 24/12): liam como falha
+CENA.objetos = CENA.objetos.filter(o => !/^(animal|personagem|zumbi)\./.test(o.item) && !['l6', 'l7', 'l8', 'l18', 'l21', 'l23', 'l293', 'l442', 'l460'].includes(o.uid));
 // o que tapa o assunto sai do corredor entre ele e a câmera (+x+z): árvore até 15 m, moita até 5 m; o fundo da mata fica
 const FICA_VEG = ['l439', 'l39', 'l17'];
 const abre = (cx, cz, lado = 3.6) => { CENA.objetos = CENA.objetos.filter(o => { if (FICA_VEG.includes(o.uid) || !/^vegetacao\.(arvore|f_|e_)/.test(o.item)) return true;
@@ -34,14 +34,14 @@ novo('c4', 'objeto.mushroomgeneric4', 20, 29.4, 40);
 if (catalogo['vegetacao.d_floorleaves_1_11']) novo('cfolhas', 'vegetacao.d_floorleaves_1_11', 20.9, 28.4);
 // toco: quatro tipos bem diferentes lado a lado
 const TOCO = .6;
-novo('t1', 'objeto.mushroomgeneric1', 20.8, 33.72, 20, TOCO); novo('t4', 'objeto.mushroomgeneric4', 21.1, 33.72, 200, TOCO); novo('t5', 'objeto.mushroomgeneric5', 20.9, 34.1, 90, TOCO); novo('t7', 'objeto.mushroomgeneric7', 21.2, 34.1, 300, TOCO);
+novo('t1', 'objeto.mushroomgeneric1', 20.93, 33.8, 20, TOCO); novo('t4', 'objeto.mushroomgeneric4', 21.11, 33.73, 200, TOCO); novo('t5', 'objeto.mushroomgeneric5', 20.9, 34.1, 90, TOCO); novo('t7', 'objeto.mushroomgeneric7', 21.2, 34.1, 300, TOCO);
 // mesa: a cesta na ponta dele, com os cogumelos já colhidos; o ponto de trabalho ao lado
 const CX = 19.88, CZ = 17.32, TX = 19.79, TZ = 16.94;
 novo('mcesta', 'objeto.gardenbasket_ground', CX, CZ, 0, TAMPO);
 novo('mc4', 'objeto.mushroomgeneric4', CX + .06, CZ - .03, 30, TAMPO + .012); novo('mc1', 'objeto.mushroomgeneric1', CX - .08, CZ + .05, 150, TAMPO + .026);
 novo('mm1', 'objeto.mushroomgeneric1', TX, TZ, 60, TAMPO);
 novo('mrev0', 'objeto.survivalmag1', 20.5, 17.15, 25, TAMPO); novo('mrev1', 'objeto.survivalmag1', 19.86, 16.88, 80, TAMPO);
-novo('mtig', 'objeto.bowlground', 19.75, 16.9, 0, TAMPO); novo('msal', 'objeto.bowlsalad_ground', 19.75, 16.9, 0, TAMPO); novo('msal9', 'objeto.bowlsalad_ground', 20.4, 17.1, 0, TAMPO);
+novo('mtig', 'objeto.bowlground', 19.75, 16.9, 0, TAMPO); novo('msal', 'objeto.bowlsalad_ground', 19.75, 16.9, 0, TAMPO); novo('mtc', 'objeto.mushroomgeneric1', 19.75, 16.9, 60, TAMPO + .04); novo('msal9', 'objeto.bowlsalad_ground', 20.4, 17.1, 0, TAMPO);
 
 // chão da mata: miúdos 3D do jogo em volta de cada ponto, sorteio fixo, longe dos alvos e dos pés
 { let sem = 6401; const rnd = () => { sem = (sem * 16807) % 2147483647; return (sem - 1) / 2147483646; };
@@ -66,7 +66,7 @@ const P = (x, z, y = 0) => new THREE.Vector3(X0 + x + .5, y, Z0 + z + .5);   // 
   b3.updateMatrixWorld(true); const cx = new THREE.Box3().setFromObject(b3), topo = cx.max.y; b3.userData.tile = 'carpentry_01_24'; b3.userData.h = topo; window.__mesa = cx;
   MAPA.C.G.children.forEach(o => { if (/^(m[a-z]|l9$|l10$)/.test(o.userData.uid || '') && o.position.y > .5) o.position.y += topo - TAMPO; }); }
 const porUid = uid => MAPA.C.G.children.find(o => o.userData.uid === uid);
-['mc4', 'mc1'].forEach(u => { porUid(u).userData.dentro = 'gardenbasket_ground'; }); ['t1', 't4', 't5', 't7'].forEach(u => { porUid(u).userData.semApoio = true; });   // na cesta; no toco (vegetação: a sonda não mede o topo)
+['mc4', 'mc1'].forEach(u => { porUid(u).userData.dentro = 'gardenbasket_ground'; }); porUid('mtc').userData.dentro = 'bowlground'; ['t1', 't4', 't5', 't7'].forEach(u => { porUid(u).userData.semApoio = true; });   // na cesta; no toco (vegetação: a sonda não mede o topo)
 await PZ.addModelos((await import('./assets/pz/itens/Food.js')).default);
 await PZ.addModelos((await import('./assets/pz/itens/RecipeResource.js')).default);
 umaLuz(MAPA.C.G); sombras(MAPA.C.G); sombras(S.g); umaLuz(S.g);
@@ -100,26 +100,28 @@ const { fechado: FE, medio: ME, aberto: AB, geral: GE } = PLANO;
 const camera = (c, x, z, h, sy = .45) => camOn(c, x, z, h, sy);
 const zoom = (lf, len, a, b) => a * Math.pow(b / a, sm(lf / len));
 const mostra = (uid, v) => { const o = porUid(uid); if (o) o.visible = v; };
-const SOLTOS = ['mcesta', 'mc4', 'mc1', 'mm1', 'mrev0', 'mrev1', 'mtig', 'msal', 'msal9', 't1', 't4', 't5', 't7'];
+const SOLTOS = ['mcesta', 'mc4', 'mc1', 'mm1', 'mrev0', 'mrev1', 'mtig', 'mtc', 'msal', 'msal9', 't1', 't4', 't5', 't7'];
 const cena = (...l) => { SOLTOS.forEach(u => mostra(u, l.includes(u))); ['l45', 'l46', 'l47', 'c4'].forEach(u => mostra(u, true)); };
 const C1 = P(20.4, 29, .2), C8 = P(20.8, 29, .2), C2 = P(8.5, 15.3, .2);
 const E0 = encosta('s_lootlow', C1, { mao: 'R' }), E8 = encosta('s_lootlow', C8, { mao: 'R' }), E2 = encosta('s_lootlow', C2, { mao: 'R' });
-const T1A = P(20.8, 33.72, TOCO + .13), T1B = P(21.1, 33.72, TOCO + .13), E1 = { p: P(21.06, 33.42), ry: -.2 };
+const T1A = P(20.93, 33.8, TOCO + .13), T1B = P(21.11, 33.73, TOCO + .13), E1 = { p: P(21.06, 33.42), ry: -.2 };
 const P3 = P(17.8, 24.2), MESA = P(19.31, 16.98), P5 = P(16.4, 19.4), CESTA = P(CX - .08, CZ - .04, TAMPO + .12), TRAB = P(TX, TZ, TAMPO + .05), MESA9 = P(19.31, 16.75), REV = P(19.68, 16.88, TAMPO + .09);
-const COGR = 'mushroomgeneric1_hand';
+let ALVO = null;   // alvo da seta neste quadro (desenhada depois da câmera da tomada)
+const COGR = 'mushroomgeneric1_hand', SETA = setaObjeto(), TIG = P(19.75, 16.9, TAMPO + .12);
 // começo do clipe para a mão tocar o alvo no quadro q (contato = quadro medido do clipe)
 const toca = (q, contato, vel, q0 = 0) => Math.max(0, Math.round(q - (contato - q0) / vel));
 const LOW = 19, MID = 64;
 const nevoa = (f, k, p) => neblina(f, k, { at: [p.x, 1, p.z], raio: 520 });
 // procurar e colher (T0, T2, T8): agachado o tempo todo; em `q` a mão direita pega o cogumelo do chão
-const colhe = (lf, f, E, alvo, uid, q) => { const t = toca(q, LOW, .8);
+const colhe = (lf, f, E, alvo, uid, q, seta = 0) => { ALVO = lf >= seta && lf < q - 6 ? [porUid(uid), lf - seta] : null;   // assunto pequeno no chão: seta até a mão chegar (K6)
+  const t = toca(q, LOW, .8);
   seq(lf, f, E.p, E.ry, [[0, 'Forage', { vel: 1, q0: 100, loop: true }], [t, 'Loot:low', { vel: .8, mis: 14, alvo, mao: 'R' }]], { novo: true, semGesto: true, semGiro: true });
   if (lf >= q) mostra(uid, false); maos({}, [{ q, mao: 'R', pega: COGR }]);
   [42, 200].forEach(k => { if (k < t - 6) som('bushes1', { q: k, causa: 'S', motivo: 'a mão afasta as folhas', db: -22 }); }); };
 
 const TOMADAS = [
   // T0 gancho: procura e colhe; a câmera chega da mata até perto
-  (lf, f, len, c) => { hora(8, 8.05); cena(); mostra('l46', false); colhe(lf, f, E0, C1, 'l45', palavra(0, 'cogumelo'));
+  (lf, f, len, c) => { hora(8, 8.05); cena(); mostra('l46', false); mostra('c4', false); colhe(lf, f, E0, C1, 'l45', palavra(0, 'cogumelo'), 50);
     const k = sm(lf / 150); nevoa(f, .2, E0.p); camera(c, lerp(E0.p.x - 1.2, E0.p.x, k), lerp(E0.p.z - 1.2, E0.p.z + .2, k), lf < 48 ? lerp(ME * 1.6, ME * 1.52, lf / 48) : zoom(lf - 48, 96, ME * 1.52, ME * .95)); },
   // T1: no toco, troca um tipo por outro
   (lf, f, len, c) => { hora(8.1, 8.15); const q1 = Math.max(22, palavra(1, 'olhar') + 8), q2 = palavra(1, 'tipos');
@@ -133,7 +135,7 @@ const TOMADAS = [
     nevoa(f, .22, E2.p); camera(c, E2.p.x, E2.p.z - .1, zoom(lf, len, ME * 1.12, ME * .9)); },
   // T3: come e passa mal
   (lf, f, len, c) => { hora(8.7, 8.9); cena(); const tm = palavra(3, 'Mal-estar') - 6, some = palavra(3, 'comer') + 9;
-    seq(lf, f, P3, FRENTE, [[0, 'Eat', { vel: 1, q0: 103, loop: true }], [tm, 's_emotepainstomach', { vel: 1, mis: 14 }]], { novo: true, semGesto: true, semGiro: true });
+    seq(lf, f, P3, FRENTE, [[0, 'Eat', { vel: 1, q0: 103, loop: true }], [tm, 's_emotepainstomach', { vel: .82, q0: 26, mis: 12 }]], { novo: true, semGesto: true, semGiro: true });
     maos({ L: COGR }, [{ q: some, mao: 'L', larga: COGR }]);
     som('PZ_Eating', { q: some - 4, causa: 'S', motivo: 'a mordida', db: -18 });
     passa(GUAX, lf, 'raccoon_walk', { ref: P(17.8, 24.2), tras: [2.4, 6], meia: 4, desde: 10 });
@@ -155,12 +157,12 @@ const TOMADAS = [
     seq(lf, f, MESA, LESTE, [[0, 'Loot', { vel: 1, q0: 30, alvo: CESTA, mao: 'L' }], [q1 + 10, 's_read', { vel: .5, q0: 60, mis: 16 }], [toca(q2, MID, .9, 30), 'Loot', { vel: .9, q0: 30, mis: 14, alvo: CESTA, mao: 'L' }], [q2 + 14, 's_idle', { mis: 16, loop: true }]], { novo: true, semGesto: true, semGiro: true });
     maos({}, [{ q: q1, mao: 'L', pega: COGR }, { q: q2, mao: 'L', larga: COGR }]);
     som('PZ_OpenBag', { q: 8, causa: porUid('mcesta'), motivo: 'a mão entra na cesta', db: -20 });
-    nevoa(f, .2, MESA); camera(c, MESA.x + .5, MESA.z + .1, zoom(lf, len, ME * 1.6, ME * 1.42), .5); },
+    nevoa(f, .2, MESA); camera(c, MESA.x + .5, MESA.z + .1, zoom(lf, len, ME * 1.5, ME * 1.25), .5); },
   // T7: monta a salada na tigela e recusa
-  (lf, f, len, c) => { hora(9.6, 9.7); const qm = palavra(7, 'Monte'), qs = palavra(7, 'tigela') + 6, tn = cabe(palavra(7, 'não') - 10, 's_emoteno', len, 1.3), q1 = qs - 40;
-    cena('mcesta', 'mc4', 'mc1', lf >= qs ? 'msal' : 'mtig');
-    seq(lf, f, MESA, LESTE, [[0, 's_idle', { loop: true }], [Math.max(4, qm - 10), 'Craft', { vel: .7, mis: 14, loop: true, alvo: TRAB, mao: 'R' }], [Math.min(qs + 16, tn - 14), 's_idle', { mis: 14, loop: true }], [tn, 's_emoteno', { vel: 1.3, mis: 12 }]], { novo: true, semGesto: true, semGiro: true });
-    maos({ R: 'mushroomgeneric5_hand' }, [{ q: q1, mao: 'R', larga: 'mushroomgeneric5_hand' }]);
+  (lf, f, len, c) => { hora(9.6, 9.7); const qm = palavra(7, 'Monte'), qs = palavra(7, 'tigela') + 6, tn = cabe(palavra(7, 'não') - 10, 's_emoteno', len, 1.3), q1 = palavra(7, 'cogumelo') + 6;
+    cena('mcesta', 'mc4', ...(lf >= qs ? ['msal'] : lf >= q1 ? ['mtig', 'mtc'] : ['mtig']));
+    seq(lf, f, MESA, LESTE, [[0, 's_idle', { loop: true }], [3, 's_read', { vel: .5, q0: 60, mis: 16 }], [Math.max(qm - 6, toca(q1, MID, 1, 30)), 'Loot', { vel: 1, q0: 30, mis: 14, alvo: TIG, mao: 'L' }], [q1 + 7, 's_idle', { mis: 14, loop: true }], [q1 + 19, 'Craft', { vel: .7, mis: 14, loop: true, alvo: TRAB, mao: 'R' }], [Math.min(qs + 16, tn - 14), 's_idle', { mis: 14, loop: true }], [tn, 's_emoteno', { vel: 1.3, mis: 12 }]], { novo: true, semGesto: true, semGiro: true });
+    maos({ L: COGR }, [{ q: q1, mao: 'L', larga: COGR }]);
     som('player_cooking_add_item_in_recipe_01', { q: q1, causa: porUid('mtig'), motivo: 'o cogumelo entra na tigela', db: -18 });
     nevoa(f, .14, MESA); camera(c, MESA.x + .12, MESA.z, zoom(lf, len, FE * .92, FE * .8)); },
   // T8: de volta ao canteiro: cada achado treina a Coleta
@@ -168,11 +170,11 @@ const TOMADAS = [
     nevoa(f, .12, E8.p); camera(c, E8.p.x, E8.p.z + .1, zoom(lf, len, ME * 1.14, ME * .9)); },
   // T9: pousa a revista, pergunta e acena; a câmera sobe até o acampamento inteiro
   (lf, f, len, c) => { hora(9.95, 10); const q1 = Math.max(36, palavra(9, 'antes')), tm = cabe(palavra(9, 'Manda') - 6, 's_emotewavehi', len);
-    cena('mcesta', 'mc4', 'mc1', 'msal9', ...(lf >= q1 ? ['mrev1'] : []));
+    cena('mcesta', 'mc4', 'msal9', ...(lf >= q1 ? ['mrev1'] : []));
     seq(lf, f, MESA9, lerp(LESTE, FRENTE, sm((lf - q1 - 26) / 26)), [[0, 's_idle', { loop: true }], [toca(q1 - 2, MID, 1, 30), 'Loot', { vel: 1, q0: 30, mis: 16, alvo: REV, mao: 'L' }], [q1 + 12, 's_idle', { mis: 16, loop: true }], [tm, 's_emotewavehi', { mis: 16 }]], { novo: true, semGesto: true, semGiro: true, ancora: true });
     maos({ L: 'magazine' }, [{ q: q1, mao: 'L', larga: 'magazine' }]);
     if (lf >= tm) aceno();
     nevoa(f, .1, MESA); camera(c, MESA.x + .2, MESA.z + .1, lf < len - 70 ? zoom(lf, len - 70, FE * 1.47, FE * 1.36) : lerp(FE * 1.36, AB * 1.3, sm((lf - len + 70) / 66))); },
 ];
-rodar(TOMADAS.map(fn => (lf, f, len, c) => { fn(lf, f, len, c); FOLHAS(f, S.g.position); }), { antes: f => { [COELHO, GUAX].forEach(g => { g.visible = false; }); MAPA.atualizar?.(f); CL2.vento(f, .7, { C: [MAPA.C, MAPA.lugar].filter(Boolean), nuvens: false }); } });
-window.__E64 = { REV, TRAB, CESTA, T1A, T1B, C1, C2, C8, P, porUid, THREE, S, scene, PZ, MAPA, E0, E1, E2, E8, MESA };
+rodar(TOMADAS.map(fn => (lf, f, len, c) => { ALVO = null; fn(lf, f, len, c); SETA(...(ALVO || [null, 0])); FOLHAS(f, S.g.position); }), { antes: f => { [COELHO, GUAX].forEach(g => { g.visible = false; }); MAPA.atualizar?.(f); CL2.vento(f, .7, { C: [MAPA.C, MAPA.lugar].filter(Boolean), nuvens: false }); } });
+window.__E64 = { TIG, REV, TRAB, CESTA, T1A, T1B, C1, C2, C8, P, porUid, THREE, S, scene, PZ, MAPA, E0, E1, E2, E8, MESA };

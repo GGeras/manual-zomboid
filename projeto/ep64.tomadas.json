@@ -150,17 +150,17 @@
     {
      "acao": "Loot",
      "palavra": "olhar",
-     "alvo": "toco@20.8,33.72",
+     "alvo": "toco@20.93,33.8",
      "larga": {
       "item": "objeto.mushroomgeneric1_hand",
       "mao": "L",
-      "onde": "toco@20.8,33.72"
+      "onde": "toco@20.93,33.8"
      }
     },
     {
      "acao": "Loot",
      "palavra": "tipos",
-     "alvo": "toco@21.1,33.72",
+     "alvo": "toco@21.11,33.73",
      "pega": {
       "item": "objeto.mushroomgeneric4_hand",
       "mao": "L"
@@ -185,12 +185,12 @@
    "objetos": [
     {
      "id": "objeto.mushroomgeneric1",
-     "onde": "toco@20.8,33.72",
+     "onde": "toco@20.93,33.8",
      "estado": "o que ele pousa"
     },
     {
      "id": "objeto.mushroomgeneric4",
-     "onde": "toco@21.1,33.72"
+     "onde": "toco@21.11,33.73"
     },
     {
      "id": "objeto.mushroomgeneric5",
@@ -325,9 +325,9 @@
      "onde": "chão@8,14.6"
     },
     {
-     "id": "animal.doe",
-     "onde": "chão@5,12.4",
-     "estado": "ao fundo, pastando"
+     "id": "animal.rabbit",
+     "onde": "chão@7.35,15.05",
+     "estado": "comendo perto da folhagem"
     }
    ],
    "modais": [
@@ -629,7 +629,7 @@
    ],
    "modais": [
     {
-     "palavra": "inventário",
+     "palavra": "sua lista",
      "numeros": [],
      "nivel": "C"
     }
@@ -677,7 +677,7 @@
       "ve": "pega o cogumelo da mesa e olha: não dá para saber"
      },
      {
-      "palavra": "mostra",
+      "palavra": "só",
       "onde": "modal",
       "ve": "o nome que o jogo mostra, com o ícone do cogumelo"
      }
@@ -918,7 +918,7 @@
    ],
    "modais": [
     {
-     "palavra": "caveira",
+     "palavra": "ler",
      "numeros": [],
      "nivel": "B"
     }
@@ -965,7 +965,7 @@
     "tipo": "antes-depois",
     "partes": [
      {
-      "palavra": "caveira",
+      "palavra": "Cogumelo",
       "onde": "modal",
       "ve": "o nome muda de Cogumelo Desconhecido para Cogumelo Venenoso, com caveira"
      },
@@ -1010,14 +1010,19 @@
    "luz": "9 h 36 → 9 h 42; sol baixo de lado, filtrado pela copa; só sombra 3D; neblina leve só no fundo (véu até 20%)",
    "acoes": [
     {
-     "acao": "Craft",
-     "palavra": "Monte",
-     "alvo": "tigela@19.79,16.94",
+     "acao": "Loot",
+     "palavra": "cogumelo",
+     "alvo": "tigela@19.75,16.9",
      "larga": {
-      "item": "objeto.mushroomgeneric5_hand",
-      "mao": "R",
-      "onde": "tigela@19.79,16.94"
+      "item": "objeto.mushroomgeneric1_hand",
+      "mao": "L",
+      "onde": "tigela@19.75,16.9"
      }
+    },
+    {
+     "acao": "Craft",
+     "palavra": "numa",
+     "alvo": "tigela@19.75,16.9"
     },
     {
      "acao": "animacao.s_emoteno",
@@ -1027,8 +1032,8 @@
    ],
    "sem_acao": "",
    "maos_inicio": {
-    "R": "objeto.mushroomgeneric5_hand",
-    "L": null
+    "R": null,
+    "L": "objeto.mushroomgeneric1_hand"
    },
    "quem": [
     "S"
@@ -1042,9 +1047,15 @@
    },
    "objetos": [
     {
+     "id": "objeto.mushroomgeneric1",
+     "onde": "tigela@19.75,16.9",
+     "estado": "dentro da tigela até virar salada",
+     "dentro": "objeto.bowlground"
+    },
+    {
      "id": "objeto.bowlground",
-     "onde": "mesa@19.79,16.94",
-     "estado": "vira `objeto.bowlsalad_ground` em \"salada\""
+     "onde": "mesa@19.75,16.9",
+     "estado": "vira `objeto.bowlsalad_ground` depois de \"tigela\""
     },
     {
      "id": "objeto.gardenbasket_ground",
@@ -1052,12 +1063,6 @@
     },
     {
      "id": "objeto.mushroomgeneric4",
-     "onde": "cesta@19.88,17.32",
-     "estado": "dentro da cesta",
-     "dentro": "objeto.gardenbasket_ground"
-    },
-    {
-     "id": "objeto.mushroomgeneric1",
      "onde": "cesta@19.88,17.32",
      "estado": "dentro da cesta",
      "dentro": "objeto.gardenbasket_ground"
@@ -1073,7 +1078,7 @@
     },
     {
      "id": "objeto.bowlsalad_ground",
-     "onde": "mesa@19.79,16.94",
+     "onde": "mesa@19.75,16.9",
      "estado": "aparece quando a tigela vira salada"
     }
    ],
@@ -1264,11 +1269,6 @@
       "palavra": "achado",
       "onde": "animacao",
       "ve": "ele colhe mais um: é o achado que treina"
-     },
-     {
-      "palavra": "treina",
-      "onde": "modal",
-      "ve": "a barra do veneno desceu e parou antes do zero"
      }
     ]
    },
@@ -1390,7 +1390,7 @@
    ],
    "modais": [
     {
-     "palavra": "revista",
+     "palavra": "leia",
      "numeros": [],
      "nivel": "C"
     }
@@ -1413,7 +1413,7 @@
    "derivados": [],
    "transicao": {
     "tipo": "corte",
-    "motivo": "muda o lugar: do canteiro à mesa, com a revista que acabou de reler na mão; o cogumelo da T8 já está na cesta"
+    "motivo": "muda o lugar: do canteiro à mesa, com a revista que acabou de reler na mão; o cogumelo da T8 já está na cesta e a salada foi afastada para dar lugar à revista"
    },
    "passagem": null,
    "fontes": [
