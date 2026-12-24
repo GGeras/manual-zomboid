@@ -54,6 +54,7 @@ novo('mtig', 'objeto.bowlground', BX, BZ, 0, TAMPO); novo('msal', 'objeto.bowlsa
     for (let t = 0; t < k * 8 && k > 0; t++) { const a = rnd() * Math.PI * 2, d = Math.sqrt(rnd()) * r, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d; if (!longe(x, z, .75) || POSTOS.some(q => Math.hypot(q[0] - x, q[1] - z) < .6)) continue; POSTOS.push([x, z]);
       novo('chao' + n++, MIUDO[Math.floor(rnd() * MIUDO.length)], +x.toFixed(2), +z.toFixed(2), Math.round(rnd() * 360)); k--; } }); }
 
+CENA.objetos = CENA.objetos.filter(o => !(/^chao/.test(o.uid) && /dandelion/.test(o.item) && Math.hypot(o.x - 26.9, o.z - 23.7) < 2.5));   // na T9 a flor encostava no contorno da cabeça
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 });
 const P = (x, z, y = 0) => new THREE.Vector3(X0 + x + .5, y, Z0 + z + .5);   // o mapa centra o objeto no ladrilho (+.5)
 // mesa em 3D (o desenho plano do mapa escondia o que fica em cima; mesmo modelo do EP57, assets/tiles/moveis3d.json)
@@ -124,7 +125,7 @@ const seq = (lf, f, p, ry, segs, o) => { contatos(segs.filter(([, n, op]) => /^L
 let NEVOA = null;   // desenhada uma vez por quadro em `depois`: dentro da tomada, o ensaio do kit a repetia centenas de vezes (30 s no 1º quadro)
 const nevoa = (f, k, p) => { NEVOA = [k, { at: [p.x, 1, p.z], raio: 520 }]; };
 // procurar e colher (T0, T2, T8): agachado o tempo todo; em `q` a mão direita pega o cogumelo do chão
-const colhe = (lf, f, E, alvo, uid, q, seta = 0, fim = 6) => { ALVO = lf >= seta && lf < q - fim ? [porUid(uid), lf - seta] : null;   // assunto pequeno no chão: seta até a mão chegar (K6)
+const colhe = (lf, f, E, alvo, uid, q, seta = 0, fim = 26) => { ALVO = lf >= seta && lf < q - fim ? [porUid(uid), lf - seta] : null;   // assunto pequeno no chão: seta até a mão chegar (K6)
   const t = q + 6;
   seq(lf, f, E.p, E.ry, [[0, 'Forage', { vel: 1, q0: CHAO.R[0] - q, loop: true }], [t, 'Loot:low', { vel: .8, q0: 24, mis: 18 }]], { novo: true, semGesto: true, semGiro: true });
   if (lf >= q) mostra(uid, false); maos({}, [{ q, mao: 'R', pega: COGR }]);
