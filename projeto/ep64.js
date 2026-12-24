@@ -41,7 +41,7 @@ novo('t1', 'objeto.mushroomgeneric1', 20.93, 33.8, 20, TOCO); novo('t4', 'objeto
 // mesa: a cesta na ponta dele, com os cogumelos já colhidos; o ponto de trabalho ao lado
 const CX = 19.86, CZ = 17.29, TX = 19.79, TZ = 16.98, BX = 19.76, BZ = 16.7;   // B = tigela da T7: bem à frente dele, longe da cesta
 novo('mcesta', 'objeto.gardenbasket_ground', CX, CZ, 0, TAMPO);
-novo('mc4', 'objeto.mushroomgeneric4', CX + .04, CZ, 0, TAMPO + .012); novo('mc1', 'objeto.mushroomgeneric1', CX - .05, CZ, 150, TAMPO + .016);   // no miolo: encostado na borda, atravessava o vime
+novo('mc4', 'objeto.mushroomgeneric4', CX + .045, CZ, 0, TAMPO + .012); novo('mc1', 'objeto.mushroomgeneric1', CX - .05, CZ, 150, TAMPO + .016);   // no miolo: encostado na borda, atravessava o vime
 novo('mm1', 'objeto.mushroomgeneric1', TX, TZ, 60, TAMPO);
 novo('mrev0', 'objeto.survivalmag1', 20.5, 17.15, 25, TAMPO); novo('mrev1', 'objeto.survivalmag1', 19.86, 16.88, 80, TAMPO);
 novo('mtig', 'objeto.bowlground', BX, BZ, 0, TAMPO); novo('msal', 'objeto.bowlsalad_ground', BX, BZ, 0, TAMPO); novo('mtc', 'objeto.mushroomgeneric1', BX, BZ, 60, TAMPO + .04); novo('msal9', 'objeto.bowlsalad_ground', 20.4, 17.1, 0, TAMPO);
@@ -75,8 +75,8 @@ await PZ.addModelos((await import('./assets/pz/itens/Food.js')).default);
 await PZ.addModelos((await import('./assets/pz/itens/RecipeResource.js')).default);
 umaLuz(MAPA.C.G); sombras(MAPA.C.G); sombras(S.g); umaLuz(S.g);
 // medidas de verdade para o corpo dele (m): no jogo o item miúdo é exagerado (cogumelo na mão 32 cm, revista fechada 51 cm)
-tamanhoReal({ mushroomgeneric1: .16, mushroomgeneric1_hand: .16, mushroomgeneric4: .15, mushroomgeneric4_hand: .15, mushroomgeneric5: .17, mushroomgeneric7: .14, hollyberries_ground: .2, survivalmag1: .3, magazine: .4,
-  dandelion_ground: .3, flatstone: .36, stone: .24, pinecone: .12, mug_metal: .13, cookingpotforgedground: .36, gardenbasket_ground: .42 });
+tamanhoReal({ mushroomgeneric1: .16, mushroomgeneric1_hand: .16, mushroomgeneric4: .135, mushroomgeneric4_hand: .135, mushroomgeneric5: .17, mushroomgeneric7: .14, hollyberries_ground: .2, survivalmag1: .3, magazine: .4,
+  dandelion_ground: .3, flatstone: .36, stone: .24, pinecone: .12, mug_metal: .13, cookingpotforgedground: .36 });
 mundoDoJogo(MAPA.C.G, CENA.objetos, catalogo);
 cenario(MAPA.C.G);
 // sol filtrado: fraco às 8 h, dentro da neblina, e ganhando força até as 10 h, quando ela abre (NEVOA.abre)

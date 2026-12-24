@@ -2,7 +2,7 @@
 ep: 64
 tema: Cogumelo venenoso (sorteio, como saber e efeito)
 responsavel: bruno
-status: validado
+status: aprovado
 nicho: Mata e sobrevivência
 estacao: outono
 build: B42.22
