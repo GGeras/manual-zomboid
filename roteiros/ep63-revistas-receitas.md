@@ -2,7 +2,7 @@
 ep: 63
 tema: Revistas que destravam receitas
 responsavel: bruno
-status: aprovado
+status: final
 nicho: Forja e metal
 build: B42.22
 fatos: [rec-travada, rec-aprende-fim, rec-mag-ferraria, rec-pregos, rec-nivel-continua, rec-revista-mao]
