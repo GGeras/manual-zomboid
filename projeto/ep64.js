@@ -66,7 +66,7 @@ const P = (x, z, y = 0) => new THREE.Vector3(X0 + x + .5, y, Z0 + z + .5);   // 
   b3.updateMatrixWorld(true); const cx = new THREE.Box3().setFromObject(b3), topo = cx.max.y; b3.userData.tile = 'carpentry_01_24'; b3.userData.h = topo; window.__mesa = cx;
   MAPA.C.G.children.forEach(o => { if (/^(m[a-z]|l9$|l10$)/.test(o.userData.uid || '') && o.position.y > .5) o.position.y += topo - TAMPO; }); }
 const porUid = uid => MAPA.C.G.children.find(o => o.userData.uid === uid);
-['mc4', 'mc1'].forEach(u => { porUid(u).userData.dentro = 'gardenbasket_ground'; }); porUid('mtc').userData.dentro = 'bowlground'; ['t1', 't4', 't5', 't7'].forEach(u => { porUid(u).userData.semApoio = true; });   // na cesta; no toco (vegetação: a sonda não mede o topo)
+['mc4', 'mc1'].forEach(u => { porUid(u).userData.dentro = 'gardenbasket_ground'; }); Object.assign(porUid('mtc').userData, { dentro: 'bowlground', semApoio: true }); ['t1', 't4', 't5', 't7'].forEach(u => { porUid(u).userData.semApoio = true; });   // na cesta; no toco (vegetação: a sonda não mede o topo)
 await PZ.addModelos((await import('./assets/pz/itens/Food.js')).default);
 await PZ.addModelos((await import('./assets/pz/itens/RecipeResource.js')).default);
 umaLuz(MAPA.C.G); sombras(MAPA.C.G); sombras(S.g); umaLuz(S.g);
@@ -157,7 +157,7 @@ const TOMADAS = [
     seq(lf, f, MESA, LESTE, [[0, 'Loot', { vel: 1, q0: 30, alvo: CESTA, mao: 'L' }], [q1 + 10, 's_read', { vel: .5, q0: 60, mis: 16 }], [toca(q2, MID, .9, 30), 'Loot', { vel: .9, q0: 30, mis: 14, alvo: CESTA, mao: 'L' }], [q2 + 14, 's_idle', { mis: 16, loop: true }]], { novo: true, semGesto: true, semGiro: true });
     maos({}, [{ q: q1, mao: 'L', pega: COGR }, { q: q2, mao: 'L', larga: COGR }]);
     som('PZ_OpenBag', { q: 8, causa: porUid('mcesta'), motivo: 'a mão entra na cesta', db: -20 });
-    nevoa(f, .2, MESA); camera(c, MESA.x + .5, MESA.z + .1, zoom(lf, len, ME * 1.5, ME * 1.25), .5); },
+    nevoa(f, .2, MESA); camera(c, MESA.x + .5, MESA.z + .1, zoom(lf, len, ME * 1.6, ME * 1.4), .5); },
   // T7: monta a salada na tigela e recusa
   (lf, f, len, c) => { hora(9.6, 9.7); const qm = palavra(7, 'Monte'), qs = palavra(7, 'tigela') + 6, tn = cabe(palavra(7, 'não') - 10, 's_emoteno', len, 1.3), q1 = palavra(7, 'cogumelo') + 6;
     cena('mcesta', 'mc4', ...(lf >= qs ? ['msal'] : lf >= q1 ? ['mtig', 'mtc'] : ['mtig']));

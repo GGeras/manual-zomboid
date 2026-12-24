@@ -416,7 +416,7 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | transição | corte: muda o lugar: da mesa de volta ao canteiro do gancho | troca com motivo |
 | duração | 8,1 s | palavras ÷ 2,6; acertar pela voz |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* ambiente da mata de manhã, a tomada toda; `som.agricultura_e_pesca_bushes1_ogg`* a mão afasta as folhas no contato do s_forage | cada som no quadro da ação |
-| modal | B · `Q.bloco` em "Coleta": COLETA sobe e RISCO desce, as barras em "Coleta", sem escala · o resto da barra RISCO pulsa em "nunca" | cada peça entra na sua palavra |
+| modal | B · `Q.bloco` em "Coleta": COLETA sobe e RISCO desce, as barras em "Coleta", sem escala · CADA ACHADO TREINA em "cada" · o resto da barra RISCO pulsa em "nunca" | cada peça entra na sua palavra |
 | fato | col-xp-achado, cog-veneno-chance | cada nível tira 3 pontos da chance; no nível 10 ainda sobram 10% |
 | linha do tempo | 0–5,3 s: procura nas folhas; a modal abre em "Coleta"; 5,3–8,1 s: colhe em "achado" e levanta a mão com ele, ainda agachado; a barra do veneno para antes do zero; o mato balança no vento | ele faz o que a fala manda fazer |
 
@@ -493,7 +493,7 @@ Todas com `Q.bloco` (ícone + título). Máximo de 2 nível A: T0 e T7.
 | T5 | Revista | `Q.bloco` | REVISTA: SOBREVIVÊNCIA NA NATUREZA · MOSTRA QUAL TEM VENENO, que vira ONDE PROCURAR em "Ela" · LIVRARIA · BIBLIOTECA · CAMPING (juntos, em "livraria") | `Item_Magazine_Survival1` | verde | B |
 | T6 | ler | `Q.bloco` | NOME NO INVENTÁRIO: COGUMELO DESCONHECIDO em "ler" → COGUMELO VENENOSO, com caveira, em "Cogumelo" · VALE PARA OS JÁ GUARDADOS em "Vale" | `Item_MushroomGeneric1` + `jogo:SkullPoison` | roxo | B |
 | T7 | cogumelo | `Q.bloco` | TESTE SEM REVISTA (título) · COGUMELO NA TIGELA em "cogumelo" · → SE TEM CAVEIRA, TEM VENENO, em "caveira" | `Item_Magazine_Survival1` + `Item_Bowl` + `Item_MushroomGeneric1` + `jogo:SkullPoison` | roxo | A |
-| T8 | Coleta | `Q.bloco` | COLETA sobe e RISCO desce, as barras em "Coleta", sem escala · o resto da barra RISCO pulsa em "nunca" | `Item_MushroomGeneric1` + `jogo:SkullPoison` | verde / roxo | B |
+| T8 | Coleta | `Q.bloco` | COLETA sobe e RISCO desce, as barras em "Coleta", sem escala · CADA ACHADO TREINA em "cada" · o resto da barra RISCO pulsa em "nunca" | `Item_MushroomGeneric1` + `jogo:SkullPoison` | verde / roxo | B |
 | T9 | leia | `Q.bloco` | PRIMEIRO LEIA em "leia" → SÓ DEPOIS COMA em "comer" · VOCÊ ARRISCARIA UM? em "Você" | `Item_Magazine_Survival1` | verde | C |
 
 ## Capa

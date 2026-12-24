@@ -78,9 +78,9 @@ window.EP = {
     // T4 (C): o inventário e o nome que o jogo mostra
     tira(4, b(4, { n: 'ui-jogo/hud/Inventory_On_128', titulo: 'INVENTÁRIO', cor: A, at: na(4, 'sua lista') }, [{ frase: 'SUA LISTA DE ITENS', cor: B, fs: 34, at: na(4, 'sua lista') }, { frase: `<div style="display:flex;align-items:center;gap:18px">${Q.img(COG, 64)}<div>COGUMELO DESCONHECIDO</div></div>`, cor: A, fs: 42, at: na(4, 'só Cogumelo') }]));
     // T5 (B): a revista e onde ela aparece, um lugar por palavra
-    tira(5, b(5, { n: REV, titulo: 'REVISTA: SOBREVIVÊNCIA NA NATUREZA', cor: V, at: na(5, 'Revista') }, [{ frase: `<div style="position:relative;width:750px;height:38px"><div id="e64l0" style="position:absolute;inset:0">MOSTRA QUAL TEM VENENO</div><div id="e64l1" style="position:absolute;inset:0;color:${V}">ONDE PROCURAR</div></div>`, cor: B, fs: 34, at: na(5, 'Revista') }, { cel: [
+    tira(5, b(5, { n: REV, titulo: 'REVISTA: SOBREVIVÊNCIA NA NATUREZA', cor: V, at: na(5, 'Revista') }, [{ frase: `<div style="position:relative;width:750px;height:38px"><div id="mk64l0" style="position:absolute;inset:0">MOSTRA QUAL TEM VENENO</div><div id="mk64l1" style="position:absolute;inset:0;color:${V}">ONDE PROCURAR</div></div>`, cor: B, fs: 34, at: na(5, 'Revista') }, { cel: [
       { n: REV, lab: 'LIVRARIA', at: na(5, 'livraria') }, { n: REV, lab: 'BIBLIOTECA', at: na(5, 'livraria') + 3 }, { n: REV, lab: 'CAMPING', at: na(5, 'livraria') + 6 }] }]));
-    M.hide('#e64l1', 0); M.hide('#e64l0', na(5, 'Ela')); M.show('#e64l1', na(5, 'Ela'));
+    M.hide('#mk64l1', 0); M.hide('#mk64l0', na(5, 'Ela')); M.show('#mk64l1', na(5, 'Ela'));
     // T6 (B): o nome muda
     tira(6, b(6, { n: REV, titulo: 'NOME NO INVENTÁRIO', cor: X, at: na(6, 'ler') }, [{ muda: [{ n: COG, lab: 'COGUMELO', val: 'DESCONHECIDO', at: na(6, 'ler') }, { n: CAV, lab: 'COGUMELO', val: 'VENENOSO', cor: X, at: na(6, 'Cogumelo') }] }, { frase: 'VALE PARA OS JÁ GUARDADOS', cor: X, fs: 36, at: na(6, 'Vale') }]));
     // T7 (A): cogumelo → salada (a tigela está na cena); a caveira cai em cima da salada e denuncia
@@ -91,7 +91,7 @@ window.EP = {
     M.hide('#e64sal', 0); M.show('#e64sal', tc); M.kf('#e64sal', 'scale', [[tc, 2.4], [tc + 9, 1, 'softLand']]);
     // T8 (B): Coleta sobe, veneno desce e para antes do fim
     const tk = na(8, 'Coleta');
-    tira(8, b(8, { n: COG, titulo: 'HABILIDADE: COLETA', cor: V, at: na(8, 'Coleta') }, [{ frase: barra('e64k', 'COLETA', V), at: na(8, 'Coleta') }, { frase: barra('e64r', 'RISCO', X), at: tk + 14 }]));
+    tira(8, b(8, { n: COG, titulo: 'HABILIDADE: COLETA', cor: V, at: na(8, 'Coleta') }, [{ frase: barra('e64k', 'COLETA', V), at: na(8, 'Coleta') }, { frase: barra('e64r', 'RISCO', X), at: tk + 14 }, { frase: 'CADA ACHADO TREINA', cor: V, fs: 36, at: na(8, 'cada') }]));
     const nz = na(8, 'nunca'); M.kf('#e64r', 'scaleY', [[nz, 1], [nz + 5, 1.45, 'softLand'], [nz + 12, 1, 'softLand'], [nz + 17, 1.45, 'softLand'], [nz + 24, 1, 'softLand']]);   // o resto da barra pulsa: não zera
     const sobe = na(8, 'cada'); M.kf('#e64k', 'scaleX', [[tk, .06], [tk + 16, .06], [sobe + 34, .92, 'softLand']]); M.kf('#e64r', 'scaleX', [[tk, .8], [tk + 16, .8], [sobe + 34, .22, 'softLand']]);
     // T9 (C): a regra
