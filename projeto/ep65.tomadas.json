@@ -1644,7 +1644,7 @@
    ],
    "sem_acao": "",
    "maos_inicio": {
-    "R": "Base.CannedPotatoOpen",
+    "R": "Base.CannedCarrotsOpen",
     "L": null
    },
    "quem": [
@@ -1688,12 +1688,12 @@
     },
     {
      "id": "objeto.canopencarrots",
-     "onde": "bancada@15.6,3",
-     "estado": "aberta e vazia: já foi para a panela"
+     "onde": "mão direita"
     },
     {
      "id": "objeto.canopenpotatoes",
-     "onde": "mão direita"
+     "onde": "mão direita",
+     "estado": "a segunda lata, em \"seis\""
     },
     {
      "id": "objeto.cabbage_ground",
@@ -1704,6 +1704,11 @@
      "id": "objeto.lantern_hurricane",
      "onde": "mesa@18.58,5.68",
      "estado": "aceso"
+    },
+    {
+     "id": "objeto.canopencarrots",
+     "onde": "bancada@15.6,3",
+     "estado": "continua no lugar"
     }
    ],
    "modais": [

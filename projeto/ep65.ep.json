@@ -32,7 +32,7 @@
   0.6,
   1.2,
   0.8,
-  0.8,
+  0.84,
   0.8,
   1.2,
   0.8,
@@ -116,18 +116,6 @@
    "emenda da parede com a bancada ou o fogão em que ele trabalha: curvado sobre o tampo, a cabeça passa por ela em qualquer posição"
   ],
   [
-   18,
-   22,
-   "MODAL CURTA: \"ENSOPADO: COMO COMEÇAR\"",
-   "\"LEVE AO FOGO\" fica 2,2 s: são três palavras, entra na palavra dita e a pausa já está no máximo de 1,2 s"
-  ],
-  [
-   50,
-   51.5,
-   "MODAL ANTES DA PALAVRA",
-   "1 quadro além do limite (0,13 s): a peça entra em \"O quinto\" e a pausa de dentro do degrau já está no máximo de 0,8 s"
-  ],
-  [
    5,
    5.6,
    "PRIMEIRO PLANO GRANDE: furniture_tables_high",
@@ -152,28 +140,28 @@
    "o fogão fica encostado na pia em que ele enche a panela: vizinho fixo do lugar da ação"
   ],
   [
-   23.6,
-   24.3,
+   24.5,
+   25,
    "MÃO NO ROSTO: T3 item",
-   "por 0,1 s, na descida da panela, a tampa aberta da lata passa a 19-22 cm do centro da cabeça: não encosta nem cobre o rosto"
+   "por menos de 0,2 s, na volta da panela, a tampa aberta da lata passa a 22-23 cm do centro da cabeça: não encosta nem cobre o rosto"
   ],
   [
-   30.5,
-   30.9,
-   "MÃO NO ROSTO: T4 item",
-   "por 0,2 s, ao voltar a lata para despejar de novo, a tampa aberta da lata passa a 19-22 cm do centro da cabeça: não encosta nem cobre o rosto"
-  ],
-  [
-   48.6,
-   49.3,
+   49.6,
+   49.9,
    "MÃO NO ROSTO: T7 item",
-   "por 0,1 s, na descida da panela, a tampa aberta da lata passa a 19-22 cm do centro da cabeça: não encosta nem cobre o rosto"
+   "por menos de 0,2 s, na volta da panela, a tampa aberta da lata passa a 22-23 cm do centro da cabeça: não encosta nem cobre o rosto"
   ],
   [
-   59.5,
-   60.2,
+   60.5,
+   60.9,
    "MÃO NO ROSTO: T9 item",
-   "por 0,1 s, na descida da panela, a tampa aberta da lata passa a 19-22 cm do centro da cabeça: não encosta nem cobre o rosto"
+   "por menos de 0,2 s, na volta da panela, a tampa aberta da lata passa a 22-23 cm do centro da cabeça: não encosta nem cobre o rosto"
+  ],
+  [
+   63,
+   63.4,
+   "MÃO NO ROSTO: T9 item",
+   "por menos de 0,2 s, na volta da panela, a tampa aberta da lata passa a 22-23 cm do centro da cabeça: não encosta nem cobre o rosto"
   ]
  ]
 }

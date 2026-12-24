@@ -623,7 +623,8 @@ const posTudo = h => { vesteRoupa(); const luta = emLuta(h); const T = Q, E = T 
   maoSuave(h, AC, m0); if (REC && REC.falta) { const m1 = maosAntes(h); if (!luta) { rostoLivre(h); afastaRosto(h); } for (const L of ['L', 'R']) { const b = h.pz.bones['Bip01_' + L + '_Hand']; REC.falta[L] = { d: wpos(h.pz.bones, b.name).sub(m1[L].p), q: wq(b).multiply(m1[L].q.clone().invert()) }; } }
   if (!luta) { punhoNatural(h); mostraItem(h); } if (!luta && !(Q && Q._acena)) { rostoLivre(h); afastaRosto(h); }   // 22/12: a média das mãos (maoSuave) gira o punho depois do item deitado: limita a dobra e deita o item na pose final
   pegaFim(h); caiPose();
-  APOS.forEach(f => f(h)); emPe(h); };
+  // 24/12 (EP65): o aposPose que refaz o braço (firme.js) deixava o osso do item na pose antiga: a faca ficava dentro do tampo, longe da mão
+  if (APOS.length) { APOS.forEach(f => f(h)); segue(h.pz.bones, 'L'); segue(h.pz.bones, 'R'); } emPe(h); };
 // expr({ olha: obj | Vector3 | 'camera' | null, peso = .75, respira = true }): troca o olhar automático neste quadro (olha: null = sem olhar)
 export function expr(o = {}) { const T = ctxT(); T._exprO = o; if ('olha' in o) T._olharEP = o.olha ? { alvo: o.olha, w: o.peso ?? .75 } : { alvo: null, w: 0 }; }
 
