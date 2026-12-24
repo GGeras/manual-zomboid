@@ -267,6 +267,7 @@ Origem: **P** = pedido, **A** = autoanálise.
 | 65 | O | Barata colada na mão; pimentão e brócolis escondidos pela geladeira; veneno entre as comidas | corrigido | Barata longe do corpo, grupo cru puxado para a esquerda, veneno na prateleira de baixo e camundongo morto sobre o pano claro. |
 | 65 | R | Prévia 2 reconferida no vídeo: câmera e continuidade APROVAM, com seis avisos leves | corrigido | Prévia 3: mão da faca 3 cm mais alta e repolho 3 cm mais longe; dúvida no lugar da surpresa em "Só que" (T4); segunda lata em "diferentes" (T9); lata caída fora da rota do camundongo; parado, ele vira e fareja; revista mais para dentro do quadro. |
 | 65 | R | Prévia 3 reconferida nas tomadas mudadas: personagem e continuidade sem ERRO | corrigido | Restos leves: T1, o punho ainda roça a boca na tela (8,8 s); T10/T11, camundongo congelado entre as viradas (66,9 a 70,4 s); T5\|T6, rumo dele gira ~25° no corte; T6, revista rente à borda direita.. Prévia 4: mãos, faca e repolho 5 cm à frente; camundongo muda de rumo a cada ~1 s com passinho e para no rumo exato antes do corte; revista 18 cm para dentro. |
+| 65 | P | PLANO CURTO falso na abertura (0,33 s) quando a revisão mede só T0 a T2 | **portão** | `saltos.mjs`: o primeiro trecho cortado pelo começo da medição não conta como plano, como já era com o último. Medição do vídeo inteiro não muda. |
 
 ## 24/12/2026 — EP64 (cogumelo venenoso), montagem
 
