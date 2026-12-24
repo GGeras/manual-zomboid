@@ -448,13 +448,13 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | campo | decisão | motivo |
 |---|---|---|
 | fala | Quer começar já sabendo? Pegue a profissão Guarda Florestal. Ou um traço, característica do personagem: Herbalista ou Sobrevivencialista. Eles revelam cogumelo e baga com veneno. | pedido do Bruno (24/12): quem não quer depender da revista resolve na criação do personagem; vale também para as bagas |
-| lugar | `cenario.floresta`*, pé de azevinho, na beira da mata@26.7,23.8 | o assunto e o lugar no mesmo quadro |
+| lugar | `cenario.floresta`*, pé de azevinho, na beira da mata@26.8,23.9 | o assunto e o lugar no mesmo quadro |
 | luz | 9 h 52 → 9 h 55; sol baixo de lado, filtrado pela copa; só sombra 3D; neblina leve só no fundo (véu até 20%) | a hora só avança; o sol fica entre 15° e 40°, de lado para a câmera |
 | roupa | touca, suéter de gola alta claro, colete de caça laranja, jeans e botas de trilha, com terra e folha nos joelhos; sem mochila | roupa por cenário: manhã fria de outono na mata; igual no vídeo inteiro |
 | mão | as duas livres; pega `objeto.hollyberries_ground` com a esquerda | o clipe de olhar o item em pé usa a esquerda; o modelo da baga é o mesmo do chão |
 | animação | `Forage` em "Pegue" → `Loot:low` em "Eles" | chega em pé, agacha e procura no chão ao pé do azevinho; em "Eles" pega a baga e se levanta olhando para ela |
 | animais | nenhum animal; copas e mato no vento | nada disputa a baga na mão |
-| objetos | `objeto.hollyberries_ground`* chão@26.82,24.12; `vegetacao.arvore_americanholly_muda`* chão@27.32,23.52; `vegetacao.d_generic_1_24` chão@29,23.2 (ao fundo) | 3 ou mais objetos do lugar, apoiados na superfície |
+| objetos | `objeto.hollyberries_ground`* chão@26.9,24.2; `vegetacao.arvore_americanholly_muda`* chão@27.4,23.6; `vegetacao.d_generic_1_24` chão@29,23.2 (ao fundo) | 3 ou mais objetos do lugar, apoiados na superfície |
 | chão | grama e terra | piso real do mapa |
 | câmera | perto: rosto, mãos e a baga; o pé de azevinho ao lado | tipo diferente da tomada anterior |
 | transição | corte: muda o lugar: do canteiro ao pé de azevinho, na beira da mata, com o cogumelo já guardado | troca com motivo |
@@ -466,16 +466,16 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 
 ```tomada
 {"fala": "Quer começar já sabendo? Pegue a profissão Guarda Florestal. Ou um traço, característica do personagem: Herbalista ou Sobrevivencialista. Eles revelam cogumelo e baga com veneno.",
- "lugar": "cenario.floresta:pé de azevinho, na beira da mata@26.7,23.8",
+ "lugar": "cenario.floresta:pé de azevinho, na beira da mata@26.8,23.9",
  "hora": [9.87, 9.92],
- "acoes": [{"acao": "Forage", "palavra": "Pegue", "alvo": "-"}, {"acao": "Loot:low", "palavra": "Eles", "alvo": "baga@26.82,24.12", "pega": {"item": "objeto.hollyberries_ground", "mao": "L"}}],
+ "acoes": [{"acao": "Forage", "palavra": "Pegue", "alvo": "-"}, {"acao": "Loot:low", "palavra": "Eles", "alvo": "baga@26.9,24.2", "pega": {"item": "objeto.hollyberries_ground", "mao": "L"}}],
  "maos_inicio": {"R": null, "L": null},
  "quem": ["S"],
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "perto", "excecao": null},
  "modais": [{"palavra": "Pegue", "numeros": [], "nivel": "B"}],
- "objetos": [{"id": "objeto.hollyberries_ground", "onde": "chão@26.82,24.12"}, {"id": "vegetacao.arvore_americanholly_muda", "onde": "chão@27.32,23.52"}, {"id": "vegetacao.d_generic_1_24", "onde": "chão@29,23.2", "estado": "ao fundo"}],
+ "objetos": [{"id": "objeto.hollyberries_ground", "onde": "chão@26.9,24.2"}, {"id": "vegetacao.arvore_americanholly_muda", "onde": "chão@27.4,23.6"}, {"id": "vegetacao.d_generic_1_24", "onde": "chão@29,23.2", "estado": "ao fundo"}],
  "sons": [{"id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg", "causa": "ambiente da mata de manhã, a tomada toda", "ambiente": true}, {"id": "som.agricultura_e_pesca_bushes1_ogg", "causa": "a mão afasta as folhas"}],
  "entra_de": "corte",
  "transicao": {"tipo": "corte", "motivo": "muda o lugar: do canteiro ao pé de azevinho, na beira da mata, com o cogumelo já guardado"},

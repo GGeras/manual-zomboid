@@ -33,7 +33,7 @@ const TAMPO = .78;   // tampo da mesa do acampamento; a 3D abaixo é a mesma alt
 const novo = (uid, item, x, z, giro = 0, y = 0) => CENA.objetos.push({ uid, item, categoria: item.split('.')[0], x, z, andar: 0, rot: 0, w: 1, d: 1, giro: [0, giro, 0], ...(y ? { y } : {}) });
 novo('c4', 'objeto.mushroomgeneric4', 20, 29.4, 40);
 if (catalogo['vegetacao.d_floorleaves_1_11']) novo('cfolhas', 'vegetacao.d_floorleaves_1_11', 20.9, 28.4);
-novo('azev', 'vegetacao.arvore_americanholly_muda', 27.32, 23.52); novo('bag1', 'objeto.hollyberries_ground', 26.82, 24.12, 30);   // pé de azevinho (T9): a baga venenosa do jogo
+novo('azev', 'vegetacao.arvore_americanholly_muda', 27.4, 23.6); novo('bag1', 'objeto.hollyberries_ground', 26.9, 24.2, 30);   // pé de azevinho (T9): a baga venenosa do jogo
 // toco: quatro tipos bem diferentes lado a lado
 const TOCO = .6;
 novo('t1', 'objeto.mushroomgeneric1', 20.93, 33.8, 20, TOCO); novo('t4', 'objeto.mushroomgeneric4', 21.11, 33.73, 200, TOCO); novo('t5', 'objeto.mushroomgeneric5', 20.9, 34.1, 90, TOCO); novo('t7', 'objeto.mushroomgeneric7', 21.2, 34.1, 300, TOCO);
@@ -108,7 +108,7 @@ const cena = (...l) => { SOLTOS.forEach(u => mostra(u, l.includes(u))); ['l45', 
 firme({ s_lootmid: 4, s_lootlow: 3, s_forage: 3, s_making: 2, s_emoteno: 2, s_emotewavehi: 2, s_emotepainstomach: 2 }, { s_lootmid: .4, s_lootlow: .5, s_forage: .6, s_making: .5 });
 const C1 = P(20.4, 29, .27), C8 = P(20.8, 29, .27), C2 = P(8.5, 15.3, .27);
 const E0 = encosta('s_lootlow', C1, { mao: 'R' }), E8 = encosta('s_lootlow', C8, { mao: 'R' }), E2 = encosta('s_lootlow', C2, { mao: 'R' });
-const C9 = P(26.82, 24.12, .27), E9 = encosta('s_lootlow', C9, { mao: 'L' }), T1A = P(20.93, 33.8, TOCO + .13), T1B = P(21.11, 33.73, TOCO + .13), E1 = { p: P(21.18, 33.5), ry: -.2 };
+const C9 = P(26.9, 24.2, .27), E9 = encosta('s_lootlow', C9, { mao: 'L' }), T1A = P(20.93, 33.8, TOCO + .13), T1B = P(21.11, 33.73, TOCO + .13), E1 = { p: P(21.18, 33.5), ry: -.2 };
 const P3 = P(17.8, 24.2), MESA = P(19.42, 17), P5 = P(16.4, 19.4), CESTA = P(CX - .06, CZ - .03, TAMPO + .2), TRAB = P(TX, TZ, TAMPO + .05), MESA9 = P(19.42, 16.77), REV = P(19.74, 16.88, TAMPO + .09);
 let ALVO = null;   // alvo da seta neste quadro (desenhada depois da câmera da tomada)
 const COGR = 'mushroomgeneric1_hand', SETA = setaObjeto(), TIG = P(BX, BZ, TAMPO + .16), MESA7 = P(19.42, BZ - .1);
