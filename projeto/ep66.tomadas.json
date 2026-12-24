@@ -6,7 +6,7 @@
    "T": 0,
    "titulo": "gancho · quarenta carnes para perder",
    "fala": "Seu freezer tem quarenta carnes. Se a energia cair, todas apodrecem em pouco mais de quatro dias.",
-   "lugar": "cenario.sb_casaSuburbio:geladeira@8.45,17.55",
+   "lugar": "cenario.sb_casaSuburbio:geladeira@8.45,17.66",
    "hora": [
     14,
     14.05
@@ -56,38 +56,42 @@
      "estado": "acesa"
     },
     {
+     "id": "movel.furniture_tables_high_01_8",
+     "onde": "cozinha@8,19.8"
+    },
+    {
      "id": "objeto.beef",
      "onde": "freezer@9,17",
      "estado": "pilha à vista; entra mais uma"
     },
     {
      "id": "zumbi.traje_bathrobe_f",
-     "onde": "fora@4.6,18",
+     "onde": "fora@5.08,18",
      "estado": "passa andando pelo quintal, atrás da janela oeste"
     },
     {
      "id": "objeto.producebox_large",
-     "onde": "chão@11,17",
+     "onde": "chão@10.75,17.02",
      "estado": "com batatas"
     },
     {
      "id": "objeto.potato_ground",
-     "onde": "caixote@11,17",
+     "onde": "caixote@10.75,17.02",
      "estado": "no caixote"
     },
     {
      "id": "objeto.beef",
-     "onde": "mesa@8.93,19.08",
+     "onde": "mesa@7.42,19.95",
      "estado": "fresca"
     },
     {
      "id": "objeto.beef",
-     "onde": "mesa@9.32,19.02",
+     "onde": "mesa@7.74,19.8",
      "estado": "não fresca (o jogo usa o mesmo desenho; o estado está na modal)"
     },
     {
      "id": "objeto.beefrotten",
-     "onde": "mesa@9.72,19.06",
+     "onde": "mesa@8.06,19.7",
      "estado": "podre"
     }
    ],
@@ -192,7 +196,7 @@
    "T": 1,
    "titulo": "fácil · a carne envelhece",
    "fala": "Primeiro, o básico: a carne envelhece. Vai de Fresco a Não Fresco e termina Podre.",
-   "lugar": "cenario.sb_casaSuburbio:mesa@8.45,19.18",
+   "lugar": "cenario.sb_casaSuburbio:mesa@6.88,19.75",
    "hora": [
     14.1,
     14.15
@@ -201,13 +205,13 @@
    "acoes": [
     {
      "acao": "Loot",
-     "palavra": "Fresco",
-     "alvo": "mesa@8.93,19.08"
+     "palavra": "envelhece",
+     "alvo": "mesa@7.42,19.95"
     },
     {
      "acao": "animacao.s_emotesmellbad",
      "palavra": "Podre",
-     "alvo": "mesa@9.72,19.06"
+     "alvo": "mesa@8.06,19.7"
     }
    ],
    "sem_acao": "",
@@ -237,32 +241,36 @@
      "estado": "acesa"
     },
     {
+     "id": "movel.furniture_tables_high_01_8",
+     "onde": "cozinha@8,19.8"
+    },
+    {
      "id": "objeto.beef",
-     "onde": "mesa@8.93,19.08",
+     "onde": "mesa@7.42,19.95",
      "estado": "fresca"
     },
     {
      "id": "objeto.beef",
-     "onde": "mesa@9.32,19.02",
+     "onde": "mesa@7.74,19.8",
      "estado": "não fresca (o jogo usa o mesmo desenho; o estado está na modal)"
     },
     {
      "id": "objeto.beefrotten",
-     "onde": "mesa@9.72,19.06",
+     "onde": "mesa@8.06,19.7",
      "estado": "podre"
     },
     {
      "id": "movel.furniture_tables_high_01_8",
-     "onde": "cozinha@9.5,19.2"
+     "onde": "cozinha@8,19.8"
     },
     {
      "id": "objeto.producebox_large",
-     "onde": "chão@11,17",
+     "onde": "chão@10.75,17.02",
      "estado": "com batatas"
     },
     {
      "id": "objeto.potato_ground",
-     "onde": "caixote@11,17",
+     "onde": "caixote@10.75,17.02",
      "estado": "no caixote"
     }
    ],
@@ -281,7 +289,7 @@
      "ambiente": true
     }
    ],
-   "entra_de": "corte",
+   "entra_de": "corte: ele chega a outro ponto",
    "fato": {
     "ids": [
      "est-estados"
@@ -291,7 +299,7 @@
    "derivados": [],
    "transicao": {
     "tipo": "corte",
-    "motivo": "muda de lugar: da geladeira para a mesa"
+    "motivo": "fechou o freezer e muda de lugar: da geladeira para a mesa"
    },
    "passagem": null,
    "fontes": [
@@ -354,7 +362,7 @@
    "T": 2,
    "titulo": "fácil · dois dias e quatro dias",
    "fala": "Fora da geladeira, a Carne Bovina fica fresca por dois dias. Com quatro, está podre.",
-   "lugar": "cenario.sb_casaSuburbio:mesa@8.45,19.18",
+   "lugar": "cenario.sb_casaSuburbio:mesa@6.88,19.75",
    "hora": [
     14.2,
     14.25
@@ -364,15 +372,15 @@
     {
      "acao": "Loot",
      "palavra": "Bovina",
-     "alvo": "mesa@8.93,19.08",
+     "alvo": "mesa@7.42,19.95",
      "pega": {
       "item": "Base.Beef",
       "mao": "L"
      }
     },
     {
-     "acao": "Emote:thumbsdown",
-     "palavra": "podre",
+     "acao": "Emote:no",
+     "palavra": "quatro",
      "alvo": "camera"
     }
    ],
@@ -403,32 +411,36 @@
      "estado": "acesa"
     },
     {
+     "id": "movel.furniture_tables_high_01_8",
+     "onde": "cozinha@8,19.8"
+    },
+    {
      "id": "objeto.beef",
-     "onde": "mesa@8.93,19.08",
+     "onde": "mesa@7.42,19.95",
      "estado": "fresca"
     },
     {
      "id": "objeto.beef",
-     "onde": "mesa@9.32,19.02",
+     "onde": "mesa@7.74,19.8",
      "estado": "não fresca (o jogo usa o mesmo desenho; o estado está na modal)"
     },
     {
      "id": "objeto.beefrotten",
-     "onde": "mesa@9.72,19.06",
+     "onde": "mesa@8.06,19.7",
      "estado": "podre"
     },
     {
      "id": "movel.furniture_tables_high_01_8",
-     "onde": "cozinha@9.5,19.2"
+     "onde": "cozinha@8,19.8"
     },
     {
      "id": "objeto.producebox_large",
-     "onde": "chão@11,17",
+     "onde": "chão@10.75,17.02",
      "estado": "com batatas"
     },
     {
      "id": "objeto.potato_ground",
-     "onde": "caixote@11,17",
+     "onde": "caixote@10.75,17.02",
      "estado": "no caixote"
     }
    ],
@@ -515,7 +527,7 @@
    "T": 3,
    "titulo": "médio · guardar no freezer",
    "fala": "Para parar isso, guarde a carne no freezer, a parte de cima da geladeira.",
-   "lugar": "cenario.sb_casaSuburbio:geladeira@8.45,17.55",
+   "lugar": "cenario.sb_casaSuburbio:geladeira@8.45,17.66",
    "hora": [
     14.3,
     14.35
@@ -560,28 +572,32 @@
      "estado": "acesa"
     },
     {
+     "id": "movel.furniture_tables_high_01_8",
+     "onde": "cozinha@8,19.8"
+    },
+    {
      "id": "objeto.beef",
      "onde": "freezer@9,17",
      "estado": "pilha à vista, com espaço para mais uma"
     },
     {
      "id": "objeto.producebox_large",
-     "onde": "chão@11,17",
+     "onde": "chão@10.75,17.02",
      "estado": "com batatas"
     },
     {
      "id": "objeto.potato_ground",
-     "onde": "caixote@11,17",
+     "onde": "caixote@10.75,17.02",
      "estado": "no caixote"
     },
     {
      "id": "objeto.beef",
-     "onde": "mesa@9.32,19.02",
+     "onde": "mesa@7.74,19.8",
      "estado": "não fresca (o jogo usa o mesmo desenho; o estado está na modal)"
     },
     {
      "id": "objeto.beefrotten",
-     "onde": "mesa@9.72,19.06",
+     "onde": "mesa@8.06,19.7",
      "estado": "podre"
     }
    ],
@@ -604,7 +620,7 @@
      "ambiente": true
     }
    ],
-   "entra_de": "corte",
+   "entra_de": "corte: ele chega a outro ponto",
    "fato": {
     "ids": [
      "est-freezer-em-cima"
@@ -614,7 +630,7 @@
    "derivados": [],
    "transicao": {
     "tipo": "corte",
-    "motivo": "muda de lugar: da mesa para a geladeira"
+    "motivo": "muda de lugar: da mesa para a geladeira, com o freezer já aberto"
    },
    "passagem": null,
    "fontes": [
@@ -672,7 +688,7 @@
    "T": 4,
    "titulo": "médio · quatro horas",
    "fala": "Em quatro horas, ela congela e para de envelhecer.",
-   "lugar": "cenario.sb_casaSuburbio:geladeira@8.45,17.55",
+   "lugar": "cenario.sb_casaSuburbio:geladeira@8.45,17.66",
    "hora": [
     14.4,
     14.45
@@ -683,11 +699,6 @@
      "acao": "Loot:high",
      "palavra": "quatro",
      "alvo": "porta do freezer@8.6,17.5"
-    },
-    {
-     "acao": "Emote:yes",
-     "palavra": "para",
-     "alvo": "camera"
     }
    ],
    "sem_acao": "",
@@ -717,23 +728,27 @@
      "estado": "acesa"
     },
     {
+     "id": "movel.furniture_tables_high_01_8",
+     "onde": "cozinha@8,19.8"
+    },
+    {
      "id": "objeto.producebox_large",
-     "onde": "chão@11,17",
+     "onde": "chão@10.75,17.02",
      "estado": "com batatas"
     },
     {
      "id": "objeto.potato_ground",
-     "onde": "caixote@11,17",
+     "onde": "caixote@10.75,17.02",
      "estado": "no caixote"
     },
     {
      "id": "objeto.beef",
-     "onde": "mesa@9.32,19.02",
+     "onde": "mesa@7.74,19.8",
      "estado": "não fresca (o jogo usa o mesmo desenho; o estado está na modal)"
     },
     {
      "id": "objeto.beefrotten",
-     "onde": "mesa@9.72,19.06",
+     "onde": "mesa@8.06,19.7",
      "estado": "podre"
     }
    ],
@@ -768,7 +783,7 @@
    "derivados": [],
    "transicao": {
     "tipo": "mistura",
-    "motivo": "mesma pose e mesmo lugar: a câmera chega"
+    "motivo": "mesma pose e mesmo lugar: ele já trouxe a porta para perto; a câmera chega"
    },
    "passagem": null,
    "fontes": [
@@ -817,7 +832,7 @@
    "T": 5,
    "titulo": "médio · a energia acaba",
    "fala": "Só que o freezer precisa de energia. No modo de jogo Apocalipse, ela acaba entre os dias catorze e trinta.",
-   "lugar": "cenario.sb_casaSuburbio:geladeira@8.45,17.55",
+   "lugar": "cenario.sb_casaSuburbio:geladeira@8.45,17.66",
    "hora": [
     14.5,
     14.55
@@ -862,28 +877,32 @@
      "estado": "apaga em \"acaba\""
     },
     {
+     "id": "movel.furniture_tables_high_01_8",
+     "onde": "cozinha@8,19.8"
+    },
+    {
      "id": "zumbi.traje_bathrobe_f",
-     "onde": "fora@4.6,18",
+     "onde": "fora@5.08,18",
      "estado": "passa andando pelo quintal, atrás da janela oeste"
     },
     {
      "id": "objeto.producebox_large",
-     "onde": "chão@11,17",
+     "onde": "chão@10.75,17.02",
      "estado": "com batatas"
     },
     {
      "id": "objeto.potato_ground",
-     "onde": "caixote@11,17",
+     "onde": "caixote@10.75,17.02",
      "estado": "no caixote"
     },
     {
      "id": "objeto.beef",
-     "onde": "mesa@9.32,19.02",
+     "onde": "mesa@7.74,19.8",
      "estado": "não fresca (o jogo usa o mesmo desenho; o estado está na modal)"
     },
     {
      "id": "objeto.beefrotten",
-     "onde": "mesa@9.72,19.06",
+     "onde": "mesa@8.06,19.7",
      "estado": "podre"
     }
    ],
@@ -909,7 +928,7 @@
      "causa": "a luminária se apaga quando a energia cai"
     }
    ],
-   "entra_de": "corte",
+   "entra_de": "corte: ele chega a outro ponto",
    "fato": {
     "ids": [
      "ene-corte-luz"
@@ -996,7 +1015,7 @@
    "T": 6,
    "titulo": "extra · descongela",
    "fala": "Agora, o detalhe. Sem energia, a carne descongela em uma hora e meia e volta a envelhecer.",
-   "lugar": "cenario.sb_casaSuburbio:geladeira@8.45,17.55",
+   "lugar": "cenario.sb_casaSuburbio:geladeira@8.45,17.66",
    "hora": [
     16.1,
     16.15
@@ -1045,14 +1064,13 @@
      "estado": "apagada: sem energia"
     },
     {
-     "id": "objeto.beef",
-     "onde": "bancada@7.72,17",
-     "estado": "entrou fresca"
+     "id": "movel.furniture_tables_high_01_8",
+     "onde": "cozinha@8,19.8"
     },
     {
      "id": "objeto.beef",
-     "onde": "bancada@8.12,16.96",
-     "estado": "entrou quase podre"
+     "onde": "bancada@7.14,17",
+     "estado": "entrou fresca"
     },
     {
      "id": "objeto.beef",
@@ -1061,22 +1079,22 @@
     },
     {
      "id": "objeto.producebox_large",
-     "onde": "chão@11,17",
+     "onde": "chão@10.75,17.02",
      "estado": "com batatas"
     },
     {
      "id": "objeto.potato_ground",
-     "onde": "caixote@11,17",
+     "onde": "caixote@10.75,17.02",
      "estado": "no caixote"
     },
     {
      "id": "objeto.beef",
-     "onde": "mesa@8.95,19.06",
+     "onde": "mesa@7.45,19.95",
      "estado": "fresca"
     },
     {
      "id": "objeto.potato_ground",
-     "onde": "mesa@9.46,19.05",
+     "onde": "mesa@7.92,19.9",
      "estado": "três batatas"
     }
    ],
@@ -1106,7 +1124,7 @@
      "ambiente": true
     }
    ],
-   "entra_de": "corte",
+   "entra_de": "corte: ele chega a outro ponto",
    "fato": {
     "ids": [
      "est-descongela"
@@ -1125,7 +1143,7 @@
    ],
    "transicao": {
     "tipo": "passagem",
-    "motivo": "passa mais de 1 h 30: o tempo de a carne descongelar; duas carnes já estão na bancada"
+    "motivo": "passa mais de 1 h 30: o tempo de a carne descongelar; uma carne já está na bancada; ele limpou a mesa e separou uma carne e três batatas"
    },
    "passagem": "1 h 30 de descongelamento, dentro da janela de 4 h",
    "fontes": [
@@ -1181,7 +1199,7 @@
    "T": 7,
    "titulo": "extra · não rejuvenesce",
    "fala": "E congelar não rejuvenesce: ela continua com a idade que tinha.",
-   "lugar": "cenario.sb_casaSuburbio:bancada@7.42,17.4",
+   "lugar": "cenario.sb_casaSuburbio:bancada@6.98,17.4",
    "hora": [
     16.2,
     16.25
@@ -1196,7 +1214,7 @@
     {
      "acao": "Loot",
      "palavra": "continua",
-     "alvo": "bancada@8.12,16.96"
+     "alvo": "bancada@7.45,17"
     }
    ],
    "sem_acao": "",
@@ -1226,33 +1244,37 @@
      "estado": "apagada: sem energia"
     },
     {
+     "id": "movel.furniture_tables_high_01_8",
+     "onde": "cozinha@8,19.8"
+    },
+    {
      "id": "objeto.beef",
-     "onde": "bancada@7.72,17",
+     "onde": "bancada@7.14,17",
      "estado": "entrou fresca"
     },
     {
      "id": "objeto.beef",
-     "onde": "bancada@8.12,16.96",
+     "onde": "bancada@7.45,17",
      "estado": "entrou quase podre"
     },
     {
      "id": "objeto.producebox_large",
-     "onde": "chão@11,17",
+     "onde": "chão@10.75,17.02",
      "estado": "com batatas"
     },
     {
      "id": "objeto.potato_ground",
-     "onde": "caixote@11,17",
+     "onde": "caixote@10.75,17.02",
      "estado": "no caixote"
     },
     {
      "id": "objeto.beef",
-     "onde": "mesa@8.95,19.06",
+     "onde": "mesa@7.45,19.95",
      "estado": "fresca"
     },
     {
      "id": "objeto.potato_ground",
-     "onde": "mesa@9.46,19.05",
+     "onde": "mesa@7.92,19.9",
      "estado": "três batatas"
     }
    ],
@@ -1271,7 +1293,7 @@
      "ambiente": true
     }
    ],
-   "entra_de": "corte",
+   "entra_de": "corte: ele chega a outro ponto",
    "fato": {
     "ids": [
      "est-idade-guardada"
@@ -1281,7 +1303,7 @@
    "derivados": [],
    "transicao": {
     "tipo": "corte",
-    "motivo": "muda de lugar: da geladeira para a bancada"
+    "motivo": "pôs a carne na bancada e fechou o freezer; o plano abre para a virada"
    },
    "passagem": null,
    "fontes": [
@@ -1332,7 +1354,7 @@
    "T": 8,
    "titulo": "extra · fresca ou quase podre",
    "fala": "A que entrou fresca dura até quatro dias. A quase podre estraga primeiro.",
-   "lugar": "cenario.sb_casaSuburbio:bancada@7.42,17.4",
+   "lugar": "cenario.sb_casaSuburbio:bancada@6.98,17.4",
    "hora": [
     16.3,
     16.35
@@ -1342,12 +1364,12 @@
     {
      "acao": "Loot",
      "palavra": "fresca",
-     "alvo": "bancada@7.72,17"
+     "alvo": "bancada@7.14,17"
     },
     {
-     "acao": "animacao.s_emotesmellbad",
+     "acao": "Emote:thumbsdown",
      "palavra": "estraga",
-     "alvo": "bancada@8.12,16.96"
+     "alvo": "camera"
     }
    ],
    "sem_acao": "",
@@ -1377,38 +1399,42 @@
      "estado": "apagada: sem energia"
     },
     {
+     "id": "movel.furniture_tables_high_01_8",
+     "onde": "cozinha@8,19.8"
+    },
+    {
      "id": "objeto.beef",
-     "onde": "bancada@7.72,17",
+     "onde": "bancada@7.14,17",
      "estado": "entrou fresca"
     },
     {
      "id": "objeto.beef",
-     "onde": "bancada@8.12,16.96",
+     "onde": "bancada@7.45,17",
      "estado": "entrou quase podre"
     },
     {
      "id": "objeto.beefrotten",
-     "onde": "bancada@8.12,16.96",
+     "onde": "bancada@7.45,17",
      "estado": "entra no lugar da que entrou quase podre, em \"estraga\""
     },
     {
      "id": "objeto.producebox_large",
-     "onde": "chão@11,17",
+     "onde": "chão@10.75,17.02",
      "estado": "com batatas"
     },
     {
      "id": "objeto.potato_ground",
-     "onde": "caixote@11,17",
+     "onde": "caixote@10.75,17.02",
      "estado": "no caixote"
     },
     {
      "id": "objeto.beef",
-     "onde": "mesa@8.95,19.06",
+     "onde": "mesa@7.45,19.95",
      "estado": "fresca"
     },
     {
      "id": "objeto.potato_ground",
-     "onde": "mesa@9.46,19.05",
+     "onde": "mesa@7.92,19.9",
      "estado": "três batatas"
     }
    ],
@@ -1472,12 +1498,6 @@
      }
     ]
    },
-   "reacoes": [
-    {
-     "tipo": "nojo",
-     "palavra": "estraga"
-    }
-   ],
    "_bloco": [
     "acoes",
     "bicho_acao",
@@ -1504,7 +1524,7 @@
    "T": 9,
    "titulo": "extra · o que fazer",
    "fala": "Então, congele a carne ainda fresca. Sem energia, coma a carne do freezer primeiro.",
-   "lugar": "cenario.sb_casaSuburbio:geladeira@8.45,17.55",
+   "lugar": "cenario.sb_casaSuburbio:geladeira@8.45,17.66",
    "hora": [
     16.4,
     16.45
@@ -1512,9 +1532,9 @@
    "luz": "16 h 24 → 16 h 27; sol de tarde de verão entra pela janela oeste; luminária da bancada apagada, sem energia",
    "acoes": [
     {
-     "acao": "Emote:yes",
-     "palavra": "congele",
-     "alvo": "camera"
+     "acao": "Loot:high",
+     "palavra": "fresca",
+     "alvo": "porta do freezer@8.6,17.3"
     },
     {
      "acao": "Loot:high",
@@ -1553,14 +1573,18 @@
      "estado": "apagada: sem energia"
     },
     {
-     "id": "objeto.beef",
-     "onde": "bancada@7.72,17",
-     "estado": "entrou fresca"
+     "id": "movel.furniture_tables_high_01_8",
+     "onde": "cozinha@8,19.8"
     },
     {
      "id": "objeto.beef",
-     "onde": "bancada@8.12,16.96",
-     "estado": "entrou quase podre"
+     "onde": "bancada@7.14,17",
+     "estado": "entrou fresca"
+    },
+    {
+     "id": "objeto.beefrotten",
+     "onde": "bancada@7.45,17",
+     "estado": "a que entrou quase podre: já apodreceu"
     },
     {
      "id": "objeto.beef",
@@ -1569,22 +1593,22 @@
     },
     {
      "id": "objeto.producebox_large",
-     "onde": "chão@11,17",
+     "onde": "chão@10.75,17.02",
      "estado": "com batatas"
     },
     {
      "id": "objeto.potato_ground",
-     "onde": "caixote@11,17",
+     "onde": "caixote@10.75,17.02",
      "estado": "no caixote"
     },
     {
      "id": "objeto.beef",
-     "onde": "mesa@8.95,19.06",
+     "onde": "mesa@7.45,19.95",
      "estado": "fresca"
     },
     {
      "id": "objeto.potato_ground",
-     "onde": "mesa@9.46,19.05",
+     "onde": "mesa@7.92,19.9",
      "estado": "três batatas"
     }
    ],
@@ -1598,6 +1622,10 @@
    "sem_modal": "",
    "sons": [
     {
+     "id": "som.jogo_b42_object_container_fridge_door_open_01_ogg",
+     "causa": "ele abre a porta do freezer"
+    },
+    {
      "id": "som.jogo_b42_object_container_fridge_transfer_items_01_ogg",
      "causa": "ele tira a carne do freezer"
     },
@@ -1607,7 +1635,7 @@
      "ambiente": true
     }
    ],
-   "entra_de": "corte",
+   "entra_de": "corte: ele chega a outro ponto",
    "fato": {
     "ids": [
      "est-idade-guardada"
@@ -1667,7 +1695,7 @@
    "T": 10,
    "titulo": "extra · batata",
    "fala": "E guarde batata. Fora da geladeira, só apodrece em duzentos e oitenta dias.",
-   "lugar": "cenario.sb_casaSuburbio:caixote@10.84,17.44",
+   "lugar": "cenario.sb_casaSuburbio:caixote@10.64,17.59",
    "hora": [
     16.5,
     16.55
@@ -1677,11 +1705,11 @@
     {
      "acao": "Loot:low",
      "palavra": "batata",
-     "alvo": "caixote@11,17",
+     "alvo": "caixote@10.75,17.02",
      "larga": {
       "item": "Base.Potato",
       "mao": "R",
-      "onde": "caixote@11,17"
+      "onde": "caixote@10.75,17.02"
      }
     },
     {
@@ -1717,33 +1745,37 @@
      "estado": "apagada: sem energia"
     },
     {
+     "id": "movel.furniture_tables_high_01_8",
+     "onde": "cozinha@8,19.8"
+    },
+    {
      "id": "objeto.producebox_large",
-     "onde": "chão@11,17",
+     "onde": "chão@10.75,17.02",
      "estado": "com batatas"
     },
     {
      "id": "objeto.potato_ground",
-     "onde": "caixote@11,17",
+     "onde": "caixote@10.75,17.02",
      "estado": "no caixote"
     },
     {
      "id": "objeto.beef",
-     "onde": "bancada@7.72,17",
+     "onde": "bancada@7.14,17",
      "estado": "entrou fresca"
     },
     {
-     "id": "objeto.beef",
-     "onde": "bancada@8.12,16.96",
-     "estado": "entrou quase podre"
+     "id": "objeto.beefrotten",
+     "onde": "bancada@7.45,17",
+     "estado": "a que entrou quase podre: já apodreceu"
     },
     {
      "id": "objeto.beef",
-     "onde": "mesa@8.95,19.06",
+     "onde": "mesa@7.45,19.95",
      "estado": "fresca"
     },
     {
      "id": "objeto.potato_ground",
-     "onde": "mesa@9.46,19.05",
+     "onde": "mesa@7.92,19.9",
      "estado": "três batatas"
     }
    ],
@@ -1764,7 +1796,7 @@
      "ambiente": true
     }
    ],
-   "entra_de": "corte",
+   "entra_de": "corte: ele chega a outro ponto",
    "fato": {
     "ids": [
      "est-batata"
@@ -1774,7 +1806,7 @@
    "derivados": [],
    "transicao": {
     "tipo": "passagem",
-    "motivo": "seis minutos depois: a carne que ele tirou já está na bancada, na tábua"
+    "motivo": "seis minutos depois: a carne que ele tirou já está na bancada, na tábua, e ele pegou uma batata"
    },
    "passagem": null,
    "fontes": [
@@ -1803,7 +1835,7 @@
    "reacoes": [
     {
      "tipo": "alegria",
-     "palavra": "duzentos"
+     "palavra": "só"
     }
    ],
    "_bloco": [
@@ -1832,7 +1864,7 @@
    "T": 11,
    "titulo": "fecho · a regra",
    "fala": "Resumindo: congele a carne fresca e guarde batata.",
-   "lugar": "cenario.sb_casaSuburbio:mesa@8.45,19.18",
+   "lugar": "cenario.sb_casaSuburbio:mesa@6.88,19.75",
    "hora": [
     16.6,
     16.62
@@ -1873,37 +1905,41 @@
     },
     {
      "id": "movel.furniture_tables_high_01_8",
-     "onde": "cozinha@9.5,19.2"
+     "onde": "cozinha@8,19.8"
+    },
+    {
+     "id": "movel.furniture_tables_high_01_8",
+     "onde": "cozinha@8,19.8"
     },
     {
      "id": "objeto.beef",
-     "onde": "mesa@8.95,19.06",
+     "onde": "mesa@7.45,19.95",
      "estado": "fresca"
     },
     {
      "id": "objeto.potato_ground",
-     "onde": "mesa@9.46,19.05",
+     "onde": "mesa@7.92,19.9",
      "estado": "três batatas"
     },
     {
      "id": "objeto.producebox_large",
-     "onde": "chão@11,17",
+     "onde": "chão@10.75,17.02",
      "estado": "com batatas"
     },
     {
      "id": "objeto.potato_ground",
-     "onde": "caixote@11,17",
+     "onde": "caixote@10.75,17.02",
      "estado": "no caixote"
     },
     {
      "id": "objeto.beef",
-     "onde": "bancada@7.72,17",
+     "onde": "bancada@7.14,17",
      "estado": "entrou fresca"
     },
     {
-     "id": "objeto.beef",
-     "onde": "bancada@8.12,16.96",
-     "estado": "entrou quase podre"
+     "id": "objeto.beefrotten",
+     "onde": "bancada@7.45,17",
+     "estado": "a que entrou quase podre: já apodreceu"
     }
    ],
    "modais": [
@@ -1921,7 +1957,7 @@
      "ambiente": true
     }
    ],
-   "entra_de": "corte",
+   "entra_de": "corte: ele chega a outro ponto",
    "fato": {
     "ids": [
      "est-idade-guardada",
@@ -1984,7 +2020,7 @@
    "T": 12,
    "titulo": "fecho · pergunta e aceno",
    "fala": "Quantas carnes você já perdeu? Manda pra quem só estoca carne.",
-   "lugar": "cenario.sb_casaSuburbio:mesa@8.45,19.18",
+   "lugar": "cenario.sb_casaSuburbio:mesa@6.88,19.75",
    "hora": [
     16.62,
     16.65
@@ -2025,47 +2061,51 @@
     },
     {
      "id": "movel.furniture_tables_high_01_8",
-     "onde": "cozinha@9.5,19.2"
+     "onde": "cozinha@8,19.8"
+    },
+    {
+     "id": "movel.furniture_tables_high_01_8",
+     "onde": "cozinha@8,19.8"
     },
     {
      "id": "objeto.beef",
-     "onde": "mesa@8.95,19.06",
+     "onde": "mesa@7.45,19.95",
      "estado": "fresca"
     },
     {
      "id": "objeto.potato_ground",
-     "onde": "mesa@9.46,19.05",
+     "onde": "mesa@7.92,19.9",
      "estado": "três batatas"
     },
     {
      "id": "zumbi.traje_bathrobe_f",
-     "onde": "fora@4.6,18",
+     "onde": "fora@5.08,18",
      "estado": "passa andando pelo quintal, atrás da janela oeste"
     },
     {
      "id": "objeto.producebox_large",
-     "onde": "chão@11,17",
+     "onde": "chão@10.75,17.02",
      "estado": "com batatas"
     },
     {
      "id": "objeto.potato_ground",
-     "onde": "caixote@11,17",
+     "onde": "caixote@10.75,17.02",
      "estado": "no caixote"
     },
     {
      "id": "objeto.beef",
-     "onde": "bancada@7.72,17",
+     "onde": "bancada@7.14,17",
      "estado": "entrou fresca"
     },
     {
-     "id": "objeto.beef",
-     "onde": "bancada@8.12,16.96",
-     "estado": "entrou quase podre"
+     "id": "objeto.beefrotten",
+     "onde": "bancada@7.45,17",
+     "estado": "a que entrou quase podre: já apodreceu"
     }
    ],
    "modais": [
     {
-     "palavra": "carnes",
+     "palavra": "perdeu",
      "numeros": [],
      "nivel": "C"
     }

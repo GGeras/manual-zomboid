@@ -40,8 +40,8 @@ window.EP = {
     { i: 5, a: 'A ENERGIA', b: 'VAI ACABAR', col: 'red', size: 104 },
     { i: 6, a: 'SEM ENERGIA', b: 'DESCONGELA', col: 'red', size: 96 },
     { i: 7, a: 'CONGELAR NÃO', b: 'REJUVENESCE', col: 'red', size: 96 },
-    { i: 8, a: 'FRESCA OU', b: 'QUASE PODRE', col: 'yellow', size: 96 },
-    { i: 9, a: 'CONGELE FRESCA', b: 'E COMA PRIMEIRO', col: 'green', size: 88 },
+    { i: 8, a: 'A MAIS FRESCA', b: 'DURA MAIS', col: 'green', size: 96 },
+    { i: 9, a: 'SEM ENERGIA', b: 'COMA A CARNE', col: 'green', size: 92 },
     { i: 10, a: 'A BATATA', b: 'DURA MUITO', col: 'green', size: 104 },
     { i: 11, a: 'CARNE FRESCA', b: 'E BATATA', col: 'green', size: 96 },
     { i: 12, a: 'QUANTAS VOCÊ', b: 'JÁ PERDEU?', col: 'yellow', size: 96 },
@@ -61,11 +61,11 @@ window.EP = {
     // T0 gancho (A): 40 carnes, podres, mais de 4 dias
     b(0, { n: LZ, titulo: 'SE A ENERGIA CAIR', cor: R, at: na(0, 'quarenta') }, [{ cel: [
       { n: C, lab: 'NO FREEZER', val: '40', de: 0, ate: 40, fr: 20, cor: B, at: na(0, 'quarenta') }, seta(R, na(0, 'apodrecem')),
-      { n: CP, lab: 'FICAM', val: 'PODRES', cor: X, borda: X, at: na(0, 'apodrecem') }, seta(R, na(0, 'pouco')),
+      { n: CP, lab: 'FICAM', val: 'PODRES', cor: X, borda: X, at: na(0, 'apodrecem') },
       { n: 'Item_AlarmClock', lab: 'POUCO MAIS DE', val: '4 DIAS', de: 0, ate: 4, fmt: v => v + ' DIAS', fr: 16, cor: R, at: na(0, 'pouco') }], max: 260 }]);
     // T1 (B): os três estados
-    b(1, { n: C, titulo: 'IDADE DA CARNE', cor: A, at: na(1, 'Fresco') }, [{ cel: [
-      { n: C, val: 'FRESCO', cor: V, at: na(1, 'Fresco') }, seta(A, na(1, 'Não')), { n: C, val: 'NÃO FRESCO', cor: A, at: na(1, 'Não') }, seta(X, na(1, 'Podre')), { n: CP, val: 'PODRE', cor: X, borda: X, at: na(1, 'Podre') }], max: 260 }]);
+    b(1, { n: C, titulo: 'IDADE DA CARNE', cor: A, at: na(1, 'envelhece') }, [{ cel: [
+      { n: C, val: 'FRESCO', cor: V, at: na(1, 'envelhece') }, seta(A, na(1, 'Vai')), { n: C, val: 'NÃO FRESCO', cor: A, at: na(1, 'Vai') }, seta(X, na(1, 'Fresco')), { n: CP, val: 'PODRE', cor: X, borda: X, at: na(1, 'Fresco') }], max: 260 }]);
     // T2 (B): 2 e 4 dias
     b(2, { n: C, titulo: 'FORA DA GELADEIRA', cor: A, at: na(2, 'Bovina') }, [{ conta: [{ n: C, lab: 'FRESCA', de: 0, ate: 2, un: 'DIAS', cor: V, fr: 14, at: na(2, 'dois') }, { n: CP, lab: 'PODRE', de: 2, ate: 4, un: 'DIAS', cor: X, fr: 14, at: na(2, 'quatro') }] }]);
     // T3 (B): onde guardar
@@ -78,22 +78,22 @@ window.EP = {
       { n: C, lab: 'CONGELADA', val: 'NÃO ENVELHECE', cor: G, borda: G, at: na(4, 'congela') }], max: 340 }]);
     // T5 (B): do dia 14 ao 30, no Apocalipse
     b(5, { n: LZ, titulo: 'FIM DA ENERGIA', cor: R, at: na(5, 'Apocalipse') }, [{ frase: 'MODO DE JOGO, APOCALIPSE', cor: B, fs: 34, at: na(5, 'Apocalipse') },
-      { conta: [{ n: LZ, lab: 'DO DIA', de: 0, ate: 14, cor: A, fr: 16, at: na(5, 'catorze') }, { n: LZ, lab: 'AO DIA', de: 14, ate: 30, cor: R, fr: 16, at: na(5, 'trinta') }] }]);
+      { conta: [{ n: LZ, lab: 'DO DIA', de: 0, ate: 14, cor: A, fr: 16, at: na(5, 'dias') }, { n: LZ, lab: 'AO DIA', de: 14, ate: 30, cor: R, fr: 16, at: na(5, 'dias') }] }]);
     // T6 (B): 1 h 30
     b(6, { n: C, titulo: 'SEM ENERGIA', cor: R, at: na(6, 'descongela') }, [{ cel: [
       { n: 'Item_AlarmClock', lab: 'DESCONGELA EM', val: '1 H 30', derivado: 'uma hora e meia = 1 h 30 = 90 minutos', de: 0, ate: 90, fmt: v => v < 60 ? Math.round(v) + ' MIN' : '1 H ' + String(Math.round(v - 60)).padStart(2, '0'), fr: 26, cor: B, at: na(6, 'uma') }, seta(R, na(6, 'volta')),
-      { n: C, lab: 'E VOLTA A', val: 'ENVELHECER', cor: R, borda: R, at: na(6, 'volta') }], max: 340 }]);
+      { n: C, lab: 'E VOLTA A', val: 'ENVELHECER', cor: R, borda: R, at: na(6, 'e meia') }], max: 340 }]);
     // T7 (A): a virada: dois cartões iguais, sem seta (nada muda)
-    b(7, { n: C, titulo: 'A IDADE NÃO VOLTA', cor: X, at: na(7, 'continua') }, [{ cel: [{ n: C, lab: 'ANTES DO FREEZER', val: 'NÃO FRESCO', cor: A, borda: A, at: na(7, 'continua') }, { n: C, lab: 'DEPOIS DO FREEZER', val: 'NÃO FRESCO', cor: A, borda: A, at: na(7, 'idade') }], max: 400 }]);
+    b(7, { n: C, titulo: 'A IDADE NÃO VOLTA', cor: X, at: na(7, 'ela continua') }, [{ cel: [{ n: C, lab: 'ANTES DO FREEZER', val: 'NÃO FRESCO', cor: A, borda: A, at: na(7, 'ela continua') }, { n: C, lab: 'DEPOIS DO FREEZER', val: 'NÃO FRESCO', cor: A, borda: A, at: na(7, 'ela continua') }], max: 400 }]);
     // T8 (B): os dois lados
     b(8, { n: C, titulo: 'COMO ENTROU NO FREEZER', cor: X, at: na(8, 'fresca') }, [{ lados: [{ certo: true, n: C, lab: 'FRESCA', val: 'ATÉ 4 DIAS', at: na(8, 'fresca') }, { certo: false, n: C, lab: 'QUASE PODRE', val: 'ESTRAGA ANTES', at: na(8, 'quase') }] }]);
     // T9 (B): o que fazer
     b(9, { n: C, titulo: 'CARNE NO FREEZER', cor: V, at: na(9, 'congele') }, [{ lista: [{ n: C, txt: 'CONGELE AINDA FRESCA', ok: true, at: na(9, 'congele') }, { n: LZ, txt: 'SEM ENERGIA: COMA PRIMEIRO', ok: true, at: na(9, 'coma') }] }]);
     // T10 (B): 280 dias
-    b(10, { n: BT, titulo: 'BATATA FORA DA GELADEIRA', cor: V, at: na(10, 'batata') }, [{ cel: [{ n: BT, lab: 'SÓ APODRECE EM', val: '280 DIAS', de: 0, ate: 280, fmt: v => Math.round(v) + ' DIAS', fr: 34, cor: V, borda: V, at: na(10, 'duzentos') }], max: 420 }]);
+    b(10, { n: BT, titulo: 'BATATA FORA DA GELADEIRA', cor: V, at: na(10, 'batata') }, [{ cel: [{ n: BT, lab: 'SÓ APODRECE EM', val: '280 DIAS', de: 0, ate: 280, fmt: v => Math.round(v) + ' DIAS', fr: 16, cor: V, borda: V, at: na(10, 'duzentos') }], max: 420 }]);
     // T11 (B): a regra
-    b(11, { n: LZ, titulo: 'ANTES DO FIM DA ENERGIA', cor: V, at: na(11, 'congele') }, [{ lista: [{ n: C, txt: 'CONGELE CARNE FRESCA', ok: true, at: na(11, 'congele') }, { n: BT, txt: 'GUARDE BATATA', ok: true, at: na(11, 'guarde') }] }]);
+    b(11, { n: LZ, titulo: 'ANTES DO FIM DA ENERGIA', cor: V, at: na(11, 'congele') }, [{ lista: [{ n: C, txt: 'CONGELE CARNE FRESCA', ok: true, at: na(11, 'congele') }, { n: BT, txt: 'GUARDE BATATA', ok: true, at: na(11, 'carne') }] }]);
     // T12 (C): a pergunta
-    b(12, { n: CP, titulo: 'QUANTAS VOCÊ JÁ PERDEU?', cor: A, at: na(12, 'carnes') }, [{ cel: [CP, 'Item_ChickenRotten', 'Item_SteakRotten', 'Item_FishFilletRotten', 'Item_PotatoRotten'].map((n, i) => ({ n, at: na(12, 'carnes') + i * 4 })) }]);
+    b(12, { n: CP, titulo: 'CARNES PODRES', cor: A, at: na(12, 'perdeu') }, [{ cel: [CP, 'Item_ChickenRotten', 'Item_SteakRotten', 'Item_FishFilletRotten'].map((n, i) => ({ n, at: na(12, 'perdeu') + i * 4 })) }]);
   },
 };

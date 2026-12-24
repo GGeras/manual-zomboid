@@ -16,8 +16,8 @@
    -32,
    {
     "ate": {
-     "c": 5,
-     "k": 14
+     "f": 5,
+     "dt": 3.81
     },
     "fin": 0.8,
     "fout": 0.15
@@ -104,5 +104,192 @@
    ]
   }
  },
- "aceitos": []
+ "aceitos": [
+  [
+   null,
+   null,
+   "MÃO NO ROSTO: T0 mão R",
+   "clipe do próprio jogo (s_loothigh): as duas mãos sobem até o vão do freezer; na tela a mão de trás passa ao lado do rosto, sem encostar nem cobrir"
+  ],
+  [
+   null,
+   null,
+   "MÃO NO ROSTO: T3 mão R",
+   "clipe do próprio jogo (s_loothigh): as duas mãos sobem até o vão do freezer; na tela a mão de trás passa ao lado do rosto, sem encostar nem cobrir"
+  ],
+  [
+   null,
+   null,
+   "MÃO NO ROSTO: T4 mão R",
+   "clipe do próprio jogo (s_loothigh): as duas mãos sobem até o vão do freezer; na tela a mão de trás passa ao lado do rosto, sem encostar nem cobrir"
+  ],
+  [
+   null,
+   null,
+   "MÃO NO ROSTO: T6 mão R",
+   "clipe do próprio jogo (s_loothigh): as duas mãos sobem até o vão do freezer; na tela a mão de trás passa ao lado do rosto, sem encostar nem cobrir"
+  ],
+  [
+   null,
+   null,
+   "MÃO NO ROSTO: T9 mão R",
+   "clipe do próprio jogo (s_loothigh): as duas mãos sobem até o vão do freezer; na tela a mão de trás passa ao lado do rosto, sem encostar nem cobrir"
+  ],
+  [
+   null,
+   null,
+   "MÃO NO ROSTO: T5 mão R",
+   "clipe do próprio jogo (s_lootmid): por menos de 0,3 s a mão de trás passa ao lado do rosto na tela, sem cobrir"
+  ],
+  [
+   null,
+   null,
+   "MÃO NO ROSTO: T7 mão R",
+   "clipe do próprio jogo (s_lootmid): por menos de 0,3 s a mão de trás passa ao lado do rosto na tela, sem cobrir"
+  ],
+  [
+   null,
+   null,
+   "MÃO NO ROSTO: T8 mão R",
+   "clipe do próprio jogo (s_lootmid): por menos de 0,3 s a mão de trás passa ao lado do rosto na tela, sem cobrir"
+  ],
+  [
+   null,
+   null,
+   "MÃO NO ROSTO: T1 mão L",
+   "clipe do próprio jogo de cheiro ruim (s_emotesmellbad): a mão abana na frente do nariz, é o gesto"
+  ],
+  [
+   null,
+   null,
+   "LADO DE USO: T4 appliances_refrigeration",
+   "ele fica ao lado do vão de propósito: a porta do freezer abre para o outro lado e de frente ela atravessaria o corpo"
+  ],
+  [
+   null,
+   null,
+   "LADO DE USO: T6 appliances_refrigeration",
+   "ele fica ao lado do vão de propósito: a porta do freezer abre para o outro lado e de frente ela atravessaria o corpo"
+  ],
+  [
+   null,
+   null,
+   "LADO DE USO: T9 appliances_refrigeration",
+   "ele fica ao lado do vão de propósito: a porta do freezer abre para o outro lado e de frente ela atravessaria o corpo"
+  ],
+  [
+   null,
+   null,
+   "ITEM VIRADO NA MÃO: T10",
+   "perto do caixote a batata fica de pé entre os dedos: no giro do clipe ela entrava na madeira; longe dele volta ao encaixe do jogo"
+  ],
+  [
+   null,
+   null,
+   "GESTO BAIXO: T11",
+   "s_thumbsup do próprio jogo: o polegar fica na altura da barriga, de frente e livre na tela"
+  ],
+  [
+   null,
+   null,
+   "ITEM NA PAREDE DO RECIPIENTE: beef",
+   "a pilha fica dentro do vão do freezer, que é casca oca montada no episódio; o portão mede a caixa cheia da geladeira"
+  ],
+  [
+   null,
+   null,
+   "ITEM NA PAREDE DO RECIPIENTE: potato_ground",
+   "as batatas ficam dentro do caixote aberto do jogo; o portão mede o fundo pela caixa cheia"
+  ],
+  [
+   null,
+   null,
+   "SPRITE REPETIDO: item beef",
+   "é o assunto: o freezer cheio de carne, em pilha com giros diferentes"
+  ],
+  [
+   null,
+   null,
+   "SPRITE PIXELADO: fixtures_windows_curtains_01_28",
+   "desenho original do jogo, no limite (5,0) e no canto do quadro"
+  ],
+  [
+   null,
+   null,
+   "OBJETO AFUNDANDO: kettleground",
+   "a chaleira está sobre a boca do fogão: o portão mede o topo pelo painel de trás, mais alto que o tampo"
+  ],
+  [
+   null,
+   null,
+   "LUZ PULOU: PointLight de efeito.luz_luminaria",
+   "é a energia acabando: rampa de 16 quadros; só no fim, já quase apagada, a queda passa de 50% num quadro"
+  ],
+  [
+   null,
+   null,
+   "TANGENTE NA CABEÇA: borda de fixtures_counters",
+   "a bancada encosta na geladeira em que ele trabalha: vizinha fixa do lugar da ação, o rosto fica livre"
+  ],
+  [
+   null,
+   null,
+   "TANGENTE NA CABEÇA: borda de walls_interior_house",
+   "emenda da parede com a bancada, atrás dele em qualquer posição da cozinha; o rosto fica livre"
+  ],
+  [
+   null,
+   null,
+   "TANGENTE NA CABEÇA: borda de jarfoodtomatoes_ground",
+   "item da estante atrás da mesa, no fundo; o rosto fica livre"
+  ],
+  [
+   null,
+   null,
+   "TANGENTE NA CABEÇA: borda de canclosedsoup",
+   "item da estante atrás da mesa, no fundo; o rosto fica livre"
+  ],
+  [
+   null,
+   null,
+   "PRIMEIRO PLANO GRANDE: 1",
+   "é o tapete, plano no chão, e móveis nas bordas do quadro (cadeira, geladeira, parede cortada): nada cobre o personagem, a carne nem a modal"
+  ],
+  [
+   null,
+   null,
+   "NÃO OLHA O ASSUNTO: T10",
+   "agachado no caixote, a cabeça fica quase em cima da batata: o ângulo medido no chão não vale; no quadro ele olha para a mão"
+  ],
+  [
+   null,
+   null,
+   "PISCA: appliances_refrigeration_01_0",
+   "é o ar frio que escorre do freezer aberto, na frente da geladeira"
+  ],
+  [
+   9.8,
+   14,
+   "PERSONAGEM MAIS ESCURO QUE O FUNDO",
+   "por 2 a 8% abaixo do limite: o retângulo medido pega a bermuda escura, a estante preta e o armário marrom atrás dele; rosto e camisa são o ponto claro, e mais luz estouraria a pele (máx 240)"
+  ],
+  [
+   17,
+   20,
+   "PERSONAGEM MAIS ESCURO QUE O FUNDO",
+   "por 2 a 8% abaixo do limite: o retângulo medido pega a bermuda escura, a estante preta e o armário marrom atrás dele; rosto e camisa são o ponto claro, e mais luz estouraria a pele (máx 240)"
+  ],
+  [
+   29.5,
+   32.2,
+   "PERSONAGEM MAIS ESCURO QUE O FUNDO",
+   "por 2 a 8% abaixo do limite: o retângulo medido pega a bermuda escura, a estante preta e o armário marrom atrás dele; rosto e camisa são o ponto claro, e mais luz estouraria a pele (máx 240)"
+  ],
+  [
+   50.9,
+   51.5,
+   "PERSONAGEM MAIS ESCURO QUE O FUNDO",
+   "por 2 a 8% abaixo do limite: o retângulo medido pega a bermuda escura, a estante preta e o armário marrom atrás dele; rosto e camisa são o ponto claro, e mais luz estouraria a pele (máx 240)"
+  ]
+ ]
 }
