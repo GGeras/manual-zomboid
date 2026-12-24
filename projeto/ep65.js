@@ -119,10 +119,10 @@ const seq = (lf, f, p, ry, segs, o) => { const L = [];
     // a mão livre fica embaixo: no clipe ela passa na frente do rosto
     if (op.livre) { const m = maoEm('s_lootmid', p, ry, op.livre); m.y -= .16; L.push({ q: t + (MID - op.q0) / op.vel, antes: 16, fica: 8, depois: 16, clip: 's_lootmid', mao: op.livre, alvo: m }); }
     // a lata sobe e desce POR FORA da panela, por trás da borda (o clipe passa a mão por dentro da parede dela)
-    if (n === 'Loot:high') { const q = t + (ALTA - (op.q0 || 0)) / op.vel, m = v => maoEm('s_loothigh', p, ry, op.mao).addScaledVector(RUMO, -.015).add(new THREE.Vector3(0, v, 0)); if (!op.junto) L.push({ q: q - 24, antes: 14, fica: 4, depois: 12, clip: 's_loothigh', mao: op.mao, alvo: m(.17) }); if (!op.fica) L.push({ q: q + 16, antes: 8, fica: 13, depois: 24, clip: 's_loothigh', mao: op.mao, alvo: m(.21) }); }
+    if (n === 'Loot:high') { const q = t + (ALTA - (op.q0 || 0)) / op.vel, m = v => maoEm('s_loothigh', p, ry, op.mao).addScaledVector(RUMO, -.015).add(new THREE.Vector3(0, v, 0)); if (!op.junto) L.push({ q: q - (op.curto ? 29 : 31), antes: op.curto ? 9 : 12, fica: op.curto ? 9 : 11, depois: 12, clip: 's_loothigh', mao: op.mao, alvo: m(.17) }); if (!op.fica) L.push({ q: q + 16, antes: 8, fica: 13, depois: 24, clip: 's_loothigh', mao: op.mao, alvo: m(.21) }); }
     if (op.sobe) { const m = maoEm('s_lootmid', p, ry, op.mao); m.y += op.sobe; L.push({ q: t + (MID - op.q0) / op.vel - 20, antes: 12, fica: 2, depois: 14, clip: 's_lootmid', mao: op.mao, alvo: m }); }
     // bancada mais alta que a do clipe de cortar: as mãos sobem, a tomada inteira; uma segura o repolho, a outra leva a lâmina até ele
-    if (n === 'TA:SliceFood_Surface') ['L', 'R'].forEach(mao => { const m = maoEm('s_idleslicingfood_surface', p, ry, mao); m.add(mao === 'R' ? new THREE.Vector3(.09, .1, -.02) : new THREE.Vector3(.06, .05, .02)); L.push({ q: 0, antes: 1, fica: 9999, clip: 's_idleslicingfood_surface', mao, alvo: m }); }); });
+    if (n === 'TA:SliceFood_Surface') ['L', 'R'].forEach(mao => { const m = maoEm('s_idleslicingfood_surface', p, ry, mao); m.add(mao === 'R' ? new THREE.Vector3(.11, .075, -.03) : new THREE.Vector3(.06, .05, .02)); L.push({ q: 0, antes: 1, fica: 9999, clip: 's_idleslicingfood_surface', mao, alvo: m }); }); });
   contatos(L, lf); return seqKit(lf, f, p, ry, segs, { ...o, semExpr: true }); };
 const OP = { novo: true, semGesto: true, semGiro: true, ancora: true };
 // começo do clipe para a mão tocar o alvo no quadro q (contato = quadro medido do clipe)
@@ -191,7 +191,7 @@ const TOMADAS = [
     camera(c, E_BAN8.x + .2, E_BAN8.z, zoom(lf, len, FE * 1.13, FE * .98)); },
   // T9: o sexto ingrediente diferente entra na panela
   (lf, f, len, c) => { hora(19.05, 19.1); cabeca(14, 6); cena(9); const q = palavra(9, 'posto') + 6, q3 = palavra(9, 'seis') + 4, m2 = Math.round((q + q3) / 2) - 2; ferve();
-    seq(lf, f, E_FOG, R_FOG, [[0, 's_idle', { loop: true }], [toca(q, ALTA, 1, 30), 'Loot:high', { vel: 1, q0: 30, mis: 23, alvo: POT, mao: 'R', ergue: .001 }], [q + 9, 's_idle', { mis: 30, loop: true }], [toca(q3, ALTA, 1, 30), 'Loot:high', { vel: 1, q0: 30, mis: 20, alvo: POT, mao: 'R', ergue: .001 }], [q3 + 9, 's_idle', { mis: 30, loop: true }]], OP);
+    seq(lf, f, E_FOG, R_FOG, [[0, 's_idle', { loop: true }], [toca(q, ALTA, 1, 30), 'Loot:high', { vel: 1, q0: 30, mis: 23, alvo: POT, mao: 'R', ergue: .001 }], [q + 9, 's_idle', { mis: 30, loop: true }], [toca(q3, ALTA, 1, 30), 'Loot:high', { vel: 1, q0: 30, mis: 20, alvo: POT, curto: true, mao: 'R', ergue: .001 }], [q3 + 9, 's_idle', { mis: 30, loop: true }]], OP);
     maos({ R: CE }, [{ q: m2, mao: 'R', pega: BA }]); lata('R', Math.max(vira(lf, q), vira(lf, q3))); if (lf < q3 - 12) pingos(lf, q, '#d9822b'); else pingos(lf, q3, '#d9c48a'); som('player_cooking_add_item_in_recipe_01', { q: q3, causa: 'S', motivo: 'a batata cai na panela', db: -18 }); som('player_cooking_add_item_in_recipe_02', { q, causa: 'S', motivo: 'a cenoura cai na panela', db: -18 }); camera(c, E_FOG.x + .3, E_FOG.z + .1, zoom(lf, len, ME * 1.72, ME * 1.6), .5); },
   // T10: o prato certo já está servido; ele encosta na tigela e faz o gesto de parar
   (lf, f, len, c) => { hora(19.2, 19.25); const q = palavra(10, 'varie') + 10, tp = cabe(palavra(10, 'pare') - 6, 's_emotestop', len, 1.25); cena(10);
