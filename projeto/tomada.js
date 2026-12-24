@@ -94,9 +94,8 @@ if (!CONT) console.error('KIT: sem assets/pz/contato.json (mão no alvo desligad
 const DECT = k => (DEC && DEC.tomadas || []).find(t => t.T === k) || {};
 // tamanho do jogo (maior lado, m) dos itens de mão que ainda não estão no tamanho_jogo.json (medidos pelo pipeline/pz/tamanho_jogo.py, EP60)
 const TAM_MAO = { fishingrod_modern: 1.354, fishingrod_crafted: 1.8, largemouthbass_hand_medium: .539, bluegill_hand_little: .191, fishingtrash: .448,
-  lantern_hurricane_handleupon: .465, roupa_bag_duffelbag_rhand: .702,
-  // EP63 (23/12): da malha em assets/pz/itens (malha da mão já na referência 1,94; malha de chão × 1,94 × 0,711, a razão de todas as medidas)
-  smithinghammer: .497, magazine: .442, magazineground: .442, tongs: .844, charcoal_ground: .246 };
+  lantern_hurricane_handleupon: .465, roupa_bag_duffelbag_rhand: .702 };
+// martelo, revista, pinça, carvão e bigorna (EP63): medidos nos arquivos do jogo em 24/12, estão no tamanho_jogo.json (a revista aberta do chão tem 0,61, não 0,442)
 // encaixe na mão quando o anexo do jogo é de outro osso (vara: Prop2 −85,274° do jogo, medido no Prop1 no EP49)
 // bolsa de viagem na mão (EP61, 22/12): DuffelBag_RHand.X é malha com ossos (80% Bip01_Prop1): encaixe = matriz de ligação do Prop1 no arquivo do jogo
 const ENCAIXE = { roupa_bag_duffelbag_rhand: { p: [.1056, .027, -.1459], q: [-.6528, .3393, -.3579, -.5751] }, fishingrod_modern: { p: [.0655, -.0649, -.0605], q: [.2025, .1487, .525, .8132] }, fishingrod_crafted: { p: [.0655, -.0649, -.0605], q: [.2025, .1487, .525, .8132] } };
