@@ -36,13 +36,13 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | 8,6 | quebra de crença: olhar não ajuda |
 | 14,2 | o porquê: sorteio a cada achado |
 | 20,4 | o perigo: Mal-estar e vida caindo |
-| 27,6 | **laço**: como saber? |
-| 34,7 | a resposta: a revista e onde achar |
-| 43,2 | recompensa: a caveira, até nos guardados |
-| 50,4 | **virada**: a salada denuncia o veneno |
-| 56,9 | como diminuir o risco, que nunca zera |
-| 65,3 | regra, pergunta e envio |
-| 72,1 | fim da voz |
+| 27,8 | **laço**: como saber? |
+| 34,9 | a resposta: a revista e onde achar |
+| 43,4 | recompensa: a caveira, até nos guardados |
+| 50,6 | **virada**: a salada denuncia o veneno |
+| 57,5 | como diminuir o risco, que nunca zera |
+| 65,9 | regra, pergunta e envio |
+| 72,7 | fim da voz |
 
 ## Elenco do catálogo
 `*` = não aprovado na Central em 22/12. `jogo:` = desenho do jogo que não é item do catálogo.
@@ -63,9 +63,7 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | vegetação | `vegetacao.f_bushes_1_102`, `vegetacao.d_plants_1_26`, `vegetacao.arvore_dogwood_muda`, `vegetacao.e_stumps_JUMBOXL_11`, `vegetacao.e_stumps_JUMBOXXL_8`, `vegetacao.d_floorleaves_1_11` | sim | mata do mapa |
 | animação | `animacao.s_forage`, `animacao.s_lootlow`, `animacao.s_lootmid`, `animacao.s_read`, `animacao.s_making`, `animacao.s_idleeating1hand`, `animacao.s_emotepainstomach` | sim | ações do jogo |
 | animação | `animacao.s_emoteno`, `animacao.s_emotewavehi` | sim | reações |
-| animal | `animal.doe`, `animal.rabbit`, `animal.raccoon` | sim | mata viva ao fundo (T1 a T4, T7 e T8) |
-| zumbi | `zumbi.03`, `zumbi.traje_hunter_m`, `zumbi.traje_redneck_m`, `zumbi.traje_camper_m` | sim | só ao fundo, a mais de 8 m (T0 e T9, planos abertos) |
-| animação | `animacao.z_walk` | sim | zumbis ao fundo |
+| animal | `animal.rabbit`, `animal.raccoon` | sim | mata viva ao fundo (T1, T2, T3 e T8) |
 | efeito | `efeito.luz_fogueira` | sim | luz da fogueira |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`*, `som.agricultura_e_pesca_bushes1_ogg`*, `som.jogo_b42_player_reading_book_page_flip_01_ogg`*, `som.itens_e_comida_pz_eating_wav`*, `som.itens_e_comida_pz_openbag_wav`* | nenhum som está aprovado | ambiente e ações |
 | som | `som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg`* | não (importado 22/12) | o cogumelo entra na tigela (ISAddItemInRecipe) |
@@ -74,7 +72,7 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 - **Paleta:** verde-musgo e ocre de outono, neblina clara ao fundo (cor do jogo, sem tinta), roxo só no veneno, verde na revista; o colete laranja separa o personagem da mata.
 - **Luz:** a neblina abre junto com a informação: fechada no gancho, quase fora de cena na salada e na Coleta. Sol de lado, de 15° a 40° de altura.
 - **Câmera:** baixa e perto do chão nas coletas; de cima na mesa.
-- **Ação:** coletar no chão (`Forage`), uma ação clara por tomada, sem luta; zumbis de roupas diferentes só ao fundo.
+- **Ação:** coletar no chão (`Forage`), uma ação clara por tomada, sem luta e sem zumbi.
 - **Objeto-símbolo:** a cesta de cogumelos. Mãos livres: quem colhe usa a mão, e a fala não cita arma.
 - **Diferença do vizinho:** EP63 é oficina, ferro e laranja; EP65 é cozinha fechada, noite e vermelho. Aqui é mata aberta, manhã e roxo.
 
@@ -88,16 +86,16 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | roupa | touca, suéter de gola alta claro, colete de caça laranja, jeans e botas de trilha, com terra e folha nos joelhos; sem mochila | roupa por cenário: manhã fria de outono na mata; igual no vídeo inteiro |
 | mão | as duas livres; pega `objeto.mushroomgeneric1_hand` na direita | a mão que toca o chão no clipe do jogo é a direita |
 | animação | `Forage` → `Loot:low` em "cogumelo" | uma ação só: procura no chão e colhe; as duas são agachadas, sem salto de pose |
-| animais | nenhum animal; `zumbi.03` e `zumbi.traje_hunter_m` andando longe (`animacao.z_walk`) | mundo vivo sem disputar a mão no cogumelo |
-| objetos | `objeto.mushroomgeneric1` chão@20.4,29; `objeto.mushroomgeneric4` chão@20,29.4; `vegetacao.f_bushes_1_102` chão@21.9,29.36; `vegetacao.d_floorleaves_1_11` chão@20.9,28.4 | 3 ou mais objetos do lugar, apoiados na superfície |
+| animais | nenhum animal nem zumbi; névoa e mato em movimento | nada disputa a mão no cogumelo |
+| objetos | `objeto.mushroomgeneric1` chão@20.4,29; `objeto.mushroomgeneric4` chão@20,29.4; `vegetacao.f_bushes_1_102` chão@22.7,27.4; `vegetacao.d_floorleaves_1_11` chão@20.9,28.4; `vegetacao.e_stumps_JUMBOXXL_8` chão@17,25 (ao fundo) | 3 ou mais objetos do lugar, apoiados na superfície |
 | chão | folhas secas e terra com grama | piso real do mapa |
-| câmera | abre do alto e desce até perto: a mata inteira, depois ele agachado com a mão no cogumelo | tipo diferente da tomada anterior |
+| câmera | abre mais longe e desce até perto: ele na mata, depois agachado com a mão no cogumelo | tipo diferente da tomada anterior |
 | transição | corte: da abertura para o canteiro, já com ele procurando no chão | troca com motivo |
 | duração | 5,4 s | palavras ÷ 2,6; acertar pela voz |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* ambiente da mata de manhã, a tomada toda; `som.agricultura_e_pesca_bushes1_ogg`* a mão afasta as folhas no contato do s_forage | cada som no quadro da ação |
 | modal | A · `Q.bloco` em "quatro": NO COMEÇO, A CADA 10 ACHADOS (os dez cogumelos em "dez") · quatro ficam roxos com caveira em "quatro" · contador 0 → 4 COM VENENO | cada peça entra na sua palavra |
 | fato | cog-veneno-chance | 10 + (10 − 0) × 3 = 40%, ou 4 em 10, com Coleta 0 |
-| linha do tempo | 0–3,2 s: agachado, afasta as folhas e procura; 3,2–5,4 s: colhe em "cogumelo" e sobe a mão com ele; em "quatro" a modal conta até 4 em 10; ao fundo, dois zumbis andando longe | a mão começa a mexer no primeiro quadro |
+| linha do tempo | 0–3,2 s: agachado, afasta as folhas e procura; 3,2–5,4 s: colhe em "cogumelo" e sobe a mão com ele; em "quatro" a modal conta até 4 em 10; névoa passando na mata | a mão começa a mexer no primeiro quadro |
 
 ```tomada
 {"fala": "No começo, de cada dez vezes que você acha cogumelo, quatro vêm com veneno.",
@@ -110,7 +108,7 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
  "costas": false,
  "camera": {"tipo": "alto-desce", "excecao": null},
  "modais": [{"palavra": "quatro", "numeros": [4, 10], "nivel": "A"}],
- "objetos": [{"id": "objeto.mushroomgeneric1", "onde": "chão@20.4,29"}, {"id": "objeto.mushroomgeneric4", "onde": "chão@20,29.4"}, {"id": "vegetacao.f_bushes_1_102", "onde": "chão@21.9,29.36"}, {"id": "vegetacao.d_floorleaves_1_11", "onde": "chão@20.9,28.4"}, {"id": "zumbi.03", "onde": "chão@14.5,20.5", "estado": "ao fundo, andando entre as árvores, a mais de 8 m"}, {"id": "zumbi.traje_hunter_m", "onde": "chão@12,23", "estado": "ao fundo, andando entre as árvores, a mais de 8 m"}],
+ "objetos": [{"id": "objeto.mushroomgeneric1", "onde": "chão@20.4,29"}, {"id": "objeto.mushroomgeneric4", "onde": "chão@20,29.4"}, {"id": "vegetacao.f_bushes_1_102", "onde": "chão@22.7,27.4"}, {"id": "vegetacao.d_floorleaves_1_11", "onde": "chão@20.9,28.4"}, {"id": "vegetacao.e_stumps_JUMBOXXL_8", "onde": "chão@17,25", "estado": "ao fundo"}],
  "sons": [{"id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg", "causa": "ambiente da mata de manhã, a tomada toda", "ambiente": true}, {"id": "som.agricultura_e_pesca_bushes1_ogg", "causa": "a mão afasta as folhas no contato do s_forage"}],
  "entra_de": "abertura",
  "transicao": {"tipo": "corte", "motivo": "da abertura para o canteiro, já com ele procurando no chão"},
@@ -122,13 +120,13 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | campo | decisão | motivo |
 |---|---|---|
 | fala | E olhar não ajuda. Os sete tipos de cogumelo da mata têm o mesmo risco. | primeira dúvida do novato: dá para ver qual é? |
-| lugar | `cenario.floresta`*, beira do toco@21.9,33.8 | o assunto e o lugar no mesmo quadro |
+| lugar | `cenario.floresta`*, beira do toco@21.08,33.32 | o assunto e o lugar no mesmo quadro |
 | luz | 8 h 06 → 8 h 09; sol baixo de lado, filtrado pela copa; só sombra 3D; neblina leve só no fundo (véu até 20%) | a hora só avança; o sol fica entre 15° e 40°, de lado para a câmera |
 | roupa | touca, suéter de gola alta claro, colete de caça laranja, jeans e botas de trilha, com terra e folha nos joelhos; sem mochila | roupa por cenário: manhã fria de outono na mata; igual no vídeo inteiro |
-| mão | `objeto.mushroomgeneric1_hand` na direita, pousa no toco; pega `objeto.mushroomgeneric4_hand` com a mesma mão | troca um pelo outro na mesma mão: a comparação fica clara |
-| animação | `Loot:low` em "olhar" → `Loot:low` em "tipos" | uma ação: troca um cogumelo pelo outro, agachado o tempo todo |
+| mão | `objeto.mushroomgeneric1_hand` na esquerda, pousa no toco; pega `objeto.mushroomgeneric4_hand` com a mesma mão | troca um pelo outro na mesma mão: a comparação fica clara |
+| animação | `Loot` em "olhar" → `Loot` em "tipos" | uma ação: troca um cogumelo pelo outro, de pé ao lado do toco, curvado sobre ele |
 | animais | `animal.rabbit` atravessa ao fundo | fundo vivo sem disputar o toco |
-| objetos | `objeto.mushroomgeneric1` toco@20.8,33.8 (o que ele pousa); `objeto.mushroomgeneric4` toco@21.1,33.8; `objeto.mushroomgeneric5` toco@20.9,34.1; `objeto.mushroomgeneric7` toco@21.2,34.1; `vegetacao.e_stumps_JUMBOXL_11` chão@21,34 | 3 ou mais objetos do lugar, apoiados na superfície |
+| objetos | `objeto.mushroomgeneric1` toco@20.8,33.72 (o que ele pousa); `objeto.mushroomgeneric4` toco@21.1,33.72; `objeto.mushroomgeneric5` toco@20.9,34.1; `objeto.mushroomgeneric7` toco@21.2,34.1; `vegetacao.e_stumps_JUMBOXL_11` chão@21,34 | 3 ou mais objetos do lugar, apoiados na superfície |
 | chão | terra com folhas | piso real do mapa |
 | câmera | perto, item e mãos em destaque: os cogumelos lado a lado no toco | tipo diferente da tomada anterior |
 | transição | corte: muda o lugar: do canteiro ao toco, com o mesmo cogumelo na mão | troca com motivo |
@@ -136,20 +134,20 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* ambiente da mata de manhã, a tomada toda | cada som no quadro da ação |
 | modal | B · `Q.bloco` em "sete": 7 TIPOS · MESMO RISCO (uma linha com os 7 ícones) | cada peça entra na sua palavra |
 | fato | cog-tipos-iguais | sem conta |
-| linha do tempo | 0–2,3 s: já agachado no toco, pousa o cogumelo ao lado dos outros; 2,3–4,6 s: pega um bem diferente em "tipos" e a modal acende os 7; 4,6–5,8 s: ergue o segundo à altura do peito e compara com o do toco, até 5,8 s; ao fundo um coelho atravessa a mata | a comparação é a ação |
+| linha do tempo | 0–2,3 s: já curvado sobre o toco, pousa o cogumelo ao lado dos outros; 2,3–4,6 s: pega um bem diferente em "tipos" e a modal acende os 7; 4,6–5,8 s: ergue o segundo à altura do peito e compara com o do toco, até 5,8 s; ao fundo um coelho atravessa a mata | a comparação é a ação |
 
 ```tomada
 {"fala": "E olhar não ajuda. Os sete tipos de cogumelo da mata têm o mesmo risco.",
- "lugar": "cenario.floresta:beira do toco@21.9,33.8",
+ "lugar": "cenario.floresta:beira do toco@21.08,33.32",
  "hora": [8.1, 8.15],
- "acoes": [{"acao": "Loot:low", "palavra": "olhar", "alvo": "toco@20.8,33.8", "larga": {"item": "objeto.mushroomgeneric1_hand", "mao": "R", "onde": "toco@20.8,33.8"}}, {"acao": "Loot:low", "palavra": "tipos", "alvo": "toco@21.1,33.8", "pega": {"item": "objeto.mushroomgeneric4_hand", "mao": "R"}}],
- "maos_inicio": {"R": "objeto.mushroomgeneric1_hand", "L": null},
+ "acoes": [{"acao": "Loot", "palavra": "olhar", "alvo": "toco@20.8,33.72", "larga": {"item": "objeto.mushroomgeneric1_hand", "mao": "L", "onde": "toco@20.8,33.72"}}, {"acao": "Loot", "palavra": "tipos", "alvo": "toco@21.1,33.72", "pega": {"item": "objeto.mushroomgeneric4_hand", "mao": "L"}}],
+ "maos_inicio": {"R": null, "L": "objeto.mushroomgeneric1_hand"},
  "quem": ["S"],
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "perto", "excecao": null},
  "modais": [{"palavra": "sete", "numeros": [7], "nivel": "B"}],
- "objetos": [{"id": "objeto.mushroomgeneric1", "onde": "toco@20.8,33.8", "estado": "o que ele pousa"}, {"id": "objeto.mushroomgeneric4", "onde": "toco@21.1,33.8"}, {"id": "objeto.mushroomgeneric5", "onde": "toco@20.9,34.1"}, {"id": "objeto.mushroomgeneric7", "onde": "toco@21.2,34.1"}, {"id": "vegetacao.e_stumps_JUMBOXL_11", "onde": "chão@21,34"}, {"id": "animal.rabbit", "onde": "chão@19,30.5", "estado": "ao fundo, atravessa a mata"}],
+ "objetos": [{"id": "objeto.mushroomgeneric1", "onde": "toco@20.8,33.72", "estado": "o que ele pousa"}, {"id": "objeto.mushroomgeneric4", "onde": "toco@21.1,33.72"}, {"id": "objeto.mushroomgeneric5", "onde": "toco@20.9,34.1"}, {"id": "objeto.mushroomgeneric7", "onde": "toco@21.2,34.1"}, {"id": "vegetacao.e_stumps_JUMBOXL_11", "onde": "chão@21,34"}, {"id": "animal.rabbit", "onde": "chão@19,30.5", "estado": "ao fundo, atravessa a mata"}],
  "sons": [{"id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg", "causa": "ambiente da mata de manhã, a tomada toda", "ambiente": true}],
  "entra_de": "corte",
  "transicao": {"tipo": "corte", "motivo": "muda o lugar: do canteiro ao toco, com o mesmo cogumelo na mão"},
@@ -166,7 +164,7 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | roupa | touca, suéter de gola alta claro, colete de caça laranja, jeans e botas de trilha, com terra e folha nos joelhos; sem mochila | roupa por cenário: manhã fria de outono na mata; igual no vídeo inteiro |
 | mão | as duas livres; pega `objeto.mushroomgeneric1_hand` na direita e fica com ele | o anterior já foi para o inventário no corte |
 | animação | `Forage` → `Loot:low` em "sorteia" | uma ação só: mais um achado, mais um sorteio |
-| animais | `animal.doe` ao fundo, pastando | a corça dá vida ao fundo, longe da modal |
+| animais | `animal.rabbit` parado perto da folhagem, comendo (`rabbit_eat`) | o coelho dá vida ao lado, longe da modal e do título |
 | objetos | `objeto.mushroomgeneric1` chão@8.5,15.3; `vegetacao.d_plants_1_26` chão@6.1,15.94; `vegetacao.arvore_dogwood_muda` chão@8,14.6 | 3 ou mais objetos do lugar, apoiados na superfície |
 | chão | folhas e terra | piso real do mapa |
 | câmera | médio, de perfil, na altura do peito: ele agachado, a mão nas folhas | tipo diferente da tomada anterior |
@@ -175,7 +173,7 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* ambiente da mata de manhã, a tomada toda; `som.agricultura_e_pesca_bushes1_ogg`* a mão afasta as folhas no contato do s_forage | cada som no quadro da ação |
 | modal | B · `Q.bloco` em "bom": MESMO TIPO: BOM (verde, em "bom") · VENENOSO (roxo, em "venenoso") | cada peça entra na sua palavra |
 | fato | cog-veneno-sorteio | sem conta |
-| linha do tempo | 0–3,8 s: procura no canteiro, e a modal abre os dois resultados, um em cada palavra; 3,8–6,9 s: colhe em "sorteia" e levanta a mão com ele, ainda agachado; ao fundo a corça pasta | o segundo achado prova o sorteio |
+| linha do tempo | 0–3,8 s: procura no canteiro, e a modal abre os dois resultados, um em cada palavra; 3,8–6,9 s: colhe em "sorteia" e levanta a mão com ele, ainda agachado; ao lado um coelho come | o segundo achado prova o sorteio |
 
 ```tomada
 {"fala": "É que o mesmo tipo pode ser bom ou venenoso. O jogo sorteia o veneno a cada achado.",
@@ -203,7 +201,7 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | lugar | `cenario.floresta`*, beira do tronco@17.8,24.2 | o assunto e o lugar no mesmo quadro |
 | luz | 8 h 42 → 8 h 54; sol baixo de lado, filtrado pela copa; só sombra 3D; neblina leve só no fundo (véu até 20%) | a hora só avança; o sol fica entre 15° e 40°, de lado para a câmera |
 | roupa | touca, suéter de gola alta claro, colete de caça laranja, jeans e botas de trilha, com terra e folha nos joelhos; sem mochila | roupa por cenário: manhã fria de outono na mata; igual no vídeo inteiro |
-| mão | `objeto.mushroomgeneric1_hand` na direita (o que ele acabou de colher); come | o clipe de comer leva a mão direita à boca |
+| mão | `objeto.mushroomgeneric1_hand` na esquerda (o que ele acabou de colher); come | o clipe de comer leva a esquerda à boca (Prop2, a mão do modelo do jogo) |
 | animação | `Eat` em "comer" → `animacao.s_emotepainstomach` em "Mal-estar" | duas ações em causa e efeito: come e passa mal; as duas em pé |
 | animais | `animal.raccoon` atravessa ao fundo, atrás do acampamento | fundo vivo; nada chega perto dele |
 | objetos | `vegetacao.e_stumps_JUMBOXXL_8` chão@17,25; `objeto.axe_old` chão@16,24; `objeto.fogueira`* chão@19,22 (acesa) | 3 ou mais objetos do lugar, apoiados na superfície |
@@ -220,8 +218,8 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 {"fala": "E se comer um com bastante veneno? Aparece o Mal-estar, um aviso de doença, e sua vida começa a cair.",
  "lugar": "cenario.floresta:beira do tronco@17.8,24.2",
  "hora": [8.7, 8.9],
- "acoes": [{"acao": "Eat", "palavra": "comer", "alvo": "-", "larga": {"item": "objeto.mushroomgeneric1_hand", "mao": "R", "onde": "comido (some na mordida, com a mão na boca)"}}, {"acao": "animacao.s_emotepainstomach", "palavra": "Mal-estar", "alvo": "camera"}],
- "maos_inicio": {"R": "objeto.mushroomgeneric1_hand", "L": null},
+ "acoes": [{"acao": "Eat", "palavra": "comer", "alvo": "-", "larga": {"item": "objeto.mushroomgeneric1_hand", "mao": "L", "onde": "comido (some na mordida, com a mão na boca)"}}, {"acao": "animacao.s_emotepainstomach", "palavra": "Mal-estar", "alvo": "camera"}],
+ "maos_inicio": {"R": null, "L": "objeto.mushroomgeneric1_hand"},
  "quem": ["S"],
  "bicho_acao": null,
  "costas": false,
@@ -242,13 +240,13 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | campo | decisão | motivo |
 |---|---|---|
 | fala | Então, como saber qual é qual? O inventário, sua lista de itens, mostra só Cogumelo Desconhecido. | o problema: a tela não entrega a resposta; inventário explicado para quem nunca jogou |
-| lugar | `cenario.floresta`*, mesa do acampamento@19.32,16.9 | o assunto e o lugar no mesmo quadro |
+| lugar | `cenario.floresta`*, mesa do acampamento@19.31,16.98 | o assunto e o lugar no mesmo quadro |
 | luz | 9 h 00 → 9 h 06; sol baixo de lado, filtrado pela copa; só sombra 3D; neblina leve só no fundo (véu até 20%) | a hora só avança; o sol fica entre 15° e 40°, de lado para a câmera |
 | roupa | touca, suéter de gola alta claro, colete de caça laranja, jeans e botas de trilha, com terra e folha nos joelhos; sem mochila | roupa por cenário: manhã fria de outono na mata; igual no vídeo inteiro |
 | mão | pega `objeto.mushroomgeneric1_hand` da mesa com a esquerda e põe na cesta | o clipe de pegar à altura da mesa usa a esquerda |
 | animação | `Loot` em "qual" → `Loot` em "itens" | uma ação: pega, olha e guarda na cesta, em pé diante da mesa |
-| animais | `animal.rabbit` atravessa ao fundo | fundo vivo |
-| objetos | `objeto.mushroomgeneric1` mesa@19.7,16.78; `objeto.gardenbasket_ground` mesa@19.85,17.22; `objeto.mushroomgeneric4` cesta@19.85,17.22 (dentro da cesta); `objeto.survivalmag1`* mesa@20.5,17.15 (fechada); `objeto.mug_metal` mesa@21.2,16.8; `objeto.lantern_hurricane` mesa@20.6,16.8 (apagado: é dia) | 3 ou mais objetos do lugar, apoiados na superfície |
+| animais | nenhum animal; névoa e mato em movimento | nada disputa a mesa |
+| objetos | `objeto.mushroomgeneric1` mesa@19.79,16.94; `objeto.gardenbasket_ground` mesa@19.88,17.32; `objeto.mushroomgeneric4` cesta@19.88,17.32 (dentro da cesta); `objeto.survivalmag1`* mesa@20.5,17.15 (fechada); `objeto.mug_metal` mesa@21.2,16.8; `objeto.lantern_hurricane` mesa@20.6,16.8 (apagado: é dia) | 3 ou mais objetos do lugar, apoiados na superfície |
 | chão | terra batida | piso real do mapa |
 | câmera | médio, de perfil, na altura do peito: ele na ponta da mesa, o cogumelo e a cesta no tampo | tipo diferente da tomada anterior |
 | transição | corte: muda o lugar: do tronco à mesa, com os cogumelos já descarregados | troca com motivo |
@@ -256,20 +254,20 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* ambiente da mata de manhã, a tomada toda | cada som no quadro da ação |
 | modal | C · `Q.bloco` em "inventário": INVENTÁRIO (título) em "inventário" · COGUMELO DESCONHECIDO em "mostra" | cada peça entra na sua palavra |
 | fato | cog-nome | sem conta |
-| linha do tempo | 0–2,7 s: solta o ar (passou o enjoo), pega o cogumelo da mesa em "qual" e olha; 2,7–5 s: põe na cesta em "itens"; a modal abre o INVENTÁRIO e traz o nome em "mostra"; 5–6,2 s: ele segue olhando para a cesta; ao fundo um coelho atravessa a mata | a dúvida aparece com o cogumelo na mão |
+| linha do tempo | 0–2,7 s: solta o ar (passou o enjoo), pega o cogumelo da mesa em "qual" e olha; 2,7–5 s: põe na cesta em "itens"; a modal abre o INVENTÁRIO e traz o nome em "mostra"; 5–6,2 s: ele segue olhando para a cesta; a névoa passa ao fundo | a dúvida aparece com o cogumelo na mão |
 
 ```tomada
 {"fala": "Então, como saber qual é qual? O inventário, sua lista de itens, mostra só Cogumelo Desconhecido.",
- "lugar": "cenario.floresta:mesa do acampamento@19.32,16.9",
+ "lugar": "cenario.floresta:mesa do acampamento@19.31,16.98",
  "hora": [9, 9.1],
- "acoes": [{"acao": "Loot", "palavra": "qual", "alvo": "mesa@19.7,16.78", "pega": {"item": "objeto.mushroomgeneric1_hand", "mao": "L"}}, {"acao": "Loot", "palavra": "itens", "alvo": "cesta@19.85,17.22", "larga": {"item": "objeto.mushroomgeneric1_hand", "mao": "L", "onde": "cesta@19.85,17.22"}}],
+ "acoes": [{"acao": "Loot", "palavra": "qual", "alvo": "mesa@19.79,16.94", "pega": {"item": "objeto.mushroomgeneric1_hand", "mao": "L"}}, {"acao": "Loot", "palavra": "itens", "alvo": "cesta@19.88,17.32", "larga": {"item": "objeto.mushroomgeneric1_hand", "mao": "L", "onde": "cesta@19.88,17.32"}}],
  "maos_inicio": {"R": null, "L": null},
  "quem": ["S"],
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "medio", "excecao": null},
  "modais": [{"palavra": "inventário", "numeros": [], "nivel": "C"}],
- "objetos": [{"id": "objeto.mushroomgeneric1", "onde": "mesa@19.7,16.78"}, {"id": "objeto.gardenbasket_ground", "onde": "mesa@19.85,17.22"}, {"id": "objeto.mushroomgeneric4", "onde": "cesta@19.85,17.22", "estado": "dentro da cesta", "dentro": "objeto.gardenbasket_ground"}, {"id": "objeto.survivalmag1", "onde": "mesa@20.5,17.15", "estado": "fechada"}, {"id": "objeto.mug_metal", "onde": "mesa@21.2,16.8"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@20.6,16.8", "estado": "apagado: é dia"}, {"id": "animal.rabbit", "onde": "chão@16.5,15", "estado": "ao fundo, atravessa a mata"}],
+ "objetos": [{"id": "objeto.mushroomgeneric1", "onde": "mesa@19.79,16.94"}, {"id": "objeto.gardenbasket_ground", "onde": "mesa@19.88,17.32"}, {"id": "objeto.mushroomgeneric4", "onde": "cesta@19.88,17.32", "estado": "dentro da cesta", "dentro": "objeto.gardenbasket_ground"}, {"id": "objeto.survivalmag1", "onde": "mesa@20.5,17.15", "estado": "fechada"}, {"id": "objeto.mug_metal", "onde": "mesa@21.2,16.8"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@20.6,16.8", "estado": "apagado: é dia"}],
  "fontes": [{"id": "objeto.lantern_hurricane", "acesa": false, "apagada": "é dia"}],
  "sons": [{"id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg", "causa": "ambiente da mata de manhã, a tomada toda", "ambiente": true}],
  "entra_de": "corte",
@@ -284,16 +282,16 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | campo | decisão | motivo |
 |---|---|---|
 | fala | Para descobrir, leia a Revista: Sobrevivência na Natureza. Ela pode aparecer em livraria, biblioteca e loja de camping. | a solução com o caminho: o que ler e onde procurar; não diz que é a única fonte nem que é garantido |
-| lugar | `cenario.floresta`*, mesa do acampamento@19.32,16.9 | o assunto e o lugar no mesmo quadro |
+| lugar | `cenario.floresta`*, diante da barraca@16.4,19.4 | o assunto e o lugar no mesmo quadro |
 | luz | 9 h 12 → 9 h 24; sol baixo de lado, filtrado pela copa; só sombra 3D; neblina leve só no fundo (véu até 20%) | a hora só avança; o sol fica entre 15° e 40°, de lado para a câmera |
 | roupa | touca, suéter de gola alta claro, colete de caça laranja, jeans e botas de trilha, com terra e folha nos joelhos; sem mochila | roupa por cenário: manhã fria de outono na mata; igual no vídeo inteiro |
 | mão | `objeto.magazine` na esquerda, já aberta (modelo de mão do jogo) | a revista aberta só aparece na mão enquanto ele lê ou acaba de ler (lição do EP63) |
 | animação | `Read:book` | uma ação só, a do jogo: ler com a revista na mão secundária (ISReadABook) |
 | animais | nenhum animal; mato e copas balançando ao vento | nada disputa a leitura |
-| objetos | `objeto.mug_metal` mesa@21.2,16.8; `objeto.gardenbasket_ground` mesa@19.85,17.22; `objeto.mushroomgeneric4` cesta@19.85,17.22 (dentro da cesta); `objeto.mushroomgeneric1` cesta@19.85,17.22 (dentro da cesta); `objeto.lantern_hurricane` mesa@20.6,16.8 (apagado: é dia) | 3 ou mais objetos do lugar, apoiados na superfície |
+| objetos | `movel.camping_04_112` chão@14,17 (barraca montada, atrás dele); `objeto.fogueira`* chão@19,22 (acesa) | 3 ou mais objetos do lugar, apoiados na superfície |
 | chão | terra batida | piso real do mapa |
 | câmera | perto, item e mãos em destaque: a revista aberta e o rosto lendo | tipo diferente da tomada anterior |
-| transição | corte: muda o enquadramento e a hora: a revista que estava na mesa já aberta na mão | troca com motivo |
+| transição | corte: muda o lugar: da mesa para a frente da barraca, com a revista já aberta na mão | troca com motivo |
 | duração | 6,9 s | palavras ÷ 2,6; acertar pela voz |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* ambiente da mata de manhã, a tomada toda; `som.jogo_b42_player_reading_book_page_flip_01_ogg`* vira a página | cada som no quadro da ação |
 | modal | B · `Q.bloco` em "Revista": REVISTA: SOBREVIVÊNCIA NA NATUREZA · LIVRARIA · BIBLIOTECA · LOJA DE CAMPING (juntos, em "livraria") | cada peça entra na sua palavra |
@@ -302,7 +300,7 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 
 ```tomada
 {"fala": "Para descobrir, leia a Revista: Sobrevivência na Natureza. Ela pode aparecer em livraria, biblioteca e loja de camping.",
- "lugar": "cenario.floresta:mesa do acampamento@19.32,16.9",
+ "lugar": "cenario.floresta:diante da barraca@16.4,19.4",
  "hora": [9.2, 9.4],
  "acoes": [{"acao": "Read:book", "alvo": "-"}],
  "maos_inicio": {"R": null, "L": "objeto.magazine"},
@@ -311,11 +309,11 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
  "costas": false,
  "camera": {"tipo": "perto", "excecao": null},
  "modais": [{"palavra": "Revista", "numeros": [], "nivel": "B"}],
- "objetos": [{"id": "objeto.mug_metal", "onde": "mesa@21.2,16.8"}, {"id": "objeto.gardenbasket_ground", "onde": "mesa@19.85,17.22"}, {"id": "objeto.mushroomgeneric4", "onde": "cesta@19.85,17.22", "estado": "dentro da cesta", "dentro": "objeto.gardenbasket_ground"}, {"id": "objeto.mushroomgeneric1", "onde": "cesta@19.85,17.22", "estado": "dentro da cesta", "dentro": "objeto.gardenbasket_ground"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@20.6,16.8", "estado": "apagado: é dia"}],
- "fontes": [{"id": "objeto.lantern_hurricane", "acesa": false, "apagada": "é dia"}],
+ "objetos": [{"id": "movel.camping_04_112", "onde": "chão@14,17", "estado": "barraca montada, atrás dele"}, {"id": "objeto.fogueira", "onde": "chão@19,22", "estado": "acesa"}],
+ "fontes": [{"id": "objeto.fogueira", "acesa": true}],
  "sons": [{"id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg", "causa": "ambiente da mata de manhã, a tomada toda", "ambiente": true}, {"id": "som.jogo_b42_player_reading_book_page_flip_01_ogg", "causa": "vira a página"}],
  "entra_de": "corte",
- "transicao": {"tipo": "corte", "motivo": "muda o enquadramento e a hora: a revista que estava na mesa já aberta na mão"},
+ "transicao": {"tipo": "corte", "motivo": "muda o lugar: da mesa para a frente da barraca, com a revista já aberta na mão"},
  "fato": {"ids": ["cog-herbalista-fontes"], "conta": "sem conta"},
  "exemplo": {"tipo": "mostra", "partes": [{"palavra": "leia", "onde": "animacao", "ve": "lê a revista aberta na mão"}, {"palavra": "Revista", "onde": "modal", "ve": "a capa e o nome da revista"}, {"palavra": "livraria", "onde": "modal", "ve": "os três lugares, juntos"}]}}
 ```
@@ -324,16 +322,16 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | campo | decisão | motivo |
 |---|---|---|
 | fala | Depois de ler, o venenoso aparece como Cogumelo Venenoso, com caveira. Vale até para os já guardados. | o que muda na tela depois de ler, inclusive no que já estava na cesta |
-| lugar | `cenario.floresta`*, mesa do acampamento@19.32,16.9 | o assunto e o lugar no mesmo quadro |
+| lugar | `cenario.floresta`*, mesa do acampamento@19.31,16.98 | o assunto e o lugar no mesmo quadro |
 | luz | 9 h 27 → 9 h 30; sol baixo de lado, filtrado pela copa; só sombra 3D; neblina leve só no fundo (véu até 20%) | a hora só avança; o sol fica entre 15° e 40°, de lado para a câmera |
 | roupa | touca, suéter de gola alta claro, colete de caça laranja, jeans e botas de trilha, com terra e folha nos joelhos; sem mochila | roupa por cenário: manhã fria de outono na mata; igual no vídeo inteiro |
 | mão | revista já na mesa; tira `objeto.mushroomgeneric4_hand` da cesta com a esquerda e devolve | item pousado antes do gesto; mesma mão da T4 |
 | animação | `Loot` em "venenoso" → `Loot` em "guardados" | uma ação: tira da cesta, vê e devolve; reação do kit: decepcao em "caveira" (o modelo do jogo não tem pálpebra: reação de cabeça e peito) |
 | animais | nenhum animal; mato e copas balançando ao vento | a mesa de cima é o assunto |
-| objetos | `objeto.gardenbasket_ground` mesa@19.85,17.22; `objeto.mushroomgeneric4` cesta@19.85,17.22 (dentro da cesta); `objeto.mushroomgeneric1` cesta@19.85,17.22 (dentro da cesta); `objeto.survivalmag1`* mesa@19.85,16.72 (fechada); `objeto.mug_metal` mesa@21.2,16.8; `objeto.lantern_hurricane` mesa@20.6,16.8 (apagado: é dia) | 3 ou mais objetos do lugar, apoiados na superfície |
+| objetos | `objeto.gardenbasket_ground` mesa@19.88,17.32; `objeto.mushroomgeneric4` cesta@19.88,17.32 (dentro da cesta); `objeto.mushroomgeneric1` cesta@19.88,17.32 (dentro da cesta); `objeto.survivalmag1`* mesa@19.92,16.86 (fechada); `objeto.mug_metal` mesa@21.2,16.8; `objeto.lantern_hurricane` mesa@20.6,16.8 (apagado: é dia) | 3 ou mais objetos do lugar, apoiados na superfície |
 | chão | terra batida | piso real do mapa |
 | câmera | do alto, parado: a mesa, com cesta, revista e a mão; o rosto inteiro no quadro para a reação | tipo diferente da tomada anterior |
-| transição | corte: muda o enquadramento e a hora: terminou de ler e pousou a revista | troca com motivo |
+| transição | corte: muda o lugar: volta à mesa, com a revista já lida e fechada ao lado da cesta | troca com motivo |
 | duração | 6,5 s | palavras ÷ 2,6; acertar pela voz |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* ambiente da mata de manhã, a tomada toda; `som.itens_e_comida_pz_openbag_wav`* a mão entra na cesta | cada som no quadro da ação |
 | modal | B · `Q.bloco` em "caveira": COGUMELO DESCONHECIDO → COGUMELO VENENOSO, com caveira | cada peça entra na sua palavra |
@@ -342,20 +340,20 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 
 ```tomada
 {"fala": "Depois de ler, o venenoso aparece como Cogumelo Venenoso, com caveira. Vale até para os já guardados.",
- "lugar": "cenario.floresta:mesa do acampamento@19.32,16.9",
+ "lugar": "cenario.floresta:mesa do acampamento@19.31,16.98",
  "hora": [9.45, 9.5],
- "acoes": [{"acao": "Loot", "palavra": "venenoso", "alvo": "cesta@19.85,17.22", "pega": {"item": "objeto.mushroomgeneric4_hand", "mao": "L"}}, {"acao": "Loot", "palavra": "guardados", "alvo": "cesta@19.85,17.22", "larga": {"item": "objeto.mushroomgeneric4_hand", "mao": "L", "onde": "cesta@19.85,17.22"}}],
+ "acoes": [{"acao": "Loot", "palavra": "venenoso", "alvo": "cesta@19.88,17.32", "pega": {"item": "objeto.mushroomgeneric4_hand", "mao": "L"}}, {"acao": "Loot", "palavra": "guardados", "alvo": "cesta@19.88,17.32", "larga": {"item": "objeto.mushroomgeneric4_hand", "mao": "L", "onde": "cesta@19.88,17.32"}}],
  "maos_inicio": {"R": null, "L": null},
  "quem": ["S"],
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "alto", "excecao": null},
  "modais": [{"palavra": "caveira", "numeros": [], "nivel": "B"}],
- "objetos": [{"id": "objeto.gardenbasket_ground", "onde": "mesa@19.85,17.22"}, {"id": "objeto.mushroomgeneric4", "onde": "cesta@19.85,17.22", "estado": "dentro da cesta", "dentro": "objeto.gardenbasket_ground"}, {"id": "objeto.mushroomgeneric1", "onde": "cesta@19.85,17.22", "estado": "dentro da cesta", "dentro": "objeto.gardenbasket_ground"}, {"id": "objeto.survivalmag1", "onde": "mesa@19.85,16.72", "estado": "fechada"}, {"id": "objeto.mug_metal", "onde": "mesa@21.2,16.8"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@20.6,16.8", "estado": "apagado: é dia"}],
+ "objetos": [{"id": "objeto.gardenbasket_ground", "onde": "mesa@19.88,17.32"}, {"id": "objeto.mushroomgeneric4", "onde": "cesta@19.88,17.32", "estado": "dentro da cesta", "dentro": "objeto.gardenbasket_ground"}, {"id": "objeto.mushroomgeneric1", "onde": "cesta@19.88,17.32", "estado": "dentro da cesta", "dentro": "objeto.gardenbasket_ground"}, {"id": "objeto.survivalmag1", "onde": "mesa@19.92,16.86", "estado": "fechada"}, {"id": "objeto.mug_metal", "onde": "mesa@21.2,16.8"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@20.6,16.8", "estado": "apagado: é dia"}],
  "fontes": [{"id": "objeto.lantern_hurricane", "acesa": false, "apagada": "é dia"}],
  "sons": [{"id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg", "causa": "ambiente da mata de manhã, a tomada toda", "ambiente": true}, {"id": "som.itens_e_comida_pz_openbag_wav", "causa": "a mão entra na cesta"}],
  "entra_de": "corte",
- "transicao": {"tipo": "corte", "motivo": "muda o enquadramento e a hora: terminou de ler e pousou a revista"},
+ "transicao": {"tipo": "corte", "motivo": "muda o lugar: volta à mesa, com a revista já lida e fechada ao lado da cesta"},
  "reacoes": [{"tipo": "decepcao", "palavra": "caveira"}],
  "fato": {"ids": ["cog-nome"], "conta": "sem conta"},
  "exemplo": {"tipo": "antes-depois", "partes": [{"palavra": "caveira", "onde": "modal", "ve": "o nome muda de Cogumelo Desconhecido para Cogumelo Venenoso, com caveira"}, {"palavra": "guardados", "onde": "cena", "ve": "o cogumelo que já estava na cesta", "id": "objeto.mushroomgeneric4_hand"}]}}
@@ -365,13 +363,13 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | campo | decisão | motivo |
 |---|---|---|
 | fala | Não tem a revista? Monte uma salada com o cogumelo numa tigela. Se aparecer caveira nela, não coma. | virada: saída para quem ainda não achou a revista, passo a passo |
-| lugar | `cenario.floresta`*, mesa do acampamento@19.32,16.9 | o assunto e o lugar no mesmo quadro |
+| lugar | `cenario.floresta`*, mesa do acampamento@19.31,16.98 | o assunto e o lugar no mesmo quadro |
 | luz | 9 h 36 → 9 h 42; sol baixo de lado, filtrado pela copa; só sombra 3D; neblina leve só no fundo (véu até 20%) | a hora só avança; o sol fica entre 15° e 40°, de lado para a câmera |
 | roupa | touca, suéter de gola alta claro, colete de caça laranja, jeans e botas de trilha, com terra e folha nos joelhos; sem mochila | roupa por cenário: manhã fria de outono na mata; igual no vídeo inteiro |
 | mão | `objeto.mushroomgeneric5_hand` na direita; põe na tigela | o clipe de montar toca a tigela com a direita; o gesto de negar sai com as mãos livres |
 | animação | `Craft` em "Monte" → `animacao.s_emoteno` em "não" | duas ações: monta a salada e recusa; as duas em pé; reação do kit: nojo em "caveira" |
-| animais | `animal.rabbit` atravessa ao fundo | fundo vivo sem chegar perto |
-| objetos | `objeto.bowlground` mesa@19.7,16.78 (vira `objeto.bowlsalad_ground` em "salada"); `objeto.gardenbasket_ground` mesa@19.85,17.22; `objeto.mushroomgeneric4` cesta@19.85,17.22 (dentro da cesta); `objeto.mushroomgeneric1` cesta@19.85,17.22 (dentro da cesta); `objeto.mug_metal` mesa@21.2,16.8; `objeto.lantern_hurricane` mesa@20.6,16.8 (apagado: é dia) | 3 ou mais objetos do lugar, apoiados na superfície |
+| animais | nenhum animal; névoa e mato em movimento | nada disputa a tigela |
+| objetos | `objeto.bowlground` mesa@19.79,16.94 (vira `objeto.bowlsalad_ground` em "salada"); `objeto.gardenbasket_ground` mesa@19.88,17.32; `objeto.mushroomgeneric4` cesta@19.88,17.32 (dentro da cesta); `objeto.mushroomgeneric1` cesta@19.88,17.32 (dentro da cesta); `objeto.mug_metal` mesa@21.2,16.8; `objeto.lantern_hurricane` mesa@20.6,16.8 (apagado: é dia); `objeto.bowlsalad_ground` mesa@19.79,16.94 (aparece quando a tigela vira salada) | 3 ou mais objetos do lugar, apoiados na superfície |
 | chão | terra batida | piso real do mapa |
 | câmera | perto, item e mãos em destaque: a tigela e as mãos; em "caveira", aproximação curta enquanto o rosto recua | tipo diferente da tomada anterior |
 | transição | corte: muda a situação: agora é quem não tem a revista (ela sai da mesa) e entra a tigela; o cogumelo da mão já saiu da cesta | troca com motivo |
@@ -379,20 +377,20 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* ambiente da mata de manhã, a tomada toda; `som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg`* o cogumelo entra na tigela | cada som no quadro da ação |
 | modal | A · `Q.bloco` em "cogumelo": TESTE SEM REVISTA (título) · COGUMELO NA TIGELA em "cogumelo" · → SALADA, TEM VENENO, com caveira, em "caveira" | cada peça entra na sua palavra |
 | fato | cog-prato-caveira | isKnownPoison do prato compara addedPoisonBy com o seu nome |
-| linha do tempo | 0–1,2 s: segura o cogumelo sobre a tigela; 1,2–4,6 s: monta em "Monte", o cogumelo entra e a tigela vira salada; 5–5,8 s: a caveira aparece e o rosto recua; 5,8–6,9 s: nega em "não", mão longe da tigela; ao fundo um coelho atravessa a mata | monta, vê e recusa |
+| linha do tempo | 0–1,2 s: segura o cogumelo sobre a tigela; 1,2–4,6 s: monta em "Monte", o cogumelo entra e a tigela vira salada; 5–5,8 s: a caveira aparece e o rosto recua; 5,8–6,9 s: nega em "não", mão longe da tigela; a névoa passa ao fundo | monta, vê e recusa |
 
 ```tomada
 {"fala": "Não tem a revista? Monte uma salada com o cogumelo numa tigela. Se aparecer caveira nela, não coma.",
- "lugar": "cenario.floresta:mesa do acampamento@19.32,16.9",
+ "lugar": "cenario.floresta:mesa do acampamento@19.31,16.98",
  "hora": [9.6, 9.7],
- "acoes": [{"acao": "Craft", "palavra": "Monte", "alvo": "tigela@19.7,16.78", "larga": {"item": "objeto.mushroomgeneric5_hand", "mao": "R", "onde": "tigela@19.7,16.78"}}, {"acao": "animacao.s_emoteno", "palavra": "não", "alvo": "camera"}],
+ "acoes": [{"acao": "Craft", "palavra": "Monte", "alvo": "tigela@19.79,16.94", "larga": {"item": "objeto.mushroomgeneric5_hand", "mao": "R", "onde": "tigela@19.79,16.94"}}, {"acao": "animacao.s_emoteno", "palavra": "não", "alvo": "camera"}],
  "maos_inicio": {"R": "objeto.mushroomgeneric5_hand", "L": null},
  "quem": ["S"],
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "perto", "excecao": null},
  "modais": [{"palavra": "cogumelo", "numeros": [], "nivel": "A"}],
- "objetos": [{"id": "objeto.bowlground", "onde": "mesa@19.7,16.78", "estado": "vira `objeto.bowlsalad_ground` em \"salada\""}, {"id": "objeto.gardenbasket_ground", "onde": "mesa@19.85,17.22"}, {"id": "objeto.mushroomgeneric4", "onde": "cesta@19.85,17.22", "estado": "dentro da cesta", "dentro": "objeto.gardenbasket_ground"}, {"id": "objeto.mushroomgeneric1", "onde": "cesta@19.85,17.22", "estado": "dentro da cesta", "dentro": "objeto.gardenbasket_ground"}, {"id": "objeto.mug_metal", "onde": "mesa@21.2,16.8"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@20.6,16.8", "estado": "apagado: é dia"}, {"id": "animal.rabbit", "onde": "chão@16.5,15", "estado": "ao fundo, atravessa a mata"}],
+ "objetos": [{"id": "objeto.bowlground", "onde": "mesa@19.79,16.94", "estado": "vira `objeto.bowlsalad_ground` em \"salada\""}, {"id": "objeto.gardenbasket_ground", "onde": "mesa@19.88,17.32"}, {"id": "objeto.mushroomgeneric4", "onde": "cesta@19.88,17.32", "estado": "dentro da cesta", "dentro": "objeto.gardenbasket_ground"}, {"id": "objeto.mushroomgeneric1", "onde": "cesta@19.88,17.32", "estado": "dentro da cesta", "dentro": "objeto.gardenbasket_ground"}, {"id": "objeto.mug_metal", "onde": "mesa@21.2,16.8"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@20.6,16.8", "estado": "apagado: é dia"}, {"id": "objeto.bowlsalad_ground", "onde": "mesa@19.79,16.94", "estado": "aparece quando a tigela vira salada"}],
  "fontes": [{"id": "objeto.lantern_hurricane", "acesa": false, "apagada": "é dia"}],
  "sons": [{"id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg", "causa": "ambiente da mata de manhã, a tomada toda", "ambiente": true}, {"id": "som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg", "causa": "o cogumelo entra na tigela"}],
  "entra_de": "corte",
@@ -412,7 +410,7 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | mão | as duas livres; pega `objeto.mushroomgeneric1_hand` na direita | mesma ação e mesma mão do gancho |
 | animação | `Forage` → `Loot:low` em "achado" | uma ação só, a do vídeo: procurar e colher é o que treina a Coleta |
 | animais | `animal.rabbit` atravessa ao fundo | mata viva sem zumbi perto |
-| objetos | `objeto.mushroomgeneric1` chão@20.8,29; `vegetacao.f_bushes_1_102` chão@21.9,29.36; `vegetacao.d_floorleaves_1_11` chão@20.9,28.4; `objeto.mushroomgeneric4` chão@20,29.4 | 3 ou mais objetos do lugar, apoiados na superfície |
+| objetos | `objeto.mushroomgeneric1` chão@20.8,29; `vegetacao.f_bushes_1_102` chão@22.7,27.4; `vegetacao.d_floorleaves_1_11` chão@20.9,28.4; `objeto.mushroomgeneric4` chão@20,29.4; `vegetacao.e_stumps_JUMBOXXL_8` chão@17,25 (ao fundo) | 3 ou mais objetos do lugar, apoiados na superfície |
 | chão | folhas secas e terra com grama | piso real do mapa |
 | câmera | médio, de perfil, na altura do peito: ele agachado no canteiro do gancho | tipo diferente da tomada anterior |
 | transição | corte: muda o lugar: da mesa de volta ao canteiro do gancho | troca com motivo |
@@ -433,7 +431,7 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
  "costas": false,
  "camera": {"tipo": "medio", "excecao": null},
  "modais": [{"palavra": "Coleta", "numeros": [], "nivel": "B"}],
- "objetos": [{"id": "objeto.mushroomgeneric1", "onde": "chão@20.8,29"}, {"id": "vegetacao.f_bushes_1_102", "onde": "chão@21.9,29.36"}, {"id": "vegetacao.d_floorleaves_1_11", "onde": "chão@20.9,28.4"}, {"id": "objeto.mushroomgeneric4", "onde": "chão@20,29.4"}, {"id": "animal.rabbit", "onde": "chão@17,27", "estado": "ao fundo, atravessa a mata"}],
+ "objetos": [{"id": "objeto.mushroomgeneric1", "onde": "chão@20.8,29"}, {"id": "vegetacao.f_bushes_1_102", "onde": "chão@22.7,27.4"}, {"id": "vegetacao.d_floorleaves_1_11", "onde": "chão@20.9,28.4"}, {"id": "objeto.mushroomgeneric4", "onde": "chão@20,29.4"}, {"id": "vegetacao.e_stumps_JUMBOXXL_8", "onde": "chão@17,25", "estado": "ao fundo"}, {"id": "animal.rabbit", "onde": "chão@17,27", "estado": "ao fundo, atravessa a mata"}],
  "sons": [{"id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg", "causa": "ambiente da mata de manhã, a tomada toda", "ambiente": true}, {"id": "som.agricultura_e_pesca_bushes1_ogg", "causa": "a mão afasta as folhas no contato do s_forage"}],
  "entra_de": "corte",
  "transicao": {"tipo": "corte", "motivo": "muda o lugar: da mesa de volta ao canteiro do gancho"},
@@ -446,13 +444,13 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | campo | decisão | motivo |
 |---|---|---|
 | fala | Resumindo: leia a revista antes de comer cogumelo. Você arriscaria um? Manda pra quem já passou mal. | resumo com a palavra do gancho, pergunta curta e envio ligado ao tema |
-| lugar | `cenario.floresta`*, mesa do acampamento@19.32,16.9 | o assunto e o lugar no mesmo quadro |
+| lugar | `cenario.floresta`*, mesa do acampamento@19.31,16.98 | o assunto e o lugar no mesmo quadro |
 | luz | 9 h 57 → 10 h 00; sol baixo de lado, filtrado pela copa; só sombra 3D; neblina leve só no fundo (véu até 20%) | a hora só avança; o sol fica entre 15° e 40°, de lado para a câmera |
 | roupa | touca, suéter de gola alta claro, colete de caça laranja, jeans e botas de trilha, com terra e folha nos joelhos; sem mochila | roupa por cenário: manhã fria de outono na mata; igual no vídeo inteiro |
 | mão | `objeto.magazine` na esquerda, pousa na mesa; mãos livres para o aceno | o conselho vai para a mesa, ao lado da cesta |
 | animação | `Loot` em "antes" → `animacao.s_emotewavehi` em "Manda" | duas ações: pousa a revista e acena, em pé, sem zumbi por perto |
-| animais | nenhum animal; `zumbi.traje_redneck_m` e `zumbi.traje_camper_m` andando longe (`animacao.z_walk`) | o perigo segue na mata, a mais de 8 m |
-| objetos | `objeto.gardenbasket_ground` mesa@19.85,17.22; `objeto.mushroomgeneric4` cesta@19.85,17.22 (dentro da cesta); `objeto.mushroomgeneric1` cesta@19.85,17.22 (dentro da cesta); `objeto.bowlsalad_ground` mesa@20.4,17.1 (a salada que ele não comeu); `objeto.survivalmag1`* mesa@19.85,16.72 (a que ele pousa em "antes"); `objeto.fogueira`* chão@19,22 (acesa); `objeto.lantern_hurricane` mesa@20.6,16.8 (apagado: é dia) | 3 ou mais objetos do lugar, apoiados na superfície |
+| animais | nenhum animal nem zumbi; névoa e mato em movimento | o fecho é dele, com a revista e a cesta |
+| objetos | `objeto.gardenbasket_ground` mesa@19.88,17.32; `objeto.mushroomgeneric4` cesta@19.88,17.32 (dentro da cesta); `objeto.mushroomgeneric1` cesta@19.88,17.32 (dentro da cesta); `objeto.bowlsalad_ground` mesa@20.4,17.1 (a salada que ele não comeu); `objeto.survivalmag1`* mesa@19.92,16.86 (a que ele pousa em "antes"); `objeto.fogueira`* chão@19,22 (acesa); `objeto.lantern_hurricane` mesa@20.6,16.8 (apagado: é dia); `objeto.mug_metal` mesa@21.2,16.8 | 3 ou mais objetos do lugar, apoiados na superfície |
 | chão | terra batida | piso real do mapa |
 | câmera | sobe e abre até o lugar inteiro: ele na mesa e o acampamento cercado de mata | tipo diferente da tomada anterior |
 | transição | corte: muda o lugar: do canteiro à mesa, com a revista que acabou de reler na mão; o cogumelo da T8 já está na cesta | troca com motivo |
@@ -460,20 +458,20 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* ambiente da mata de manhã, a tomada toda | cada som no quadro da ação |
 | modal | C · `Q.bloco` em "revista": LEIA ANTES DE COMER | cada peça entra na sua palavra |
 | fato | cog-herbalista-fontes | sem conta |
-| linha do tempo | 0–0,8 s: acaba de ler, revista na mão; 0,8–3,4 s: pousa ao lado da cesta em "antes"; 3,4–5 s: olha para a câmera na pergunta; 5–6,5 s: acena em "Manda" enquanto a câmera sobe; cesta, revista e salada à vista; dois zumbis longe | revista e cesta ficam lado a lado: a regra em um quadro |
+| linha do tempo | 0–0,8 s: acaba de ler, revista na mão; 0,8–3,4 s: pousa ao lado da cesta em "antes"; 3,4–5 s: olha para a câmera na pergunta; 5–6,5 s: acena em "Manda" enquanto a câmera sobe; cesta, revista e salada à vista; a névoa abre | revista e cesta ficam lado a lado: a regra em um quadro |
 
 ```tomada
 {"fala": "Resumindo: leia a revista antes de comer cogumelo. Você arriscaria um? Manda pra quem já passou mal.",
- "lugar": "cenario.floresta:mesa do acampamento@19.32,16.9",
+ "lugar": "cenario.floresta:mesa do acampamento@19.31,16.98",
  "hora": [9.95, 10],
- "acoes": [{"acao": "Loot", "palavra": "antes", "alvo": "mesa@19.85,16.72", "larga": {"item": "objeto.magazine", "mao": "L", "onde": "mesa@19.85,16.72"}}, {"acao": "animacao.s_emotewavehi", "palavra": "Manda", "alvo": "camera"}],
+ "acoes": [{"acao": "Loot", "palavra": "antes", "alvo": "mesa@19.92,16.86", "larga": {"item": "objeto.magazine", "mao": "L", "onde": "mesa@19.92,16.86"}}, {"acao": "animacao.s_emotewavehi", "palavra": "Manda", "alvo": "camera"}],
  "maos_inicio": {"R": null, "L": "objeto.magazine"},
  "quem": ["S"],
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "sobe", "excecao": null},
  "modais": [{"palavra": "revista", "numeros": [], "nivel": "C"}],
- "objetos": [{"id": "objeto.gardenbasket_ground", "onde": "mesa@19.85,17.22"}, {"id": "objeto.mushroomgeneric4", "onde": "cesta@19.85,17.22", "estado": "dentro da cesta", "dentro": "objeto.gardenbasket_ground"}, {"id": "objeto.mushroomgeneric1", "onde": "cesta@19.85,17.22", "estado": "dentro da cesta", "dentro": "objeto.gardenbasket_ground"}, {"id": "objeto.bowlsalad_ground", "onde": "mesa@20.4,17.1", "estado": "a salada que ele não comeu"}, {"id": "objeto.survivalmag1", "onde": "mesa@19.85,16.72", "estado": "a que ele pousa em \"antes\""}, {"id": "objeto.fogueira", "onde": "chão@19,22", "estado": "acesa"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@20.6,16.8", "estado": "apagado: é dia"}, {"id": "zumbi.traje_redneck_m", "onde": "chão@13,12", "estado": "ao fundo, andando entre as árvores, a mais de 8 m"}, {"id": "zumbi.traje_camper_m", "onde": "chão@16,9", "estado": "ao fundo, andando entre as árvores, a mais de 8 m"}],
+ "objetos": [{"id": "objeto.gardenbasket_ground", "onde": "mesa@19.88,17.32"}, {"id": "objeto.mushroomgeneric4", "onde": "cesta@19.88,17.32", "estado": "dentro da cesta", "dentro": "objeto.gardenbasket_ground"}, {"id": "objeto.mushroomgeneric1", "onde": "cesta@19.88,17.32", "estado": "dentro da cesta", "dentro": "objeto.gardenbasket_ground"}, {"id": "objeto.bowlsalad_ground", "onde": "mesa@20.4,17.1", "estado": "a salada que ele não comeu"}, {"id": "objeto.survivalmag1", "onde": "mesa@19.92,16.86", "estado": "a que ele pousa em \"antes\""}, {"id": "objeto.fogueira", "onde": "chão@19,22", "estado": "acesa"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@20.6,16.8", "estado": "apagado: é dia"}, {"id": "objeto.mug_metal", "onde": "mesa@21.2,16.8"}],
  "fontes": [{"id": "objeto.fogueira", "acesa": true}, {"id": "objeto.lantern_hurricane", "acesa": false, "apagada": "é dia"}],
  "sons": [{"id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg", "causa": "ambiente da mata de manhã, a tomada toda", "ambiente": true}],
  "entra_de": "corte",
