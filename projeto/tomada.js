@@ -96,11 +96,14 @@ const DECT = k => (DEC && DEC.tomadas || []).find(t => t.T === k) || {};
 const TAM_MAO = { fishingrod_modern: 1.354, fishingrod_crafted: 1.8, largemouthbass_hand_medium: .539, bluegill_hand_little: .191, fishingtrash: .448,
   lantern_hurricane_handleupon: .465, roupa_bag_duffelbag_rhand: .702,
   // EP63 (23/12): da malha em assets/pz/itens (malha da mão já na referência 1,94; malha de chão × 1,94 × 0,711, a razão de todas as medidas)
-  smithinghammer: .497, magazine: .442, tongs: .844, charcoal_ground: .246 };
+  smithinghammer: .497, magazine: .442, magazineground: .442, tongs: .844, charcoal_ground: .246 };
 // encaixe na mão quando o anexo do jogo é de outro osso (vara: Prop2 −85,274° do jogo, medido no Prop1 no EP49)
 // bolsa de viagem na mão (EP61, 22/12): DuffelBag_RHand.X é malha com ossos (80% Bip01_Prop1): encaixe = matriz de ligação do Prop1 no arquivo do jogo
 const ENCAIXE = { roupa_bag_duffelbag_rhand: { p: [.1056, .027, -.1459], q: [-.6528, .3393, -.3579, -.5751] }, fishingrod_modern: { p: [.0655, -.0649, -.0605], q: [.2025, .1487, .525, .8132] }, fishingrod_crafted: { p: [.0655, -.0649, -.0605], q: [.2025, .1487, .525, .8132] } };
-export const tamanho = n => (TAMJ && TAMJ[n]) || TAM_MAO[n] || null;
+// todo o resto (EP63, 23/12): a tabela da Sandbox (tamanhos.json) guarda a conta do jogo com a curva dela por cima, a × U^b; a curva desfeita dá a mesma
+// medida do tamanho_jogo.json (erro máximo de 0,8% nos 93 que estão nas duas). Antes, objeto fora da tabela ficava no tamanho da Sandbox (prego 48% menor, bigorna 11% maior)
+const TAMS = await ler('../plataforma/app/src/sandbox/tamanhos.json'), daCurva = n => { const s = TAMS && TAMS.itens && TAMS.itens[n]; return s ? +(1.94 * Math.pow(s / 2.0046, 1 / 1.3143)).toFixed(3) : null; };
+export const tamanho = n => (TAMJ && TAMJ[n]) || TAM_MAO[n] || daCurva(n);
 // PEIXE NO CHÃO (21/12): no jogo o model de chão do peixe sai × comprimento/100 (Fish.lua:192 item:setWorldScale(fishSizeData.length / 100);
 // ItemModelRenderer: ModelScript.scale × InventoryItem.worldScale). Devolve o maior lado na referência 1,94 (× TAM_K = escala do jogo);
 // cm = comprimento do peixe (o mesmo que dá a XP: 2 por cm)
@@ -691,7 +694,7 @@ export function zumbiEm(z, p, ry, golpes = [], o = {}) { const T = ctxT(), lf = 
   let rc = 0; if (o.recua) golpes.forEach(([t, clip]) => { if (/death/.test(clip)) return; const u = lf - t, v0 = PZ.clipLen(clip) - 10, vn = Math.round(o.recua / .011); if (u < 0 || u > v0 + vn) return;
     rc = o.recua * (u < v0 ? sm(u / 9) : 1 - (u - v0) / vn); if (u >= v0) { const w = Math.min(sm((u - v0) / 8), sm((v0 + vn - u) / 8)); c = ['z_walk', (u - v0) * .5, true, null, ['z_idle', ...par, 1 - w, 0]]; } });
   if (rc) p = { x: p.x - Math.sin(ry) * rc, z: p.z - Math.cos(ry) * rc };
-  pose(z, { x: p.x, z: p.z, ry, clip: c }); z.g.scale.setScalar(ESC); z.g.visible = true; PZ.apoiar(z, 0); if (!o.fundo) quem(z.g); (T._zumbis ??= []).push(z); if (!golpes.some(([t, clip]) => lf >= t && /death/.test(clip))) (T._vivos ??= []).push({ x: p.x, z: p.z }); else { const q = z.pz?.bones?.Bip01_Pelvis || z.g.getObjectByName('Bip01_Pelvis'); (T._mortos ??= []).push(q ? q.getWorldPosition(new THREE.Vector3()) : { x: p.x, z: p.z }); } }
+  pose(z, { x: p.x, z: p.z, ry, clip: c }); z.g.scale.setScalar(ESC); z.g.visible = true; PZ.apoiar(z, 0); if (!o.fundo) quem(z.g); (T._zumbis ??= []).push(z); if (!golpes.some(([t, clip]) => lf >= t && /death/.test(clip))) (T._vivos ??= []).push({ x: p.x, z: p.z }); else (T._mortos ??= []).push(noChao(z, p)); }
 
 // ---------- HORDA (EP61, Bruno 22/12: "matando vários e recuando ao mesmo tempo", "nunca parado ao lado do zumbi") ----------
 // horda({ tomadas: [0, 1, 2], p0, rumo, golpes, zumbis }): UMA luta contínua que atravessa várias tomadas; cada tomada só escolhe a câmera.
@@ -710,7 +713,10 @@ const H_ARMA = { 2: { golpe: H_GOLPE, recuo: H_RECUO, guarda: H_GUARDA, avanca: 
   1: { golpe: ['s_attack1h2', 's_attack1h', 's_attack1hand02_crithit', 's_attack1h3', 's_attack1hand01_crithit'], recuo: 's_walkbwdaim1hand', guarda: 's_idleaim1h', avanca: 's_walkaim1h', empurra: 's_shove', chao: 's_attackfloor1hand', vr: .036 } };
 export const CLIPES_HORDA_1H = [...H_ARMA[1].golpe, 's_walkbwdaim1hand', 's_idleaim1h', 's_walkaim1h', 's_shove', 's_attackfloor1hand', ...H_MORTE, ...H_REAGE, ...H_ANDA, 'z_shovefall', 'z_headreact_back', 'z_floorback'];
 export const CLIPES_HORDA = [...Object.keys(GOLPE_IMP).filter(c => /bat/.test(c)), ...H_MORTE, ...H_REAGE, ...H_ANDA, H_RECUO, H_GUARDA, H_AVANCA, 'z_shovefall', 'z_headreact_back', 'z_floorback'];
-const zPoe = (z, p, ry, clip, vivo) => { const T = ctxT(); pose(z, { x: p.x, z: p.z, ry, clip }); z.g.scale.setScalar(ESC); z.g.visible = true; PZ.apoiar(z, 0); (T._zumbis ??= []).push(z); if (vivo) (T._vivos ??= []).push({ x: p.x, z: p.z }); else { const b = z.pz?.bones?.Bip01_Pelvis || z.g.getObjectByName('Bip01_Pelvis'); (T._mortos ??= []).push(b ? b.getWorldPosition(new THREE.Vector3()) : { x: p.x, z: p.z }); } };
+// corpo caído: quadril + eixo cabeça → quadril → pés (só quando já está deitado), para medir quem pisa nele
+function noChao(z, p) { const o = n => { const b = z.pz?.bones?.[n] || z.g.getObjectByName(n); return b && b.getWorldPosition(new THREE.Vector3()); }, q = o('Bip01_Pelvis') || { x: p.x, z: p.z }, c = o('Bip01_Head'), a = o('Bip01_L_Foot'), b = o('Bip01_R_Foot');
+  return { x: q.x, z: q.z, eixo: c && a && b && c.y < .5 && q.y < .5 ? [[c, q], [q, a], [q, b]] : [] }; }
+const zPoe = (z, p, ry, clip, vivo) => { const T = ctxT(); pose(z, { x: p.x, z: p.z, ry, clip }); z.g.scale.setScalar(ESC); z.g.visible = true; PZ.apoiar(z, 0); (T._zumbis ??= []).push(z); if (vivo) (T._vivos ??= []).push({ x: p.x, z: p.z }); else (T._mortos ??= []).push(noChao(z, p)); };
 // zumbi andando em linha reta de a até b (v m por quadro), pé preso no chão; para onde chega só se o.fica
 export function zumbiAnda(z, a, b, lf, v = .022, i = 0) { const D = Math.hypot(b.x - a.x, b.z - a.z), s = Math.min(D, v * lf), w = H_ANDA[i % 3], k = s / D; zPoe(z, { x: lerp(a.x, b.x, k), z: lerp(a.z, b.z, k) }, Math.atan2(b.x - a.x, b.z - a.z), [w, i * 7 + s / passoDe(w).V, true], true); }
 // ritmo: golpes a cada ~passo quadros entre ini e fim, passando exatamente pelos quadros fixos (as palavras); vazios = [[a, b]] sem golpe
@@ -723,7 +729,7 @@ export function horda(o) { const K0 = o.tomadas[0], INI = k => { let s = 0; for 
     let nz = 0, feridos = [], caido = null, nm = 0; const G = dado.map(([t, tipo, x = {}], i) => { let z; if (tipo === 'volta') z = feridos.shift(); else if (tipo === 'chao') z = caido; else if (tipo === 'gesto') z = -1; else z = nz++; if (tipo === 'bate') feridos.push(z); if (tipo === 'empurra') caido = z;
       if (z == null || z >= o.zumbis.length) kit('horda sem zumbi para o golpe', i, tipo); const clip = x.clip || (tipo === 'empurra' ? AR.empurra : tipo === 'chao' ? AR.chao : AR.golpe[i % AR.golpe.length]);
       if (tipo === 'chao') t = dado[i - 1][0] + 38;   // o golpe no caído vem logo depois do empurrão
-      const g = { t, tipo, z, clip, recua: x.recua ?? 1e9, ang: x.ang ?? (tipo === 'chao' ? null : tipo === 'gesto' ? 0 : H_ANG[i % H_ANG.length]), a: t - (GOLPE_IMP[clip] || 0), b: t - (GOLPE_IMP[clip] || 0) + Math.round(PZ.clipLen(clip) / (x.vel || 1)) - 8, vel: x.vel || 1, morte: x.morte || H_MORTE[nm % H_MORTE.length] }; if (tipo === 'mata' || tipo === 'volta') nm++; return g; });
+      const g = { t, tipo, z, clip, apr: x.apr, recua: x.recua ?? 1e9, ang: x.ang ?? (tipo === 'chao' ? null : tipo === 'gesto' ? 0 : H_ANG[i % H_ANG.length]), a: t - (GOLPE_IMP[clip] || 0), b: t - (GOLPE_IMP[clip] || 0) + Math.round(PZ.clipLen(clip) / (x.vel || 1)) - 8, vel: x.vel || 1, morte: x.morte || H_MORTE[nm % H_MORTE.length] }; if (tipo === 'mata' || tipo === 'volta') nm++; return g; });
     G.forEach((g, i) => { if (g.ang == null) g.ang = G[i - 1].ang; const n = G[i + 1]; if (n && g.b > n.a) g.b = n.a; });
     // recuos: logo depois de cada golpe e, no intervalo longo (respiro), um passo à frente em guarda para receber o próximo
     // o.chega: ({ q }) => ({ clip, ate, v }) = ele chega andando até `ate` e então luta (EP62)
@@ -740,7 +746,8 @@ export function horda(o) { const K0 = o.tomadas[0], INI = k => { let s = 0; for 
     if (o.estar) { const te = o.estar.t ?? G.find(g => g.clip === o.estar.gesto).t, dx = o.estar.p.x - px[te], dz = o.estar.p.z - pz[te]; for (let t = 0; t < N; t++) { px[t] += dx; pz[t] += dz; } }
     const at = (L, t) => L[Math.max(0, Math.min(N - 1, Math.round(t)))], em = t => ({ x: at(px, t), z: at(pz, t) }), dir = (a, d, p) => ({ x: p.x + Math.sin(a) * d, z: p.z + Math.cos(a) * d });
     const ZS = []; G.forEach(g => { if (g.z < 0) return; const E = dir(at(ry, g.t), R, em(g.t)); (ZS[g.z] ??= { i: g.z, ev: [] }).ev.push({ ...g, E, ry: at(ry, g.t) + Math.PI }); });
-    ZS.forEach((z, i) => { const e = z.ev[0]; z.apr = o.rumo + e.ang * .4 + ((i * 7) % 5 - 2) * (o.leque ?? .045); z.v = [.021, .019, .024][i % 3]; z.w = H_ANDA[i % 3]; // pista: de longe a horda vem ao longo da estrada; nos últimos 2,5 m vira para a direção da luta (rumo)
+    ZS.forEach((z, i) => { const e = z.ev[0]; z.apr = o.rumo + (e.apr ?? e.ang * .4 + ((i * 7) % 5 - 2) * (o.leque ?? .045));   // golpe com apr: de onde ele chega (desviar de um corpo no chão, EP63)
+      z.v = [.021, .019, .024][i % 3]; z.w = H_ANDA[i % 3]; // pista: de longe a horda vem ao longo da estrada; nos últimos 2,5 m vira para a direção da luta (rumo)
       const lg = (o.pista ?? o.rumo) + z.apr - o.rumo; z.S = t => { const s = z.v * (e.t - t); return dir(lg, Math.max(0, s - 2.5), dir(z.apr, Math.min(s, 2.5), e.E)); }; z.F = t => z.apr + (lg - z.apr) * sm((z.v * (e.t - t) - 2.2) / .6) + Math.PI; });
     // conferência: nenhum zumbi vivo atravessa o personagem antes da vez dele
     ZS.forEach(z => { for (let t = 0; t < z.ev[0].t - 2; t += 3) { const p = em(t), q = z.S(t), d = Math.hypot(p.x - q.x, p.z - q.z); if (d < R * .9) { kit('horda: zumbi', z.i, 'encosta antes do golpe', 'quadro ' + t, d.toFixed(2) + ' m (espaçar os golpes)'); break; } } });
@@ -1104,10 +1111,12 @@ const PARADO = new Set();
 const checaParado = (T, k) => { if (PARADO.has(k) || !S.g.visible || !/^s_(idle(?!aim)|emote|thumbs)/.test(T.clipes[0] || '')) return;
   const d = Math.min(...(T._vivos || []).map(z => Math.hypot(z.x - S.g.position.x, z.z - S.g.position.z))); if (d < 2) { PARADO.add(k); kit('PARADO AO LADO DE ZUMBI: T' + k + ', zumbi a ' + d.toFixed(1) + ' m com ' + T.clipes[0]); } };
 
-// PISA NO CORPO (Bruno 23/12, EP62: "o zumbi está bugando no cadáver do outro"): zumbi de pé a menos de 0,4 m do quadril de um corpo no chão
+// PISA NO CORPO (Bruno 23/12, EP62: "o zumbi está bugando no cadáver do outro"): zumbi de pé a menos de 0,4 m do quadril ou 0,25 m do eixo
+// cabeça → quadril → pés de um corpo no chão (EP63, 23/12: só o quadril deixava passar quem pisava no tronco)
 const PISOU = new Set();
+const aoEixo = (v, [a, b]) => { const dx = b.x - a.x, dz = b.z - a.z, k = clamp(((v.x - a.x) * dx + (v.z - a.z) * dz) / (dx * dx + dz * dz || 1)); return Math.hypot(v.x - a.x - dx * k, v.z - a.z - dz * k); };
 const checaPisa = (T, k) => { if (+NN < 63 || PISOU.has(k)) return;
-  for (const v of T._vivos || []) for (const m of T._mortos || []) if (Math.hypot(v.x - m.x, v.z - m.z) < .4) { PISOU.add(k); kit('PISA NO CORPO: T' + k + ', zumbi de pé em cima de um corpo (desviar a rota ou o lugar da queda)'); return; } };
+  for (const v of T._vivos || []) for (const m of T._mortos || []) if (Math.hypot(v.x - m.x, v.z - m.z) < .4 || (m.eixo || []).some(e => aoEixo(v, e) < .25)) { PISOU.add(k); kit('PISA NO CORPO: T' + k + ', zumbi de pé em cima de um corpo (desviar a rota ou o lugar da queda)'); return; } };
 
 // ---------- som no quadro do evento (contrato: window.__SONS) ----------
 window.__SONS = window.__SONS || {};

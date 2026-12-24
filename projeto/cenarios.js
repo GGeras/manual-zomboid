@@ -175,7 +175,49 @@ export function porteiraFerro(C, i, j, aoLongoDeX = true) {
 
 // PORTÃO DE TELA do jogo em 3D, duas folhas de 2 ladrilhos (EP63; fixtures_doors_fences_01_66 e _75, malha do jogo): fecha um vão de 4 ladrilhos na borda norte.
 // (x, z) = canto noroeste do vão no mundo. Antes: await PZ.loadIso(). Devolve { g, abre(esq, dir) }: ângulo de cada folha em rad, 0 = fechada, + = para dentro (−z)
-export function portaoTela(raiz, x, z) { const g = new THREE.Group(), E = PZ.porta('cerca_75'), D = PZ.porta('cerca_66'); g.add(E, D); raiz.add(g); g.position.set(x, 0, z); E.position.set(.02, 0, .03); D.position.set(4.05, 0, .03);   // dobradiças nas pontas do vão (a 66 traz o poste)
+// PRATELEIRA GRANDE DE METAL com vãos (furniture_shelving_01_26, 2 ladrilhos, lado S) — Bruno 23/12 "preencha as prateleiras".
+// O móvel do mapa é uma caixa fechada com o desenho por fora: objeto na tábua sumia dentro dela. Aqui a caixa vira 3 tábuas e 4 colunas com o MESMO desenho
+// do jogo projetado (medidas tiradas do sprite), e o objeto apoia na tábua, atrás das colunas da frente e debaixo da tábua de cima.
+export const TABUAS = [.07, .846, 1.627];
+export function prateleiraVazada(no) { const cx = []; no.traverse(m => { if (m.isMesh && m.userData.caixaJogo && m.geometry.type === 'BoxGeometry') cx.push(m); });
+  const c = cx[0], P = c.geometry.attributes.position, V = c.geometry.attributes.uv, v = k => new THREE.Vector3().fromBufferAttribute(P, k), o = v(0), eixo = {};
+  for (let k = 1; k < P.count; k++) { const d = v(k).sub(o); ['x', 'y', 'z'].forEach(e => { if (Math.abs(d[e]) > .01 && Math.abs(d.length() - Math.abs(d[e])) < 1e-4) eixo[e] = [(V.getX(k) - V.getX(0)) / d[e], (V.getY(k) - V.getY(0)) / d[e]]; }); }
+  // vizinho reto que não divide face com o vértice 0: vem de um vizinho dele (o desenho é projeção reta, a conta é a mesma na caixa inteira)
+  if (!(eixo.x && eixo.y && eixo.z)) for (let a = 0; a < P.count; a++) for (let b = a + 1; b < P.count; b++) { const d = v(b).sub(v(a)); ['x', 'y', 'z'].forEach(e => { if (!eixo[e] && Math.abs(d[e]) > .01 && Math.abs(d.length() - Math.abs(d[e])) < 1e-4) eixo[e] = [(V.getX(b) - V.getX(a)) / d[e], (V.getY(b) - V.getY(a)) / d[e]]; }); }
+  const uv = g => { const q = g.attributes.position, U = new Float32Array(q.count * 2); for (let k = 0; k < q.count; k++) for (let j = 0; j < 2; j++) U[k * 2 + j] = (j ? V.getY(0) : V.getX(0)) + (q.getX(k) - o.x) * eixo.x[j] + (q.getY(k) - o.y) * eixo.y[j] + (q.getZ(k) - o.z) * eixo.z[j]; g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); return g; };
+  const X0 = -.41, X1 = 1.4, ZA = -.315, ZF = .385, peca = (x0, y0, z0, x1, y1, z1, tampo) => { const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0); g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+    const m = new THREE.Mesh(uv(g), c.material); m.userData = { ...c.userData, h: y1, tampo: tampo ?? y1, caixaJogo: true }; m.position.copy(c.position); c.parent.add(m); return m; };
+  TABUAS.forEach(y => peca(X0, y - .055, ZA, X1, y, ZF, y));
+  [[X0, ZF - .03], [X1 - .16, ZF - .03], [X0, ZA], [X1 - .13, ZA]].forEach(([x, z]) => peca(x, 0, z, x + .16, 2, z + .03));
+  cx.forEach(m => m.parent.remove(m)); no.userData.vazada = true;
+  no.traverse(m => { if (m.userData.h > 1.99 && !m.geometry?.type?.startsWith('Box')) m.userData.h = m.userData.tampo = TABUAS[2]; });   // o tampo do móvel inteiro é a tábua de cima, não a ponta da coluna
+  return no; }
+// PENDURAR no painel perfurado ou na parede (fundo, lado norte): a ferramenta fica em pé, chata contra o painel, no tamanho do jogo. x, y = centro no mundo; z = face do painel
+export function pendura(no, x, y, z, vira = false) { no.rotation.set(0, 0, 0); no.updateWorldMatrix(true, true); const s = new THREE.Box3().setFromObject(no, true).getSize(new THREE.Vector3()), e = ['x', 'y', 'z'].sort((a, b) => s[b] - s[a]);   // maior → em pé; menor → contra o painel
+  const eixo = { x: new THREE.Vector3(1, 0, 0), y: new THREE.Vector3(0, 1, 0), z: new THREE.Vector3(0, 0, 1) }, Y = new THREE.Vector3(0, vira ? -1 : 1, 0), Z = new THREE.Vector3(0, 0, 1), X = new THREE.Vector3().crossVectors(Y, Z);
+  if (new THREE.Vector3().crossVectors(eixo[e[0]], eixo[e[2]]).dot(eixo[e[1]]) < 0) X.negate();
+  const A = new THREE.Matrix4().makeBasis(eixo[e[1]], eixo[e[0]], eixo[e[2]]), M = new THREE.Matrix4().makeBasis(X, Y, Z).multiply(A.transpose()); no.quaternion.setFromRotationMatrix(M); no.updateWorldMatrix(true, true);
+  const b = new THREE.Box3().setFromObject(no, true), c = b.getCenter(new THREE.Vector3()); no.position.x += x - c.x; no.position.y += y - c.y; no.position.z += z + .004 - b.min.z; no.updateWorldMatrix(true, true); no.traverse(m => { m.userData.semApoio = 'pendurado no painel'; m.userData.pendurado = true; }); }
+// ARRUMAR: colunas = [[nó, nó…]…] da esquerda para a direita; cada coluna é uma pilha (de baixo para cima). Espaço igual entre as colunas, tudo dentro das colunas
+// da prateleira, apoiado de verdade na tábua (medido na malha, já no tamanho do jogo: chamar depois do mundoDoJogo). z = recuo (0 fundo … 1 frente)
+export function arruma(no, tabua, colunas, { z = .5, de = -.2, ate = 1.2 } = {}) { no.updateWorldMatrix(true, false); const w = new THREE.Vector3().setFromMatrixPosition(no.matrixWorld), B = n => { n.updateWorldMatrix(true, true); return new THREE.Box3().setFromObject(n, true); };
+  const L = colunas.map(p => Math.max(...p.map(n => { const b = B(n); return b.max.x - b.min.x; }))), folga = (ate - de - L.reduce((a, b) => a + b, 0)) / Math.max(1, colunas.length - 1);
+  if (folga < 0) console.warn('KIT: prateleira cheia demais', no.userData.uid, 'tábua', tabua, 'sobra', folga.toFixed(2)); let x = colunas.length === 1 ? (de + ate - L[0]) / 2 : de;
+  colunas.forEach((p, i) => { let y = TABUAS[tabua] + .002; p.forEach(n => { const b = B(n), c = b.getCenter(new THREE.Vector3()), fz = (b.max.z - b.min.z) / 2, lo = w.z - .29 + fz, hi = w.z + .345 - fz;
+    n.position.x += w.x + x + L[i] / 2 - c.x; n.position.z += (hi > lo ? lo + (hi - lo) * z : (lo + hi) / 2) - c.z; n.position.y += y - b.min.y; y += b.max.y - b.min.y + .002; n.updateWorldMatrix(true, true); }); x += L[i] + folga; }); }
+// EM FILA: objetos soltos em cima de bancada, mesa ou carrinho (EP63, "revise os posicionamentos"): de A a B com espaço igual, sem um entrar no outro, base no tampo.
+// a, b = [x, z] no mundo; y = tampo. Medido na malha: chamar depois do mundoDoJogo
+export function emFila(nos, a, b, y) { const B = n => { n.updateWorldMatrix(true, true); return new THREE.Box3().setFromObject(n, true); }, ex = Math.abs(b[0] - a[0]) >= Math.abs(b[1] - a[1]) ? 'x' : 'z', k = ex === 'x' ? 0 : 1, T = Math.abs(b[k] - a[k]), sg = Math.sign(b[k] - a[k]) || 1;
+  const L = nos.map(n => { const q = B(n); return q.max[ex] - q.min[ex]; }), soma = L.reduce((p, q) => p + q, 0), folga = (T - soma) / Math.max(1, nos.length - 1); if (folga < .02 && nos.length > 1) console.warn('KIT: fila cheia demais', nos.map(n => n.userData.uid).join(', '), folga.toFixed(2));
+  let c = nos.length === 1 ? (T - L[0]) / 2 : 0; nos.forEach((n, i) => { const m = c + L[i] / 2, f = T ? m / T : 0, q = B(n), o = q.getCenter(new THREE.Vector3()); n.position.x += a[0] + (b[0] - a[0]) * f - o.x; n.position.z += a[1] + (b[1] - a[1]) * f - o.z; n.position.y += y + .002 - q.min.y; n.updateWorldMatrix(true, true); c += L[i] + folga; }); }
+export function portaoTela(raiz, x, z) { const g = new THREE.Group(), E = PZ.porta('cerca_75'), D = PZ.porta('cerca_66'); g.add(E, D); raiz.add(g);
+  // o grupo do mapa tem a origem no CENTRO do ladrilho e a parede corre na BORDA: sem o meio ladrilho o portão ficava 50 cm à frente da parede e fora do vão (Bruno 23/12)
+  g.position.set(x - .5, 0, z - .5 - .02);
+  // cada folha encosta no poste dela, o poste encosta na ponta da parede: vão de 4 m = poste + folha + folha + poste
+  const cx = o => { g.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o, true), p = g.getWorldPosition(new THREE.Vector3()); return [b.min.x - p.x, b.max.x - p.x]; };
+  D.position.x += 4 - cx(D)[1];
+  const poste = D.children.find(m => m.isMesh).clone(), PE = new THREE.Group(); PE.add(poste); g.add(PE);   // o poste do jogo (PostBone) também do lado esquerdo
+  PE.position.x -= cx(PE)[0]; E.position.x += cx(PE)[1] + .01 - cx(E)[0];
  
   g.userData.uid = 'portao_tela'; g.updateMatrixWorld(true); return { g, E, D, abre: (e = 0, d = 0) => { E.userData.abrir(e); D.userData.abrir(-d); } }; }
 

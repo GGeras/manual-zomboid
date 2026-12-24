@@ -2,7 +2,7 @@
 // Lugar: a oficina do Sandbox (assets/sandbox/oficinaMetal.cena.json). T0–T1: uma luta só, do pátio para dentro, e o portão fechado na cara da horda.
 // T2 prateleira, T3 bancada, T4–T7 bigorna e forja; T8 de volta ao portão, que segura os zumbis. O martelo que mata é o que forja.
 import { THREE, PZ, S, Z, scene, U, burst } from './engine.js';
-import { camOn, sombras, umaLuz, portaoTela } from './cenarios.js';
+import { camOn, sombras, umaLuz, portaoTela, prateleiraVazada, arruma, pendura, emFila } from './cenarios.js';
 import { aberturaFogueira, prepararAbertura, pocaSangue, moscas } from './animacoes.js';
 import { zumbiDoTraje } from './extra/zumbis.js';
 import * as CL2 from './extra/clima2.js';
@@ -22,43 +22,95 @@ const catalogo = Object.fromEntries((await ler('./catalogo/catalogo.json')).iten
 const CENA = await ler('./assets/sandbox/oficinaMetal.cena.json');
 delete CENA.clima;
 // fora: forja elétrica, martelo e alicate errados (entram os da receita), móvel no caminho do portão
-const FORA = new Set(['l0', 'l23', 'l8', 'l9', 'l32', 'l13', 'l14', 'l5', 'l6', 'l31', 'l33', 'l39', 'l40', 'l41', 'l42', 'l43', 'l44', 'l45', 'l48', 'l49', 'l54', 'l79', 'l80', 'l81', 'l82', 'l83', 'l84', 'l85', 'l110', 'l86', 'l87', 'l88']);
+const FORA = new Set(['l0', 'l23', 'l8', 'l9', 'l32', 'l5', 'l6', 'l31', 'l33', 'l39', 'l40', 'l41', 'l42', 'l43', 'l44', 'l45', 'l48', 'l49', 'l54', 'l79', 'l80', 'l81', 'l82', 'l83', 'l84', 'l85', 'l110', 'l86', 'l87', 'l88', 'l73', 'l74', 'l71', 'l16', 'l26']);
 CENA.objetos = CENA.objetos.filter(o => !/^(personagem|zumbi)\./.test(o.item) && !FORA.has(o.uid));
 // paredes na altura do jogo nos quatro lados (Bruno 23/12, A19): nada de mureta; a câmera vê por cima delas
 CENA.paredes.forEach(p => { delete p.corte; });
 const novo = (uid, item, x, z, o = {}) => CENA.objetos.push({ uid, item, categoria: item.split('.')[0], x, z, andar: 0, rot: 0, w: 1, d: 1, ...o });
 novo('forja_fogueira', 'movel.crafted_01_61', 8, 6.4);   // Forja Primitiva: anel de pedra com brasa + bigorna de pedra (2 ladrilhos)
 novo('caixa_red', 'movel.location_business_machinery_01_32', 5, 14, { rot: 2 });
-const TOPO = .94;   // alto da bigorna (0,465 do toco + 0,47)
-{ const u = id => CENA.objetos.find(o => o.uid === id); u('l4').y = .465; u('l17').x = 5.6; u('l20').x = 8.1; Object.assign(u('l36'), { x: 5.6, z: 8 }); u('l21').x = 7.4; u('l22').x = 7.7; }
-[[7, 3]].forEach(([x, z]) => novo('janela_n' + x, 'movel.fixtures_windows_01_24', x, z));
+const TOPO = .893;   // alto da bigorna no tamanho do jogo (0,465 do toco + 0,428)
+{ const u = id => CENA.objetos.find(o => o.uid === id); u('l4').y = .465; u('l17').x = 5.6; u('l20').x = 8.1; Object.assign(u('l36'), { x: 6, z: 8, item: 'movel.crafted_01_25', categoria: 'movel' });   // tambor de água da têmpera (o barril de madeira parecia flutuar)
+  Object.assign(u('l3'), { x: 12.07, z: 8.22 });   // o toco fica debaixo da base da bigorna (medido na malha: a base não é o meio dela, o chifre avança)
+  u('l21').x = 7.4; u('l22').x = 7.7; }
+[[7, 3], [12, 3], [20, 3]].forEach(([x, z]) => novo('janela_n' + x, 'movel.fixtures_windows_01_24', x, z, { rot: 1 }));
 novo('janela_o', 'movel.fixtures_windows_01_24', 4, 12, { rot: 3 });
-novo('lampada', 'movel.lighting_outdoor_01_49', 19, 17);
+novo('lampada', 'movel.lighting_outdoor_01_49', 7.4, 10.4, { rot: 3 });   // dentro da oficina, virado para a bigorna (Bruno 23/12)
 novo('sucata', 'objeto.ironscrap', 12.0, 8.16, { y: TOPO });
 novo('pinca', 'objeto.tongs', 12.0, 7.72, { y: TOPO });
 novo('encabecar', 'objeto.headertool', 11.95, 8.36, { y: TOPO });
 ['pregos', 'pregos_b'].forEach((u, i) => novo(u, 'objeto.nails', 12.0, 7.98 + i * .19, { y: TOPO, rot: i % 2 * 2 }));   // o monte dos dez pregos
 novo('martelo', 'objeto.smithinghammer', 12.0, 7.92, { y: TOPO + .02 });
-novo('revista', 'objeto.magazineground', 17.62, 3.5, { y: 1.12 });
+novo('revista', 'objeto.magazineground', 17.5, 3.2, { y: .85 });
 novo('revista2', 'objeto.magazineground', 9.37, 3.2, { y: .72 });
 { const u = id => CENA.objetos.find(o => o.uid === id); Object.assign(u('l1'), { x: 9.72, z: 9.42 }); Object.assign(u('l2'), { x: 9.6, z: 9.1 }); }
-[['objeto.ironore', 9, 12.6], ['objeto.ironchunk', 12.7, 12.2], ['objeto.copperscrap', 8.3, 13.6], ['objeto.ironore', 13.3, 13.6]].forEach(([it, x, z], i) => novo('chao' + i, it, x, z));
 // o terreno do mapa acaba em 34 × 28: grama e mata em volta, para a câmera aberta não mostrar o vazio
 for (let x = -16; x < 50; x++) for (let z = -14; z < 46; z++) if (x < 0 || z < 0 || x >= 34 || z >= 28) CENA.pisos.push({ x, z, andar: 0, tex: 'grama' });
 [[-3, 24], [-6, 17], [-4, 31], [2, 33], [7, 36], [13, 32], [19, 34], [26, 31], [-9, 27], [-5, 8], [-8, 1], [3, -4], [10, -6], [17, -4], [24, -6]].forEach(([x, z], i) => novo('mata' + i, 'vegetacao.arvore_riverbirch_jumbo', x, z));
+// ---------- estoque arrumado (Bruno 23/12): cada tábua com um tipo de coisa, em fila ou pilha, só item do jogo; a posição sai do arruma() ----------
+const fila = (t, it, n, pilha = 1, o = {}) => Array.from({ length: n }, (_, i) => Array.from({ length: pilha }, (_, k) => { const u = `e_${t}_${it}_${i}_${k}`; novo(u, 'objeto.' + it, 20, 5, o); return u; }));
+const ESTOQUE = [
+  // 1ª (a da revista): ferramentas em cima, a revista entre pregos e parafusos, lingotes por metal embaixo
+  ['l55', 2, [...fila('a', 'toolbox_ground', 1, 1, { rot: 1 }), ...fila('a', 'toolbox_wooden', 1), ...fila('a', 'jerrycan', 1, 1, { rot: 1 })]],
+  ['l55', 1, [...fila('b', 'nailsbox', 1), ['revista'], ...fila('b', 'screwsbox', 1, 2)], { z: 1, ate: .92 }],
+  ['l55', 0, [...fila('c', 'steelingot', 1, 3, { rot: 1 }), ...fila('c', 'copperingot', 1, 2, { rot: 1 }), ...fila('c', 'brassingot', 1, 2, { rot: 1 })], { ate: .85 }],
+  // 2ª: moldes e cadinhos da fundição, colas e tintas, gás e combustível
+  ['l56', 2, [...fila('d', 'ceramiccrucible', 1), ...fila('d', 'ceramicingotcast', 1), ...fila('d', 'ceramiccruciblesmall', 1), ...fila('d', 'ironingotmold', 1)]],
+  ['l56', 1, [...fila('e', 'painttinempty_ground', 2), ...fila('e', 'woodglue', 1), ...fila('e', 'epoxy', 1), ...fila('e', 'ducttape', 1)]],
+  ['l56', 0, [...fila('f', 'propanetank', 1), ...fila('f', 'gascan_ground', 1), ...fila('f', 'bucketforged', 1)]],
+  // 3ª: caixa e rolos de arame, consumíveis, peças pesadas
+  ['l57', 2, [...fila('g', 'parcel_hardware_large', 1), ...fila('g', 'wirestack', 1), ...fila('g', 'barbedwirestack', 1)]],
+  ['l57', 1, [...fila('h', 'clayjar', 1), ...fila('h', 'weldingrods', 1), ...fila('h', 'nutsandbolts', 1)]],
+  ['l57', 0, [...fila('i', 'heavychain', 1), ...fila('i', 'gravelbag', 1), ...fila('i', 'circularsawblade', 1, 3)]],
+];
+// ---------- ambientação por estação (Bruno 23/12, "revise a diversificação e os posicionamentos"): cada canto com um trabalho, item que não repete, ----------
+// ---------- passagem (porta z 8–9), caminho dele e da horda livres; nada escondido atrás da divisória (z < 10) nem do muro da frente ----------
+const M = 'movel.', O = 'objeto.';
+[['relogio', M + 'walls_decoration_01_105', 11, 3], ['cortica', M + 'location_business_office_generic_01_7', 13, 3], ['luz_parede', M + 'lighting_indoor_02_50', 14, 3], ['lixo_lata', M + 'trashcontainers_01_16', 4, 3],   // parede das bancadas
+  ['carrinho', M + 'location_community_medical_01_49', 8.4, 12],   // solda: mesa, gás e ferramenta sobre rodas
+  ['cx1', M + 'furniture_storage_02_16', 8, 15], ['cx2', M + 'furniture_storage_02_26', 8, 15], ['cx3', M + 'furniture_storage_02_19', 7, 15],   // caixas ao lado do portão (a 26 é a de cima da pilha)
+  ['pal_a', M + 'construction_01_5', 16, 10], ['pneus', M + 'location_business_machinery_01_52', 20, 12], ['tambor_l', M + 'crafted_01_30', 20, 10],   // matéria-prima
+  ['arm_azul', M + 'furniture_storage_02_5', 17, 6, 3], ['arm_metal', M + 'furniture_storage_02_0', 17, 7, 3], ['carga', M + 'industry_03_73', 20, 8],   // depósito
+  ['cx4', M + 'furniture_storage_02_16', 22, 11], ['cx7', M + 'trashcontainers_01_24', 21, 11],
+  ['ferr_chao', O + 'toolbox_ground', 13.6, 9.2], ['balde2', O + 'bucket_ground', 9.6, 5.6],   // ao lado da bigorna e da forja
+  ['pneu_f', M + 'location_business_machinery_01_51', 9, 17]].forEach(([u, it, x, z, rot = 0]) => novo(u, it, x, z, { rot }));
+[[0, 0], [1, 0], [2, 0], [.5, 1], [1.5, 1], [1, 2]].forEach(([i, k], n) => novo('tora' + n, 'objeto.log', 6.3 + i * .24, 5.9, { y: k * .2 }));   // toras da forja, em pilha
+for (let k = 0; k < 4; k++) novo('chapa' + k, 'objeto.metalsheet', 15.78, 10, { y: .23 + k * .02, giro: [0, k * 3, 0] });
+for (let k = 0; k < 5; k++) novo('barra' + k, 'objeto.ironbarstock', 16.04 + k * .09, 10, { y: .23 });
+// dois montes, cada um com o seu material: sucata (entre a porta e o palete) e minério com coque (atrás da forja)
+[['scrapmetal', 0, 0, 0], ['steelscrap', .3, .12, 40], ['unusablemetal', .1, .38, 100], ['brassscrap', -.28, .22, 200], ['copperscrap', .36, .42, 300], ['engineparts', .62, .1, 30], ['muffler', -.1, -.3, 75]].forEach(([m, x, z, g], i) => novo('sucata_m' + i, O + m, 14.4 + x, 9.6 + z, { giro: [0, g, 0] }));
+[['ironore', 0, 0, 0], ['copperore', .36, .06, 70], ['ironore', .16, .34, 150], ['coke', -.26, .3, 20]].forEach(([m, x, z, g], i) => novo('minerio' + i, O + m, 7.3 + x, 5.0 + z, { giro: [0, g, 0] }));
+// em cima das bancadas: [uid, malha, giro]; o emFila mede e espaça (nada em cima do outro)
+const TAMPOS = [
+  [[['l17'], ['l18'], ['l19'], ['b_trena', 'measuringtape', 0]], [6.05, 3.5], [6.95, 3.5], .714],   // medir e desbastar, ao lado do esmeril
+  [[['b_torno', 'crudebenchvise', 0], ['l20'], ['l21'], ['l22'], ['b_barra', 'ironbarstockhalf', 90]], [7.25, 3.5], [8.9, 3.5], .714],   // cortar
+  [[['b_press', 'visegrips', 60], ['b_porcas', 'nutsandbolts', 0], ['b_caneca', 'mug', 0]], [10.28, 3.5], [10.95, 3.5], .714],   // ajustar (a esquerda fica livre para a revista)
+  [[['l28'], ['b_mach', 'handaxe', 90], ['l29'], ['b_aro', 'ironband', 0]], [4.5, 5.2], [4.5, 6.85], .714],   // peças prontas
+  [[['l47'], ['m_mac', 'leadpipe', 0], ['m_var', 'weldingrods', 90]], [6.3, 12.5], [7.8, 12.5], .663],   // solda
+  [[['c_ali', 'metalworkingpliers', 90], ['c_fenda', 'screwdriver', 90]], [8.72, 12.5], [9.1, 12.5], .81],
+];
+TAMPOS.forEach(([L]) => L.forEach(([u, m, g]) => m && novo(u, O + m, 6, 6, { giro: [0, g, 0] })));
+// ferramentas nos dois painéis perfurados, acima das bancadas: [uid, malha, x no mundo da oficina, de cabeça para baixo?]
+const PAINEL = [['p_garra', 'hammerforged', 5.5], ['p_tesoura', 'sheetmetalsnips_open', 5.8], ['p_serra', 'smallmetalworkingsaw', 6.1], ['p_marreta', 'enginemaul', 6.42],
+  ['p_tenaz', 'tongs', 9.45], ['p_corta', 'boltcutters', 9.78], ['p_chave', 'wrench', 10.06], ['p_cano', 'pipewrench', 10.32], ['p_fura', 'handdrill', 10.66]];
+PAINEL.forEach(([u, m, x]) => novo(u, 'objeto.' + m, x - .5, 3, { y: 1.3 }));
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 });
 const P = (x, z, y = 0) => new THREE.Vector3(X0 + x, y, Z0 + z);
 const porUid = uid => MAPA.C.G.children.find(o => o.userData.uid === uid);
-// revista aberta no tamanho dela (scale .4 do jogo), não no do catálogo; toco mais estreito para ele ficar de pé junto da bigorna sem entrar na madeira
-['revista', 'revista2'].forEach(u => porUid(u).scale.multiplyScalar(.52));
+// toco mais estreito para ele ficar de pé junto da bigorna sem entrar na madeira
 porUid('l3').scale.set(.74, .62, .95); porUid('l3').traverse(m => { ['h', 'tampo'].forEach(k => { if (typeof m.userData[k] === 'number') m.userData[k] *= .62; }); });
-// a tábua do meio da prateleira é desenho do sprite do jogo: a revista apoia nela
 ['sucata', 'pinca', 'encabecar', 'pregos', 'pregos_b', 'martelo'].forEach(u => { porUid(u).traverse(m => { m.userData.sobreItem = 'em cima da bigorna'; }); });
-porUid('revista').userData.semApoio = 'tábua desenhada da prateleira';
+['l55', 'l56', 'l57'].forEach(u => prateleiraVazada(porUid(u)));
 await PZ.loadIso();
 const PORTAO = portaoTela(MAPA.C.G, 10, 16);   // vão x 10–14 da parede da frente (z 16)
 umaLuz(MAPA.C.G); sombras(MAPA.C.G); sombras(S.g); umaLuz(S.g);
 mundoDoJogo(MAPA.C.G, CENA.objetos, catalogo);
+ESTOQUE.forEach(([u, t, col, o]) => arruma(porUid(u), t, col.map(p => p.map(porUid)), o));
+TAMPOS.forEach(([L, a, b, y]) => emFila(L.map(([u]) => porUid(u)), [X0 + a[0], Z0 + a[1]], [X0 + b[0], Z0 + b[1]], y));
+// pilha de toras: cada uma encostada nas duas de baixo (altura do triângulo pelo diâmetro medido na malha)
+{ const T = [0, 1, 2, 3, 4, 5].map(n => porUid('tora' + n)), cx = n => { n.updateWorldMatrix(true, true); return new THREE.Box3().setFromObject(n, true); }, b0 = cx(T[0]), d = b0.max.x - b0.min.x, x0 = b0.min.x;
+  [[0, 0], [1, 0], [2, 0], [.5, 1], [1.5, 1], [1, 2]].forEach(([i, k], n) => { const b = cx(T[n]); T[n].position.x += x0 + i * d - b.min.x; T[n].position.y += .012 + k * d * .866 - b.min.y; T[n].updateWorldMatrix(true, true); if (k) T[n].traverse(m => { m.userData.semApoio = 'apoiada em duas toras: o meio cai no vão entre elas'; }); }); }
+PAINEL.forEach(([u, , x]) => pendura(porUid(u), X0 + x, 1.38, Z0 + 3.094));
 window.__TILES.push((async () => { for (const c of ['ToolWeapon', 'Tool', 'RecipeResource']) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
   const V = await Promise.all(ELENCO.map(([t, seed, g]) => zumbiDoTraje(t, scene, { seed, extra: { gasto: g } }))); V.forEach((v, k) => { if (Z[k + 1]) Z[k + 1].g.visible = false; Z[k + 1] = v; v.g.visible = false; umaLuz(v.g); }); })());
 cenario(MAPA.C.G);
@@ -94,16 +146,16 @@ const passos = len => { for (let q = 0; q < len - 14; q += 6) som('PZ_FootSteps_
 const MORTE_FRENTE = { morte: 'z_deathleft' };
 const A = horda({ mao: 1, tomadas: [0, 1], p0: P(11.35, 21.3), alcance: .92, estar: { gesto: 's_shove', p: P(11.2, 14.3) }, vr: .038, rumo: SUL, leque: .14, zumbis: () => [1, 2, 3, 4, 5, 6, 7, 8].map(i => Z[i]), sangue, sons, morto,
   golpes: ({ q }) => { const L = ritmo(14, q(0, 'zero'), [q(0, 'carvão'), q(0, 'forja')], 50);
-    const G = L.map((t, i) => [t, 'mata', { ang: [-.9, .12, .55, .08][i % 4] }]); G.push([q(1, 'travada') + 8, 'gesto', { clip: 's_shove', recua: 34 }], [q(1, 'não') - 8, 'gesto', { clip: 's_emoteno', vel: 1.2 }]); return G; } });
-const ABERTO = 1.0;   // folha da esquerda aberta para dentro; a da direita já está fechada
+    const G = L.map((t, i) => [t, 'mata', { ang: [i ? -.9 : -1.15, .12, .55, .08][i % 4], ...(i === 3 ? { apr: 0 } : {}) }]); G.push([q(1, 'travada') + 8, 'gesto', { clip: 's_shove', recua: 34 }], [q(1, 'não') - 8, 'gesto', { clip: 's_emoteno', vel: 1.2 }]); return G; } });
+const ABERTO = 1.35;   // folha da esquerda aberta para dentro; a da direita já está fechada
 const tPortao = () => A.plano().G.find(g => g.clip === 's_shove').t;
 const portao = t => PORTAO.abre(ABERTO * (1 - sm((t - tPortao() + 1) / 13)), 0);
 
 // os cinco que vinham atrás: andam pelo pátio desde a T0 e batem na tela quando o portão fecha
-const VAGAS = [[10.35, 'z_doorbang'], [12.6, "z_doorclaw"], [13.1, 'z_doorbang'], [13.75, 'z_doorclaw'], [14.6, 'z_idle']];
-const DE = [[8.4, 26], [13.4, 28.6], [14.4, 27.2], [15.2, 21], [16.6, 26]];
+const VAGAS = [[10.7, 'z_doorbang'], [12.4, 'z_doorclaw'], [13.0, 'z_doorbang'], [13.6, 'z_doorclaw'], [14.4, 'z_idle']];
+const DE = [[7.4, 26], [15.4, 28.6], [15.8, 27.2], [15.2, 21], [16.6, 26]];
 // cada um sai na hora certa para chegar à tela logo depois que ela fecha (nunca alcança quem recua)
-const ANDAM = {}, chegam = t => VAGAS.forEach(([x, bate], k) => { const [a, b] = DE[k], z = k === 4 ? 17.6 : 16.62, vai = { vai: { ...xz(P(x, z)), ry: NORTE } }, o = { em: { ...xz(P(a, b)), ry: NORTE }, semente: 5 + k * 3 };
+const ANDAM = {}, chegam = t => VAGAS.forEach(([x, bate], k) => { const [a, b] = DE[k], z = k === 4 ? 17.2 : 16.22, vai = { vai: { ...xz(P(x, z)), ry: NORTE } }, o = { em: { ...xz(P(a, b)), ry: NORTE }, semente: 5 + k * 3 };
   const n = ANDAM[k] ??= atua(Z[9 + k], 0, [vai], o).fim, sai = Math.max(1, Math.round(tPortao() + 16 + k * 9 - n));
   atua(Z[9 + k], Math.max(0, t), [{ faz: 'z_idle', loop: true, dur: sai }, vai, ...BATIDAS(bate, k)], o); });
 const BATIDAS = (bate, k) => Array.from({ length: 14 }, (_, i) => ({ faz: k === 4 ? 'z_idle' : ['z_doorbang', 'z_doorclaw'][(i + (bate === 'z_doorclaw')) % 2], loop: true, dur: 150 + ((i * 53 + k * 37) % 5) * 28 }));
@@ -118,7 +170,7 @@ const mortos = f => MORTOS.forEach(([i, p, ry, clip]) => { const final = () => z
 const mostraObj = (uid, v) => { const o = porUid(uid); if (o) o.visible = v; };
 // objetos da bigorna e da prateleira: cada tomada diz o que está à vista
 const mesa = (o = {}) => { mostraObj('sucata', o.sucata ?? true); mostraObj('pinca', o.pinca ?? true); ['pregos', 'pregos_b'].forEach(u => mostraObj(u, !!o.pregos)); mostraObj('encabecar', o.encabecar ?? true); mostraObj('martelo', !!o.martelo); mostraObj('revista', !!o.revista); mostraObj('revista2', !!o.revista2); };
-const REV_PRAT = P(17.95, 4.12, .84), E_PRAT = encosta('s_lootmid', REV_PRAT, { ry: -NORTE * .82, mao: 'L' });
+const REV_PRAT = P(18.04, 3.83, .865), E_PRAT = encosta('s_lootmid', P(18.04, 3.89, .865), { ry: -NORTE * .82, mao: 'L' });
 // a revista fica a 12 cm da borda da bancada; ele para com o quadril a 35 cm dela e a mão termina o caminho (IK)
 const REV_BANC = P(9.88, 3.84, .72), E_BANC = encosta('s_lootmid', P(9.92, 3.99, .88), { ry: 2.6, mao: 'L' });
 const BIG = P(12.02, 8.45, .74), E_BIG = encosta('s_lootmid', P(12.0, 8.45, .94), { ry: LESTE, mao: 'L' }), CARV = P(10.1, 9.6, .2), E_CARV = encosta('s_lootlow', CARV, { ry: -LESTE * .4 });
@@ -142,8 +194,8 @@ const TOMADAS = [
     const m = A.centro(lf, 1.2); camera(c, m.x + .7, m.z + .45, zoom(lf, len, AB * .86, AB * .94)); },
   // T2: a sala das prateleiras (o martelo já está no inventário); tira a revista, lê e confirma
   (lf, f, len, c) => { hora(13.15, 13.2); const tr = Math.max(34, palavra(2, 'revista') - 4), tl = Math.max(tr + 64, palavra(2, 'dezessete') - 12), ty = palavra(2, 'habilidade') - 4, LE = P(18.3, 5.2);
-    const K = [[-10, P(18.4, 5.35)], [tr - 14, E_PRAT.p, E_PRAT.ry], [tl - 26, E_PRAT.p, E_PRAT.ry], [tl + 12, LE, FRENTE], [len + 40, LE, FRENTE]], { p, ry } = trilho(lf, K);
-    seq(lf, f, p, ry, [[0, 's_walk', { loop: true }], [tr - 8, 's_lootmid', { vel: 1.2, alvo: REV_PRAT, mao: 'L', q0: 30 }], [tl - 28, 's_walk', { mis: 12, loop: true }], [tl + 14, 's_read', { mis: 12, vel: .6, loop: true }]], { semGesto: true, semGiro: true });
+    const K = [[-10, P(18.4, 5.35)], [tr - 14, E_PRAT.p, E_PRAT.ry], [tl - 25, E_PRAT.p, E_PRAT.ry], [tl + 12, LE, FRENTE], [len + 40, LE, FRENTE]], { p, ry } = trilho(lf, K);
+    seq(lf, f, p, ry, [[0, 's_walk', { loop: true }], [tr - 8, 's_lootmid', { vel: 1.2, alvo: REV_PRAT, mao: 'L', q0: 30 }], [tl - 31, 's_walk', { mis: 12, loop: true }], [tl + 14, 's_read', { mis: 12, vel: .6, loop: true }]], { semGesto: true, semGiro: true });
     if (lf >= ty) junto('s_emoteyes', ty, ty + 44, { parte: 'cabeca', vel: 1 });
     const pega = tr + 12; mesa({ revista: lf < pega }); maos({}, [{ q: pega, mao: 'L', pega: REVISTA }]);
     som('player_rummage_in_inventory_loop_02', { q: tr, causa: 'S', motivo: 'a mão tira a revista da prateleira', db: -22 }); som('player_reading_book_open_01', { q: tl + 4, causa: 'S', motivo: 'ele abre a revista', db: -19 }); folheia([tl + 70]);
@@ -192,7 +244,8 @@ const TOMADAS = [
   (lf, f, len, c) => { hora(14.25, 14.3); A.corpos(); portao(1e4); cerco(lf, f); mesa({ sucata: false }); const tm = palavra(8, 'Manda') - 6, a = P(11.8, 12.2), b = P(11.7, 10), k = clamp(lf / (len - 24)), px = lerp(a.x, b.x, k), pz = lerp(a.z, b.z, k), u = sm((lf - tm) / Math.max(1, len - tm - 20));
     seq(lf, f, new THREE.Vector3(px, 0, pz), SUL + .25 * sm((lf - tm + 12) / 14), [[0, 's_walkbwdaim1hand', { loop: true }]], { novo: true, semGesto: true, semGiro: true });
     if (lf >= tm - 8) { junto('s_emotewavehi', tm, len - 6, { parte: 'bracoE', vel: .9 }); aceno(); }
-    maos({ R: MARTELO }); passos(len); batidas(len, [10, 46, 80]);
+    maos({ R: MARTELO }); passos(len); batidas(len, [106, 128, 148]);   // só quando a câmera já mostra o portão (S1)
+   
     camera(c, lerp(px + .2, X0 + 8.6, u), lerp(pz + .25, Z0 + 10.2, u), lerp(zoom(lf, len, ME * 1.05, ME * 1.12), GE * 1.2, u)); },
 ];
 const BATE = 14;   // quadro do s_idlehammer_surface em que a cabeça do martelo chega embaixo

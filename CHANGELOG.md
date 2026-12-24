@@ -2,6 +2,8 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-23 · bruno (Claude) · EP63, objetos revistos: oficina por estação (corte, forja, solda, matéria-prima, depósito), item sem repetir nas prateleiras e bancadas, passagem livre. Tambores, barris, fornos de carvão e lixeiras redondas não saem mais cortados nem flutuando (`tilegeometry.py`: cilindro do jogo é centrado; vale para todo vídeo renderizado de novo). Falta rodar o extrator no PC com o jogo para os outros cilindros.
+- 2026-12-23 · bruno (Claude) · EP63, pedidos do Bruno no cenário: objetos no tamanho do jogo, prateleiras cheias e organizadas, bigorna centrada no toco, portão encaixado no vão da parede, holofote dentro da oficina e mais ambientação. Kit: `tamanho()` cobre os 3.060 itens da Sandbox (EP60–62 mudam o tamanho de alguns objetos se forem renderizados de novo), `prateleiraVazada`, `arruma`, `pendura`, `portaoTela` com dois postes.
 - 2026-12-23 · bruno (Claude) · EP63, lote dos revisores: luta sem salto na mão do martelo (kit), itens da mão no tamanho do jogo, câmera mais perto no gancho e nos pregos, horda de volta na T4, modais mais claras (Ferraria 1 → 0), `conferir_roteiro.py` sem ler número de tag HTML, paredes altas nos quatro lados e capa v5 pronta para o final.
 - 2026-12-23 · bruno (Claude) · EP63 (A revista vale um nível) montado para a 1ª prévia: roupa de ferreiro, luta com martelo, horda no portão. Kit: `horda({ mao: 1 })`, golpe `gesto`, `estar`, `portaoTela()`; Forja Primitiva não sai mais cortada.
 - 2026-12-23 · bruno (Claude) · Motor: porta 3D não pisca mais nos vídeos de 60 fps (`pz.js`: `abrir` define os 3 eixos); EP62: porta abre na hora na T9.
