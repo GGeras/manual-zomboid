@@ -265,3 +265,4 @@ Origem: **P** = pedido, **A** = autoanálise.
 | 65 | O | T10\|T11: o camundongo aparecia do nada no plano contínuo | corrigido | Ele já está parado no piso na tomada anterior (T5 e T10) e só então corre. |
 | 65 | T | Relógio de parede atrás do selo BUILD; contagem da T3 começava em −0 | corrigido | Relógio na parede do micro-ondas; contagem parte de −1. |
 | 65 | O | Barata colada na mão; pimentão e brócolis escondidos pela geladeira; veneno entre as comidas | corrigido | Barata longe do corpo, grupo cru puxado para a esquerda, veneno na prateleira de baixo e camundongo morto sobre o pano claro. |
+| 65 | R | Prévia 2 reconferida no vídeo: câmera e continuidade APROVAM (lixo na mureta e camundongo resolvidos) | pendente | Avisos leves para o próximo lote: lâmina no repolho; boca aberta perto de 27 s; troca de lata perto de 61 s; T6: camundongo rente à lata caída (45 s); camundongo parado ~8 s em T5 e T10; revista cortada na borda (65–72 s). |
