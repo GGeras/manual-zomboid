@@ -210,3 +210,4 @@ Origem: **P** = pedido, **A** = autoanálise.
 | 64 | R | peça da modal antes da palavra, título repetido na modal | reforço T3, T12 | Nome novo entra em "Cogumelo Venenoso"; modal do fecho virou PRIMEIRO LEIA → SÓ DEPOIS COMA. |
 | 64 | R | cogumelo e revista na mão diferentes dos do chão e da mesa | mantido | É o modelo de mão do próprio jogo, no tamanho do jogo (P5, V10). |
 | 64 | R | três lugares da revista juntos em "livraria" | mantido | Declarado no roteiro aprovado: um por palavra deixaria o último menos de 2,5 s (T9). |
+| 64 | A | render caía ao abrir a cena: 30 s no 1º quadro | reforço kit | A neblina era redesenhada em cada passo do ensaio; agora sai no `depois` do `rodar`, uma vez por quadro (0,4 s). |

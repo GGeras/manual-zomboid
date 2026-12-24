@@ -111,7 +111,8 @@ const COGR = 'mushroomgeneric1_hand', SETA = setaObjeto(), TIG = P(19.75, 16.9, 
 // começo do clipe para a mão tocar o alvo no quadro q (contato = quadro medido do clipe)
 const toca = (q, contato, vel, q0 = 0) => Math.max(0, Math.round(q - (contato - q0) / vel));
 const LOW = 19, MID = 64;
-const nevoa = (f, k, p) => neblina(f, k, { at: [p.x, 1, p.z], raio: 520 });
+let NEVOA = null;   // desenhada uma vez por quadro em `depois`: dentro da tomada, o ensaio do kit a repetia centenas de vezes (30 s no 1º quadro)
+const nevoa = (f, k, p) => { NEVOA = [k, { at: [p.x, 1, p.z], raio: 520 }]; };
 // procurar e colher (T0, T2, T8): agachado o tempo todo; em `q` a mão direita pega o cogumelo do chão
 const colhe = (lf, f, E, alvo, uid, q, seta = 0) => { ALVO = lf >= seta && lf < q - 6 ? [porUid(uid), lf - seta] : null;   // assunto pequeno no chão: seta até a mão chegar (K6)
   const t = toca(q, LOW, .8);
@@ -176,5 +177,5 @@ const TOMADAS = [
     if (lf >= tm) aceno();
     nevoa(f, .1, MESA); camera(c, MESA.x + .2, MESA.z + .1, lf < len - 70 ? zoom(lf, len - 70, FE * 1.47, FE * 1.36) : lerp(FE * 1.36, AB * 1.3, sm((lf - len + 70) / 66))); },
 ];
-rodar(TOMADAS.map(fn => (lf, f, len, c) => { ALVO = null; fn(lf, f, len, c); SETA(...(ALVO || [null, 0])); FOLHAS(f, S.g.position); }), { antes: f => { [COELHO, GUAX].forEach(g => { g.visible = false; }); MAPA.atualizar?.(f); CL2.vento(f, .7, { C: [MAPA.C, MAPA.lugar].filter(Boolean), nuvens: false }); } });
+rodar(TOMADAS.map(fn => (lf, f, len, c) => { ALVO = null; fn(lf, f, len, c); FOLHAS(f, S.g.position); }), { depois: f => { if (NEVOA) neblina(f, ...NEVOA); SETA(...(ALVO || [null, 0])); }, antes: f => { [COELHO, GUAX].forEach(g => { g.visible = false; }); MAPA.atualizar?.(f); CL2.vento(f, .7, { C: [MAPA.C, MAPA.lugar].filter(Boolean), nuvens: false }); } });
 window.__E64 = { TIG, REV, TRAB, CESTA, T1A, T1B, C1, C2, C8, P, porUid, THREE, S, scene, PZ, MAPA, E0, E1, E2, E8, MESA };
