@@ -175,9 +175,9 @@ const TOMADAS = [
   (lf, f, len, c) => { hora(9.8, 9.85); cena(); mostra('l45', false); mostra('c4', false); colhe(lf, f, E8, C8, 'l46', palavra(8, 'achado'));
     nevoa(f, .12, E8.p); camera(c, E8.p.x, E8.p.z + .1, zoom(lf, len, ME * 1.14, ME * .9)); },
   // T9 (o clipe para antes do quadro 115, em que a mão vai à boca): abaixa, pega a baga do chão ao pé do azevinho e fica de pé olhando para ela
-  (lf, f, len, c) => { hora(9.87, 9.92); cena('bag1', 'bag2'); const q = Math.max(24, palavra(9, 'sabendo')); ALVO = lf < q - 6 ? [porUid('bag1'), lf] : null;
-    seq(lf, f, E9.p, E9.ry, [[0, 'Loot:low', { vel: .8, q0: Math.max(0, Math.round(LOW - .8 * q)), alvo: C9, mao: 'L' }], [q + 16, 's_idleeating1hand', { vel: .23, q0: 34, mis: 18 }]], { novo: true, semGesto: true, semGiro: true });
-    if (lf >= q) mostra('bag1', false); maos({}, [{ q, mao: 'L', pega: 'hollyberries_ground' }]);
+  (lf, f, len, c) => { hora(9.87, 9.92); cena('bag1', 'bag2'); const q = Math.max(24, palavra(9, 'sabendo')), q2 = palavra(9, 'baga'); ALVO = lf < q - 6 ? [porUid('bag1'), lf] : null;
+    seq(lf, f, E9.p, E9.ry, [[0, 'Loot:low', { vel: .8, q0: Math.max(0, Math.round(LOW - .8 * q)), alvo: C9, mao: 'L' }], [q + 16, 's_idleeating1hand', { vel: .23, q0: 34, mis: 18 }], [toca(q2, LOW, .8), 'Loot:low', { vel: .8, mis: 16, alvo: C9, mao: 'L' }]], { novo: true, semGesto: true, semGiro: true });
+    if (lf >= q && lf < q2) mostra('bag1', false); maos({}, [{ q, mao: 'L', pega: 'hollyberries_ground' }, { q: q2, mao: 'L', larga: 'hollyberries_ground' }]);   // com veneno, devolve ao chão
     som('bushes1', { q: Math.max(4, q - 14), causa: 'S', motivo: 'a mão afasta as folhas', db: -22 });
     nevoa(f, .12, E9.p); camera(c, E9.p.x + .15, E9.p.z, zoom(lf, len, FE * 1.3, FE * 1.08)); },
   // T10: pousa a revista, pergunta e acena; a câmera sobe até o acampamento inteiro

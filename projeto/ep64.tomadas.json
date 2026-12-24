@@ -1318,6 +1318,16 @@
      "acao": "animacao.s_idleeating1hand",
      "palavra": "profissão",
      "alvo": "-"
+    },
+    {
+     "acao": "Loot:low",
+     "palavra": "baga",
+     "alvo": "baga@26.7,24",
+     "larga": {
+      "item": "objeto.hollyberries_ground",
+      "mao": "L",
+      "onde": "baga@26.7,24"
+     }
     }
    ],
    "sem_acao": "",
@@ -1555,7 +1565,7 @@
    "derivados": [],
    "transicao": {
     "tipo": "corte",
-    "motivo": "muda o lugar: do pé de azevinho à mesa, com a revista que acabou de reler na mão; a baga já está guardada, o cogumelo da T8 já está na cesta e a salada foi afastada para dar lugar à revista"
+    "motivo": "muda o lugar: do pé de azevinho à mesa, com a revista que acabou de reler na mão; a baga ficou no chão, o cogumelo da T8 já está na cesta e a salada foi afastada para dar lugar à revista"
    },
    "passagem": null,
    "fontes": [

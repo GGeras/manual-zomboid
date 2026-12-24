@@ -95,7 +95,7 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | chão | folhas secas e terra com grama | piso real do mapa |
 | câmera | abre mais longe e desce até perto: ele na mata, depois agachado com a mão no cogumelo | tipo diferente da tomada anterior |
 | transição | corte: da abertura para o canteiro, já com ele procurando no chão | troca com motivo |
-| duração | 5,4 s | palavras ÷ 2,6; acertar pela voz |
+| duração | 6,6 s | medido na voz provisória, com a pausa |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* ambiente da mata de manhã, a tomada toda; `som.agricultura_e_pesca_bushes1_ogg`* a mão afasta as folhas no contato do s_forage | cada som no quadro da ação |
 | modal | A · `Q.bloco` em "quatro": NO COMEÇO, A CADA 10 ACHADOS (os dez cogumelos em "dez") · quatro ficam roxos com caveira em "quatro" · contador 0 → 4 COM VENENO | cada peça entra na sua palavra |
 | fato | cog-veneno-chance | 10 + (10 − 0) × 3 = 40%, ou 4 em 10, com Coleta 0 |
@@ -134,7 +134,7 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | chão | terra com folhas | piso real do mapa |
 | câmera | perto, item e mãos em destaque: os cogumelos lado a lado no toco | tipo diferente da tomada anterior |
 | transição | corte: muda o lugar: chega ao toco, a 5 m do canteiro, com o mesmo cogumelo na mão | troca com motivo |
-| duração | 5,8 s | palavras ÷ 2,6; acertar pela voz |
+| duração | 5,6 s | medido na voz provisória, com a pausa |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* ambiente da mata de manhã, a tomada toda | cada som no quadro da ação |
 | modal | B · `Q.bloco` em "sete": 7 TIPOS DE COGUMELO, lado a lado · os sete acendem iguais, em roxo, em "têm o mesmo risco" | cada peça entra na sua palavra |
 | fato | cog-tipos-iguais | sem conta |
@@ -173,7 +173,7 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | chão | folhas e terra | piso real do mapa |
 | câmera | médio, de perfil, na altura do peito: ele agachado, a mão nas folhas | tipo diferente da tomada anterior |
 | transição | corte: muda o lugar e a hora: outro canteiro, 15 minutos depois, com o primeiro já guardado | troca com motivo |
-| duração | 6,9 s | palavras ÷ 2,6; acertar pela voz |
+| duração | 6,2 s | medido na voz provisória, com a pausa |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* ambiente da mata de manhã, a tomada toda; `som.agricultura_e_pesca_bushes1_ogg`* a mão afasta as folhas no contato do s_forage | cada som no quadro da ação |
 | modal | B · `Q.bloco` em "bom": MESMO TIPO: BOM (verde, em "bom") · VENENOSO (roxo, em "venenoso") | cada peça entra na sua palavra |
 | fato | cog-veneno-sorteio | sem conta |
@@ -212,7 +212,7 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | chão | terra com folhas | piso real do mapa |
 | câmera | perto: rosto, peito e a mão na barriga, de frente | tipo diferente da tomada anterior |
 | transição | corte: muda o lugar: do canteiro ao tronco do acampamento, com o mesmo cogumelo na mão | troca com motivo |
-| duração | 7,7 s | palavras ÷ 2,6; acertar pela voz |
+| duração | 7,3 s | medido na voz provisória, com a pausa |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* ambiente da mata de manhã, a tomada toda; `som.itens_e_comida_pz_eating_wav`* a mordida | cada som no quadro da ação |
 | modal | B · `Q.bloco` em "Mal-estar": O QUE ACONTECE: MAL-ESTAR, com o ícone do jogo, em "Mal-estar" · a barra de VIDA desce, sem escala, em "vida" | cada peça entra na sua palavra |
 | fato | cog-veneno-efeito | sem número na fala: depende da força sorteada e da porção |
@@ -254,7 +254,7 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | chão | terra batida | piso real do mapa |
 | câmera | médio, de perfil, na altura do peito: ele na ponta da mesa, o cogumelo e a cesta no tampo | tipo diferente da tomada anterior |
 | transição | corte: muda o lugar: do tronco à mesa, com os cogumelos já descarregados | troca com motivo |
-| duração | 6,2 s | palavras ÷ 2,6; acertar pela voz |
+| duração | 7,3 s | medido na voz provisória, com a pausa |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* ambiente da mata de manhã, a tomada toda | cada som no quadro da ação |
 | modal | C · `Q.bloco` em "sua lista": INVENTÁRIO, SUA LISTA DE ITENS em "sua lista" · COGUMELO DESCONHECIDO em "só" | cada peça entra na sua palavra |
 | fato | cog-nome | sem conta |
@@ -296,7 +296,7 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | chão | terra batida | piso real do mapa |
 | câmera | perto, item e mãos em destaque: a revista aberta e o rosto lendo | tipo diferente da tomada anterior |
 | transição | corte: muda o lugar: da mesa para a frente da barraca, com a revista já aberta na mão | troca com motivo |
-| duração | 6,9 s | palavras ÷ 2,6; acertar pela voz |
+| duração | 8,7 s | medido na voz provisória, com a pausa |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* ambiente da mata de manhã, a tomada toda; `som.jogo_b42_player_reading_book_page_flip_01_ogg`* vira a página | cada som no quadro da ação |
 | modal | B · `Q.bloco` em "Revista": REVISTA: SOBREVIVÊNCIA NA NATUREZA · MOSTRA QUAL TEM VENENO, que vira ONDE PROCURAR em "Ela" · LIVRARIA · BIBLIOTECA · CAMPING (juntos, em "livraria") | cada peça entra na sua palavra |
 | fato | cog-herbalista-fontes | sem conta |
@@ -336,7 +336,7 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | chão | terra batida | piso real do mapa |
 | câmera | do alto, parado: a mesa, com cesta, revista e a mão; o rosto inteiro no quadro para a reação | tipo diferente da tomada anterior |
 | transição | corte: muda o lugar: volta à mesa, com a revista já lida e fechada ao lado da cesta | troca com motivo |
-| duração | 6,5 s | palavras ÷ 2,6; acertar pela voz |
+| duração | 7,4 s | medido na voz provisória, com a pausa |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* ambiente da mata de manhã, a tomada toda; `som.itens_e_comida_pz_openbag_wav`* a mão entra na cesta | cada som no quadro da ação |
 | modal | B · `Q.bloco` em "ler": NOME NO INVENTÁRIO: COGUMELO DESCONHECIDO em "ler" → COGUMELO VENENOSO, com caveira, em "Cogumelo" · VALE PARA OS JÁ GUARDADOS em "Vale" | cada peça entra na sua palavra |
 | fato | cog-nome | sem conta |
@@ -377,11 +377,11 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | chão | terra batida | piso real do mapa |
 | câmera | perto, item e mãos em destaque: a tigela e as mãos; em "caveira", aproximação curta enquanto o rosto recua | tipo diferente da tomada anterior |
 | transição | corte: muda a situação: agora é quem não tem a revista (ela sai da mesa) e entra a tigela; o cogumelo da mão já saiu da cesta | troca com motivo |
-| duração | 6,9 s | palavras ÷ 2,6; acertar pela voz |
+| duração | 7,6 s | medido na voz provisória, com a pausa |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* ambiente da mata de manhã, a tomada toda; `som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg`* o cogumelo entra na tigela | cada som no quadro da ação |
 | modal | A · `Q.bloco` em "cogumelo": TESTE SEM REVISTA (título) · COGUMELO NA TIGELA em "cogumelo" · → SE TEM CAVEIRA, NÃO COMA, em "caveira" | cada peça entra na sua palavra |
 | fato | cog-prato-caveira | isKnownPoison do prato compara addedPoisonBy com o seu nome |
-| linha do tempo | 0–1,2 s: segura o cogumelo sobre a tigela; 1,2–4 s: em "Monte" põe o cogumelo na tigela, à vista, e mistura até virar salada; 5–5,8 s: a caveira aparece e o rosto recua; 5,8–6,9 s: polegar para baixo em "não", mãos longe da tigela; a névoa passa ao fundo | monta, vê e recusa |
+| linha do tempo | 0–1,2 s: segura o cogumelo sobre a tigela; 1,2–4 s: em "Monte" põe o cogumelo na tigela, à vista, e mistura até virar salada; 5–5,8 s: a caveira aparece e o rosto recua; 5,8–6,9 s: gesto de não com as mãos em "não", longe da tigela; a névoa passa ao fundo | monta, vê e recusa |
 
 ```tomada
 {"fala": "Não tem a revista? Monte uma salada com o cogumelo numa tigela. Se aparecer caveira nela, não coma.",
@@ -418,7 +418,7 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | chão | folhas secas e terra com grama | piso real do mapa |
 | câmera | médio, de perfil, na altura do peito: ele agachado no canteiro do gancho | tipo diferente da tomada anterior |
 | transição | corte: muda o lugar: da mesa de volta ao canteiro do gancho | troca com motivo |
-| duração | 8,1 s | palavras ÷ 2,6; acertar pela voz |
+| duração | 8,8 s | medido na voz provisória, com a pausa |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* ambiente da mata de manhã, a tomada toda; `som.agricultura_e_pesca_bushes1_ogg`* a mão afasta as folhas no contato do s_forage | cada som no quadro da ação |
 | modal | B · `Q.bloco` em "Coleta": COLETA sobe e RISCO desce, as barras em "Coleta", sem escala · CADA ACHADO TREINA em "cada" · troca por O RISCO NUNCA ZERA, em roxo, em "Mas" | cada peça entra na sua palavra |
 | fato | col-xp-achado, cog-veneno-chance | cada nível tira 3 pontos da chance; no nível 10 ainda sobram 10% |
@@ -452,23 +452,23 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | luz | 9 h 52 → 9 h 55; sol baixo de lado, filtrado pela copa; só sombra 3D; neblina leve só no fundo (véu até 20%) | a hora só avança; o sol fica entre 15° e 40°, de lado para a câmera |
 | roupa | touca, suéter de gola alta claro, colete de caça laranja, jeans e botas de trilha, com terra e folha nos joelhos; sem mochila | roupa por cenário: manhã fria de outono na mata; igual no vídeo inteiro |
 | mão | as duas livres; pega `objeto.hollyberries_ground` com a esquerda | o clipe de olhar o item em pé usa a esquerda; o modelo da baga é o mesmo do chão |
-| animação | `Loot:low` em "sabendo" → `animacao.s_idleeating1hand` em "profissão" | abaixa, pega a baga do chão ao pé do azevinho, levanta e fica olhando para ela |
+| animação | `Loot:low` em "sabendo" → `animacao.s_idleeating1hand` em "profissão" → `Loot:low` em "baga" | abaixa, pega a baga do chão ao pé do azevinho, levanta, olha e devolve ao chão em "baga": com veneno, não leva |
 | animais | nenhum animal; copas e mato no vento | nada disputa a baga na mão |
 | objetos | `objeto.hollyberries_ground`* chão@26.7,24; `objeto.hollyberries_ground`* chão@27.3,24.15; `vegetacao.arvore_americanholly_muda`* chão@27.2,23.4; `vegetacao.d_generic_1_24` chão@29,23.2 (ao fundo) | 3 ou mais objetos do lugar, apoiados na superfície |
 | chão | grama e terra | piso real do mapa |
 | câmera | perto: rosto, mãos e a baga; o pé de azevinho ao lado | tipo diferente da tomada anterior |
 | transição | corte: muda o lugar: do canteiro ao pé de azevinho, na beira da mata, com o cogumelo já guardado | troca com motivo |
-| duração | 9,6 s | palavras ÷ 2,6; acertar pela voz |
+| duração | 12,6 s | medido na voz provisória, com a pausa |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* ambiente da mata de manhã, a tomada toda; `som.agricultura_e_pesca_bushes1_ogg`* a mão afasta as folhas | cada som no quadro da ação |
 | modal | B · `Q.bloco` em "Pegue": AO CRIAR O PERSONAGEM: PROFISSÃO · GUARDA FLORESTAL em "Guarda" · TRAÇO · HERBALISTA em "Herbalista" · TRAÇO · SOBREVIVENCIALISTA em "Sobrevivencialista" · COGUMELO VENENOSO e FRUTO VENENOSO (nome da baga no jogo), com a caveira, em "cogumelo" e "baga" | cada peça entra na sua palavra |
 | fato | cog-herbalista-fontes, cog-fruto-veneno | sem conta |
-| linha do tempo | 0–2 s: abaixa e pega a baga do chão em "sabendo"; 2–8 s: de pé, olha para ela enquanto entram a profissão e os dois traços, um em cada palavra; no fim, os dois venenosos com a caveira; o mato balança no vento | a baga na mão mostra que a regra vale também para ela |
+| linha do tempo | 0–2 s: abaixa e pega a baga do chão em "sabendo"; 2–10 s: de pé, olha para ela enquanto entram a profissão e os dois traços, um em cada palavra; 10–12,6 s: entram os dois venenosos com a caveira e ele devolve a baga ao chão em "baga"; o mato balança no vento | a baga na mão mostra que a regra vale também para ela |
 
 ```tomada
 {"fala": "Quer começar já sabendo? Pegue a profissão Guarda Florestal. Ou um traço, característica do personagem: Herbalista ou Sobrevivencialista. Eles revelam cogumelo e baga com veneno.",
  "lugar": "cenario.floresta:pé de azevinho, na beira da mata@26.6,23.7",
  "hora": [9.87, 9.92],
- "acoes": [{"acao": "Loot:low", "palavra": "sabendo", "alvo": "baga@26.7,24", "pega": {"item": "objeto.hollyberries_ground", "mao": "L"}}, {"acao": "animacao.s_idleeating1hand", "palavra": "profissão", "alvo": "-"}],
+ "acoes": [{"acao": "Loot:low", "palavra": "sabendo", "alvo": "baga@26.7,24", "pega": {"item": "objeto.hollyberries_ground", "mao": "L"}}, {"acao": "animacao.s_idleeating1hand", "palavra": "profissão", "alvo": "-"}, {"acao": "Loot:low", "palavra": "baga", "alvo": "baga@26.7,24", "larga": {"item": "objeto.hollyberries_ground", "mao": "L", "onde": "baga@26.7,24"}}],
  "maos_inicio": {"R": null, "L": null},
  "quem": ["S"],
  "bicho_acao": null,
@@ -497,8 +497,8 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | objetos | `objeto.gardenbasket_ground` mesa@19.86,17.29; `objeto.mushroomgeneric4` cesta@19.86,17.29 (dentro da cesta); `objeto.mushroomgeneric1` cesta@19.86,17.29 (dentro da cesta); `objeto.bowlsalad_ground` mesa@20.4,17.1 (a salada que ele não comeu); `objeto.survivalmag1`* mesa@19.86,16.88 (a que ele pousa em "antes"); `objeto.fogueira`* chão@19,22 (acesa); `objeto.lantern_hurricane` mesa@20.6,16.8 (apagado: é dia); `objeto.mug_metal` mesa@21.2,16.8; `movel.camping_04_112` chão@14,17 (barraca, ao fundo) | 3 ou mais objetos do lugar, apoiados na superfície |
 | chão | terra batida | piso real do mapa |
 | câmera | sobe e abre até o lugar inteiro: ele na mesa e o acampamento cercado de mata | tipo diferente da tomada anterior |
-| transição | corte: muda o lugar: do pé de azevinho à mesa, com a revista que acabou de reler na mão; a baga já está guardada, o cogumelo da T8 já está na cesta e a salada foi afastada para dar lugar à revista | troca com motivo |
-| duração | 6,5 s | palavras ÷ 2,6; acertar pela voz |
+| transição | corte: muda o lugar: do pé de azevinho à mesa, com a revista que acabou de reler na mão; a baga ficou no chão, o cogumelo da T8 já está na cesta e a salada foi afastada para dar lugar à revista | troca com motivo |
+| duração | 7,2 s | medido na voz provisória, com a pausa |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* ambiente da mata de manhã, a tomada toda | cada som no quadro da ação |
 | modal | C · `Q.bloco` em "leia": PRIMEIRO LEIA em "leia" → SEM CAVEIRA, COMA em "comer" · VOCÊ ARRISCARIA UM? em "Você" | cada peça entra na sua palavra |
 | fato | cog-herbalista-fontes | sem conta |
@@ -519,7 +519,7 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
  "fontes": [{"id": "objeto.fogueira", "acesa": true}, {"id": "objeto.lantern_hurricane", "acesa": false, "apagada": "é dia"}],
  "sons": [{"id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg", "causa": "ambiente da mata de manhã, a tomada toda", "ambiente": true}],
  "entra_de": "corte",
- "transicao": {"tipo": "corte", "motivo": "muda o lugar: do pé de azevinho à mesa, com a revista que acabou de reler na mão; a baga já está guardada, o cogumelo da T8 já está na cesta e a salada foi afastada para dar lugar à revista"},
+ "transicao": {"tipo": "corte", "motivo": "muda o lugar: do pé de azevinho à mesa, com a revista que acabou de reler na mão; a baga ficou no chão, o cogumelo da T8 já está na cesta e a salada foi afastada para dar lugar à revista"},
  "fato": {"ids": ["cog-herbalista-fontes"], "conta": "sem conta"},
  "exemplo": {"tipo": "recap", "partes": [{"palavra": "revista", "onde": "cena", "ve": "a revista já lida, que ele pousa na mesa", "id": "objeto.magazine"}, {"palavra": "cogumelo", "onde": "cena", "ve": "a cesta com os cogumelos ao lado", "id": "objeto.gardenbasket_ground"}]}}
 ```
@@ -538,7 +538,7 @@ Todas com `Q.bloco` (ícone + título). Máximo de 2 nível A: T0 e T7.
 | T6 | ler | `Q.bloco` | NOME NO INVENTÁRIO: COGUMELO DESCONHECIDO em "ler" → COGUMELO VENENOSO, com caveira, em "Cogumelo" · VALE PARA OS JÁ GUARDADOS em "Vale" | `Item_MushroomGeneric1` + `jogo:SkullPoison` | roxo | B |
 | T7 | cogumelo | `Q.bloco` | TESTE SEM REVISTA (título) · COGUMELO NA TIGELA em "cogumelo" · → SE TEM CAVEIRA, NÃO COMA, em "caveira" | `Item_Magazine_Survival1` + `Item_Bowl` + `Item_MushroomGeneric1` + `jogo:SkullPoison` | roxo | A |
 | T8 | Coleta | `Q.bloco` | COLETA sobe e RISCO desce, as barras em "Coleta", sem escala · CADA ACHADO TREINA em "cada" · troca por O RISCO NUNCA ZERA, em roxo, em "Mas" | `Item_MushroomGeneric1` + `jogo:SkullPoison` | verde / roxo | B |
-| T9 | Pegue | `Q.bloco` | AO CRIAR O PERSONAGEM: PROFISSÃO · GUARDA FLORESTAL em "Guarda" · TRAÇO · HERBALISTA em "Herbalista" · TRAÇO · SOBREVIVENCIALISTA em "Sobrevivencialista" · COGUMELO VENENOSO e FRUTO VENENOSO (nome da baga no jogo), com a caveira, em "cogumelo" e "baga" | `profession_parkranger2`, `trait_herbalist`, `trait_wildernessknowledge` | verde / roxo | B |
+| T9 | Pegue | `Q.bloco` | AO CRIAR O PERSONAGEM: PROFISSÃO · GUARDA FLORESTAL em "Guarda" · TRAÇO · HERBALISTA em "Herbalista" · TRAÇO · SOBREVIVENCIALISTA em "Sobrevivencialista" · COGUMELO VENENOSO e FRUTO VENENOSO (nome da baga no jogo), com a caveira, em "cogumelo" e "baga" | `profession_parkranger2`, `trait_herbalist`, `trait_wildernessknowledge`, `Item_MushroomGeneric1`, `Item_HollyBerries`, `jogo:SkullPoison` | verde / roxo | B |
 | T10 | leia | `Q.bloco` | PRIMEIRO LEIA em "leia" → SEM CAVEIRA, COMA em "comer" · VOCÊ ARRISCARIA UM? em "Você" | `Item_Magazine_Survival1` | verde | C |
 
 ## Capa
@@ -581,7 +581,7 @@ Título: Como saber se o cogumelo é venenoso: Coleta para iniciantes (B42)
 No começo, 4 em cada 10 cogumelos achados têm veneno.
 1. O veneno é sorteado a cada achado
 2. Os 7 tipos têm chance igual
-3. A Revista: Sobrevivência na Natureza ou o traço Herbalista mostram a caveira
+3. A Revista: Sobrevivência na Natureza, os traços Herbalista e Sobrevivencialista ou a profissão Guarda Florestal mostram a caveira
 4. Um com muito veneno dá mal-estar e a vida começa a cair
 5. Na salada que você monta, a caveira aparece
 
