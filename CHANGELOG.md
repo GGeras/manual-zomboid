@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-24 · bruno (Claude) · EP65, prévia 2, pedido do Bruno: modais e bancada mostram carne, peixe, legume, ovo e lata; estante cheia com surpresas sem citar (camundongo morto, veneno, cérebro em vidro); parede, chão, quintal e um camundongo vivo. Fato novo `cozinha-ensopado-aceita`.
 - 2026-12-24 · bruno (Claude) · EP65 (ensopado que deixa triste): roteiro v2, cena na cozinha com o kit, voz provisória e prévia. Motor: contagem de quadros do render aproveita os iguais (`render_par.py`, com teste); corte da voz quando a última palavra da fala não casa (`tts_qwen.py`, `conferir_voz.py`); luz da janela, poeira e fumaça com nome (`mundo.js`, `engine.js`); portões não acusam mais janela do jogo como móvel, móvel 3D inteiro como peça faltando nem luz viva como pisca. Corpo firme (`firme.js`), halo por fonte de luz e item que segue a mão depois do `aposPose` (`tomada.js`).
 - 2026-12-24 · bruno (Claude) · Publicação, pedido do Bruno: do EP64 em diante o YouTube ganha descrição nova e tags (`post.youtube` no ep.json; o final confere antes de renderizar). `instrucoes.txt` só com o que se posta: saíram a narração e o texto do ElevenLabs.
 - 2026-12-24 · bruno (Claude) · EP63, final: voz do Tygas (ElevenLabs), tempos medidos palavra a palavra, entardecer com a forja acesa, pó na janela e capa v5. `voz_pausas.py` confere cada corte pela palavra ouvida (a pausa caía antes de "E agora?"); capa: acento da 2ª linha não encosta na 1ª.

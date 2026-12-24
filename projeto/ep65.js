@@ -5,7 +5,7 @@ import { THREE, PZ, S, scene, U, puff } from './engine.js';
 import { camOn, sombras, umaLuz } from './cenarios.js';
 import { aberturaFogueira, prepararAbertura } from './animacoes.js';
 import { montarSandbox } from './cena.js';
-import { rodar, palavra, cabe, prepara, seq as seqKit, maoEm, aposPose, maos, itemEmPe, hora, luz, som, cenario, sm, mundoDoJogo, lampiao, aceno, zumbiAnda, tamanho, TAM_K, PLANO } from './tomada.js';
+import { bichoDoJogo, andaBicho, rodar, palavra, cabe, prepara, seq as seqKit, maoEm, aposPose, maos, itemEmPe, hora, luz, som, cenario, sm, mundoDoJogo, lampiao, aceno, zumbiAnda, tamanho, TAM_K, PLANO } from './tomada.js';
 import { firme, contatos } from './firme.js';
 import { gira, ik } from './empunhar.js';
 import { zumbiDoTraje } from './extra/zumbis.js';
@@ -25,6 +25,12 @@ const SAI = ['l1', 'l2', 'l55', 'l58', 'l66', 'l67', 'l68', 'l69', 'l80', 'l92',
 CENA.objetos = CENA.objetos.filter(o => !/^(animal|personagem|zumbi)\./.test(o.item) && !SAI.includes(o.uid));
 const novo = (uid, item, x, z, y = 0, giro = 0, o = {}) => CENA.objetos.push({ uid, item, categoria: item.split('.')[0], x, z, andar: 0, rot: 0, w: 1, d: 1, giro: [0, giro, 0], ...(y ? { y } : {}), ...o });
 novo('fogao', 'movel.appliances_cooking_01_17', 17, 3); novo('banc20', 'movel.fixtures_counters_01_45', 20, 3); novo('estante', 'movel.furniture_shelving_01_26', 15, 6, 0, 0, { rot: 3, w: 2 });
+// caixotes da horta um pouco mais longe da porta: na cozinha eles tapavam a borda do quadro
+CENA.objetos.forEach(o => { if (/carpentry_02_54$/.test(o.item)) o.x += 2.5; });
+// quintal vivo: moita, mato e flor do jogo em volta da cozinha (Bruno, 24/12: nada vazio, liso ou solto)
+[['f_bushes_1_75', 24.4, 4.2], ['d_plants_1_57', 23.4, 6], ['f_bushes_1_101', 23.3, 7.5], ['d_plants_1_20', 22.3, 8.4], ['d_generic_1_32', 22.6, 10.2], ['f_bushes_1_68', 23.4, 11.6], ['d_plants_1_51', 22.4, 12.6], ['d_plants_1_60', 24.6, 6.2], ['d_plants_1_38', 25.2, 10.4], ['f_bushes_1_99', 25.6, 7.4], ['d_generic_1_38', 24.2, 13], ['d_plants_1_32', 26.6, 9.6]]
+  .forEach(([n, x, z], i) => novo('mato' + i, 'vegetacao.' + n, x, z));
+novo('tapete', 'movel.floors_rugs_01_48', 17, 4); novo('tapete2', 'movel.floors_rugs_01_119', 13, 9);
 // parede oeste da cozinha inteira, como no jogo (o mapa a guardava cortada); ela fica atrás dele em toda câmera
 CENA.paredes.forEach(p => { if (p.x === 15 && p.lado === 'o' && p.z >= 3 && p.z < 8) delete p.corte; });
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 });
@@ -33,6 +39,14 @@ const porUid = uid => MAPA.C.G.children.find(o => o.userData.uid === uid);
 
 // móveis em 3D no lugar do desenho plano: mesmo modelo e mesma textura do jogo
 MAPA.C.parede('N', 'fixtures_windows_01_17', 18, 3, { off: .02 });   // o vão da parede leva a janela do jogo, colada na parede (atrás da panela)
+// parede e chão com vida: relógio, pôster, cortina aberta, encardido de gordura e de passagem, papel e lixo no chão (desenhos do jogo, colados no lugar)
+MAPA.C.parede('N', 'fixtures_windows_curtains_01_30', 18, 3, { off: .035 }); MAPA.C.parede('W', 'walls_decoration_01_104', 15, 4, { off: .055 }); MAPA.C.parede('W', 'walls_decoration_01_51', 15, 5, { off: .055 });
+const NOVOS = MAPA.C.G.children.length;
+[[15, 1], [16, 17], [17, 5], [18, 17], [19, 1], [20, 17]].forEach(([x, n]) => MAPA.C.parede('N', 'overlay_grime_wall_01_' + n, x, 3, { off: .012 })); [[3, 0], [4, 16], [5, 0], [6, 16], [7, 0]].forEach(([z, n]) => MAPA.C.parede('W', 'overlay_grime_wall_01_' + n, 15, z, { off: .012 }));
+[[15, 3, 0], [16, 4, 12], [17, 4, 40], [18, 4, 13], [19, 4, 24], [20, 4, 14], [21, 4, 27], [15, 5, 48], [16, 6, 20], [17, 6, 42], [19, 6, 15], [20, 6, 23], [21, 6, 41], [15, 7, 34], [16, 7, 25], [18, 7, 12], [20, 7, 13], [19, 5, 22]].forEach(([x, z, n]) => MAPA.C.chao('overlay_grime_floor_01_' + n, x, z, x, z, { y: .016 }));
+// encardido do jogo é translúcido (o desenho comum corta em 50% de alfa e viraria borrão preto)
+MAPA.C.G.children.slice(NOVOS).forEach(m => { m.material = new THREE.MeshLambertMaterial({ map: m.material.map, transparent: true, opacity: .8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }); m.castShadow = false; m.userData.encardido = 1; });
+[['trash_01_24', 14.4, 10.2], ['trash_01_7', 16.2, 7.6]].forEach(([n, x, z]) => MAPA.C.placa(n, x, z));
 const M3 = await ler('./assets/tiles/moveis3d.json'), TEX = {};
 const movel = async (uid, sprite, cx, cz, rot = 0) => { const it = M3.itens[sprite], m = M3.modelos[it.m];
   const tex = TEX[it.m] ||= await new THREE.TextureLoader().loadAsync(m.tex); tex.colorSpace = THREE.SRGBColorSpace;
@@ -45,10 +59,13 @@ const movel = async (uid, sprite, cx, cz, rot = 0) => { const it = M3.itens[spri
   b3.updateMatrixWorld(true); const cx3 = new THREE.Box3().setFromObject(b3); b3.userData.tile = sprite; b3.userData.pecas3d = it.m.split('+').map(k => k.split('@')[0]).filter(k => k !== sprite); b3.userData.h = cx3.max.y; b3.userData.uid3 = uid; return b3; };
 const FOGAO = await movel('fogao', 'appliances_cooking_01_17', 17, 3), T_FOGAO = .896, T_BANC = .864, T_MESA = .736, T_EST = .859;
 for (const [u, s, x, z, r] of [['l18', 'fixtures_counters_01_44', 15, 3, 0], ['l19', 'fixtures_counters_01_45', 16, 3, 0], ['l21', 'fixtures_counters_01_45', 18, 3, 0], ['l22', 'fixtures_counters_01_45', 19, 3, 0], ['banc20', 'fixtures_counters_01_45', 20, 3, 0], ['l29', 'fixtures_counters_01_45', 15, 4, 3],
-  ['l23', 'fixtures_sinks_01_22', 18, 3, 0], ['l25', 'appliances_refrigeration_01_0', 21, 3, 0], ['l26', 'fixtures_counters_01_26', 16, 3, 0], ['l28', 'fixtures_counters_01_26', 19, 3, 0], ['l36', 'furniture_tables_high_01_8', 18.5, 6, 0], ['estante', 'furniture_shelving_01_26', 15, 6.5, 3]]) await movel(u, s, x, z, r);
+  ['l23', 'fixtures_sinks_01_22', 18, 3, 0], ['l25', 'appliances_refrigeration_01_0', 21, 3, 0], ['l26', 'fixtures_counters_01_26', 16, 3, 0], ['l28', 'fixtures_counters_01_26', 19, 3, 0], ['l36', 'furniture_tables_high_01_8', 18.5, 6, 0], ['estante', 'furniture_shelving_01_26', 15, 6.5, 3], ['lixeira', 'trashcontainers_01_20', 15, 8, 0], ['cadeira', 'furniture_seating_indoor_02_5', 13, 11, 1], ['caixa1', 'trashcontainers_01_26', 14, 8, 1]]) await movel(u, s, x, z, r);
 
 // ---------- itens (malhas do jogo): cada tomada mostra os seus ----------
 for (const l of ['Food', 'Cooking', 'CookingWeapon', 'LightSource']) await PZ.addModelos((await import(`./assets/pz/itens/${l}.js`)).default);
+// dos lotes de enfeite entra só o que a cozinha usa (o lote inteiro estoura a memória do navegador)
+for (const [l, n] of Object.entries({ Household: ['ratpoisonbox', 'dishtowel'], Memento: ['specimen_brain', 'specimen_octopus', 'doll', 'mugspiffo', 'toycar', 'toyplane', 'bricktoys', 'photo_old1'], Avulso: ['trapmouse'], Bug: ['plushabug'], RecipeResource: ['magazine'], WaterContainer: ['bucket_ground'], Teddy: ['toybear_crafted_denim'], Communications: ['radiored_ground'], Container: ['photoalbum', 'garbagebag_ground'] })) {
+  const o = (await import(`./assets/pz/itens/${l}.js`)).default, so = (t, ks) => Object.fromEntries(ks.filter(k => k in t).map(k => [k, t[k]])); await PZ.addModelos({ mesh: so(o.mesh, n), tex: so(o.tex, n) }); }
 const TAM = await ler('../plataforma/app/src/sandbox/tamanhos.json'), ITENS = {}, GI = MAPA.C.G;
 const poeItem = (uid, malha, x, z, y, giro = 0, cat = malha) => { const m = PZ.itemModel(malha), alvo = TAM.itens[malha] || TAM.models[malha], g = new THREE.Group();
   if (tamanho(malha)) { const t = new THREE.Box3().setFromObject(m, true).getSize(new THREE.Vector3()); m.scale.multiplyScalar(tamanho(malha) * TAM_K / Math.max(t.x, t.y, t.z)); }   // tamanho do jogo, igual ao da mão
@@ -63,8 +80,8 @@ poeItem('panvazia', 'cookingpotground', 17.9, 5.7, T_MESA, 30); poeItem('tigela'
 [[MI, 18.2, 5.8], [ER, 18.36, 5.96], [BA, 18.22, 6.12]].forEach(([m, x, z], i) => LATA('fim' + i, m, x, z, T_MESA, 190 + i * 40));
 const LUZ_M = poeItem('lampiao', 'lantern_hurricane', 18.58, 5.68, T_MESA); LUZ_M.visible = true;
 // fogão e bancada da esquerda
-const POT = P(16.75, 3.02, T_FOGAO + .41); poeItem('panela', 'cookingpotsoup_ground', 16.8, 2.9, T_FOGAO, 30);   // longe da chaminé
-poeItem('resto', 'cabbage_ground', 15.4, 2.92, T_BANC, 40); LATA('espera4', MI, 15.62, 3.0, T_BANC); LATA('espera7', CE, 15.62, 3.0, T_BANC);
+const POT = P(16.75, 3.02, T_FOGAO + .42); poeItem('panela', 'cookingpotsoup_ground', 16.8, 2.9, T_FOGAO, 30);   // longe da chaminé
+poeItem('resto', 'cabbage_ground', 15.4, 2.92, T_BANC, 40); LATA('espera4', MI, 15.62, 3.0, T_BANC); LATA('espera7', CE, 15.45, 2.76, T_BANC);
 [[MI, 15.2, 2.86], [ER, 15.34, 3.02], [TO, 15.42, 2.86]].forEach(([m, x, z], i) => LATA('uso' + i, m, x, z, T_BANC, 200 + i * 31)); poeItem('uso5', 'cabbage_ground', 15.0, 3.05, T_BANC, 70);
 // bancada da direita: o repolho debaixo da faca e a fila de latas
 poeItem('repolho', 'cabbage_ground', 19.43, 2.99, T_BANC, 20);
@@ -73,11 +90,26 @@ const PIA = [18.0, 2.92]; poeItem('panpia', 'cookingpotground', ...PIA, .79, 30)
 // o que fica abaixo da borda da cuba não se vê (a pia do jogo é um bloco cheio): o fundo da panela encosta na borda
 ITENS.panpia.updateMatrixWorld(true); ITENS.panpia.traverse(m => { if (!m.isMesh) return; m.geometry = m.geometry.clone(); const p = m.geometry.attributes.position, v = new THREE.Vector3(), inv = m.matrixWorld.clone().invert();
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); if (v.y < .934) { v.y = .934; v.applyMatrix4(inv); p.setXYZ(i, v.x, v.y, v.z); } } p.needsUpdate = true; m.geometry.computeBoundingBox(); m.geometry.computeBoundingSphere(); });
-[[MI, 19.55, 2.84], [ER, 19.66, 3.02], [TO, 19.77, 2.84], [CE, 19.88, 3.02], [BA, 19.99, 2.84]].forEach(([m, x, z], i) => LATA('seis' + i, m, x, z, T_BANC, 200 + i * 27));
-LATA('tres0', MI, 19.74, 2.86, T_BANC); LATA('tres1', ER, 19.88, 3.0, T_BANC, 230); LATA('tres2', BA, 19.6, 3.07, T_BANC, 215);
-// estante
-[['canclosedcorn', 6.0], ['canclosedpeas', 6.24], ['canclosedtomatoes', 6.48], ['canclosedchilli', 6.72], ['canclosedsoup', 6.96]].forEach(([m, z], i) => { const g = poeItem('est' + i, m, i === 3 ? 15.34 : 15.24, z, T_EST, 90 + i * 17); g.visible = true; g.userData.dentro = 'furniture_shelving_01_26'; });
-[['canclosedsoup', 6.05], ['canclosedcorn', 6.35], ['canclosedpeas', 6.75]].forEach(([m, z], i) => { const g = poeItem('estb' + i, m, 15.2, z, .1, 60 + i * 50); g.visible = true; g.userData.dentro = 'furniture_shelving_01_26'; });
+LATA('tres2', BA, 19.6, 3.07, T_BANC, 215);
+// o que enche a cozinha e não é citado (Bruno, 24/12: "colocar uma pulga atrás da orelha do espectador"). [uid, malha, x, z, y, giro]
+// os 'dec' e 'est' ficam à vista o vídeo inteiro. Na estante: veneno de rato entre os mantimentos, um cérebro em conserva ao lado dos legumes, o camundongo morto junto da ratoeira
+const T_BAIXO = .1, T_ALTO = 1.62, T_GELA = 1.52, naEstante = ([u, m, x, z, y, g]) => { const o = poeItem(u, m, x, z, y, g); o.visible = true; o.userData.dentro = 'furniture_shelving_01_26'; if (y === T_ALTO) o.userData.semApoio = 'tábua de cima medida (1,62 m); a sonda só conhece o topo dos postes (1,87 m)'; };
+[['est0', 'canclosedcorn', 15.24, 6.0, T_EST, 90], ['est1', 'canclosedpeas', 15.24, 6.16, T_EST, 107], ['est2', 'canclosedtomatoes', 15.24, 6.48, T_EST, 124], ['est3', 'canclosedchilli', 15.34, 6.72, T_EST, 141], ['est4', 'canclosedsoup', 15.24, 6.96, T_EST, 158],
+  ['estj0', 'jarfoodcarrots_ground', 15.24, 5.72, T_EST, 30], ['estj1', 'jarfoodbellpeppers_ground', 15.3, 7.24, T_ALTO, 70], ['estj2', 'jarfoodbroccoli_ground', 15.24, 7.12, T_EST, 10], ['estj3', 'jarfoodeggplants_ground', 15.22, 7.27, T_EST, 50], ['estv', 'ratpoisonbox', 15.24, 6.1, T_BAIXO, 95],
+  ['estc0', 'cereal', 14.94, 7.12, T_EST, 85], ['estc1', 'cereal3', 14.94, 6.12, T_EST, 95], ['estz', 'specimen_brain', 15.24, 6.32, T_EST, 90], ['estf', 'flour', 14.94, 6.6, T_EST, 80], ['estr', 'jarfoodpotatoes_ground', 14.96, 6.86, T_EST, 100], ['estw', 'whiskeybottle', 14.96, 5.82, T_EST, 40],
+  ['estb0', 'canclosedsoup', 15.24, 7.25, T_BAIXO, 60], ['estb1', 'canclosedcorn', 15.24, 7.12, T_BAIXO, 110], ['estb2', 'canclosedpeas', 15.1, 7.16, T_BAIXO, 160], ['estd', 'dogfoodbag', 14.98, 7.14, T_BAIXO, 90], ['este', 'cancloseddogfood', 15.24, 5.76, T_BAIXO, 75], ['estg', 'cancloseddogfood', 15.24, 5.92, T_BAIXO, 130],
+  ['estpano', 'dishtowel', 15.212, 6.87, T_BAIXO, 5], ['estt', 'trapmouse', 15.24, 6.6, T_BAIXO, 80], ['estm', 'deadmouseworld', 15.24, 6.87, T_BAIXO + .012, 80], ['estp0', 'jarfoodcabbage_ground', 14.96, 6.34, T_EST, 10], ['estp1', 'jarfoodtomatoes_ground', 15.24, 6.28, T_BAIXO, 80], ['ests', 'jarfoodeggplants_ground', 15.24, 6.42, T_BAIXO, 0], ['esth', 'pumpkin_ground', 15.0, 6.36, T_BAIXO, 60],
+  ['estk', 'saucepan_world', 15.05, 5.86, T_ALTO, 60], ['estq', 'plushabug', 15.2, 6.24, T_ALTO, 90], ['estn', 'doll', 15.05, 6.63, T_ALTO, 90], ['esty', 'radiored_ground', 15.05, 6.95, T_ALTO, 90], ['estx', 'specimen_octopus', 15.08, 7.16, T_ALTO, 90], ['estu', 'jarfoodpotatoes_ground', 15.28, 7.1, T_ALTO, 0], ['ests2', 'mugspiffo', 15.3, 6.7, T_ALTO, 60]].forEach(naEstante);
+[['dec_ovos', 'eggcarton', 19.12, 2.68, T_BANC, 8], ['dec_azeite', 'oilolive_ground', 20.4, 2.64, T_BANC, 20], ['dec_sal', 'salt', 19.84, 2.64, T_BANC, 60], ['dec_pimenta', 'pepper', 19.72, 2.64, T_BANC, 10], ['dec_pote0', 'jarfoodtomatoes_ground', 19.6, 2.64, T_BANC, 40], ['dec_pote1', 'jarfoodcabbage_ground', 19.46, 2.64, T_BANC, 80],
+  ['dec_tabua', 'cuttingboard_wood_ground', 16.2, 2.63, T_BANC, 10], ['dec_vinagre', 'vinegar', 15.16, 2.66, T_BANC, 30], ['dec_oleo', 'oilvegetable_ground', 15.3, 2.64, T_BANC, 50], ['dec_pao', 'bread', 15.62, 2.68, T_BANC, 12], ['dec_colher', 'ladle', 16.28, 2.98, T_BANC, 70], ['dec_pano', 'dishtowel', 18.62, 2.66, T_BANC, 5], ['dec_chaleira', 'kettleground', 17.26, 3.0, T_FOGAO, 200],
+  ['dec_revista', 'magazine', 18.88, 6.22, T_MESA, 60], ['dec_caneca', 'mugspiffo', 18.86, 5.8, T_MESA, 160], ['dec_sal2', 'salt', 18.7, 5.9, T_MESA, 60], ['dec_urso', 'toybear_crafted_denim', 21.1, 2.95, T_GELA, 10], ['dec_cereal', 'cereal4', 20.76, 2.85, T_GELA, 15],
+  ['dec_balde', 'bucket_ground', 20.35, 3.72, 0, 20], ['dec_ratoeira', 'trapmouse', 20.75, 3.75, 0, 70], ['dec_racao', 'catfoodbag', 15.0, 7.62, 0, 80], ['dec_barata', 'cockroach_ground', 17.1, 7.9, 0, 130], ['dec_revista2', 'magazine', 20.2, 6.3, 0, 110], ['dec_carrinho', 'toycar', 15.6, 11.3, .02, 40], ['dec_aviao', 'toyplane', 14.2, 11.6, .02, 200], ['dec_blocos', 'bricktoys', 15.1, 10.9, .02, 15], ['dec_livro', 'photoalbum', 16.35, 11.6, .02, 60], ['dec_saco', 'garbagebag_ground', 15.75, 8.45, 0, 40], ['dec_foto', 'photo_old1', 19.15, 6.02, T_MESA, 25]].forEach(([u, m, x, z, y, g]) => { poeItem(u, m, x, z, y, g).visible = true; });
+// ingrediente de todo tipo (todos entram no ensopado do jogo): carne, peixe, legume, verdura, cogumelo e ovo esperam a vez na bancada; no fogão, o que falta entrar
+[['cru_bife', 'steak', 19.66, 3.04], ['cru_linguica', 'sausage_ground', 19.88, 3.09], ['cru_cenoura', 'carrots_ground', 20.09, 3.02], ['cru_cebola', 'onion_ground', 19.73, 2.79], ['cru_tomate', 'tomato_ground', 20.17, 2.8], ['cru_tomate2', 'tomato_ground', 20.28, 2.79], ['cru_pimentao', 'bellpepper_ground', 19.87, 2.79], ['cru_brocolis', 'broccoli_ground', 20.03, 2.81], ['cru_peixe', 'fishfillet', 18.72, 2.98], ['cru_ovo', 'egg', 19.52, 2.8], ['cru_ovo2', 'egg', 19.61, 2.79],
+  ['fog_bife', 'steak', 15.2, 3.04], ['fog_cenoura', 'carrots_ground', 15.96, 2.98], ['fog_batata', 'potato_ground', 15.74, 2.86], ['fog_batata2', 'potato_ground', 15.79, 3.07]].forEach(([u, m, x, z], i) => poeItem(u, m, x, z, T_BANC, 25 + i * 47));
+window.__ITENS65 = ITENS;
+const CRU = Object.keys(ITENS).filter(u => /^cru_/.test(u)), FOG = Object.keys(ITENS).filter(u => /^fog_/.test(u));
+poeItem('tres_carne', 'steak', 19.74, 2.88, T_BANC, 30); poeItem('tres_legume', 'carrots_ground', 20.02, 3.0, T_BANC, 60);
 
 umaLuz(MAPA.C.G); sombras(MAPA.C.G); sombras(S.g); umaLuz(S.g);
 mundoDoJogo(MAPA.C.G, CENA.objetos, catalogo);
@@ -88,16 +120,20 @@ FOGAO.userData.uid = 'movel.appliances_cooking_01_17'; FOGAO.name = 'fogão a le
 // zumbi do quintal: passa do lado de fora da janela
 const ZB = await zumbiDoTraje('Postal', scene); umaLuz(ZB.g); sombras(ZB.g); ZB.g.visible = false;
 
+// camundongo vivo que ninguém comenta: corre rente ao rodapé enquanto ele está distraído
+const RATINHO = bichoDoJogo('A_mouse'); umaLuz(RATINHO);
+const corre = (lf, q, ...pts) => { const p = pts.map(([x, z]) => P(x, z)); andaBicho(RATINHO, p, Math.max(0, lf - q) * 2.4, 'mouse_walk'); };
+
 // ---------- pontos ----------
 const FRENTE = Math.PI / 4, LESTE = Math.PI / 2;
 const { fechado: FE, medio: ME, aberto: AB, geral: GE } = PLANO;
 const camera = (c, x, z, h, sy = .45) => camOn(c, x, z, h, sy);
 const zoom = (lf, len, a, b) => a * Math.pow(b / a, sm(lf / len));
 // o que fica em cada lugar de T a T (N4, revisores 24/12: a cozinha inteira é a mesma em toda tomada; nada some porque a ação mudou de lugar)
-const FICAM = [[['mi0', 'mi1', 'mi2', 'mi4', 'mi5'], 0, 8], [['mi3'], 0, 8], [['panvazia'], 1, 8], [['repolho', 'seis0', 'seis1', 'seis2', 'seis3', 'seis4'], 1, 2], [['panpia'], 1, 2],
-  [['panela'], 3, 11], [['resto'], 3, 8], [['espera4'], 4, 6], [['espera7'], 7, 8], [['uso0', 'uso1', 'uso2', 'uso5'], 9, 11], [['fim0', 'fim1', 'fim2', 'tigela'], 10, 11]];
+const FICAM = [[['mi0', 'mi1', 'mi2', 'mi4', 'mi5'], 0, 8], [['mi3'], 0, 8], [['panvazia'], 1, 8], [['repolho', ...CRU], 0, 2], [FOG, 3, 8], [['panpia'], 1, 2],
+  [['panela'], 3, 11], [['resto'], 3, 8], [['espera4', 'espera7'], 3, 8], [['uso0', 'uso1', 'uso2', 'uso5'], 9, 11], [['fim0', 'fim1', 'fim2', 'tigela'], 10, 11]];
 const cena = (k, mais = [], menos = []) => { const l = FICAM.filter(([, a, b]) => k >= a && k <= b).flatMap(([n]) => n).concat(mais).filter(n => !menos.includes(n)); VAPOR = k >= 3 ? 1 : 0;
-  Object.keys(ITENS).forEach(u => { if (u !== 'lampiao' && !/^est/.test(u)) ITENS[u].visible = l.includes(u); }); };
+  Object.keys(ITENS).forEach(u => { if (u !== 'lampiao' && !/^(est|dec_)/.test(u)) ITENS[u].visible = l.includes(u); }); };
 const E_FOG = P(16.57, 3.34), R_FOG = 2.17, E_PIA = P(17.8, 3.22), R_PIA = 2.34, E_BAN = P(19.0, 3.3), E_BAN8 = P(19.31, 3.32), R_BAN = 2.6, E_MESA = P(17.45, 5.98), E_COME = P(17.32, 6.0), R_COME = LESTE + .2, E_EST = P(15.75, 6.46), R_EST = -.95;
 const EM = (uid, dy = .06) => { const p = ITENS[uid].getWorldPosition(new THREE.Vector3()), b = new THREE.Box3().setFromObject(ITENS[uid]); p.y = b.max.y - .02 + (dy - .06); return p; };
 const A6 = EM('mi3'), A8 = EM('tres2'), A10 = EM('tigela'), AEST = P(15.41, 6.74, T_EST + .08), A0 = P(17.66, 5.76, T_MESA + .2), TORN = P(17.93, 2.85, 1.14), ALCA = P(17.86, 3.04, 1.05);
@@ -156,8 +192,8 @@ const TOMADAS = [
     maos({ R: 'knife' }); [10, 48, 86, 124, 162].forEach(q => { if (q < len - 52) som('PZ_FoodSlicing', { q, causa: 'S', motivo: 'corte da faca', db: -20 }); });
     camera(c, E_BAN.x + .25, E_BAN.z - .1, zoom(lf, len, FE * 1.12, FE * 1)); },
   // T2: abre a torneira, a água enche a panela dentro da cuba, e em "Depois" ele pega a alça
-  (lf, f, len, c) => { hora(18, 18.05); { const a = palavra(2, 'botão'), b = palavra(2, 'leve') - 34; cabeca(9, 15 + 33 * sm((lf - a) / 22) - 8 * sm((lf - b) / 24)); } cena(2); const q = palavra(2, 'panela') + 4, q2 = palavra(2, 'leve') + 2; agua(lf, q, q2);
-    seq(lf, f, E_PIA, lerp(R_PIA, 2.4, sm((lf - q2 + 34) / 24)), [[toca(q, MID, 1, 40), 'Loot', { vel: 1, q0: 40, alvo: TORN, sobe: .14, mao: 'R' }], [q + 14, 's_idle', { mis: 18, loop: true }], [palavra(2, 'botão') - 4, 's_emoteshiftweight', { vel: 1, mis: 14 }], [toca(q2, MID, .9, 34), 'Loot', { vel: .9, q0: 34, ate: .79, fica: 40, mis: 20, alvo: ALCA, mao: 'R' }]], OP);
+  (lf, f, len, c) => { hora(18, 18.05); corre(lf, palavra(2, 'botão') + 4, [15.4, 5.1], [17.2, 4.55], [19.4, 4.35], [21.4, 4.4]); { const a = palavra(2, 'botão'), b = palavra(2, 'leve') - 34; cabeca(9, 15 + 33 * sm((lf - a) / 22) - 8 * sm((lf - b) / 24)); } cena(2); const q = palavra(2, 'panela') + 4, q2 = palavra(2, 'leve') + 2; agua(lf, q, q2);
+    seq(lf, f, E_PIA, lerp(R_PIA, 2.4, sm((lf - q2 + 34) / 24)), [[toca(q, MID, 1, 40), 'Loot', { vel: 1, q0: 40, alvo: TORN, sobe: .09, mao: 'R' }], [q + 14, 's_idle', { mis: 18, loop: true }], [palavra(2, 'botão') - 4, 's_emoteshiftweight', { vel: 1, mis: 14 }], [toca(q2, MID, .9, 34), 'Loot', { vel: .9, q0: 34, ate: .79, fica: 40, mis: 20, alvo: ALCA, mao: 'R' }]], OP);
     maos({}); for (let g = q; g < q2 - 20; g += 42) som('PZ_GetWater', { q: g, causa: 'S', motivo: 'a água cai na panela', db: -18 });
     camera(c, E_PIA.x - .23, E_PIA.z - .03, zoom(lf, len, ME * 1.12, ME * 1.065)); },
   // T3: as ervilhas entram na panela
@@ -171,21 +207,21 @@ const TOMADAS = [
     maos({ R: MI }); lata('R', Math.max(vira(lf, q), vira(lf, q3))); pingos(lf, lf < q3 ? q : q3, '#e8c24a'); som('player_cooking_add_item_in_recipe_02', { q, causa: 'S', motivo: 'o segundo milho cai na panela', db: -18 }); som('player_cooking_add_item_in_recipe_01', { q: q3, causa: 'S', motivo: 'o terceiro milho cai na panela', db: -18 });
     camera(c, E_FOG.x + .3, E_FOG.z, zoom(lf, len, ME * 1.13, ME * 1.07)); },
   // T5: a sexta lata fecha a conta
-  (lf, f, len, c) => { hora(18.45, 18.5); const q = palavra(5, 'milhos') + 4, td = cabe(palavra(5, 'Triste') - 6, 's_emotethumbsdown', len, 1); cena(5, [], lf >= q ? [] : ['mi3']); ferve(); if (lf > td - 16) gesto('L', .1, .14);
+  (lf, f, len, c) => { hora(18.45, 18.5); corre(-1, 0, [17.4, 6.95], [16.4, 7.2]); const q = palavra(5, 'milhos') + 4, td = cabe(palavra(5, 'Triste') - 6, 's_emotethumbsdown', len, 1); cena(5, [], lf >= q ? [] : ['mi3']); ferve(); if (lf > td - 16) gesto('L', .1, .14);
     seq(lf, f, E_MESA, LESTE - .2, [[0, 's_idle', { loop: true }], [toca(q, MID, 1, 30), 'Loot', { vel: 1, q0: 30, mis: 12, alvo: A6, mao: 'L' }], [q + 14, 's_idle', { mis: 18, loop: true }], [td, 's_emotethumbsdown', { vel: 1, mis: 14 }]], OP);
     maos({ L: MI }, [{ q, mao: 'L', larga: MI }]); lata('L', 0, pousaEm('mi3', lf, q));
     camera(c, E_MESA.x + .5, E_MESA.z + .05, zoom(lf, len, ME * 1.72, ME * 1.56), .5); },
   // T6: vai pegar mais uma lata diferente e desiste
   (lf, f, len, c) => { hora(18.6, 18.65); cena(6); const tn = cabe(palavra(6, 'Não') - 6, 's_emoteno', len, 1);
     seq(lf, f, E_EST, lerp(R_EST, FRENTE - .35, sm((lf - tn + 2) / 24)), [[0, 'Loot', { vel: .88, q0: 26, alvo: AEST, cedo: 14, fica: 28, mao: 'L' }], [Math.max(38, tn - 18), 's_idle', { mis: 15, loop: true }], [tn, 's_emoteno', { vel: .8, mis: 14 }]], OP);
-    maos({}); camera(c, E_EST.x - .09, E_EST.z + .1, zoom(lf, len, ME * 1.56, ME * 1.48)); },
+    maos({}); corre(lf, tn - 6, [17.4, 6.95], [16.4, 7.2], [15.7, 7.75], [14.2, 8.2]); camera(c, E_EST.x - .09, E_EST.z + .1, zoom(lf, len, ME * 1.56, ME * 1.48)); },
   // T7: o quarto ingrediente
   (lf, f, len, c) => { hora(18.7, 18.75); cabeca(14, 2); cena(7); const q = palavra(7, 'quarto') + 8; ferve();
     seq(lf, f, E_FOG, R_FOG, [[0, 's_idle', { loop: true }], [toca(q, ALTA, 1, 30), 'Loot:high', { vel: 1, q0: 30, mis: 23, alvo: POT, mao: 'R', ergue: .001 }], [q + 12, 's_idle', { mis: 30, loop: true }], [cabe(palavra(7, 'O quinto') - 4, 's_emoteundecided', len, 1), 's_emoteundecided', { vel: 1, mis: 14 }]], OP);
     maos({ R: TO }); lata('R', vira(lf, q)); pingos(lf, q, '#b8321f'); som('player_cooking_add_item_in_recipe_01', { q, causa: 'S', motivo: 'o tomate cai na panela', db: -18 });
     camera(c, E_FOG.x + .25, E_FOG.z - .1, zoom(lf, len, FE * .92, FE * .83)); },
   // T8: a terceira lata entra na fila e ele faz o gesto de parar
-  (lf, f, len, c) => { hora(18.8, 18.85); const q = palavra(8, 'ponha') - 6, tp = Math.max(q + 30, cabe(palavra(8, 'pare') - 6, 's_emotestop', len, 1.2)); cena(8, ['tres0', 'tres1', ...(lf >= q ? ['tres2'] : [])]);
+  (lf, f, len, c) => { hora(18.8, 18.85); const q = palavra(8, 'ponha') - 6, tp = Math.max(q + 30, cabe(palavra(8, 'pare') - 6, 's_emotestop', len, 1.2)); cena(8, ['tres_carne', 'tres_legume', ...(lf >= q ? ['tres2'] : [])]);
     seq(lf, f, E_BAN8, lerp(R_BAN, FRENTE + .5, sm((lf - tp + 4) / 24)), [[0, 's_idle', { loop: true }], [toca(q, MID, .8, 30), 'Loot', { vel: .8, q0: 30, mis: 12, alvo: A8, mao: 'L', livre: 'R' }], ...(tp - q > 24 ? [[q + 8, 's_idle', { mis: 16, loop: true }]] : []), [tp, 's_emotestop', { vel: 1.2, mis: 18 }]], OP);
     maos({ L: BA }, [{ q, mao: 'L', larga: BA }]); lata('L', 0, pousaEm('tres2', lf, q));
     camera(c, E_BAN8.x + .2, E_BAN8.z, zoom(lf, len, FE * 1.13, FE * .98)); },
@@ -194,19 +230,19 @@ const TOMADAS = [
     seq(lf, f, E_FOG, R_FOG, [[0, 's_idle', { loop: true }], [toca(q, ALTA, 1, 30), 'Loot:high', { vel: 1, q0: 30, mis: 23, alvo: POT, mao: 'R', ergue: .001 }], [q + 9, 's_idle', { mis: 30, loop: true }], [toca(q3, ALTA, 1, 30), 'Loot:high', { vel: 1, q0: 30, mis: 20, alvo: POT, curto: true, mao: 'R', ergue: .001 }], [q3 + 9, 's_idle', { mis: 30, loop: true }]], OP);
     maos({ R: CE }, [{ q: m2, mao: 'R', pega: BA }]); lata('R', Math.max(vira(lf, q), vira(lf, q3))); if (lf < q3 - 12) pingos(lf, q, '#d9822b'); else pingos(lf, q3, '#d9c48a'); som('player_cooking_add_item_in_recipe_01', { q: q3, causa: 'S', motivo: 'a batata cai na panela', db: -18 }); som('player_cooking_add_item_in_recipe_02', { q, causa: 'S', motivo: 'a cenoura cai na panela', db: -18 }); camera(c, E_FOG.x + .3, E_FOG.z + .1, zoom(lf, len, ME * 1.72, ME * 1.6), .5); },
   // T10: o prato certo já está servido; ele encosta na tigela e faz o gesto de parar
-  (lf, f, len, c) => { hora(19.2, 19.25); const q = palavra(10, 'varie') + 10, tp = cabe(palavra(10, 'pare') - 6, 's_emotestop', len, 1.25); cena(10);
+  (lf, f, len, c) => { hora(19.2, 19.25); const q = palavra(10, 'varie') + 10, tp = cabe(palavra(10, 'pare') - 6, 's_emotestop', len, 1.25); cena(10); corre(-1, 0, [15.6, 5.35], [16.4, 4.3]);
     seq(lf, f, E_MESA, lerp(LESTE - .1, FRENTE + .3, sm((lf - q - 30) / 40)), [[0, 's_idle', { loop: true }], [toca(q, MID, 1, 30), 'Loot', { vel: 1, q0: 30, mis: 14, alvo: A10, mao: 'L' }], [q + 14, 's_idle', { mis: 18, loop: true }], [tp, 's_emotestop', { vel: 1.25, mis: 14 }]], OP);
     maos({});
     camera(c, E_MESA.x + .3, E_MESA.z + .05, zoom(lf, len, FE * 1.4, FE * 1.28)); },
   // T11: pergunta e acena; a câmera sobe até a cozinha inteira
-  (lf, f, len, c) => { hora(19.25, 19.3); cena(11); gesto('L', .15, .14); zumbiFora(lf, 20.4, 16.6); const tm = cabe(palavra(11, 'Manda') - 4, 's_emotewavehi', len);
+  (lf, f, len, c) => { hora(19.25, 19.3); cena(11); corre(lf, len - 62, [15.6, 5.35], [16.4, 4.3], [19.6, 3.7], [21.6, 4.1]); gesto('L', .15, .14); zumbiFora(lf, 20.4, 16.6); const tm = cabe(palavra(11, 'Manda') - 4, 's_emotewavehi', len);
     seq(lf, f, E_MESA, FRENTE + .3, [[-20, 's_idle', { loop: true }], [tm, 's_emotewavehi', { mis: 14 }]], OP);
     maos({}); if (lf >= tm) aceno();
-    const t0 = len - 62; camera(c, lerp(E_MESA.x + .3, E_MESA.x + .8, sm((lf - t0) / 60)), E_MESA.z + .05, lf < t0 ? lerp(FE * 1.28, FE * 1.26, lf / t0) : lerp(FE * 1.26, AB * 1.35, sm((lf - t0) / 58))); },
+    const t0 = len - 74; camera(c, lerp(E_MESA.x + .3, E_MESA.x + .8, sm((lf - t0) / 60)), E_MESA.z + .05, lf < t0 ? lerp(FE * 1.28, FE * 1.26, lf / t0) : lerp(FE * 1.26, AB * 1.35, sm((lf - t0) / 58))); },
 ];
-rodar(TOMADAS.map(fn => (lf, f, len, c) => { VAPOR = 0; CABECA = null; GESTO = null; FACA = 0; ZB.g.visible = false; FX.forEach(m => { m.visible = false; }); fn(lf, f, len, c); }), {
+rodar(TOMADAS.map(fn => (lf, f, len, c) => { VAPOR = 0; CABECA = null; GESTO = null; FACA = 0; ZB.g.visible = false; RATINHO.visible = false; FX.forEach(m => { m.visible = false; }); fn(lf, f, len, c); }), {
   antes: f => { ZB.g.visible = false; MAPA.atualizar?.(f); },
   // fogão fechado: a luz do fogo no jogo é firme (IsoFire); sem o tremor da fogueira aberta
   depois: f => { scene.children.forEach(o => { if (o.isPointLight && o.userData.fonte === 'fogueira') o.intensity /= tremorFogo(f); });
     if (VAPOR) for (let i = 0; i < 3; i++) { const n = Math.floor((f + i * 14) / 42); puff(POT.x, POT.y - .02, POT.z, (f + i * 14) % 42, { n: 3, seed: 11 + n * 7 + i, life: 42, spread: .07, rise: .5, size: .045, color: '#d8d4cc', op: .24 * VAPOR }); } } });
-window.__E65 = { P, porUid, ITENS, POT, A6, A8, A10, AEST, THREE, S, scene, PZ, MAPA, FOGAO, ZB };
+window.__E65 = { P, RATINHO, porUid, ITENS, POT, A6, A8, A10, AEST, THREE, S, scene, PZ, MAPA, FOGAO, ZB };

@@ -3369,6 +3369,14 @@
     "14"
    ]
   },
+  "cozinha-ensopado-aceita": {
+   "texto": "O ensopado aceita ingrediente de todo tipo. Carne: Bife, Linguiça. Peixe: filé. Legumes e verduras: Cenouras, Batata, Brócolis, Repolho. Também Ovo, Queijo, cogumelo, latas abertas e até camundongo morto",
+   "build": "B42.22",
+   "fonte": "media/scripts/generated/items, campo EvolvedRecipe com `Stew` (Steak, Sausage, FishFillet, Carrots, Potato, Broccoli, Cabbage, Egg, Cheese, MushroomsButton, CannedCarrotsOpen, CannedPotatoOpen, DeadMouse), em `referencias/dados-do-jogo/itens.json`",
+   "eps": [
+    "65"
+   ]
+  },
   "cozinha-fogo-sem-luz": {
    "texto": "Sem energia: fogueira, lareira e churrasqueira cozinham",
    "build": "B42.22",

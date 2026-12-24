@@ -99,6 +99,56 @@
      "estado": "a lenha, aceso"
     },
     {
+     "id": "objeto.cabbage_ground",
+     "onde": "bancada@19.43,3",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.steak",
+     "onde": "bancada@19.66,3.04",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.sausage_ground",
+     "onde": "bancada@19.86,3.09",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.carrots_ground",
+     "onde": "bancada@19.86,2.96",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.onion_ground",
+     "onde": "bancada@19.7,2.84",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "bancada@20.17,2.8",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.bellpepper_ground",
+     "onde": "bancada@19.87,2.79",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.broccoli_ground",
+     "onde": "bancada@20.03,2.81",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.fishfillet",
+     "onde": "bancada@18.72,2.98",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.egg",
+     "onde": "bancada@19.52,2.8",
+     "estado": "continua no lugar"
+    },
+    {
      "id": "zumbi.traje_postal_m",
      "onde": "fora@18,1.6",
      "estado": "passa andando pelo quintal"
@@ -228,7 +278,7 @@
    "camera": {
     "tipo": "perto",
     "excecao": null,
-    "texto": "perto, de perfil: mãos, faca e a fila de ingredientes"
+    "texto": "perto, de perfil: mãos, faca e a fartura na bancada"
    },
    "objetos": [
     {
@@ -245,29 +295,49 @@
      "estado": "vazia, à espera da água"
     },
     {
-     "id": "objeto.canopencorn",
-     "onde": "bancada@19.55,2.85",
-     "estado": "aberta, cheia"
+     "id": "objeto.steak",
+     "onde": "bancada@19.66,3.04",
+     "estado": "cru, à espera da vez"
     },
     {
-     "id": "objeto.canopenpeas",
-     "onde": "bancada@19.65,3",
-     "estado": "aberta, cheia"
+     "id": "objeto.sausage_ground",
+     "onde": "bancada@19.86,3.09",
+     "estado": "cru, à espera da vez"
     },
     {
-     "id": "objeto.canopentomatoes",
-     "onde": "bancada@19.8,2.8",
-     "estado": "aberta, cheia"
+     "id": "objeto.carrots_ground",
+     "onde": "bancada@19.86,2.96",
+     "estado": "cru, à espera da vez"
     },
     {
-     "id": "objeto.canopencarrots",
-     "onde": "bancada@19.9,3",
-     "estado": "aberta, cheia"
+     "id": "objeto.onion_ground",
+     "onde": "bancada@19.7,2.84",
+     "estado": "cru, à espera da vez"
     },
     {
-     "id": "objeto.canopenpotatoes",
-     "onde": "bancada@20,2.85",
-     "estado": "aberta, cheia"
+     "id": "objeto.tomato_ground",
+     "onde": "bancada@20.17,2.8",
+     "estado": "cru, à espera da vez"
+    },
+    {
+     "id": "objeto.bellpepper_ground",
+     "onde": "bancada@19.87,2.79",
+     "estado": "cru, à espera da vez"
+    },
+    {
+     "id": "objeto.broccoli_ground",
+     "onde": "bancada@20.03,2.81",
+     "estado": "cru, à espera da vez"
+    },
+    {
+     "id": "objeto.fishfillet",
+     "onde": "bancada@18.72,2.98",
+     "estado": "cru, à espera da vez"
+    },
+    {
+     "id": "objeto.egg",
+     "onde": "bancada@19.52,2.8",
+     "estado": "cru, à espera da vez"
     },
     {
      "id": "objeto.lantern_hurricane",
@@ -335,11 +405,11 @@
      {
       "palavra": "monta",
       "onde": "cena",
-      "ve": "ele corta o repolho; as cinco latas ao lado",
+      "ve": "ele corta o repolho; carne, peixe, legumes e ovo ao lado",
       "id": "objeto.cabbage_ground"
      },
      {
-      "palavra": "com",
+      "palavra": "panela",
       "onde": "modal",
       "ve": "contador de 0 a 6 ingredientes"
      }
@@ -450,29 +520,54 @@
      "estado": "continua no lugar"
     },
     {
-     "id": "objeto.canopencorn",
-     "onde": "bancada@19.55,2.85",
+     "id": "objeto.steak",
+     "onde": "bancada@19.66,3.04",
      "estado": "continua no lugar"
     },
     {
-     "id": "objeto.canopenpeas",
-     "onde": "bancada@19.65,3",
+     "id": "objeto.sausage_ground",
+     "onde": "bancada@19.86,3.09",
      "estado": "continua no lugar"
     },
     {
-     "id": "objeto.canopentomatoes",
-     "onde": "bancada@19.8,2.85",
+     "id": "objeto.carrots_ground",
+     "onde": "bancada@19.86,2.96",
      "estado": "continua no lugar"
     },
     {
-     "id": "objeto.canopencarrots",
-     "onde": "bancada@19.9,3",
+     "id": "objeto.onion_ground",
+     "onde": "bancada@19.7,2.84",
      "estado": "continua no lugar"
     },
     {
-     "id": "objeto.canopenpotatoes",
-     "onde": "bancada@20,2.85",
+     "id": "objeto.tomato_ground",
+     "onde": "bancada@20.17,2.8",
      "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.bellpepper_ground",
+     "onde": "bancada@19.87,2.79",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.broccoli_ground",
+     "onde": "bancada@20.03,2.81",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.fishfillet",
+     "onde": "bancada@18.72,2.98",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.egg",
+     "onde": "bancada@19.52,2.8",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "animal.mouse",
+     "onde": "chão@17.2,4.55",
+     "estado": "corre junto do tapete"
     }
    ],
    "modais": [
@@ -622,6 +717,31 @@
     {
      "id": "objeto.cookingpotground",
      "onde": "mesa@17.9,5.7",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.steak",
+     "onde": "bancada@15.2,3.04",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.carrots_ground",
+     "onde": "bancada@15.92,2.98",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.potato_ground",
+     "onde": "bancada@15.78,2.86",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.canopencorn",
+     "onde": "bancada@15.62,3",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.canopencarrots",
+     "onde": "bancada@15.5,2.78",
      "estado": "continua no lugar"
     }
    ],
@@ -783,6 +903,26 @@
     {
      "id": "objeto.cookingpotground",
      "onde": "mesa@17.9,5.7",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.steak",
+     "onde": "bancada@15.2,3.04",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.carrots_ground",
+     "onde": "bancada@15.92,2.98",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.potato_ground",
+     "onde": "bancada@15.78,2.86",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.canopencarrots",
+     "onde": "bancada@15.5,2.78",
      "estado": "continua no lugar"
     }
    ],
@@ -973,6 +1113,26 @@
      "estado": "a lenha, aceso"
     },
     {
+     "id": "objeto.steak",
+     "onde": "bancada@15.2,3.04",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.carrots_ground",
+     "onde": "bancada@15.92,2.98",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.potato_ground",
+     "onde": "bancada@15.78,2.86",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.canopencorn",
+     "onde": "bancada@15.62,3",
+     "estado": "continua no lugar"
+    },
+    {
      "id": "objeto.cookingpotsoup_ground",
      "onde": "fogao@16.8,2.9",
      "estado": "continua no lugar"
@@ -981,6 +1141,16 @@
      "id": "objeto.cabbage_ground",
      "onde": "bancada@15.4,2.9",
      "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.canopencarrots",
+     "onde": "bancada@15.5,2.78",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "animal.mouse",
+     "onde": "chão@17.4,6.95",
+     "estado": "parado, atento"
     }
    ],
    "modais": [
@@ -1165,6 +1335,26 @@
      "estado": "continua no lugar"
     },
     {
+     "id": "objeto.steak",
+     "onde": "bancada@15.2,3.04",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.carrots_ground",
+     "onde": "bancada@15.92,2.98",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.potato_ground",
+     "onde": "bancada@15.78,2.86",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.canopencorn",
+     "onde": "bancada@15.62,3",
+     "estado": "continua no lugar"
+    },
+    {
      "id": "objeto.cookingpotsoup_ground",
      "onde": "fogao@16.8,2.9",
      "estado": "continua no lugar"
@@ -1173,6 +1363,16 @@
      "id": "objeto.cabbage_ground",
      "onde": "bancada@15.4,2.9",
      "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.canopencarrots",
+     "onde": "bancada@15.5,2.78",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "animal.mouse",
+     "onde": "chão@16.4,7.2",
+     "estado": "corre para a sala"
     }
    ],
    "modais": [
@@ -1316,9 +1516,9 @@
      "onde": "mão direita"
     },
     {
-     "id": "objeto.canopencarrots",
-     "onde": "bancada@15.6,3",
-     "estado": "aberta, cheia: seria o quinto"
+     "id": "objeto.steak",
+     "onde": "bancada@15.2,3.04",
+     "estado": "seria o quinto"
     },
     {
      "id": "objeto.cabbage_ground",
@@ -1338,6 +1538,26 @@
     {
      "id": "objeto.cookingpotground",
      "onde": "mesa@17.9,5.7",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.carrots_ground",
+     "onde": "bancada@15.92,2.98",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.potato_ground",
+     "onde": "bancada@15.78,2.86",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.canopencorn",
+     "onde": "bancada@15.62,3",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.canopencarrots",
+     "onde": "bancada@15.5,2.78",
      "estado": "continua no lugar"
     }
    ],
@@ -1473,21 +1693,21 @@
    "camera": {
     "tipo": "medio",
     "excecao": null,
-    "texto": "médio: ele e as três latas; aproxima até \"pare\""
+    "texto": "médio: ele e os três ingredientes; aproxima até \"pare\""
    },
    "objetos": [
     {
      "id": "movel.fixtures_counters_01_45"
     },
     {
-     "id": "objeto.canopencorn",
-     "onde": "bancada@19.75,2.85",
-     "estado": "aberta"
+     "id": "objeto.steak",
+     "onde": "bancada@19.74,2.88",
+     "estado": "o primeiro"
     },
     {
-     "id": "objeto.canopenpeas",
-     "onde": "bancada@19.9,3",
-     "estado": "aberta"
+     "id": "objeto.carrots_ground",
+     "onde": "bancada@19.94,3",
+     "estado": "o segundo"
     },
     {
      "id": "objeto.canopenpotatoes",
@@ -1515,6 +1735,16 @@
      "estado": "continua no lugar"
     },
     {
+     "id": "objeto.potato_ground",
+     "onde": "bancada@15.78,2.86",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.canopencorn",
+     "onde": "bancada@15.62,3",
+     "estado": "continua no lugar"
+    },
+    {
      "id": "objeto.cookingpotsoup_ground",
      "onde": "fogao@16.8,2.9",
      "estado": "continua no lugar"
@@ -1526,7 +1756,7 @@
     },
     {
      "id": "objeto.canopencarrots",
-     "onde": "bancada@15.6,3",
+     "onde": "bancada@15.5,2.78",
      "estado": "continua no lugar"
     }
    ],
@@ -1578,8 +1808,8 @@
      {
       "palavra": "três",
       "onde": "cena",
-      "ve": "três latas diferentes juntas",
-      "id": "objeto.canopenpeas"
+      "ve": "carne, cenoura e lata juntas",
+      "id": "objeto.carrots_ground"
      },
      {
       "palavra": "pare",
@@ -1900,6 +2130,11 @@
      "id": "objeto.canopentomatoes",
      "onde": "bancada@15.45,2.85",
      "estado": "continua no lugar"
+    },
+    {
+     "id": "animal.mouse",
+     "onde": "chão@15.6,5.35",
+     "estado": "parado, atento"
     }
    ],
    "modais": [
@@ -2075,6 +2310,11 @@
      "id": "zumbi.traje_postal_m",
      "onde": "fora@19,1.6",
      "estado": "passa andando pelo quintal"
+    },
+    {
+     "id": "animal.mouse",
+     "onde": "chão@16.4,4.3",
+     "estado": "corre rente aos armários"
     }
    ],
    "modais": [
@@ -2094,7 +2334,9 @@
    ],
    "entra_de": "T10.fim",
    "fato": {
-    "ids": [],
+    "ids": [
+     "cozinha-ensopado-aceita"
+    ],
     "conta": "nenhum: pergunta"
    },
    "derivados": [],

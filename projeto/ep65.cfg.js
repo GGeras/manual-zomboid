@@ -52,7 +52,7 @@ window.EP = {
       const w = t.slice(0, p).split(/\s+/).filter(Boolean).length, fal = Math.max(.5, dur(i) / 30 - (E.pausas[i] || 0));
       const seg = E.PAL[i] && E.PAL[i][w] != null ? E.PAL[i][w] : p / t.length * fal;
       return Math.max(ini(i), Math.min(fr(i, 0) + Math.round(seg * 30) - 2, fr(i, 0) + dur(i) - 30)); };
-    const X = '#E5482F', MI = 'Item_CannedCornOpen', ER = 'Item_CannedPeasOpen', TO = 'Item_CannedTomatoOpen', PF = 'Item_PotFull', TR = 'Mood_Sad';   // vermelho-tomate = a virada
+    const X = '#E5482F', MI = 'Item_CannedCornOpen', ER = 'Item_CannedPeasOpen', TO = 'Item_CannedTomatoOpen', PF = 'Item_PotFull', TR = 'Mood_Sad', CARNE = 'Item_Steak', LEGUME = 'Item_Carrots';   // vermelho-tomate = a virada
     const b = (k, h, linhas) => { const p = linhas[0], c0 = (p.cel || p.conta || p.muda || p.lista || [p])[0]; if (c0.at != null) { if (c0.at > h.at + 4) h.at = c0.at - 4; else c0.at = h.at + 4; } h.cresce = true; return Q.bloco(k, h, linhas); };
     const tira = (k, id) => { if (k + 1 < NF) esconde(id, fr(k + 1, 0)); };
     const seta = (cor, at) => ({ s: '→', cor, at });
@@ -62,17 +62,17 @@ window.EP = {
       { n: MI, lab: 'LATAS DE MILHO', val: '6', de: 0, ate: 6, cor: B, fr: 12, at: na(0, 'Seis') }, seta(R, na(0, 'triste') - 3),
       { n: TR, lab: 'VOCÊ FICA', val: 'TRISTE', cor: R, borda: R, at: na(0, 'triste') }], max: 340 }]));
     // T1 (B): quanto cabe
-    tira(1, b(1, { n: PF, titulo: 'PANELA DE ENSOPADO', cor: A, at: na(1, 'panela') }, [
-      { frase: 'VOCÊ ESCOLHE O QUE ENTRA', cor: B, fs: 36, at: na(1, 'panela') },
-      { conta: [{ n: 'Item_Pot', lab: 'CABEM ATÉ', de: 0, ate: 6, un: 'INGREDIENTES', cor: A, fr: 14, at: na(1, 'com até') }] }]));
+    tira(1, b(1, { n: PF, titulo: 'ENSOPADO: O QUE ENTRA', cor: A, at: na(1, 'ensopado') }, [{ cel: [
+      { n: CARNE, lab: 'CARNE', at: na(1, 'ensopado') }, { n: LEGUME, lab: 'LEGUME', at: na(1, 'você') }, { n: 'Item_FishFillet', lab: 'PEIXE', at: na(1, 'monta') }, { n: 'Item_Egg', lab: 'OVO', at: na(1, 'na panela') }, seta(A, na(1, 'panela')),
+      { n: 'Item_Pot', lab: 'ATÉ', val: '6', de: 0, ate: 6, fr: 28, cor: A, borda: A, at: na(1, 'panela') + 3 }] }]));
     // T2 (B): o caminho no jogo
     tira(2, b(2, { n: 'Item_Pot_Water', titulo: 'ENSOPADO: COMO COMEÇAR', cor: A, at: na(2, 'panela') }, [{ frase: 'PRIMEIRO, PANELA COM ÁGUA', cor: B, fs: 34, at: na(2, 'panela') }, { cel: [
       { n: 'Item_Pot', lab: 'BOTÃO DIREITO', val: 'CRIAR ENSOPADO', cor: A, borda: A, at: na(2, 'botão') }, seta(A, na(2, 'Depois') - 3),
       { n: PF, lab: 'DEPOIS', val: 'LEVE AO FOGO', at: na(2, 'Depois') }], max: 340 }]));
     // T3 (B): diferente tira 5
-    tira(3, b(3, { n: ER, titulo: 'INGREDIENTE DIFERENTE', cor: V, at: na(3, 'ingrediente') }, [
-      { frase: 'CADA UM TIRA', cor: B, fs: 34, at: na(3, 'ingrediente') },
-      { conta: [{ n: TR, lab: 'TRISTEZA A MENOS', de: 0, ate: 5, cor: V, fr: 20, at: na(3, 'diferente') }] }]));
+    tira(3, b(3, { n: LEGUME, titulo: 'INGREDIENTE DIFERENTE', cor: V, at: na(3, 'cada') }, [{ cel: [
+      { n: CARNE, lab: 'CARNE', at: na(3, 'cada') }, { n: LEGUME, lab: 'LEGUME', at: na(3, 'cada') + 4 }, { n: ER, lab: 'LATA', at: na(3, 'cada') + 8 }, seta(V, na(3, 'diferente') - 13),
+      { n: TR, lab: 'CADA UM', val: '−5', de: 1, ate: 5, fmt: v => '−' + v, fr: 26, cor: V, borda: V, at: na(3, 'diferente') - 10 }], max: 300 }]));
     // T4 (B): o segundo e o terceiro milho
     tira(4, b(4, { n: MI, titulo: 'MILHO REPETIDO', cor: R, at: na(4, 'segundo') }, [{ cel: [
       { n: MI, lab: 'SEGUNDO', val: 'NÃO MUDA', cor: B, at: na(4, 'segundo') }, seta(R, na(4, 'terceiro') - 3),
@@ -89,18 +89,20 @@ window.EP = {
     // T7 (A): a virada
     tira(7, b(7, { n: PF, titulo: 'COM CULINÁRIA 0', cor: X, at: na(7, 'quarto') }, [{ cel: [
       { n: TO, lab: 'QUARTO', val: 'NÃO AJUDA', cor: B, at: na(7, 'quarto') }, seta(X, na(7, 'O quinto') - 3),
-      { n: 'Item_CannedCarrotsOpen', lab: 'QUINTO', val: 'PIORA', cor: X, borda: X, at: na(7, 'O quinto') }], max: 360 }]));
+      { n: CARNE, lab: 'QUINTO', val: 'PIORA', cor: X, borda: X, at: na(7, 'O quinto') }], max: 360 }]));
     // T8 (B): três e pare
-    tira(8, b(8, { n: PF, titulo: 'COM CULINÁRIA 0', cor: V, at: na(8, 'três') }, [{ conta: [
-      { n: ER, lab: 'DIFERENTES', de: 0, ate: 3, cor: V, fr: 10, at: na(8, 'três') }, { n: TR, lab: 'TRISTEZA A MENOS', de: 0, ate: 15, cor: V, fr: 20, at: na(8, 'isso') }] }]));
+    tira(8, b(8, { n: PF, titulo: 'CULINÁRIA 0: SÓ 3', cor: V, at: na(8, 'ponha') }, [{ cel: [
+      { n: CARNE, lab: 'CARNE', at: na(8, 'ponha') + 4 }, { n: LEGUME, lab: 'LEGUME', at: na(8, 'três') }, { n: 'Item_CannedPotatoOpen', lab: 'LATA', at: na(8, 'diferentes') }, seta(V, na(8, 'isso') - 19),
+      { n: TR, lab: 'TRISTEZA', val: '−15', de: 0, ate: 15, fmt: v => '−' + v, fr: 32, cor: V, borda: V, at: na(8, 'isso') - 16 }], max: 300 }]));
     // T9 (B): cada ingrediente sobe um pouco a barra; o nível 3 só entra quando a voz diz
     tira(9, b(9, { n: PF, titulo: 'TREINO DE CULINÁRIA', cor: V, at: na(9, 'treina') }, [
       { frase: 'CADA INGREDIENTE CONTA', cor: B, fs: 36, at: na(9, 'treina') },
       { conta: [{ n: PF, lab: 'NÍVEL', de: 0, ate: 3, cor: V, fr: 14, at: na(9, 'três') }, { n: TR, lab: 'SEIS TIRAM', de: 0, ate: 30, cor: V, fr: 20, at: na(9, 'tiram') }] }]));
     // T10 (B): a regra
     tira(10, b(10, { n: PF, titulo: 'ENSOPADO', cor: V, at: na(10, 'varie') }, [{ lista: [
-      { n: ER, txt: 'VARIE OS INGREDIENTES', ok: true, at: na(10, 'varie') }, { n: PF, txt: 'CULINÁRIA 0: PARE NO TERCEIRO', ok: true, at: na(10, 'com Culinária') }] }]));
+      { n: LEGUME, txt: 'VARIE OS INGREDIENTES', ok: true, at: na(10, 'varie') }, { n: PF, txt: 'CULINÁRIA 0: PARE NO TERCEIRO', ok: true, at: na(10, 'com Culinária') }] }]));
     // T11 (C): a pergunta
-    b(11, { n: PF, titulo: 'SEU ENSOPADO', cor: A, at: na(11, 'seu') }, [{ frase: 'O QUE VAI NELE?', cor: B, fs: 42, at: na(11, 'seu') }]);
+    // camundongo morto entre os ícones: entra no ensopado do jogo (Stew) e ninguém comenta
+    b(11, { n: PF, titulo: 'O QUE VAI NO SEU?', cor: A, at: na(11, 'vai') }, [{ cel: ['Item_Steak', 'Item_Broccoli', 'Item_MushroomButton', 'Item_MouseDead', 'Item_Cheese'].map((n, i) => ({ n, at: na(11, 'vai') + i * 4 })) }]);
   },
 };

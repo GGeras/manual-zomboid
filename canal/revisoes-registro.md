@@ -257,3 +257,11 @@ Origem: **P** = pedido, **A** = autoanálise.
 | 65 | P | T2 e T7: título da modal curta e peça antes da palavra por 1 quadro | corrigido | T2 virou frase + 2 peças; pausa depois da T7 de 0,80 para 0,84 s. |
 | 65 | R | T11: a mão do aceno ficava no pescoço | corrigido | Mão ao lado do rosto. |
 | 65 | R | Avisos da prévia (nenhum ERRO) | pendente | T1: lâmina escondida no repolho e mão perto do queixo; T4: boca aberta de 26,8 a 28,1 s; T2 e T6: ~3,5 s parado; T9: troca de lata em 0,3 s; T11: câmera para só 0,2 s antes do fim. |
+| 65 | R | Pedido do Bruno: modais e bancada precisam mostrar que ingrediente é carne, peixe, legume, ovo | corrigido | T1, T3, T8, T10 e T11 com ícones variados; bancada direita com 11 crus, esquerda com bife, cenoura e batata. Todos conferidos no campo `Stew` do jogo. |
+| 65 | R | Pedido do Bruno: estante com variação e surpresas que o roteiro não cita | corrigido | Três níveis cheios: camundongo morto junto da ratoeira, veneno entre os mantimentos, cérebro e polvo em vidro, Plumpabug, boneca, rádio. Na última modal, o camundongo morto entre os ingredientes. |
+| 65 | R | Pedido do Bruno: cenário liso, solto e vazio | corrigido | Encardido translúcido em parede e chão, relógio, pôster, cortina, tapetes, lixo, brinquedos na sala, moitas no quintal e um camundongo vivo em T2, T6 e T11. |
+| 65 | O | Lote inteiro de malhas de enfeite estourava a memória dos portões | corrigido | Do lote entra só a malha usada (`mesh` e `tex` filtrados no `ep65.js`). |
+| 65 | A | T1/T8: lixo em pé montado na mureta e grande demais | corrigido | Saíram os dois montes; ficou revista no chão, na escala do jogo. |
+| 65 | O | T10\|T11: o camundongo aparecia do nada no plano contínuo | corrigido | Ele já está parado no piso na tomada anterior (T5 e T10) e só então corre. |
+| 65 | T | Relógio de parede atrás do selo BUILD; contagem da T3 começava em −0 | corrigido | Relógio na parede do micro-ondas; contagem parte de −1. |
+| 65 | O | Barata colada na mão; pimentão e brócolis escondidos pela geladeira; veneno entre as comidas | corrigido | Barata longe do corpo, grupo cru puxado para a esquerda, veneno na prateleira de baixo e camundongo morto sobre o pano claro. |
