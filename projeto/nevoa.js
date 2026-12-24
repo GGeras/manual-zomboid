@@ -30,21 +30,22 @@ SC.fog_fragment += `
   if ( uNev[ 0 ] > 0.0 ) {
     vec3 nvC = vec3( uNev[ 2 ], uNev[ 3 ], uNev[ 4 ] ), nvS = vec3( uNev[ 11 ], uNev[ 12 ], uNev[ 13 ] ), nvCor = vec3( uNev[ 8 ], uNev[ 9 ], uNev[ 10 ] ), nvLuz = vec3( uNev[ 14 ], uNev[ 15 ], uNev[ 16 ] );
     float nvT = uNev[ 1 ], nvAlt = uNev[ 5 ], nvY = max( vNevP.y, 0.0 ), nvPasso = max( 0.0, 4.2 - nvY ) / max( vNevD.y, .25 ) / 7.0, nvA = 0.0, nvR = 0.0;
-    vec2 nvV = vec2( nvT * .22, nvT * -.13 );
+    vec2 nvV = vec2( nvT * .12, nvT * -.07 );
     for ( int i = 0; i < 7; i ++ ) { vec3 p = vNevP + vNevD * nvPasso * ( float( i ) + .5 ) - nvC;
-      float n = nvN( vec3( p.xz * .42 + nvV, p.y * .7 + nvT * .06 ) ) * .52 + nvN( vec3( p.xz * 1.15 + nvV * 1.9, p.y * 1.5 - nvT * .09 ) ) * .32 + nvN( vec3( p.xz * 2.9 + nvV * 3.1, p.y * 3.0 ) ) * .16;
+      vec2 w = p.xz + nvC.xz; float n = nvN( vec3( w * .42 + nvV, p.y * .7 + nvT * .035 ) ) * .54 + nvN( vec3( w * 1.15 + nvV * 1.6, p.y * 1.5 - nvT * .05 ) ) * .32 + nvN( vec3( w * 2.9 + nvV * 2.2, p.y * 3.0 ) ) * .14;
       float abre = mix( .22, 1.0, smoothstep( uNev[ 6 ] * .35, uNev[ 6 ], length( p.xz ) ) );
-      nvA += ( smoothstep( .4, .7, n ) * exp( - max( p.y, 0.0 ) / nvAlt ) * abre + .018 ) * nvPasso;
-      vec2 q = p.xz - nvS.xz * ( p.y / max( nvS.y, .2 ) ); float s = smoothstep( .5, .7, nvN( vec3( q * .85 + vec2( nvT * .035 ), 7.0 ) ) );
+      nvA += ( smoothstep( .38, .72, n ) * exp( - max( p.y, 0.0 ) / nvAlt ) * abre + .018 ) * nvPasso;
+      vec2 q = w - nvS.xz * ( p.y / max( nvS.y, .2 ) ); float s = smoothstep( .5, .7, nvN( vec3( q * .85 + vec2( nvT * .018 ), 7.0 ) ) );
       nvR += s * nvPasso * ( .35 + n ) * smoothstep( 4.2, 2.2, p.y ) * mix( .45, 1.0, abre ); }
-    vec3 nvP = vNevP - nvC; vec2 nvQ = nvP.xz - nvS.xz * ( nvP.y / max( nvS.y, .2 ) );
-    float nvM = smoothstep( .48, .72, nvN( vec3( nvQ * .85 + vec2( nvT * .035 ), 7.0 ) ) );
-    gl_FragColor.rgb *= mix( vec3( 1.0 ), mix( vec3( .90, .94, 1.0 ), vec3( 1.24, 1.13, .93 ), nvM ), uNev[ 17 ] );
+    vec3 nvP = vNevP - nvC; vec2 nvQ = vNevP.xz - nvS.xz * ( nvP.y / max( nvS.y, .2 ) );
+    float nvM = smoothstep( .48, .72, nvN( vec3( nvQ * .85 + vec2( nvT * .018 ), 7.0 ) ) );
+    gl_FragColor.rgb *= mix( vec3( 1.0 ), mix( vec3( .90, .94, 1.0 ), vec3( 1.17, 1.08, .92 ), nvM ), uNev[ 17 ] );
     float nvF = smoothstep( 2.5, 15.0, dot( - nvP.xz, normalize( vNevD.xz ) ) ) * uNev[ 7 ];
     float nvK = 1.0 - ( 1.0 - ( 1.0 - exp( - nvA * uNev[ 0 ] ) ) ) * ( 1.0 - nvF );
     float nvB = ( 1.0 - exp( - nvR * uNev[ 18 ] ) );
     gl_FragColor.rgb = mix( gl_FragColor.rgb, nvCor, nvK );
     gl_FragColor.rgb += nvLuz * nvB * ( 1.0 - gl_FragColor.rgb * .6 );
+    gl_FragColor.rgb = min( gl_FragColor.rgb, .8 + ( gl_FragColor.rgb - .8 ) * .5 );   // o feixe não estoura a pele (portão PELE ESTOURADA)
   }
 #endif
 `;

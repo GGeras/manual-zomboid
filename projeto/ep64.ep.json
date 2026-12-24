@@ -25,10 +25,10 @@
   ]
  ],
  "pausas": [
-  0.9,
+  1.3,
   0.8,
   1.1,
-  1.2,
+  1.5,
   0.8,
   0.8,
   1.1,
@@ -167,14 +167,14 @@
    "é a própria mesa em que ele trabalha: um pé da mesa cruza a bota (1 de 60 raios)"
   ],
   [
-   34.8,
-   43.4,
+   34.0,
+   42.1,
    "PISCA: Mesh(PlaneGeometry, MeshLambertMaterial) mudou",
    "luz da fogueira do jogo acesa tremulando no chão"
   ],
   [
-   34.8,
-   43.4,
+   34.0,
+   42.1,
    "PISCA: camping_01_5 mudou",
    "a própria fogueira do jogo acesa: a chama se mexe"
   ],
@@ -221,8 +221,8 @@
    "a própria mesa tapa só os pés (T7); rosto, mãos e tigela livres"
   ],
   [
-   67.3,
-   80.1,
+   65.3,
+   77.4,
    "PISCA: Mesh(PlaneGeometry, MeshLambertMaterial) mudou",
    "água do rio do mapa em movimento, no canto da T9"
   ],

@@ -79,8 +79,8 @@ tamanhoReal({ mushroomgeneric1: .16, mushroomgeneric1_hand: .16, mushroomgeneric
   dandelion_ground: .3, flatstone: .36, stone: .24, pinecone: .12, mug_metal: .13, cookingpotforgedground: .36 });
 mundoDoJogo(MAPA.C.G, CENA.objetos, catalogo);
 cenario(MAPA.C.G);
-// sol filtrado: fraco às 8 h, dentro da neblina, e ganhando força até as 10 h, quando ela abre (NEVOA.abre)
-luz({ metade: 14, estacao: 'outono', sol: .3, solForte: true, ganho: 1.36 });
+// sol filtrado pela bruma: sombra macia (portão da luz: em neblina, sombra ≥ 0,9 do chão); quem traz o sol é o feixe entre as copas (nevoa3d)
+luz({ metade: 14, estacao: 'outono', sol: .3, solForte: true, ganho: 1.2 });
 // ---------- vida ao fundo ----------
 const COELHO = bichoDoJogo('A_rabbit');
 umaLuz(COELHO); sombras(COELHO);
@@ -137,8 +137,8 @@ const colhe = (lf, f, E, alvo, uid, q, seta = 0, fim = 26) => { ALVO = lf >= set
 
 const TOMADAS = [
   // T0 gancho: procura e colhe; a câmera chega da mata até perto
-  (lf, f, len, c) => { hora(8, 8.05); cena(); mostra('l46', false); mostra('c4', false); colhe(lf, f, E0, C1, 'l45', palavra(0, 'cogumelo'), 10, 44);
-    const k = sm(lf / 150); nevoa(f, .2, E0.p); camera(c, lerp(E0.p.x - 1.2, E0.p.x, k), lerp(E0.p.z - 1.2, E0.p.z + .2, k), lf < 30 ? lerp(ME * 1.5, ME * 1.42, lf / 30) : zoom(lf - 30, 90, ME * 1.42, ME * .95)); },
+  (lf, f, len, c) => { hora(8, 8.05); cena(); mostra('l46', false); mostra('c4', false); colhe(lf, f, E0, C1, 'l45', palavra(0, 'cogumelo'), -3, 44);
+    const k = sm(lf / 150); nevoa(f, .2, E0.p); camera(c, lerp(E0.p.x - 1.2, E0.p.x, k), lerp(E0.p.z - 1.2, E0.p.z + .2, k), zoom(lf, 118, ME * 1.29, ME * .95)); },
   // T1: no toco, troca um tipo por outro
   (lf, f, len, c) => { hora(8.1, 8.15); const q1 = Math.max(22, palavra(1, 'olhar') + 8), q2 = palavra(1, 'tipos');
     cena('t5', 't7', ...(lf >= q1 ? ['t1'] : []), ...(lf < q2 ? ['t4'] : []));
@@ -165,7 +165,7 @@ const TOMADAS = [
   (lf, f, len, c) => { hora(9.2, 9.4); cena('mcesta', 'mc4', 'mc1');
     seq(lf, f, P5, FRENTE, [[0, 'Read:book', { vel: .7, q0: 20, loop: true }]], { novo: true, semGesto: true, semGiro: true });
     maos({ L: 'magazine' }); som('player_reading_book_page_flip_01', { q: 124, causa: 'S', motivo: 'vira a página', db: -18 });
-    nevoa(f, .14, P5); camera(c, P5.x, P5.z, zoom(lf, len, FE * 1.25, FE)); },
+    nevoa(f, .05, P5); camera(c, P5.x, P5.z, zoom(lf, len, FE * 1.25, FE)); },
   // T6: do alto: tira da cesta, vê e devolve
   (lf, f, len, c) => { hora(9.45, 9.5); const q1 = Math.max(34, palavra(6, 'venenoso')), q2 = palavra(6, 'guardados');
     cena('mcesta', 'mc4', 'mrev1', ...(lf < q1 || lf >= q2 - 20 ? ['mc1'] : []));
@@ -198,5 +198,5 @@ const TOMADAS = [
     nevoa(f, .1, MESA); camera(c, MESA.x + .2, MESA.z + .1, lf < len - 70 ? zoom(lf, len - 70, FE * 1.47, FE * 1.36) : lerp(FE * 1.36, AB * 1.3, sm((lf - len + 70) / 66))); },
 ];
 const F0 = window.__CUTS[0], F1 = window.__CUTS[10];   // a manhã abre do começo ao fim do vídeo
-rodar(TOMADAS.map(fn => (lf, f, len, c) => { ALVO = null; aceno(); fn(lf, f, len, c); FOLHAS(f, S.g.position); }), { depois: f => { if (NEVOA) { const [k, p] = NEVOA, a = sm((f - F0) / (F1 - F0)); nevoa3d(f, { k: k * 2.6, centro: p, h: lerp(.75, .5, a), limpo: 2.4, longe: lerp(.62, .34, a), manchas: lerp(.6, .9, a), feixe: lerp(.11, .14, a) }); } SETA(...(ALVO || [null, 0])); }, antes: f => { nevoa3d(f, null); luzOpcoes().sol = lerp(.34, .58, sm((f - F0) / (F1 - F0))); COELHO.visible = false; MAPA.atualizar?.(f); CL2.vento(f, .7, { C: [MAPA.C, MAPA.lugar].filter(Boolean), nuvens: false }); } });
+rodar(TOMADAS.map(fn => (lf, f, len, c) => { ALVO = null; aceno(); fn(lf, f, len, c); FOLHAS(f, S.g.position); }), { depois: f => { if (NEVOA) { const [k, p] = NEVOA, a = sm((f - F0) / (F1 - F0)); nevoa3d(f, { k: k * 2.8, centro: p, h: lerp(.75, .5, a), limpo: 2.4, longe: lerp(.62, .34, a), manchas: lerp(.6, .9, a), feixe: lerp(.11, .14, a) }); } SETA(...(ALVO || [null, 0])); }, antes: f => { nevoa3d(f, null); luzOpcoes().sol = lerp(.16, .18, sm((f - F0) / (F1 - F0))); COELHO.visible = false; MAPA.atualizar?.(f); CL2.vento(f, .7, { C: [MAPA.C, MAPA.lugar].filter(Boolean), nuvens: false }); } });
 window.__E64 = { TIG, REV, TRAB, CESTA, T1A, T1B, C1, C2, C8, P, porUid, THREE, S, scene, PZ, MAPA, E0, E1, E2, E8, MESA };
