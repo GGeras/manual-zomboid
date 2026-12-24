@@ -68,6 +68,12 @@
  },
  "aceitos": [
   [
+   49.0,
+   49.3,
+   "ESCALA FORA DO JOGO: personagem",
+   "o portão mede a malha inteira: nesse quadro a mão ainda está erguida com a lata, acima da cabeça; o corpo não mudou de tamanho"
+  ],
+  [
    7,
    8.2,
    "EXPRESSÃO CURTA: duvida na T0",
@@ -93,7 +99,7 @@
   ],
   [
    21,
-   54,
+   70.2,
    "PISCA: location_restaurant_pizzawhirled",
    "é o vapor da panela passando na frente da parede"
   ],

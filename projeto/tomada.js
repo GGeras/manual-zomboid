@@ -622,8 +622,8 @@ const posTudo = h => { vesteRoupa(); const luta = emLuta(h); const T = Q, E = T 
   const m0 = maosAntes(h); posIK(h); segue(h.pz.bones, 'L'); segue(h.pz.bones, 'R'); gestoPose(h); emPe(h); if (!luta) { mostraPose(h); inclinaItem(h); pontaDoItem(h); bolsaPende(h); if (!(Q && Q._mostra && Q._mostra.w >= .999)) flanco(h); assentaPeixe(h); mostraItem(h); rostoLivre(h); afastaRosto(h); }
   maoSuave(h, AC, m0); if (REC && REC.falta) { const m1 = maosAntes(h); if (!luta) { rostoLivre(h); afastaRosto(h); } for (const L of ['L', 'R']) { const b = h.pz.bones['Bip01_' + L + '_Hand']; REC.falta[L] = { d: wpos(h.pz.bones, b.name).sub(m1[L].p), q: wq(b).multiply(m1[L].q.clone().invert()) }; } }
   if (!luta) { punhoNatural(h); mostraItem(h); } if (!luta && !(Q && Q._acena)) { rostoLivre(h); afastaRosto(h); }   // 22/12: a média das mãos (maoSuave) gira o punho depois do item deitado: limita a dobra e deita o item na pose final
-  pegaFim(h); emPe(h); caiPose();
-  APOS.forEach(f => f(h)); };
+  pegaFim(h); caiPose();
+  APOS.forEach(f => f(h)); emPe(h); };
 // expr({ olha: obj | Vector3 | 'camera' | null, peso = .75, respira = true }): troca o olhar automático neste quadro (olha: null = sem olhar)
 export function expr(o = {}) { const T = ctxT(); T._exprO = o; if ('olha' in o) T._olharEP = o.olha ? { alvo: o.olha, w: o.peso ?? .75 } : { alvo: null, w: 0 }; }
 

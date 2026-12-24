@@ -1,0 +1,39 @@
+// firme.js (24/12, EP64, Bruno: "cabeça e braços muito soltos e bugados") — CORPO FIRME: a pose final de cabeça, tronco e braços é a do clipe do
+// jogo, sem os empurrões automáticos do kit (olhar, mão longe do rosto, tronco dobrado até o alvo), que somados viravam o braço até 107° num quadro
+// e a cabeça a 93° do corpo. Ficam do kit só as pernas (pé preso no chão). Por cima do clipe entra uma coisa: a mão chega ao alvo no contato, por um
+// deslocamento fixo com rampa longa. O alvo tem de estar perto de onde a mão do clipe cai (≤ 22 cm; maoEm): longe = mover o corpo ou o objeto.
+// Uso no episódio:  import { firme, contatos } from './firme.js'; firme({ s_lootmid: 3, s_lootlow: 3 });   // uma vez; número = média de ±n quadros no clipe
+//                   em cada quadro: contatos([{ q, clip, mao, alvo, antes: 14, fica: 3, depois: 12 }], lf)
+import { THREE, PZ, S, U } from './engine.js';
+import { ik, gira } from './empunhar.js';
+import MODELS from './assets/pz/models.js';
+import { aposPose, maoEm } from './tomada.js';
+const sm = t => { t = U.clamp(t); return t * t * (3 - 2 * t); }, PERNA = /Thigh|Calf|Foot|Toe/, _a = new THREE.Vector3(), wp = (B, n) => new THREE.Vector3().setFromMatrixPosition(B[n].matrixWorld), wq = b => b.getWorldQuaternion(new THREE.Quaternion());
+let CT = [], LF = 0, DENTRO = false; const AVISO = new Set();
+export function contatos(l, lf) { CT = l; LF = lf; }
+const pesa = c => sm((LF - (c.q - (c.antes ?? 14))) / (c.antes ?? 14)) * sm((c.q + (c.fica ?? 3) + (c.depois ?? 12) - LF) / (c.depois ?? 12));
+const pose = h => { if (DENTRO || h !== S || !h.clip) return; const B = h.pz.bones, G = [];
+  for (const n in B) if (PERNA.test(n)) G.push([B[n], B[n].quaternion.clone(), B[n].position.clone()]);
+  const pc = h.posClip; DENTRO = true; h.posClip = null; try { PZ.sync(h); } finally { h.posClip = pc; DENTRO = false; }
+  for (const [b, q, p] of G) { b.quaternion.copy(q); b.position.copy(p); } for (const b of h.pz.order) if (PERNA.test(b.name)) { b.updateMatrix(); b.matrixWorld.multiplyMatrices(b.parent.matrixWorld, b.matrix); }
+  for (const c of CT) { const w = pesa(c); if (w <= .001) continue; const L = c.mao, nat = maoEm(c.clip, h.g.position, h.g.rotation.y, L); if (!nat) continue; const d = _a.copy(c.alvo).sub(nat);
+    if (d.length() > .22 && !AVISO.has(c.clip + L + c.q)) { AVISO.add(c.clip + L + c.q); console.warn('FIRME: alvo longe da mão', c.clip, d.length().toFixed(2), 'm'); }
+    const hb = B['Bip01_' + L + '_Hand'], q0 = wq(hb), T = wp(B, hb.name).addScaledVector(d, w);
+    // alcance macio: o braço que chega a ficar reto dobra o cotovelo 10–12° num quadro só; perto do limite a mão desacelera (até 98,5% do braço)
+    const om = wp(B, 'Bip01_' + L + '_UpperArm'), co = wp(B, 'Bip01_' + L + '_Forearm'), h0 = wp(B, hb.name), R = om.distanceTo(co) + co.distanceTo(h0), r0 = Math.max(.93 * R, h0.distanceTo(om)), rm = Math.max(.985 * R, r0 + .002), r = T.distanceTo(om);
+    if (r > r0) T.sub(om).multiplyScalar((r0 + (rm - r0) * (1 - Math.exp(-(r - r0) / (rm - r0)))) / r).add(om);
+    ik(B, L, T, co.sub(om));
+    gira(hb, q0.multiply(wq(hb).invert())); } };
+// punho: a mão do jogo rodopia ao mexer nas coisas (até 41° num quadro): o giro dela em volta da média do clipe fica em `amp`.
+// O clipe é trocado na memória da página (não por AJUSTE_CLIP): na passagem de um clipe para outro o motor lê o clipe cru, e o punho saltava até 70° no quadro da troca
+const FEITO = new Set(), QN = () => new THREE.Quaternion();
+const mediaQ = (r, i, n) => { const nr = r.length / 4, c = QN().fromArray(r, i * 4), a = QN(), q = QN().set(0, 0, 0, 0);
+  for (let k = -n; k <= n; k++) { const w = n + 1 - Math.abs(k); a.fromArray(r, Math.max(0, Math.min(nr - 1, i + k)) * 4); const s = a.dot(c) < 0 ? -w : w; q.set(q.x + a.x * s, q.y + a.y * s, q.z + a.z * s, q.w + a.w * s); } return q.normalize(); };
+function trata(nome, n, amp) { const c = MODELS.clips[nome]; if (!c || FEITO.has(nome)) return; FEITO.add(nome); const b = {};
+  for (const o in c.b) { const d = c.b[o], nr = d.r.length / 4, nt = d.t.length / 3, r = d.r.slice(), t = d.t.slice();
+    if (n) { for (let i = 1; i < nr - 1; i++) mediaQ(d.r, i, n).toArray(r, i * 4);
+      for (let i = 1; i < nt - 1; i++) for (let e = 0; e < 3; e++) { let s = 0, p = 0; for (let k = -n; k <= n; k++) { const w = n + 1 - Math.abs(k); s += d.t[Math.max(0, Math.min(nt - 1, i + k)) * 3 + e] * w; p += w; } t[i * 3 + e] = s / p; } }
+    if (amp && /_[LR]_Hand$/.test(o)) { const m = mediaQ(r, nr >> 1, nr); for (let i = 0; i < nr; i++) { const q = QN().fromArray(r, i * 4); if (q.dot(m) < 0) q.set(-q.x, -q.y, -q.z, -q.w); m.clone().slerp(q, amp).toArray(r, i * 4); } }
+    b[o] = { ...d, r, t }; }
+  MODELS.clips[nome] = { ...c, b }; }
+export function firme(suave = {}, amp = {}) { for (const n in { ...suave, ...amp }) { if (!MODELS.clips[n]) throw new Error('firme: carregar o clipe antes: ' + n); trata(n, suave[n] || 0, amp[n]); } aposPose(pose); }
