@@ -27,7 +27,7 @@ Os fatos (`pipeline/fatos.json`) são GERADOS a partir de `info-validada/` — n
 - Áudio: voz acima de tudo; música ambiente do jogo a −33 LUFS (final −16 LUFS, `canal/padrao-audio.md`) com queda sob a voz; sons do jogo com queda sob a voz; **som nunca atravessa a troca de cena** (corta com fade; `"livre": true` libera); volume final −14 LUFS.
 - Música: `assets/music/aprovadas.json` — o build avisa se a faixa ainda não foi ouvida/aprovada pelo Jose.
 - Capa: quadro limpo da cena + EP + título de 3 linhas + gancho + logo, em 3 opções de quadro.
-- Publicação: YouTube Shorts, Reels, TikTok + roteiro + legendas `.srt` (subir na plataforma; não queimar no vídeo, os títulos já fazem esse papel).
+- Publicação: YouTube Shorts (com descrição e tags), Reels, TikTok + legendas `.srt` (subir na plataforma; não queimar no vídeo, os títulos já fazem esse papel).
 
 ## Modelos ORIGINAIS do jogo (v4, 15/11/2026) — obrigatório do vídeo 11 em diante
 Regra do Jose: referência sempre da pasta `media` do jogo (`C:\Program Files (x86)\Steam\steamapps\common\ProjectZomboid\media`), quanto mais fiel melhor.

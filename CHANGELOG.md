@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-24 · bruno (Claude) · Publicação, pedido do Bruno: do EP64 em diante o YouTube ganha descrição nova e tags (`post.youtube` no ep.json; o final confere antes de renderizar). `instrucoes.txt` só com o que se posta: saíram a narração e o texto do ElevenLabs.
 - 2026-12-24 · bruno (Claude) · EP63, final: voz do Tygas (ElevenLabs), tempos medidos palavra a palavra, entardecer com a forja acesa, pó na janela e capa v5. `voz_pausas.py` confere cada corte pela palavra ouvida (a pausa caía antes de "E agora?"); capa: acento da 2ª linha não encosta na 1ª.
 - 2026-12-24 · bruno (Claude) · EP63, prévia 4, pedido do Bruno: cabeça, pescoço, tronco e quadril sem tranco do começo ao fim. Kit (EP ≥ 63): `cabecaViva`, `quadrilMacio`, `inclinaJunto`; portões novos `CABEÇA AOS TRANCOS` e `QUADRIL AOS TRANCOS` (P37). Achados dos 4 revisores corrigidos em um lote: martelo baixo na mão, pinça ao longo da bigorna, carvão e revista guardados, sangue solto na T8 (motor: `gotas`), números da virada maiores, ficha da receita na palavra, sons de revista e passos. Luz de entardecer (17 h 57 → 18 h 40), sol mais fraco e forja clareando o chão (`lampiao` com `brasa`).
 - 2026-12-24 · bruno (Claude) · EP63, prévia 3, pedido do Bruno: movimento de 17 a 21 s refeito, luz de fim de tarde (sol de lado) e objetos na proporção do corpo. Kit: `TAM_REAL` e `mundoDoJogo(…, { real: true })`; 70 tamanhos novos em `tamanho_jogo.json`.
