@@ -14,6 +14,11 @@ export function contatos(l, lf) { CT = l; LF = lf; }
 // cabeça: UM desvio pequeno e lento por cima do clipe, nunca grudado no alvo. cabeca([{ de, ate, alvo, max: graus, cima: graus, rampa: 16 }]) por quadro
 export function cabeca(l) { CAB = l; }
 const pesa = c => sm((LF - (c.q - (c.antes ?? 14))) / (c.antes ?? 14)) * sm((c.q + (c.fica ?? 3) + (c.depois ?? 12) - LF) / (c.depois ?? 12));
+// item na mão: o osso do item (Prop1/Prop2) tem movimento próprio no clipe e, com o punho amortecido, o cabo se soltava até 5 cm dos dedos. A origem da
+// malha (o cabo) fica sempre entre os dedos; o giro continua o do clipe. firme(suave, amp, ['item', ...]) diz quais
+let PRESOS = []; const PALMA = new THREE.Vector3(.062, 0, 0);
+const segura = h => { for (const [p, l] of [['Bip01_Prop1', 'R'], ['Bip01_Prop2', 'L']]) for (const g of h.pz.bones[p].children) { if (!PRESOS.includes(g.userData.maoItem)) continue;
+  g.updateMatrixWorld(true); const me = g.children[0], b = me.userData.base0 ??= me.position.clone(); me.position.copy(g.worldToLocal(h.pz.bones['Bip01_' + l + '_Hand'].localToWorld(PALMA.clone()))).add(b); me.updateMatrixWorld(true); } };
 const pose = h => { if (DENTRO || h !== S || !h.clip) return; const B = h.pz.bones, G = [];
   for (const n in B) if (PERNA.test(n)) G.push([B[n], B[n].quaternion.clone(), B[n].position.clone()]);
   const pc = h.posClip; DENTRO = true; h.posClip = null; try { PZ.sync(h); } finally { h.posClip = pc; DENTRO = false; }
@@ -29,7 +34,8 @@ const pose = h => { if (DENTRO || h !== S || !h.clip) return; const B = h.pz.bon
     const om = wp(B, 'Bip01_' + L + '_UpperArm'), co = wp(B, 'Bip01_' + L + '_Forearm'), h0 = wp(B, hb.name), R = om.distanceTo(co) + co.distanceTo(h0), r0 = Math.max(.93 * R, h0.distanceTo(om)), rm = Math.max(.985 * R, r0 + .002), r = T.distanceTo(om);
     if (r > r0) T.sub(om).multiplyScalar((r0 + (rm - r0) * (1 - Math.exp(-(r - r0) / (rm - r0)))) / r).add(om);
     ik(B, L, T, co.sub(om));
-    gira(hb, q0.multiply(wq(hb).invert())); } };
+    gira(hb, q0.multiply(wq(hb).invert())); }
+  segura(h); };
 // punho: a mão do jogo rodopia ao mexer nas coisas (até 41° num quadro): o giro dela em volta da média do clipe fica em `amp`.
 // O clipe é trocado na memória da página (não por AJUSTE_CLIP): na passagem de um clipe para outro o motor lê o clipe cru, e o punho saltava até 70° no quadro da troca
 const FEITO = new Set(), QN = () => new THREE.Quaternion();
@@ -42,4 +48,4 @@ function trata(nome, n, amp) { const c = MODELS.clips[nome]; if (!c || FEITO.has
     if (amp && /_[LR]_Hand$/.test(o)) { const m = mediaQ(r, nr >> 1, nr); for (let i = 0; i < nr; i++) { const q = QN().fromArray(r, i * 4); if (q.dot(m) < 0) q.set(-q.x, -q.y, -q.z, -q.w); m.clone().slerp(q, amp).toArray(r, i * 4); } }
     b[o] = { ...d, r, t }; }
   MODELS.clips[nome] = { ...c, b }; }
-export function firme(suave = {}, amp = {}) { for (const n in { ...suave, ...amp }) { if (!MODELS.clips[n]) throw new Error('firme: carregar o clipe antes: ' + n); trata(n, suave[n] || 0, amp[n]); } aposPose(pose); }
+export function firme(suave = {}, amp = {}, itens = []) { PRESOS = itens; for (const n in { ...suave, ...amp }) { if (!MODELS.clips[n]) throw new Error('firme: carregar o clipe antes: ' + n); trata(n, suave[n] || 0, amp[n]); } aposPose(pose); }

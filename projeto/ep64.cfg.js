@@ -100,7 +100,7 @@ window.EP = {
     // T9 (B): quem já começa sabendo: a profissão e os dois traços, um por palavra, com o ícone do jogo; no fim os dois venenosos
     tira(9, b(9, { n: 'profession_parkranger2', titulo: 'AO CRIAR O PERSONAGEM', cor: V, at: na(9, 'Pegue') }, [
       { frase: `<div style="display:flex;align-items:center;gap:16px">${Q.img('profession_parkranger2', 52)}<div>PROFISSÃO GUARDA FLORESTAL</div></div>`, cor: V, fs: 36, at: na(9, 'Guarda') },
-      { frase: 'OU UM TRAÇO DELE', cor: B, fs: 30, at: na(9, 'traço') },
+      { frase: 'OU UM TRAÇO (CARACTERÍSTICA)', cor: B, fs: 30, at: na(9, 'traço') },
       { cel: [{ n: 'trait_herbalist', lab: 'TRAÇO', val: 'HERBALISTA', cor: V, borda: V, at: na(9, 'Herbalista') }, { n: 'trait_wildernessknowledge', lab: 'TRAÇO', val: 'SOBREVIVENCIALISTA', cor: V, borda: V, at: na(9, 'Sobrevivencialista') }], max: 375 },
       { frase: `<div style="display:flex;align-items:center;gap:12px">${comCaveira(COG, 52)}<div>COGUMELO E</div>${comCaveira('Item_HollyBerries', 52)}<div>FRUTO VENENOSO</div></div>`, cor: X, fs: 34, at: na(9, 'cogumelo') }]));
     // T10 (C): a regra

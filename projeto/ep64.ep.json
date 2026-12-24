@@ -212,6 +212,12 @@
    null,
    "MÃO NO ROSTO: T9 mão",
    "clipe do próprio jogo (s_forage): agachado procurando no chão, a mão passa perto do rosto na tela (igual a T0, T2 e T8)"
+  ],
+  [
+   null,
+   null,
+   "MÃO NO ROSTO: T9 item",
+   "23 cm em vez de 24 por 3 quadros, enquanto ele se levanta com a baga na mão; o rosto fica livre"
   ]
  ]
 }
