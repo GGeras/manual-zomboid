@@ -182,7 +182,7 @@ const TOMADAS = [
     nevoa(f, .12, E8.p); camera(c, E8.p.x, E8.p.z + .1, zoom(lf, len, ME * 1.14, ME * .9)); },
   // T9: chega ao pé do azevinho, procura no chão, pega a baga e se levanta olhando para ela
   (lf, f, len, c) => { hora(9.87, 9.92); cena('bag1'); mostra('l320', false); const q = palavra(9, 'Eles') + 4, t = q + 6; ALVO = lf >= q - 130 && lf < q - 24 ? [porUid('bag1'), lf - q + 130] : null;
-    seq(lf, f, E9.p, E9.ry, [[0, 's_idle', { loop: true }], [6, 'Forage', { vel: .8, q0: CHAO.L[0] - (q - 6) * .8, mis: 64, loop: true, cima: 14 }], [t, 'Loot:low', { vel: .8, q0: 24, mis: 12 }], [q + 30, 's_read', { vel: .3, q0: 60, mis: 20, loop: true }]], { novo: true, semGesto: true, semGiro: true });
+    seq(lf, f, E9.p, E9.ry, [[0, 's_idle', { loop: true }], [6, 'Forage', { vel: .8, q0: CHAO.L[0] - (q - 6) * .8, mis: 64, loop: true, cima: 14 }], [t, 'Loot:low', { vel: .8, q0: 24, mis: 12 }], [q + 28, 's_read', { vel: .3, q0: 60, mis: 28, loop: true }]], { novo: true, semGesto: true, semGiro: true });
     if (lf >= q) mostra('bag1', false); maos({}, [{ q, mao: 'L', pega: 'hollyberries_ground' }]);
     [60, 190].forEach(k => som('bushes1', { q: k, causa: 'S', motivo: 'a mão afasta as folhas', db: -22 }));
     nevoa(f, .12, E9.p); camera(c, E9.p.x + .3, E9.p.z + .1, zoom(lf, len, FE * 1.2, FE * 1.12)); },
