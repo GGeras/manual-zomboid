@@ -167,7 +167,7 @@ function film(cfg) {
         if (r.dirty) { r.ops.sort((a, b) => a.f - b.f || a.n - b.n); r.dirty = false; }
         let v = r.ops[0].on === false;
         for (let i = 0; i < r.ops.length && r.ops[i].f <= fr; i++) v = r.ops[i].on;
-        if (v !== r.last) { r.last = v; el.style.visibility = v ? '' : 'hidden'; } }); }
+        if (v !== r.last) { r.last = v; el.style.visibility = v ? '' : 'hidden'; if (el.dataset && el.dataset.cresce) el.style.position = v ? '' : 'absolute'; } }); }
     return r;
   };
   const vop = (T, f, on) => T.forEach(e => { const r = vis(e); r.ops.push({ f: q(f), on, n: r.n++ }); r.dirty = true; });
