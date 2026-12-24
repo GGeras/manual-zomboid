@@ -1,11 +1,12 @@
 // EP 64 — Cogumelo venenoso: 4 em 10 — cenas 3D. Roteiro: roteiros/ep64-cogumelo-venenoso.md; decupagem: ep64.tomadas.json (10 tomadas).
 // Lugar: a floresta do Sandbox, manhã de outono. Canteiro (T0, T8), toco (T1), outro canteiro (T2), tronco do acampamento (T3) e mesa (T4–T7, T9).
 // Na mesa ele fica na ponta esquerda, de 3/4 para a câmera: o tampo sai para a direita do quadro e nada tapa o corpo.
+import { nevoa3d } from './nevoa.js';   // antes do engine: troca o trecho de neblina dos materiais antes de compilar
 import { THREE, PZ, S, scene, U } from './engine.js';
-import { camOn, sombras, umaLuz, neblina } from './cenarios.js';
+import { camOn, sombras, umaLuz } from './cenarios.js';
 import { aberturaFogueira, prepararAbertura, setaObjeto } from './animacoes.js';
 import { montarSandbox } from './cena.js';
-import { rodar, palavra, cabe, prepara, seq as seqKit, maos, hora, luz, som, cenario, junto, sm, mundoDoJogo, bichoDoJogo, poe, aceno, encosta, PLANO } from './tomada.js';
+import { rodar, palavra, cabe, prepara, seq as seqKit, maos, hora, luz, som, cenario, junto, sm, mundoDoJogo, bichoDoJogo, tamanhoReal, luzOpcoes, poe, aceno, encosta, PLANO } from './tomada.js';
 import { passa } from './passante.js';
 import { firme, contatos, cabeca } from './firme.js';
 import * as CL2 from './extra/clima2.js';
@@ -69,15 +70,17 @@ const P = (x, z, y = 0) => new THREE.Vector3(X0 + x + .5, y, Z0 + z + .5);   // 
   b3.updateMatrixWorld(true); const cx = new THREE.Box3().setFromObject(b3), topo = cx.max.y; b3.userData.tile = 'carpentry_01_24'; b3.userData.h = topo; window.__mesa = cx;
   MAPA.C.G.children.forEach(o => { if (/^(m[a-z]|l9$|l10$)/.test(o.userData.uid || '') && o.position.y > .5) o.position.y += topo - TAMPO; }); }
 const porUid = uid => MAPA.C.G.children.find(o => o.userData.uid === uid);
-porUid('bag1').scale.setScalar(1.5);   // mesma medida da que vai para a mão (o osso da mão está na escala 1,5)
 ['mc4', 'mc1'].forEach(u => { porUid(u).userData.dentro = 'gardenbasket_ground'; }); Object.assign(porUid('mtc').userData, { dentro: 'bowlground', semApoio: true }); ['t1', 't4', 't5', 't7'].forEach(u => { porUid(u).userData.semApoio = true; });   // na cesta; no toco (vegetação: a sonda não mede o topo)
 await PZ.addModelos((await import('./assets/pz/itens/Food.js')).default);
 await PZ.addModelos((await import('./assets/pz/itens/RecipeResource.js')).default);
 umaLuz(MAPA.C.G); sombras(MAPA.C.G); sombras(S.g); umaLuz(S.g);
+// medidas de verdade para o corpo dele (m): no jogo o item miúdo é exagerado (cogumelo na mão 32 cm, revista fechada 51 cm)
+tamanhoReal({ mushroomgeneric1: .16, mushroomgeneric1_hand: .16, mushroomgeneric4: .15, mushroomgeneric4_hand: .15, mushroomgeneric5: .17, mushroomgeneric7: .14, hollyberries_ground: .2, survivalmag1: .3, magazine: .4,
+  dandelion_ground: .3, flatstone: .36, stone: .24, pinecone: .12, mug_metal: .13, cookingpotforgedground: .36, gardenbasket_ground: .42 });
 mundoDoJogo(MAPA.C.G, CENA.objetos, catalogo);
 cenario(MAPA.C.G);
-// neblina: quase sem sol direto (sombra de sol só com céu limpo)
-luz({ metade: 14, estacao: 'outono', sol: .1, solForte: true, ganho: 1.25 });
+// sol filtrado: fraco às 8 h, dentro da neblina, e ganhando força até as 10 h, quando ela abre (NEVOA.abre)
+luz({ metade: 14, estacao: 'outono', sol: .3, solForte: true, ganho: 1.36 });
 // ---------- vida ao fundo ----------
 const COELHO = bichoDoJogo('A_rabbit');
 umaLuz(COELHO); sombras(COELHO);
@@ -124,7 +127,7 @@ const seq = (lf, f, p, ry, segs, o) => { contatos(segs.filter(([, n, op]) => /^L
   cabeca(segs.map(([t, n, op], k) => /^(Loot|Craft)/.test(n) && op.alvo ? { de: k ? t : -99, ate: segs[k + 1] ? segs[k + 1][0] + 8 : 9999, alvo: op.alvo, max: 28 } : op.cima ? { de: t, ate: segs[k + 1] ? segs[k + 1][0] + 8 : 9999, cima: op.cima } : null).filter(Boolean));
   return seqKit(lf, f, p, ry, segs, { ...o, semExpr: true }); };
 let NEVOA = null;   // desenhada uma vez por quadro em `depois`: dentro da tomada, o ensaio do kit a repetia centenas de vezes (30 s no 1º quadro)
-const nevoa = (f, k, p) => { NEVOA = [k, { at: [p.x, 1, p.z], raio: 520 }]; };
+const nevoa = (f, k, p) => { NEVOA = [k, p]; };
 // procurar e colher (T0, T2, T8): agachado o tempo todo; em `q` a mão direita pega o cogumelo do chão
 const colhe = (lf, f, E, alvo, uid, q, seta = 0, fim = 26) => { ALVO = lf >= seta && lf < q - fim ? [porUid(uid), lf - seta] : null;   // assunto pequeno no chão: seta até a mão chegar (K6)
   const t = q + 6;
@@ -194,5 +197,6 @@ const TOMADAS = [
     if (lf >= tm) aceno();
     nevoa(f, .1, MESA); camera(c, MESA.x + .2, MESA.z + .1, lf < len - 70 ? zoom(lf, len - 70, FE * 1.47, FE * 1.36) : lerp(FE * 1.36, AB * 1.3, sm((lf - len + 70) / 66))); },
 ];
-rodar(TOMADAS.map(fn => (lf, f, len, c) => { ALVO = null; aceno(); fn(lf, f, len, c); FOLHAS(f, S.g.position); }), { depois: f => { if (NEVOA) { neblina(f, ...NEVOA); const n = document.querySelector('#gl ~ div > canvas'); if (n) n.dataset.nevoa = f + JSON.stringify(NEVOA); } SETA(...(ALVO || [null, 0])); }, antes: f => { COELHO.visible = false; MAPA.atualizar?.(f); CL2.vento(f, .7, { C: [MAPA.C, MAPA.lugar].filter(Boolean), nuvens: false }); } });
+const F0 = window.__CUTS[0], F1 = window.__CUTS[10];   // a manhã abre do começo ao fim do vídeo
+rodar(TOMADAS.map(fn => (lf, f, len, c) => { ALVO = null; aceno(); fn(lf, f, len, c); FOLHAS(f, S.g.position); }), { depois: f => { if (NEVOA) { const [k, p] = NEVOA, a = sm((f - F0) / (F1 - F0)); nevoa3d(f, { k: k * 2.6, centro: p, h: lerp(.75, .5, a), limpo: 2.4, longe: lerp(.62, .34, a), manchas: lerp(.6, .9, a), feixe: lerp(.11, .14, a) }); } SETA(...(ALVO || [null, 0])); }, antes: f => { nevoa3d(f, null); luzOpcoes().sol = lerp(.34, .58, sm((f - F0) / (F1 - F0))); COELHO.visible = false; MAPA.atualizar?.(f); CL2.vento(f, .7, { C: [MAPA.C, MAPA.lugar].filter(Boolean), nuvens: false }); } });
 window.__E64 = { TIG, REV, TRAB, CESTA, T1A, T1B, C1, C2, C8, P, porUid, THREE, S, scene, PZ, MAPA, E0, E1, E2, E8, MESA };
