@@ -65,5 +65,90 @@
   ],
   "sem_sufixo": true
  },
- "aceitos": []
+ "aceitos": [
+  [
+   null,
+   null,
+   "SPRITE PIXELADO: e_stumps_JUMBOXXL_8",
+   "desenho original do jogo (árvore e toco são imagens), de fundo; aumentar seria inventar textura"
+  ],
+  [
+   null,
+   null,
+   "SPRITE PIXELADO: e_stumps_JUMBOXL_11",
+   "desenho original do jogo (árvore e toco são imagens), de fundo; aumentar seria inventar textura"
+  ],
+  [
+   null,
+   null,
+   "SPRITE PIXELADO: e_stumps_JUMBOXL_10",
+   "desenho original do jogo (árvore e toco são imagens), de fundo; aumentar seria inventar textura"
+  ],
+  [
+   null,
+   null,
+   "SPRITE PIXELADO: e_dogwoodJUMBO_1_0",
+   "desenho original do jogo (árvore e toco são imagens), de fundo; aumentar seria inventar textura"
+  ],
+  [
+   null,
+   null,
+   "SPRITE PIXELADO: e_dogwoodJUMBOXL_1_3",
+   "desenho original do jogo (árvore e toco são imagens), de fundo; aumentar seria inventar textura"
+  ],
+  [
+   null,
+   null,
+   "SPRITE PIXELADO: e_americanlindenJUMBOXL_1_9",
+   "desenho original do jogo (árvore e toco são imagens), de fundo; aumentar seria inventar textura"
+  ],
+  [
+   null,
+   null,
+   "MÃO NO ROSTO: T0",
+   "clipe do próprio jogo (s_forage e s_lootlow): agachado, a mão sobe com o cogumelo à altura do peito e fica perto do rosto na tela"
+  ],
+  [
+   null,
+   null,
+   "MÃO NO ROSTO: T2",
+   "clipe do próprio jogo (s_forage e s_lootlow): agachado, a mão sobe com o cogumelo à altura do peito e fica perto do rosto na tela"
+  ],
+  [
+   null,
+   null,
+   "MÃO NO ROSTO: T8",
+   "clipe do próprio jogo (s_forage e s_lootlow): agachado, a mão sobe com o cogumelo à altura do peito e fica perto do rosto na tela"
+  ],
+  [
+   null,
+   null,
+   "PEÇA FALTANDO: Mesa Grande Malfeita (carpentry_01_24) sem carpentry_01_25",
+   "a mesa é um modelo 3D só, com as duas peças juntas (assets/tiles/moveis3d.json, como no EP57)"
+  ],
+  [
+   null,
+   null,
+   "LADO DE USO: T9 carpentry_01_24: lado curto",
+   "ele trabalha na ponta da mesa de propósito: do lado comprido o tampo taparia o corpo ou os itens; a pelve está a 0,30-0,45 m da borda"
+  ],
+  [
+   null,
+   null,
+   "PRIMEIRO PLANO GRANDE: carpentry_01_24 sobre o personagem (1/60",
+   "é a própria mesa em que ele trabalha: um pé da mesa cruza a bota (1 de 60 raios)"
+  ],
+  [
+   34.8,
+   43.4,
+   "PISCA: Mesh(PlaneGeometry, MeshLambertMaterial) mudou",
+   "luz da fogueira do jogo acesa tremulando no chão"
+  ],
+  [
+   34.8,
+   43.4,
+   "PISCA: camping_01_5 mudou",
+   "a própria fogueira do jogo acesa: a chama se mexe"
+  ]
+ ]
 }

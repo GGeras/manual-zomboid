@@ -21,10 +21,9 @@ window.EP = {
   // roupa de mata no outono (P20): touca, gola alta clara, colete de caça laranja, jeans e bota de trilha; terra nos joelhos
   visual: { itens: ['Hat_Beany', 'Jumper_PoloNeck', 'Vest_Hunting_Orange', 'Trousers_Denim', 'Shoes_HikingBoots'],
     gasto: { sujeira: .5 } },
-  vivo: { cor: 1.22, contraste: 1.06, brilho: 1.45 },
   sfxDaCena: true,
   itens: [],
-  vivo: { cor: 1.15, contraste: 1.04, brilho: 1.45 },
+  vivo: { cor: 1.15, contraste: 1.04, brilho: 1.7 },
   OFF: 2.0, cauda: 30,
   pausas: [0.9, 0.8, 1.1, 1.2, 0.8, 0.8, 1.1, 1.2, 0.9, 1.2],
   T: [0.0, 6.59, 12.16, 18.4, 25.75, 32.88, 41.38, 48.63, 55.54, 63.89], END: 70.74,
@@ -77,12 +76,12 @@ window.EP = {
       { rot: 'VIDA', at: na(3, 'vida'), frase: barra('e64v', 'VIDA', R) }]));
     M.kf('#e64v', 'scaleX', [[tv, 1], [tv + 8, 1], [tv + 30, .3, 'softLand']]);
     // T4 (C): o inventário e o nome que o jogo mostra
-    tira(4, b(4, { n: 'ui-jogo/hud/Inventory_On_128', titulo: 'INVENTÁRIO', cor: A, at: na(4, 'inventário') }, [{ frase: `<div style="display:flex;align-items:center;gap:18px">${Q.img(COG, 64)}<div>COGUMELO DESCONHECIDO</div></div>`, cor: A, fs: 42, at: na(4, 'mostra') }]));
+    tira(4, b(4, { n: 'ui-jogo/hud/Inventory_On_128', titulo: 'INVENTÁRIO', cor: A, at: na(4, 'inventário') }, [{ frase: 'SUA LISTA DE ITENS', cor: B, fs: 34, at: na(4, 'inventário') }, { frase: `<div style="display:flex;align-items:center;gap:18px">${Q.img(COG, 64)}<div>COGUMELO DESCONHECIDO</div></div>`, cor: A, fs: 42, at: na(4, 'mostra') }]));
     // T5 (B): a revista e onde ela aparece, um lugar por palavra
-    tira(5, b(5, { n: REV, titulo: 'REVISTA: SOBREVIVÊNCIA NA NATUREZA', cor: V, at: na(5, 'Revista') }, [{ frase: 'ONDE PROCURAR', cor: V, fs: 34, at: na(5, 'Ela') }, { cel: [
+    tira(5, b(5, { n: REV, titulo: 'REVISTA: SOBREVIVÊNCIA NA NATUREZA', cor: V, at: na(5, 'Revista') }, [{ frase: 'LEIA PARA DESCOBRIR', cor: B, fs: 38, at: na(5, 'Revista') }, { frase: 'ONDE PROCURAR', cor: V, fs: 34, at: na(5, 'Ela') }, { cel: [
       { n: REV, lab: 'LIVRARIA', at: na(5, 'livraria') }, { n: REV, lab: 'BIBLIOTECA', at: na(5, 'livraria') + 3 }, { n: REV, lab: 'LOJA DE CAMPING', at: na(5, 'livraria') + 6 }] }]));
     // T6 (B): o nome muda
-    tira(6, b(6, { n: REV, titulo: 'DEPOIS DE LER', cor: X, at: na(6, 'Cogumelo') - 6 }, [{ muda: [{ n: 'Item_MushroomGeneric4', lab: 'COGUMELO', val: 'DESCONHECIDO', at: na(6, 'Cogumelo') - 6 }, { n: CAV, lab: 'COGUMELO', val: 'VENENOSO', cor: X, at: na(6, 'caveira') }] }]));
+    tira(6, b(6, { n: REV, titulo: 'DEPOIS DE LER', cor: X, at: na(6, 'Cogumelo') - 6 }, [{ muda: [{ n: 'Item_MushroomGeneric4', lab: 'COGUMELO', val: 'DESCONHECIDO', at: na(6, 'Cogumelo') - 6 }, { n: CAV, lab: 'COGUMELO', val: 'VENENOSO', cor: X, at: na(6, 'caveira') }] }, { frase: 'VALE PARA OS JÁ GUARDADOS', cor: X, fs: 36, at: na(6, 'guardados') }]));
     // T7 (A): cogumelo → salada (a tigela está na cena); a caveira cai em cima da salada e denuncia
     const tc = na(7, 'caveira');
     tira(7, b(7, { n: 'Item_TZ_CraftSalat', titulo: 'TESTE SEM REVISTA', cor: X, at: na(7, 'cogumelo') }, [{ cel: [

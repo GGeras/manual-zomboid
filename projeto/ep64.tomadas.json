@@ -203,11 +203,6 @@
     {
      "id": "vegetacao.e_stumps_JUMBOXL_11",
      "onde": "chão@21,34"
-    },
-    {
-     "id": "animal.rabbit",
-     "onde": "chão@19,30.5",
-     "estado": "ao fundo, atravessa a mata"
     }
    ],
    "modais": [
@@ -237,7 +232,7 @@
    "derivados": [],
    "transicao": {
     "tipo": "corte",
-    "motivo": "muda o lugar: do canteiro ao toco, com o mesmo cogumelo na mão"
+    "motivo": "muda o lugar: chega ao toco, a 5 m do canteiro, com o mesmo cogumelo na mão"
    },
    "passagem": null,
    "fontes": [],
@@ -914,6 +909,11 @@
      "id": "objeto.lantern_hurricane",
      "onde": "mesa@20.6,16.8",
      "estado": "apagado: é dia"
+    },
+    {
+     "id": "movel.camping_04_112",
+     "onde": "chão@14,17",
+     "estado": "barraca, ao fundo"
     }
    ],
    "modais": [
@@ -1213,18 +1213,9 @@
      "onde": "chão@20.9,28.4"
     },
     {
-     "id": "objeto.mushroomgeneric4",
-     "onde": "chão@20,29.4"
-    },
-    {
      "id": "vegetacao.e_stumps_JUMBOXXL_8",
      "onde": "chão@17,25",
      "estado": "ao fundo"
-    },
-    {
-     "id": "animal.rabbit",
-     "onde": "chão@17,27",
-     "estado": "ao fundo, atravessa a mata"
     }
    ],
    "modais": [
@@ -1390,6 +1381,11 @@
     {
      "id": "objeto.mug_metal",
      "onde": "mesa@21.2,16.8"
+    },
+    {
+     "id": "movel.camping_04_112",
+     "onde": "chão@14,17",
+     "estado": "barraca, ao fundo"
     }
    ],
    "modais": [
