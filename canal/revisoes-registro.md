@@ -217,3 +217,4 @@ Origem: **P** = pedido, **A** = autoanálise.
 | EP63 | Claude | batida no portão soando antes de o portão aparecer (T8) | cena | Batidas só a partir do quadro em que a câmera mostra o portão. |
 | EP63 | Claude | prateleira com vãos contada como 16 móveis repetidos e galão "afundando" nela | motor + portão | O tampo do móvel vazado é a tábua de cima (`cenarios.js`); no `inspect.mjs`, tábuas e colunas da mesma prateleira contam como 1 móvel. |
 | EP63 | Claude | maçarico apagado sobre a mesa de solda | cena | Item que é fonte de luz no jogo não fica de enfeite; trocado por cano. |
+| EP63 | Claude | revista na prateleira e na bancada 28% menor que no jogo (0,442 em vez de 0,61 m) | motor | Medida com `tamanho_jogo.py` nos arquivos do jogo (24/12); martelo, pinça, carvão e revista na mão conferiram. As medidas saem do `tamanho_jogo.json`, não mais do `TAM_MAO`. |
