@@ -59,7 +59,7 @@ export function run(shots) {
       if (typeof ud.assento === 'number') assento = PZ.nadega(h) - ud.assento; }
     // regra 4.6: personagem ATRAVESSANDO móvel (cadeira, poltrona, mesa, bancada…): quadril, peito ou pés dentro da caixa de um móvel do cenário
     // (sentado vale: o quadril fica ACIMA do assento). Caixas dos sprites do jogo (obj/assento) — chão, paredes e placas não entram.
-    if (!MOV) { MOV = []; scene.traverse(o => { if (o.isMesh && o.userData.tile && o.geometry.type === 'BoxGeometry' && !/^(floors|blends|walls|fencing|f_bushes|e_|vegetation|lighting|carpentry_01_(8|9|1[0-5]))/.test(o.userData.tile)) MOV.push(o); }); }
+    if (!MOV) { MOV = []; scene.traverse(o => { if (o.isMesh && o.userData.tile && o.geometry.type === 'BoxGeometry' && !/^(floors|blends|walls|fencing|fixtures_windows|f_bushes|e_|vegetation|lighting|carpentry_01_(8|9|1[0-5]))/.test(o.userData.tile)) MOV.push(o); }); }
     const corpo = [pts[1], pts[2]]; if (h.pz && h.pz.bones.Bip01_L_Toe0) ['Bip01_L_Toe0', 'Bip01_R_Toe0', 'Bip01_L_Calf', 'Bip01_R_Calf'].forEach(n => corpo.push(h.pz.bones[n].getWorldPosition(new THREE.Vector3())));
     const bb = new THREE.Box3(), atravessa = [];
     MOV.forEach(o => { if (!seen(o)) return; o.updateMatrixWorld(); bb.setFromObject(o); bb.min.x += .1; bb.min.z += .1; bb.max.x -= .1; bb.max.z -= .1; bb.max.y -= .04;

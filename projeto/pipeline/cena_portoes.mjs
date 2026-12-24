@@ -469,7 +469,7 @@ const INI = await page.evaluate(async ({ TOM }) => {
           if (d < 12) add(`ROSTO TAPADO PELO ITEM: ${x.n} pendurado ${flag(x.o, 'semApoio') ? '(sem apoio)' : 'na linha'} a ${Math.round(d)} px da cabeça na tela (mín 12 px: item pendurado longe do rosto)`, d); } }); }
     // o mesmo item na mão e no chão no mesmo quadro (tipo = 1ª parte do id: fishingrod_modern ~ fishingrod_crafted), sem os dois na ficha
     if (Sv && naMao.length) G('MESMO ITEM DUPLICADO NA CENA', () => { const tipo = n => String(n || '').toLowerCase().replace(/^[a-z]+\./, '').split(/[_.]/)[0];
-      const decl = new Set(objFicha.map(tipo)), vistos = new Set();
+      const ids = (DECT(k).objetos || []).map(x => tipo(x && x.id || x)), decl = new Set([...objFicha.map(tipo), ...ids.filter((x, i) => ids.indexOf(x) !== i)]), vistos = new Set();
       for (const { o } of naMao) { const tn = tipo(nome(o)); if (!tn || decl.has(tn) || vistos.has(tn) || NATURAL.test(nome(o))) continue;
         for (const x of itens) { if (tipo(x.n) !== tn) continue; const r = visivel(x.o); if (r.f < .3) continue; vistos.add(tn);
           add(`MESMO ITEM DUPLICADO NA CENA: ${nome(o)} na mão e ${x.n} no chão no mesmo quadro (${Math.round(r.f * 100)}% visível; dois iguais só com os dois em "objetos" da ficha)`); break; } } });
@@ -513,7 +513,7 @@ const INI = await page.evaluate(async ({ TOM }) => {
           const ruim = []; if (pq) ruim.push(`${pq} de ${g.length} peças < 70 px (menor ${Math.round(Math.min(...px))} px)`); if (comp > 0 && dv > .2 * comp) ruim.push(`fora da linha ${Math.round(dv)} px (máx 20% de ${Math.round(comp)} px)`);
           if (ruim.length) add(`FILEIRA ILEGÍVEL: grupo de ${g.length} (${[...new Set(g.map(x => x.n))].slice(0, 3).join(', ')}) que a fala cita ("${m[0]}"): ${ruim.join('; ')} — cada peça ≥ 70 px, em linha reta`, pq); }); }); }
     // dados para os portões entre amostras: altura do corpo em pé (V3), objetos soltos e mãos (O2)
-    if (Sv) G('ESCALA', () => { const me = S.pz.meshes && S.pz.meshes.body; const cl = (tom && tom.clipes) || (S.clip ? [S.clip[0]] : []); if (!me || !cl.some(c => /idle(?!aim|hammer)/i.test(String(c)))) return;   // martelando (s_idlehammer) o braço passa da cabeça
+    if (Sv) G('ESCALA', () => { const me = S.pz.meshes && S.pz.meshes.body; const cl = (tom && tom.clipes) || (S.clip ? [S.clip[0]] : []); if (!me || !cl.some(c => /idle(?!aim|hammer|drink)/i.test(String(c)))) return;   // martelando ou virando a panela (s_idledrinkcookingpot, EP65) o braço passa da cabeça
       me.computeBoundingBox(); const bb = me.boundingBox.clone().applyMatrix4(me.matrixWorld); out.altura = { h: bb.max.y - bb.min.y, andar: WALL_H }; });
     G('OBJETO SE MOVEU', () => { const maos = Sv ? ['Bip01_L_Hand', 'Bip01_R_Hand'].map(pS).filter(Boolean) : []; out.objs = [];
       for (const x of itens) { if (x.o.userData.kitChao) continue; const c = x.bb.getCenter(V()), mao = maos.length ? Math.min(...maos.map(m => m.distanceTo(c) - x.bb.getSize(V()).length() / 2)) : 99;

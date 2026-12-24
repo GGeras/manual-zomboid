@@ -1,0 +1,108 @@
+{
+ "_ajuda": "EP66 (rascunho). Prévia: ferramentas/previa.bat 66",
+ "num": 66,
+ "nome": "40 carnes no freezer",
+ "vo": "audio/n66.mp3",
+ "vo_db": 1.5,
+ "musica": "where_is_everyone",
+ "musica_lufs": -33,
+ "sfx": [
+  [
+   "fridgehum",
+   {
+    "f": 0,
+    "dt": 0
+   },
+   -32,
+   {
+    "ate": {
+     "c": 5,
+     "k": 14
+    },
+    "fin": 0.8,
+    "fout": 0.15
+   }
+  ],
+  [
+   "ambientinsidewind",
+   {
+    "f": 0,
+    "dt": 0
+   },
+   -34,
+   {
+    "ate": {
+     "c": 12,
+     "k": 1
+    },
+    "fin": 0.8,
+    "fout": 1
+   }
+  ]
+ ],
+ "pausas": [
+  1.2,
+  0.8,
+  1.2,
+  0.8,
+  0.8,
+  1.2,
+  0.8,
+  0.8,
+  0.8,
+  0.8,
+  1.2,
+  0.8,
+  0.8
+ ],
+ "fatos": [
+  "est-estados",
+  "est-congela",
+  "est-descongela",
+  "est-idade-guardada",
+  "est-batata",
+  "comida-carne-bovina",
+  "ene-corte-luz",
+  "movel-appliances-refrigeration-01-0",
+  "est-freezer-em-cima"
+ ],
+ "roteiro": "[curioso] Seu freezer tem quarenta carnes. Se a energia cair, todas apodrecem em pouco mais de quatro dias.\n\n[calmo] Primeiro, o básico: a carne envelhece. Vai de Fresco a Não Fresco e termina Podre.\nFora da geladeira, a Carne Bovina fica fresca por dois dias. Com quatro, está podre.\n\n[confiante] Para parar isso, guarde a carne no freezer, a parte de cima da geladeira.\nEm quatro horas, ela congela e para de envelhecer.\nSó que o freezer precisa de energia. No modo de jogo Apocalipse, ela acaba entre os dias catorze e trinta.\n\n[sério] Agora, o detalhe. Sem energia, a carne descongela em uma hora e meia e volta a envelhecer.\nE congelar não rejuvenesce: ela continua com a idade que tinha.\nA que entrou fresca dura até quatro dias. A quase podre estraga primeiro.\n\n[confiante] Então, congele a carne ainda fresca. Sem energia, coma a carne do freezer primeiro.\nE guarde batata. Fora da geladeira, só apodrece em duzentos e oitenta dias.\n\n[animado] Resumindo: congele a carne fresca e guarde batata.\nQuantas carnes você já perdeu? Manda pra quem só estoca carne.",
+ "post": {
+  "titulo": "Como estocar carne antes do corte de energia (B42)",
+  "gancho": "Sem energia, 40 carnes do freezer apodrecem em pouco mais de 4 dias.",
+  "pontos": [
+   "Carne Bovina fora da geladeira: fresca 2 dias, podre em 4",
+   "No freezer ligado, congela em 4 horas e para de envelhecer",
+   "Sem energia, descongela em 1 h 30 e continua com a idade que tinha",
+   "Batata: só apodrece em 280 dias, fora da geladeira"
+  ],
+  "pergunta": "Quantas carnes você já perdeu?",
+  "tags": [
+   "pzdicas",
+   "projectzomboidbr",
+   "dicasdejogos",
+   "survivalgame"
+  ],
+  "sem_sufixo": true,
+  "youtube": {
+   "resumo": "Como guardar carne no freezer no Project Zomboid (Build 42) sem perder o estoque quando a energia acaba. Veja por que congelar não deixa a carne nova de novo e qual comida aguenta muito mais tempo fora da geladeira.",
+   "tags": [
+    "carne project zomboid",
+    "freezer project zomboid",
+    "carne congelada project zomboid",
+    "comida estragando project zomboid",
+    "comida podre project zomboid",
+    "corte de energia project zomboid",
+    "como guardar comida project zomboid",
+    "geladeira project zomboid",
+    "batata project zomboid",
+    "estocar comida project zomboid"
+   ],
+   "hashtags": [
+    "freezer",
+    "carne"
+   ]
+  }
+ },
+ "aceitos": []
+}

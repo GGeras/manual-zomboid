@@ -88,7 +88,7 @@ await page.evaluate(async () => { const E = await import('./engine.js'), T3 = E.
   const acha = c => { if (c == null) return null; if (c === 'S' || (S && S.g && c === S.g.uuid)) return S.g; let o = scene.getObjectByProperty('uuid', c) || scene.getObjectByName(c);
     if (!o) scene.traverse(x => { const u = x.userData || {}; if (!o && ((u.anim && u.anim.key === c) || u.item === c || u.nome === c || u.id === c)) o = x; }); return o; };
   const sobe = o => { const a = []; for (let p = o; p; p = p.parent) a.push(p.uuid); return a; };
-  const REP_FORA = /^(floors|blends|walls|fencing|roofs|walls_|location_|fixtures_doors|street_)/, MOV_FORA = /^(floors|blends|walls|fencing|f_bushes|e_|vegetation|lighting|carpentry_01_(8|9|1[0-5]))/;
+  const REP_FORA = /^(floors|blends|walls|fencing|roofs|walls_|location_|fixtures_doors|street_)/, MOV_FORA = /^(floors|blends|walls|fencing|fixtures_windows|f_bushes|e_|vegetation|lighting|carpentry_01_(8|9|1[0-5]))/;
   window.__portoes = () => { if (cv.style.visibility === 'hidden') return null; scene.updateMatrixWorld(true); cam.updateMatrixWorld();
     const tom = window.__tomada || null, TIT = titulos(), MOD = dom(MODSEL), out = { tom: !!tom, cercas: Array.isArray(window.__cercas), plantas: Array.isArray(window.__plantas), cerca: [], planta: [], cabTit: [], quem: [], sprite: [], caminho: [] }, vazadas = new Set();
     const fr = new T3.Frustum().setFromProjectionMatrix(new T3.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
