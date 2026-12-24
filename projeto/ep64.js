@@ -138,7 +138,7 @@ const colhe = (lf, f, E, alvo, uid, q, seta = 0, fim = 26) => { ALVO = lf >= set
 const TOMADAS = [
   // T0 gancho: procura e colhe; a câmera chega da mata até perto
   (lf, f, len, c) => { hora(8, 8.05); cena(); mostra('l46', false); mostra('c4', false); colhe(lf, f, E0, C1, 'l45', palavra(0, 'cogumelo'), -3, 44);
-    const k = sm(lf / 150); nevoa(f, .2, E0.p); camera(c, lerp(E0.p.x - 1.2, E0.p.x, k), lerp(E0.p.z - 1.2, E0.p.z + .2, k), zoom(lf, 118, ME * 1.29, ME * .95)); },
+    const k = sm(lf / 150); nevoa(f, .2, E0.p); camera(c, lerp(E0.p.x - 1.2, E0.p.x, k), lerp(E0.p.z - 1.2, E0.p.z + .2, k), lf < 45 ? lerp(ME * 1.48, ME * 1.42, lf / 45) : zoom(Math.min(lf - 45, 34), 34, ME * 1.42, ME * .95)); },
   // T1: no toco, troca um tipo por outro
   (lf, f, len, c) => { hora(8.1, 8.15); const q1 = Math.max(22, palavra(1, 'olhar') + 8), q2 = palavra(1, 'tipos');
     cena('t5', 't7', ...(lf >= q1 ? ['t1'] : []), ...(lf < q2 ? ['t4'] : []));
@@ -188,7 +188,7 @@ const TOMADAS = [
     seq(lf, f, E9.p, E9.ry, [[0, 's_idle', { loop: true }], [6, 'Forage', { vel: .8, q0: CHAO.L[0] - (q - 6) * .8, mis: 64, loop: true, cima: 14 }], [t, 'Loot:low', { vel: .8, q0: 24, mis: 12 }], [q + 28, 's_read', { vel: .3, q0: 60, mis: 28, loop: true }]], { novo: true, semGesto: true, semGiro: true });
     if (lf >= q) mostra('bag1', false); maos({}, [{ q, mao: 'L', pega: 'hollyberries_ground' }]);
     [60, 190].forEach(k => som('bushes1', { q: k, causa: 'S', motivo: 'a mão afasta as folhas', db: -22 }));
-    nevoa(f, .12, E9.p); camera(c, E9.p.x + .3, E9.p.z + .1, zoom(lf, len, FE * 1.2, FE * 1.12)); },
+    nevoa(f, .08, E9.p); camera(c, E9.p.x + .3, E9.p.z + .1, zoom(lf, len, FE * 1.2, FE * 1.12)); },
   // T10: pousa a revista, pergunta e acena; a câmera sobe até o acampamento inteiro
   (lf, f, len, c) => { hora(9.95, 10); const q1 = Math.max(36, palavra(10, 'antes')), tm = cabe(palavra(10, 'Manda') - 6, 's_emotewavehi', len);
     cena('mcesta', 'mc4', 'mc1', 'msal9', ...(lf >= q1 ? ['mrev1'] : []));
