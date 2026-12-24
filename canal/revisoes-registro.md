@@ -220,3 +220,6 @@ Origem: **P** = pedido, **A** = autoanálise.
 | 64 | R | T1: o cogumelo pousado parece outro objeto | mantido | Pousa a 2 cm da mão; muda só o modelo de mão do jogo, já decidido (P5, V10). |
 | 64 | R | arbusto e halo da lua na abertura | mantido | Abertura fixa do canal (kit), igual em todos os episódios. |
 | 64 | A | cache dos portões ignorado uma vez (24/12, 7 portões) | ferramenta | A impressão digital do quadro não lê os pixels do canvas da neblina, e a neblina mudou de lugar no código. Medidos de novo: OK. O episódio agora grava a chave da neblina no canvas (`data-nevoa`), e o cache passa a enxergá-la. A seta é HTML e já era vista. |
+| 64 | R | T7: no mudo, o polegar para baixo não basta para "não coma" (mão de poucos polígonos) | corrigido | O cartão da caveira diz SE TEM CAVEIRA: NÃO COMA. Linha separada em "não" teria menos de 2 s de leitura. |
+| 64 | R | T7 começava com o cogumelo atravessando o tampo; T6 com o branco saindo pela palha | corrigido | A T7 já abre com a mão acima da mesa; na T6 o cogumelo some quando a mão chega à cesta. |
+| 64 | R | T8: frase da modal 30 px à esquerda do centro | corrigido | Caixa fixa de 750 px não cabia no quadro; trocada por texto centrado. |

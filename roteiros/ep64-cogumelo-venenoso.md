@@ -375,7 +375,7 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | transição | corte: muda a situação: agora é quem não tem a revista (ela sai da mesa) e entra a tigela; o cogumelo da mão já saiu da cesta | troca com motivo |
 | duração | 6,9 s | palavras ÷ 2,6; acertar pela voz |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* ambiente da mata de manhã, a tomada toda; `som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg`* o cogumelo entra na tigela | cada som no quadro da ação |
-| modal | A · `Q.bloco` em "cogumelo": TESTE SEM REVISTA (título) · COGUMELO NA TIGELA em "cogumelo" · → SE TEM CAVEIRA, TEM VENENO, em "caveira" | cada peça entra na sua palavra |
+| modal | A · `Q.bloco` em "cogumelo": TESTE SEM REVISTA (título) · COGUMELO NA TIGELA em "cogumelo" · → SE TEM CAVEIRA, NÃO COMA, em "caveira" | cada peça entra na sua palavra |
 | fato | cog-prato-caveira | isKnownPoison do prato compara addedPoisonBy com o seu nome |
 | linha do tempo | 0–1,2 s: segura o cogumelo sobre a tigela; 1,2–4 s: em "Monte" põe o cogumelo na tigela, à vista, e mistura até virar salada; 5–5,8 s: a caveira aparece e o rosto recua; 5,8–6,9 s: polegar para baixo em "não", mãos longe da tigela; a névoa passa ao fundo | monta, vê e recusa |
 
@@ -492,7 +492,7 @@ Todas com `Q.bloco` (ícone + título). Máximo de 2 nível A: T0 e T7.
 | T4 | sua lista | `Q.bloco` | INVENTÁRIO, SUA LISTA DE ITENS em "sua lista" · COGUMELO DESCONHECIDO em "só" | `Item_MushroomGeneric1` | osso | C |
 | T5 | Revista | `Q.bloco` | REVISTA: SOBREVIVÊNCIA NA NATUREZA · MOSTRA QUAL TEM VENENO, que vira ONDE PROCURAR em "Ela" · LIVRARIA · BIBLIOTECA · CAMPING (juntos, em "livraria") | `Item_Magazine_Survival1` | verde | B |
 | T6 | ler | `Q.bloco` | NOME NO INVENTÁRIO: COGUMELO DESCONHECIDO em "ler" → COGUMELO VENENOSO, com caveira, em "Cogumelo" · VALE PARA OS JÁ GUARDADOS em "Vale" | `Item_MushroomGeneric1` + `jogo:SkullPoison` | roxo | B |
-| T7 | cogumelo | `Q.bloco` | TESTE SEM REVISTA (título) · COGUMELO NA TIGELA em "cogumelo" · → SE TEM CAVEIRA, TEM VENENO, em "caveira" | `Item_Magazine_Survival1` + `Item_Bowl` + `Item_MushroomGeneric1` + `jogo:SkullPoison` | roxo | A |
+| T7 | cogumelo | `Q.bloco` | TESTE SEM REVISTA (título) · COGUMELO NA TIGELA em "cogumelo" · → SE TEM CAVEIRA, NÃO COMA, em "caveira" | `Item_Magazine_Survival1` + `Item_Bowl` + `Item_MushroomGeneric1` + `jogo:SkullPoison` | roxo | A |
 | T8 | Coleta | `Q.bloco` | COLETA sobe e RISCO desce, as barras em "Coleta", sem escala · CADA ACHADO TREINA em "cada" · troca por O RISCO NUNCA ZERA, em roxo, em "Mas" | `Item_MushroomGeneric1` + `jogo:SkullPoison` | verde / roxo | B |
 | T9 | leia | `Q.bloco` | PRIMEIRO LEIA em "leia" → SEM CAVEIRA, COMA em "comer" · VOCÊ ARRISCARIA UM? em "Você" | `Item_Magazine_Survival1` | verde | C |
 

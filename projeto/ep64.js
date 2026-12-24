@@ -153,15 +153,15 @@ const TOMADAS = [
     nevoa(f, .14, P5); camera(c, P5.x, P5.z, zoom(lf, len, FE * 1.25, FE)); },
   // T6: do alto: tira da cesta, vê e devolve
   (lf, f, len, c) => { hora(9.45, 9.5); const q1 = Math.max(34, palavra(6, 'venenoso')), q2 = palavra(6, 'guardados');
-    cena('mcesta', 'mc4', 'mrev1', ...(lf < q1 || lf >= q2 - 12 ? ['mc1'] : []));
+    cena('mcesta', 'mc4', 'mrev1', ...(lf < q1 || lf >= q2 - 20 ? ['mc1'] : []));
     seq(lf, f, MESA, LESTE, [[0, 'Loot', { vel: 1, q0: 30, alvo: CESTA, mao: 'L' }], [q1 + 10, 's_read', { vel: .5, q0: 60, mis: 16 }], [toca(q2, MID, .9, 30), 'Loot', { vel: .9, q0: 30, mis: 14, alvo: CESTA, mao: 'L' }], [q2 + 14, 's_idle', { mis: 16, loop: true }]], { novo: true, semGesto: true, semGiro: true });
-    maos({}, [{ q: q1, mao: 'L', pega: COGR }, { q: q2 - 12, mao: 'L', larga: COGR }]);
+    maos({}, [{ q: q1, mao: 'L', pega: COGR }, { q: q2 - 20, mao: 'L', larga: COGR }]);
     som('PZ_OpenBag', { q: 8, causa: porUid('mcesta'), motivo: 'a mão entra na cesta', db: -20 });
     nevoa(f, .2, MESA); camera(c, MESA.x + .5, MESA.z + .1, zoom(lf, len, ME * 1.6, ME * 1.4), .5); },
   // T7: monta a salada na tigela e recusa
   (lf, f, len, c) => { hora(9.6, 9.7); const qs = palavra(7, 'aparecer') - 4, tn = cabe(palavra(7, 'não') - 14, 's_emotethumbsdown', len, 1.3), q1 = palavra(7, 'Monte') + 14;
     cena('mcesta', 'mc4', ...(lf >= qs ? ['msal'] : lf >= q1 - 13 ? ['mtig', 'mtc'] : ['mtig']));
-    seq(lf, f, MESA7, LESTE, [[0, 's_idle', { loop: true }], [3, 's_read', { vel: .4, q0: 60, mis: 16 }], [toca(q1, MID, 1, 30), 'Loot', { vel: 1, q0: 30, mis: 14, alvo: TIG, mao: 'L' }], [q1 + 7, 'Craft', { vel: 1, mis: 14, loop: true, alvo: TIG, mao: 'R' }], [Math.min(qs + 6, tn - 12), 's_idle', { mis: 12, loop: true }], [tn, 's_emotethumbsdown', { vel: 1.3, mis: 12 }]], { novo: true, semGesto: true, semGiro: true });
+    seq(lf, f, MESA7, LESTE, [[0, 's_read', { vel: .4, q0: 60 }], [toca(q1, MID, 1, 30), 'Loot', { vel: 1, q0: 30, mis: 14, alvo: TIG, mao: 'L' }], [q1 + 7, 'Craft', { vel: 1, mis: 14, loop: true, alvo: TIG, mao: 'R' }], [Math.min(qs + 6, tn - 12), 's_idle', { mis: 12, loop: true }], [tn, 's_emotethumbsdown', { vel: 1.3, mis: 12 }]], { novo: true, semGesto: true, semGiro: true });
     maos({ L: COGR }, [{ q: q1 - 13, mao: 'L', larga: COGR }]);
     som('player_cooking_add_item_in_recipe_01', { q: q1 - 13, causa: porUid('mtig'), motivo: 'o cogumelo entra na tigela', db: -18 });
     nevoa(f, .14, MESA7); camera(c, MESA7.x + .1, MESA7.z, zoom(lf, len, FE * .92, FE * .8)); },

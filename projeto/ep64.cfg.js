@@ -88,11 +88,11 @@ window.EP = {
     const tc = na(7, 'caveira');
     tira(7, b(7, { n: 'Item_TZ_CraftSalat', titulo: 'TESTE SEM REVISTA', cor: X, at: na(7, 'cogumelo') }, [{ cel: [
       { n: COG, lab: 'COGUMELO', val: 'NA TIGELA', at: na(7, 'cogumelo') }, { s: '→', cor: X, at: na(7, 'caveira') - 3 },
-      { icone: comCaveira('Item_TZ_CraftSalat', 64, 'e64sal'), lab: 'SE TEM CAVEIRA', val: '<span id="e64ven">TEM VENENO</span>', cor: X, borda: X, at: na(7, 'caveira') }], max: 340 }]));
+      { icone: comCaveira('Item_TZ_CraftSalat', 64, 'e64sal'), lab: 'SE TEM CAVEIRA', val: 'NÃO COMA', cor: X, borda: X, at: na(7, 'caveira') }], max: 340 }]));
     M.hide('#e64sal', 0); M.show('#e64sal', tc); M.kf('#e64sal', 'scale', [[tc, 2.4], [tc + 9, 1, 'softLand']]);
     // T8 (B): Coleta sobe, veneno desce e para antes do fim
     const tk = na(8, 'Coleta');
-    tira(8, b(8, { n: COG, titulo: 'HABILIDADE: COLETA', cor: V, at: na(8, 'Coleta') }, [{ frase: barra('e64k', 'COLETA', V), at: na(8, 'Coleta') }, { frase: barra('e64r', 'RISCO', X), at: tk + 14 }, { frase: `<div style="position:relative;width:750px;height:40px"><div id="mk64l2" style="position:absolute;inset:0">CADA ACHADO TREINA</div><div id="mk64l3" style="position:absolute;inset:0;color:${X}">O RISCO NUNCA ZERA</div></div>`, cor: V, fs: 36, at: na(8, 'cada') }]));
+    tira(8, b(8, { n: COG, titulo: 'HABILIDADE: COLETA', cor: V, at: na(8, 'Coleta') }, [{ frase: barra('e64k', 'COLETA', V), at: na(8, 'Coleta') }, { frase: barra('e64r', 'RISCO', X), at: tk + 14 }, { frase: `<span style="position:relative;display:inline-block"><span id="mk64l2" style="display:inline-block">CADA ACHADO TREINA</span><span id="mk64l3" style="position:absolute;top:0;left:-40px;right:-40px;text-align:center;color:${X}">O RISCO NUNCA ZERA</span></span>`, cor: V, fs: 36, at: na(8, 'cada') }]));
     const nz = na(8, 'Mas'); M.hide('#mk64l3', 0); M.hide('#mk64l2', nz); M.show('#mk64l3', nz); M.kf('#mk64l3', 'scale', [[nz, 1.15], [nz + 9, 1, 'softLand']]);   // a barra para antes do fim e o texto diz por quê
     const sobe = na(8, 'cada'); M.kf('#e64k', 'scaleX', [[tk, .06], [tk + 16, .06], [sobe + 34, .92, 'softLand']]); M.kf('#e64r', 'scaleX', [[tk, .8], [tk + 16, .8], [sobe + 34, .22, 'softLand']]);
     // T9 (C): a regra

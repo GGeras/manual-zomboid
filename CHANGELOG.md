@@ -2,7 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
-- 2026-12-24 · bruno (Claude) · EP64 (cogumelo venenoso): roteiro v3 aprovado pelo revisor (10 falas, 70 s de voz, fichas de tomada, cena no canteiro, no toco e na mesa); fatos `col-xp-achado` e `cog-herbalista-fontes` na Coleta; voz provisória local; v2 em `versoes/`. Cena montada (mesa 3D, folhas de outono, setas nas colheitas), portões e 4 revisores de cena aplicados.
+- 2026-12-24 · bruno (Claude) · EP64 (cogumelo venenoso): roteiro v3 aprovado pelo revisor (10 falas, 70 s de voz, fichas de tomada, cena no canteiro, no toco e na mesa); fatos `col-xp-achado` e `cog-herbalista-fontes` na Coleta; voz provisória local; v2 em `versoes/`. Cena montada (mesa 3D, folhas de outono, setas nas colheitas), portões OK e 4 revisores de cena APROVADOS na 3ª rodada (salada na tigela, NÃO COMA, "o risco nunca zera").
 - 2026-12-23 · bruno (Claude) · Motor: porta 3D não pisca mais nos vídeos de 60 fps (`pz.js`: `abrir` define os 3 eixos); EP62: porta abre na hora na T9.
 - 2026-12-23 · bruno (Claude) · EP62 final: voz do Tygas (ElevenLabs, Eleven v4), flexão levanta e pega o taco no chão (sem corte seco), tela de exercício com mais tempo, luta da T9 sem zumbi sobre corpo ou um no outro, zumbis do lado de fora encostados na porta, capa v5 e texto por rede.
 - EP62 (23/12, revisores): flexão sem entrar no chão (kit: exercício de chão sem afastar a mão do rosto; contato das mãos em `AJUSTE_CLIP`), colchonete sob o corpo, modais que crescem a cada palavra (`h.cresce`), telas de exercício maiores com cursor e clique (escolhe Agachamentos e começa), T7 sem dor antes das 12 h.
