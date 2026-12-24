@@ -457,11 +457,6 @@
      "id": "objeto.fogueira",
      "onde": "chão@19,22",
      "estado": "acesa"
-    },
-    {
-     "id": "animal.raccoon",
-     "onde": "chão@14.5,21.5",
-     "estado": "ao fundo, atravessa o acampamento"
     }
    ],
    "modais": [
@@ -1002,7 +997,7 @@
    "T": 7,
    "titulo": "extra · a salada denuncia",
    "fala": "Não tem a revista? Monte uma salada com o cogumelo numa tigela. Se aparecer caveira nela, não coma.",
-   "lugar": "cenario.floresta:mesa do acampamento@19.31,16.98",
+   "lugar": "cenario.floresta:outro ponto da mesa do acampamento@19.42,16.7",
    "hora": [
     9.6,
     9.7
@@ -1011,21 +1006,21 @@
    "acoes": [
     {
      "acao": "Loot",
-     "palavra": "cogumelo",
-     "alvo": "tigela@19.75,16.9",
+     "palavra": "Monte",
+     "alvo": "tigela@19.76,16.7",
      "larga": {
       "item": "objeto.mushroomgeneric1_hand",
       "mao": "L",
-      "onde": "tigela@19.75,16.9"
+      "onde": "tigela@19.76,16.7"
      }
     },
     {
      "acao": "Craft",
-     "palavra": "numa",
-     "alvo": "tigela@19.75,16.9"
+     "palavra": "com",
+     "alvo": "tigela@19.76,16.7"
     },
     {
-     "acao": "animacao.s_emoteno",
+     "acao": "animacao.s_emotethumbsdown",
      "palavra": "não",
      "alvo": "camera"
     }
@@ -1048,13 +1043,13 @@
    "objetos": [
     {
      "id": "objeto.mushroomgeneric1",
-     "onde": "tigela@19.75,16.9",
+     "onde": "tigela@19.76,16.7",
      "estado": "dentro da tigela até virar salada",
      "dentro": "objeto.bowlground"
     },
     {
      "id": "objeto.bowlground",
-     "onde": "mesa@19.75,16.9",
+     "onde": "mesa@19.76,16.7",
      "estado": "vira `objeto.bowlsalad_ground` depois de \"tigela\""
     },
     {
@@ -1078,7 +1073,7 @@
     },
     {
      "id": "objeto.bowlsalad_ground",
-     "onde": "mesa@19.75,16.9",
+     "onde": "mesa@19.76,16.7",
      "estado": "aparece quando a tigela vira salada"
     }
    ],

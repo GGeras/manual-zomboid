@@ -211,3 +211,12 @@ Origem: **P** = pedido, **A** = autoanálise.
 | 64 | R | cogumelo e revista na mão diferentes dos do chão e da mesa | mantido | É o modelo de mão do próprio jogo, no tamanho do jogo (P5, V10). |
 | 64 | R | três lugares da revista juntos em "livraria" | mantido | Declarado no roteiro aprovado: um por palavra deixaria o último menos de 2,5 s (T9). |
 | 64 | A | render caía ao abrir a cena: 30 s no 1º quadro | reforço kit | A neblina era redesenhada em cada passo do ensaio; agora sai no `depois` do `rodar`, uma vez por quadro (0,4 s). |
+| 64 | R | T7: a tigela virava salada antes da mistura, com as mãos sobre a cesta | corrigido | Tigela e personagem saíram de perto da cesta; solta o cogumelo em "Monte", mistura com as mãos na tigela e a salada só aparece em "aparecer". |
+| 64 | R | T7: o gesto de "não coma" não se lia | corrigido | `s_emoteno` com as mãos na mesa trocado por polegar para baixo (`s_emotethumbsdown`), inteiro antes do corte. |
+| 64 | R | T8: "o risco nunca zera" só na voz | corrigido | O pulso na barra cheia não aparecia (caixa com `overflow: hidden`); agora O RISCO NUNCA ZERA entra em "Mas" e fica 2 s (pausa da T8 de 0,9 para 1,2 s). |
+| 64 | R | T3: ele se endireitava com a vida ainda caindo; guaxinim nunca entrava no quadro | corrigido | Fica curvado até o corte (GESTO CORTADO aceito com motivo); guaxinim tirado da cena e da ficha. |
+| 64 | R | cogumelos atravessavam a parede da cesta e a tigela | corrigido | Os dois no miolo da cesta; o da mão some assim que ela chega ao recipiente. |
+| 64 | R | T1 roxo só 1 s antes do corte; T6 caveira sozinha; T9 "SÓ DEPOIS: COMA" ambíguo; T9 cesta sem o cogumelo branco; coelho da T2 lido como mancha | corrigido | Roxo em "têm"; caveira sobre o cogumelo; SEM CAVEIRA: COMA; cogumelo branco na cesta; coelho de lado para a câmera. |
+| 64 | R | T1: o cogumelo pousado parece outro objeto | mantido | Pousa a 2 cm da mão; muda só o modelo de mão do jogo, já decidido (P5, V10). |
+| 64 | R | arbusto e halo da lua na abertura | mantido | Abertura fixa do canal (kit), igual em todos os episódios. |
+| 64 | A | cache dos portões ignorado uma vez (24/12, 7 portões) | ferramenta | A impressão digital do quadro não lê os pixels do canvas da neblina, e a neblina mudou de lugar no código. Medidos de novo: OK. O episódio agora grava a chave da neblina no canvas (`data-nevoa`), e o cache passa a enxergá-la. A seta é HTML e já era vista. |

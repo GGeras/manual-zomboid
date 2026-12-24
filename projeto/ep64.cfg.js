@@ -25,9 +25,9 @@ window.EP = {
   itens: [],
   vivo: { cor: 1.15, contraste: 1.04, brilho: 1.95 },
   OFF: 2.0, cauda: 30,
-  pausas: [0.9, 0.8, 1.1, 1.2, 0.8, 0.8, 1.1, 1.2, 0.9, 1.2],
-  T: [0.0, 6.59, 12.16, 18.4, 25.75, 32.88, 41.38, 48.63, 55.54, 63.89], END: 70.74,
-  PAL: [[0, 0.18, 1.2, 1.4, 1.64, 2.02, 2.42, 2.66, 2.94, 3.28, 4.4, 4.78, 5.12, 5.36], [0.11, 0.43, 0.77, 1.11, 1.93, 2.13, 2.47, 2.77, 2.95, 3.45, 3.63, 3.89, 4.25, 4.35, 4.57], [0.2, 0.4, 0.5, 0.6, 0.82, 1.18, 1.44, 1.66, 1.96, 2.14, 3.2, 3.34, 3.56, 4.06, 4.14, 4.52, 4.64, 4.86], [0.22, 0.38, 0.44, 0.68, 0.86, 1.0, 1.3, 2.2, 2.66, 3.04, 3.5, 3.56, 3.9, 4.04, 4.58, 4.98, 5.16, 5.44, 5.82, 6.04], [0, 0.73, 0.89, 1.21, 1.43, 1.61, 1.77, 2.03, 3.19, 3.31, 3.59, 3.81, 4.55, 4.87, 5.19, 5.65], [0.16, 0.44, 1.2, 1.34, 1.48, 1.9, 3.08, 3.22, 4.2, 4.36, 4.62, 5.04, 5.26, 6.26, 6.92, 7.04, 7.36, 7.48], [0.22, 0.54, 0.74, 1.16, 1.2, 1.62, 1.96, 2.28, 2.78, 3.58, 3.7, 4.66, 5.0, 5.22, 5.4, 5.54, 5.66], [0, 0.39, 0.55, 0.65, 1.67, 1.83, 2.03, 2.43, 2.61, 2.61, 3.15, 3.33, 4.03, 4.15, 4.51, 4.97, 5.57, 5.67], [0.24, 0.86, 1.1, 1.36, 2.14, 2.46, 2.46, 3.26, 3.28, 3.8, 3.92, 4.32, 4.48, 5.12, 5.4, 5.84, 6.56, 6.68, 6.8, 7.02, 7.18], [0.27, 1.11, 1.31, 1.43, 1.85, 2.17, 2.31, 2.49, 3.29, 3.47, 3.89, 4.35, 4.65, 4.73, 4.91, 5.05, 5.27]],
+  pausas: [0.9, 0.8, 1.1, 1.2, 0.8, 0.8, 1.1, 1.2, 1.2, 1.2],
+  T: [0.0, 6.59, 12.16, 18.4, 25.75, 32.88, 41.38, 48.63, 55.54, 64.19], END: 71.04,
+  PAL: [[0, 0.18, 1.2, 1.4, 1.64, 2.04, 2.42, 2.66, 2.94, 3.28, 4.4, 4.78, 5.12, 5.36], [0.11, 0.43, 0.77, 1.11, 1.95, 2.13, 2.47, 2.77, 2.95, 3.45, 3.63, 3.89, 4.25, 4.35, 4.57], [0.2, 0.4, 0.5, 0.6, 0.82, 1.18, 1.44, 1.66, 1.96, 2.14, 3.2, 3.34, 3.56, 4.06, 4.14, 4.52, 4.64, 4.86], [0.22, 0.38, 0.44, 0.68, 0.86, 1.0, 1.3, 2.2, 2.66, 3.04, 3.5, 3.56, 3.9, 4.04, 4.58, 4.98, 5.16, 5.42, 5.82, 6.04], [0, 0.71, 0.89, 1.21, 1.43, 1.59, 1.77, 2.05, 3.19, 3.31, 3.59, 3.81, 4.55, 4.87, 5.17, 5.65], [0.16, 0.44, 1.18, 1.34, 1.48, 1.9, 3.08, 3.22, 4.2, 4.36, 4.6, 5.04, 5.26, 6.26, 6.92, 7.06, 7.36, 7.48], [0.22, 0.54, 0.74, 1.16, 1.2, 1.62, 1.96, 2.28, 2.78, 3.58, 3.7, 4.66, 5.0, 5.22, 5.4, 5.54, 5.66], [0.05, 0.39, 0.55, 0.65, 1.67, 1.83, 2.03, 2.43, 2.61, 2.61, 3.17, 3.33, 4.03, 4.15, 4.51, 4.97, 5.57, 5.67], [0.24, 0.86, 1.1, 1.38, 2.14, 2.46, 2.46, 3.26, 3.28, 3.78, 3.92, 4.3, 4.48, 5.16, 5.4, 5.84, 6.56, 6.68, 6.8, 7.02, 7.18], [0.25, 1.13, 1.31, 1.43, 1.85, 2.17, 2.31, 2.49, 3.29, 3.47, 3.89, 4.35, 4.65, 4.73, 4.91, 5.05, 5.25]],
   scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: LAB })),
   titles: [
     { i: 0, a: 'ACHOU COGUMELO?', b: 'PODE TER VENENO', col: 'red', size: 88 },
@@ -63,9 +63,9 @@ window.EP = {
       `<div style="position:relative;width:67px;height:50px;border:2px solid rgba(239,229,207,.2);border-radius:8px;box-sizing:border-box;display:flex;align-items:center;justify-content:center">${k < 4 ? `<div id="e64f${k}" style="position:absolute;inset:-2px;border:3px solid ${X};border-radius:8px;background:rgba(199,125,255,.35)"></div>` : ''}<div style="position:relative">${Q.img(COG, 44)}</div>${k < 4 ? `<div id="e64c${k}" style="position:absolute;right:-4px;bottom:-6px">${Q.img(CAV, 28)}</div>` : ''}</div>`).join('')}</div>` },
       { conta: [{ n: COG, lab: 'COM VENENO', de: 0, ate: 4, un: 'EM 10', cor: X, fr: 10, at: na(0, 'quatro') }] }]));
     [0, 1, 2, 3].forEach(k => { const a = t4 + k * 2; ['f', 'c'].forEach(p => { M.hide('#e64' + p + k, 0); M.show('#e64' + p + k, a); }); M.kf('#e64c' + k, 'scale', [[a, 1.7], [a + 8, 1, 'softLand']]); });
-    // T1 (B): os sete tipos na mesma linha; em "mesmo" os sete acendem iguais em roxo (o risco é um só)
+    // T1 (B): os sete tipos na mesma linha; em "têm" (o mesmo risco) os sete acendem iguais em roxo (o risco é um só)
     tira(1, b(1, { n: COG, titulo: '7 TIPOS DE COGUMELO', cor: B, at: na(1, 'sete') }, [{ at: na(1, 'sete'), frase: `<div style="display:flex;gap:14px">${['Item_MushroomGeneric1', 'Item_MushroomGeneric2', 'Item_MushroomGeneric3', 'Item_MushroomGeneric4', 'Item_MushroomGeneric5', 'Item_MushroomGeneric6', 'Item_MushroomGeneric7'].map((ic, i) => `<div style="position:relative;width:88px;height:88px;border:2px solid rgba(239,229,207,.5);border-radius:10px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:rgba(239,229,207,.08)"><div id="e64r1${i + 1}" style="position:absolute;inset:-2px;border:4px solid ${X};border-radius:10px;background:rgba(199,125,255,.35)"></div><div style="position:relative">${Q.img(ic, 64)}</div></div>`).join('')}</div>` }]));
-    [1, 2, 3, 4, 5, 6, 7].forEach(n => { M.hide('#e64r1' + n, 0); M.show('#e64r1' + n, na(1, 'mesmo') + n - 1); M.kf('#e64r1' + n, 'scale', [[na(1, 'mesmo') + n - 1, 1.3], [na(1, 'mesmo') + n + 6, 1, 'softLand']]); });
+    [1, 2, 3, 4, 5, 6, 7].forEach(n => { M.hide('#e64r1' + n, 0); M.show('#e64r1' + n, na(1, 'têm') + n - 1); M.kf('#e64r1' + n, 'scale', [[na(1, 'têm') + n - 1, 1.3], [na(1, 'têm') + n + 6, 1, 'softLand']]); });
     // T2 (B): o mesmo tipo, dois resultados
     tira(2, b(2, { n: COG, titulo: 'O MESMO TIPO', cor: A, at: na(2, 'bom') }, [{ cel: [
       { icone: Q.img(COG, 64), lab: 'PODE SER', val: 'BOM', cor: V, borda: V, at: na(2, 'bom') }, { s: '<span style="font-size:30px">OU</span>', at: na(2, 'venenoso') - 3 },
@@ -82,7 +82,8 @@ window.EP = {
       { n: REV, lab: 'LIVRARIA', at: na(5, 'livraria') }, { n: REV, lab: 'BIBLIOTECA', at: na(5, 'livraria') + 3 }, { n: REV, lab: 'CAMPING', at: na(5, 'livraria') + 6 }] }]));
     M.hide('#mk64l1', 0); M.hide('#mk64l0', na(5, 'Ela')); M.show('#mk64l1', na(5, 'Ela'));
     // T6 (B): o nome muda
-    tira(6, b(6, { n: REV, titulo: 'NOME NO INVENTÁRIO', cor: X, at: na(6, 'ler') }, [{ muda: [{ n: COG, lab: 'COGUMELO', val: 'DESCONHECIDO', at: na(6, 'ler') }, { n: CAV, lab: 'COGUMELO', val: 'VENENOSO', cor: X, at: na(6, 'Cogumelo') }] }, { frase: 'VALE PARA OS JÁ GUARDADOS', cor: X, fs: 36, at: na(6, 'Vale') }]));
+    const i6 = b(6, { n: REV, titulo: 'NOME NO INVENTÁRIO', cor: X, at: na(6, 'ler') }, [{ muda: [{ n: COG, lab: 'COGUMELO', val: 'DESCONHECIDO', at: na(6, 'ler') }, { n: CAV, lab: 'COGUMELO', val: 'VENENOSO', cor: X, at: na(6, 'Cogumelo') }] }, { frase: 'VALE PARA OS JÁ GUARDADOS', cor: X, fs: 36, at: na(6, 'Vale') }]); tira(6, i6);
+    { const im = [...document.querySelectorAll('#' + i6 + ' img')].filter(e => /SkullPoison/.test(e.src)).pop(); im.closest('div').innerHTML = comCaveira(COG, 64); }   // a caveira fica sobre o cogumelo, como no inventário
     // T7 (A): cogumelo → salada (a tigela está na cena); a caveira cai em cima da salada e denuncia
     const tc = na(7, 'caveira');
     tira(7, b(7, { n: 'Item_TZ_CraftSalat', titulo: 'TESTE SEM REVISTA', cor: X, at: na(7, 'cogumelo') }, [{ cel: [
@@ -91,10 +92,10 @@ window.EP = {
     M.hide('#e64sal', 0); M.show('#e64sal', tc); M.kf('#e64sal', 'scale', [[tc, 2.4], [tc + 9, 1, 'softLand']]);
     // T8 (B): Coleta sobe, veneno desce e para antes do fim
     const tk = na(8, 'Coleta');
-    tira(8, b(8, { n: COG, titulo: 'HABILIDADE: COLETA', cor: V, at: na(8, 'Coleta') }, [{ frase: barra('e64k', 'COLETA', V), at: na(8, 'Coleta') }, { frase: barra('e64r', 'RISCO', X), at: tk + 14 }, { frase: 'CADA ACHADO TREINA', cor: V, fs: 36, at: na(8, 'cada') }]));
-    const nz = na(8, 'nunca'); M.kf('#e64r', 'scaleY', [[nz, 1], [nz + 5, 1.45, 'softLand'], [nz + 12, 1, 'softLand'], [nz + 17, 1.45, 'softLand'], [nz + 24, 1, 'softLand']]);   // o resto da barra pulsa: não zera
+    tira(8, b(8, { n: COG, titulo: 'HABILIDADE: COLETA', cor: V, at: na(8, 'Coleta') }, [{ frase: barra('e64k', 'COLETA', V), at: na(8, 'Coleta') }, { frase: barra('e64r', 'RISCO', X), at: tk + 14 }, { frase: `<div style="position:relative;width:750px;height:40px"><div id="mk64l2" style="position:absolute;inset:0">CADA ACHADO TREINA</div><div id="mk64l3" style="position:absolute;inset:0;color:${X}">O RISCO NUNCA ZERA</div></div>`, cor: V, fs: 36, at: na(8, 'cada') }]));
+    const nz = na(8, 'Mas'); M.hide('#mk64l3', 0); M.hide('#mk64l2', nz); M.show('#mk64l3', nz); M.kf('#mk64l3', 'scale', [[nz, 1.15], [nz + 9, 1, 'softLand']]);   // a barra para antes do fim e o texto diz por quê
     const sobe = na(8, 'cada'); M.kf('#e64k', 'scaleX', [[tk, .06], [tk + 16, .06], [sobe + 34, .92, 'softLand']]); M.kf('#e64r', 'scaleX', [[tk, .8], [tk + 16, .8], [sobe + 34, .22, 'softLand']]);
     // T9 (C): a regra
-    b(9, { n: REV, titulo: 'COGUMELO DA MATA', cor: V, at: na(9, 'leia') }, [{ cel: [{ n: REV, lab: 'PRIMEIRO', val: 'LEIA', cor: V, borda: V, at: na(9, 'leia') }, { s: '→', cor: V, at: na(9, 'comer') - 3 }, { n: COG, lab: 'SÓ DEPOIS', val: 'COMA', at: na(9, 'comer') }], max: 340 }, { frase: 'VOCÊ ARRISCARIA UM?', cor: B, fs: 40, at: na(9, 'Você') }]);
+    b(9, { n: REV, titulo: 'COGUMELO DA MATA', cor: V, at: na(9, 'leia') }, [{ cel: [{ n: REV, lab: 'PRIMEIRO', val: 'LEIA', cor: V, borda: V, at: na(9, 'leia') }, { s: '→', cor: V, at: na(9, 'comer') - 3 }, { n: COG, lab: 'SEM CAVEIRA', val: 'COMA', at: na(9, 'comer') }], max: 340 }, { frase: 'VOCÊ ARRISCARIA UM?', cor: B, fs: 40, at: na(9, 'Você') }]);
   },
 };

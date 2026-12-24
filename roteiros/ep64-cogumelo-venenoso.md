@@ -41,8 +41,8 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | 43,4 | recompensa: a caveira, até nos guardados |
 | 50,6 | **virada**: a salada denuncia o veneno |
 | 57,5 | como diminuir o risco, que nunca zera |
-| 65,9 | regra, pergunta e envio |
-| 72,7 | fim da voz |
+| 66,2 | regra, pergunta e envio |
+| 73,0 | fim da voz |
 
 ## Elenco do catálogo
 `*` = não aprovado na Central em 22/12. `jogo:` = desenho do jogo que não é item do catálogo.
@@ -62,8 +62,8 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | ícone | `jogo:SkullPoison` (`projeto/assets/ui-jogo/saude/SkullPoison.png`) | já no projeto, fora do catálogo | caveira |
 | vegetação | `vegetacao.f_bushes_1_102`, `vegetacao.d_plants_1_26`, `vegetacao.arvore_dogwood_muda`, `vegetacao.e_stumps_JUMBOXL_11`, `vegetacao.e_stumps_JUMBOXXL_8`, `vegetacao.d_floorleaves_1_11` | sim | mata do mapa |
 | animação | `animacao.s_forage`, `animacao.s_lootlow`, `animacao.s_lootmid`, `animacao.s_read`, `animacao.s_making`, `animacao.s_idleeating1hand`, `animacao.s_emotepainstomach` | sim | ações do jogo |
-| animação | `animacao.s_emoteno`, `animacao.s_emotewavehi` | sim | reações |
-| animal | `animal.rabbit`, `animal.raccoon` | sim | mata viva ao fundo (T2 e T3) |
+| animação | `animacao.s_emotethumbsdown`, `animacao.s_emotewavehi` | sim | reações |
+| animal | `animal.rabbit` | sim | mata viva ao lado (T2) |
 | efeito | `efeito.luz_fogueira` | sim | luz da fogueira |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`*, `som.agricultura_e_pesca_bushes1_ogg`*, `som.jogo_b42_player_reading_book_page_flip_01_ogg`*, `som.itens_e_comida_pz_eating_wav`*, `som.itens_e_comida_pz_openbag_wav`* | nenhum som está aprovado | ambiente e ações |
 | som | `som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg`* | não (importado 22/12) | o cogumelo entra na tigela (ISAddItemInRecipe) |
@@ -132,7 +132,7 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | transição | corte: muda o lugar: chega ao toco, a 5 m do canteiro, com o mesmo cogumelo na mão | troca com motivo |
 | duração | 5,8 s | palavras ÷ 2,6; acertar pela voz |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* ambiente da mata de manhã, a tomada toda | cada som no quadro da ação |
-| modal | B · `Q.bloco` em "sete": 7 TIPOS DE COGUMELO, lado a lado · os sete acendem iguais, em roxo, em "mesmo" | cada peça entra na sua palavra |
+| modal | B · `Q.bloco` em "sete": 7 TIPOS DE COGUMELO, lado a lado · os sete acendem iguais, em roxo, em "têm o mesmo risco" | cada peça entra na sua palavra |
 | fato | cog-tipos-iguais | sem conta |
 | linha do tempo | 0–2,3 s: já curvado sobre o toco, pousa o cogumelo ao lado dos outros; 2,3–4,6 s: pega um bem diferente em "tipos" e a modal acende os 7; 4,6–5,8 s: ergue o segundo à altura do peito e compara com o do toco, até 5,8 s; o mato balança no vento | a comparação é a ação |
 
@@ -203,7 +203,7 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | roupa | touca, suéter de gola alta claro, colete de caça laranja, jeans e botas de trilha, com terra e folha nos joelhos; sem mochila | roupa por cenário: manhã fria de outono na mata; igual no vídeo inteiro |
 | mão | `objeto.mushroomgeneric1_hand` na esquerda (o que ele acabou de colher); come | o clipe de comer leva a esquerda à boca (Prop2, a mão do modelo do jogo) |
 | animação | `Eat` em "comer" → `animacao.s_emotepainstomach` em "Mal-estar" | duas ações em causa e efeito: come e passa mal; as duas em pé |
-| animais | `animal.raccoon` atravessa ao fundo, atrás do acampamento | fundo vivo; nada chega perto dele |
+| animais | nenhum animal; folhas caindo e mato no vento | fundo vivo; nada disputa o enjoo |
 | objetos | `vegetacao.e_stumps_JUMBOXXL_8` chão@17,25; `objeto.axe_old` chão@16,24; `objeto.fogueira`* chão@19,22 (acesa) | 3 ou mais objetos do lugar, apoiados na superfície |
 | chão | terra com folhas | piso real do mapa |
 | câmera | perto: rosto, peito e a mão na barriga, de frente | tipo diferente da tomada anterior |
@@ -212,7 +212,7 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* ambiente da mata de manhã, a tomada toda; `som.itens_e_comida_pz_eating_wav`* a mordida | cada som no quadro da ação |
 | modal | B · `Q.bloco` em "Mal-estar": O QUE ACONTECE: MAL-ESTAR, com o ícone do jogo, em "Mal-estar" · a barra de VIDA desce, sem escala, em "vida" | cada peça entra na sua palavra |
 | fato | cog-veneno-efeito | sem número na fala: depende da força sorteada e da porção |
-| linha do tempo | 0–3 s: leva o cogumelo à boca em "comer", ele some na mordida, e mastiga; 3–7,7 s: dobra o corpo com a mão na barriga em "Mal-estar"; logo depois a barra de vida desce na modal em "vida"; ao fundo fogueira acesa e um guaxinim atravessa | causa e efeito sem pausa |
+| linha do tempo | 0–3 s: leva o cogumelo à boca em "comer", ele some na mordida, e mastiga; 3–7,7 s: dobra o corpo com a mão na barriga em "Mal-estar"; logo depois a barra de vida desce na modal em "vida"; fica curvado até o corte; ao fundo fogueira acesa e folhas caindo | causa e efeito sem pausa |
 
 ```tomada
 {"fala": "E se comer um com bastante veneno? Aparece o Mal-estar, um aviso de doença, e sua vida começa a cair.",
@@ -225,7 +225,7 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
  "costas": false,
  "camera": {"tipo": "perto", "excecao": null},
  "modais": [{"palavra": "Mal-estar", "numeros": [], "nivel": "B"}],
- "objetos": [{"id": "vegetacao.e_stumps_JUMBOXXL_8", "onde": "chão@17,25"}, {"id": "objeto.axe_old", "onde": "chão@16,24"}, {"id": "objeto.fogueira", "onde": "chão@19,22", "estado": "acesa"}, {"id": "animal.raccoon", "onde": "chão@14.5,21.5", "estado": "ao fundo, atravessa o acampamento"}],
+ "objetos": [{"id": "vegetacao.e_stumps_JUMBOXXL_8", "onde": "chão@17,25"}, {"id": "objeto.axe_old", "onde": "chão@16,24"}, {"id": "objeto.fogueira", "onde": "chão@19,22", "estado": "acesa"}],
  "fontes": [{"id": "objeto.fogueira", "acesa": true}],
  "passagem": "o enjoo leva um tempo: minutos dentro da tomada",
  "sons": [{"id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg", "causa": "ambiente da mata de manhã, a tomada toda", "ambiente": true}, {"id": "som.itens_e_comida_pz_eating_wav", "causa": "a mordida"}],
@@ -363,13 +363,13 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | campo | decisão | motivo |
 |---|---|---|
 | fala | Não tem a revista? Monte uma salada com o cogumelo numa tigela. Se aparecer caveira nela, não coma. | virada: saída para quem ainda não achou a revista, passo a passo |
-| lugar | `cenario.floresta`*, mesa do acampamento@19.31,16.98 | o assunto e o lugar no mesmo quadro |
+| lugar | `cenario.floresta`*, outro ponto da mesa do acampamento@19.42,16.7 | o assunto e o lugar no mesmo quadro |
 | luz | 9 h 36 → 9 h 42; sol baixo de lado, filtrado pela copa; só sombra 3D; neblina leve só no fundo (véu até 20%) | a hora só avança; o sol fica entre 15° e 40°, de lado para a câmera |
 | roupa | touca, suéter de gola alta claro, colete de caça laranja, jeans e botas de trilha, com terra e folha nos joelhos; sem mochila | roupa por cenário: manhã fria de outono na mata; igual no vídeo inteiro |
 | mão | `objeto.mushroomgeneric1_hand` na esquerda; põe na tigela e depois mistura | a esquerda leva o cogumelo até a tigela; o clipe de montar mistura com a direita; o gesto de negar sai com as mãos livres |
-| animação | `Loot` em "cogumelo" → `Craft` em "numa" → `animacao.s_emoteno` em "não" | duas ações: monta a salada e recusa; as duas em pé; reação do kit: nojo em "caveira" |
+| animação | `Loot` em "Monte" → `Craft` em "com" → `animacao.s_emotethumbsdown` em "não" | duas ações: monta a salada e recusa; as duas em pé; reação do kit: nojo em "caveira" |
 | animais | nenhum animal; névoa e mato em movimento | nada disputa a tigela |
-| objetos | `objeto.mushroomgeneric1` tigela@19.75,16.9 (dentro da tigela até virar salada); `objeto.bowlground` mesa@19.75,16.9 (vira `objeto.bowlsalad_ground` depois de "tigela"); `objeto.gardenbasket_ground` mesa@19.88,17.32; `objeto.mushroomgeneric4` cesta@19.88,17.32 (dentro da cesta); `objeto.mug_metal` mesa@21.2,16.8; `objeto.lantern_hurricane` mesa@20.6,16.8 (apagado: é dia); `objeto.bowlsalad_ground` mesa@19.75,16.9 (aparece quando a tigela vira salada) | 3 ou mais objetos do lugar, apoiados na superfície |
+| objetos | `objeto.mushroomgeneric1` tigela@19.76,16.7 (dentro da tigela até virar salada); `objeto.bowlground` mesa@19.76,16.7 (vira `objeto.bowlsalad_ground` depois de "tigela"); `objeto.gardenbasket_ground` mesa@19.88,17.32; `objeto.mushroomgeneric4` cesta@19.88,17.32 (dentro da cesta); `objeto.mug_metal` mesa@21.2,16.8; `objeto.lantern_hurricane` mesa@20.6,16.8 (apagado: é dia); `objeto.bowlsalad_ground` mesa@19.76,16.7 (aparece quando a tigela vira salada) | 3 ou mais objetos do lugar, apoiados na superfície |
 | chão | terra batida | piso real do mapa |
 | câmera | perto, item e mãos em destaque: a tigela e as mãos; em "caveira", aproximação curta enquanto o rosto recua | tipo diferente da tomada anterior |
 | transição | corte: muda a situação: agora é quem não tem a revista (ela sai da mesa) e entra a tigela; o cogumelo da mão já saiu da cesta | troca com motivo |
@@ -377,20 +377,20 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* ambiente da mata de manhã, a tomada toda; `som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg`* o cogumelo entra na tigela | cada som no quadro da ação |
 | modal | A · `Q.bloco` em "cogumelo": TESTE SEM REVISTA (título) · COGUMELO NA TIGELA em "cogumelo" · → SE TEM CAVEIRA, TEM VENENO, em "caveira" | cada peça entra na sua palavra |
 | fato | cog-prato-caveira | isKnownPoison do prato compara addedPoisonBy com o seu nome |
-| linha do tempo | 0–1,2 s: segura o cogumelo sobre a tigela; 1,2–4,6 s: em "cogumelo" põe o cogumelo na tigela, à vista, e mistura até virar salada; 5–5,8 s: a caveira aparece e o rosto recua; 5,8–6,9 s: nega em "não", mão longe da tigela; a névoa passa ao fundo | monta, vê e recusa |
+| linha do tempo | 0–1,2 s: segura o cogumelo sobre a tigela; 1,2–4 s: em "Monte" põe o cogumelo na tigela, à vista, e mistura até virar salada; 5–5,8 s: a caveira aparece e o rosto recua; 5,8–6,9 s: polegar para baixo em "não", mãos longe da tigela; a névoa passa ao fundo | monta, vê e recusa |
 
 ```tomada
 {"fala": "Não tem a revista? Monte uma salada com o cogumelo numa tigela. Se aparecer caveira nela, não coma.",
- "lugar": "cenario.floresta:mesa do acampamento@19.31,16.98",
+ "lugar": "cenario.floresta:outro ponto da mesa do acampamento@19.42,16.7",
  "hora": [9.6, 9.7],
- "acoes": [{"acao": "Loot", "palavra": "cogumelo", "alvo": "tigela@19.75,16.9", "larga": {"item": "objeto.mushroomgeneric1_hand", "mao": "L", "onde": "tigela@19.75,16.9"}}, {"acao": "Craft", "palavra": "numa", "alvo": "tigela@19.75,16.9"}, {"acao": "animacao.s_emoteno", "palavra": "não", "alvo": "camera"}],
+ "acoes": [{"acao": "Loot", "palavra": "Monte", "alvo": "tigela@19.76,16.7", "larga": {"item": "objeto.mushroomgeneric1_hand", "mao": "L", "onde": "tigela@19.76,16.7"}}, {"acao": "Craft", "palavra": "com", "alvo": "tigela@19.76,16.7"}, {"acao": "animacao.s_emotethumbsdown", "palavra": "não", "alvo": "camera"}],
  "maos_inicio": {"R": null, "L": "objeto.mushroomgeneric1_hand"},
  "quem": ["S"],
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "perto", "excecao": null},
  "modais": [{"palavra": "cogumelo", "numeros": [], "nivel": "A"}],
- "objetos": [{"id": "objeto.mushroomgeneric1", "onde": "tigela@19.75,16.9", "estado": "dentro da tigela até virar salada", "dentro": "objeto.bowlground"}, {"id": "objeto.bowlground", "onde": "mesa@19.75,16.9", "estado": "vira `objeto.bowlsalad_ground` depois de \"tigela\""}, {"id": "objeto.gardenbasket_ground", "onde": "mesa@19.88,17.32"}, {"id": "objeto.mushroomgeneric4", "onde": "cesta@19.88,17.32", "estado": "dentro da cesta", "dentro": "objeto.gardenbasket_ground"}, {"id": "objeto.mug_metal", "onde": "mesa@21.2,16.8"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@20.6,16.8", "estado": "apagado: é dia"}, {"id": "objeto.bowlsalad_ground", "onde": "mesa@19.75,16.9", "estado": "aparece quando a tigela vira salada"}],
+ "objetos": [{"id": "objeto.mushroomgeneric1", "onde": "tigela@19.76,16.7", "estado": "dentro da tigela até virar salada", "dentro": "objeto.bowlground"}, {"id": "objeto.bowlground", "onde": "mesa@19.76,16.7", "estado": "vira `objeto.bowlsalad_ground` depois de \"tigela\""}, {"id": "objeto.gardenbasket_ground", "onde": "mesa@19.88,17.32"}, {"id": "objeto.mushroomgeneric4", "onde": "cesta@19.88,17.32", "estado": "dentro da cesta", "dentro": "objeto.gardenbasket_ground"}, {"id": "objeto.mug_metal", "onde": "mesa@21.2,16.8"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@20.6,16.8", "estado": "apagado: é dia"}, {"id": "objeto.bowlsalad_ground", "onde": "mesa@19.76,16.7", "estado": "aparece quando a tigela vira salada"}],
  "fontes": [{"id": "objeto.lantern_hurricane", "acesa": false, "apagada": "é dia"}],
  "sons": [{"id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg", "causa": "ambiente da mata de manhã, a tomada toda", "ambiente": true}, {"id": "som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg", "causa": "o cogumelo entra na tigela"}],
  "entra_de": "corte",
@@ -416,7 +416,7 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | transição | corte: muda o lugar: da mesa de volta ao canteiro do gancho | troca com motivo |
 | duração | 8,1 s | palavras ÷ 2,6; acertar pela voz |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* ambiente da mata de manhã, a tomada toda; `som.agricultura_e_pesca_bushes1_ogg`* a mão afasta as folhas no contato do s_forage | cada som no quadro da ação |
-| modal | B · `Q.bloco` em "Coleta": COLETA sobe e RISCO desce, as barras em "Coleta", sem escala · CADA ACHADO TREINA em "cada" · o resto da barra RISCO pulsa em "nunca" | cada peça entra na sua palavra |
+| modal | B · `Q.bloco` em "Coleta": COLETA sobe e RISCO desce, as barras em "Coleta", sem escala · CADA ACHADO TREINA em "cada" · troca por O RISCO NUNCA ZERA, em roxo, em "Mas" | cada peça entra na sua palavra |
 | fato | col-xp-achado, cog-veneno-chance | cada nível tira 3 pontos da chance; no nível 10 ainda sobram 10% |
 | linha do tempo | 0–5,3 s: procura nas folhas; a modal abre em "Coleta"; 5,3–8,1 s: colhe em "achado" e levanta a mão com ele, ainda agachado; a barra do veneno para antes do zero; o mato balança no vento | ele faz o que a fala manda fazer |
 
@@ -456,7 +456,7 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | transição | corte: muda o lugar: do canteiro à mesa, com a revista que acabou de reler na mão; o cogumelo da T8 já está na cesta e a salada foi afastada para dar lugar à revista | troca com motivo |
 | duração | 6,5 s | palavras ÷ 2,6; acertar pela voz |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* ambiente da mata de manhã, a tomada toda | cada som no quadro da ação |
-| modal | C · `Q.bloco` em "leia": PRIMEIRO LEIA em "leia" → SÓ DEPOIS COMA em "comer" · VOCÊ ARRISCARIA UM? em "Você" | cada peça entra na sua palavra |
+| modal | C · `Q.bloco` em "leia": PRIMEIRO LEIA em "leia" → SEM CAVEIRA, COMA em "comer" · VOCÊ ARRISCARIA UM? em "Você" | cada peça entra na sua palavra |
 | fato | cog-herbalista-fontes | sem conta |
 | linha do tempo | 0–0,8 s: em pé, revista já lida na mão; 0,8–3,4 s: pousa ao lado da cesta em "antes"; 3,4–5 s: olha para a câmera na pergunta; 5–6,5 s: acena em "Manda" enquanto a câmera sobe; cesta, revista e salada à vista; a névoa abre | revista e cesta ficam lado a lado: a regra em um quadro |
 
@@ -486,15 +486,15 @@ Todas com `Q.bloco` (ícone + título). Máximo de 2 nível A: T0 e T7.
 | T | palavra | componente | conteúdo | ícone | cor | nível |
 |---|---|---|---|---|---|---|
 | T0 | quatro | `Q.bloco` | NO COMEÇO, A CADA 10 ACHADOS (os dez cogumelos em "dez") · quatro ficam roxos com caveira em "quatro" · contador 0 → 4 COM VENENO | `Item_MushroomGeneric1` + `jogo:SkullPoison` | roxo #C77DFF | A |
-| T1 | sete | `Q.bloco` | 7 TIPOS DE COGUMELO, lado a lado · os sete acendem iguais, em roxo, em "mesmo" | `Item_MushroomGeneric1` a `Item_MushroomGeneric7` | osso | B |
+| T1 | sete | `Q.bloco` | 7 TIPOS DE COGUMELO, lado a lado · os sete acendem iguais, em roxo, em "têm o mesmo risco" | `Item_MushroomGeneric1` a `Item_MushroomGeneric7` | osso | B |
 | T2 | bom | `Q.bloco` | MESMO TIPO: BOM (verde, em "bom") · VENENOSO (roxo, em "venenoso") | `Item_MushroomGeneric1` + `jogo:SkullPoison` | verde / roxo | B |
 | T3 | Mal-estar | `Q.bloco` | O QUE ACONTECE: MAL-ESTAR, com o ícone do jogo, em "Mal-estar" · a barra de VIDA desce, sem escala, em "vida" | `Mood_Nauseous` + `Status_InjuredMajor` | roxo → vermelho | B |
 | T4 | sua lista | `Q.bloco` | INVENTÁRIO, SUA LISTA DE ITENS em "sua lista" · COGUMELO DESCONHECIDO em "só" | `Item_MushroomGeneric1` | osso | C |
 | T5 | Revista | `Q.bloco` | REVISTA: SOBREVIVÊNCIA NA NATUREZA · MOSTRA QUAL TEM VENENO, que vira ONDE PROCURAR em "Ela" · LIVRARIA · BIBLIOTECA · CAMPING (juntos, em "livraria") | `Item_Magazine_Survival1` | verde | B |
 | T6 | ler | `Q.bloco` | NOME NO INVENTÁRIO: COGUMELO DESCONHECIDO em "ler" → COGUMELO VENENOSO, com caveira, em "Cogumelo" · VALE PARA OS JÁ GUARDADOS em "Vale" | `Item_MushroomGeneric1` + `jogo:SkullPoison` | roxo | B |
 | T7 | cogumelo | `Q.bloco` | TESTE SEM REVISTA (título) · COGUMELO NA TIGELA em "cogumelo" · → SE TEM CAVEIRA, TEM VENENO, em "caveira" | `Item_Magazine_Survival1` + `Item_Bowl` + `Item_MushroomGeneric1` + `jogo:SkullPoison` | roxo | A |
-| T8 | Coleta | `Q.bloco` | COLETA sobe e RISCO desce, as barras em "Coleta", sem escala · CADA ACHADO TREINA em "cada" · o resto da barra RISCO pulsa em "nunca" | `Item_MushroomGeneric1` + `jogo:SkullPoison` | verde / roxo | B |
-| T9 | leia | `Q.bloco` | PRIMEIRO LEIA em "leia" → SÓ DEPOIS COMA em "comer" · VOCÊ ARRISCARIA UM? em "Você" | `Item_Magazine_Survival1` | verde | C |
+| T8 | Coleta | `Q.bloco` | COLETA sobe e RISCO desce, as barras em "Coleta", sem escala · CADA ACHADO TREINA em "cada" · troca por O RISCO NUNCA ZERA, em roxo, em "Mas" | `Item_MushroomGeneric1` + `jogo:SkullPoison` | verde / roxo | B |
+| T9 | leia | `Q.bloco` | PRIMEIRO LEIA em "leia" → SEM CAVEIRA, COMA em "comer" · VOCÊ ARRISCARIA UM? em "Você" | `Item_Magazine_Survival1` | verde | C |
 
 ## Capa
 - **Título:** linha 1 `A SALADA MOSTRA`, linha 2 `O VENENO`.

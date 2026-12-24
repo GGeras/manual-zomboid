@@ -33,7 +33,7 @@
   0.8,
   1.1,
   1.2,
-  0.9,
+  1.2,
   1.2
  ],
  "fatos": [
@@ -161,6 +161,24 @@
    10.1,
    "NÃO OLHA O ASSUNTO: T1",
    "curvado sobre o toco, a cabeça fica quase em cima do cogumelo: o ângulo medido no chão não vale; no quadro ele olha para a mão e o cogumelo"
+  ],
+  [
+   null,
+   null,
+   "GESTO CORTADO: T3 s_emotepainstomach",
+   "fica curvado até o corte de propósito: no fim do clipe ele se endireita, e com a vida ainda caindo isso lia como melhora (3 revisores, 24/12)"
+  ],
+  [
+   null,
+   null,
+   "PRIMEIRO PLANO GRANDE: carpentry_01_24 sobre o personagem (2/60",
+   "é a própria mesa em que ele trabalha: um pé da mesa cruza a bota (2 de 60 raios, T7)"
+  ],
+  [
+   null,
+   null,
+   "SPRITE PIXELADO: l349",
+   "desenho original do jogo (planta do chão), de fundo; aumentar seria inventar textura"
   ]
  ]
 }
