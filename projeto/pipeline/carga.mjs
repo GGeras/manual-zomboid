@@ -262,6 +262,9 @@ const r = await p.evaluate(async ([TG, LJ, MASC, DADOS]) => {
       if (!so.length) return; const c = caixaLocal(rz, so); if (!c) return; NC.caixa++; const d = [];
       if (parede) { const fina = (G[3] - G[0]) < (G[5] - G[2]) ? 0 : 2, a = (c[fina] + c[fina + 3]) / 2;   // plano da parede/cerca dentro da caixa do jogo, ± 2 cm
         if (a < G[fina] - TOL || a > G[fina + 3] + TOL) d.push(`plano em ${'xz'[fina / 2]} ${f2(a)}, jogo ${f2(G[fina])}–${f2(G[fina + 3])}`); }
+      else if (rz.userData.vazada || (rz.parent && rz.parent.userData.vazada)) {   // prateleira com vãos (cenarios.js prateleiraVazada, EP63): as peças ficam DENTRO da caixa do jogo, somando o 2º ladrilho
+        const G2 = TG[n.replace(/\d+$/, k => +k + 1)], x1 = Math.max(G[3], G2 ? G2[3] + 1 : -9);
+        [['x0', G[0] - c[0], G[0]], ['z0', G[2] - c[2], G[2]], ['x1', c[3] - x1, x1], ['topo', c[4] - G[4], G[4]], ['z1', c[5] - G[5], G[5]]].forEach(([nm, sai, g]) => { if (sai > TOL) d.push(`${nm} ${f2(sai)} fora (jogo ${f2(g)})`); }); }
       else { ['x0', 'y0', 'z0', 'x1', 'topo', 'z1'].forEach((nm, i) => { if (i === 1) return; if (Math.abs(c[i] - G[i]) > TOL) d.push(`${nm} ${f2(c[i])} (jogo ${f2(G[i])})`); });
         const hs = rz.userData.hs; if (hs != null && G[6] != null && Math.abs(hs / UN - G[6]) > TOL) d.push(`tampo ${f2(hs / UN)} (jogo ${f2(G[6])})`); }
       if (!d.length || ja.has(n)) return; ja.add(n);
@@ -310,7 +313,8 @@ const r = await p.evaluate(async ([TG, LJ, MASC, DADOS]) => {
 
   // ---------- OBJETO TOMBADO (O5): item solto que fica em pé no jogo, ou com a pose de chão do jogo (pose_jogo.json, 22/12) × eixo de cima (Y local do grupo do item no mundo)
   { const up = new T3.Vector3(), ja = new Set();
-    objs.forEach(v => { const o = v.o, it = o.userData && o.userData.item; if (!it || naMao(o)) return; const pe = EMPE.has(String(it).toLowerCase()); if (!pe && !o.userData.poseJogo) return; NC.empe++;
+    objs.forEach(v => { const o = v.o, it = o.userData && o.userData.item; if (!it || naMao(o) || o.userData.pendurado) return;   // ferramenta pendurada no painel fica em pé de propósito (cenarios.js pendura, EP63)
+      const pe = EMPE.has(String(it).toLowerCase()); if (!pe && !o.userData.poseJogo) return; NC.empe++;
       up.setFromMatrixColumn(o.matrixWorld, 1).normalize(); const ang = Math.acos(Math.max(-1, Math.min(1, up.y))) * 180 / Math.PI; if (ang <= 15 || ja.has(o.uuid)) return;
       const q = emQuadro(o.getWorldPosition(new T3.Vector3())); if (!q) return; ja.add(o.uuid);
       add(q, `OBJETO TOMBADO: ${it} com o eixo de cima a ${Math.round(ang)}° da vertical (máx 15°: ${pe ? 'fica em pé no jogo' : 'pose de chão do jogo, assets/pz/pose_jogo.json'}; giro só no Y; tombado de propósito entra em aceitos com motivo)`); }); }

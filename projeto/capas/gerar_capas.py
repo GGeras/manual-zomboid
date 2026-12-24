@@ -324,6 +324,10 @@ GRUPOS.append(dict(nome="EVOLUÇÃO", cor="#FFD166", fundo=("#141003", "#3d2f08"
     dict(ep="62", l1="FLEXÃO GANHA", l2="DO HALTERE", slot=1, ordem=1, area=(30, 600, 1050, 1235), res=[(30, 1370, 1050, 1530)],
          els=[("ic", "Item_Dumbbell", 160, -8, "tl", None), ("ic", "Status_DifficultyBreathing", 160, 10, "tr", None),
               ("chip", "\u00a0MESMO FÔLEGO\u00a0", 76, 6, "br", None)]),
+    # EP63 Revista: esquerda. Gancho = virada do roteiro (rec-revista-mao: com a revista no inventário, a receita aprendida pede 1 nível a menos); chip = Ferraria 0 e já saem 10 pregos (rec-pregos)
+    dict(ep="63", l1="REVISTA VALE", l2="1 NÍVEL", slot=0, ordem=2, area=(30, 600, 1050, 1235), res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_MagazineBlacksmith1", 160, -8, "tl", None), ("ic", "Item_Nails", 160, 10, "tr", None),
+              ("chip", "0 → 10 PREGOS", 80, 6, "br", None)]),
 ]))
 GRUPOS.append(dict(nome="TEASER", cor="#FF8A2A", fundo=("#0d0603", "#2e1407"), marca="DIÁRIO", eps=[
     # Teaser "Diário de sobrevivente" (10/12): capa avulsa, fora dos grupos de 3; no lugar do EP vai NOVO / 3D (anuncia os vídeos em 3D)
@@ -709,7 +713,7 @@ def row(g, gi, rep):
             else: els += f'<div class="ab q" style="{st};font-size:{el["h"]:.0f}px">{el["name"]}</div>'
             rep.append(f"EP{e['ep']}: {el['name'] or el['kind']} ok (desvio {el['dist']} px da posição ideal)")
         occs[slot] = occ
-        s1 = fit_font(e["l1"], 960, 104, -.04); s2 = fit_font(e["l2"], 1000, 156, -.04)
+        s1 = fit_font(e["l1"], 960, 104, -.04); s2 = fit_font(e["l2"], 1000, 156, -.04); ac = 22 if re.search("[ÁÀÂÃÉÊÍÓÔÕÚ]", e["l2"]) and str(e["ep"]).isdigit() and int(e["ep"]) >= 63 else 0   # acento da linha 2 não encosta na linha 1 (EP63)
         body += f'''<div class="c" style="left:{x0}px;--c:{cor}">
   <div class="ab" style="left:90px;top:{top+hh/2-450:.0f}px;width:900px;height:900px;border-radius:50%;background:radial-gradient({cor}55,{cor}00 68%)"></div>
   {'<div class="ab chuva"></div>' if e.get('fx') == 'chuva' else ''}
@@ -717,7 +721,7 @@ def row(g, gi, rep):
   {els}
   <img class="ab" src="{URI(ICONE)}" style="left:56px;top:70px;width:130px">
   <div class="ab tt" style="left:0;right:0;top:300px;text-align:center;color:{BEGE};font-size:{s1}px;letter-spacing:-.04em;line-height:1;text-shadow:0 8px 0 #000">{e['l1']}</div>
-  <div class="ab tt" style="left:0;right:0;top:{300+s1+4}px;text-align:center;color:{cor};font-size:{s2}px;letter-spacing:-.04em;line-height:1;text-shadow:0 10px 0 #000">{e['l2']}</div>
+  <div class="ab tt" style="left:0;right:0;top:{300+s1+4+ac}px;text-align:center;color:{cor};font-size:{s2}px;letter-spacing:-.04em;line-height:1;text-shadow:0 10px 0 #000">{e['l2']}</div>
   <div class="ab" style="right:60px;top:1415px;text-align:right;line-height:.9">
      <div class="mono" style="color:{BEGE};font-size:34px;opacity:.85">{e.get('rotulo', 'EP')}</div>
      <div style="position:relative;font-size:150px;letter-spacing:-6px"><span style="position:absolute;right:-8px;top:8px;color:{cor};opacity:.55">{e.get('num', e['ep'])}</span><span style="position:relative;color:#111;paint-order:stroke fill;-webkit-text-stroke:10px {BEGE}">{e.get('num', e['ep'])}</span></div></div>

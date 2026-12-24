@@ -169,6 +169,11 @@ def _partes(src, msk):   # divide em vírgulas de nível 0
     out.append(src[a:]); return [p.strip() for p in out if p.strip()]
 
 def texto_js(v):
+    """Texto que aparece na tela: sem as tags (o número de um estilo não é número da modal, EP63)."""
+    t = _texto_js(v)
+    return re.sub(r'<[^>]+>', '', t) if t else t
+
+def _texto_js(v):
     v = v.strip()
     if len(v) >= 2 and v[0] in '\'"' and v[-1] == v[0]:
         try: return json.loads('"' + v[1:-1].replace('\\\'', '\'').replace('"', '\\"') + '"') if v[0] == '\'' else json.loads(v)
@@ -899,7 +904,7 @@ def main(nn):
                 if re.search(pad, resto):
                     if not set(cl) & ok: E(i, f'REAÇÃO FALTANDO: a fala/título pede {nome} e a tomada não tem {" ou ".join(sorted(ok))} em acoes')
                     resto = re.sub(pad, ' ', resto)
-            if i == N - 1 and not set(cl) & ACENO:
+            if i == N - 1 and not set(cl) & ACENO and not any(c.startswith('s_attack') for c in cl):   # fecho em luta (Bruno 24/12, EP63): quem está lutando não para para acenar
                 E(i, f'REAÇÃO FALTANDO: última fala (chamada final) sem aceno de despedida ({" ou ".join(sorted(ACENO))}) em acoes')
         p = next((a.get('acao') for a in t.get('acoes') or [] if isinstance(a, dict) and not GESTO_CL.search(' '.join(clipes(a.get('acao'))))), None)
         princ.append((clipes(p)[0] if p else None) if not t.get('sem_acao') else None)

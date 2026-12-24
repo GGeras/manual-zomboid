@@ -423,6 +423,7 @@ const BLOODC = ['#5e0a10', '#7a0d14', '#8e1018', '#4a070c'];
 const parts = [];
 for (let i = 0; i < 120; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(.035, 6, 4), new THREE.MeshLambertMaterial({ color: BLOODC[i % 4] })); m.visible = false; scene.add(m); parts.push(m); }
 let pi = 0;
+const gotas = n => { if (n == null) return pi; pi = n; for (let i = n; i < parts.length; i++) parts[i].visible = false; };   // o ensaio do kit devolve as gotas que usou (EP63: sangue parado no ar no 1º quadro da tomada)
 // burst: jato balístico a partir de (x,y,z); age = frames desde o impacto; seed muda o padrão
 // revisão 04/12 (2ª, "espalhe para trás do zumbi e mais em volta dele do que longe"): 2/3 das gotas saem num leque largo no sentido do golpe
 // (dir = para trás do zumbi) e caem perto; 1/3 respinga em volta do corpo, curtinho — a mancha fica concentrada no pé do zumbi
@@ -606,5 +607,5 @@ export { livre, camP };
 export const U = { R, clamp, lerp, ss, easeOut, face, T };
 export { PZ };
 export { lamps };   // 19/12: a grade de luz (luzmapa.js) desliga estas 3 luzes antigas (só acendiam modelos 3D, nunca sprites)
-export { cv, scene, cam, setCam, light, human, pose, S, Z, zWalk, splat, burst, shards, houses, frame, draw, desenhaSo, puff, glass, sparks, flashAt, beam, beamSpot, dust, waves, planks, bottles, cans, gen, heli, rotor, cars, sirenMat, alarmLight, winMat, prop, box, mat, strike, shoveAt, stompAt, ACTD, swoosh, hitFx, relogio };
+export { cv, scene, cam, setCam, light, human, pose, S, Z, zWalk, splat, burst, gotas, shards, houses, frame, draw, desenhaSo, puff, glass, sparks, flashAt, beam, beamSpot, dust, waves, planks, bottles, cans, gen, heli, rotor, cars, sirenMat, alarmLight, winMat, prop, box, mat, strike, shoveAt, stompAt, ACTD, swoosh, hitFx, relogio };
 export { hemi, sun, ground };   // luzmapa.js: ambiente dos modelos 3D (09/12)
