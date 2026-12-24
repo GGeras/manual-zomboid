@@ -2142,9 +2142,9 @@
    "eps": []
   },
   "cog-herbalista-fontes": {
-   "texto": "O conhecimento de Herbalista vem do traço Herbalista, do traço Sobrevivencialista, da profissão Guarda Florestal ou de ler a \"Revista: Sobrevivência na Natureza\"",
+   "texto": "O conhecimento de Herbalista vem do traço Herbalista, do traço Sobrevivencialista, da profissão Guarda Florestal ou de ler a \"Revista: Sobrevivência na Natureza\". A revista pode aparecer, por sorteio, em livraria, biblioteca e loja de camping, entre outros lugares",
    "build": "B42.22",
-   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/characters/character_traits.txt e character_professions.txt (GrantedTraits herbalist_prof) + items/literature.txt HerbalistMag (LearnedRecipes = Herbalist;…) + PTBR ItemName.json",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/characters/character_traits.txt e character_professions.txt (GrantedTraits herbalist_prof) + items/literature.txt HerbalistMag (LearnedRecipes = Herbalist;…) + PTBR ItemName.json; onde aparece: media/lua/server/Items/Distributions.lua (bookstore → BookstoreOutdoors, library → LibraryMagazines, camping → CampingStoreBooks, outdoorsupply → OutdoorSupplyMagazines) + ProceduralDistributions.lua (HerbalistMag em cada lista)",
    "eps": []
   },
   "cog-meses": {
@@ -2260,6 +2260,12 @@
    "eps": [
     "21"
    ]
+  },
+  "col-xp-achado": {
+   "texto": "Cada item achado no Modo de Busca dá XP de Coleta (no mínimo 1 antes dos multiplicadores)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/server/Foraging/forageServer.lua linha 363 (giveXP a cada achado) + media/lua/shared/Foraging/forageSystem.lua giveXP (math.max(…, 1); addXp Perks.PlantScavenging)",
+   "eps": []
   },
   "combate-ataque-multiplo": {
    "texto": "No padrão Apocalipse a opção Ataque Múltiplo com Armas vem desligada: todo golpe corpo a corpo e todo empurrão acerta só 1 zumbi, mesmo arma de até 3 zumbis por golpe. Ligada (padrão em Surto e Reconstrução), vale o máximo da arma, o empurrão com arma pega até 3 (sem arma 1) e o dano cai por alvo: o 2º zumbi leva metade do 1º, o 3º um terço",

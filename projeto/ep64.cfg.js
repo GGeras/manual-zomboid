@@ -1,0 +1,98 @@
+// EP 64 — Cogumelo venenoso: 4 em 10 (B42.22). Roteiro: roteiros/ep64-cogumelo-venenoso.md (v3, 24/12).
+// Fatos (info-validada): cog-veneno-chance, cog-tipos-iguais, cog-veneno-sorteio, cog-nome, cog-herbalista-fontes, cog-veneno-efeito, cog-prato-caveira, col-xp-achado.
+// Modais só pelo kit H.modal (Q.bloco): entram na palavra (PAL da voz) e saem quando a fala seguinte começa.
+const LAB = 'PROJECT ZOMBOID · <b>FLORESTA</b>';
+const TXT = [
+  "No começo, de cada dez vezes que você acha cogumelo, quatro vêm com veneno.",
+  "E olhar não ajuda. Os sete tipos de cogumelo da mata têm o mesmo risco.",
+  "É que o mesmo tipo pode ser bom ou venenoso. O jogo sorteia o veneno a cada achado.",
+  "E se comer um com bastante veneno? Aparece o Mal-estar, um aviso de doença, e sua vida começa a cair.",
+  "Então, como saber qual é qual? O inventário, sua lista de itens, mostra só Cogumelo Desconhecido.",
+  "Para descobrir, leia a Revista: Sobrevivência na Natureza. Ela pode aparecer em livraria, biblioteca e loja de camping.",
+  "Depois de ler, o venenoso aparece como Cogumelo Venenoso, com caveira. Vale até para os já guardados.",
+  "Não tem a revista? Monte uma salada com o cogumelo numa tigela. Se aparecer caveira nela, não coma.",
+  "Quer achar menos veneno? Suba a Coleta, a habilidade de procurar na mata: cada achado treina. Mas o risco nunca zera.",
+  "Resumindo: leia a revista antes de comer cogumelo. Você arriscaria um? Manda pra quem já passou mal."
+];
+window.TXT = TXT;
+const NF = TXT.length;
+window.EP = {
+  pz: true, versao: 'BUILD 42.22',
+  // roupa de mata no outono (P20): touca, gola alta clara, colete de caça laranja, jeans e bota de trilha; terra nos joelhos
+  visual: { itens: ['Hat_Beany', 'Jumper_PoloNeck', 'Vest_Hunting_Orange', 'Trousers_Denim', 'Shoes_HikingBoots'],
+    gasto: { sujeira: .5 } },
+  vivo: { cor: 1.22, contraste: 1.06, brilho: 1.4 },
+  sfxDaCena: true,
+  itens: [],
+  OFF: 2.0, cauda: 30,
+  pausas: [0.9, 0.8, 1.1, 1.0, 0.8, 0.8, 1.1, 0.8, 0.9, 1.2],
+  T: [0.0, 6.59, 12.16, 18.4, 25.55, 32.68, 41.18, 48.43, 54.94, 63.29], END: 70.14,
+  PAL: [[0, 0.18, 1.2, 1.4, 1.64, 2.02, 2.42, 2.66, 2.94, 3.28, 4.42, 4.78, 5.12, 5.36], [0.11, 0.43, 0.77, 1.11, 1.95, 2.11, 2.45, 2.77, 2.95, 3.45, 3.63, 3.89, 4.25, 4.35, 4.57], [0.2, 0.4, 0.5, 0.6, 0.82, 1.16, 1.44, 1.66, 1.96, 2.14, 3.2, 3.34, 3.56, 4.06, 4.14, 4.52, 4.64, 4.86], [0.22, 0.38, 0.44, 0.68, 0.86, 1.0, 1.3, 2.2, 2.66, 3.04, 3.5, 3.56, 3.9, 4.04, 4.58, 5.0, 5.16, 5.42, 5.78, 6.04], [0.01, 0.71, 0.89, 1.21, 1.43, 1.59, 1.77, 2.03, 3.19, 3.31, 3.59, 3.81, 4.55, 4.87, 5.19, 5.65], [0.16, 0.42, 1.18, 1.34, 1.48, 1.9, 3.08, 3.22, 4.2, 4.36, 4.6, 5.06, 5.26, 6.26, 6.92, 7.06, 7.36, 7.48], [0.22, 0.52, 0.74, 1.16, 1.2, 1.62, 1.96, 2.28, 2.78, 3.58, 3.7, 4.64, 5.0, 5.22, 5.4, 5.54, 5.66], [0.15, 0.39, 0.55, 0.65, 1.65, 1.83, 2.03, 2.45, 2.61, 2.61, 3.15, 3.33, 4.03, 4.15, 4.51, 4.97, 5.57, 5.67], [0.24, 0.84, 1.1, 1.38, 2.14, 2.46, 2.46, 3.26, 3.28, 3.8, 3.92, 4.32, 4.48, 5.16, 5.4, 5.84, 6.56, 6.68, 6.78, 7.02, 7.18], [0.25, 1.13, 1.33, 1.43, 1.85, 2.17, 2.31, 2.49, 3.29, 3.47, 3.89, 4.33, 4.65, 4.73, 4.91, 5.05, 5.27]],
+  scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: LAB })),
+  titles: [
+    { i: 0, a: 'ACHOU COGUMELO?', b: 'PODE TER VENENO', col: 'red', size: 88 },
+    { i: 1, a: 'OLHAR', b: 'NÃO AJUDA', col: 'red', size: 100 },
+    { i: 2, a: 'É SORTEIO', b: 'A CADA ACHADO', col: 'yellow', size: 96 },
+    { i: 3, a: 'COMEU VENENO?', b: 'SUA VIDA CAI', col: 'red', size: 92 },
+    { i: 4, a: 'QUAL É QUAL?', b: 'O NOME ESCONDE', col: 'yellow', size: 92 },
+    { i: 5, a: 'QUEM MOSTRA', b: 'É A REVISTA', col: 'green', size: 100 },
+    { i: 6, a: 'DEPOIS DE LER', b: 'A CAVEIRA APARECE', col: 'green', size: 88 },
+    { i: 7, a: 'SEM REVISTA?', b: 'FAÇA UMA SALADA', col: 'green', size: 92 },
+    { i: 8, a: 'MENOS VENENO', b: 'SUBA A COLETA', col: 'green', size: 92 },
+    { i: 9, a: 'LEIA A REVISTA', b: 'ANTES DE COMER', col: 'green', size: 92 },
+  ],
+  extras(H) {
+    const Q = H.modal, { fr, V, A, R, B, esconde } = Q, { M } = H;
+    const E = window.EP, ini = i => fr(i, 0) + 2, dur = i => Math.round(((i + 1 < E.T.length ? E.T[i + 1] : E.END) - E.T[i]) * 30);
+    // quadro em que a voz chega à palavra (E.PAL; sem PAL, proporção do texto na parte falada)
+    const na = (i, frag) => { const t = TXT[i], p = t.indexOf(frag); if (p < 0) throw new Error('fala ' + i + ' sem "' + frag + '"');
+      const w = t.slice(0, p).split(/\s+/).filter(Boolean).length, fal = Math.max(.5, dur(i) / 30 - (E.pausas[i] || 0));
+      const seg = E.PAL[i] && E.PAL[i][w] != null ? E.PAL[i][w] : p / t.length * fal;
+      return Math.max(ini(i), Math.min(fr(i, 0) + Math.round(seg * 30) - 2, fr(i, 0) + dur(i) - 30)); };
+    const X = '#C77DFF', COG = 'Item_MushroomGeneric1', CAV = 'ui-jogo/saude/SkullPoison', REV = 'Item_Magazine_Survival1';   // roxo = veneno
+    const b = (k, h, linhas) => { const p = linhas[0], c0 = (p.cel || p.conta || p.muda || p.lista || [p])[0]; if (c0.at != null) { if (c0.at > h.at + 4) h.at = c0.at - 4; else c0.at = h.at + 4; } h.cresce = true; return Q.bloco(k, h, linhas); };
+    const tira = (k, id) => { if (k + 1 < NF) esconde(id, fr(k + 1, 0)); };
+    // ícone do jogo com a caveira do veneno por cima (canto de baixo, como no inventário); id: a caveira entra depois
+    const comCaveira = (n, sz, id) => `<div style="position:relative;width:${sz}px;height:${sz}px">${Q.img(n, sz)}<div${id ? ` id="${id}"` : ''} style="position:absolute;right:-4px;bottom:-4px">${Q.img(CAV, Math.round(sz * .5))}</div></div>`;
+    // barra sem escala: rótulo à esquerda, enchimento que anda
+    const barra = (id, rot, cor) => `<div style="display:flex;align-items:center;gap:14px;width:750px"><div style="flex:none;width:176px;text-align:left;font:800 28px/1 var(--mono);color:${B}">${rot}</div><div style="flex:1;height:44px;border-radius:6px;overflow:hidden;background:#0d0b0b;border:2px solid rgba(239,229,207,.2);box-sizing:border-box"><i id="${id}" style="display:block;height:100%;background:${cor};transform-origin:left center"></i></div></div>`;
+
+    // T0 gancho (A): dez achados numa fila; em "quatro", quatro acendem em roxo com a caveira, um a um, e o contador anda junto
+    const t4 = na(0, 'quatro');
+    tira(0, b(0, { n: COG, titulo: 'NO COMEÇO, A CADA 10 ACHADOS', cor: X, at: na(0, 'dez') }, [{ at: na(0, 'dez'), frase: `<div style="display:flex;gap:8px">${Array.from({ length: 10 }, (_, k) =>
+      `<div style="position:relative;width:67px;height:72px;border:2px solid rgba(239,229,207,.2);border-radius:8px;box-sizing:border-box;display:flex;align-items:center;justify-content:center">${k < 4 ? `<div id="e64f${k}" style="position:absolute;inset:-2px;border:3px solid ${X};border-radius:8px;background:rgba(199,125,255,.35)"></div>` : ''}<div style="position:relative">${Q.img(COG, 52)}</div>${k < 4 ? `<div id="e64c${k}" style="position:absolute;right:-4px;bottom:-6px">${Q.img(CAV, 34)}</div>` : ''}</div>`).join('')}</div>` },
+      { conta: [{ n: COG, lab: 'COM VENENO', de: 0, ate: 4, un: 'EM 10', cor: X, fr: 10, at: na(0, 'quatro') }] }]));
+    [0, 1, 2, 3].forEach(k => { const a = t4 + k * 2; ['f', 'c'].forEach(p => { M.hide('#e64' + p + k, 0); M.show('#e64' + p + k, a); }); M.kf('#e64c' + k, 'scale', [[a, 1.7], [a + 8, 1, 'softLand']]); });
+    // T1 (B): os sete tipos na mesma linha, com o mesmo risco
+    tira(1, b(1, { n: COG, titulo: '7 TIPOS DE COGUMELO', cor: B, at: na(1, 'sete') }, [{ at: na(1, 'sete'), frase: `<div style="display:flex;gap:14px">${[1, 2, 3, 4, 5, 6, 7].map(n => `<div style="width:88px;height:88px;border:2px solid rgba(239,229,207,.5);border-radius:10px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:rgba(239,229,207,.08)">${Q.img('Item_MushroomGeneric' + n, 64)}</div>`).join('')}</div>` },
+      { frase: 'MESMO RISCO', cor: B, fs: 44, at: na(1, 'sete') }]));
+    // T2 (B): o mesmo tipo, dois resultados
+    tira(2, b(2, { n: COG, titulo: 'O MESMO TIPO', cor: A, at: na(2, 'bom') }, [{ cel: [
+      { icone: Q.img(COG, 64), lab: 'PODE SER', val: 'BOM', cor: V, borda: V, at: na(2, 'bom') }, { s: 'OU', at: na(2, 'venenoso') - 3 },
+      { icone: comCaveira(COG, 64), lab: 'PODE SER', val: 'VENENOSO', cor: X, borda: X, at: na(2, 'venenoso') }], max: 340 }]));
+    // T3 (B): entra o aviso, com o ícone do jogo, e a vida desce (sem escala)
+    const tv = na(3, 'vida');
+    tira(3, b(3, { n: CAV, titulo: 'COMEU VENENO', cor: R, at: na(3, 'Mal-estar') }, [{ cel: [{ n: 'Mood_Nauseous', lab: 'AVISO DE DOENÇA', val: 'MAL-ESTAR', cor: X, borda: X, at: na(3, 'Mal-estar') }] },
+      { rot: 'VIDA', at: na(3, 'vida'), frase: barra('e64v', 'VIDA', R) }]));
+    M.kf('#e64v', 'scaleX', [[tv, 1], [tv + 8, 1], [tv + 30, .3, 'softLand']]);
+    // T4 (C): o inventário e o nome que o jogo mostra
+    tira(4, b(4, { n: 'ui-jogo/hud/Inventory_On_128', titulo: 'INVENTÁRIO', cor: A, at: na(4, 'inventário') }, [{ frase: `<div style="display:flex;align-items:center;gap:18px">${Q.img(COG, 64)}<div>COGUMELO DESCONHECIDO</div></div>`, cor: A, fs: 42, at: na(4, 'mostra') }]));
+    // T5 (B): a revista e onde ela aparece, um lugar por palavra
+    tira(5, b(5, { n: REV, titulo: 'REVISTA: SOBREVIVÊNCIA NA NATUREZA', cor: V, at: na(5, 'Revista') }, [{ frase: 'ONDE PROCURAR', cor: V, fs: 34, at: na(5, 'Ela') }, { cel: [
+      { n: REV, lab: 'LIVRARIA', at: na(5, 'livraria') }, { n: REV, lab: 'BIBLIOTECA', at: na(5, 'livraria') + 3 }, { n: REV, lab: 'LOJA DE CAMPING', at: na(5, 'livraria') + 6 }] }]));
+    // T6 (B): o nome muda
+    tira(6, b(6, { n: REV, titulo: 'DEPOIS DE LER', cor: X, at: na(6, 'Cogumelo') - 6 }, [{ muda: [{ n: 'Item_MushroomGeneric4', lab: 'COGUMELO', val: 'DESCONHECIDO', at: na(6, 'Cogumelo') - 6 }, { n: CAV, lab: 'COGUMELO', val: 'VENENOSO', cor: X, at: na(6, 'caveira') }] }]));
+    // T7 (A): cogumelo → salada (a tigela está na cena); a caveira cai em cima da salada e denuncia
+    const tc = na(7, 'caveira');
+    tira(7, b(7, { n: 'Item_TZ_CraftSalat', titulo: 'TESTE SEM REVISTA', cor: X, at: na(7, 'cogumelo') }, [{ cel: [
+      { n: 'Item_MushroomGeneric5', lab: 'COGUMELO', val: 'NA TIGELA', at: na(7, 'cogumelo') }, { s: '→', cor: X, at: na(7, 'caveira') - 3 },
+      { icone: comCaveira('Item_TZ_CraftSalat', 64, 'e64sal'), lab: 'SALADA', val: '<span id="e64ven">TEM VENENO</span>', cor: X, borda: X, at: na(7, 'caveira') }], max: 340 }]));
+    M.hide('#e64sal', 0); M.show('#e64sal', tc); M.kf('#e64sal', 'scale', [[tc, 2.4], [tc + 9, 1, 'softLand']]);
+    // T8 (B): Coleta sobe, veneno desce e para antes do fim
+    const tk = na(8, 'Coleta');
+    tira(8, b(8, { n: COG, titulo: 'HABILIDADE: COLETA', cor: V, at: na(8, 'Coleta') }, [{ frase: barra('e64k', 'COLETA', V), at: na(8, 'Coleta') }, { frase: barra('e64r', 'VENENO', X), at: tk + 14 }, { frase: 'DESCE, MAS NÃO SOME', cor: X, fs: 38, at: na(8, 'treina') }]));
+    const sobe = na(8, 'cada'); M.kf('#e64k', 'scaleX', [[tk, .06], [tk + 16, .06], [sobe + 34, .92, 'softLand']]); M.kf('#e64r', 'scaleX', [[tk, .8], [tk + 16, .8], [sobe + 34, .22, 'softLand']]);
+    // T9 (C): a regra
+    b(9, { n: REV, titulo: 'COGUMELO DA MATA', cor: V, at: na(9, 'revista') }, [{ frase: 'LEIA ANTES DE COMER', cor: V, fs: 50, at: na(9, 'revista') }]);
+  },
+};

@@ -1,0 +1,69 @@
+{
+ "_ajuda": "EP64 (rascunho). Prévia: ferramentas/previa.bat 64",
+ "num": 64,
+ "nome": "Cogumelo venenoso 4 em 10",
+ "vo": "audio/n64.mp3",
+ "vo_db": 1.5,
+ "musica": "where_is_everyone",
+ "musica_lufs": -33,
+ "sfx": [
+  [
+   "ambientOutsideDayBirds",
+   {
+    "f": 0,
+    "dt": 0
+   },
+   -30,
+   {
+    "ate": {
+     "c": 9,
+     "k": 1
+    },
+    "fin": 0.8,
+    "fout": 1
+   }
+  ]
+ ],
+ "pausas": [
+  0.9,
+  0.8,
+  1.1,
+  1.0,
+  0.8,
+  0.8,
+  1.1,
+  0.8,
+  0.9,
+  1.2
+ ],
+ "fatos": [
+  "cog-veneno-chance",
+  "cog-tipos-iguais",
+  "cog-veneno-sorteio",
+  "cog-nome",
+  "cog-herbalista-fontes",
+  "cog-veneno-efeito",
+  "cog-prato-caveira",
+  "col-xp-achado"
+ ],
+ "roteiro": "[curioso] No começo, de cada dez vezes que você acha cogumelo, quatro vêm com veneno.\n\n[calmo] E olhar não ajuda. Os sete tipos de cogumelo da mata têm o mesmo risco.\nÉ que o mesmo tipo pode ser bom ou venenoso. O jogo sorteia o veneno a cada achado.\n\n[sério] E se comer um com bastante veneno? Aparece o Mal-estar, um aviso de doença, e sua vida começa a cair.\nEntão, como saber qual é qual? O inventário, sua lista de itens, mostra só Cogumelo Desconhecido.\nPara descobrir, leia a Revista: Sobrevivência na Natureza. Ela pode aparecer em livraria, biblioteca e loja de camping.\nDepois de ler, o venenoso aparece como Cogumelo Venenoso, com caveira. Vale até para os já guardados.\n\n[confiante] Não tem a revista? Monte uma salada com o cogumelo numa tigela. Se aparecer caveira nela, não coma.\nQuer achar menos veneno? Suba a Coleta, a habilidade de procurar na mata: cada achado treina. Mas o risco nunca zera.\n\n[animado] Resumindo: leia a revista antes de comer cogumelo. Você arriscaria um? Manda pra quem já passou mal.",
+ "post": {
+  "titulo": "Cogumelo venenoso no Project Zomboid: como saber (B42)",
+  "gancho": "No começo, 4 em cada 10 cogumelos vêm com veneno.",
+  "pontos": [
+   "Os sete tipos de cogumelo têm o mesmo risco: olhar não ajuda",
+   "A Revista: Sobrevivência na Natureza mostra a caveira, até nos já guardados",
+   "Sem a revista: monte uma salada; se aparecer caveira, não coma",
+   "Subir a Coleta diminui o veneno, mas o risco nunca zera"
+  ],
+  "pergunta": "Você arriscaria um?",
+  "tags": [
+   "pzdicas",
+   "projectzomboidbr",
+   "dicasdejogos",
+   "survivalgame"
+  ],
+  "sem_sufixo": true
+ },
+ "aceitos": []
+}
