@@ -8,7 +8,7 @@ build: B42.22
 fatos: [prato-repetido, ted-tri-limiar, cozinha-panela, prato-menu, prato-variedade, prato-limite-nivel, prato-xp, tri-acoes-lentas]
 luz: anoitecer de inverno na cozinha (17 h 48 → 19 h 18), depois do pôr do sol; Lampião (Aceso) na mesa e Fogão Antigo a lenha aceso
 estacao: inverno
-acao: cozinhar no fogão a lenha (`Fill_container_tap:pot` → `Loot:high` com a lata sobre a panela → `Making_Surface` com a lata nas mãos), sem luta
+acao: cozinhar no fogão a lenha (`Loot` na torneira → `Loot:high` com a lata sobre a panela), sem luta
 destaque: nível A em T0 (seis milhos → Triste, vermelho) e T7 (Culinária 0: o quinto piora, vermelho-tomate)
 variacoes: objeto.cookingpotsoup_ground, objeto.canopencorn, objeto.canopenpeas, movel.appliances_cooking_01_17
 tomadas: aprovadas 24/12 (revisor)
@@ -66,7 +66,7 @@ Segundos medidos na voz provisória, com a abertura "Noite na mata" em 0–2 s.
 | câmera | perto na panela e na bancada, do alto na pia e na mesa; começa e termina na mesma mesa |
 | ação-assinatura | cozinhar no fogão, um ingrediente por vez |
 | objeto-símbolo | a Lata de Milho (Aberta): seis no gancho, uma no fim |
-| roupa | por cenário (P20): suéter, avental de churrasco, calça verde-oliva e sapato marrom; igual no vídeo inteiro |
+| roupa | por cenário (P20): suéter, avental branco, calça verde-oliva e sapato marrom; igual no vídeo inteiro |
 | difere do vizinho | EP64 é mata aberta, manhã de neblina e roxo; EP66 é cozinha ao meio-dia de verão, em outra casa (`casaSuburbio`), com a geladeira. EP46 usou esta cozinha de dia |
 
 ## Elenco do catálogo
@@ -80,12 +80,12 @@ Conferido em 24/12 no `catalogo.json` e no mapa `casaDentro.cena.json`. Item com
 | móvel | `movel.fixtures_counters_01_45`, `movel.fixtures_sinks_01_22`*, `movel.furniture_tables_high_01_8`, `movel.furniture_shelving_01_26`* | bancada, pia, mesa e estante |
 | objeto | `objeto.canopencorn`*, `objeto.canopenpeas`*, `objeto.canopentomatoes`*, `objeto.canopencarrots`*, `objeto.canopenpotatoes`*, `objeto.cabbage_ground` | os ingredientes |
 | objeto | `objeto.canclosedcorn`*, `objeto.canclosedpeas`*, `objeto.canclosedtomatoes`*, `objeto.canclosedchilli`*, `objeto.canclosedsoup`* | latas da estante |
-| objeto | `objeto.cookingpot`*, `objeto.cookingpotground`*, `objeto.cookingpotsoup_ground`*, `objeto.bowlsoup_ground`*, `objeto.knife` | panela cheia e vazia, tigela e faca |
+| objeto | `objeto.cookingpotground`*, `objeto.cookingpotsoup_ground`*, `objeto.bowlsoup_ground`*, `objeto.knife` | panela cheia e vazia, tigela e faca |
 | objeto | `objeto.lantern_hurricane`* | Lampião (Aceso) na mesa |
-| animação | `animacao.s_idledrinkcookingpot`*, `animacao.s_idleslicingfood_surface`, `animacao.s_fillpot`, `animacao.s_lootmid`, `animacao.s_loothigh`, `animacao.s_idlemaking_surface` | comer, cortar, encher, pousar, pôr na panela, preparar a lata |
-| animação | `animacao.s_emoteno`, `animacao.s_emotestop`, `animacao.s_emotethumbsdown`, `animacao.s_emotewavehi` | reações |
+| animação | `animacao.s_idledrinkcookingpot`*, `animacao.s_idleslicingfood_surface`, `animacao.s_lootmid`, `animacao.s_loothigh` | comer, cortar, pousar, abrir a torneira e pôr na panela |
+| animação | `animacao.s_emoteno`, `animacao.s_emotestop`, `animacao.s_emotethumbsdown`, `animacao.s_emoteshrug`, `animacao.s_emoteshiftweight`, `animacao.s_emoteundecided`, `animacao.s_emoteyes`, `animacao.s_emotewavehi` | reações |
 | zumbi | `zumbi.traje_postal_m`* | passa fora da janela em T0 e T11 |
-| som | `som.itens_e_comida_pz_eating_wav`*, `som.itens_e_comida_pz_foodslicing_wav`*, `som.itens_e_comida_pz_getwater_wav`*, `som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg`*, `som.jogo_b42_player_cooking_boiling_ogg`*, `som.ambiente_e_clima_campfire_wav`* | comer, cortar, água, ingrediente, fervura e lenha |
+| som | `som.itens_e_comida_pz_eating_wav`*, `som.itens_e_comida_pz_foodslicing_wav`*, `som.itens_e_comida_pz_getwater_wav`*, `som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg`*, `som.jogo_b42_player_cooking_add_item_in_recipe_02_ogg`*, `som.jogo_b42_player_cooking_boiling_ogg`*, `som.ambiente_e_clima_campfire_wav`* | comer, cortar, água, ingrediente, fervura e lenha |
 
 ## Modais
 Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é B. Detalhe na linha `modal` de cada ficha.
@@ -98,11 +98,11 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | fala | Seis latas de milho no ensopado. Você comeu tudo e ficou mais triste. Por quê? | contradição com número no 1º segundo e a pergunta que o vídeo responde |
 | lugar | `cenario.casaDentro`*, mesa@17.2,6 | o prato e as seis latas no mesmo quadro |
 | luz | 17 h 48 → 17 h 51; depois do pôr do sol de inverno (17 h 11), azul escuro na janela; Lampião (Aceso) na mesa e Fogão Antigo a lenha aceso, luz quente | a hora só avança; as duas fontes ficam acesas o vídeo inteiro |
-| roupa | suéter de gola redonda, avental de churrasco, calça verde-oliva e sapato marrom, com respingo de comida no avental; sem chapéu, sem luva, sem mochila | roupa por cenário (P20): cozinha no inverno; igual no vídeo inteiro |
-| mão | Panela de Ensopado nas duas mãos (malha na direita), a tomada toda; sem talher, que no jogo reduziria a tristeza (`tri-talher`) | o item da mão é o da fala |
-| animação | `Eat:pot` do começo ao fim; em "triste" os ombros caem (reação) | uma ação só: come o ensopado inteiro direto da panela, como o jogo faz |
+| roupa | suéter de gola redonda, avental branco, calça verde-oliva e sapato marrom, com respingo de comida no avental; sem chapéu, sem luva, sem mochila | roupa por cenário (P20): cozinha no inverno; igual no vídeo inteiro |
+| mão | Panela de Ensopado nas duas mãos (malha na direita) até "ficou", quando pousa a panela vazia na mesa; sem talher, que no jogo reduziria a tristeza (`tri-talher`) | o item da mão é o da fala |
+| animação | `Eat:pot` → `Loot` em "ficou": pousa a panela vazia → `Emote:shrug` em "Por quê?" | come o ensopado inteiro direto da panela, como o jogo faz, pousa a panela vazia e dá de ombros na pergunta |
 | animais | nenhum bicho; um zumbi passa andando do lado de fora da janela, a mais de 3 m dele | nada disputa a ação |
-| objetos | `movel.furniture_tables_high_01_8` cozinha@18,6; `objeto.cookingpot` mãos (com ensopado); `objeto.canopencorn` mesa@18.25,5.8 (aberta e vazia), mesa@18.42,5.8 (aberta e vazia), mesa@18.59,5.8 (aberta e vazia), mesa@18.25,6.15 (aberta e vazia), mesa@18.42,6.15 (aberta e vazia), mesa@18.59,6.15 (aberta e vazia); `objeto.lantern_hurricane` mesa@18.7,5.65 (aceso); `movel.appliances_cooking_01_17` parede@17,3 (a lenha, aceso); `zumbi.traje_postal_m` fora@18,1.6 (passa andando pelo quintal) | o que a fala e a ação usam |
+| objetos | `movel.furniture_tables_high_01_8` cozinha@18,6; `objeto.cookingpotground` mesa@17.9,5.7 (entra ao pousar); `objeto.canopencorn` mesa@18.25,5.8 (aberta e vazia), mesa@18.42,5.8 (aberta e vazia), mesa@18.59,5.8 (aberta e vazia), mesa@18.25,6.15 (aberta e vazia), mesa@18.42,6.15 (aberta e vazia), mesa@18.59,6.15 (aberta e vazia); `objeto.lantern_hurricane` mesa@18.7,5.65 (aceso); `movel.appliances_cooking_01_17` parede@17,3 (a lenha, aceso); `zumbi.traje_postal_m` fora@18,1.6 (passa andando pelo quintal) | o que a fala e a ação usam |
 | chão | piso de cozinha do mapa | o do mapa |
 | câmera | abre do alto na cozinha inteira e desce até ele na mesa | tipo diferente da tomada anterior |
 | transição | corte: da abertura para a cozinha | troca com motivo |
@@ -110,20 +110,20 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | som | `som.itens_e_comida_pz_eating_wav`* ele mastiga o ensopado; `som.ambiente_e_clima_campfire_wav`* a lenha estala no Fogão Antigo | som só com causa |
 | modal | A · `Q.bloco` ENSOPADO DE MILHO: contador 0 → 6 MILHOS em "Seis" · TRISTE com o ícone do jogo em "triste" (vermelho) | cada peça entra na sua palavra |
 | fato | `prato-repetido`, `ted-tri-limiar` | 6 iguais: +25 de tristeza (teto); Triste acima de 20 |
-| linha do tempo | 0–2 s: a câmera desce até ele comendo; 2–4 s: vira a panela e come; 4–5 s: fecha a cara em "triste" | a ação acompanha a fala |
+| linha do tempo | 0–2 s: a câmera desce até ele comendo; 2–3,5 s: vira a panela e come; 3,5 s: pousa a panela vazia; 4 s: os ombros caem em "triste"; 5 s: dá de ombros em "Por quê?" | a ação acompanha a fala |
 
 ```tomada
 {"fala": "Seis latas de milho no ensopado. Você comeu tudo e ficou mais triste. Por quê?",
  "lugar": "cenario.casaDentro:mesa@17.2,6",
  "hora": [17.8, 17.85],
- "acoes": [{"acao": "Eat:pot", "de": 0, "alvo": "panela nas mãos"}],
+ "acoes": [{"acao": "Eat:pot", "de": 0, "alvo": "panela nas mãos"}, {"acao": "Loot", "palavra": "ficou", "alvo": "mesa@17.9,5.7", "larga": {"item": "Base.PotOfStew", "mao": "R", "onde": "mesa@17.9,5.7"}}, {"acao": "Emote:shrug", "palavra": "Por", "alvo": "camera"}],
  "maos_inicio": {"R": "Base.PotOfStew", "L": null},
  "quem": ["S"],
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "alto-desce", "excecao": "vista do alto 1,5 s (C5)"},
  "modais": [{"palavra": "Seis", "numeros": ["6"], "nivel": "A"}],
- "objetos": ["movel.furniture_tables_high_01_8", {"id": "objeto.cookingpot", "onde": "mãos", "estado": "com ensopado"}, {"id": "objeto.canopencorn", "onde": "mesa@18.25,5.8", "estado": "aberta e vazia"}, {"id": "objeto.canopencorn", "onde": "mesa@18.42,5.8", "estado": "aberta e vazia"}, {"id": "objeto.canopencorn", "onde": "mesa@18.59,5.8", "estado": "aberta e vazia"}, {"id": "objeto.canopencorn", "onde": "mesa@18.25,6.15", "estado": "aberta e vazia"}, {"id": "objeto.canopencorn", "onde": "mesa@18.42,6.15", "estado": "aberta e vazia"}, {"id": "objeto.canopencorn", "onde": "mesa@18.59,6.15", "estado": "aberta e vazia"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@18.7,5.65", "estado": "aceso"}, {"id": "movel.appliances_cooking_01_17", "onde": "parede@17,3", "estado": "a lenha, aceso"}, {"id": "zumbi.traje_postal_m", "onde": "fora@18,1.6", "estado": "passa andando pelo quintal"}],
+ "objetos": ["movel.furniture_tables_high_01_8", {"id": "objeto.cookingpotground", "onde": "mesa@17.9,5.7", "estado": "entra ao pousar"}, {"id": "objeto.canopencorn", "onde": "mesa@18.25,5.8", "estado": "aberta e vazia"}, {"id": "objeto.canopencorn", "onde": "mesa@18.42,5.8", "estado": "aberta e vazia"}, {"id": "objeto.canopencorn", "onde": "mesa@18.59,5.8", "estado": "aberta e vazia"}, {"id": "objeto.canopencorn", "onde": "mesa@18.25,6.15", "estado": "aberta e vazia"}, {"id": "objeto.canopencorn", "onde": "mesa@18.42,6.15", "estado": "aberta e vazia"}, {"id": "objeto.canopencorn", "onde": "mesa@18.59,6.15", "estado": "aberta e vazia"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@18.7,5.65", "estado": "aceso"}, {"id": "movel.appliances_cooking_01_17", "onde": "parede@17,3", "estado": "a lenha, aceso"}, {"id": "zumbi.traje_postal_m", "onde": "fora@18,1.6", "estado": "passa andando pelo quintal"}],
  "fontes": [{"id": "objeto.lantern_hurricane", "acesa": true}, {"id": "movel.appliances_cooking_01_17", "acesa": true}],
  "sons": [{"id": "som.itens_e_comida_pz_eating_wav", "causa": "ele mastiga o ensopado"}, {"id": "som.ambiente_e_clima_campfire_wav", "causa": "a lenha estala no Fogão Antigo", "ambiente": true}],
  "derivados": [],
@@ -140,11 +140,11 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | fala | Primeiro, o básico: o ensopado você monta na panela, com até seis ingredientes. | diz o que é o prato e quanto cabe, antes de qualquer regra |
 | lugar | `cenario.casaDentro`*, bancada da direita@19,3.5 | os seis ingredientes lado a lado no tampo |
 | luz | 17 h 54 → 17 h 57; depois do pôr do sol de inverno (17 h 11), azul escuro na janela; Lampião (Aceso) na mesa e Fogão Antigo a lenha aceso, luz quente | a hora só avança; as duas fontes ficam acesas o vídeo inteiro |
-| roupa | suéter de gola redonda, avental de churrasco, calça verde-oliva e sapato marrom, com respingo de comida no avental; sem chapéu, sem luva, sem mochila | roupa por cenário (P20): cozinha no inverno; igual no vídeo inteiro |
+| roupa | suéter de gola redonda, avental branco, calça verde-oliva e sapato marrom, com respingo de comida no avental; sem chapéu, sem luva, sem mochila | roupa por cenário (P20): cozinha no inverno; igual no vídeo inteiro |
 | mão | Faca de Cozinha na direita; a esquerda firma o repolho (gesto do clipe, sem item na mão) | o item da mão é o da fala |
 | animação | `TA:SliceFood_Surface` do começo ao fim | uma ação só: corta o repolho, o primeiro dos seis |
 | animais | nenhum: cozinha fechada; vida pela chama do fogão, pelo vapor e pela luz | nada disputa a ação |
-| objetos | `movel.fixtures_counters_01_45` parede@19,3; `objeto.cabbage_ground` bancada@19.3,3; `objeto.canopencorn` bancada@19.55,2.85 (aberta, cheia); `objeto.canopenpeas` bancada@19.65,3 (aberta, cheia); `objeto.canopentomatoes` bancada@19.8,2.8 (aberta, cheia); `objeto.canopencarrots` bancada@19.9,3 (aberta, cheia); `objeto.canopenpotatoes` bancada@20,2.85 (aberta, cheia); `objeto.lantern_hurricane` mesa@18.7,5.65 (aceso); `movel.appliances_cooking_01_17` parede@17,3 (a lenha, aceso) | o que a fala e a ação usam |
+| objetos | `movel.fixtures_counters_01_45` parede@19,3; `objeto.cabbage_ground` bancada@19.43,3 (debaixo da faca); `objeto.cookingpotground` pia@18,2.9 (vazia, à espera da água); `objeto.canopencorn` bancada@19.55,2.85 (aberta, cheia); `objeto.canopenpeas` bancada@19.65,3 (aberta, cheia); `objeto.canopentomatoes` bancada@19.8,2.8 (aberta, cheia); `objeto.canopencarrots` bancada@19.9,3 (aberta, cheia); `objeto.canopenpotatoes` bancada@20,2.85 (aberta, cheia); `objeto.lantern_hurricane` mesa@18.7,5.65 (aceso); `movel.appliances_cooking_01_17` parede@17,3 (a lenha, aceso) | o que a fala e a ação usam |
 | chão | piso de cozinha do mapa | o do mapa |
 | câmera | perto, de perfil: mãos, faca e a fila de ingredientes | tipo diferente da tomada anterior |
 | transição | corte: muda de lugar: da mesa para a bancada | troca com motivo |
@@ -165,13 +165,13 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
  "costas": false,
  "camera": {"tipo": "perto", "excecao": null},
  "modais": [{"palavra": "seis", "numeros": ["6"], "nivel": "B"}],
- "objetos": ["movel.fixtures_counters_01_45", {"id": "objeto.cabbage_ground", "onde": "bancada@19.3,3"}, {"id": "objeto.canopencorn", "onde": "bancada@19.55,2.85", "estado": "aberta, cheia"}, {"id": "objeto.canopenpeas", "onde": "bancada@19.65,3", "estado": "aberta, cheia"}, {"id": "objeto.canopentomatoes", "onde": "bancada@19.8,2.8", "estado": "aberta, cheia"}, {"id": "objeto.canopencarrots", "onde": "bancada@19.9,3", "estado": "aberta, cheia"}, {"id": "objeto.canopenpotatoes", "onde": "bancada@20,2.85", "estado": "aberta, cheia"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@18.7,5.65", "estado": "aceso"}, {"id": "movel.appliances_cooking_01_17", "onde": "parede@17,3", "estado": "a lenha, aceso"}],
+ "objetos": ["movel.fixtures_counters_01_45", {"id": "objeto.cabbage_ground", "onde": "bancada@19.43,3", "estado": "debaixo da faca"}, {"id": "objeto.cookingpotground", "onde": "pia@18,2.9", "estado": "vazia, à espera da água"}, {"id": "objeto.canopencorn", "onde": "bancada@19.55,2.85", "estado": "aberta, cheia"}, {"id": "objeto.canopenpeas", "onde": "bancada@19.65,3", "estado": "aberta, cheia"}, {"id": "objeto.canopentomatoes", "onde": "bancada@19.8,2.8", "estado": "aberta, cheia"}, {"id": "objeto.canopencarrots", "onde": "bancada@19.9,3", "estado": "aberta, cheia"}, {"id": "objeto.canopenpotatoes", "onde": "bancada@20,2.85", "estado": "aberta, cheia"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@18.7,5.65", "estado": "aceso"}, {"id": "movel.appliances_cooking_01_17", "onde": "parede@17,3", "estado": "a lenha, aceso"}],
  "fontes": [{"id": "objeto.lantern_hurricane", "acesa": true}, {"id": "movel.appliances_cooking_01_17", "acesa": true}],
  "sons": [{"id": "som.itens_e_comida_pz_foodslicing_wav", "causa": "cada corte da faca"}],
  "derivados": [],
  "fato": {"ids": ["cozinha-panela"], "conta": "Stew: MaxItems 6"},
  "transicao": {"tipo": "corte", "motivo": "muda de lugar: da mesa para a bancada"},
- "entra_de": "corte",
+ "entra_de": "corte: chega à bancada",
  "exemplo": {"tipo": "numero", "partes": [{"palavra": "monta", "onde": "cena", "ve": "ele corta o repolho; as cinco latas ao lado", "id": "objeto.cabbage_ground"}, {"palavra": "com", "onde": "modal", "ve": "contador de 0 a 6 ingredientes"}]},
  "termos": [{"termo": "ensopado", "explica": "você monta na panela", "mostra": "modal"}]}
 ```
@@ -182,11 +182,11 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | fala | Encha uma panela com água, clique nela com o botão direito e escolha Criar Ensopado. Depois, leve ao fogo. | o caminho inteiro no jogo: o que encher, onde clicar, o que escolher e onde cozinhar |
 | lugar | `cenario.casaDentro`*, pia@18,3.35 | a água da panela |
 | luz | 18 h 00 → 18 h 03; depois do pôr do sol de inverno (17 h 11), azul escuro na janela; Lampião (Aceso) na mesa e Fogão Antigo a lenha aceso, luz quente | a hora só avança; as duas fontes ficam acesas o vídeo inteiro |
-| roupa | suéter de gola redonda, avental de churrasco, calça verde-oliva e sapato marrom, com respingo de comida no avental; sem chapéu, sem luva, sem mochila | roupa por cenário (P20): cozinha no inverno; igual no vídeo inteiro |
-| mão | Panela nas duas mãos (malha na direita), debaixo da torneira | o item da mão é o da fala |
-| animação | `Fill_container_tap:pot` do começo ao fim | uma ação só: enche a panela |
+| roupa | suéter de gola redonda, avental branco, calça verde-oliva e sapato marrom, com respingo de comida no avental; sem chapéu, sem luva, sem mochila | roupa por cenário (P20): cozinha no inverno; igual no vídeo inteiro |
+| mão | mãos livres: a panela está dentro da cuba, debaixo da torneira | o item da mão é o da fala |
+| animação | `Loot` em "panela": abre a torneira → `Emote:shiftweight` em "botão": muda o peso do corpo enquanto enche → `Loot` em "leve": pega a alça | abre a torneira, a água enche a panela, e ele pega a alça na palavra de levar ao fogo |
 | animais | nenhum: cozinha fechada; vida pela água, pela chama e pela luz | nada disputa a ação |
-| objetos | `movel.fixtures_sinks_01_22` parede@18,3; `objeto.cookingpot` mãos; `movel.appliances_cooking_01_17` parede@17,3 (a lenha, aceso); `objeto.lantern_hurricane` mesa@18.7,5.65 (aceso) | o que a fala e a ação usam |
+| objetos | `movel.fixtures_sinks_01_22` parede@18,3; `objeto.cookingpotground` pia@18,2.9 (enchendo); `movel.appliances_cooking_01_17` parede@17,3 (a lenha, aceso); `objeto.lantern_hurricane` mesa@18.7,5.65 (aceso); `objeto.canopencorn` mesa@18.06,6.1 (continua no lugar); `objeto.cabbage_ground` bancada@19.43,3 (continua no lugar); `objeto.canopenpeas` bancada@19.65,3 (continua no lugar); `objeto.canopentomatoes` bancada@19.8,2.85 (continua no lugar); `objeto.canopencarrots` bancada@19.9,3 (continua no lugar); `objeto.canopenpotatoes` bancada@20,2.85 (continua no lugar) | o que a fala e a ação usam |
 | chão | piso de cozinha do mapa | o do mapa |
 | câmera | do alto, de 3/4: pia, torneira e panela no quadro, janela atrás | tipo diferente da tomada anterior |
 | transição | corte: muda de lugar: da bancada para a pia | troca com motivo |
@@ -194,26 +194,26 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | som | `som.itens_e_comida_pz_getwater_wav`* a água cai na panela | som só com causa |
 | modal | B · `Q.bloco` ENSOPADO: COMO COMEÇAR: PANELA: COM ÁGUA em "panela" → BOTÃO DIREITO: CRIAR ENSOPADO em "botão" → LEVE AO FOGO em "Depois" (texto do menu do jogo; sem réplica da tela: não há print) | cada peça entra na sua palavra |
 | fato | `prato-menu`, `cozinha-panela` | sem conta |
-| linha do tempo | 0–7 s: segura a panela na torneira enquanto a água corre; a modal mostra os passos, um por palavra | a ação acompanha a fala |
+| linha do tempo | 0–1 s: abre a torneira; 1–6 s: a água corre e sobe na panela; 6–7 s: fecha e pega a alça; a modal mostra os passos, um por palavra | a ação acompanha a fala |
 
 ```tomada
 {"fala": "Encha uma panela com água, clique nela com o botão direito e escolha Criar Ensopado. Depois, leve ao fogo.",
  "lugar": "cenario.casaDentro:pia@18,3.35",
  "hora": [18, 18.05],
- "acoes": [{"acao": "Fill_container_tap:pot", "de": 0, "alvo": "torneira@18,2.9"}],
- "maos_inicio": {"R": "Base.Pot", "L": null},
+ "acoes": [{"acao": "Loot", "palavra": "panela", "alvo": "torneira@18,2.85"}, {"acao": "Emote:shiftweight", "palavra": "botão", "alvo": "camera"}, {"acao": "Loot", "palavra": "leve", "alvo": "alça da panela@18,3.05"}],
+ "maos_inicio": {"R": null, "L": null},
  "quem": ["S"],
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "alto", "excecao": null},
  "modais": [{"palavra": "panela", "numeros": [], "nivel": "B"}],
- "objetos": ["movel.fixtures_sinks_01_22", {"id": "objeto.cookingpot", "onde": "mãos"}, {"id": "movel.appliances_cooking_01_17", "onde": "parede@17,3", "estado": "a lenha, aceso"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@18.7,5.65", "estado": "aceso"}],
+ "objetos": ["movel.fixtures_sinks_01_22", {"id": "objeto.cookingpotground", "onde": "pia@18,2.9", "estado": "enchendo"}, {"id": "movel.appliances_cooking_01_17", "onde": "parede@17,3", "estado": "a lenha, aceso"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@18.7,5.65", "estado": "aceso"}, {"id": "objeto.canopencorn", "onde": "mesa@18.06,6.1", "estado": "continua no lugar"}, {"id": "objeto.cabbage_ground", "onde": "bancada@19.43,3", "estado": "continua no lugar"}, {"id": "objeto.canopenpeas", "onde": "bancada@19.65,3", "estado": "continua no lugar"}, {"id": "objeto.canopentomatoes", "onde": "bancada@19.8,2.85", "estado": "continua no lugar"}, {"id": "objeto.canopencarrots", "onde": "bancada@19.9,3", "estado": "continua no lugar"}, {"id": "objeto.canopenpotatoes", "onde": "bancada@20,2.85", "estado": "continua no lugar"}],
  "fontes": [{"id": "objeto.lantern_hurricane", "acesa": true}, {"id": "movel.appliances_cooking_01_17", "acesa": true}],
  "sons": [{"id": "som.itens_e_comida_pz_getwater_wav", "causa": "a água cai na panela"}],
  "derivados": [],
  "fato": {"ids": ["prato-menu", "cozinha-panela"], "conta": "sem conta"},
  "transicao": {"tipo": "corte", "motivo": "muda de lugar: da bancada para a pia"},
- "entra_de": "corte",
+ "entra_de": "corte: chega à pia",
  "exemplo": {"tipo": "passo", "partes": [{"palavra": "panela", "onde": "modal", "ve": "COM ÁGUA"}, {"palavra": "botão", "onde": "modal", "ve": "CRIAR ENSOPADO"}, {"palavra": "Depois", "onde": "modal", "ve": "LEVE AO FOGO"}]}}
 ```
 
@@ -223,11 +223,11 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | fala | E o humor? No começo, cada ingrediente diferente tira cinco de tristeza. | responde o que muda no humor; "no começo" guarda a virada |
 | lugar | `cenario.casaDentro`*, fogão@16.35,3.5 | a panela no fogo |
 | luz | 18 h 12 → 18 h 15; depois do pôr do sol de inverno (17 h 11), azul escuro na janela; Lampião (Aceso) na mesa e Fogão Antigo a lenha aceso, luz quente | a hora só avança; as duas fontes ficam acesas o vídeo inteiro |
-| roupa | suéter de gola redonda, avental de churrasco, calça verde-oliva e sapato marrom, com respingo de comida no avental; sem chapéu, sem luva, sem mochila | roupa por cenário (P20): cozinha no inverno; igual no vídeo inteiro |
-| mão | Lata de Ervilhas (Aberta) na esquerda, vai até a boca da panela; a direita livre | o item da mão é o da fala |
+| roupa | suéter de gola redonda, avental branco, calça verde-oliva e sapato marrom, com respingo de comida no avental; sem chapéu, sem luva, sem mochila | roupa por cenário (P20): cozinha no inverno; igual no vídeo inteiro |
+| mão | Lata de Ervilhas (Aberta) na direita, vai até a boca da panela; a esquerda livre | o item da mão é o da fala |
 | animação | `Loot:high` em "ingrediente": a mão com a lata chega à panela e o ingrediente cai | uma ação só: põe as ervilhas; o jogo não tem clipe próprio para juntar ingrediente |
 | animais | nenhum: cozinha fechada; vida pela chama do fogão e pelo vapor da panela | nada disputa a ação |
-| objetos | `movel.appliances_cooking_01_17` parede@17,3 (a lenha, aceso); `objeto.cookingpotsoup_ground` fogao@16.9,2.9 (com caldo); `movel.fixtures_counters_01_45` parede@16,3; `objeto.canopenpeas` mão esquerda; `objeto.cabbage_ground` bancada@15.4,2.9 (o que sobrou do corte); `objeto.lantern_hurricane` mesa@18.7,5.65 (aceso) | o que a fala e a ação usam |
+| objetos | `movel.appliances_cooking_01_17` parede@17,3 (a lenha, aceso); `objeto.cookingpotsoup_ground` fogao@16.8,2.9 (com caldo); `movel.fixtures_counters_01_45` parede@16,3; `objeto.canopenpeas` mão direita; `objeto.cabbage_ground` bancada@15.4,2.9 (o que sobrou do corte); `objeto.lantern_hurricane` mesa@18.7,5.65 (aceso); `objeto.canopencorn` mesa@18.06,6.1 (continua no lugar); `objeto.cookingpotground` mesa@17.9,5.7 (continua no lugar) | o que a fala e a ação usam |
 | chão | piso de cozinha do mapa | o do mapa |
 | câmera | perto, de perfil: lata, mão e boca da panela | tipo diferente da tomada anterior |
 | transição | corte: muda de lugar e de hora: a panela já ferve no fogão | troca com motivo |
@@ -241,20 +241,20 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 {"fala": "E o humor? No começo, cada ingrediente diferente tira cinco de tristeza.",
  "lugar": "cenario.casaDentro:fogão@16.35,3.5",
  "hora": [18.2, 18.25],
- "acoes": [{"acao": "Loot:high", "palavra": "ingrediente", "alvo": "panela@16.9,2.9"}],
- "maos_inicio": {"R": null, "L": "Base.CannedPeasOpen"},
+ "acoes": [{"acao": "Loot:high", "palavra": "ingrediente", "alvo": "panela@16.8,2.9"}],
+ "maos_inicio": {"R": "Base.CannedPeasOpen", "L": null},
  "quem": ["S"],
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "perto", "excecao": null},
  "modais": [{"palavra": "cinco", "numeros": ["5"], "nivel": "B"}],
- "objetos": ["movel.fixtures_counters_01_45", {"id": "movel.appliances_cooking_01_17", "onde": "parede@17,3", "estado": "a lenha, aceso"}, {"id": "objeto.cookingpotsoup_ground", "onde": "fogao@16.9,2.9", "estado": "com caldo"}, {"id": "objeto.canopenpeas", "onde": "mão esquerda"}, {"id": "objeto.cabbage_ground", "onde": "bancada@15.4,2.9", "estado": "o que sobrou do corte"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@18.7,5.65", "estado": "aceso"}],
+ "objetos": ["movel.fixtures_counters_01_45", {"id": "movel.appliances_cooking_01_17", "onde": "parede@17,3", "estado": "a lenha, aceso"}, {"id": "objeto.cookingpotsoup_ground", "onde": "fogao@16.8,2.9", "estado": "com caldo"}, {"id": "objeto.canopenpeas", "onde": "mão direita"}, {"id": "objeto.cabbage_ground", "onde": "bancada@15.4,2.9", "estado": "o que sobrou do corte"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@18.7,5.65", "estado": "aceso"}, {"id": "objeto.canopencorn", "onde": "mesa@18.06,6.1", "estado": "continua no lugar"}, {"id": "objeto.cookingpotground", "onde": "mesa@17.9,5.7", "estado": "continua no lugar"}],
  "fontes": [{"id": "objeto.lantern_hurricane", "acesa": true}, {"id": "movel.appliances_cooking_01_17", "acesa": true}],
  "sons": [{"id": "som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg", "causa": "o ingrediente cai na panela"}, {"id": "som.jogo_b42_player_cooking_boiling_ogg", "causa": "o ensopado ferve no fogão", "ambiente": true}],
  "derivados": [],
  "fato": {"ids": ["prato-variedade"], "conta": "−5 por ingrediente novo"},
  "transicao": {"tipo": "corte", "motivo": "muda de lugar e de hora: a panela já ferve no fogão"},
- "entra_de": "corte",
+ "entra_de": "corte: chega ao fogão",
  "exemplo": {"tipo": "causa", "partes": [{"palavra": "ingrediente", "onde": "animacao", "ve": "as ervilhas caem na panela"}, {"palavra": "diferente", "onde": "modal", "ve": "tristeza a menos: 5"}]}}
 ```
 
@@ -264,38 +264,38 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | fala | Só que repetir estraga. O segundo milho não muda nada. Do terceiro em diante, cada um põe tristeza. | o problema em dois passos: o segundo e o terceiro igual |
 | lugar | `cenario.casaDentro`*, fogão@16.35,3.5 | a mesma panela, com milho repetido |
 | luz | 18 h 18 → 18 h 21; depois do pôr do sol de inverno (17 h 11), azul escuro na janela; Lampião (Aceso) na mesa e Fogão Antigo a lenha aceso, luz quente | a hora só avança; as duas fontes ficam acesas o vídeo inteiro |
-| roupa | suéter de gola redonda, avental de churrasco, calça verde-oliva e sapato marrom, com respingo de comida no avental; sem chapéu, sem luva, sem mochila | roupa por cenário (P20): cozinha no inverno; igual no vídeo inteiro |
-| mão | Lata de Milho (Aberta) na esquerda | o item da mão é o da fala |
-| animação | `Making_Surface` (prepara a lata) → `Loot:high` em "segundo" (despeja o milho) | duas ações do mesmo gesto de cozinhar: prepara a lata e põe mais milho |
+| roupa | suéter de gola redonda, avental branco, calça verde-oliva e sapato marrom, com respingo de comida no avental; sem chapéu, sem luva, sem mochila | roupa por cenário (P20): cozinha no inverno; igual no vídeo inteiro |
+| mão | Lata de Milho (Aberta) na direita | o item da mão é o da fala |
+| animação | `Loot:high` em "segundo" (despeja o milho) → `Emote:shiftweight` em "terceiro" | uma ação só: põe mais milho |
 | animais | nenhum: cozinha fechada; vida pela chama do fogão e pelo vapor da panela | nada disputa a ação |
-| objetos | `movel.appliances_cooking_01_17` parede@17,3 (a lenha, aceso); `objeto.cookingpotsoup_ground` fogao@16.9,2.9 (com caldo); `movel.fixtures_counters_01_45` parede@16,3; `objeto.canopencorn` mão esquerda, bancada@15.6,3 (aberta, cheia: o terceiro milho); `objeto.cabbage_ground` bancada@15.4,2.9 (o que sobrou do corte); `objeto.lantern_hurricane` mesa@18.7,5.65 (aceso) | o que a fala e a ação usam |
+| objetos | `movel.appliances_cooking_01_17` parede@17,3 (a lenha, aceso); `objeto.cookingpotsoup_ground` fogao@16.8,2.9 (com caldo); `movel.fixtures_counters_01_45` parede@16,3; `objeto.canopencorn` mão direita, bancada@15.6,3 (aberta, cheia: o terceiro milho); `objeto.cabbage_ground` bancada@15.4,2.9 (o que sobrou do corte); `objeto.lantern_hurricane` mesa@18.7,5.65 (aceso); `objeto.cookingpotground` mesa@17.9,5.7 (continua no lugar) | o que a fala e a ação usam |
 | chão | piso de cozinha do mapa | o do mapa |
 | câmera | médio: ele, a panela e o milho que falta na bancada | tipo diferente da tomada anterior |
 | transição | corte: mesmo fogão, outro ingrediente: muda o enquadramento | troca com motivo |
 | duração | 6,4 s | medida na voz provisória |
-| som | `som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg`* o ingrediente cai na panela; `som.jogo_b42_player_cooking_boiling_ogg`* o ensopado ferve no fogão | som só com causa |
+| som | `som.jogo_b42_player_cooking_add_item_in_recipe_02_ogg`* o ingrediente cai na panela; `som.jogo_b42_player_cooking_boiling_ogg`* o ensopado ferve no fogão | som só com causa |
 | modal | B · `Q.bloco` MILHO REPETIDO: SEGUNDO · NÃO MUDA (osso) em "segundo" · TERCEIRO · PÕE TRISTEZA (vermelho) em "terceiro" | cada peça entra na sua palavra |
 | fato | `prato-repetido` | 2º igual: 0; 3º: +5; 4º: +10 ou mais |
-| linha do tempo | 0–2 s: prepara a lata junto da panela; 2–4 s: põe o segundo milho; 4–7 s: olha a lata e faz careta em "terceiro" | a ação acompanha a fala |
+| linha do tempo | 0–2 s: a lata na mão, junto da panela; 2–4 s: põe o segundo milho; 4–7 s: olha a lata e faz careta em "terceiro" | a ação acompanha a fala |
 
 ```tomada
 {"fala": "Só que repetir estraga. O segundo milho não muda nada. Do terceiro em diante, cada um põe tristeza.",
  "lugar": "cenario.casaDentro:fogão@16.35,3.5",
  "hora": [18.3, 18.35],
- "acoes": [{"acao": "Making_Surface", "de": 0, "alvo": "lata nas mãos"}, {"acao": "Loot:high", "palavra": "segundo", "alvo": "panela@16.9,2.9"}],
- "maos_inicio": {"R": null, "L": "Base.CannedCornOpen"},
+ "acoes": [{"acao": "Loot:high", "palavra": "segundo", "alvo": "panela@16.8,2.9"}, {"acao": "Emote:shiftweight", "palavra": "terceiro", "alvo": "camera"}],
+ "maos_inicio": {"R": "Base.CannedCornOpen", "L": null},
  "quem": ["S"],
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "medio", "excecao": null},
  "modais": [{"palavra": "segundo", "numeros": [], "nivel": "B"}],
- "objetos": ["movel.fixtures_counters_01_45", {"id": "movel.appliances_cooking_01_17", "onde": "parede@17,3", "estado": "a lenha, aceso"}, {"id": "objeto.cookingpotsoup_ground", "onde": "fogao@16.9,2.9", "estado": "com caldo"}, {"id": "objeto.canopencorn", "onde": "mão esquerda"}, {"id": "objeto.canopencorn", "onde": "bancada@15.6,3", "estado": "aberta, cheia: o terceiro milho"}, {"id": "objeto.cabbage_ground", "onde": "bancada@15.4,2.9", "estado": "o que sobrou do corte"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@18.7,5.65", "estado": "aceso"}],
+ "objetos": ["movel.fixtures_counters_01_45", {"id": "movel.appliances_cooking_01_17", "onde": "parede@17,3", "estado": "a lenha, aceso"}, {"id": "objeto.cookingpotsoup_ground", "onde": "fogao@16.8,2.9", "estado": "com caldo"}, {"id": "objeto.canopencorn", "onde": "mão direita"}, {"id": "objeto.canopencorn", "onde": "bancada@15.6,3", "estado": "aberta, cheia: o terceiro milho"}, {"id": "objeto.cabbage_ground", "onde": "bancada@15.4,2.9", "estado": "o que sobrou do corte"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@18.7,5.65", "estado": "aceso"}, {"id": "objeto.cookingpotground", "onde": "mesa@17.9,5.7", "estado": "continua no lugar"}],
  "fontes": [{"id": "objeto.lantern_hurricane", "acesa": true}, {"id": "movel.appliances_cooking_01_17", "acesa": true}],
- "sons": [{"id": "som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg", "causa": "o ingrediente cai na panela"}, {"id": "som.jogo_b42_player_cooking_boiling_ogg", "causa": "o ensopado ferve no fogão", "ambiente": true}],
+ "sons": [{"id": "som.jogo_b42_player_cooking_add_item_in_recipe_02_ogg", "causa": "o ingrediente cai na panela"}, {"id": "som.jogo_b42_player_cooking_boiling_ogg", "causa": "o ensopado ferve no fogão", "ambiente": true}],
  "derivados": [],
  "fato": {"ids": ["prato-repetido"], "conta": "2º igual: 0; 3º: +5; 4º: +10 ou mais"},
  "transicao": {"tipo": "corte", "motivo": "mesmo fogão, outro ingrediente: muda o enquadramento"},
- "entra_de": "corte",
+ "entra_de": "corte: volta ao preparo no fogão, com outra lata",
  "exemplo": {"tipo": "causa", "partes": [{"palavra": "repetir", "onde": "cena", "ve": "a lata de milho na mão e outra esperando", "id": "objeto.canopencorn"}, {"palavra": "segundo", "onde": "modal", "ve": "segundo milho: não muda"}, {"palavra": "terceiro", "onde": "modal", "ve": "terceiro milho: põe tristeza"}]},
  "reacoes": [{"tipo": "nojo", "palavra": "terceiro"}]}
 ```
@@ -306,17 +306,17 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | fala | Por isso, seis milhos dão vinte e cinco de tristeza. Acima de vinte, você fica Triste, e suas ações passam a demorar mais. | responde o gancho com a conta e diz o que o Triste muda para quem joga |
 | lugar | `cenario.casaDentro`*, mesa@17.2,6 | as seis latas do gancho, contadas de cima |
 | luz | 18 h 27 → 18 h 30; depois do pôr do sol de inverno (17 h 11), azul escuro na janela; Lampião (Aceso) na mesa e Fogão Antigo a lenha aceso, luz quente | a hora só avança; as duas fontes ficam acesas o vídeo inteiro |
-| roupa | suéter de gola redonda, avental de churrasco, calça verde-oliva e sapato marrom, com respingo de comida no avental; sem chapéu, sem luva, sem mochila | roupa por cenário (P20): cozinha no inverno; igual no vídeo inteiro |
+| roupa | suéter de gola redonda, avental branco, calça verde-oliva e sapato marrom, com respingo de comida no avental; sem chapéu, sem luva, sem mochila | roupa por cenário (P20): cozinha no inverno; igual no vídeo inteiro |
 | mão | a sexta lata vazia na esquerda; larga na mesa junto das outras cinco | o item da mão é o da fala |
 | animação | `Loot` em "milhos": pousa a sexta lata → `Emote:thumbsdown` em "Triste" | pousa a sexta lata e fecha a conta; depois o polegar para baixo na palavra "Triste" |
 | animais | nenhum: cozinha fechada; vida pela chama do fogão e pela luz do lampião | nada disputa a ação |
-| objetos | `movel.furniture_tables_high_01_8` cozinha@18,6; `objeto.canopencorn` mesa@18.25,5.8 (aberta e vazia), mesa@18.42,5.8 (aberta e vazia), mesa@18.59,5.8 (aberta e vazia), mesa@18.25,6.15 (entra ao pousar), mesa@18.42,6.15 (aberta e vazia), mesa@18.59,6.15 (aberta e vazia); `objeto.cookingpotground` mesa@17.95,5.7 (a panela vazia do gancho); `objeto.lantern_hurricane` mesa@18.7,5.65 (aceso); `movel.appliances_cooking_01_17` parede@17,3 (a lenha, aceso) | o que a fala e a ação usam |
+| objetos | `movel.furniture_tables_high_01_8` cozinha@18,6; `objeto.canopencorn` mesa@18.25,5.8 (aberta e vazia), mesa@18.42,5.8 (aberta e vazia), mesa@18.59,5.8 (aberta e vazia), mesa@18.25,6.15 (entra ao pousar), mesa@18.42,6.15 (aberta e vazia), mesa@18.59,6.15 (aberta e vazia); `objeto.cookingpotground` mesa@17.9,5.7 (a panela vazia do gancho); `objeto.lantern_hurricane` mesa@18.7,5.65 (aceso); `movel.appliances_cooking_01_17` parede@17,3 (a lenha, aceso); `objeto.cookingpotsoup_ground` fogao@16.8,2.9 (continua no lugar); `objeto.cabbage_ground` bancada@15.4,2.9 (continua no lugar) | o que a fala e a ação usam |
 | chão | piso de cozinha do mapa | o do mapa |
 | câmera | do alto: ele e as seis latas na mesa | tipo diferente da tomada anterior |
 | transição | corte: muda de lugar: do fogão para a mesa do gancho | troca com motivo |
 | duração | 8,1 s | medida na voz provisória |
 | som | `som.ambiente_e_clima_campfire_wav`* a lenha estala no Fogão Antigo | som só com causa |
-| modal | B · `Q.bloco` SEIS MILHOS: contador TRISTEZA 0 → 25 em "vinte e cinco" (vermelho) · ícone TRISTE com ACIMA DE 20 em "Triste" → SUAS AÇÕES MAIS LENTAS em "suas" | cada peça entra na sua palavra |
+| modal | B · `Q.bloco` ENSOPADO DE MILHO: contador TRISTEZA 0 → 25 em "vinte e cinco" (vermelho) · ícone TRISTE com ACIMA DE 20 em "Triste" → SUAS AÇÕES MAIS LENTAS em "suas" | cada peça entra na sua palavra |
 | fato | `prato-repetido`, `ted-tri-limiar`, `tri-acoes-lentas` | −5, −5, 0, +15, 25, 25: para em +25; Triste acima de 20 |
 | linha do tempo | 0–2 s: pousa a sexta lata ao lado das cinco; 2–4 s: o contador vai a 25; 5–7,5 s: em "Triste" o ícone do jogo entra e ele suspira | a ação acompanha a fala |
 
@@ -331,13 +331,13 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
  "costas": false,
  "camera": {"tipo": "alto", "excecao": "de cima: contar as seis latas"},
  "modais": [{"palavra": "vinte e cinco", "numeros": ["25", "20"], "nivel": "B"}],
- "objetos": ["movel.furniture_tables_high_01_8", {"id": "objeto.canopencorn", "onde": "mesa@18.25,5.8", "estado": "aberta e vazia"}, {"id": "objeto.canopencorn", "onde": "mesa@18.42,5.8", "estado": "aberta e vazia"}, {"id": "objeto.canopencorn", "onde": "mesa@18.59,5.8", "estado": "aberta e vazia"}, {"id": "objeto.canopencorn", "onde": "mesa@18.25,6.15", "estado": "entra ao pousar"}, {"id": "objeto.canopencorn", "onde": "mesa@18.42,6.15", "estado": "aberta e vazia"}, {"id": "objeto.canopencorn", "onde": "mesa@18.59,6.15", "estado": "aberta e vazia"}, {"id": "objeto.cookingpotground", "onde": "mesa@17.95,5.7", "estado": "a panela vazia do gancho"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@18.7,5.65", "estado": "aceso"}, {"id": "movel.appliances_cooking_01_17", "onde": "parede@17,3", "estado": "a lenha, aceso"}],
+ "objetos": ["movel.furniture_tables_high_01_8", {"id": "objeto.canopencorn", "onde": "mesa@18.25,5.8", "estado": "aberta e vazia"}, {"id": "objeto.canopencorn", "onde": "mesa@18.42,5.8", "estado": "aberta e vazia"}, {"id": "objeto.canopencorn", "onde": "mesa@18.59,5.8", "estado": "aberta e vazia"}, {"id": "objeto.canopencorn", "onde": "mesa@18.25,6.15", "estado": "entra ao pousar"}, {"id": "objeto.canopencorn", "onde": "mesa@18.42,6.15", "estado": "aberta e vazia"}, {"id": "objeto.canopencorn", "onde": "mesa@18.59,6.15", "estado": "aberta e vazia"}, {"id": "objeto.cookingpotground", "onde": "mesa@17.9,5.7", "estado": "a panela vazia do gancho"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@18.7,5.65", "estado": "aceso"}, {"id": "movel.appliances_cooking_01_17", "onde": "parede@17,3", "estado": "a lenha, aceso"}, {"id": "objeto.cookingpotsoup_ground", "onde": "fogao@16.8,2.9", "estado": "continua no lugar"}, {"id": "objeto.cabbage_ground", "onde": "bancada@15.4,2.9", "estado": "continua no lugar"}],
  "fontes": [{"id": "objeto.lantern_hurricane", "acesa": true}, {"id": "movel.appliances_cooking_01_17", "acesa": true}],
  "sons": [{"id": "som.ambiente_e_clima_campfire_wav", "causa": "a lenha estala no Fogão Antigo", "ambiente": true}],
  "derivados": [],
  "fato": {"ids": ["prato-repetido", "ted-tri-limiar", "tri-acoes-lentas"], "conta": "−5, −5, 0, +15, 25, 25: para em +25; Triste acima de 20"},
  "transicao": {"tipo": "corte", "motivo": "muda de lugar: do fogão para a mesa do gancho"},
- "entra_de": "corte",
+ "entra_de": "corte: chega à mesa",
  "exemplo": {"tipo": "numero", "partes": [{"palavra": "seis", "onde": "cena", "ve": "as seis latas vazias", "id": "objeto.canopencorn"}, {"palavra": "vinte e cinco", "onde": "modal", "ve": "tristeza de 0 a 25"}, {"palavra": "suas", "onde": "modal", "ve": "suas ações mais lentas"}]},
  "termos": [{"termo": "Triste", "explica": "suas ações passam a demorar mais", "mostra": "modal"}],
  "reacoes": [{"tipo": "suspiro", "palavra": "Triste"}]}
@@ -349,17 +349,17 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | fala | Então é só variar até seis? Não, se a sua Culinária for zero. Ela é a habilidade de cozinhar. | a pergunta que o novato faria, e a virada |
 | lugar | `cenario.casaDentro`*, estante de latas@16.2,5.9 | a estante cheia de latas diferentes mostra o "variar" |
 | luz | 18 h 36 → 18 h 39; depois do pôr do sol de inverno (17 h 11), azul escuro na janela; Lampião (Aceso) na mesa e Fogão Antigo a lenha aceso, luz quente | a hora só avança; as duas fontes ficam acesas o vídeo inteiro |
-| roupa | suéter de gola redonda, avental de churrasco, calça verde-oliva e sapato marrom, com respingo de comida no avental; sem chapéu, sem luva, sem mochila | roupa por cenário (P20): cozinha no inverno; igual no vídeo inteiro |
+| roupa | suéter de gola redonda, avental branco, calça verde-oliva e sapato marrom, com respingo de comida no avental; sem chapéu, sem luva, sem mochila | roupa por cenário (P20): cozinha no inverno; igual no vídeo inteiro |
 | mão | mãos livres: a mão vai até uma lata da estante e recua | o item da mão é o da fala |
 | animação | `Loot` (mão na estante) → `Emote:no` em "Não" | quer variar mais e desiste: gesto de negação na palavra |
 | animais | nenhum: cozinha fechada; vida pela luz do lampião e pela chama ao fundo | nada disputa a ação |
-| objetos | `movel.furniture_shelving_01_26` parede@15,6 (encostada na parede oeste); `objeto.canclosedcorn` estante@15.35,6.0; `objeto.canclosedpeas` estante@15.35,6.25; `objeto.canclosedtomatoes` estante@15.35,6.5; `objeto.canclosedchilli` estante@15.35,6.75; `objeto.canclosedsoup` estante@15.35,7.0; `objeto.lantern_hurricane` mesa@18.7,5.65 (aceso); `movel.appliances_cooking_01_17` parede@17,3 (a lenha, aceso) | o que a fala e a ação usam |
+| objetos | `movel.furniture_shelving_01_26` parede@15,6 (encostada na parede oeste); `objeto.canclosedcorn` estante@15.35,6.0; `objeto.canclosedpeas` estante@15.35,6.25; `objeto.canclosedtomatoes` estante@15.35,6.5; `objeto.canclosedchilli` estante@15.35,6.75; `objeto.canclosedsoup` estante@15.35,7.0; `objeto.lantern_hurricane` mesa@18.7,5.65 (aceso); `movel.appliances_cooking_01_17` parede@17,3 (a lenha, aceso); `objeto.canopencorn` mesa@18.06,6.1 (continua no lugar); `objeto.cookingpotground` mesa@17.9,5.7 (continua no lugar); `objeto.cookingpotsoup_ground` fogao@16.8,2.9 (continua no lugar); `objeto.cabbage_ground` bancada@15.4,2.9 (continua no lugar) | o que a fala e a ação usam |
 | chão | piso de cozinha do mapa | o do mapa |
 | câmera | médio: ele de lado para a estante e depois de frente | tipo diferente da tomada anterior |
 | transição | corte: muda de lugar: da mesa para a estante | troca com motivo |
 | duração | 6,3 s | medida na voz provisória |
 | som | `som.ambiente_e_clima_campfire_wav`* a lenha estala no Fogão Antigo | som só com causa |
-| modal | B · `Q.bloco` HABILIDADE: CULINÁRIA · NÍVEL 0 em "zero" · A HABILIDADE DE COZINHAR em "Ela" | cada peça entra na sua palavra |
+| modal | B · `Q.bloco` SUA HABILIDADE: CULINÁRIA · NÍVEL 0 em "zero" · A HABILIDADE DE COZINHAR em "Ela" | cada peça entra na sua palavra |
 | fato | `prato-limite-nivel` | Culinária 0: do 4º em diante há penalidade mesmo sem repetir |
 | linha do tempo | 0–2 s: a mão corre até as latas variadas; 2–3 s: recua; 3–5 s: faz que não, de frente | a ação acompanha a fala |
 
@@ -374,7 +374,7 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
  "costas": false,
  "camera": {"tipo": "medio", "excecao": null},
  "modais": [{"palavra": "Culinária", "numeros": ["0"], "nivel": "B"}],
- "objetos": ["movel.furniture_shelving_01_26", "objeto.canclosedcorn", "objeto.canclosedpeas", "objeto.canclosedtomatoes", "objeto.canclosedchilli", "objeto.canclosedsoup", {"id": "objeto.lantern_hurricane", "onde": "mesa@18.7,5.65", "estado": "aceso"}, {"id": "movel.appliances_cooking_01_17", "onde": "parede@17,3", "estado": "a lenha, aceso"}],
+ "objetos": ["movel.furniture_shelving_01_26", "objeto.canclosedcorn", "objeto.canclosedpeas", "objeto.canclosedtomatoes", "objeto.canclosedchilli", "objeto.canclosedsoup", {"id": "objeto.lantern_hurricane", "onde": "mesa@18.7,5.65", "estado": "aceso"}, {"id": "movel.appliances_cooking_01_17", "onde": "parede@17,3", "estado": "a lenha, aceso"}, {"id": "objeto.canopencorn", "onde": "mesa@18.06,6.1", "estado": "continua no lugar"}, {"id": "objeto.cookingpotground", "onde": "mesa@17.9,5.7", "estado": "continua no lugar"}, {"id": "objeto.cookingpotsoup_ground", "onde": "fogao@16.8,2.9", "estado": "continua no lugar"}, {"id": "objeto.cabbage_ground", "onde": "bancada@15.4,2.9", "estado": "continua no lugar"}],
  "fontes": [{"id": "objeto.lantern_hurricane", "acesa": true}, {"id": "movel.appliances_cooking_01_17", "acesa": true}],
  "sons": [{"id": "som.ambiente_e_clima_campfire_wav", "causa": "a lenha estala no Fogão Antigo", "ambiente": true}],
  "derivados": [],
@@ -391,38 +391,38 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | fala | Com zero, o quarto ingrediente diferente não ajuda. O quinto já devolve tristeza. | a virada em dois passos; vira a modal mais forte |
 | lugar | `cenario.casaDentro`*, fogão@16.35,3.5 | a panela que já passou da conta |
 | luz | 18 h 42 → 18 h 45; depois do pôr do sol de inverno (17 h 11), azul escuro na janela; Lampião (Aceso) na mesa e Fogão Antigo a lenha aceso, luz quente | a hora só avança; as duas fontes ficam acesas o vídeo inteiro |
-| roupa | suéter de gola redonda, avental de churrasco, calça verde-oliva e sapato marrom, com respingo de comida no avental; sem chapéu, sem luva, sem mochila | roupa por cenário (P20): cozinha no inverno; igual no vídeo inteiro |
-| mão | Lata de Tomate (Aberta) na esquerda | o item da mão é o da fala |
-| animação | `Making_Surface` (prepara a lata) → `Loot:high` em "quarto" (despeja o tomate) | duas ações do mesmo gesto de cozinhar |
+| roupa | suéter de gola redonda, avental branco, calça verde-oliva e sapato marrom, com respingo de comida no avental; sem chapéu, sem luva, sem mochila | roupa por cenário (P20): cozinha no inverno; igual no vídeo inteiro |
+| mão | Lata de Tomate (Aberta) na direita | o item da mão é o da fala |
+| animação | `Loot:high` em "quarto" (despeja o tomate) → `Emote:undecided` em "quinto" | uma ação só: põe o tomate |
 | animais | nenhum: cozinha fechada; vida pela chama do fogão e pelo vapor da panela | nada disputa a ação |
-| objetos | `movel.appliances_cooking_01_17` parede@17,3 (a lenha, aceso); `objeto.cookingpotsoup_ground` fogao@16.9,2.9 (com caldo); `movel.fixtures_counters_01_45` parede@16,3; `objeto.canopentomatoes` mão esquerda; `objeto.canopencarrots` bancada@15.6,3 (aberta, cheia: seria o quinto); `objeto.cabbage_ground` bancada@15.4,2.9 (o que sobrou do corte); `objeto.lantern_hurricane` mesa@18.7,5.65 (aceso) | o que a fala e a ação usam |
+| objetos | `movel.appliances_cooking_01_17` parede@17,3 (a lenha, aceso); `objeto.cookingpotsoup_ground` fogao@16.8,2.9 (com caldo); `movel.fixtures_counters_01_45` parede@16,3; `objeto.canopentomatoes` mão direita; `objeto.canopencarrots` bancada@15.6,3 (aberta, cheia: seria o quinto); `objeto.cabbage_ground` bancada@15.4,2.9 (o que sobrou do corte); `objeto.lantern_hurricane` mesa@18.7,5.65 (aceso); `objeto.canopencorn` mesa@18.06,6.1 (continua no lugar); `objeto.cookingpotground` mesa@17.9,5.7 (continua no lugar) | o que a fala e a ação usam |
 | chão | piso de cozinha do mapa | o do mapa |
 | câmera | perto, de cima para a panela | tipo diferente da tomada anterior |
 | transição | corte: muda de lugar: da estante para o fogão | troca com motivo |
 | duração | 5,5 s | medida na voz provisória |
 | som | `som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg`* o ingrediente cai na panela; `som.jogo_b42_player_cooking_boiling_ogg`* o ensopado ferve no fogão | som só com causa |
-| modal | A · `Q.bloco` CULINÁRIA 0: QUARTO · NÃO AJUDA (osso) em "quarto" · QUINTO · PIORA (vermelho-tomate) em "quinto" | cada peça entra na sua palavra |
+| modal | A · `Q.bloco` COM CULINÁRIA 0: QUARTO · NÃO AJUDA (osso) em "quarto" · QUINTO · PIORA (vermelho-tomate) em "quinto" | cada peça entra na sua palavra |
 | fato | `prato-limite-nivel` | 1 a 6 diferentes: −5, −10, −15, −15, −10, 0 |
-| linha do tempo | 0–1 s: prepara a lata; 1–3 s: põe o tomate, o quarto; 3–5 s: olha para a cenoura, o quinto, e fecha a cara em "ajuda" | a ação acompanha a fala |
+| linha do tempo | 0–1 s: a lata na mão; 1–3 s: põe o tomate, o quarto; 3–5 s: olha para a cenoura, o quinto, e fica na dúvida | a ação acompanha a fala |
 
 ```tomada
 {"fala": "Com zero, o quarto ingrediente diferente não ajuda. O quinto já devolve tristeza.",
  "lugar": "cenario.casaDentro:fogão@16.35,3.5",
  "hora": [18.7, 18.75],
- "acoes": [{"acao": "Making_Surface", "de": 0, "alvo": "lata nas mãos"}, {"acao": "Loot:high", "palavra": "quarto", "alvo": "panela@16.9,2.9"}],
- "maos_inicio": {"R": null, "L": "Base.CannedTomatoOpen"},
+ "acoes": [{"acao": "Loot:high", "palavra": "quarto", "alvo": "panela@16.8,2.9"}, {"acao": "Emote:undecided", "palavra": "quinto", "alvo": "camera"}],
+ "maos_inicio": {"R": "Base.CannedTomatoOpen", "L": null},
  "quem": ["S"],
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "perto", "excecao": null},
  "modais": [{"palavra": "quarto", "numeros": ["0"], "nivel": "A"}],
- "objetos": ["movel.fixtures_counters_01_45", {"id": "movel.appliances_cooking_01_17", "onde": "parede@17,3", "estado": "a lenha, aceso"}, {"id": "objeto.cookingpotsoup_ground", "onde": "fogao@16.9,2.9", "estado": "com caldo"}, {"id": "objeto.canopentomatoes", "onde": "mão esquerda"}, {"id": "objeto.canopencarrots", "onde": "bancada@15.6,3", "estado": "aberta, cheia: seria o quinto"}, {"id": "objeto.cabbage_ground", "onde": "bancada@15.4,2.9", "estado": "o que sobrou do corte"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@18.7,5.65", "estado": "aceso"}],
+ "objetos": ["movel.fixtures_counters_01_45", {"id": "movel.appliances_cooking_01_17", "onde": "parede@17,3", "estado": "a lenha, aceso"}, {"id": "objeto.cookingpotsoup_ground", "onde": "fogao@16.8,2.9", "estado": "com caldo"}, {"id": "objeto.canopentomatoes", "onde": "mão direita"}, {"id": "objeto.canopencarrots", "onde": "bancada@15.6,3", "estado": "aberta, cheia: seria o quinto"}, {"id": "objeto.cabbage_ground", "onde": "bancada@15.4,2.9", "estado": "o que sobrou do corte"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@18.7,5.65", "estado": "aceso"}, {"id": "objeto.canopencorn", "onde": "mesa@18.06,6.1", "estado": "continua no lugar"}, {"id": "objeto.cookingpotground", "onde": "mesa@17.9,5.7", "estado": "continua no lugar"}],
  "fontes": [{"id": "objeto.lantern_hurricane", "acesa": true}, {"id": "movel.appliances_cooking_01_17", "acesa": true}],
  "sons": [{"id": "som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg", "causa": "o ingrediente cai na panela"}, {"id": "som.jogo_b42_player_cooking_boiling_ogg", "causa": "o ensopado ferve no fogão", "ambiente": true}],
  "derivados": [],
  "fato": {"ids": ["prato-limite-nivel"], "conta": "1 a 6 diferentes: −5, −10, −15, −15, −10, 0"},
  "transicao": {"tipo": "corte", "motivo": "muda de lugar: da estante para o fogão"},
- "entra_de": "corte",
+ "entra_de": "corte: chega ao fogão",
  "exemplo": {"tipo": "causa", "partes": [{"palavra": "quarto", "onde": "modal", "ve": "quarto: não ajuda"}, {"palavra": "diferente", "onde": "animacao", "ve": "o tomate cai na panela"}, {"palavra": "quinto", "onde": "modal", "ve": "quinto: piora"}]},
  "reacoes": [{"tipo": "decepcao", "palavra": "ajuda"}]}
 ```
@@ -431,19 +431,19 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | campo | decisão | motivo |
 |---|---|---|
 | fala | Então, com Culinária zero, ponha três diferentes e pare: isso tira quinze de tristeza. | o que fazer agora, com o número do ganho |
-| lugar | `cenario.casaDentro`*, bancada da direita@19,3.5 | duas latas esperam a terceira; a quarta fica de fora |
+| lugar | `cenario.casaDentro`*, bancada da direita@19,3.5 | duas latas esperam a terceira |
 | luz | 18 h 48 → 18 h 51; depois do pôr do sol de inverno (17 h 11), azul escuro na janela; Lampião (Aceso) na mesa e Fogão Antigo a lenha aceso, luz quente | a hora só avança; as duas fontes ficam acesas o vídeo inteiro |
-| roupa | suéter de gola redonda, avental de churrasco, calça verde-oliva e sapato marrom, com respingo de comida no avental; sem chapéu, sem luva, sem mochila | roupa por cenário (P20): cozinha no inverno; igual no vídeo inteiro |
+| roupa | suéter de gola redonda, avental branco, calça verde-oliva e sapato marrom, com respingo de comida no avental; sem chapéu, sem luva, sem mochila | roupa por cenário (P20): cozinha no inverno; igual no vídeo inteiro |
 | mão | a terceira lata (batata) na esquerda; pousa junto das outras duas e fica com as mãos livres | o item da mão é o da fala |
 | animação | `Loot` em "ponha": pousa a terceira lata → `Emote:stop` em "pare" | completa as três e faz o gesto de parar na palavra |
 | animais | nenhum: cozinha fechada; vida pela luz do lampião e pela chama ao fundo | nada disputa a ação |
-| objetos | `movel.fixtures_counters_01_45` parede@19,3; `objeto.canopencorn` bancada@19.75,2.85 (aberta); `objeto.canopenpeas` bancada@19.9,3 (aberta); `objeto.canopenpotatoes` bancada@19.6,3.05 (entra ao pousar); `objeto.canopencarrots` bancada@20.1,2.8 (aberta, cheia: a quarta, que fica de fora); `objeto.lantern_hurricane` mesa@18.7,5.65 (aceso); `movel.appliances_cooking_01_17` parede@17,3 (a lenha, aceso) | o que a fala e a ação usam |
+| objetos | `movel.fixtures_counters_01_45` parede@19,3; `objeto.canopencorn` bancada@19.75,2.85 (aberta); `objeto.canopenpeas` bancada@19.9,3 (aberta); `objeto.canopenpotatoes` bancada@19.6,3.05 (entra ao pousar); `objeto.lantern_hurricane` mesa@18.7,5.65 (aceso); `movel.appliances_cooking_01_17` parede@17,3 (a lenha, aceso); `objeto.cookingpotground` mesa@17.9,5.7 (continua no lugar); `objeto.cookingpotsoup_ground` fogao@16.8,2.9 (continua no lugar); `objeto.cabbage_ground` bancada@15.4,2.9 (continua no lugar); `objeto.canopencarrots` bancada@15.6,3 (continua no lugar) | o que a fala e a ação usam |
 | chão | piso de cozinha do mapa | o do mapa |
-| câmera | médio: ele e as três latas, com a quarta de fora | tipo diferente da tomada anterior |
+| câmera | médio: ele e as três latas; aproxima até "pare" | tipo diferente da tomada anterior |
 | transição | corte: muda de lugar: do fogão para a bancada | troca com motivo |
 | duração | 5,7 s | medida na voz provisória |
 | som | `som.ambiente_e_clima_campfire_wav`* a lenha estala no Fogão Antigo | som só com causa |
-| modal | B · `Q.bloco` CULINÁRIA 0: TRÊS E PARE: contador até 3 DIFERENTES em "três" · contador TRISTEZA A MENOS até 15, entra em "isso" e chega em "tira quinze" (verde) | cada peça entra na sua palavra |
+| modal | B · `Q.bloco` COM CULINÁRIA 0: contador até 3 DIFERENTES em "três" · contador TRISTEZA A MENOS até 15, entra em "isso" e chega em "tira quinze" (verde) | cada peça entra na sua palavra |
 | fato | `prato-limite-nivel` | 3 × −5 = −15 |
 | linha do tempo | 0–2,5 s: pousa a terceira lata ao lado das duas; 2,5–4 s: mão aberta, pare; 4–5,5 s: baixa a mão e sorri em "quinze" | a ação acompanha a fala |
 
@@ -458,14 +458,14 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
  "costas": false,
  "camera": {"tipo": "medio", "excecao": null},
  "modais": [{"palavra": "três", "numeros": ["15", "0", "3"], "nivel": "B"}],
- "objetos": ["movel.fixtures_counters_01_45", {"id": "objeto.canopencorn", "onde": "bancada@19.75,2.85", "estado": "aberta"}, {"id": "objeto.canopenpeas", "onde": "bancada@19.9,3", "estado": "aberta"}, {"id": "objeto.canopenpotatoes", "onde": "bancada@19.6,3.05", "estado": "entra ao pousar"}, {"id": "objeto.canopencarrots", "onde": "bancada@20.1,2.8", "estado": "aberta, cheia: a quarta, que fica de fora"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@18.7,5.65", "estado": "aceso"}, {"id": "movel.appliances_cooking_01_17", "onde": "parede@17,3", "estado": "a lenha, aceso"}],
+ "objetos": ["movel.fixtures_counters_01_45", {"id": "objeto.canopencorn", "onde": "bancada@19.75,2.85", "estado": "aberta"}, {"id": "objeto.canopenpeas", "onde": "bancada@19.9,3", "estado": "aberta"}, {"id": "objeto.canopenpotatoes", "onde": "bancada@19.6,3.05", "estado": "entra ao pousar"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@18.7,5.65", "estado": "aceso"}, {"id": "movel.appliances_cooking_01_17", "onde": "parede@17,3", "estado": "a lenha, aceso"}, {"id": "objeto.cookingpotground", "onde": "mesa@17.9,5.7", "estado": "continua no lugar"}, {"id": "objeto.cookingpotsoup_ground", "onde": "fogao@16.8,2.9", "estado": "continua no lugar"}, {"id": "objeto.cabbage_ground", "onde": "bancada@15.4,2.9", "estado": "continua no lugar"}, {"id": "objeto.canopencarrots", "onde": "bancada@15.6,3", "estado": "continua no lugar"}],
  "fontes": [{"id": "objeto.lantern_hurricane", "acesa": true}, {"id": "movel.appliances_cooking_01_17", "acesa": true}],
  "sons": [{"id": "som.ambiente_e_clima_campfire_wav", "causa": "a lenha estala no Fogão Antigo", "ambiente": true}],
  "derivados": [],
  "fato": {"ids": ["prato-limite-nivel"], "conta": "3 × −5 = −15"},
  "transicao": {"tipo": "corte", "motivo": "muda de lugar: do fogão para a bancada"},
- "entra_de": "corte",
- "exemplo": {"tipo": "numero", "partes": [{"palavra": "três", "onde": "cena", "ve": "três latas diferentes juntas", "id": "objeto.canopenpeas"}, {"palavra": "pare", "onde": "animacao", "ve": "a mão aberta para; a quarta lata fica de fora"}, {"palavra": "isso", "onde": "modal", "ve": "tristeza a menos: 15"}]},
+ "entra_de": "corte: chega à bancada",
+ "exemplo": {"tipo": "numero", "partes": [{"palavra": "três", "onde": "cena", "ve": "três latas diferentes juntas", "id": "objeto.canopenpeas"}, {"palavra": "pare", "onde": "animacao", "ve": "a mão aberta para"}, {"palavra": "isso", "onde": "modal", "ve": "tristeza a menos: 15"}]},
  "reacoes": [{"tipo": "alegria", "palavra": "quinze"}]}
 ```
 
@@ -475,38 +475,38 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | fala | Cada ingrediente posto treina a Culinária. No nível três, seis diferentes tiram trinta de tristeza. | por que o limite passa: cozinhar treina; paga o "até seis" |
 | lugar | `cenario.casaDentro`*, fogão@16.35,3.5 | o ensopado quase pronto |
 | luz | 19 h 03 → 19 h 06; depois do pôr do sol de inverno (17 h 11), azul escuro na janela; Lampião (Aceso) na mesa e Fogão Antigo a lenha aceso, luz quente | a hora só avança; as duas fontes ficam acesas o vídeo inteiro |
-| roupa | suéter de gola redonda, avental de churrasco, calça verde-oliva e sapato marrom, com respingo de comida no avental; sem chapéu, sem luva, sem mochila | roupa por cenário (P20): cozinha no inverno; igual no vídeo inteiro |
-| mão | Lata de Batata (Aberta) na esquerda; a direita livre | o item da mão é o da fala |
-| animação | `Loot:high` em "posto" (despeja a batata) → `Making_Surface` (raspa a lata) | põe o sexto ingrediente na palavra e raspa a lata: cozinhar é o que treina |
+| roupa | suéter de gola redonda, avental branco, calça verde-oliva e sapato marrom, com respingo de comida no avental; sem chapéu, sem luva, sem mochila | roupa por cenário (P20): cozinha no inverno; igual no vídeo inteiro |
+| mão | Lata de Batata (Aberta) na direita; a esquerda livre | o item da mão é o da fala |
+| animação | `Loot:high` em "posto" (despeja a batata) → `Emote:yes` em "seis" | põe o sexto ingrediente na palavra: cozinhar é o que treina |
 | animais | nenhum: cozinha fechada; vida pela chama do fogão e pelo vapor da panela | nada disputa a ação |
-| objetos | `movel.appliances_cooking_01_17` parede@17,3 (a lenha, aceso); `objeto.cookingpotsoup_ground` fogao@16.9,2.9 (cheio); `movel.fixtures_counters_01_45` parede@16,3; `objeto.canopencorn` bancada@15.2,2.85 (aberta e vazia: já foi para a panela); `objeto.canopenpeas` bancada@15.35,3 (aberta e vazia: já foi para a panela); `objeto.canopentomatoes` bancada@15.5,2.85 (aberta e vazia: já foi para a panela); `objeto.canopencarrots` bancada@15.6,3 (aberta e vazia: já foi para a panela); `objeto.canopenpotatoes` mão esquerda; `objeto.cabbage_ground` bancada@15,3 (o que sobrou do corte: o sexto ingrediente); `objeto.lantern_hurricane` mesa@18.7,5.65 (aceso) | o que a fala e a ação usam |
+| objetos | `movel.appliances_cooking_01_17` parede@17,3 (a lenha, aceso); `objeto.cookingpotsoup_ground` fogao@16.8,2.9 (cheio); `movel.fixtures_counters_01_45` parede@16,3; `objeto.canopencorn` bancada@15.2,2.85 (aberta e vazia: já foi para a panela); `objeto.canopenpeas` bancada@15.35,3 (aberta e vazia: já foi para a panela); `objeto.canopentomatoes` bancada@15.5,2.85 (aberta e vazia: já foi para a panela); `objeto.canopencarrots` bancada@15.6,3 (aberta e vazia: já foi para a panela); `objeto.canopenpotatoes` mão direita; `objeto.cabbage_ground` bancada@15,3 (o que sobrou do corte: o sexto ingrediente); `objeto.lantern_hurricane` mesa@18.7,5.65 (aceso) | o que a fala e a ação usam |
 | chão | piso de cozinha do mapa | o do mapa |
 | câmera | do alto: ele no fogão, a fila de latas usadas e a cozinha em volta | tipo diferente da tomada anterior |
 | transição | corte: passagem de tempo: o ensopado já encheu | troca com motivo |
 | duração | 6,4 s | medida na voz provisória |
-| som | `som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg`* o ingrediente cai na panela; `som.jogo_b42_player_cooking_boiling_ogg`* o ensopado ferve no fogão | som só com causa |
-| modal | B · `Q.bloco` HABILIDADE: CULINÁRIA: barra sobe um pouco em "treina" · contador CULINÁRIA até NÍVEL 3 em "três" · contador TRISTEZA A MENOS até 30 em "tiram" (verde) | cada peça entra na sua palavra |
+| som | `som.jogo_b42_player_cooking_add_item_in_recipe_02_ogg`* o ingrediente cai na panela; `som.jogo_b42_player_cooking_boiling_ogg`* o ensopado ferve no fogão | som só com causa |
+| modal | B · `Q.bloco` TREINO DE CULINÁRIA: CADA INGREDIENTE CONTA em "treina" · contador até NÍVEL 3 em "três" · SEIS TIRAM 30 de tristeza em "tiram" (verde) | cada peça entra na sua palavra |
 | fato | `prato-xp`, `prato-limite-nivel` | nível 3 em diante: 6 × −5 = −30 |
-| linha do tempo | 0–2 s: despeja a batata, o sexto diferente; a barra de Culinária sobe um pouco em "treina"; 2–6,5 s: raspa a lata, sorri em "trinta" | a ação acompanha a fala |
+| linha do tempo | 0–2 s: despeja a batata, o sexto diferente; 2–6,5 s: olha a panela cheia e faz que sim em "seis" e sorri em "trinta" | a ação acompanha a fala |
 
 ```tomada
 {"fala": "Cada ingrediente posto treina a Culinária. No nível três, seis diferentes tiram trinta de tristeza.",
  "lugar": "cenario.casaDentro:fogão@16.35,3.5",
  "hora": [19.05, 19.1],
- "acoes": [{"acao": "Loot:high", "palavra": "posto", "alvo": "panela@16.9,2.9"}, {"acao": "Making_Surface", "de": 2, "alvo": "lata nas mãos"}],
- "maos_inicio": {"R": null, "L": "Base.CannedPotatoOpen"},
+ "acoes": [{"acao": "Loot:high", "palavra": "posto", "alvo": "panela@16.8,2.9"}, {"acao": "Emote:yes", "palavra": "seis", "alvo": "camera"}],
+ "maos_inicio": {"R": "Base.CannedPotatoOpen", "L": null},
  "quem": ["S"],
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "alto", "excecao": null},
  "modais": [{"palavra": "treina", "numeros": ["3", "30"], "nivel": "B"}],
- "objetos": ["movel.fixtures_counters_01_45", {"id": "movel.appliances_cooking_01_17", "onde": "parede@17,3", "estado": "a lenha, aceso"}, {"id": "objeto.cookingpotsoup_ground", "onde": "fogao@16.9,2.9", "estado": "cheio"}, {"id": "objeto.canopencorn", "onde": "bancada@15.2,2.85", "estado": "aberta e vazia: já foi para a panela"}, {"id": "objeto.canopenpeas", "onde": "bancada@15.35,3", "estado": "aberta e vazia: já foi para a panela"}, {"id": "objeto.canopentomatoes", "onde": "bancada@15.5,2.85", "estado": "aberta e vazia: já foi para a panela"}, {"id": "objeto.canopencarrots", "onde": "bancada@15.6,3", "estado": "aberta e vazia: já foi para a panela"}, {"id": "objeto.canopenpotatoes", "onde": "mão esquerda"}, {"id": "objeto.cabbage_ground", "onde": "bancada@15,3", "estado": "o que sobrou do corte: o sexto ingrediente"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@18.7,5.65", "estado": "aceso"}],
+ "objetos": ["movel.fixtures_counters_01_45", {"id": "movel.appliances_cooking_01_17", "onde": "parede@17,3", "estado": "a lenha, aceso"}, {"id": "objeto.cookingpotsoup_ground", "onde": "fogao@16.8,2.9", "estado": "cheio"}, {"id": "objeto.canopencorn", "onde": "bancada@15.2,2.85", "estado": "aberta e vazia: já foi para a panela"}, {"id": "objeto.canopenpeas", "onde": "bancada@15.35,3", "estado": "aberta e vazia: já foi para a panela"}, {"id": "objeto.canopentomatoes", "onde": "bancada@15.5,2.85", "estado": "aberta e vazia: já foi para a panela"}, {"id": "objeto.canopencarrots", "onde": "bancada@15.6,3", "estado": "aberta e vazia: já foi para a panela"}, {"id": "objeto.canopenpotatoes", "onde": "mão direita"}, {"id": "objeto.cabbage_ground", "onde": "bancada@15,3", "estado": "o que sobrou do corte: o sexto ingrediente"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@18.7,5.65", "estado": "aceso"}],
  "fontes": [{"id": "objeto.lantern_hurricane", "acesa": true}, {"id": "movel.appliances_cooking_01_17", "acesa": true}],
- "sons": [{"id": "som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg", "causa": "o ingrediente cai na panela"}, {"id": "som.jogo_b42_player_cooking_boiling_ogg", "causa": "o ensopado ferve no fogão", "ambiente": true}],
+ "sons": [{"id": "som.jogo_b42_player_cooking_add_item_in_recipe_02_ogg", "causa": "o ingrediente cai na panela"}, {"id": "som.jogo_b42_player_cooking_boiling_ogg", "causa": "o ensopado ferve no fogão", "ambiente": true}],
  "derivados": [],
  "fato": {"ids": ["prato-xp", "prato-limite-nivel"], "conta": "nível 3 em diante: 6 × −5 = −30"},
  "transicao": {"tipo": "corte", "motivo": "passagem de tempo: o ensopado já encheu"},
- "entra_de": "corte",
+ "entra_de": "corte: chega ao fogão",
  "exemplo": {"tipo": "numero", "partes": [{"palavra": "três", "onde": "modal", "ve": "Culinária no nível 3"}, {"palavra": "diferentes", "onde": "cena", "ve": "as latas diferentes já usadas", "id": "objeto.canopenpeas"}, {"palavra": "tiram", "onde": "modal", "ve": "tristeza a menos: 30"}]},
  "reacoes": [{"tipo": "alegria", "palavra": "trinta"}]}
 ```
@@ -517,11 +517,11 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | fala | Resumindo: varie o ensopado e, com Culinária zero, pare no terceiro ingrediente. | a regra em uma frase, com a palavra do gancho |
 | lugar | `cenario.casaDentro`*, mesa@17.2,6 | volta à mesa do gancho, agora com o prato certo |
 | luz | 19 h 12 → 19 h 15; depois do pôr do sol de inverno (17 h 11), azul escuro na janela; Lampião (Aceso) na mesa e Fogão Antigo a lenha aceso, luz quente | a hora só avança; as duas fontes ficam acesas o vídeo inteiro |
-| roupa | suéter de gola redonda, avental de churrasco, calça verde-oliva e sapato marrom, com respingo de comida no avental; sem chapéu, sem luva, sem mochila | roupa por cenário (P20): cozinha no inverno; igual no vídeo inteiro |
-| mão | Tigela de Ensopado na esquerda; pousa na mesa e fica com as mãos livres | o item da mão é o da fala |
-| animação | `Loot` em "varie": serve a tigela na mesa → `Emote:stop` em "pare" | serve o prato certo e faz o gesto de parar na palavra |
+| roupa | suéter de gola redonda, avental branco, calça verde-oliva e sapato marrom, com respingo de comida no avental; sem chapéu, sem luva, sem mochila | roupa por cenário (P20): cozinha no inverno; igual no vídeo inteiro |
+| mão | mãos livres; a Tigela de Ensopado já está na mesa | o item da mão é o da fala |
+| animação | `Loot` em "varie": ajeita a tigela servida → `Emote:stop` em "pare" | ajeita o prato certo na mesa e faz o gesto de parar na palavra |
 | animais | nenhum: cozinha fechada; vida pela luz do lampião e pela chama ao fundo | nada disputa a ação |
-| objetos | `movel.furniture_tables_high_01_8` cozinha@18,6; `objeto.bowlsoup_ground` mesa@17.95,5.95 (entra ao pousar); `objeto.canopencorn` mesa@18.3,5.8 (aberta); `objeto.canopenpeas` mesa@18.47,6 (aberta); `objeto.canopenpotatoes` mesa@18.64,5.8 (aberta); `objeto.lantern_hurricane` mesa@18.7,5.65 (aceso); `movel.appliances_cooking_01_17` parede@17,3 (a lenha, aceso) | o que a fala e a ação usam |
+| objetos | `movel.furniture_tables_high_01_8` cozinha@18,6; `objeto.bowlsoup_ground` mesa@17.95,5.95 (servida em T10); `objeto.canopencorn` mesa@18.3,5.8 (aberta); `objeto.canopenpeas` mesa@18.47,6 (aberta); `objeto.canopenpotatoes` mesa@18.64,5.8 (aberta); `objeto.lantern_hurricane` mesa@18.7,5.65 (aceso); `movel.appliances_cooking_01_17` parede@17,3 (a lenha, aceso); `objeto.cookingpotsoup_ground` fogao@16.8,2.9 (continua no lugar); `objeto.cabbage_ground` bancada@15.4,2.9 (continua no lugar); `objeto.canopentomatoes` bancada@15.45,2.85 (continua no lugar); `objeto.canopencarrots` bancada@15.6,3 (continua no lugar) | o que a fala e a ação usam |
 | chão | piso de cozinha do mapa | o do mapa |
 | câmera | perto: a tigela, as três latas e ele | tipo diferente da tomada anterior |
 | transição | corte: muda de lugar: do fogão para a mesa | troca com motivo |
@@ -529,20 +529,20 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | som | `som.ambiente_e_clima_campfire_wav`* a lenha estala no Fogão Antigo | som só com causa |
 | modal | B · `Q.bloco` ENSOPADO (lista): VARIE em "varie" · CULINÁRIA 0: PARE NO TERCEIRO em "com Culinária" | cada peça entra na sua palavra |
 | fato | `prato-variedade`, `prato-limite-nivel` | sem conta nova |
-| linha do tempo | 0–2 s: pousa a tigela cheia ao lado das três latas; 2–3 s: endireita o corpo; em "pare" faz o gesto de parar | a ação acompanha a fala |
+| linha do tempo | 0–2 s: ajeita a tigela cheia ao lado das três latas; 2–3 s: endireita o corpo; em "pare" faz o gesto de parar | a ação acompanha a fala |
 
 ```tomada
 {"fala": "Resumindo: varie o ensopado e, com Culinária zero, pare no terceiro ingrediente.",
  "lugar": "cenario.casaDentro:mesa@17.2,6",
  "hora": [19.2, 19.25],
- "acoes": [{"acao": "Loot", "palavra": "varie", "alvo": "mesa@17.95,5.95", "larga": {"item": "Base.StewBowl", "mao": "L", "onde": "mesa@17.95,5.95"}}, {"acao": "Emote:stop", "palavra": "pare", "alvo": "camera"}],
- "maos_inicio": {"R": null, "L": "Base.StewBowl"},
+ "acoes": [{"acao": "Loot", "palavra": "varie", "alvo": "mesa@17.95,5.95"}, {"acao": "Emote:stop", "palavra": "pare", "alvo": "camera"}],
+ "maos_inicio": {"R": null, "L": null},
  "quem": ["S"],
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "perto", "excecao": null},
  "modais": [{"palavra": "varie", "numeros": ["0"], "nivel": "B"}],
- "objetos": ["movel.furniture_tables_high_01_8", {"id": "objeto.bowlsoup_ground", "onde": "mesa@17.95,5.95", "estado": "entra ao pousar"}, {"id": "objeto.canopencorn", "onde": "mesa@18.3,5.8", "estado": "aberta"}, {"id": "objeto.canopenpeas", "onde": "mesa@18.47,6", "estado": "aberta"}, {"id": "objeto.canopenpotatoes", "onde": "mesa@18.64,5.8", "estado": "aberta"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@18.7,5.65", "estado": "aceso"}, {"id": "movel.appliances_cooking_01_17", "onde": "parede@17,3", "estado": "a lenha, aceso"}],
+ "objetos": ["movel.furniture_tables_high_01_8", {"id": "objeto.bowlsoup_ground", "onde": "mesa@17.95,5.95", "estado": "servida em T10"}, {"id": "objeto.canopencorn", "onde": "mesa@18.3,5.8", "estado": "aberta"}, {"id": "objeto.canopenpeas", "onde": "mesa@18.47,6", "estado": "aberta"}, {"id": "objeto.canopenpotatoes", "onde": "mesa@18.64,5.8", "estado": "aberta"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@18.7,5.65", "estado": "aceso"}, {"id": "movel.appliances_cooking_01_17", "onde": "parede@17,3", "estado": "a lenha, aceso"}, {"id": "objeto.cookingpotsoup_ground", "onde": "fogao@16.8,2.9", "estado": "continua no lugar"}, {"id": "objeto.cabbage_ground", "onde": "bancada@15.4,2.9", "estado": "continua no lugar"}, {"id": "objeto.canopentomatoes", "onde": "bancada@15.45,2.85", "estado": "continua no lugar"}, {"id": "objeto.canopencarrots", "onde": "bancada@15.6,3", "estado": "continua no lugar"}],
  "fontes": [{"id": "objeto.lantern_hurricane", "acesa": true}, {"id": "movel.appliances_cooking_01_17", "acesa": true}],
  "sons": [{"id": "som.ambiente_e_clima_campfire_wav", "causa": "a lenha estala no Fogão Antigo", "ambiente": true}],
  "derivados": [],
@@ -558,11 +558,11 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | fala | O que vai no seu? Manda pra quem só põe milho. | pergunta de resposta curta e envio ligado ao tema |
 | lugar | `cenario.casaDentro`*, mesa@17.2,6 | mesmo ponto: a câmera só sobe |
 | luz | 19 h 15 → 19 h 18; depois do pôr do sol de inverno (17 h 11), azul escuro na janela; Lampião (Aceso) na mesa e Fogão Antigo a lenha aceso, luz quente | a hora só avança; as duas fontes ficam acesas o vídeo inteiro |
-| roupa | suéter de gola redonda, avental de churrasco, calça verde-oliva e sapato marrom, com respingo de comida no avental; sem chapéu, sem luva, sem mochila | roupa por cenário (P20): cozinha no inverno; igual no vídeo inteiro |
+| roupa | suéter de gola redonda, avental branco, calça verde-oliva e sapato marrom, com respingo de comida no avental; sem chapéu, sem luva, sem mochila | roupa por cenário (P20): cozinha no inverno; igual no vídeo inteiro |
 | mão | mãos livres | o item da mão é o da fala |
 | animação | olha para a câmera e faz `Emote:wavehi` em "Manda" | despedida |
 | animais | nenhum bicho; um zumbi passa andando do lado de fora da janela, a mais de 3 m dele | nada disputa a ação |
-| objetos | `movel.furniture_tables_high_01_8` cozinha@18,6; `objeto.bowlsoup_ground` mesa@17.95,5.95 (servida em T10); `objeto.canopencorn` mesa@18.3,5.8 (aberta); `objeto.canopenpeas` mesa@18.47,6 (aberta); `objeto.canopenpotatoes` mesa@18.64,5.8 (aberta); `objeto.lantern_hurricane` mesa@18.7,5.65 (aceso); `movel.appliances_cooking_01_17` parede@17,3 (a lenha, aceso); `zumbi.traje_postal_m` fora@19,1.6 (passa andando pelo quintal) | o que a fala e a ação usam |
+| objetos | `movel.furniture_tables_high_01_8` cozinha@18,6; `objeto.bowlsoup_ground` mesa@17.95,5.95 (servida em T10); `objeto.canopencorn` mesa@18.3,5.8 (aberta); `objeto.canopenpeas` mesa@18.47,6 (aberta); `objeto.canopenpotatoes` mesa@18.64,5.8 (aberta); `objeto.lantern_hurricane` mesa@18.7,5.65 (aceso); `movel.appliances_cooking_01_17` parede@17,3 (a lenha, aceso); `objeto.cookingpotsoup_ground` fogao@16.8,2.9 (continua no lugar); `objeto.cabbage_ground` bancada@15.4,2.9 (continua no lugar); `objeto.canopentomatoes` bancada@15.45,2.85 (continua no lugar); `objeto.canopencarrots` bancada@15.6,3 (continua no lugar); `zumbi.traje_postal_m` fora@19,1.6 (passa andando pelo quintal) | o que a fala e a ação usam |
 | chão | piso de cozinha do mapa | o do mapa |
 | câmera | sobe dele até a cozinha inteira e segura | tipo diferente da tomada anterior |
 | transição | mistura: mesma pose e mesmo lugar: a câmera continua | troca com motivo |
@@ -583,7 +583,7 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
  "costas": false,
  "camera": {"tipo": "sobe", "excecao": null},
  "modais": [{"palavra": "seu", "numeros": [], "nivel": "C"}],
- "objetos": ["movel.furniture_tables_high_01_8", {"id": "objeto.bowlsoup_ground", "onde": "mesa@17.95,5.95", "estado": "servida em T10"}, {"id": "objeto.canopencorn", "onde": "mesa@18.3,5.8", "estado": "aberta"}, {"id": "objeto.canopenpeas", "onde": "mesa@18.47,6", "estado": "aberta"}, {"id": "objeto.canopenpotatoes", "onde": "mesa@18.64,5.8", "estado": "aberta"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@18.7,5.65", "estado": "aceso"}, {"id": "movel.appliances_cooking_01_17", "onde": "parede@17,3", "estado": "a lenha, aceso"}, {"id": "zumbi.traje_postal_m", "onde": "fora@19,1.6", "estado": "passa andando pelo quintal"}],
+ "objetos": ["movel.furniture_tables_high_01_8", {"id": "objeto.bowlsoup_ground", "onde": "mesa@17.95,5.95", "estado": "servida em T10"}, {"id": "objeto.canopencorn", "onde": "mesa@18.3,5.8", "estado": "aberta"}, {"id": "objeto.canopenpeas", "onde": "mesa@18.47,6", "estado": "aberta"}, {"id": "objeto.canopenpotatoes", "onde": "mesa@18.64,5.8", "estado": "aberta"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@18.7,5.65", "estado": "aceso"}, {"id": "movel.appliances_cooking_01_17", "onde": "parede@17,3", "estado": "a lenha, aceso"}, {"id": "objeto.cookingpotsoup_ground", "onde": "fogao@16.8,2.9", "estado": "continua no lugar"}, {"id": "objeto.cabbage_ground", "onde": "bancada@15.4,2.9", "estado": "continua no lugar"}, {"id": "objeto.canopentomatoes", "onde": "bancada@15.45,2.85", "estado": "continua no lugar"}, {"id": "objeto.canopencarrots", "onde": "bancada@15.6,3", "estado": "continua no lugar"}, {"id": "zumbi.traje_postal_m", "onde": "fora@19,1.6", "estado": "passa andando pelo quintal"}],
  "fontes": [{"id": "objeto.lantern_hurricane", "acesa": true}, {"id": "movel.appliances_cooking_01_17", "acesa": true}],
  "sons": [{"id": "som.ambiente_e_clima_campfire_wav", "causa": "a lenha estala no Fogão Antigo", "ambiente": true}],
  "derivados": [],
@@ -646,7 +646,7 @@ Descrição: Quantos ingredientes pôr na panela, por que repetir é ruim e por 
 
 ## Pendências (não param o vídeo; Jose/Bruno veem depois)
 - Itens com `*` no elenco: aprovar na Central.
-- O jogo não tem clipe para juntar ingrediente nem para abrir a lata nesta pose: usamos a mão sobre a panela (`Loot:high`) e `Making_Surface` com a lata nas mãos. É encenação, não regra.
+- O jogo não tem clipe para juntar ingrediente nem para abrir a lata nesta pose: usamos a mão com a lata sobre a panela (`Loot:high`). É encenação, não regra.
 - Careta, suspiro e sorriso são expressão além do jogo; o único sinal do jogo é o ícone Triste.
 - T0: Triste aparece se a tristeza passar de 20. Por isso ele come a panela inteira, sem talher.
 - Os valores do prato são do código; não foi feito teste dentro do jogo.

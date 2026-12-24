@@ -17,6 +17,21 @@
      "acao": "Eat:pot",
      "de": 0,
      "alvo": "panela nas mãos"
+    },
+    {
+     "acao": "Loot",
+     "palavra": "ficou",
+     "alvo": "mesa@17.9,5.7",
+     "larga": {
+      "item": "Base.PotOfStew",
+      "mao": "R",
+      "onde": "mesa@17.9,5.7"
+     }
+    },
+    {
+     "acao": "Emote:shrug",
+     "palavra": "Por",
+     "alvo": "camera"
     }
    ],
    "sem_acao": "",
@@ -39,9 +54,9 @@
      "id": "movel.furniture_tables_high_01_8"
     },
     {
-     "id": "objeto.cookingpot",
-     "onde": "mãos",
-     "estado": "com ensopado"
+     "id": "objeto.cookingpotground",
+     "onde": "mesa@17.9,5.7",
+     "estado": "entra ao pousar"
     },
     {
      "id": "objeto.canopencorn",
@@ -221,7 +236,13 @@
     },
     {
      "id": "objeto.cabbage_ground",
-     "onde": "bancada@19.3,3"
+     "onde": "bancada@19.43,3",
+     "estado": "debaixo da faca"
+    },
+    {
+     "id": "objeto.cookingpotground",
+     "onde": "pia@18,2.9",
+     "estado": "vazia, à espera da água"
     },
     {
      "id": "objeto.canopencorn",
@@ -275,7 +296,7 @@
      "causa": "cada corte da faca"
     }
    ],
-   "entra_de": "corte",
+   "entra_de": "corte: chega à bancada",
    "fato": {
     "ids": [
      "cozinha-panela"
@@ -354,14 +375,24 @@
    "luz": "17 h 24 → 17 h 27; depois do pôr do sol de inverno (17 h 11), azul escuro na janela; Lampião (Aceso) na mesa e Fogão Antigo a lenha aceso, luz quente",
    "acoes": [
     {
-     "acao": "Fill_container_tap:pot",
-     "de": 0,
-     "alvo": "torneira@18,2.9"
+     "acao": "Loot",
+     "palavra": "panela",
+     "alvo": "torneira@18,2.85"
+    },
+    {
+     "acao": "Emote:shiftweight",
+     "palavra": "botão",
+     "alvo": "camera"
+    },
+    {
+     "acao": "Loot",
+     "palavra": "leve",
+     "alvo": "alça da panela@18,3.05"
     }
    ],
    "sem_acao": "",
    "maos_inicio": {
-    "R": "Base.Pot",
+    "R": null,
     "L": null
    },
    "quem": [
@@ -379,8 +410,9 @@
      "id": "movel.fixtures_sinks_01_22"
     },
     {
-     "id": "objeto.cookingpot",
-     "onde": "mãos"
+     "id": "objeto.cookingpotground",
+     "onde": "pia@18,2.9",
+     "estado": "enchendo"
     },
     {
      "id": "movel.appliances_cooking_01_17",
@@ -391,6 +423,36 @@
      "id": "objeto.lantern_hurricane",
      "onde": "mesa@18.7,5.65",
      "estado": "aceso"
+    },
+    {
+     "id": "objeto.canopencorn",
+     "onde": "mesa@18.06,6.1",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.cabbage_ground",
+     "onde": "bancada@19.43,3",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.canopenpeas",
+     "onde": "bancada@19.65,3",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.canopentomatoes",
+     "onde": "bancada@19.8,2.85",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.canopencarrots",
+     "onde": "bancada@19.9,3",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.canopenpotatoes",
+     "onde": "bancada@20,2.85",
+     "estado": "continua no lugar"
     }
    ],
    "modais": [
@@ -407,7 +469,7 @@
      "causa": "a água cai na panela"
     }
    ],
-   "entra_de": "corte",
+   "entra_de": "corte: chega à pia",
    "fato": {
     "ids": [
      "prato-menu",
@@ -486,13 +548,13 @@
     {
      "acao": "Loot:high",
      "palavra": "ingrediente",
-     "alvo": "panela@16.9,2.9"
+     "alvo": "panela@16.8,2.9"
     }
    ],
    "sem_acao": "",
    "maos_inicio": {
-    "R": null,
-    "L": "Base.CannedPeasOpen"
+    "R": "Base.CannedPeasOpen",
+    "L": null
    },
    "quem": [
     "S"
@@ -515,12 +577,12 @@
     },
     {
      "id": "objeto.cookingpotsoup_ground",
-     "onde": "fogao@16.9,2.9",
+     "onde": "fogao@16.8,2.9",
      "estado": "com caldo"
     },
     {
      "id": "objeto.canopenpeas",
-     "onde": "mão esquerda"
+     "onde": "mão direita"
     },
     {
      "id": "objeto.cabbage_ground",
@@ -531,6 +593,16 @@
      "id": "objeto.lantern_hurricane",
      "onde": "mesa@18.7,5.65",
      "estado": "aceso"
+    },
+    {
+     "id": "objeto.canopencorn",
+     "onde": "mesa@18.06,6.1",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.cookingpotground",
+     "onde": "mesa@17.9,5.7",
+     "estado": "continua no lugar"
     }
    ],
    "modais": [
@@ -554,7 +626,7 @@
      "ambiente": true
     }
    ],
-   "entra_de": "corte",
+   "entra_de": "corte: chega ao fogão",
    "fato": {
     "ids": [
      "prato-variedade"
@@ -625,20 +697,20 @@
    "luz": "17 h 42 → 17 h 45; depois do pôr do sol de inverno (17 h 11), azul escuro na janela; Lampião (Aceso) na mesa e Fogão Antigo a lenha aceso, luz quente",
    "acoes": [
     {
-     "acao": "Making_Surface",
-     "de": 0,
-     "alvo": "lata nas mãos"
-    },
-    {
      "acao": "Loot:high",
      "palavra": "segundo",
-     "alvo": "panela@16.9,2.9"
+     "alvo": "panela@16.8,2.9"
+    },
+    {
+     "acao": "Emote:shiftweight",
+     "palavra": "terceiro",
+     "alvo": "camera"
     }
    ],
    "sem_acao": "",
    "maos_inicio": {
-    "R": null,
-    "L": "Base.CannedCornOpen"
+    "R": "Base.CannedCornOpen",
+    "L": null
    },
    "quem": [
     "S"
@@ -661,12 +733,12 @@
     },
     {
      "id": "objeto.cookingpotsoup_ground",
-     "onde": "fogao@16.9,2.9",
+     "onde": "fogao@16.8,2.9",
      "estado": "com caldo"
     },
     {
      "id": "objeto.canopencorn",
-     "onde": "mão esquerda"
+     "onde": "mão direita"
     },
     {
      "id": "objeto.canopencorn",
@@ -682,6 +754,11 @@
      "id": "objeto.lantern_hurricane",
      "onde": "mesa@18.7,5.65",
      "estado": "aceso"
+    },
+    {
+     "id": "objeto.cookingpotground",
+     "onde": "mesa@17.9,5.7",
+     "estado": "continua no lugar"
     }
    ],
    "modais": [
@@ -694,7 +771,7 @@
    "sem_modal": "",
    "sons": [
     {
-     "id": "som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg",
+     "id": "som.jogo_b42_player_cooking_add_item_in_recipe_02_ogg",
      "causa": "o ingrediente cai na panela"
     },
     {
@@ -703,7 +780,7 @@
      "ambiente": true
     }
    ],
-   "entra_de": "corte",
+   "entra_de": "corte: volta ao preparo no fogão, com outra lata",
    "fato": {
     "ids": [
      "prato-repetido"
@@ -853,7 +930,7 @@
     },
     {
      "id": "objeto.cookingpotground",
-     "onde": "mesa@17.95,5.7",
+     "onde": "mesa@17.9,5.7",
      "estado": "a panela vazia do gancho"
     },
     {
@@ -865,6 +942,16 @@
      "id": "movel.appliances_cooking_01_17",
      "onde": "parede@17,3",
      "estado": "a lenha, aceso"
+    },
+    {
+     "id": "objeto.cookingpotsoup_ground",
+     "onde": "fogao@16.8,2.9",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.cabbage_ground",
+     "onde": "bancada@15.4,2.9",
+     "estado": "continua no lugar"
     }
    ],
    "modais": [
@@ -885,7 +972,7 @@
      "ambiente": true
     }
    ],
-   "entra_de": "corte",
+   "entra_de": "corte: chega à mesa",
    "fato": {
     "ids": [
      "prato-repetido",
@@ -1032,6 +1119,26 @@
      "id": "movel.appliances_cooking_01_17",
      "onde": "parede@17,3",
      "estado": "a lenha, aceso"
+    },
+    {
+     "id": "objeto.canopencorn",
+     "onde": "mesa@18.06,6.1",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.cookingpotground",
+     "onde": "mesa@17.9,5.7",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.cookingpotsoup_ground",
+     "onde": "fogao@16.8,2.9",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.cabbage_ground",
+     "onde": "bancada@15.4,2.9",
+     "estado": "continua no lugar"
     }
    ],
    "modais": [
@@ -1131,20 +1238,20 @@
    "luz": "18 h 06 → 18 h 09; depois do pôr do sol de inverno (17 h 11), azul escuro na janela; Lampião (Aceso) na mesa e Fogão Antigo a lenha aceso, luz quente",
    "acoes": [
     {
-     "acao": "Making_Surface",
-     "de": 0,
-     "alvo": "lata nas mãos"
-    },
-    {
      "acao": "Loot:high",
      "palavra": "quarto",
-     "alvo": "panela@16.9,2.9"
+     "alvo": "panela@16.8,2.9"
+    },
+    {
+     "acao": "Emote:undecided",
+     "palavra": "quinto",
+     "alvo": "camera"
     }
    ],
    "sem_acao": "",
    "maos_inicio": {
-    "R": null,
-    "L": "Base.CannedTomatoOpen"
+    "R": "Base.CannedTomatoOpen",
+    "L": null
    },
    "quem": [
     "S"
@@ -1167,12 +1274,12 @@
     },
     {
      "id": "objeto.cookingpotsoup_ground",
-     "onde": "fogao@16.9,2.9",
+     "onde": "fogao@16.8,2.9",
      "estado": "com caldo"
     },
     {
      "id": "objeto.canopentomatoes",
-     "onde": "mão esquerda"
+     "onde": "mão direita"
     },
     {
      "id": "objeto.canopencarrots",
@@ -1188,6 +1295,16 @@
      "id": "objeto.lantern_hurricane",
      "onde": "mesa@18.7,5.65",
      "estado": "aceso"
+    },
+    {
+     "id": "objeto.canopencorn",
+     "onde": "mesa@18.06,6.1",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.cookingpotground",
+     "onde": "mesa@17.9,5.7",
+     "estado": "continua no lugar"
     }
    ],
    "modais": [
@@ -1211,7 +1328,7 @@
      "ambiente": true
     }
    ],
-   "entra_de": "corte",
+   "entra_de": "corte: chega ao fogão",
    "fato": {
     "ids": [
      "prato-limite-nivel"
@@ -1322,7 +1439,7 @@
    "camera": {
     "tipo": "medio",
     "excecao": null,
-    "texto": "médio: ele e as três latas, com a quarta de fora"
+    "texto": "médio: ele e as três latas; aproxima até \"pare\""
    },
    "objetos": [
     {
@@ -1344,11 +1461,6 @@
      "estado": "entra ao pousar"
     },
     {
-     "id": "objeto.canopencarrots",
-     "onde": "bancada@20.1,2.8",
-     "estado": "aberta, cheia: a quarta, que fica de fora"
-    },
-    {
      "id": "objeto.lantern_hurricane",
      "onde": "mesa@18.7,5.65",
      "estado": "aceso"
@@ -1357,6 +1469,26 @@
      "id": "movel.appliances_cooking_01_17",
      "onde": "parede@17,3",
      "estado": "a lenha, aceso"
+    },
+    {
+     "id": "objeto.cookingpotground",
+     "onde": "mesa@17.9,5.7",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.cookingpotsoup_ground",
+     "onde": "fogao@16.8,2.9",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.cabbage_ground",
+     "onde": "bancada@15.4,2.9",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.canopencarrots",
+     "onde": "bancada@15.6,3",
+     "estado": "continua no lugar"
     }
    ],
    "modais": [
@@ -1378,7 +1510,7 @@
      "ambiente": true
     }
    ],
-   "entra_de": "corte",
+   "entra_de": "corte: chega à bancada",
    "fato": {
     "ids": [
      "prato-limite-nivel"
@@ -1413,7 +1545,7 @@
      {
       "palavra": "pare",
       "onde": "animacao",
-      "ve": "a mão aberta para; a quarta lata fica de fora"
+      "ve": "a mão aberta para"
      },
      {
       "palavra": "isso",
@@ -1463,18 +1595,18 @@
     {
      "acao": "Loot:high",
      "palavra": "posto",
-     "alvo": "panela@16.9,2.9"
+     "alvo": "panela@16.8,2.9"
     },
     {
-     "acao": "Making_Surface",
-     "de": 2,
-     "alvo": "lata nas mãos"
+     "acao": "Emote:yes",
+     "palavra": "seis",
+     "alvo": "camera"
     }
    ],
    "sem_acao": "",
    "maos_inicio": {
-    "R": null,
-    "L": "Base.CannedPotatoOpen"
+    "R": "Base.CannedPotatoOpen",
+    "L": null
    },
    "quem": [
     "S"
@@ -1497,7 +1629,7 @@
     },
     {
      "id": "objeto.cookingpotsoup_ground",
-     "onde": "fogao@16.9,2.9",
+     "onde": "fogao@16.8,2.9",
      "estado": "cheio"
     },
     {
@@ -1522,7 +1654,7 @@
     },
     {
      "id": "objeto.canopenpotatoes",
-     "onde": "mão esquerda"
+     "onde": "mão direita"
     },
     {
      "id": "objeto.cabbage_ground",
@@ -1548,7 +1680,7 @@
    "sem_modal": "",
    "sons": [
     {
-     "id": "som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg",
+     "id": "som.jogo_b42_player_cooking_add_item_in_recipe_02_ogg",
      "causa": "o ingrediente cai na panela"
     },
     {
@@ -1557,7 +1689,7 @@
      "ambiente": true
     }
    ],
-   "entra_de": "corte",
+   "entra_de": "corte: chega ao fogão",
    "fato": {
     "ids": [
      "prato-xp",
@@ -1644,12 +1776,7 @@
     {
      "acao": "Loot",
      "palavra": "varie",
-     "alvo": "mesa@17.95,5.95",
-     "larga": {
-      "item": "Base.StewBowl",
-      "mao": "L",
-      "onde": "mesa@17.95,5.95"
-     }
+     "alvo": "mesa@17.95,5.95"
     },
     {
      "acao": "Emote:stop",
@@ -1660,7 +1787,7 @@
    "sem_acao": "",
    "maos_inicio": {
     "R": null,
-    "L": "Base.StewBowl"
+    "L": null
    },
    "quem": [
     "S"
@@ -1679,7 +1806,7 @@
     {
      "id": "objeto.bowlsoup_ground",
      "onde": "mesa@17.95,5.95",
-     "estado": "entra ao pousar"
+     "estado": "servida em T10"
     },
     {
      "id": "objeto.canopencorn",
@@ -1705,6 +1832,26 @@
      "id": "movel.appliances_cooking_01_17",
      "onde": "parede@17,3",
      "estado": "a lenha, aceso"
+    },
+    {
+     "id": "objeto.cookingpotsoup_ground",
+     "onde": "fogao@16.8,2.9",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.cabbage_ground",
+     "onde": "bancada@15.4,2.9",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.canopentomatoes",
+     "onde": "bancada@15.45,2.85",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.canopencarrots",
+     "onde": "bancada@15.6,3",
+     "estado": "continua no lugar"
     }
    ],
    "modais": [
@@ -1850,6 +1997,26 @@
      "id": "movel.appliances_cooking_01_17",
      "onde": "parede@17,3",
      "estado": "a lenha, aceso"
+    },
+    {
+     "id": "objeto.cookingpotsoup_ground",
+     "onde": "fogao@16.8,2.9",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.cabbage_ground",
+     "onde": "bancada@15.4,2.9",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.canopentomatoes",
+     "onde": "bancada@15.45,2.85",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.canopencarrots",
+     "onde": "bancada@15.6,3",
+     "estado": "continua no lugar"
     },
     {
      "id": "zumbi.traje_postal_m",

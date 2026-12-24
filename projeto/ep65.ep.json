@@ -74,7 +74,7 @@
    "a pergunta \"Por quê?\" fecha a fala: a expressão entra na palavra e fica até o corte; a pausa já está no máximo de 1,2 s"
   ],
   [
-   3,
+   2,
    5.5,
    "ROSTO TAPADO PELO ITEM",
    "é a panela de que ele bebe (s_idledrinkcookingpot, clipe do próprio jogo): sobe à boca por instantes, como no jogo"
@@ -104,10 +104,10 @@
    "são as latas da estante em que ele mexe: é o assunto da tomada"
   ],
   [
-   60,
+   8,
    66.5,
    "TANGENTE NA CABEÇA: borda de location_restaurant_pizzawhirled",
-   "emenda da parede com a bancada em que ele trabalha, 9 a 12 px num plano aberto: curvado sobre a panela, a cabeça passa por ela em qualquer posição"
+   "emenda da parede com a bancada ou o fogão em que ele trabalha: curvado sobre o tampo, a cabeça passa por ela em qualquer posição"
   ],
   [
    18,
@@ -122,16 +122,52 @@
    "1 quadro além do limite (0,13 s): a peça entra em \"O quinto\" e a pausa de dentro do degrau já está no máximo de 0,8 s"
   ],
   [
-   57,
-   61,
-   "PERSONAGEM MAIS ESCURO QUE O FUNDO",
-   "78% (mín 80%): é o avental escuro de frente; rosto, camisa e mãos claros"
+   5,
+   5.6,
+   "PRIMEIRO PLANO GRANDE: furniture_tables_high",
+   "a quina da mesa em que ele pousa a panela: 1 de 60 raios, por 0,2 s"
   ],
   [
-   69,
-   75,
-   "PERSONAGEM MAIS ESCURO QUE O FUNDO",
-   "77 a 78% (mín 80%): é o avental escuro de frente; rosto, camisa e mãos claros"
+   8,
+   13.7,
+   "MÃO NO ROSTO: T1",
+   "debruçado sobre o repolho que corta, como no clipe do jogo: as mãos trabalham abaixo do queixo, sem encostar nem cobrir o rosto"
+  ],
+  [
+   8,
+   21.6,
+   "OBJETO AFUNDANDO: cookingpotground",
+   "a panela está dentro da cuba: a pia do jogo desenha a cuba funda, e o móvel 3D tem a caixa cheia"
+  ],
+  [
+   13.5,
+   21.6,
+   "TANGENTE NA CABEÇA: borda de appliances_cooking",
+   "o fogão fica encostado na pia em que ele enche a panela: vizinho fixo do lugar da ação"
+  ],
+  [
+   23.6,
+   24.3,
+   "MÃO NO ROSTO: T3 item",
+   "por 0,1 s, na descida da panela, a tampa aberta da lata passa a 19-22 cm do centro da cabeça: não encosta nem cobre o rosto"
+  ],
+  [
+   28.4,
+   29.1,
+   "MÃO NO ROSTO: T4 item",
+   "por 0,1 s, na descida da panela, a tampa aberta da lata passa a 19-22 cm do centro da cabeça: não encosta nem cobre o rosto"
+  ],
+  [
+   48.6,
+   49.3,
+   "MÃO NO ROSTO: T7 item",
+   "por 0,1 s, na descida da panela, a tampa aberta da lata passa a 19-22 cm do centro da cabeça: não encosta nem cobre o rosto"
+  ],
+  [
+   59.5,
+   60.2,
+   "MÃO NO ROSTO: T9 item",
+   "por 0,1 s, na descida da panela, a tampa aberta da lata passa a 19-22 cm do centro da cabeça: não encosta nem cobre o rosto"
   ]
  ]
 }
