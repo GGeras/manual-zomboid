@@ -243,7 +243,7 @@ const TOMADAS = [
     passos(len); batidas(len, [6, 34]); camera(c, lerp(X0 + 12.6, o.x + .1, k), lerp(Z0 + 11, o.z + .7, k), lerp(GE * 1.12, AB * 1.13, k)); },
   // T5 VIRADA: nega com a revista na mão, guarda no bolso, junta o carvão e volta à bigorna, onde pega o martelo; em "escuro" nega com a cabeça
   (lf, f, len, c) => { hora(18.47, 18.50); A.corpos(); portao(1e4); cerco(lf, f); const tn = palavra(5, 'Não') - 4, ti = palavra(5, 'inventário') - 18, tr = ti + 86, te = palavra(5, 'escuro') - 4, volta = tr + 104, t1 = volta - 4, q1 = t1 + 16, NA = porUid('martelo');
-    const K = [[0, E_BIG.p, LESTE], [ti + 37, E_BIG.p, LESTE], [tr - 20, E_CARV.p, E_CARV.ry], [tr + 54, E_CARV.p, E_CARV.ry], [volta, E_BIG.p, PARA_MARTELO], [len + 40, E_BIG.p, PARA_MARTELO]], { p, ry } = trilho(lf, K);
+    const K = [[0, E_BIG.p, LESTE], [ti + 37, E_BIG.p, LESTE], [tr - 20, E_CARV.p, E_CARV.ry], [tr + 54, E_CARV.p, E_CARV.ry], [volta, E_BIG.p, PARA_MARTELO], [q1 + 12, E_BIG.p, PARA_MARTELO], [len + 40, E_BIG.p, LESTE + .1]], { p, ry } = trilho(lf, K);
     seq(lf, f, p, ry, [[0, 's_read', { q0: 60, vel: .7, loop: true }], [ti, 's_lootmid', { mis: 12, vel: 1.35, alvo: BOLSO, mao: 'L', q0: 44 }], [ti + 24, 's_walk', { mis: 14, loop: true }], [tr - 4, 's_lootlow', { mis: 18, vel: 1.4, alvo: CARV }], [tr + 30, 's_idle', { mis: 26, loop: true }], [tr + 50, 's_walk', { mis: 12, loop: true }], [t1, 's_lootmid', { mis: 12, vel: 1.2, alvo: B_MARTELO, mao: 'R', q0: 30 }], [q1 - 1, 's_idlenoaim1hand', { mis: 14, vel: .5, loop: true }]], { semGesto: true, semGiro: true });
     if (lf >= tn && lf < tn + 56) junto('s_emoteno', tn, tn + 52, { parte: 'cabeca', vel: 1.1 });
     if (lf >= te) junto('s_emoteno', te, te + 50, { parte: 'cabeca', vel: 1 });

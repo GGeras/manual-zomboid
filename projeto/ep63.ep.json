@@ -381,6 +381,12 @@
       47,
       "TRANCO: pelve",
       "primeiro passo da caminhada, 1 quadro"
+    ],
+    [
+      5.8,
+      6.3,
+      "TANGENTE NA CABEÇA: borda de walls_commercial",
+      "luta em movimento: ele recua para o portão e passa pela quina do muro em menos de 0,3 s"
     ]
   ]
 }
