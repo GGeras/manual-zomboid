@@ -39,8 +39,8 @@ SC.fog_fragment += `
       nvR += s * nvPasso * ( .35 + n ) * smoothstep( 4.2, 2.2, p.y ) * mix( .45, 1.0, abre ); }
     vec3 nvP = vNevP - nvC; vec2 nvQ = vNevP.xz - nvS.xz * ( nvP.y / max( nvS.y, .2 ) );
     float nvM = smoothstep( .48, .72, nvN( vec3( nvQ * .85 + vec2( nvT * .018 ), 7.0 ) ) );
-    nvM = max( nvM, .7 * ( 1.0 - smoothstep( .5, 2.2, length( nvP.xz ) ) ) );   // o assunto fica sempre numa clareira de sol: nunca mais escuro que o fundo
-    gl_FragColor.rgb *= mix( vec3( 1.0 ), mix( vec3( .90, .94, 1.0 ), vec3( 1.17, 1.08, .92 ), nvM ), uNev[ 17 ] );
+    nvM = max( nvM, .5 * ( 1.0 - smoothstep( .5, 2.2, length( nvP.xz ) ) ) );   // o assunto fica sempre numa clareira de sol: nunca mais escuro que o fundo
+    gl_FragColor.rgb *= mix( vec3( 1.0 ), mix( vec3( .90, .94, 1.0 ), vec3( 1.13, 1.09, .99 ), nvM ), uNev[ 17 ] );
     float nvF = smoothstep( 2.5, 15.0, dot( - nvP.xz, normalize( vNevD.xz ) ) ) * uNev[ 7 ];
     float nvK = 1.0 - ( 1.0 - ( 1.0 - exp( - nvA * uNev[ 0 ] ) ) ) * ( 1.0 - nvF );
     float nvB = ( 1.0 - exp( - nvR * uNev[ 18 ] ) );
@@ -55,7 +55,7 @@ const hex = c => { const n = parseInt(c.slice(1), 16); return [n >> 16 & 255, n 
 // k = densidade dos bancos; h = altura deles (m); limpo = raio mais aberto em volta do assunto (m); longe = quanto o fundo some (0..1);
 // manchas = luz filtrada pelas copas no chão (0..1); feixe = força dos raios de sol no ar
 export function nevoa3d(f, o) { if (!o) { U[0] = 0; return; }
-  const { k = .5, centro, h = .6, limpo = 2.6, longe = .55, manchas = .6, feixe = .05, cor = '#c3cbd0', luz = '#ffe2ae' } = o, s = (window.SOL_DIR ? window.SOL_DIR.clone() : new THREE.Vector3(1, 1, .4)).normalize();
+  const { k = .5, centro, h = .6, limpo = 2.6, longe = .55, manchas = .6, feixe = .05, cor = '#c3cbd0', luz = '#f6e9cf' } = o, s = (window.SOL_DIR ? window.SOL_DIR.clone() : new THREE.Vector3(1, 1, .4)).normalize();
   U.set([Math.max(1e-4, k), f / 30, centro.x, centro.y || 0, centro.z, h, limpo, longe, ...hex(cor), s.x, s.y, s.z, ...hex(luz), manchas, feixe]);
   // o número do quadro (impressao.js) não lê uniform: fica escrito na página
   if (!MARCA) { MARCA = document.createElement('div'); MARCA.style.cssText = 'position:absolute;width:0;height:0'; (document.querySelector('#gl')?.parentNode || document.body).appendChild(MARCA); }

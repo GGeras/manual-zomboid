@@ -119,7 +119,7 @@ const CHAO = { R: [226, .17, .206], L: [221, -.084, .4] };
 [[E0, C1, 'R'], [E2, C2, 'R'], [E8, C8, 'R'], [E9, C9, 'L']].forEach(([E, C, l]) => { const [, x, z] = CHAO[l], s = Math.sin(E.ry), k = Math.cos(E.ry); E.p.set(C.x - x * k - z * s, 0, C.z + x * s - z * k); });
 const P3 = P(17.8, 24.2), MESA = P(19.42, 17), P5 = P(16.4, 19.4), CESTA = P(CX - .06, CZ - .03, TAMPO + .2), TRAB = P(TX, TZ, TAMPO + .05), MESA9 = P(19.42, 16.77), REV = P(19.74, 16.88, TAMPO + .09);
 let ALVO = null;   // alvo da seta neste quadro (desenhada depois da câmera da tomada)
-const COGR = 'mushroomgeneric1_hand', SETA = setaObjeto(), TIG = P(BX, BZ, TAMPO + .16), MESA7 = P(19.42, BZ - .1);
+const COGR = 'mushroomgeneric1_hand', SETA = setaObjeto(), TIG = P(BX, BZ, TAMPO + .16), MESA7 = P(19.42, BZ - .1), MESA6 = P(19.47, 17.16);
 // começo do clipe para a mão tocar o alvo no quadro q (contato = quadro medido do clipe)
 const toca = (q, contato, vel, q0 = 0) => Math.max(0, Math.round(q - (contato - q0) / vel));
 const LOW = 19, MID = 64;
@@ -127,7 +127,7 @@ const seq = (lf, f, p, ry, segs, o) => { contatos(segs.filter(([, n, op]) => /^L
   cabeca(segs.map(([t, n, op], k) => /^(Loot|Craft)/.test(n) && op.alvo ? { de: k ? t : -99, ate: segs[k + 1] ? segs[k + 1][0] + 8 : 9999, alvo: op.alvo, max: 28 } : op.cima ? { de: t, ate: segs[k + 1] ? segs[k + 1][0] + 8 : 9999, cima: op.cima } : null).filter(Boolean));
   return seqKit(lf, f, p, ry, segs, { ...o, semExpr: true }); };
 let NEVOA = null;   // desenhada uma vez por quadro em `depois`: dentro da tomada, o ensaio do kit a repetia centenas de vezes (30 s no 1º quadro)
-const nevoa = (f, k, p) => { NEVOA = [k, p]; };
+const nevoa = (f, k, p, o = {}) => { NEVOA = [k, p, o]; };   // o: ajuste da tomada (altura, clareira, feixe)
 // procurar e colher (T0, T2, T8): agachado o tempo todo; em `q` a mão direita pega o cogumelo do chão
 const colhe = (lf, f, E, alvo, uid, q, seta = 0, fim = 26) => { ALVO = lf >= seta && lf < q - fim ? [porUid(uid), lf - seta] : null;   // assunto pequeno no chão: seta até a mão chegar (K6)
   const t = q + 6;
@@ -138,29 +138,29 @@ const colhe = (lf, f, E, alvo, uid, q, seta = 0, fim = 26) => { ALVO = lf >= set
 const TOMADAS = [
   // T0 gancho: procura e colhe; a câmera chega da mata até perto
   (lf, f, len, c) => { hora(8, 8.05); cena(); mostra('l46', false); mostra('c4', false); colhe(lf, f, E0, C1, 'l45', palavra(0, 'cogumelo'), -3, 44);
-    const k = sm(lf / 150); nevoa(f, .2, E0.p); camera(c, lerp(E0.p.x - 1.2, E0.p.x, k), lerp(E0.p.z - 1.2, E0.p.z + .2, k), lf < 45 ? lerp(ME * 1.48, ME * 1.42, lf / 45) : zoom(Math.min(lf - 45, 34), 34, ME * 1.42, ME * .95)); },
+    const k = sm(lf / 150); nevoa(f, .15, E0.p); camera(c, lerp(E0.p.x - 1.2, E0.p.x, k), lerp(E0.p.z - 1.2, E0.p.z + .2, k), lf < 45 ? lerp(ME * 1.48, ME * 1.42, lf / 45) : zoom(Math.min(lf - 45, 34), 34, ME * 1.42, ME * .95)); },
   // T1: no toco, troca um tipo por outro
   (lf, f, len, c) => { hora(8.1, 8.15); const q1 = Math.max(22, palavra(1, 'olhar') + 8), q2 = palavra(1, 'tipos');
     cena('t5', 't7', ...(lf >= q1 ? ['t1'] : []), ...(lf < q2 ? ['t4'] : []));
     seq(lf, f, E1.p, E1.ry, [[0, 'Loot', { vel: .6, q0: Math.round(MID - .6 * q1), alvo: T1A, mao: 'L' }], [q1 + 7, 's_idle', { mis: 14, loop: true }], [toca(q2, MID, .9, 40), 'Loot', { vel: .9, q0: 40, mis: 16, alvo: T1B, mao: 'L' }], [q2 + 14, 's_idle', { mis: 18, loop: true }]], { novo: true, semGesto: true, semGiro: true, ancora: true });
     maos({ L: COGR }, [{ q: q1, mao: 'L', larga: COGR }, { q: q2, mao: 'L', pega: 'mushroomgeneric4_hand' }]);
-    nevoa(f, .17, E1.p); camera(c, E1.p.x - .3, E1.p.z, zoom(lf, len, FE * 1.3, FE * 1.08)); },
+    nevoa(f, .2, E1.p, { h: .5, limpo: 3.8 }); camera(c, E1.p.x - .3, E1.p.z, zoom(lf, len, FE * 1.12, FE * .92)); },
   // T2: outro canteiro; um coelho come perto da folhagem
   (lf, f, len, c) => { hora(8.4, 8.5); cena(); colhe(lf, f, E2, C2, 'l47', palavra(2, 'sorteia'));
     COELHO.visible = true; poe(COELHO, P(7.35, 15.05), 2.36, 'rabbit_eat', f);
-    nevoa(f, .22, E2.p); camera(c, E2.p.x, E2.p.z - .1, zoom(lf, len, ME * 1.12, ME * .9)); },
+    nevoa(f, .15, E2.p, { feixe: .06 }); camera(c, E2.p.x, E2.p.z - .1, zoom(lf, len, ME * 1.12, ME * .9)); },
   // T3: come e passa mal
   (lf, f, len, c) => { hora(8.7, 8.9); cena(); const tm = palavra(3, 'Mal-estar') - 6, some = palavra(3, 'comer') + 6;
     seq(lf, f, P3, FRENTE, [[0, 'Eat', { vel: 1, q0: 103, loop: true }], [tm, 's_emotepainstomach', { vel: .5, q0: 26, mis: 20, cima: 30 }]], { novo: true, semGesto: true, semGiro: true });
     maos({ L: COGR }, [{ q: some, mao: 'L', larga: COGR }]);
     som('PZ_Eating', { q: some - 4, causa: 'S', motivo: 'a mordida', db: -18 });
-    nevoa(f, .22, P3); camera(c, P3.x, P3.z, zoom(lf, len, FE * 1.15, FE * 1.04)); },
+    nevoa(f, .17, P3, { feixe: .05 }); camera(c, P3.x, P3.z, zoom(lf, len, FE * 1.08, FE * 1)); },
   // T4: pega o cogumelo da mesa, olha e guarda na cesta
   (lf, f, len, c) => { hora(9, 9.1); const q1 = Math.max(34, palavra(4, 'qual')), q2 = palavra(4, 'itens') + 4;
     cena('mcesta', 'mc4', 'mrev0', ...(lf < q1 ? ['mm1'] : []), ...(lf >= q2 - 25 ? ['mc1'] : []));
     seq(lf, f, MESA, LESTE, [[0, 's_idle', { loop: true }], [toca(q1, MID, 1, 30), 'Loot', { vel: 1, q0: 30, alvo: TRAB, mao: 'L' }], [q1 + 12, 's_read', { vel: .3, q0: 60, mis: 16 }], [toca(q2, MID, .9, 30), 'Loot', { vel: .9, q0: 30, mis: 14, alvo: CESTA, mao: 'L' }], [q2 + 24, 's_idle', { mis: 16, loop: true }]], { novo: true, semGesto: true, semGiro: true });
     maos({}, [{ q: q1, mao: 'L', pega: COGR }, { q: q2 - 25, mao: 'L', larga: COGR }]);   // assim que a mão chega: parado na borda, atravessava o vime
-    nevoa(f, .2, MESA); camera(c, MESA.x + .3, MESA.z, zoom(lf, len, ME * 1.03, ME * .9)); },
+    nevoa(f, .13, MESA, { feixe: .07 }); camera(c, MESA.x + .3, MESA.z, zoom(lf, len, ME * 1.03, ME * .9)); },
   // T5: lê a revista diante da barraca
   (lf, f, len, c) => { hora(9.2, 9.4); cena('mcesta', 'mc4', 'mc1');
     seq(lf, f, P5, FRENTE, [[0, 'Read:book', { vel: .7, q0: 20, loop: true }]], { novo: true, semGesto: true, semGiro: true });
@@ -169,34 +169,34 @@ const TOMADAS = [
   // T6: do alto: tira da cesta, vê e devolve
   (lf, f, len, c) => { hora(9.45, 9.5); const q1 = Math.max(34, palavra(6, 'venenoso')), q2 = palavra(6, 'guardados');
     cena('mcesta', 'mc4', 'mrev1', ...(lf < q1 || lf >= q2 - 20 ? ['mc1'] : []));
-    seq(lf, f, MESA, LESTE, [[0, 'Loot', { vel: 1, q0: 30, alvo: CESTA, mao: 'L' }], [q1 + 10, 's_read', { vel: .5, q0: 60, mis: 16 }], [toca(q2, MID, .9, 30), 'Loot', { vel: .9, q0: 30, mis: 14, alvo: CESTA, mao: 'L' }], [q2 + 14, 's_idle', { mis: 16, loop: true }]], { novo: true, semGesto: true, semGiro: true });
-    maos({}, [{ q: q1, mao: 'L', pega: COGR }, { q: q2 - 20, mao: 'L', larga: COGR }]);
+    seq(lf, f, MESA6, LESTE, [[0, 'Loot', { vel: 1, q0: 30, alvo: CESTA, mao: 'R' }], [q1 + 10, 's_read', { vel: .5, q0: 60, mis: 16 }], [toca(q2, MID, .9, 30), 'Loot', { vel: .9, q0: 30, mis: 14, alvo: CESTA, mao: 'R' }], [q2 + 14, 's_idle', { mis: 16, loop: true }]], { novo: true, semGesto: true, semGiro: true });
+    maos({}, [{ q: q1, mao: 'R', pega: COGR }, { q: q2 - 20, mao: 'R', larga: COGR }]);
     som('PZ_OpenBag', { q: 8, causa: porUid('mcesta'), motivo: 'a mão entra na cesta', db: -20 });
-    nevoa(f, .2, MESA); camera(c, MESA.x + .5, MESA.z + .1, zoom(lf, len, ME * 1.6, ME * 1.4), .5); },
+    nevoa(f, .13, MESA, { h: .5, feixe: .07 }); camera(c, MESA.x + .35, MESA.z + .1, zoom(lf, len, ME * 1.54, ME * 1.39), .5); },
   // T7: monta a salada na tigela e recusa
   (lf, f, len, c) => { hora(9.6, 9.7); const qs = palavra(7, 'aparecer') - 4, tn = cabe(palavra(7, 'não') - 14, 's_emoteno', len, 1), q1 = palavra(7, 'Monte') + 14;
     cena('mcesta', 'mc4', ...(lf >= qs ? ['msal'] : lf >= q1 - 13 ? ['mtig', 'mtc'] : ['mtig']));
-    seq(lf, f, MESA7, LESTE, [[0, 's_read', { vel: .4, q0: 60 }], [toca(q1, MID, 1, 30), 'Loot', { vel: 1, q0: 30, mis: 14, alvo: TIG, mao: 'L' }], [q1 + 7, 'Craft', { vel: 1, mis: 14, loop: true, alvo: TIG, mao: 'R' }], [Math.min(qs + 6, tn - 12), 's_idle', { mis: 18, loop: true }], [tn, 's_emoteno', { vel: 1, mis: 16 }]], { novo: true, semGesto: true, semGiro: true });
-    maos({ L: COGR }, [{ q: q1 - 13, mao: 'L', larga: COGR }]);
+    seq(lf, f, MESA7, LESTE, [[0, 's_read', { vel: .4, q0: 60 }], [toca(q1, MID, 1, 30), 'Loot', { vel: 1, q0: 30, mis: 14, alvo: TIG, mao: 'R' }], [q1 + 7, 'Craft', { vel: 1, mis: 14, loop: true, alvo: TIG, mao: 'R' }], [Math.min(qs + 6, tn - 12), 's_idle', { mis: 18, loop: true }], [tn, 's_emoteno', { vel: 1, mis: 16 }]], { novo: true, semGesto: true, semGiro: true });
+    maos({ R: COGR }, [{ q: q1 - 13, mao: 'R', larga: COGR }]);
     som('player_cooking_add_item_in_recipe_01', { q: q1 - 13, causa: porUid('mtig'), motivo: 'o cogumelo entra na tigela', db: -18 });
-    nevoa(f, .14, MESA7); camera(c, MESA7.x + .1, MESA7.z, zoom(lf, len, FE * .92, FE * .8)); },
+    nevoa(f, .1, MESA7); camera(c, MESA7.x + .1, MESA7.z, zoom(lf, len, FE * .92, FE * .8)); },
   // T8: de volta ao canteiro: cada achado treina a Coleta
   (lf, f, len, c) => { hora(9.8, 9.85); cena(); mostra('l45', false); mostra('c4', false); colhe(lf, f, E8, C8, 'l46', palavra(8, 'achado'));
-    nevoa(f, .12, E8.p); camera(c, E8.p.x, E8.p.z + .1, zoom(lf, len, ME * 1.14, ME * .9)); },
+    nevoa(f, .16, E8.p, { manchas: .6 }); camera(c, E8.p.x, E8.p.z + .1, zoom(lf, len, ME * 1.14, ME * .9)); },
   // T9: chega ao pé do azevinho, procura no chão, pega a baga e se levanta olhando para ela
   (lf, f, len, c) => { hora(9.87, 9.92); cena('bag1'); mostra('l320', false); const q = palavra(9, 'Eles') + 4, t = q + 6; ALVO = lf >= q - 130 && lf < q - 24 ? [porUid('bag1'), lf - q + 130] : null;
     seq(lf, f, E9.p, E9.ry, [[0, 's_idle', { loop: true }], [6, 'Forage', { vel: .8, q0: CHAO.L[0] - (q - 6) * .8, mis: 64, loop: true, cima: 14 }], [t, 'Loot:low', { vel: .8, q0: 24, mis: 12 }], [q + 28, 's_read', { vel: .3, q0: 60, mis: 28, loop: true }]], { novo: true, semGesto: true, semGiro: true });
     if (lf >= q) mostra('bag1', false); maos({}, [{ q, mao: 'L', pega: 'hollyberries_ground' }]);
     [60, 190].forEach(k => som('bushes1', { q: k, causa: 'S', motivo: 'a mão afasta as folhas', db: -22 }));
-    nevoa(f, .08, E9.p); camera(c, E9.p.x + .3, E9.p.z + .1, zoom(lf, len, FE * 1.2, FE * 1.12)); },
+    nevoa(f, .12, E9.p); camera(c, E9.p.x + .3, E9.p.z + .1, zoom(lf, len, FE * 1.2, FE * 1.12)); },
   // T10: pousa a revista, pergunta e acena; a câmera sobe até o acampamento inteiro
   (lf, f, len, c) => { hora(9.95, 10); const q1 = Math.max(36, palavra(10, 'antes')), tm = cabe(palavra(10, 'Manda') - 6, 's_emotewavehi', len);
     cena('mcesta', 'mc4', 'mc1', 'msal9', ...(lf >= q1 ? ['mrev1'] : []));
     seq(lf, f, MESA9, lerp(LESTE, FRENTE, sm((lf - q1 - 26) / 26)), [[0, 's_idle', { loop: true }], [toca(q1 - 2, MID, 1, 30), 'Loot', { vel: 1, q0: 30, mis: 16, alvo: REV, mao: 'L' }], [q1 + 12, 's_idle', { mis: 16, loop: true }], [tm, 's_emotewavehi', { mis: 24 }]], { novo: true, semGesto: true, semGiro: true, ancora: true });
-    maos({ L: 'magazine' }, [{ q: q1, mao: 'L', larga: 'magazine' }]);
+    maos({ L: 'survivalmag1' }, [{ q: q1, mao: 'L', larga: 'survivalmag1' }]);
     if (lf >= tm) aceno();
     nevoa(f, .1, MESA); camera(c, MESA.x + .2, MESA.z + .1, lf < len - 70 ? zoom(lf, len - 70, FE * 1.47, FE * 1.36) : lerp(FE * 1.36, AB * 1.3, sm((lf - len + 70) / 66))); },
 ];
 const F0 = window.__CUTS[0], F1 = window.__CUTS[10];   // a manhã abre do começo ao fim do vídeo
-rodar(TOMADAS.map(fn => (lf, f, len, c) => { ALVO = null; aceno(); fn(lf, f, len, c); FOLHAS(f, S.g.position); }), { depois: f => { if (NEVOA) { const [k, p] = NEVOA, a = sm((f - F0) / (F1 - F0)); nevoa3d(f, { k: k * 2.8, centro: p, h: lerp(.75, .5, a), limpo: 2.4, longe: lerp(.62, .34, a), manchas: lerp(.6, .9, a), feixe: lerp(.11, .14, a) }); } SETA(...(ALVO || [null, 0])); }, antes: f => { nevoa3d(f, null); luzOpcoes().sol = lerp(.16, .18, sm((f - F0) / (F1 - F0))); COELHO.visible = false; MAPA.atualizar?.(f); CL2.vento(f, .7, { C: [MAPA.C, MAPA.lugar].filter(Boolean), nuvens: false }); } });
+rodar(TOMADAS.map(fn => (lf, f, len, c) => { ALVO = null; aceno(); fn(lf, f, len, c); FOLHAS(f, S.g.position); }), { depois: f => { if (NEVOA) { const [k, p, o] = NEVOA, a = sm((f - F0) / (F1 - F0)); nevoa3d(f, { k: k * 2.8, centro: p, h: lerp(.75, .5, a), limpo: 2.4, longe: lerp(.62, .34, a), manchas: lerp(.6, .9, a), feixe: lerp(.08, .1, a), ...o }); } SETA(...(ALVO || [null, 0])); }, antes: f => { nevoa3d(f, null); luzOpcoes().sol = lerp(.16, .18, sm((f - F0) / (F1 - F0))); COELHO.visible = false; MAPA.atualizar?.(f); CL2.vento(f, .7, { C: [MAPA.C, MAPA.lugar].filter(Boolean), nuvens: false }); } });
 window.__E64 = { TIG, REV, TRAB, CESTA, T1A, T1B, C1, C2, C8, P, porUid, THREE, S, scene, PZ, MAPA, E0, E1, E2, E8, MESA };
