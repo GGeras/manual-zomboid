@@ -999,6 +999,16 @@
      "palavra": "terceiro"
     }
    ],
+   "expressao": [
+    {
+     "nome": "duvida",
+     "palavra": "repetir"
+    },
+    {
+     "nome": "nojo",
+     "palavra": "terceiro"
+    }
+   ],
    "_bloco": [
     "acoes",
     "bicho_acao",
@@ -1868,7 +1878,7 @@
     },
     {
      "acao": "Loot:high",
-     "palavra": "seis",
+     "palavra": "diferentes",
      "alvo": "panela@16.8,2.9"
     }
    ],
@@ -1923,7 +1933,7 @@
     {
      "id": "objeto.canopenpotatoes",
      "onde": "mão direita",
-     "estado": "a segunda lata, em \"seis\""
+     "estado": "a segunda lata, em \"diferentes\""
     },
     {
      "id": "objeto.cabbage_ground",

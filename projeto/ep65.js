@@ -46,7 +46,7 @@ const NOVOS = MAPA.C.G.children.length;
 [[15, 3, 0], [16, 4, 12], [17, 4, 40], [18, 4, 13], [19, 4, 24], [20, 4, 14], [21, 4, 27], [15, 5, 48], [16, 6, 20], [17, 6, 42], [19, 6, 15], [20, 6, 23], [21, 6, 41], [15, 7, 34], [16, 7, 25], [18, 7, 12], [20, 7, 13], [19, 5, 22]].forEach(([x, z, n]) => MAPA.C.chao('overlay_grime_floor_01_' + n, x, z, x, z, { y: .016 }));
 // encardido do jogo é translúcido (o desenho comum corta em 50% de alfa e viraria borrão preto)
 MAPA.C.G.children.slice(NOVOS).forEach(m => { m.material = new THREE.MeshLambertMaterial({ map: m.material.map, transparent: true, opacity: .8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }); m.castShadow = false; m.userData.encardido = 1; });
-[['trash_01_24', 14.4, 10.2], ['trash_01_7', 16.2, 7.6]].forEach(([n, x, z]) => MAPA.C.placa(n, x, z));
+[['trash_01_24', 14.4, 10.2], ['trash_01_7', 16.6, 8.6]].forEach(([n, x, z]) => MAPA.C.placa(n, x, z));
 const M3 = await ler('./assets/tiles/moveis3d.json'), TEX = {};
 const movel = async (uid, sprite, cx, cz, rot = 0) => { const it = M3.itens[sprite], m = M3.modelos[it.m];
   const tex = TEX[it.m] ||= await new THREE.TextureLoader().loadAsync(m.tex); tex.colorSpace = THREE.SRGBColorSpace;
@@ -84,7 +84,7 @@ const POT = P(16.75, 3.02, T_FOGAO + .42); poeItem('panela', 'cookingpotsoup_gro
 poeItem('resto', 'cabbage_ground', 15.4, 2.92, T_BANC, 40); LATA('espera4', MI, 15.62, 3.0, T_BANC); LATA('espera7', CE, 15.45, 2.76, T_BANC);
 [[MI, 15.2, 2.86], [ER, 15.34, 3.02], [TO, 15.42, 2.86]].forEach(([m, x, z], i) => LATA('uso' + i, m, x, z, T_BANC, 200 + i * 31)); poeItem('uso5', 'cabbage_ground', 15.0, 3.05, T_BANC, 70);
 // bancada da direita: o repolho debaixo da faca e a fila de latas
-poeItem('repolho', 'cabbage_ground', 19.43, 2.99, T_BANC, 20);
+poeItem('repolho', 'cabbage_ground', 19.46, 2.99, T_BANC, 20);
 // pia: a panela dentro da cuba, a água dentro dela e o fio que cai da torneira (acabamento)
 const PIA = [18.0, 2.92]; poeItem('panpia', 'cookingpotground', ...PIA, .79, 30); delete ITENS.panpia.userData.dentro;
 // o que fica abaixo da borda da cuba não se vê (a pia do jogo é um bloco cheio): o fundo da panela encosta na borda
@@ -103,7 +103,7 @@ const T_BAIXO = .1, T_ALTO = 1.62, T_GELA = 1.52, naEstante = ([u, m, x, z, y, g
 [['dec_ovos', 'eggcarton', 19.12, 2.68, T_BANC, 8], ['dec_azeite', 'oilolive_ground', 20.4, 2.64, T_BANC, 20], ['dec_sal', 'salt', 19.84, 2.64, T_BANC, 60], ['dec_pimenta', 'pepper', 19.72, 2.64, T_BANC, 10], ['dec_pote0', 'jarfoodtomatoes_ground', 19.6, 2.64, T_BANC, 40], ['dec_pote1', 'jarfoodcabbage_ground', 19.46, 2.64, T_BANC, 80],
   ['dec_tabua', 'cuttingboard_wood_ground', 16.2, 2.63, T_BANC, 10], ['dec_vinagre', 'vinegar', 15.16, 2.66, T_BANC, 30], ['dec_oleo', 'oilvegetable_ground', 15.3, 2.64, T_BANC, 50], ['dec_pao', 'bread', 15.62, 2.68, T_BANC, 12], ['dec_colher', 'ladle', 16.28, 2.98, T_BANC, 70], ['dec_pano', 'dishtowel', 18.62, 2.66, T_BANC, 5], ['dec_chaleira', 'kettleground', 17.26, 3.0, T_FOGAO, 200],
   ['dec_revista', 'magazine', 18.88, 6.22, T_MESA, 60], ['dec_caneca', 'mugspiffo', 18.86, 5.8, T_MESA, 160], ['dec_sal2', 'salt', 18.7, 5.9, T_MESA, 60], ['dec_urso', 'toybear_crafted_denim', 21.1, 2.95, T_GELA, 10], ['dec_cereal', 'cereal4', 20.76, 2.85, T_GELA, 15],
-  ['dec_balde', 'bucket_ground', 20.35, 3.72, 0, 20], ['dec_ratoeira', 'trapmouse', 20.75, 3.75, 0, 70], ['dec_racao', 'catfoodbag', 15.0, 7.62, 0, 80], ['dec_barata', 'cockroach_ground', 17.1, 7.9, 0, 130], ['dec_revista2', 'magazine', 20.2, 6.3, 0, 110], ['dec_carrinho', 'toycar', 15.6, 11.3, .02, 40], ['dec_aviao', 'toyplane', 14.2, 11.6, .02, 200], ['dec_blocos', 'bricktoys', 15.1, 10.9, .02, 15], ['dec_livro', 'photoalbum', 16.35, 11.6, .02, 60], ['dec_saco', 'garbagebag_ground', 15.75, 8.45, 0, 40], ['dec_foto', 'photo_old1', 19.15, 6.02, T_MESA, 25]].forEach(([u, m, x, z, y, g]) => { poeItem(u, m, x, z, y, g).visible = true; });
+  ['dec_balde', 'bucket_ground', 20.35, 3.72, 0, 20], ['dec_ratoeira', 'trapmouse', 20.75, 3.75, 0, 70], ['dec_racao', 'catfoodbag', 15.0, 7.62, 0, 80], ['dec_barata', 'cockroach_ground', 17.1, 7.9, 0, 130], ['dec_revista2', 'magazine', 19.4, 6.95, 0, 110], ['dec_carrinho', 'toycar', 15.6, 11.3, .02, 40], ['dec_aviao', 'toyplane', 14.2, 11.6, .02, 200], ['dec_blocos', 'bricktoys', 15.1, 10.9, .02, 15], ['dec_livro', 'photoalbum', 16.35, 11.6, .02, 60], ['dec_saco', 'garbagebag_ground', 15.75, 8.45, 0, 40], ['dec_foto', 'photo_old1', 19.15, 6.02, T_MESA, 25]].forEach(([u, m, x, z, y, g]) => { poeItem(u, m, x, z, y, g).visible = true; });
 // ingrediente de todo tipo (todos entram no ensopado do jogo): carne, peixe, legume, verdura, cogumelo e ovo esperam a vez na bancada; no fogão, o que falta entrar
 [['cru_bife', 'steak', 19.66, 3.04], ['cru_linguica', 'sausage_ground', 19.88, 3.09], ['cru_cenoura', 'carrots_ground', 20.09, 3.02], ['cru_cebola', 'onion_ground', 19.73, 2.79], ['cru_tomate', 'tomato_ground', 20.17, 2.8], ['cru_tomate2', 'tomato_ground', 20.28, 2.79], ['cru_pimentao', 'bellpepper_ground', 19.87, 2.79], ['cru_brocolis', 'broccoli_ground', 20.03, 2.81], ['cru_peixe', 'fishfillet', 18.72, 2.98], ['cru_ovo', 'egg', 19.52, 2.8], ['cru_ovo2', 'egg', 19.61, 2.79],
   ['fog_bife', 'steak', 15.2, 3.04], ['fog_cenoura', 'carrots_ground', 15.96, 2.98], ['fog_batata', 'potato_ground', 15.74, 2.86], ['fog_batata2', 'potato_ground', 15.79, 3.07]].forEach(([u, m, x, z], i) => poeItem(u, m, x, z, T_BANC, 25 + i * 47));
@@ -122,7 +122,9 @@ const ZB = await zumbiDoTraje('Postal', scene); umaLuz(ZB.g); sombras(ZB.g); ZB.
 
 // camundongo vivo que ninguém comenta: corre rente ao rodapé enquanto ele está distraído
 const RATINHO = bichoDoJogo('A_mouse'); umaLuz(RATINHO);
-const corre = (lf, q, ...pts) => { const p = pts.map(([x, z]) => P(x, z)); andaBicho(RATINHO, p, Math.max(0, lf - q) * 2.4, 'mouse_walk'); };
+// parado, ele fareja: vira o corpo para um lado e para o outro (contagem do vídeo inteiro: atravessa o corte sem salto) e volta ao rumo antes de correr
+let FQ = 0; const corre = (lf, q, ...pts) => { const p = pts.map(([x, z]) => P(x, z)), fim = lf < 0 ? 1 : sm((q - lf) / 14); andaBicho(RATINHO, p, Math.max(0, lf - q) * 2.4, 'mouse_walk');
+  if (lf < q || lf < 0) { const u = (FQ % 150) / 150, vai = (a, b) => sm((u - a) / .06) * (1 - sm((u - b) / .06)); RATINHO.rotation.y += fim * (.75 * vai(.1, .34) - .6 * vai(.52, .8)); } };
 
 // ---------- pontos ----------
 const FRENTE = Math.PI / 4, LESTE = Math.PI / 2;
@@ -158,7 +160,7 @@ const seq = (lf, f, p, ry, segs, o) => { const L = [];
     if (n === 'Loot:high') { const q = t + (ALTA - (op.q0 || 0)) / op.vel, m = v => maoEm('s_loothigh', p, ry, op.mao).addScaledVector(RUMO, -.015).add(new THREE.Vector3(0, v, 0)); if (!op.junto) L.push({ q: q - (op.curto ? 29 : 31), antes: op.curto ? 9 : 12, fica: op.curto ? 9 : 11, depois: 12, clip: 's_loothigh', mao: op.mao, alvo: m(.17) }); if (!op.fica) L.push({ q: q + 16, antes: 8, fica: 13, depois: 24, clip: 's_loothigh', mao: op.mao, alvo: m(.21) }); }
     if (op.sobe) { const m = maoEm('s_lootmid', p, ry, op.mao); m.y += op.sobe; L.push({ q: t + (MID - op.q0) / op.vel - 20, antes: 12, fica: 2, depois: 14, clip: 's_lootmid', mao: op.mao, alvo: m }); }
     // bancada mais alta que a do clipe de cortar: as mãos sobem, a tomada inteira; uma segura o repolho, a outra leva a lâmina até ele
-    if (n === 'TA:SliceFood_Surface') ['L', 'R'].forEach(mao => { const m = maoEm('s_idleslicingfood_surface', p, ry, mao); m.add(mao === 'R' ? new THREE.Vector3(.11, .075, -.03) : new THREE.Vector3(.06, .05, .02)); L.push({ q: 0, antes: 1, fica: 9999, clip: 's_idleslicingfood_surface', mao, alvo: m }); }); });
+    if (n === 'TA:SliceFood_Surface') ['L', 'R'].forEach(mao => { const m = maoEm('s_idleslicingfood_surface', p, ry, mao); m.add(mao === 'R' ? new THREE.Vector3(.11, .105, -.03) : new THREE.Vector3(.085, .05, .02)); L.push({ q: 0, antes: 1, fica: 9999, clip: 's_idleslicingfood_surface', mao, alvo: m }); }); });
   contatos(L, lf); return seqKit(lf, f, p, ry, segs, { ...o, semExpr: true }); };
 const OP = { novo: true, semGesto: true, semGiro: true, ancora: true };
 // começo do clipe para a mão tocar o alvo no quadro q (contato = quadro medido do clipe)
@@ -226,7 +228,7 @@ const TOMADAS = [
     maos({ L: BA }, [{ q, mao: 'L', larga: BA }]); lata('L', 0, pousaEm('tres2', lf, q));
     camera(c, E_BAN8.x + .2, E_BAN8.z, zoom(lf, len, FE * 1.13, FE * .98)); },
   // T9: o sexto ingrediente diferente entra na panela
-  (lf, f, len, c) => { hora(19.05, 19.1); cabeca(14, 6); cena(9); const q = palavra(9, 'posto') + 6, q3 = palavra(9, 'seis') + 4, m2 = Math.round((q + q3) / 2) - 2; ferve();
+  (lf, f, len, c) => { hora(19.05, 19.1); cabeca(14, 6); cena(9); const q = palavra(9, 'posto') + 6, q3 = palavra(9, 'diferentes') + 4, m2 = Math.round((q + q3) / 2) - 2; ferve();
     seq(lf, f, E_FOG, R_FOG, [[0, 's_idle', { loop: true }], [toca(q, ALTA, 1, 30), 'Loot:high', { vel: 1, q0: 30, mis: 23, alvo: POT, mao: 'R', ergue: .001 }], [q + 9, 's_idle', { mis: 30, loop: true }], [toca(q3, ALTA, 1, 30), 'Loot:high', { vel: 1, q0: 30, mis: 20, alvo: POT, curto: true, mao: 'R', ergue: .001 }], [q3 + 9, 's_idle', { mis: 30, loop: true }]], OP);
     maos({ R: CE }, [{ q: m2, mao: 'R', pega: BA }]); lata('R', Math.max(vira(lf, q), vira(lf, q3))); if (lf < q3 - 12) pingos(lf, q, '#d9822b'); else pingos(lf, q3, '#d9c48a'); som('player_cooking_add_item_in_recipe_01', { q: q3, causa: 'S', motivo: 'a batata cai na panela', db: -18 }); som('player_cooking_add_item_in_recipe_02', { q, causa: 'S', motivo: 'a cenoura cai na panela', db: -18 }); camera(c, E_FOG.x + .3, E_FOG.z + .1, zoom(lf, len, ME * 1.72, ME * 1.6), .5); },
   // T10: o prato certo já está servido; ele encosta na tigela e faz o gesto de parar
@@ -240,7 +242,7 @@ const TOMADAS = [
     maos({}); if (lf >= tm) aceno();
     const t0 = len - 74; camera(c, lerp(E_MESA.x + .3, E_MESA.x + .8, sm((lf - t0) / 60)), E_MESA.z + .05, lf < t0 ? lerp(FE * 1.28, FE * 1.26, lf / t0) : lerp(FE * 1.26, AB * 1.35, sm((lf - t0) / 58))); },
 ];
-rodar(TOMADAS.map(fn => (lf, f, len, c) => { VAPOR = 0; CABECA = null; GESTO = null; FACA = 0; ZB.g.visible = false; RATINHO.visible = false; FX.forEach(m => { m.visible = false; }); fn(lf, f, len, c); }), {
+rodar(TOMADAS.map(fn => (lf, f, len, c) => { FQ = f; VAPOR = 0; CABECA = null; GESTO = null; FACA = 0; ZB.g.visible = false; RATINHO.visible = false; FX.forEach(m => { m.visible = false; }); fn(lf, f, len, c); }), {
   antes: f => { ZB.g.visible = false; MAPA.atualizar?.(f); },
   // fogão fechado: a luz do fogo no jogo é firme (IsoFire); sem o tremor da fogueira aberta
   depois: f => { scene.children.forEach(o => { if (o.isPointLight && o.userData.fonte === 'fogueira') o.intensity /= tremorFogo(f); });
