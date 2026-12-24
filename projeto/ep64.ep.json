@@ -105,6 +105,12 @@
   [
    null,
    null,
+   "SPRITE PIXELADO: l536",
+   "desenho original do jogo (planta do chão), de fundo; aumentar seria inventar textura"
+  ],
+  [
+   null,
+   null,
    "MÃO NO ROSTO: T0",
    "clipe do próprio jogo (s_forage e s_lootlow): agachado, a mão sobe com o cogumelo à altura do peito e fica perto do rosto na tela"
   ],
@@ -149,6 +155,12 @@
    43.4,
    "PISCA: camping_01_5 mudou",
    "a própria fogueira do jogo acesa: a chama se mexe"
+  ],
+  [
+   8.4,
+   10.1,
+   "NÃO OLHA O ASSUNTO: T1",
+   "curvado sobre o toco, a cabeça fica quase em cima do cogumelo: o ângulo medido no chão não vale; no quadro ele olha para a mão e o cogumelo"
   ]
  ]
 }

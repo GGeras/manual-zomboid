@@ -191,3 +191,14 @@ Origem: **P** = pedido, **A** = autoanálise.
 | 62 | Bruno | "paredes altas, portas fora da parede"; "uma coisa de cada vez" | **regras A19, P34** | Vale para qualquer cômodo, não só a academia. |
 | todos | Bruno | "certifique-se de que paredes e cenário fazem e recebem sombra" | reforço V6/L1 | Conferido no EP62: paredes com `castShadow` e `receiveShadow`; com o sol do lado da câmera a sombra cai atrás delas. |
 | todos | Claude | o meio quadro dos 60 fps deixava o giro "sujo" em qualquer objeto | **motor + regra L20** | `ep3d.js` devolve o quadro depois de desenhar; `PISCA NO VÍDEO` reprova (testado nos vídeos com a porta quebrada e no corrigido). |
+
+## 24/12/2026 — EP64 (cogumelo venenoso), montagem
+
+| ep | origem | ajuste | decisão | motivo |
+|---|---|---|---|---|
+| 64 | A | mesa do acampamento escondia cesta, tigela e revista | reforço O1 | O móvel do mapa é uma imagem plana; trocado pelo bloco 3D do EP57 (`moveis3d.json`). |
+| 64 | A | sombra de sol na neblina | reforço L | Sol quase zerado, brilho da cena compensado; a hora continua lida pela cor. |
+| 64 | A | mesmo plano em 4 tomadas da mesa | reforço D3 | A leitura foi para a frente da barraca; as outras com alturas bem diferentes. |
+| 64 | A | mão a 24 cm do lugar em que pousa a revista | reforço P3 | `ancora: true` no `seq`: o desvio do rosto não vale no contato. |
+| 64 | A | cogumelo sumia atrás da mesa depois de pego | pontual | Depois de pegar, a mão fica à altura do peito (`s_idleeating1hand`) até ele guardar. |
+| 64 | A | mata parada, bicho cortado na borda e sob o título | pontual | Vento do jogo nas copas e no mato e folhas de outono caindo (recorte do desenho do jogo); só ficam o coelho parado (T2) e o guaxinim (T3). |

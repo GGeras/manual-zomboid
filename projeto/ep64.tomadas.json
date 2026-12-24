@@ -140,7 +140,7 @@
    "T": 1,
    "titulo": "fácil · olhar não ajuda",
    "fala": "E olhar não ajuda. Os sete tipos de cogumelo da mata têm o mesmo risco.",
-   "lugar": "cenario.floresta:beira do toco@21.08,33.32",
+   "lugar": "cenario.floresta:beira do toco, a 5 m do canteiro@21.08,33.42",
    "hora": [
     8.1,
     8.15
@@ -898,7 +898,7 @@
     },
     {
      "id": "objeto.survivalmag1",
-     "onde": "mesa@19.92,16.86",
+     "onde": "mesa@19.86,16.88",
      "estado": "fechada"
     },
     {
@@ -1303,7 +1303,7 @@
    "T": 9,
    "titulo": "fecho · regra e envio",
    "fala": "Resumindo: leia a revista antes de comer cogumelo. Você arriscaria um? Manda pra quem já passou mal.",
-   "lugar": "cenario.floresta:mesa do acampamento@19.31,16.98",
+   "lugar": "cenario.floresta:mesa do acampamento@19.31,16.75",
    "hora": [
     9.95,
     10
@@ -1313,11 +1313,11 @@
     {
      "acao": "Loot",
      "palavra": "antes",
-     "alvo": "mesa@19.92,16.86",
+     "alvo": "mesa@19.86,16.88",
      "larga": {
       "item": "objeto.magazine",
       "mao": "L",
-      "onde": "mesa@19.92,16.86"
+      "onde": "mesa@19.86,16.88"
      }
     },
     {
@@ -1365,7 +1365,7 @@
     },
     {
      "id": "objeto.survivalmag1",
-     "onde": "mesa@19.92,16.86",
+     "onde": "mesa@19.86,16.88",
      "estado": "a que ele pousa em \"antes\""
     },
     {
