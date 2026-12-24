@@ -97,7 +97,7 @@ const TAM_MAO = { fishingrod_modern: 1.354, fishingrod_crafted: 1.8, largemouthb
   lantern_hurricane_handleupon: .465, roupa_bag_duffelbag_rhand: .702 };
 // encaixe na mão quando o anexo do jogo é de outro osso (vara: Prop2 −85,274° do jogo, medido no Prop1 no EP49)
 // bolsa de viagem na mão (EP61, 22/12): DuffelBag_RHand.X é malha com ossos (80% Bip01_Prop1): encaixe = matriz de ligação do Prop1 no arquivo do jogo
-const ENCAIXE = { roupa_bag_duffelbag_rhand: { p: [.1056, .027, -.1459], q: [-.6528, .3393, -.3579, -.5751] }, fishingrod_modern: { p: [.0655, -.0649, -.0605], q: [.2025, .1487, .525, .8132] }, fishingrod_crafted: { p: [.0655, -.0649, -.0605], q: [.2025, .1487, .525, .8132] } };
+const ENCAIXE = { cookingpotground: { p: [0.0401, 0.1732, -0.1821], q: [-0.0006, 0.7021, 0.7120, -0.0025] }, roupa_bag_duffelbag_rhand: { p: [.1056, .027, -.1459], q: [-.6528, .3393, -.3579, -.5751] }, fishingrod_modern: { p: [.0655, -.0649, -.0605], q: [.2025, .1487, .525, .8132] }, fishingrod_crafted: { p: [.0655, -.0649, -.0605], q: [.2025, .1487, .525, .8132] } };
 export const tamanho = n => (TAMJ && TAMJ[n]) || TAM_MAO[n] || null;
 // PEIXE NO CHÃO (21/12): no jogo o model de chão do peixe sai × comprimento/100 (Fish.lua:192 item:setWorldScale(fishSizeData.length / 100);
 // ItemModelRenderer: ModelScript.scale × InventoryItem.worldScale). Devolve o maior lado na referência 1,94 (× TAM_K = escala do jogo);
@@ -554,6 +554,20 @@ function acab(k, c) { const len = LEN(k), key = k + ':' + len; if (ACAB[key]) re
 // ARMA COMPRIDA FIRME NA MÃO (22/12, EP61 T7: em clipe sem arma, s_lootlow e s_idle, o osso Prop1 do jogo passeia e o machado ficava a 20 cm da mão):
 // fora dos clipes de arma o item fica em relação à mão como na guarda do jogo (s_idlebat) e os dedos fecham no cabo
 const DUAS_MAOS = new Set(['baseballbat', 'fireaxe']); let GUARDA = null;
+// ITEM CURTO FIRME NA MÃO (24/12, revisores do EP65): em clipe que não é o do item (s_loothigh, s_lootmid, s_idle) o osso do item passeia: a lata
+// ficava a um palmo dos dedos e a panela virava de boca para baixo e atravessava a mesa. itemEmPe(lado, o), na tomada, a cada quadro: o item fica em
+// pé (eixo Y da malha para cima), preso à PALMA da pose final. o = { w: peso (0 = encaixe do jogo), alt: altura da pega acima da base (m), braco:
+// Vector3 da palma ao eixo do item, giro: rumo no mundo, tomba: ângulo (rad) para o rumo `para` (despejar), chao: a base nunca desce disto,
+// pousa: { p: Vector3 da base, k: 0..1 } (chega ao lugar exato em que o item de chão aparece) }
+const emPeIni = () => { for (const k in MAO) { const M = MAO[k]; if (M.emPe) { M.g.position.copy(M.base); M.g.quaternion.copy(M.baseQ); M.g.userData.deitado = false; M.emPe = false; } } };
+const emPe = h => { const E = Q && Q._emPe; if (!E) return; for (const L in E) { const o = E[L], it = Q.maos && Q.maos[L], M = it && MAO[it.item + '|' + L]; if (!M || !M.g.visible || !(o.w > .001)) continue;
+    // roda duas vezes: antes de rostoLivre/afastaRosto (medem o item já em pé: com o encaixe antigo a mão pulava 14 cm) e na pose final
+    M.g.position.copy(M.base); M.g.quaternion.copy(M.baseQ); h.g.updateMatrixWorld(true); const P = palma(h.pz.bones, L), q = new THREE.Quaternion().setFromAxisAngle(UPW, o.giro || 0);
+    if (o.tomba) q.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3().crossVectors(UPW, o.para).normalize(), o.tomba));
+    const p = P.clone(); if (o.braco) p.add(o.braco); p.sub(new THREE.Vector3(0, o.alt || 0, 0).applyQuaternion(q)); if (o.chao != null) p.y = Math.max(p.y, o.chao); if (o.pousa) p.lerp(o.pousa.p, o.pousa.k);
+    M.g.updateMatrixWorld(true); const p0 = M.g.getWorldPosition(new THREE.Vector3()), q0 = M.g.getWorldQuaternion(new THREE.Quaternion());
+    poeNoMundo(M.g, p0.lerp(p, o.w), q0.slerp(q, o.w)); M.g.userData.deitado = true; M.emPe = true; } };
+export function itemEmPe(lado, o) { const T = ctxT(); (T._emPe ||= {})[lado] = { w: 1, ...o }; }
 const armaFirme = h => { const M = Object.values(MAO).find(m => m.g.visible && DUAS_MAOS.has(m.nome)); if (!M || !h.clip) return; const B = h.pz.bones, dedos = Object.keys(B).filter(n => /^Bip01_[LR]_Finger/.test(n));
   if (!GUARDA) { const c = h.clip, pc = h.posClip; h.posClip = null; h.clip = ['s_idlebat', 0, false]; PZ.sync(h); GUARDA = { m: B.Bip01_R_Hand.matrixWorld.clone().invert().multiply(B.Bip01_Prop1.matrixWorld), d: dedos.map(n => [n, B[n].quaternion.clone()]) }; h.clip = c; PZ.sync(h); h.posClip = pc; }
   if (/bat|attack|shove/.test(h.clip[0])) return;
@@ -599,16 +613,16 @@ const punhoNatural = h => { const B = h.pz.bones; for (const L of ['L', 'R']) { 
 // (machado no ombro, cotovelos dobrados, lâmina no chão no golpe no caído). Os ajustes de item segurado (afastar do rosto, deitar o item, limitar o
 // punho, erguer a cabeça) esticavam os braços e viravam a lâmina para cima: ficam de fora; só a pegada (pegaIni/pegaFim) e os pés valem.
 const emLuta = h => !!(h.clip && /bat|attack|shove/.test(h.clip[0]) && armaDuas());
-const posTudo = h => { vesteRoupa(); const luta = emLuta(h); const T = Q, E = T && T._exprO || {}; armaFirme(h); pegaIni(h); marca(h.pz.bones); const AC = acabDe(T); passos(h, AC);
+const posTudo = h => { vesteRoupa(); const luta = emLuta(h); const T = Q, E = T && T._exprO || {}; emPeIni(); armaFirme(h); pegaIni(h); marca(h.pz.bones); const AC = acabDe(T); passos(h, AC);
   if (E.respira !== false) respira(h);
   antecipa(h, AC);
   const o = T && (T._olharEP || T.olhar); if (o && o.w > 0 && o.alvo) { const B = h.pz.bones; _hp.setFromMatrixPosition(B.Bip01_Head.matrixWorld);
     const p = resolve(B, o.alvo); if (p) olhaPara(h, p, Math.min(.75, o.w)); }
   reacaoPose(h); if (!luta) rostoVisivel(h);
-  const m0 = maosAntes(h); posIK(h); segue(h.pz.bones, 'L'); segue(h.pz.bones, 'R'); gestoPose(h); if (!luta) { mostraPose(h); inclinaItem(h); pontaDoItem(h); bolsaPende(h); if (!(Q && Q._mostra && Q._mostra.w >= .999)) flanco(h); assentaPeixe(h); mostraItem(h); rostoLivre(h); afastaRosto(h); }
+  const m0 = maosAntes(h); posIK(h); segue(h.pz.bones, 'L'); segue(h.pz.bones, 'R'); gestoPose(h); emPe(h); if (!luta) { mostraPose(h); inclinaItem(h); pontaDoItem(h); bolsaPende(h); if (!(Q && Q._mostra && Q._mostra.w >= .999)) flanco(h); assentaPeixe(h); mostraItem(h); rostoLivre(h); afastaRosto(h); }
   maoSuave(h, AC, m0); if (REC && REC.falta) { const m1 = maosAntes(h); if (!luta) { rostoLivre(h); afastaRosto(h); } for (const L of ['L', 'R']) { const b = h.pz.bones['Bip01_' + L + '_Hand']; REC.falta[L] = { d: wpos(h.pz.bones, b.name).sub(m1[L].p), q: wq(b).multiply(m1[L].q.clone().invert()) }; } }
   if (!luta) { punhoNatural(h); mostraItem(h); } if (!luta && !(Q && Q._acena)) { rostoLivre(h); afastaRosto(h); }   // 22/12: a média das mãos (maoSuave) gira o punho depois do item deitado: limita a dobra e deita o item na pose final
-  pegaFim(h); caiPose();
+  pegaFim(h); emPe(h); caiPose();
   APOS.forEach(f => f(h)); };
 // expr({ olha: obj | Vector3 | 'camera' | null, peso = .75, respira = true }): troca o olhar automático neste quadro (olha: null = sem olhar)
 export function expr(o = {}) { const T = ctxT(); T._exprO = o; if ('olha' in o) T._olharEP = o.olha ? { alvo: o.olha, w: o.peso ?? .75 } : { alvo: null, w: 0 }; }
@@ -916,7 +930,7 @@ export function seq(lf, f, p, ry, segs, o = {}) { const T = ctxT(); if (o.novo) 
 // larga com `onde` vira a malha de chão do mesmo item (chao: 'nome_da_malha_de_chao') apoiada ali; sem `onde` = guardado (sai de vista com motivo)
 const MAO = {}, CHAO = {}, _b = new THREE.Box3(), _v = new THREE.Vector3();
 const malhaMao = (nome, lado) => { const k = nome + '|' + lado; if (MAO[k]) return MAO[k]; if (!PZ.hasMesh(nome)) { kit('malha de mão ausente', nome); return null; }
-  const me = PZ.propMesh(nome); me.geometry.computeBoundingBox(); const sz = me.geometry.boundingBox.getSize(new THREE.Vector3()), t = tamanho(nome);
+  const me = PZ.propMesh(nome); if (PZ.desvira) me.geometry = PZ.desvira(me.geometry); me.geometry.computeBoundingBox(); const sz = me.geometry.boundingBox.getSize(new THREE.Vector3()), t = tamanho(nome);
   if (t) me.scale.multiplyScalar(t / Math.max(sz.x, sz.y, sz.z) / 1.94); else kit('item sem tamanho do jogo', nome);
   const g = new THREE.Group(); g.add(me); const e = ENCAIXE[nome]; if (e) { g.position.fromArray(e.p); g.quaternion.fromArray(e.q); }
   PZ.attach(S, lado === 'L' ? 'Bip01_Prop2' : 'Bip01_Prop1', g); g.visible = false; g.userData.maoItem = nome; g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });

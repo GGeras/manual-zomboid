@@ -278,6 +278,16 @@
      "id": "movel.appliances_cooking_01_17",
      "onde": "parede@17,3",
      "estado": "a lenha, aceso"
+    },
+    {
+     "id": "objeto.canopencorn",
+     "onde": "mesa@18.06,6.1",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.cookingpotground",
+     "onde": "mesa@17.9,5.7",
+     "estado": "continua no lugar"
     }
    ],
    "modais": [
@@ -430,8 +440,18 @@
      "estado": "continua no lugar"
     },
     {
+     "id": "objeto.cookingpotground",
+     "onde": "mesa@17.9,5.7",
+     "estado": "continua no lugar"
+    },
+    {
      "id": "objeto.cabbage_ground",
      "onde": "bancada@19.43,3",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.canopencorn",
+     "onde": "bancada@19.55,2.85",
      "estado": "continua no lugar"
     },
     {
@@ -702,9 +722,9 @@
      "alvo": "panela@16.8,2.9"
     },
     {
-     "acao": "Emote:shiftweight",
+     "acao": "Loot:high",
      "palavra": "terceiro",
-     "alvo": "camera"
+     "alvo": "panela@16.8,2.9"
     }
    ],
    "sem_acao": "",
@@ -754,6 +774,11 @@
      "id": "objeto.lantern_hurricane",
      "onde": "mesa@18.7,5.65",
      "estado": "aceso"
+    },
+    {
+     "id": "objeto.canopencorn",
+     "onde": "mesa@18.06,6.1",
+     "estado": "continua no lugar"
     },
     {
      "id": "objeto.cookingpotground",
@@ -1471,6 +1496,11 @@
      "estado": "a lenha, aceso"
     },
     {
+     "id": "objeto.canopencorn",
+     "onde": "mesa@18.06,6.1",
+     "estado": "continua no lugar"
+    },
+    {
      "id": "objeto.cookingpotground",
      "onde": "mesa@17.9,5.7",
      "estado": "continua no lugar"
@@ -1840,7 +1870,17 @@
     },
     {
      "id": "objeto.cabbage_ground",
-     "onde": "bancada@15.4,2.9",
+     "onde": "bancada@15,3",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.canopencorn",
+     "onde": "bancada@15.2,2.85",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.canopenpeas",
+     "onde": "bancada@15.35,3",
      "estado": "continua no lugar"
     },
     {
@@ -1882,9 +1922,9 @@
    "derivados": [],
    "transicao": {
     "tipo": "corte",
-    "motivo": "muda de lugar: do fogão para a mesa"
+    "motivo": "passagem de tempo: já serviu, e a mesa tem o prato"
    },
-   "passagem": null,
+   "passagem": "passagem de tempo",
    "fontes": [
     {
      "id": "objeto.lantern_hurricane",
@@ -2005,7 +2045,17 @@
     },
     {
      "id": "objeto.cabbage_ground",
-     "onde": "bancada@15.4,2.9",
+     "onde": "bancada@15,3",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.canopencorn",
+     "onde": "bancada@15.2,2.85",
+     "estado": "continua no lugar"
+    },
+    {
+     "id": "objeto.canopenpeas",
+     "onde": "bancada@15.35,3",
      "estado": "continua no lugar"
     },
     {
