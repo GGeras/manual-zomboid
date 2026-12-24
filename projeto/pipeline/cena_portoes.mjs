@@ -348,7 +348,9 @@ const INI = await page.evaluate(async ({ TOM }) => {
     else add('INFO: sem impressão digital da água (assets/tiles/paletas.js): NA ÁGUA pulado');
     // V10: fora do tamanho (relativo à escala do personagem: a tabela é medida com o personagem em escala 1)
     if (tamKit && TAM_K) G('FORA DO TAMANHO', () => { const vistos = new Set(); for (const x of itens) { if (vistos.has(x.n)) continue; const t = tamJogo(x.n); if (!t) continue; vistos.add(x.n);
-      const m = tamI(x.o), alvo = t * TAM_K; if (m > 0 && Math.abs(m / alvo - 1) > .05) add(`FORA DO TAMANHO: ${x.n} maior lado ${m.toFixed(3)} m, jogo ${alvo.toFixed(3)} m (tamanho_jogo ${t} × TAM_K ${TAM_K.toFixed(3)}; ± 5%)`, Math.abs(m / alvo - 1)); } });
+      // tamanho de verdade declarado pelo kit (TAM_REAL, mundoDoJogo com real: true, EP63): cobra esse, com a mesma folga
+      let real = 0; for (let p = x.o; p && !real; p = p.parent) real = (p.userData && p.userData.tamReal) || 0;
+      const m = tamI(x.o), alvo = real || t * TAM_K; if (m > 0 && Math.abs(m / alvo - 1) > .05) add(`FORA DO TAMANHO: ${x.n} maior lado ${m.toFixed(3)} m, jogo ${alvo.toFixed(3)} m (tamanho_jogo ${t} × TAM_K ${TAM_K.toFixed(3)}; ± 5%)`, Math.abs(m / alvo - 1)); } });
     else add('INFO: sem o kit (tamanho() e PZ.ESCALA_JOGO): FORA DO TAMANHO pulado');
     // A9 e K4: item no tampo / dentro de móvel de sprite
     G('MÓVEL DE SPRITE', () => { for (const x of itens) { const c = x.bb.getCenter(V());

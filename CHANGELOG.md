@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-24 · bruno (Claude) · EP63, prévia 3, pedido do Bruno: movimento de 17 a 21 s refeito, luz de fim de tarde (sol de lado) e objetos na proporção do corpo. Kit: `TAM_REAL` e `mundoDoJogo(…, { real: true })`; 70 tamanhos novos em `tamanho_jogo.json`.
 - 2026-12-24 · bruno (Claude) · EP63, pedido do Bruno: corpo e mãos revistos no vídeo inteiro (martelo bate na peça segura pela pinça; martelo, pinça e revista saem e voltam ao lugar na mão; mais golpes na abertura) e final novo: ele abre o portão e mata os cinco zumbis de fora. Kit: `leva()`, `bolso()`, `maos` com `no`, ferramenta firme na mão, `horda` com `de` (zumbi que já está no lugar). `conferir_roteiro.py`: fecho em luta não pede aceno.
 - 2026-12-24 · bruno (Claude) · EP63: itens da mão e da bigorna medidos nos arquivos do jogo (`tamanho_jogo.json`); a revista na prateleira e na bancada estava 28% menor que no jogo.
 - 2026-12-23 · bruno (Claude) · EP63, objetos revistos: oficina por estação (corte, forja, solda, matéria-prima, depósito), item sem repetir nas prateleiras e bancadas, passagem livre. Tambores, barris, fornos de carvão e lixeiras redondas não saem mais cortados nem flutuando (`tilegeometry.py`: cilindro do jogo é centrado; vale para todo vídeo renderizado de novo). Falta rodar o extrator no PC com o jogo para os outros cilindros.

@@ -16,7 +16,7 @@ const TXT = [
 window.TXT = TXT;
 const NF = TXT.length;
 window.EP = {
-  vivo: { cor: 1.2, contraste: 1.06, brilho: 1.3 },   // terra quente, metal escuro e brasa
+  vivo: { cor: 1.06, contraste: 1.08, brilho: 1.7 },   // terra quente, metal escuro e brasa
   // roupa de ferreiro no verão (Bruno 22/12: nada da verde básica): camisa jeans, avental, luva de couro, bota preta e faixa na testa; sangue da luta e fuligem
   visual: { itens: ['Shirt_Denim', 'Apron_White', 'Trousers_Denim', 'Shoes_WorkBoots', 'Gloves_LeatherGloves', 'Hat_BandanaTied'],
     texturas: { Shirt_Denim: 'zt_clothes_shirt_tshirt_textures_shirt_denimlight', Trousers_Denim: 'zt_clothes_trousers_mesh_trousersmesh_denimlight', Gloves_LeatherGloves: 'leathergloves_brown', Hat_BandanaTied: 'zt_clothes_hat_headbandimp_red' },

@@ -613,6 +613,15 @@ const umaFirme = h => { const c = h.clip; if (!c) return; const mw = c[4] ? c[4]
     if (!REL1[k]) { const pc = h.posClip, cm = h.camadas; h.posClip = null; h.camadas = null; h.clip = [FIRME1[k], 0, false]; PZ.sync(h); REL1[k] = H.matrixWorld.clone().invert().multiply(pr.matrixWorld); h.clip = c; h.camadas = cm; PZ.sync(h); h.posClip = pc; }
     const p0 = new THREE.Vector3(), q0 = new THREE.Quaternion(), s0 = new THREE.Vector3(), p1 = p0.clone(), q1 = q0.clone(), s1 = s0.clone(); pr.matrixWorld.decompose(p0, q0, s0); _mw.copy(H.matrixWorld).multiply(REL1[k]).decompose(p1, q1, s1);
     _mw.compose(p0.lerp(p1, w), q0.slerp(q1, w), s0); pr.matrix.copy(_mi.copy(pr.parent.matrixWorld).invert()).multiply(_mw); pr.matrix.decompose(pr.position, pr.quaternion, pr.scale); pr.matrixWorld.copy(_mw); pr.children.forEach(x => x.updateMatrixWorld(true)); } };
+// ITEM NA MÃO COM ANIMAÇÃO JUNTA (EP63, Bruno 24/12: lendo e andando a revista ia 15 a 30 cm atrás da mão): o osso do item (Prop) sai da raiz do esqueleto, não da mão, e a
+// camada do junto() só mistura giro. Aqui o item fica na mão final, na pega do clipe da camada (com o peso dela; peso 0 = a pega do clipe de baixo)
+const itemDaCamada = h => { const cs = h.camadas; if (!cs || !cs.length || !h.clip) return; const B = h.pz.bones, L = ['L', 'R'].filter(l => naMao(l) && cs.some(m => m[3] > .001 && (m[4] || /Prop/).test(l === 'L' ? 'Bip01_Prop2' : 'Bip01_Prop1'))); if (!L.length) return;
+  const PR = l => B[l === 'L' ? 'Bip01_Prop2' : 'Bip01_Prop1'], rel = l => { const p = new THREE.Vector3(), q = new THREE.Quaternion(), e = new THREE.Vector3(); B['Bip01_' + l + '_Hand'].matrixWorld.clone().invert().multiply(PR(l).matrixWorld).decompose(p, q, e); return { p, q }; };
+  const c = h.clip, pc = h.posClip, R = {}; h.posClip = null; h.camadas = null; PZ.sync(h); L.forEach(l => R[l] = rel(l));
+  for (const m of cs) { if (!(m[3] > .001)) continue; const ls = L.filter(l => (m[4] || /Prop/).test(PR(l).name)); if (!ls.length) continue; h.clip = [m[0], m[1], m[2]]; PZ.sync(h); ls.forEach(l => { const r = rel(l), w = Math.min(1, m[3]); R[l].p.lerp(r.p, w); R[l].q.slerp(r.q, w); }); }
+  h.clip = c; h.camadas = cs; PZ.sync(h); h.posClip = pc;
+  for (const l of L) { const pr = PR(l), e = new THREE.Vector3().setFromMatrixScale(pr.matrixWorld), H = B['Bip01_' + l + '_Hand'], he = new THREE.Vector3().setFromMatrixScale(H.matrixWorld);
+    _mw.copy(H.matrixWorld).multiply(new THREE.Matrix4().compose(R[l].p, R[l].q, e.divide(he))); pr.matrix.copy(_mi.copy(pr.parent.matrixWorld).invert()).multiply(_mw); pr.matrix.decompose(pr.position, pr.quaternion, pr.scale); pr.matrixWorld.copy(_mw); pr.children.forEach(x => x.updateMatrixWorld(true)); } };
 // PEGADA DE DUAS MÃOS (Bruno 22/12, EP61: "revise como o personagem está empunhando o machado"): o clipe do jogo (o machado de bombeiro usa os do
 // taco: SwingAnim = Bat, Idle_Weapon2) põe as duas mãos no cabo, mas o kit empurrava a esquerda para longe do rosto e ela ficava aberta, a 11-14 cm
 // do cabo, e o cabo passava por fora da palma direita. pegaIni (começo do quadro): cabo dentro da palma direita, dedos fechados e guarda onde o
@@ -654,7 +663,7 @@ const punhoNatural = h => { const B = h.pz.bones; for (const L of ['L', 'R']) { 
 // punho, erguer a cabeça) esticavam os braços e viravam a lâmina para cima: ficam de fora; só a pegada (pegaIni/pegaFim) e os pés valem.
 // ARMA DE UMA MÃO (EP63): o mesmo vale na horda({ mao: 1 }) inteira (golpe, guarda, recuo e gesto): só a mão do martelo saltava 10–30 cm num quadro
 const emLuta = h => !!(h.clip && (/bat|attack|shove/.test(h.clip[0]) && armaDuas() || Q && Q._luta1));
-const posTudo = h => { vesteRoupa(); const luta = emLuta(h); const T = Q, E = T && T._exprO || {}; armaFirme(h); umaFirme(h); pegaIni(h); marca(h.pz.bones); const AC = acabDe(T); passos(h, AC);
+const posTudo = h => { vesteRoupa(); const luta = emLuta(h); const T = Q, E = T && T._exprO || {}; armaFirme(h); itemDaCamada(h); umaFirme(h); pegaIni(h); marca(h.pz.bones); const AC = acabDe(T); passos(h, AC);
   if (E.respira !== false) respira(h);
   antecipa(h, AC);
   const o = T && (T._olharEP || T.olhar); if (o && o.w > 0 && o.alvo) { const B = h.pz.bones; _hp.setFromMatrixPosition(B.Bip01_Head.matrixWorld);
@@ -1446,7 +1455,14 @@ const publica = (k, f) => { const T = Q, d = DECT(k), RO_ = rostoDoQuadro(T, f);
 // mundoDoJogo(raiz, objetos, catalogo): objeto de malha do mapa (catálogo cena.como 'malha') no tamanho LINEAR do jogo (maior lado do
 // tamanho_jogo.json × TAM_K; a curva da Sandbox fica na Sandbox) e bicho na escala 1,5 do jogo (sem o fator do catálogo). A base fica onde estava.
 // Desenho (sprite: piso, parede, cerca, móvel, árvore) não muda: ele É o mundo do jogo. Devolve a lista do que ficou sem tamanho do jogo.
-export function mundoDoJogo(raiz, objetos, catalogo) { const IT = Object.fromEntries((objetos || []).map(o => [o.uid, o.item])), sem = [], r = new THREE.Euler();
+// o.real (EP63, Bruno 24/12: "refine o tamanho dos objetos"): item miúdo que o jogo desenha exagerado para se ler de longe (parafuso, cola, caneca,
+// revista aberta) fica na proporção de verdade para o corpo dele (1,78 m = 1,47 no mundo). O que ele segura não entra: a malha da mão é a do jogo
+export const TAM_REAL = { magazineground: .414, nutsandbolts: .17, mug: .125, visegrips: .24, screwdriver: .25, metalworkingpliers: .28, measuringtape: .14, wrench: .3, pipewrench: .42, handdrill: .36, boltcutters: .62,
+  hammerforged: .35, sheetmetalsnips_open: .27, smallmetalworkingsaw: .33, metalworkingfile: .35, metalworkingchisel: .24, calipers: .25, hacksawground: .42, crudebenchvise: .36, handaxe: .4, ironband: .34, benchanvil: .36,
+  woodglue: .24, epoxy: .22, ducttape: .13, painttinempty_ground: .26, nailsbox: .25, screwsbox: .2, clayjar: .34, ceramiccrucible: .3, ceramiccruciblesmall: .21, ceramicingotcast: .27, ironingotmold: .3, weldingrods: .35, wirestack: .42, barbedwirestack: .42,
+  steelingot: .25, copperingot: .25, brassingot: .25, ironingot: .25, ironbarstockhalf: .33, blowtorchground: .3, blacksmithanvil: .88 };
+const K_REAL = 1.47 / 1.78;
+export function mundoDoJogo(raiz, objetos, catalogo, o = {}) { const IT = Object.fromEntries((objetos || []).map(o => [o.uid, o.item])), sem = [], r = new THREE.Euler();
   // desenho deitado no chão (bueiro, faixa, folha, rachadura, sangue) na mesma altura do piso piscava (EP61): vem à frente do piso e atrás da mancha de sombra (-8)
   raiz.traverse(m => { if (!m.isMesh || m.isInstancedMesh || !m.material || Array.isArray(m.material) || m.material.polygonOffset) return; _b.setFromObject(m); if (_b.max.y - _b.min.y > .02 || _b.max.y > .06 || _b.isEmpty()) return;
     m.material.polygonOffset = true; m.material.polygonOffsetFactor = -4; m.material.polygonOffsetUnits = -4; m.material.needsUpdate = true; });
@@ -1454,7 +1470,7 @@ export function mundoDoJogo(raiz, objetos, catalogo) { const IT = Object.fromEnt
   raiz.children.forEach(g => { if (IT[g.userData.uid]) g.userData.itemMapa = IT[g.userData.uid]; });
   raiz.children.forEach(g => { const u = g.userData.uid, c = u && catalogo[IT[u]] && catalogo[IT[u]].cena; if (!c) return;
     if (c.como === 'animal') { g.scale.multiplyScalar(PZ.ESCALA_JOGO / (1.94 * (c.escala || 1))); return; }   // cena.js monta em 1,94 × escala
-    if (c.como !== 'malha') return; const t = tamanho((c.malha || '').toLowerCase()); if (!t) { sem.push(c.malha); return; }
+    if (c.como !== 'malha') return; const mal = (c.malha || '').toLowerCase(), real = o.real && TAM_REAL[mal] ? TAM_REAL[mal] * K_REAL : 0, t = real ? real / TAM_K : tamanho(mal); if (real) g.userData.tamReal = real; if (!t) { sem.push(c.malha); return; }
     r.copy(g.rotation); g.rotation.set(0, 0, 0); g.updateMatrixWorld(true); _b.setFromObject(g); const y0 = _b.min.y, sz = _b.getSize(_v), m = Math.max(sz.x, sz.y, sz.z);
     g.rotation.copy(r); if (m > .001) g.scale.multiplyScalar(t * TAM_K / m); g.updateMatrixWorld(true); _b.setFromObject(g); g.position.y += y0 - _b.min.y; g.updateMatrixWorld(true); });
   if (sem.length) console.warn('KIT: info sem tamanho do jogo (fica a escala do catálogo × 1):', [...new Set(sem)].join(', '));

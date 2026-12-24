@@ -8,10 +8,10 @@
    "fala": "Você juntou sucata, carvão e ferramentas, e acendeu a forja. Mesmo assim, faz zero pregos. Por quê?",
    "lugar": "cenario.oficinaMetal:patio",
    "hora": [
-    13.0,
-    13.05
+    16.3,
+    16.33
    ],
-   "luz": "13 h 00 → 13 h 03; sol alto de verão, céu limpo, sombra curta; brasa da forja ao fundo",
+   "luz": "16 h 18 → 16 h 19; sol de lado do fim da tarde de verão, céu limpo, sombra comprida; brasa da forja ao fundo",
    "acoes": [
     {
      "acao": "animacao.s_attack1h2",
@@ -224,10 +224,10 @@
    "fala": "Porque essa receita vem travada. Ela aparece na lista de criação, mas seu personagem não aprendeu.",
    "lugar": "cenario.oficinaMetal:portao",
    "hora": [
-    13.05,
-    13.1
+    16.33,
+    16.36
    ],
-   "luz": "13 h 03 → 13 h 06; sol alto de verão, céu limpo, sombra curta; brasa da forja ao fundo",
+   "luz": "16 h 19 → 16 h 21; sol de lado do fim da tarde de verão, céu limpo, sombra comprida; brasa da forja ao fundo",
    "acoes": [
     {
      "acao": "animacao.s_walkbwdaim1hand",
@@ -414,10 +414,10 @@
    "fala": "Quem ensina é a revista Ferraria do Dia a Dia, com dezessete receitas. Ferraria é a habilidade de forjar metal.",
    "lugar": "cenario.oficinaMetal:prateleira",
    "hora": [
-    13.15,
-    13.2
+    16.38,
+    16.41
    ],
-   "luz": "13 h 09 → 13 h 12; sol alto de verão, céu limpo, sombra curta",
+   "luz": "16 h 22 → 16 h 24; sol de lado do fim da tarde de verão, céu limpo, sombra comprida",
    "acoes": [
     {
      "acao": "animacao.s_walk",
@@ -563,10 +563,10 @@
    "fala": "Só que você precisa ler até o fim. Se largar no meio, não aprende nada e recomeça do zero.",
    "lugar": "cenario.oficinaMetal:bancada",
    "hora": [
-    13.35,
-    13.4
+    16.49,
+    16.52
    ],
-   "luz": "13 h 21 → 13 h 24; sol alto de verão, céu limpo, sombra curta",
+   "luz": "16 h 29 → 16 h 31; sol de lado do fim da tarde de verão, céu limpo, sombra comprida",
    "acoes": [
     {
      "acao": "Read:book",
@@ -748,10 +748,10 @@
    "fala": "Leu tudo? Ainda falta o nível. O prego pede Ferraria nível um, e você está no zero. E agora?",
    "lugar": "cenario.oficinaMetal:bigorna",
    "hora": [
-    13.7,
-    13.75
+    16.68,
+    16.71
    ],
-   "luz": "13 h 42 → 13 h 45; sol alto de verão, céu limpo, sombra curta; brasa da forja ao fundo",
+   "luz": "16 h 40 → 16 h 42; sol de lado do fim da tarde de verão, céu limpo, sombra comprida; brasa da forja ao fundo",
    "acoes": [
     {
      "acao": "animacao.s_walk",
@@ -988,10 +988,10 @@
    "fala": "A saída? Não jogue a revista fora. Com ela no inventário, entre os seus itens, a receita aprendida pede um nível a menos. Só não dá no escuro, sem luz para ler.",
    "lugar": "cenario.oficinaMetal:bigorna",
    "hora": [
-    13.95,
-    14.0
+    16.82,
+    16.85
    ],
-   "luz": "13 h 57 → 14 h 00; sol alto de verão, céu limpo, sombra curta; brasa da forja ao fundo",
+   "luz": "16 h 49 → 16 h 51; sol de lado do fim da tarde de verão, céu limpo, sombra comprida; brasa da forja ao fundo",
    "acoes": [
     {
      "acao": "Emote:no",
@@ -1252,10 +1252,10 @@
    "fala": "Então vá à forja com Martelo de Ferreiro, Pinça de Ferreiro e Ferramenta de Encabeçamento. Use dois carvões e uma sucata de ferro: saem dez pregos de uma vez.",
    "lugar": "cenario.oficinaMetal:bigorna",
    "hora": [
-    14.1,
-    14.15
+    16.91,
+    16.93
    ],
-   "luz": "14 h 06 → 14 h 09; sol alto de verão, céu limpo, sombra curta; brasa da forja ao fundo",
+   "luz": "16 h 54 → 16 h 55; sol de lado do fim da tarde de verão, céu limpo, sombra comprida; brasa da forja ao fundo",
    "acoes": [
     {
      "acao": "TA:HammerMetalStanding",
@@ -1455,10 +1455,10 @@
    "fala": "Resumindo: leia a revista até o fim e guarde com você. Depois, faça seus pregos na forja.",
    "lugar": "cenario.oficinaMetal:bigorna",
    "hora": [
-    14.2,
-    14.25
+    16.96,
+    16.98
    ],
-   "luz": "14 h 12 → 14 h 15; sol alto de verão, céu limpo, sombra curta; brasa da forja ao fundo",
+   "luz": "16 h 57 → 16 h 58; sol de lado do fim da tarde de verão, céu limpo, sombra comprida; brasa da forja ao fundo",
    "acoes": [
     {
      "acao": "animacao.s_lootmid",
@@ -1699,10 +1699,10 @@
    "fala": "Qual receita travou para você? Manda pra quem joga revista fora.",
    "lugar": "cenario.oficinaMetal:portao",
    "hora": [
-    14.25,
-    14.3
+    16.99,
+    17.02
    ],
-   "luz": "14 h 15 → 14 h 18; sol alto de verão, céu limpo, sombra curta; brasa da forja ao fundo",
+   "luz": "16 h 59 → 17 h 01; sol de lado do fim da tarde de verão, céu limpo, sombra comprida; brasa da forja ao fundo",
    "acoes": [
     {
      "acao": "animacao.s_lootmid",
