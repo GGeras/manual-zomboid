@@ -1,5 +1,5 @@
-// EP 64 — Cogumelo venenoso: 4 em 10 (B42.22). Roteiro: roteiros/ep64-cogumelo-venenoso.md (v3, 24/12).
-// Fatos (info-validada): cog-veneno-chance, cog-tipos-iguais, cog-veneno-sorteio, cog-nome, cog-herbalista-fontes, cog-veneno-efeito, cog-prato-caveira, col-xp-achado.
+// EP 64 — Cogumelo venenoso: 4 em 10 (B42.22). Roteiro: roteiros/ep64-cogumelo-venenoso.md (v4, 24/12).
+// Fatos (info-validada): cog-veneno-chance, cog-tipos-iguais, cog-veneno-sorteio, cog-nome, cog-herbalista-fontes, cog-veneno-efeito, cog-prato-caveira, col-xp-achado, cog-fruto-veneno.
 // Modais só pelo kit H.modal (Q.bloco): entram na palavra (PAL da voz) e saem quando a fala seguinte começa.
 const LAB = 'PROJECT ZOMBOID · <b>FLORESTA</b>';
 const TXT = [
@@ -12,6 +12,7 @@ const TXT = [
   "Depois de ler, o venenoso aparece como Cogumelo Venenoso, com caveira. Vale até para os já guardados.",
   "Não tem a revista? Monte uma salada com o cogumelo numa tigela. Se aparecer caveira nela, não coma.",
   "Quer achar menos veneno? Suba a Coleta, a habilidade de procurar na mata: cada achado treina. Mas o risco nunca zera.",
+  "Quer começar já sabendo? Pegue a profissão Guarda Florestal. Ou um traço, característica do personagem: Herbalista ou Sobrevivencialista. Eles revelam cogumelo e baga com veneno.",
   "Resumindo: leia a revista antes de comer cogumelo. Você arriscaria um? Manda pra quem já passou mal."
 ];
 window.TXT = TXT;
@@ -26,8 +27,8 @@ window.EP = {
   vivo: { cor: 1.15, contraste: 1.04, brilho: 1.95 },
   OFF: 2.0, cauda: 30,
   pausas: [0.9, 0.8, 1.1, 1.2, 0.8, 0.8, 1.1, 1.2, 1.2, 1.2],
-  T: [0.0, 6.59, 12.16, 18.4, 25.75, 32.88, 41.38, 48.63, 55.54, 64.19], END: 71.04,
-  PAL: [[0, 0.18, 1.2, 1.4, 1.64, 2.04, 2.42, 2.66, 2.94, 3.28, 4.4, 4.78, 5.12, 5.36], [0.11, 0.43, 0.77, 1.11, 1.95, 2.13, 2.47, 2.77, 2.95, 3.45, 3.63, 3.89, 4.25, 4.35, 4.57], [0.2, 0.4, 0.5, 0.6, 0.82, 1.18, 1.44, 1.66, 1.96, 2.14, 3.2, 3.34, 3.56, 4.06, 4.14, 4.52, 4.64, 4.86], [0.22, 0.38, 0.44, 0.68, 0.86, 1.0, 1.3, 2.2, 2.66, 3.04, 3.5, 3.56, 3.9, 4.04, 4.58, 4.98, 5.16, 5.42, 5.82, 6.04], [0, 0.71, 0.89, 1.21, 1.43, 1.59, 1.77, 2.05, 3.19, 3.31, 3.59, 3.81, 4.55, 4.87, 5.17, 5.65], [0.16, 0.44, 1.18, 1.34, 1.48, 1.9, 3.08, 3.22, 4.2, 4.36, 4.6, 5.04, 5.26, 6.26, 6.92, 7.06, 7.36, 7.48], [0.22, 0.54, 0.74, 1.16, 1.2, 1.62, 1.96, 2.28, 2.78, 3.58, 3.7, 4.66, 5.0, 5.22, 5.4, 5.54, 5.66], [0.05, 0.39, 0.55, 0.65, 1.67, 1.83, 2.03, 2.43, 2.61, 2.61, 3.17, 3.33, 4.03, 4.15, 4.51, 4.97, 5.57, 5.67], [0.24, 0.86, 1.1, 1.38, 2.14, 2.46, 2.46, 3.26, 3.28, 3.78, 3.92, 4.3, 4.48, 5.16, 5.4, 5.84, 6.56, 6.68, 6.8, 7.02, 7.18], [0.25, 1.13, 1.31, 1.43, 1.85, 2.17, 2.31, 2.49, 3.29, 3.47, 3.89, 4.35, 4.65, 4.73, 4.91, 5.05, 5.25]],
+  T: [0.0, 6.59, 12.16, 18.4, 25.67, 32.94, 41.61, 49.0, 56.61, 65.44, 78.0], END: 85.15,
+  PAL: [[0, 0.16, 1.2, 1.38, 1.64, 2.02, 2.42, 2.66, 2.94, 3.28, 4.42, 4.78, 5.12, 5.36], [0.11, 0.43, 0.77, 1.11, 1.95, 2.13, 2.47, 2.77, 2.95, 3.45, 3.63, 3.89, 4.25, 4.35, 4.57], [0.2, 0.4, 0.5, 0.6, 0.82, 1.18, 1.44, 1.66, 1.96, 2.14, 3.2, 3.34, 3.56, 4.04, 4.14, 4.52, 4.64, 4.86], [0.22, 0.4, 0.46, 0.68, 0.88, 1.0, 1.3, 2.06, 2.86, 3.05, 3.54, 3.56, 3.9, 4.06, 4.56, 5.0, 5.18, 5.42, 5.8, 6.0], [0, 0.57, 0.93, 1.23, 1.51, 1.67, 1.91, 2.17, 3.33, 3.47, 3.75, 3.97, 4.31, 4.87, 5.31, 5.79], [0.14, 0.42, 1.14, 1.28, 1.42, 2.2, 3.02, 3.16, 4.48, 4.68, 4.9, 5.24, 5.48, 6.44, 7.08, 7.22, 7.52, 7.64], [0.13, 0.55, 0.77, 1.15, 1.17, 1.63, 1.93, 2.23, 2.71, 3.57, 3.81, 4.81, 5.07, 5.33, 5.51, 5.65, 5.75], [0, 0.4, 0.58, 0.7, 1.88, 2.18, 2.36, 2.74, 2.9, 2.9, 3.38, 3.54, 4.52, 4.7, 5.02, 5.46, 6.1, 6.22], [0, 0.39, 0.75, 0.99, 2.01, 2.39, 2.49, 3.23, 3.27, 3.75, 3.85, 4.21, 4.41, 5.05, 5.27, 5.67, 6.57, 6.87, 6.97, 7.19, 7.37], [0.22, 0.42, 0.84, 1.08, 2.16, 2.36, 2.44, 2.82, 3.18, 4.24, 4.44, 4.6, 5.34, 6.04, 6.14, 7.14, 7.62, 7.76, 9.48, 9.72, 10.12, 10.62, 10.83, 11.12, 11.3], [0.14, 1.2, 1.4, 1.5, 1.8, 2.02, 2.14, 2.3, 3.2, 3.42, 3.84, 4.5, 4.89, 4.98, 5.16, 5.3, 5.5]],
   scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: LAB })),
   titles: [
     { i: 0, a: 'ACHOU COGUMELO?', b: 'PODE TER VENENO', col: 'red', size: 88 },
@@ -39,7 +40,8 @@ window.EP = {
     { i: 6, a: 'DEPOIS DE LER', b: 'A CAVEIRA APARECE', col: 'green', size: 88 },
     { i: 7, a: 'SEM REVISTA?', b: 'FAÇA UMA SALADA', col: 'green', size: 92 },
     { i: 8, a: 'MENOS VENENO', b: 'SUBA A COLETA', col: 'green', size: 92 },
-    { i: 9, a: 'LEIA A REVISTA', b: 'ANTES DE COMER', col: 'green', size: 92 },
+    { i: 9, a: 'JÁ COMECE', b: 'SABENDO', col: 'green', size: 100 },
+    { i: 10, a: 'LEIA A REVISTA', b: 'ANTES DE COMER', col: 'green', size: 92 },
   ],
   extras(H) {
     const Q = H.modal, { fr, V, A, R, B, esconde } = Q, { M } = H;
@@ -95,7 +97,11 @@ window.EP = {
     tira(8, b(8, { n: COG, titulo: 'HABILIDADE: COLETA', cor: V, at: na(8, 'Coleta') }, [{ frase: barra('e64k', 'COLETA', V), at: na(8, 'Coleta') }, { frase: barra('e64r', 'RISCO', X), at: tk + 14 }, { frase: `<span style="position:relative;display:inline-block"><span id="mk64l2" style="display:inline-block">CADA ACHADO TREINA</span><span id="mk64l3" style="position:absolute;top:0;left:-40px;right:-40px;text-align:center;color:${X}">O RISCO NUNCA ZERA</span></span>`, cor: V, fs: 36, at: na(8, 'cada') }]));
     const nz = na(8, 'Mas'); M.hide('#mk64l3', 0); M.hide('#mk64l2', nz); M.show('#mk64l3', nz); M.kf('#mk64l3', 'scale', [[nz, 1.15], [nz + 9, 1, 'softLand']]);   // a barra para antes do fim e o texto diz por quê
     const sobe = na(8, 'cada'); M.kf('#e64k', 'scaleX', [[tk, .06], [tk + 16, .06], [sobe + 34, .92, 'softLand']]); M.kf('#e64r', 'scaleX', [[tk, .8], [tk + 16, .8], [sobe + 34, .22, 'softLand']]);
-    // T9 (C): a regra
-    b(9, { n: REV, titulo: 'COGUMELO DA MATA', cor: V, at: na(9, 'leia') }, [{ cel: [{ n: REV, lab: 'PRIMEIRO', val: 'LEIA', cor: V, borda: V, at: na(9, 'leia') }, { s: '→', cor: V, at: na(9, 'comer') - 3 }, { n: COG, lab: 'SEM CAVEIRA', val: 'COMA', at: na(9, 'comer') }], max: 340 }, { frase: 'VOCÊ ARRISCARIA UM?', cor: B, fs: 40, at: na(9, 'Você') }]);
+    // T9 (B): quem já começa sabendo: a profissão e os dois traços, um por palavra, com o ícone do jogo; no fim os dois venenosos
+    tira(9, b(9, { n: 'profession_parkranger2', titulo: 'AO CRIAR O PERSONAGEM', cor: V, at: na(9, 'Pegue') }, [{ cel: [{ n: 'profession_parkranger2', lab: 'PROFISSÃO', val: 'GUARDA FLORESTAL', cor: V, borda: V, at: na(9, 'Guarda') }], max: 700 },
+      { cel: [{ n: 'trait_herbalist', lab: 'TRAÇO', val: 'HERBALISTA', cor: V, borda: V, at: na(9, 'Herbalista') }, { n: 'trait_wildernessknowledge', lab: 'TRAÇO', val: 'SOBREVIVENCIALISTA', cor: V, borda: V, at: na(9, 'Sobrevivencialista') }], max: 375 },
+      { cel: [{ icone: comCaveira(COG, 64), lab: 'COGUMELO', val: 'VENENOSO', cor: X, borda: X, at: na(9, 'cogumelo') }, { icone: comCaveira('Item_HollyBerries', 64), lab: 'FRUTO', val: 'VENENOSO', cor: X, borda: X, at: na(9, 'baga') }], max: 375 }]));
+    // T10 (C): a regra
+    b(10, { n: REV, titulo: 'COGUMELO DA MATA', cor: V, at: na(10, 'leia') }, [{ cel: [{ n: REV, lab: 'PRIMEIRO', val: 'LEIA', cor: V, borda: V, at: na(10, 'leia') }, { s: '→', cor: V, at: na(10, 'comer') - 3 }, { n: COG, lab: 'SEM CAVEIRA', val: 'COMA', at: na(10, 'comer') }], max: 340 }, { frase: 'VOCÊ ARRISCARIA UM?', cor: B, fs: 40, at: na(10, 'Você') }]);
   },
 };

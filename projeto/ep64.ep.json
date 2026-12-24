@@ -16,7 +16,7 @@
    -30,
    {
     "ate": {
-     "c": 9,
+     "c": 10,
      "k": 1
     },
     "fin": 0.8,
@@ -34,6 +34,7 @@
   1.1,
   1.2,
   1.2,
+  1.0,
   1.2
  ],
  "fatos": [
@@ -44,9 +45,10 @@
   "cog-herbalista-fontes",
   "cog-veneno-efeito",
   "cog-prato-caveira",
-  "col-xp-achado"
+  "col-xp-achado",
+  "cog-fruto-veneno"
  ],
- "roteiro": "[curioso] No começo, de cada dez vezes que você acha cogumelo, quatro vêm com veneno.\n\n[calmo] E olhar não ajuda. Os sete tipos de cogumelo da mata têm o mesmo risco.\nÉ que o mesmo tipo pode ser bom ou venenoso. O jogo sorteia o veneno a cada achado.\n\n[sério] E se comer um com bastante veneno? Aparece o Mal-estar, um aviso de doença, e sua vida começa a cair.\nEntão, como saber qual é qual? O inventário, sua lista de itens, mostra só Cogumelo Desconhecido.\nPara descobrir, leia a Revista: Sobrevivência na Natureza. Ela pode aparecer em livraria, biblioteca e loja de camping.\nDepois de ler, o venenoso aparece como Cogumelo Venenoso, com caveira. Vale até para os já guardados.\n\n[confiante] Não tem a revista? Monte uma salada com o cogumelo numa tigela. Se aparecer caveira nela, não coma.\nQuer achar menos veneno? Suba a Coleta, a habilidade de procurar na mata: cada achado treina. Mas o risco nunca zera.\n\n[animado] Resumindo: leia a revista antes de comer cogumelo. Você arriscaria um? Manda pra quem já passou mal.",
+ "roteiro": "[curioso] No começo, de cada dez vezes que você acha cogumelo, quatro vêm com veneno.\n\n[calmo] E olhar não ajuda. Os sete tipos de cogumelo da mata têm o mesmo risco.\nÉ que o mesmo tipo pode ser bom ou venenoso. O jogo sorteia o veneno a cada achado.\n\n[sério] E se comer um com bastante veneno? Aparece o Mal-estar, um aviso de doença, e sua vida começa a cair.\nEntão, como saber qual é qual? O inventário, sua lista de itens, mostra só Cogumelo Desconhecido.\nPara descobrir, leia a Revista: Sobrevivência na Natureza. Ela pode aparecer em livraria, biblioteca e loja de camping.\nDepois de ler, o venenoso aparece como Cogumelo Venenoso, com caveira. Vale até para os já guardados.\n\n[confiante] Não tem a revista? Monte uma salada com o cogumelo numa tigela. Se aparecer caveira nela, não coma.\nQuer achar menos veneno? Suba a Coleta, a habilidade de procurar na mata: cada achado treina. Mas o risco nunca zera.\nQuer começar já sabendo? Pegue a profissão Guarda Florestal. Ou um traço, característica do personagem: Herbalista ou Sobrevivencialista. Eles revelam cogumelo e baga com veneno.\n\n[animado] Resumindo: leia a revista antes de comer cogumelo. Você arriscaria um? Manda pra quem já passou mal.",
  "post": {
   "titulo": "Cogumelo venenoso no Project Zomboid: como saber (B42)",
   "gancho": "No começo, 4 em cada 10 cogumelos vêm com veneno.",
@@ -54,7 +56,8 @@
    "Os sete tipos de cogumelo têm o mesmo risco: olhar não ajuda",
    "A Revista: Sobrevivência na Natureza mostra a caveira, até nos já guardados",
    "Sem a revista: monte uma salada; se aparecer caveira, não coma",
-   "Subir a Coleta diminui o veneno, mas o risco nunca zera"
+   "Subir a Coleta diminui o veneno, mas o risco nunca zera",
+   "Guarda Florestal, Herbalista e Sobrevivencialista já começam sabendo, também das bagas"
   ],
   "pergunta": "Você arriscaria um?",
   "tags": [
@@ -135,7 +138,7 @@
   [
    null,
    null,
-   "LADO DE USO: T9 carpentry_01_24: lado curto",
+   "LADO DE USO: T10 carpentry_01_24: lado curto",
    "ele trabalha na ponta da mesa de propósito: do lado comprido o tampo taparia o corpo ou os itens; a pelve está a 0,30-0,45 m da borda"
   ],
   [
@@ -179,6 +182,12 @@
    null,
    "SPRITE PIXELADO: l349",
    "desenho original do jogo (planta do chão), de fundo; aumentar seria inventar textura"
+  ],
+  [
+   null,
+   null,
+   "DURAÇÃO FORA DE 60–75 s",
+   "bloco final pedido pelo Bruno em 24/12 (profissão e traços que revelam o veneno), somado sem cortar o que já estava aprovado"
   ]
  ]
 }

@@ -140,7 +140,7 @@
    "T": 1,
    "titulo": "fácil · olhar não ajuda",
    "fala": "E olhar não ajuda. Os sete tipos de cogumelo da mata têm o mesmo risco.",
-   "lugar": "cenario.floresta:beira do toco, a 5 m do canteiro@21.08,33.42",
+   "lugar": "cenario.floresta:beira do toco, a 5 m do canteiro@21.18,33.5",
    "hora": [
     8.1,
     8.15
@@ -550,7 +550,7 @@
    "T": 4,
    "titulo": "médio · nome sem resposta",
    "fala": "Então, como saber qual é qual? O inventário, sua lista de itens, mostra só Cogumelo Desconhecido.",
-   "lugar": "cenario.floresta:mesa do acampamento@19.31,16.98",
+   "lugar": "cenario.floresta:mesa do acampamento@19.42,17",
    "hora": [
     9,
     9.1
@@ -560,7 +560,7 @@
     {
      "acao": "Loot",
      "palavra": "qual",
-     "alvo": "mesa@19.79,16.94",
+     "alvo": "mesa@19.79,16.98",
      "pega": {
       "item": "objeto.mushroomgeneric1_hand",
       "mao": "L"
@@ -569,11 +569,11 @@
     {
      "acao": "Loot",
      "palavra": "itens",
-     "alvo": "cesta@19.88,17.32",
+     "alvo": "cesta@19.86,17.29",
      "larga": {
       "item": "objeto.mushroomgeneric1_hand",
       "mao": "L",
-      "onde": "cesta@19.88,17.32"
+      "onde": "cesta@19.86,17.29"
      }
     }
    ],
@@ -595,15 +595,15 @@
    "objetos": [
     {
      "id": "objeto.mushroomgeneric1",
-     "onde": "mesa@19.79,16.94"
+     "onde": "mesa@19.79,16.98"
     },
     {
      "id": "objeto.gardenbasket_ground",
-     "onde": "mesa@19.88,17.32"
+     "onde": "mesa@19.86,17.29"
     },
     {
      "id": "objeto.mushroomgeneric4",
-     "onde": "cesta@19.88,17.32",
+     "onde": "cesta@19.86,17.29",
      "estado": "dentro da cesta",
      "dentro": "objeto.gardenbasket_ground"
     },
@@ -832,7 +832,7 @@
    "T": 6,
    "titulo": "médio · caveira no nome",
    "fala": "Depois de ler, o venenoso aparece como Cogumelo Venenoso, com caveira. Vale até para os já guardados.",
-   "lugar": "cenario.floresta:mesa do acampamento@19.31,16.98",
+   "lugar": "cenario.floresta:mesa do acampamento@19.42,17",
    "hora": [
     9.45,
     9.5
@@ -842,7 +842,7 @@
     {
      "acao": "Loot",
      "palavra": "venenoso",
-     "alvo": "cesta@19.88,17.32",
+     "alvo": "cesta@19.86,17.29",
      "pega": {
       "item": "objeto.mushroomgeneric1_hand",
       "mao": "L"
@@ -851,11 +851,11 @@
     {
      "acao": "Loot",
      "palavra": "guardados",
-     "alvo": "cesta@19.88,17.32",
+     "alvo": "cesta@19.86,17.29",
      "larga": {
       "item": "objeto.mushroomgeneric1_hand",
       "mao": "L",
-      "onde": "cesta@19.88,17.32"
+      "onde": "cesta@19.86,17.29"
      }
     }
    ],
@@ -877,17 +877,17 @@
    "objetos": [
     {
      "id": "objeto.gardenbasket_ground",
-     "onde": "mesa@19.88,17.32"
+     "onde": "mesa@19.86,17.29"
     },
     {
      "id": "objeto.mushroomgeneric4",
-     "onde": "cesta@19.88,17.32",
+     "onde": "cesta@19.86,17.29",
      "estado": "dentro da cesta",
      "dentro": "objeto.gardenbasket_ground"
     },
     {
      "id": "objeto.mushroomgeneric1",
-     "onde": "cesta@19.88,17.32",
+     "onde": "cesta@19.86,17.29",
      "estado": "dentro da cesta",
      "dentro": "objeto.gardenbasket_ground"
     },
@@ -1020,7 +1020,7 @@
      "alvo": "tigela@19.76,16.7"
     },
     {
-     "acao": "animacao.s_emotethumbsdown",
+     "acao": "animacao.s_emoteno",
      "palavra": "não",
      "alvo": "camera"
     }
@@ -1054,11 +1054,11 @@
     },
     {
      "id": "objeto.gardenbasket_ground",
-     "onde": "mesa@19.88,17.32"
+     "onde": "mesa@19.86,17.29"
     },
     {
      "id": "objeto.mushroomgeneric4",
-     "onde": "cesta@19.88,17.32",
+     "onde": "cesta@19.86,17.29",
      "estado": "dentro da cesta",
      "dentro": "objeto.gardenbasket_ground"
     },
@@ -1296,9 +1296,156 @@
   },
   {
    "T": 9,
+   "titulo": "extra · quem já começa sabendo",
+   "fala": "Quer começar já sabendo? Pegue a profissão Guarda Florestal. Ou um traço, característica do personagem: Herbalista ou Sobrevivencialista. Eles revelam cogumelo e baga com veneno.",
+   "lugar": "cenario.floresta:pé de azevinho, na beira da mata@26.6,23.7",
+   "hora": [
+    9.87,
+    9.92
+   ],
+   "luz": "9 h 52 → 9 h 55; sol baixo de lado, filtrado pela copa; só sombra 3D; neblina leve só no fundo (véu até 20%)",
+   "acoes": [
+    {
+     "acao": "Loot:low",
+     "palavra": "sabendo",
+     "alvo": "baga@26.7,24",
+     "pega": {
+      "item": "objeto.hollyberries_ground",
+      "mao": "L"
+     }
+    },
+    {
+     "acao": "animacao.s_idleeating1hand",
+     "palavra": "profissão",
+     "alvo": "-"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto: rosto, mãos e a baga; o pé de azevinho ao lado"
+   },
+   "objetos": [
+    {
+     "id": "objeto.hollyberries_ground",
+     "onde": "chão@26.7,24"
+    },
+    {
+     "id": "objeto.hollyberries_ground",
+     "onde": "chão@27.3,24.15"
+    },
+    {
+     "id": "vegetacao.arvore_americanholly_muda",
+     "onde": "chão@27.2,23.4"
+    },
+    {
+     "id": "vegetacao.d_generic_1_24",
+     "onde": "chão@29,23.2",
+     "estado": "ao fundo"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Pegue",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg",
+     "causa": "ambiente da mata de manhã, a tomada toda",
+     "ambiente": true
+    },
+    {
+     "id": "som.agricultura_e_pesca_bushes1_ogg",
+     "causa": "a mão afasta as folhas"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "cog-herbalista-fontes",
+     "cog-fruto-veneno"
+    ],
+    "conta": "sem conta"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "muda o lugar: do canteiro ao pé de azevinho, na beira da mata, com o cogumelo já guardado"
+   },
+   "passagem": null,
+   "fontes": [],
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "Guarda",
+      "onde": "modal",
+      "ve": "o ícone da profissão no jogo"
+     },
+     {
+      "palavra": "Herbalista",
+      "onde": "modal",
+      "ve": "o ícone do traço no jogo"
+     },
+     {
+      "palavra": "baga",
+      "onde": "cena",
+      "ve": "a baga de azevinho na mão dele",
+      "id": "objeto.hollyberries_ground"
+     }
+    ]
+   },
+   "termos": [
+    {
+     "termo": "traço",
+     "explica": "traço, característica do personagem",
+     "mostra": "modal"
+    },
+    {
+     "termo": "Herbalista",
+     "explica": "traço, característica do personagem",
+     "mostra": "modal"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 10,
    "titulo": "fecho · regra e envio",
    "fala": "Resumindo: leia a revista antes de comer cogumelo. Você arriscaria um? Manda pra quem já passou mal.",
-   "lugar": "cenario.floresta:mesa do acampamento@19.31,16.75",
+   "lugar": "cenario.floresta:mesa do acampamento@19.42,16.77",
    "hora": [
     9.95,
     10
@@ -1339,17 +1486,17 @@
    "objetos": [
     {
      "id": "objeto.gardenbasket_ground",
-     "onde": "mesa@19.88,17.32"
+     "onde": "mesa@19.86,17.29"
     },
     {
      "id": "objeto.mushroomgeneric4",
-     "onde": "cesta@19.88,17.32",
+     "onde": "cesta@19.86,17.29",
      "estado": "dentro da cesta",
      "dentro": "objeto.gardenbasket_ground"
     },
     {
      "id": "objeto.mushroomgeneric1",
-     "onde": "cesta@19.88,17.32",
+     "onde": "cesta@19.86,17.29",
      "estado": "dentro da cesta",
      "dentro": "objeto.gardenbasket_ground"
     },
@@ -1408,7 +1555,7 @@
    "derivados": [],
    "transicao": {
     "tipo": "corte",
-    "motivo": "muda o lugar: do canteiro à mesa, com a revista que acabou de reler na mão; o cogumelo da T8 já está na cesta e a salada foi afastada para dar lugar à revista"
+    "motivo": "muda o lugar: do pé de azevinho à mesa, com a revista que acabou de reler na mão; a baga já está guardada, o cogumelo da T8 já está na cesta e a salada foi afastada para dar lugar à revista"
    },
    "passagem": null,
    "fontes": [
