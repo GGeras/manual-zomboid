@@ -10,7 +10,7 @@ Etapas (padrão = todas, nesta ordem):
   final   logo (abertura, canto, cartão final) + áudio                     -> out/Video NN - Nome/video.mp4
   check   confere duração, áudio e quadros                                 (look.py)
   capa    quadro limpo da cena + título + gancho + logo                    -> capa.jpg
-  post    título e descrições para YouTube, Reels e TikTok + roteiro       -> instrucoes.txt
+  post    título, descrição e tags do YouTube, legendas do Reels e TikTok  -> instrucoes.txt, legendas.srt
 
 Entrada: epNN.ep.json (manifesto), epNN.cfg.js, epNN.js, narração em audio/.
 """
@@ -239,4 +239,5 @@ def st_post():
 
 ST = {'catalogo': st_catalogo, 'fatos': st_fatos, 'audio': st_audio, 'previa': st_previa, 'inspecao': st_inspecao, 'revisar': st_revisar, 'video': st_video, 'render': st_render, 'final': st_final, 'check': st_check, 'capa': st_capa, 'post': st_post}
 if stages == ['rascunho']: stages = ['fatos', 'audio', 'revisar', 'previa', 'video']   # 20/12: o portão (revisar) inclui a inspeção   # passo 1: conferir antes de gastar 25 min de render
+if 'post' in stages: run(sys.executable, 'pipeline/post.py', ep, '--conferir')   # 24/12: texto de publicação errado barra antes do render, não depois
 for s in stages: ST[s]()

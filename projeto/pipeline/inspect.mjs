@@ -90,7 +90,7 @@ await page.evaluate(async () => { const E = await import('./engine.js'), T3 = E.
   const sobe = o => { const a = []; for (let p = o; p; p = p.parent) a.push(p.uuid); return a; };
   const REP_FORA = /^(floors|blends|walls|fencing|roofs|walls_|location_|fixtures_doors|street_)/, MOV_FORA = /^(floors|blends|walls|fencing|f_bushes|e_|vegetation|lighting|carpentry_01_(8|9|1[0-5]))/;
   window.__portoes = () => { if (cv.style.visibility === 'hidden') return null; scene.updateMatrixWorld(true); cam.updateMatrixWorld();
-    const tom = window.__tomada || null, TIT = titulos(), MOD = dom(MODSEL), out = { tom: !!tom, cercas: Array.isArray(window.__cercas), plantas: Array.isArray(window.__plantas), cerca: [], planta: [], cabTit: [], quem: [], sprite: [], caminho: [] };
+    const tom = window.__tomada || null, TIT = titulos(), MOD = dom(MODSEL), out = { tom: !!tom, cercas: Array.isArray(window.__cercas), plantas: Array.isArray(window.__plantas), cerca: [], planta: [], cabTit: [], quem: [], sprite: [], caminho: [] }, vazadas = new Set();
     const fr = new T3.Frustum().setFromProjectionMatrix(new T3.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     const preso = o => { for (let p = o.parent; p; p = p.parent) { if (p.isBone || p.userData.semApoio || p.userData.sobreSprite) return true; if ((S && p === S.g) || (E.Z || []).some(z => z.g === p)) return true; } return false; };
     const bichos = [], itens = [], movs = [], rep = new Map();
@@ -101,7 +101,10 @@ await page.evaluate(async () => { const E = await import('./engine.js'), T3 = E.
       if (u.item && !preso(o)) { let sub = false; for (let p = o.parent; p; p = p.parent) if (p.userData.item) sub = true; if (sub) return; bb.setFromObject(o); if (bb.isEmpty()) return;
         const sz = bb.getSize(w), miudo = MIUDO.test(u.item) || Math.max(sz.x, sz.y, sz.z) < .3; if (!MIUDO.test(u.item) && sz.y > .05) itens.push({ n: u.item, b: bb.clone() });
         if (!miudo && fr.intersectsBox(bb)) rep.set('item ' + u.item, (rep.get('item ' + u.item) || 0) + 1); return; }
-      if (u.tile && !o.isInstancedMesh) { o.getWorldPosition(w); if (!REP_FORA.test(u.tile) && fr.containsPoint(w)) rep.set(u.tile, (rep.get(u.tile) || 0) + 1);
+      if (u.tile && !o.isInstancedMesh) { o.getWorldPosition(w);
+        // prateleira com vãos (cenarios.js prateleiraVazada, EP63): tábuas e colunas são UM móvel na conta de repetido
+        let vz = null; for (let p = o.parent; p; p = p.parent) if (p.userData.vazada) vz = p; if (vz) { if (vazadas.has(vz)) return; vazadas.add(vz); }
+        if (!REP_FORA.test(u.tile) && fr.containsPoint(w)) rep.set(u.tile, (rep.get(u.tile) || 0) + 1);
         if (o.isMesh && o.geometry && o.geometry.type === 'BoxGeometry' && !MOV_FORA.test(u.tile)) { bb.setFromObject(o); movs.push({ n: u.tile, b: bb.clone() }); } } });
     rep.forEach((n, k) => { if (n > 5) out.sprite.push({ k, n }); });
     const acao = b => tom && tom.bicho_acao && b.ids.includes(tom.bicho_acao), grande = b => b.box[3] - b.box[1] >= .07;

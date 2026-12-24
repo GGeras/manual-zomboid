@@ -1,4 +1,5 @@
 // Capas v3: cena 3D isolada (sem chão), fundo preto/branco para recorte por diferença (?c=07&bg=0|1)
+import './capas/roupa63.js';   // antes do engine: roupa do EP63
 import { THREE, PZ, scene, cam, setCam, frame, draw, pose, S, Z, light, puff, sparks, burst, hitFx, waves, gen, dust, strike, swoosh, flashAt, prop, box, U } from './engine.js';
 import { cena } from './tiles.js';
 import { fire, potAt, pot, FIRE as FIRE_, inHand, rain } from './sets.js';
@@ -58,6 +59,37 @@ const FRIDGE = prop(new THREE.Group());
 const CAN = prop(PZ.itemModel('gascan')); scene.add(CAN);
 const CAPA43_RY = +(new URLSearchParams(location.search).get('ry') ?? 3.0);
 const SC = {
+  // 63 A revista vale um nível (B42.22): roupa de ferreiro do vídeo (capas/roupa63.js), Martelo de Ferreiro do jogo erguido no clipe de forja do
+  // jogo (s_idlehammer_surface), Revista do jogo na mão esquerda na pega da leitura (s_read), bigorna no toco com a Sucata de Ferro, como no EP63
+  '63': async () => { const [x, z] = A(0, 0), cl = q.get('clip') || 's_idlehammer_surface'; await PZ.addClips(cl, 's_read'); window.__JOGO = true;   // pega do jogo no osso da mão (pose_jogo.json)
+    for (const c of ['ToolWeapon', 'RecipeResource']) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
+    const { montarSandbox } = await import('./cena.js'), { umaLuz, sombras } = await import('./cenarios.js');
+    const cat = Object.fromEntries((await (await fetch('./catalogo/catalogo.json')).json()).itens.map(i => [i.id, i]));
+    const N = (k, v) => +(q.get(k) ?? v), ry = N('ry', 1.57), d = N('d', .62), l = N('l', .08), bx = x + Math.sin(ry) * d + Math.cos(ry) * l, bz = z + Math.cos(ry) * d - Math.sin(ry) * l;
+    const obj = (uid, item, o = {}) => ({ uid, item, categoria: item.split('.')[0], x: 0, z: 0, andar: 0, rot: 0, w: 1, d: 1, ...o });
+    const M = await montarSandbox({ pisos: [], paredes: [], objetos: [obj('toco', 'vegetacao.e_stumps_JUMBOXXL_11'), obj('big', 'objeto.blacksmithanvil', { y: .465 }), obj('suc', 'objeto.ironscrap', { y: .94 })] }, cat, { x: bx - .5, z: bz - .5 });
+    const O = u => M.C.G.children.find(o => o.userData.uid === u), toco = O('toco'), big = O('big'), suc = O('suc'); // escala do jogo (1,5): objeto do mapa × ESC, como o personagem; base de cada um no topo do outro
+    const ESC = PZ.fatorJogo(), topo = o => { o.updateMatrixWorld(true); return new THREE.Box3().setFromObject(o).max.y; }, poeEm = (o, y) => { o.updateMatrixWorld(true); o.position.y += y - new THREE.Box3().setFromObject(o).min.y; };
+    toco.scale.multiply(new THREE.Vector3(.74, N('ty', .4), .8)).multiplyScalar(ESC); [big, suc].forEach(o => o.scale.multiplyScalar(ESC)); big.rotation.y += N('br', 0); poeEm(toco, 0); poeEm(big, topo(toco)); poeEm(suc, topo(big) - .003);
+    const W = THREE.Vector3, Qt = THREE.Quaternion, ESQ = ['Bip01_L_Clavicle', 'Bip01_L_UpperArm', 'Bip01_L_Forearm', 'Bip01_L_Hand', 'Bip01_Prop2', ...S.pz.order.filter ? S.pz.order.filter(n => /L_Finger/.test(n)) : []];
+    // malha dos lotes na referência 1,94: na mão (osso na escala 1,5 do jogo) entra ÷ 1,94, como o malhaMao do kit (martelo 0,38 m, revista aberta 0,34 m)
+    const mao = (n, osso) => { const me = PZ.propMesh(n), g = new THREE.Group(); g.add(me); me.material.side = THREE.DoubleSide; me.scale.multiplyScalar(1 / 1.94); PZ.attach(S, osso, g); g.visible = me.visible = true; return g; };
+    const mt = mao('smithinghammer', 'Bip01_Prop1'), rv = mao('magazine', 'Bip01_Prop2');
+    // braço esquerdo da leitura do jogo por cima do clipe de forja; só o pescoço e a cabeça viram para a câmera
+    const B = S.pz.bones; pose(S, { x, z, ry, clip: ['s_read', N('fr', 40), true] }); PZ.sync(S); const G = Object.fromEntries(ESQ.filter(n => B[n]).map(n => [n, [B[n].quaternion.clone(), B[n].position.clone()]]));
+    S.posClip = h => { if (q.get('esq') !== '0') for (const n in G) { B[n].quaternion.copy(G[n][0]); B[n].position.copy(G[n][1]); }
+      const vira = (o, k) => { h.g.updateMatrixWorld(true); const fr = new W(0, 0, 1).applyQuaternion(B.Bip01_Head.getWorldQuaternion(new Qt())), al = cam.getWorldDirection(new W()).negate(); al.y = N('ay', .1); al.normalize();
+        const g = new Qt().slerp(new Qt().setFromUnitVectors(fr.normalize(), al), k), w = o.getWorldQuaternion(new Qt()), pw = o.parent.getWorldQuaternion(new Qt()); o.quaternion.copy(pw.invert().multiply(g).multiply(w)); h.g.updateMatrixWorld(true); };
+      vira(B.Bip01_Neck, N('kn', .4)); vira(B.Bip01_Head, N('kh', .7)); };
+    fit([toco, big], .8);
+    pose(S, { x, z, ry, clip: [cl, N('f', 6), true] }); S.g.scale.setScalar(PZ.fatorJogo()); S.bat.visible = false; S.hammer.visible = false; if (S.pz.meshes.pack) S.pz.meshes.pack.visible = false; if (S.shadow) S.shadow.visible = false; PZ.apoiar(S, 0);
+    // revista pousada na palma: o centro dela vai para cima dos dedos e a página inclina para quem vê (gira o item, nunca o punho)
+    { PZ.sync(S); S.g.updateMatrixWorld(true); const pai = rv.parent, me = rv.children[0], wq = me.getWorldQuaternion(new Qt()), t = new Qt().setFromAxisAngle(new W(1, 0, 0).applyQuaternion(cam.quaternion), N('mi', .45));
+      const pq = me.parent.getWorldQuaternion(new Qt()); me.quaternion.copy(pq.invert().multiply(t).multiply(wq)); rv.updateMatrixWorld(true);
+      const c = new THREE.Box3().setFromObject(rv, true).getCenter(new W()), m = B.Bip01_L_Hand.getWorldPosition(new W()), alvo = m.add(new W(N('mx', .02), N('my', .14), N('mz', -.02)));
+      const p = rv.getWorldPosition(new W()).add(alvo.sub(c)); rv.position.copy(pai.worldToLocal(p)); rv.updateMatrixWorld(true); }
+    umaLuz(M.C.G); sombras(M.C.G); sombras(S.g); umaLuz(S.g);
+    fit([toco, big, S], N('fill', .95)); },
   // 62 Flexão não dá fôlego (B42.22): flexão do jogo (s_pushup_loop) no Colchonete de Ginástica do jogo, rosto para a câmera, Haltere do jogo no
   // chão à frente; roupa de treino do vídeo (EP.visual no capa3d.html). Mão e colchonete como no EP62: corpo na escala do jogo, colchonete rente ao chão
   '62': async () => { const cl = 's_pushup_loop'; await PZ.addClips(cl);

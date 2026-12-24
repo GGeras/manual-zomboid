@@ -38,6 +38,8 @@
 //                               (referencial do carro; dirigir fora), > 3 cm dos dois lados de parede do jogo (vão transparente fora) ou de zumbi/outro personagem
 //   GIRO SEM PASSO (P18)        2+ giros (> 25°) em sentidos opostos em 2 s sem o corpo andar 15 cm; clipe Look em pé
 //   MÃO NO ROSTO (P19)          mão a < 20 cm do centro da cabeça (≈ 8 cm da pele) ou item da mão a < 18 cm, fora de comer, beber, ler e enxugar
+//   CABEÇA AOS TRANCOS (P37)   EP ≥ 63: o giro da cabeça muda > 7° por quadro de um quadro para o outro (liga/desliga de regra, dobra seca do tronco)
+//   QUADRIL AOS TRANCOS (P37)  EP ≥ 63: a altura da pelve muda de velocidade > 2,5 cm por quadro (troca do pé de apoio, mistura seca)
 //   ZUMBI COLADO (P22)          zumbi a < 0,8 m por > 15 quadros sem atacar
 //   DESLIZE (bicho) (O8)        nenhum pé apoiado do bicho fica parado (todos andam > 2 cm por quadro) com o corpo andando
 //   BICHO SURGIU (O8)           bicho aparece dentro do quadro depois do 1º quadro da tomada, ou pula > 0,5 m num quadro
@@ -265,7 +267,10 @@ r = await p.evaluate(async ([a0, a1, SEMDES, ENC]) => { const E = await import('
           if (!a && al.ponto) a = al.ponto; if (!a && o) a = W(o); q.alvo = a;
           // caixa do objeto do alvo: corpo dentro (P3), lado de uso do móvel (P4), parede (P26)
           const key = tom.T + '|' + (al.uuid || '') + '|' + (al.ponto || []).join(','); if (!ALVO.has(key)) ALVO.set(key, achaAlvo(al)); const ob = ALVO.get(key);
-          if (ob && vis(ob)) { bb.setFromObject(ob); if (!bb.isEmpty()) { const ti = tileDe(ob), tn = ti ? ti.userData.tile : '';
+          if (ob && vis(ob)) { bb.setFromObject(ob);
+            // móvel de 2+ ladrilhos (tiles.js junto): vale a caixa 3D do jogo, não o desenho em pé que passa 1 m além dela (EP63, 23/12)
+            { const cj = []; ob.traverse(m => { if (m.isMesh && m.userData.caixaJogo && /^Box|^Ext/.test(m.geometry.type)) cj.push(m); }); if (cj.length) { bb.makeEmpty(); const b1 = bb.clone(); cj.forEach(m => { m.geometry.boundingBox || m.geometry.computeBoundingBox(); b1.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld); bb.union(b1); }); } }
+            if (!bb.isEmpty()) { const ti = tileDe(ob), tn = ti ? ti.userData.tile : '';
             q.ab = { min: AR3(bb.min), max: AR3(bb.max), nome: ob.userData.item || tn || ob.name || 'objeto', movel: !!(ti && (typeof ti.userData.h === 'number' || ti.userData.m3d) && !/^(floors|blends|walls|fencing|vegetation|e_|f_bushes|lighting)/.test(tn)),
               parede: /^(walls|fixtures_doors|fixtures_windows|doors|windows)/.test(tn) };
             bb2.copy(bb).expandByScalar(-.02); q.dentro = bb2.isEmpty() ? [] : CORPO.filter(n => B[n] && bb2.containsPoint(V().fromArray(g(n)))); } } } }
@@ -607,6 +612,16 @@ for (const bk of bnd) { const i = idx(bk); if (i < 2) continue; const u = R[i - 
     (q.zs || []).forEach(z => { if (Math.hypot(z.pel[0] - q.p[0], z.pel[2] - q.p[2]) < .3 && Math.abs(z.pel[1] - q.p[1]) < .5) mk.push([`${Tde(q.k)}|zumbi`, i, 1]); }); });
   runs(mk).forEach((a, key) => a.forEach(x => { const [T, n] = key.split('|');
     add(R[x.i0].t, R[x.i1].t, `PERSONAGEM ATRAVESSANDO OBJETO: T${T} corpo dentro de ${n === 'zumbi' ? 'um zumbi (pelves a < 30 cm) (> 3 cm)' : /^outro personagem/.test(n) ? n : n + ' (> 3 cm)'}`, +T); })); }
+// CABEÇA E QUADRIL AOS TRANCOS (P37, Bruno 24/12, EP63): aceleração do giro da cabeça no mundo e da altura da pelve, dentro da tomada. O SALTO mede posição e não via a cabeça girar 47° num quadro
+if (+ep >= 63) { const eixos = m => m.map(v => { const n = Math.hypot(...v) || 1; return v.map(x => x / n); });
+  // giro de a para b no mundo, em graus por eixo (parte antissimétrica de b·aᵀ; exato para giro pequeno, bastante até ~40°)
+  const giro = (a, b) => { const M = (i, j) => b[0][i] * a[0][j] + b[1][i] * a[1][j] + b[2][i] * a[2][j], v = [M(2, 1) - M(1, 2), M(0, 2) - M(2, 0), M(1, 0) - M(0, 1)].map(x => x / 2), s = Math.hypot(...v), c = (M(0, 0) + M(1, 1) + M(2, 2) - 1) / 2, g = Math.atan2(s, c) * 180 / Math.PI; return s < 1e-9 ? [0, 0, 0] : v.map(x => x / s * g); };
+  const pc = {}, pq = {}; for (let i = 2; i < R.length; i++) { const a = R[i - 2], b = R[i - 1], c = R[i]; if (![a, b, c].every(q => P(q) && q.cab && q.p) || c.k - a.k !== 2 || Tde(a.k) !== Tde(c.k)) continue; const T = Tde(c.k);
+    const [A, B, C] = [a, b, c].map(q => eixos(q.cab)), u = giro(A, B), v = giro(B, C), g = Math.hypot(v[0] - u[0], v[1] - u[1], v[2] - u[2]), y = Math.abs(c.p[1] - 2 * b.p[1] + a.p[1]) * 100;
+    if (g > 7) (pc[T] ??= []).push([i, g]); if (y > 2.5) (pq[T] ??= []).push([i, y]); }
+  const diz = (o, m) => Object.entries(o).forEach(([T, l]) => { const x = l.reduce((p, q) => q[1] > p[1] ? q : p); add(R[l[0][0]].t, R[l[l.length - 1][0]].t, m(T, x, l.length), +T); });
+  diz(pc, (T, x, n) => `CABEÇA AOS TRANCOS: T${T} o giro da cabeça muda ${Math.round(x[1])}° num quadro em ${f1(R[x[0]].t)} s, ${n} quadro(s) (máx 7°; regra que liga de uma vez ou tronco que dobra seco)`);
+  diz(pq, (T, x, n) => `QUADRIL AOS TRANCOS: T${T} a altura da pelve pula ${f1(x[1])} cm num quadro em ${f1(R[x[0]].t)} s, ${n} quadro(s) (máx 2,5 cm)`); }
 // GIRO SEM PASSO (P18): 2+ giros em sentidos opostos em 2 s sem andar; clipe Look em pé
 { const yaw = q => Math.atan2(q.raiz[0], q.raiz[2]) * 180 / Math.PI, ev = [];
   for (const pl of planos) { const Q = []; for (let i = pl.i0; i <= pl.i1; i++) if (P(R[i]) && R[i].raiz) Q.push(i); let ac = null;
@@ -789,7 +804,9 @@ else {
 const ACE = MAN.aceitos || [], CAM_EXC = null;
 // TESTE 0,8 (P12): os saltos isolados também reprovam, com o prefixo
 if (T08) isolado.forEach(x => add(x.t, x.t, `SALTOS: pose ${f1(x.pose)} cm num quadro isolado (máx 5 cm)`, Tde(Math.round(x.t * 30))));
-G.forEach(w => { if (T08) w.m = 'TESTE 0,8: ' + w.m; const ac = ACE.find(([a, b, ini]) => (a == null || w.t0 >= a - .05) && (b == null || w.t1 <= b + .05) && w.m.startsWith(ini));
+// a exceção declarada vale também no teste 0,8: a mesma tomada, com o tempo encolhido e sem o prefixo na comparação (EP63 24/12: golpe de martelo já aceito voltava como erro)
+const OFF08 = r.falas && r.falas.length ? (r.falas[0] + 3) / 30 : 0, enc = x => T08 && x > OFF08 ? OFF08 + (x - OFF08) * .8 : x, FOLGA = T08 ? .5 : .05;
+G.forEach(w => { const m0 = w.m; if (T08) w.m = 'TESTE 0,8: ' + w.m; const ac = ACE.find(([a, b, ini]) => (a == null || w.t0 >= enc(a) - FOLGA) && (b == null || w.t1 <= enc(b) + FOLGA) && m0.startsWith(ini));
   const ce = !ac && CAM_EXC && CAM_EXC.test(w.m) && TOM && TOM[w.T] && TOM[w.T].camera && TOM[w.T].camera.excecao;
   w.nivel = ac || ce ? 'ACEITO' : 'ERRO'; if (ac) w.m += `  [aceito: ${ac[3]}]`; else if (ce) w.m += `  [aceito: camera.excecao T${w.T}: ${ce}]`; });
 G.sort((a, b) => a.t0 - b.t0);

@@ -447,12 +447,16 @@ await page.evaluate(async CFG => {
       if (ob.isSkinnedMesh || vivo(ob) || a.im !== b.im || a.gv !== b.gv || a.mat !== b.mat || a.op !== b.op || a.e.some((x, k) => Math.abs(x - b.e[k]) > 1e-5)) anda.add(ob); });
     e0.forEach((a, ob) => { if (!e1.has(ob) && a.v) muda.add(ob); });
     [...muda].forEach(ob => { if (vivo(ob)) { muda.delete(ob); anda.add(ob); } });
-    const cs = [...anda].filter(x => x.castShadow); cs.forEach(x => { x.castShadow = false; });
+    // a sombra da folhagem que balança (mundo.js, EP >= 63) se mexe de propósito, igual à planta: sai da conta junto com ela (EP63, 23/12)
+    const folha = []; scene.traverseVisible(x => { if (x.isMesh && x.castShadow && !anda.has(x) && VENTO.test(nomesF(x) + ' ' + nome(x))) folha.push(x); });
+    const cs = [...anda].filter(x => x.castShadow).concat(folha);
+    // luz da janela com a folhagem ao vento (mundo.js): se mexe de propósito; fora das duas imagens
+    const lj = []; scene.traverseVisible(x => { if (x.userData && x.userData.luzViva) lj.push(x); }); lj.forEach(x => { x.visible = false; }); cs.forEach(x => { x.castShadow = false; });
     let A, B, I0, I1; const mv = new Uint8Array(N);
     try { desenha(); B = lerTela(); I1 = passeId(); const soB = new Set([...anda].filter(x => seen(x))); if (soB.size) { const M = passeId(null, soB); for (let p = 0; p < N; p++) if (M.ids[p]) mv[p] = 1; }
-      await window.__seek(o.t); repoe(s0); scene.updateMatrixWorld(true); cs.forEach(x => { x.castShadow = false; });
+      await window.__seek(o.t); repoe(s0); scene.updateMatrixWorld(true); cs.forEach(x => { x.castShadow = false; }); lj.forEach(x => { x.visible = false; });
       desenha(); A = lerTela(); I0 = passeId(); const soA = new Set([...anda].filter(x => seen(x))); if (soA.size) { const M = passeId(null, soA); for (let p = 0; p < N; p++) if (M.ids[p]) mv[p] = 1; } }
-    finally { cs.forEach(x => { x.castShadow = true; }); desenha(); }
+    finally { cs.forEach(x => { x.castShadow = true; }); lj.forEach(x => { x.visible = true; }); desenha(); }
     const fl = (Ix, set) => { const f = new Uint8Array(Ix.lista.length); Ix.lista.forEach((x, k) => { if (x && set.has(x)) f[k] = 1; }); return f; };
     const a0 = fl(I0, anda), a1 = fl(I1, anda); for (let p = 0; p < N; p++) if (a0[I0.ids[p]] || a1[I1.ids[p]]) mv[p] = 1;
     const mvD = dilata(mv, 2);
