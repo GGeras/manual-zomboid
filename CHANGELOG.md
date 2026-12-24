@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-24 · bruno (Claude) · EP66 (carnes no freezer), da pauta à prévia: roteiro v2 (13 falas, 70 s de voz provisória), cozinha da casa do subúrbio rearrumada, freezer que abre com a pilha de carne, queda de energia, zumbi na janela e modais no tempo da fala.
 - 2026-12-24 · bruno (Claude) · EP64, final: voz do Tygas (ElevenLabs, uma geração pedida pelo Bruno); neblina com volume e feixes de sol (`projeto/nevoa.js`), objetos na medida real do corpo (`tamanhoReal` em `tomada.js`), manchas de sol no chão e capa v5 (grupo COMIDA).
 - 2026-12-24 · bruno (Claude) · Regra T22: traço citado leva os pontos ao lado (−N vermelho custa, +N verde devolve): `Q.traco`, portão `TRAÇO SEM PONTOS`, fato `cog-tracos-pontos`. EP64: mão encosta no item do chão e item preso nos dedos (`firme.js`).
 - 2026-12-24 · bruno (Claude) · EP64: tomada nova no fim com quem já começa sabendo do veneno (Guarda Florestal, Herbalista, Sobrevivencialista), que vale também para as bagas (fato `cog-fruto-veneno`); cabeça e braços firmes, na pose do jogo (`projeto/firme.js`), sem os giros bruscos do kit.

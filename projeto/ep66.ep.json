@@ -17,7 +17,7 @@
    {
     "ate": {
      "f": 5,
-     "dt": 3.81
+     "dt": 4.07
     },
     "fin": 0.8,
     "fout": 0.15
@@ -41,19 +41,19 @@
   ]
  ],
  "pausas": [
-  1.2,
+  1.1,
   0.8,
   1.2,
-  0.8,
-  0.8,
+  0.7,
+  0.7,
   1.2,
   0.8,
   0.8,
   0.8,
-  0.8,
+  0.9,
   1.2,
-  0.8,
-  0.8
+  0.5,
+  0.5
  ],
  "fatos": [
   "est-estados",
@@ -66,7 +66,7 @@
   "movel-appliances-refrigeration-01-0",
   "est-freezer-em-cima"
  ],
- "roteiro": "[curioso] Seu freezer tem quarenta carnes. Se a energia cair, todas apodrecem em pouco mais de quatro dias.\n\n[calmo] Primeiro, o básico: a carne envelhece. Vai de Fresco a Não Fresco e termina Podre.\nFora da geladeira, a Carne Bovina fica fresca por dois dias. Com quatro, está podre.\n\n[confiante] Para parar isso, guarde a carne no freezer, a parte de cima da geladeira.\nEm quatro horas, ela congela e para de envelhecer.\nSó que o freezer precisa de energia. No modo de jogo Apocalipse, ela acaba entre os dias catorze e trinta.\n\n[sério] Agora, o detalhe. Sem energia, a carne descongela em uma hora e meia e volta a envelhecer.\nE congelar não rejuvenesce: ela continua com a idade que tinha.\nA que entrou fresca dura até quatro dias. A quase podre estraga primeiro.\n\n[confiante] Então, congele a carne ainda fresca. Sem energia, coma a carne do freezer primeiro.\nE guarde batata. Fora da geladeira, só apodrece em duzentos e oitenta dias.\n\n[animado] Resumindo: congele a carne fresca e guarde batata.\nQuantas carnes você já perdeu? Manda pra quem só estoca carne.",
+ "roteiro": "[curioso] Seu freezer tem quarenta carnes. Se a energia cair, todas apodrecem em pouco mais de quatro dias.\n\n[calmo] Primeiro: a carne envelhece. Vai de Fresco a Não Fresco e termina Podre, conforme os dias passam.\nFora da geladeira, a Carne Bovina fica fresca por dois dias. Com quatro, está podre.\n\n[confiante] Então guarde a carne no freezer, a parte de cima da geladeira.\nEm quatro horas, ela congela e para de envelhecer.\nMas o freezer precisa de energia. No modo Apocalipse, ela acaba entre os dias catorze e trinta da partida.\n\n[sério] O detalhe: sem energia, a carne descongela em uma hora e meia. E volta a envelhecer de onde parou.\nCongelar não rejuvenesce: ela continua com a idade que tinha.\nA que entrou fresca dura até quatro dias. A quase podre estraga primeiro.\n\n[confiante] Por isso, sem energia, coma primeiro a carne do freezer.\nE guarde batata. Fora da geladeira, só apodrece em duzentos e oitenta dias.\n\n[animado] Resumindo: congele a carne fresca e guarde batata antes da energia acabar.\nQuantas carnes você já perdeu? Manda pra quem só estoca carne.",
  "post": {
   "titulo": "Como estocar carne antes do corte de energia (B42)",
   "gancho": "Sem energia, 40 carnes do freezer apodrecem em pouco mais de 4 dias.",
@@ -268,26 +268,8 @@
    "é o ar frio que escorre do freezer aberto, na frente da geladeira"
   ],
   [
-   9.8,
-   14,
-   "PERSONAGEM MAIS ESCURO QUE O FUNDO",
-   "por 2 a 8% abaixo do limite: o retângulo medido pega a bermuda escura, a estante preta e o armário marrom atrás dele; rosto e camisa são o ponto claro, e mais luz estouraria a pele (máx 240)"
-  ],
-  [
-   17,
-   20,
-   "PERSONAGEM MAIS ESCURO QUE O FUNDO",
-   "por 2 a 8% abaixo do limite: o retângulo medido pega a bermuda escura, a estante preta e o armário marrom atrás dele; rosto e camisa são o ponto claro, e mais luz estouraria a pele (máx 240)"
-  ],
-  [
-   29.5,
-   32.2,
-   "PERSONAGEM MAIS ESCURO QUE O FUNDO",
-   "por 2 a 8% abaixo do limite: o retângulo medido pega a bermuda escura, a estante preta e o armário marrom atrás dele; rosto e camisa são o ponto claro, e mais luz estouraria a pele (máx 240)"
-  ],
-  [
-   50.9,
-   51.5,
+   null,
+   null,
    "PERSONAGEM MAIS ESCURO QUE O FUNDO",
    "por 2 a 8% abaixo do limite: o retângulo medido pega a bermuda escura, a estante preta e o armário marrom atrás dele; rosto e camisa são o ponto claro, e mais luz estouraria a pele (máx 240)"
   ]

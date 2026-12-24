@@ -22,7 +22,7 @@ delete CENA.clima; delete CENA.camera; CENA.encaixe = true;   // câmera do epis
 CENA.pisos.forEach(p => { if (p.tex === 'grama_seca') p.tex = 'grama'; });
 for (let x = -14; x < 34; x++) for (let z = -14; z < 44; z++) if (x < 0 || z < 0 || z > 29) CENA.pisos.push({ x, z, andar: 0, tex: 'grama' });   // o terreno passa do fim do mapa: sem canto vazio no alto do quadro
 // saem os móveis da parede sul (de costas para a câmera), a neve e a pá; a cozinha volta arrumada nas paredes norte e oeste
-const SAI = ['g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7', 'g8', 'g9', 'g10', 'g11', 'g12', 'g13', 'g14', 'g15', 'g16', 'g34', 'g50', 'g57', 'g79', 'g20', 'g26', 'g28', 'g36', 'g42', 'g68'];   // g79: azevinho encostado na janela, virava um bloco escuro atrás da parede norte
+const SAI = ['g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7', 'g8', 'g9', 'g10', 'g11', 'g12', 'g13', 'g14', 'g15', 'g16', 'g34', 'g50', 'g57', 'g79', 'g38', 'g20', 'g26', 'g28', 'g36', 'g42', 'g68'];   // g79: azevinho encostado na janela, virava um bloco escuro atrás da parede norte
 CENA.objetos = CENA.objetos.filter(o => !/^(animal|personagem|zumbi)\./.test(o.item) && !/snow|neve/i.test(o.item) && !SAI.includes(o.uid)); CENA.objetos.forEach(o => { if (o.uid === 'g35') { o.x = 15; o.z = 18; } if (o.uid === 'g60') { o.x = 11; o.z = 23; } if (o.uid === 'g61') { o.x = 6; o.z = 23; } });
 // parede do lado da câmera cortada a 0,42 m, como no jogo (A15); por dentro, a cozinha tem a mesma parede bege do jogo no oeste e no norte (com vão de janela)
 CENA.paredes.forEach(p => { if ((p.lado === 'n' && p.z === 21) || (p.lado === 'o' && (p.x === 13 || p.x === 17) && p.z >= 17)) p.corte = .42; if ((p.lado === 'o' && p.x === 6 && p.z >= 17) || (p.lado === 'n' && p.z === 17 && p.x <= 12)) p.tex = 'bege'; });
@@ -30,7 +30,7 @@ const novo = (uid, item, x, z, o = {}) => CENA.objetos.push({ uid, item, categor
 [['f_bushes_1_75', 4.1, 19.6], ['d_plants_1_57', 4.6, 16.9], ['f_bushes_1_101', 3.3, 17.4], ['d_plants_1_20', 4.4, 18.9], ['f_bushes_1_68', 2.6, 18.6], ['d_plants_1_51', 3.5, 20.6], ['d_plants_1_60', 5, 21.4], ['f_bushes_1_99', 3, 15.4], ['d_generic_1_38', 4.3, 14.2], ['d_plants_1_32', 2.2, 16.6], ['d_plants_1_38', 6.6, 22.3], ['f_bushes_1_99', 7.4, 23.4], ['d_plants_1_57', 11.4, 22.6], ['d_generic_1_32', 12.6, 23.2]]
   .forEach(([n, x, z], i) => novo('mato' + i, 'vegetacao.' + n, x, z));
 
-novo('tapete', 'movel.floors_rugs_01_27', 9, 18);   // centro da cozinha
+novo('tapete', 'movel.floors_rugs_01_16', 9, 18);   // centro da cozinha
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 });
 const P = (x, z, y = 0) => new THREE.Vector3(X0 + x + .5, y, Z0 + z + .5);   // o mapa centra o objeto no ladrilho (+.5)
 const C = MAPA.C;
@@ -87,13 +87,13 @@ poeItem('f_carne', 'beef', 7.45, 19.95, T_MESA, 75); [[7.8, 19.82], [7.92, 20.02
 poeItem('b_boa', 'beef', 7.14, 17.0, T_BANC, 75); poeItem('b_quase', 'beef', 7.45, 17.0, T_BANC, 110); poeItem('b_podre', 'beefrotten', 7.45, 17.0, T_BANC, 110);
 poeItem('b_uso', 'beef', 6.84, 17.0, T_BANC + .02, 95);   // a carne que ele tirou na T9, já na tábua
 // caixote de batata
-const CX = [10.75, 17.02]; poeItem('caixote', 'producebox_large', ...CX, 0, 0, { fixo: 1 }); poeItem('caixote2', 'producebox_medium', 11.18, 16.9, 0, 0, { fixo: 1 }); { const b = new THREE.Box3().setFromObject(ITENS.caixote, true), topo = b.max.y; [[-.08, -.05], [.08, -.05], [-.08, .05], [.08, .05], [0, 0]].forEach(([dx, dz], i) => { const g = poeItem('bat' + i, 'potato_ground', CX[0] + dx, CX[1] + dz, topo - .09 + (i > 3 ? .06 : 0), i * 53, { fixo: 1 }); g.userData.dentro = 'producebox_large'; g.userData.semApoio = 'dentro do caixote'; }); window.__TOPO_CX = topo; const g = poeItem('batnova', 'potato_ground', CX[0] - .03, CX[1] + .03, topo - .01, 30); g.userData.dentro = 'producebox_large'; g.userData.semApoio = 'dentro do caixote'; }
+const CX = [10.75, 17.02]; poeItem('caixote', 'producebox_large', ...CX, 0, 0, { fixo: 1 }); poeItem('caixote2', 'producebox_medium', 11.18, 16.9, 0, 0, { fixo: 1 }); { const b = new THREE.Box3().setFromObject(ITENS.caixote, true), topo = b.max.y; [[-.09, -.09], [.02, -.1], [.1, -.05], [-.1, .02], [.09, .06], [-.05, .1], [0, 0], [.03, .05]].forEach(([dx, dz], i) => { const g = poeItem('bat' + i, 'potato_ground', CX[0] + dx, CX[1] + dz, topo - .05 + (i > 5 ? .05 : 0), i * 53, { fixo: 1 }); g.userData.dentro = 'producebox_large'; g.userData.semApoio = 'dentro do caixote'; }); window.__TOPO_CX = topo; const g = poeItem('batnova', 'potato_ground', CX[0] - .03, CX[1] + .03, topo - .01, 30); g.userData.dentro = 'producebox_large'; g.userData.semApoio = 'dentro do caixote'; }
 // luminária: acesa até "acaba"
 const LUMI = poeItem('lamp', 'lamp', 6.05, 16.88, T_BANC, 30, { tam: .42, fixo: 1 }); LUMI.userData.item = 'lamp';
 // o que enche a cozinha e ninguém comenta (Bruno, 24/12)
 const naEstante = ([u, m, x, z, y, g]) => { const o = poeItem(u, m, x, z, y, g, { fixo: 1 }); if (!o) return; o.userData.dentro = 'furniture_shelving_01_26'; if (y === T_ALTO) o.userData.semApoio = 'tábua de cima medida (1,62 m); a sonda só conhece o topo dos postes (1,87 m)'; };
 [['e0', 'jarfoodtomatoes_ground', 6.24, 19.0, T_EST, 20], ['e1', 'canclosedsoup', 6.24, 19.18, T_EST, 90], ['e2', 'specimen_octopus', 6.2, 19.42, T_EST, 90], ['e3', 'cookiejar', 6.16, 19.7, T_EST, 60], ['e4', 'canclosedcorn', 6.24, 19.92, T_EST, 120], ['e5', 'canclosedpeas', 6.24, 20.06, T_EST, 70], ['e6', 'jarfoodcarrots_ground', 6.24, 20.22, T_EST, 10], ['e7', 'cereal2', 5.96, 19.14, T_EST, 88], ['e8', 'cereal4', 5.96, 19.5, T_EST, 94], ['e9', 'whiskeybottle', 5.96, 20.04, T_EST, 0], ['e10', 'flour', 5.96, 20.3, T_EST, 80],
-   ['e12', 'cancloseddogfood', 6.24, 19.42, T_BAIXO, 40], ['e13', 'cooler_ground', 6.08, 19.78, T_BAIXO, 90], ['e14', 'trapmouse', 6.22, 20.22, T_BAIXO, 80], ['e15', 'canclosedchilli', 6.24, 20.42, T_BAIXO, 30],
+   ['e13', 'cooler_ground', 6.08, 19.78, T_BAIXO, 90], ['e14', 'trapmouse', 6.22, 20.22, T_BAIXO, 80], ['e15', 'canclosedchilli', 6.24, 20.42, T_BAIXO, 30],
   ['e16', 'plushabug', 6.18, 19.1, T_ALTO, 90], ['e17', 'hominid_skull', 6.12, 19.44, T_ALTO, 90], ['e18', 'specimen_butterflies', 6.0, 19.8, T_ALTO, 90], ['e19', 'megaphone', 6.12, 20.14, T_ALTO, 60], ['e20', 'saucepan_world', 6.1, 20.46, T_ALTO, 50]].forEach(naEstante);
 [['d_tabua', 'cuttingboard_wood_ground', 6.66, 16.96, T_BANC, 10], ['d_sal', 'salt', 7.42, 16.68, T_BANC, 30], ['d_pim', 'pepper', 7.54, 16.68, T_BANC, 10], ['d_azeite', 'oilolive_ground', 7.04, 16.68, T_BANC, 20], ['d_vinagre', 'vinegar', 7.18, 16.68, T_BANC, 50], ['d_caneca', 'mugblue', 6.16, 17.06, T_BANC, 140], ['d_radio', 'radioblue_ground', 8.12, 16.72, T_BANC, 10], ['d_guard', 'papernapkins_ground', 8.4, 16.7, T_BANC, 5], ['d_pote', 'jarfoodbellpeppers_ground', 7.88, 16.68, T_BANC, 0], ['d_pote2', 'jarfoodeggplants_ground', 7.72, 16.68, T_BANC, 40], ['d_pano', 'dishtowel', 7.84, 17.08, T_BANC, 5],
   ['d_urso', 'toybear_crafted_cotton', 8.76, 16.86, T_GELA, 8], ['d_cereal', 'cereal', 9.28, 16.82, T_GELA, 12], ['d_lanche', 'lunchbox_ground', 9.02, 16.84, T_GELA, 0], ['d_ovos', 'eggcarton', 8.12, 17.07, T_BANC, 80], ['d_pao', 'bread', 8.66, 19.5, T_MESA, 80], ['d_timer', 'timer', 8.36, 16.88, T_BANC, 40], ['d_abac', 'pineapple_ground', 8.66, 19.98, T_MESA, 0],
@@ -106,12 +106,12 @@ umaLuz(C.G); sombras(C.G); sombras(S.g); umaLuz(S.g);
 mundoDoJogo(C.G, CENA.objetos, catalogo); cenario(C.G); luz({ estacao: 'verão' });
 // luz da luminária e de dentro do freezer (só com energia)
 const pl = (cor, fonte, p, dist) => { const l = new THREE.PointLight(cor, 0, dist, 1.2); l.userData.fonte = fonte; l.position.copy(p); scene.add(l); return l; };
-const L_LUMI = pl('#ffcf8a', 'luminaria', P(6.15, 17.02, T_BANC + .42), 5.2), L_FREE = pl('#cfeaff', 'lampada do freezer', P(9, 17.05, Y1 - .12), 1.5);
+const L_LUMI = pl('#ffcf8a', 'luminaria', P(6.15, 17.02, T_BANC + .42), 8), L_FREE = pl('#cfeaff', 'lampada do freezer', P(9, 17.05, Y1 - .12), 1.5);
 { const b = new THREE.Mesh(new THREE.SphereGeometry(.022, 8, 6), new THREE.MeshBasicMaterial({ color: '#f4fbff' })); b.userData.uid = 'lampada_freezer'; b.userData.item = 'lampada_freezer'; b.userData.semApoio = 'presa no teto do freezer'; b.position.copy(P(9, 16.95, Y1 - .065)); scene.add(b); }
 const HALO = new THREE.Sprite(new THREE.SpriteMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,220,150,.9)'); g.addColorStop(1, 'rgba(255,200,110,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); HALO.position.copy(P(6.06, 16.9, T_BANC + .33)); HALO.scale.setScalar(.6); HALO.userData.uid = 'efeito.luz_luminaria'; scene.add(HALO);
-const energia = (k, aberto = 0) => { L_LUMI.intensity = 4.2 * k; L_FREE.intensity = .8 * k * aberto; HALO.material.opacity = .75 * k; HALO.visible = k > .01; };
+const energia = (k, aberto = 0) => { L_LUMI.intensity = 5.6 * k; L_FREE.intensity = .8 * k * aberto; HALO.material.opacity = .75 * k; HALO.visible = k > .01; DENTRO.forEach(o => { o.material.color.set('#dfe9ee').multiplyScalar(.42 + .58 * k); }); };
 const ZB = await zumbiDoTraje('Bathrobe', scene); umaLuz(ZB.g); sombras(ZB.g); ZB.g.traverse(o => [].concat(o.material || []).forEach(m => m.color && m.color.multiplyScalar(1.7))); ZB.g.visible = false;
-const zumbiFora = (lf, z0, z1) => { ZB.g.visible = true; zumbiAnda(ZB, P(5.08, z0), P(5.08, z1), lf, .02); };
+const zumbiFora = (lf, z0, z1, x = 5.08) => { ZB.g.visible = true; zumbiAnda(ZB, P(x, z0), P(x, z1), lf, .02); };
 
 // ---------- pontos ----------
 const FRENTE = Math.PI / 4, LESTE = Math.PI / 2, { fechado: FE, medio: ME, aberto: AB } = PLANO;
@@ -136,12 +136,12 @@ const olha = (lf, p, qs, mais = []) => { const cam = p.clone().add(new THREE.Vec
 const PARADO = [0, 's_idle', { loop: true }];
 // o que fica em cada lugar de T a T: nada some porque a ação mudou de lugar
 const MESA1 = ['m_fresca', 'm_media', 'm_podre'], FIM = ['f_carne', 'f_bat0', 'f_bat1', 'f_bat2'], BANCA = ['b_boa', 'b_quase', 'b_podre', 'b_uso'], ANDA = [...MESA1, ...FIM, ...BANCA, 'batnova'];
-let ABRE = 0, FRIO = 0, PINGA = null;
+let ABRE = 0, FRIO = 0, PINGA = null, MOFO = -1;
 const cena = (k, { menos = [], mais = [], carnes = 15 } = {}) => { const v = [...(k <= 5 ? MESA1 : []), ...(k >= 6 ? ['b_boa'] : []), ...(k === 7 || k === 8 ? ['b_quase'] : []), ...(k >= 9 ? ['b_podre'] : []), ...(k >= 6 ? FIM : []), ...(k >= 10 ? ['b_uso'] : []), ...(k > 10 ? ['batnova'] : []), ...mais].filter(u => !menos.includes(u)); ANDA.forEach(u => { ITENS[u].visible = v.includes(u); }); CARNES.forEach((g, i) => { g.visible = ABRE > 0 && i < carnes; }); };
 const freezer = (graus, k) => { ABRE = graus; porta(graus); energia(k, sm(graus / 90)); FRIO = graus > 60 ? k : 0; };
 
 const A_CX = naMao('s_lootlow', E_CX, R_CX, 'R', 0, -.05, 0);
-const GOTAS = [0, 1, 2].map(i => { const m = new THREE.Mesh(new THREE.SphereGeometry(.018, 8, 6), new THREE.MeshLambertMaterial({ color: '#d6effa' })); m.userData.uid = 'efeito.gota' + i; m.visible = false; scene.add(m); return m; });
+const GOTAS = [0, 1, 2].map(i => { const m = new THREE.Mesh(new THREE.SphereGeometry(.026, 8, 6), new THREE.MeshLambertMaterial({ color: '#d6effa' })); m.userData.uid = 'efeito.gota' + i; m.visible = false; scene.add(m); return m; });
 const TOMADAS = [
   // T0 gancho: do alto até ele no freezer cheio; encaixa mais uma carne e se assusta
   (lf, f, len, c) => { hora(14, 14.05); freezer(ABERTA, 1); const q = palavra(0, 'carnes') + 6, ts = cabe(palavra(0, 'todas') - 6, 's_emotespooked', len, 1); cena(0, { carnes: lf >= q ? 15 : 14 }); zumbiFora(lf, 16.7, 20.4);
@@ -165,42 +165,44 @@ const TOMADAS = [
     seq(lf, f, E_GEL, lerp(R_GEL, FRENTE + .9, sm((lf - q - 26) / 34)), [PARADO, ...pega('Loot:high', q, naPorta(gp), 'L', { fica: 16, segura: 18 })]); maos({}); olha(lf, E_GEL, [q]); som('object_container_fridge_door_close_01', { q: q2 - 2, causa: 'S', motivo: 'a porta do freezer fecha', db: -14 });
     camera(c, E_GEL.x + .3, E_GEL.z - .05, zoom(lf, len, FE * .95, FE * .92)); },
   // T5: confere a geladeira com a mão; a energia acaba e ele se assusta
-  (lf, f, len, c) => { hora(14.5, 14.55); const q = palavra(5, 'acaba'), qm = palavra(5, 'freezer') + 6; freezer(0, 1 - sm((lf - q) / 16)); cena(5, { menos: ['m_fresca'] }); zumbiFora(lf, 20.4, 15.6); const ts = cabe(q + 8, 's_emotespooked', len, 1.5);
+  (lf, f, len, c) => { hora(14.5, 14.55); const q = palavra(5, 'acaba'), qm = palavra(5, 'freezer') + 6; freezer(0, 1 - sm((lf - q) / 16)); cena(5, { menos: ['m_fresca'] }); zumbiFora(lf, 19.3, 14.6); const ts = cabe(q + 8, 's_emotespooked', len, 1.5);
     seq(lf, f, E_GEL, lerp(R_GEL, FRENTE + .7, sm((lf - ts + 4) / 24)), [PARADO, ...pega('Loot', qm, A_GEL, 'L'), [ts, 's_emotespooked', { vel: 1.5, mis: 18 }]]); maos({}); olha(lf, E_GEL, [qm], [{ de: ts, ate: len + 20, cima: 18 }]); som('lightswitch', { q, causa: LUMI, motivo: 'a luminária se apaga quando a energia cai', db: -10 });
     camera(c, E_GEL.x - .55, E_GEL.z + .45, zoom(lf, len, FE * 2.54, FE * 2.48)); },
   // T6: uma hora e meia depois: a carne sai pingando
   (lf, f, len, c) => { hora(16.1, 16.15); const q1 = Math.max(22, palavra(6, 'detalhe') + 4), q = palavra(6, 'descongela') + 4; const gp = ABERTA * sm((lf - q1) / 28); freezer(gp, 0); cena(6, { carnes: lf >= q ? 14 : 15 }); PINGA = lf > q + 6 ? lf - q : null;
-    seq(lf, f, E_GEL, R_GEL, [PARADO, ...pega('Loot:high', q1, naPorta(gp), 'L', { q0: 40, antes: 26, fica: 6, segura: 10, depois: 24 }), ...pega('Loot:high', q, A_FRE, 'L', { q0: 40, antes: 25 })]); maos({}, [{ q, mao: 'L', pega: 'beef' }]); olha(lf, E_GEL, [q1, q], [{ de: q1 - 24, ate: q1 + 14, alvo: A_POR, max: 24 }]); som('object_container_fridge_door_open_01', { q: q1, causa: 'S', motivo: 'ele abre o freezer', db: -14 }); som('object_container_fridge_transfer_items_02', { q, causa: 'S', motivo: 'a carne sai do freezer', db: -16 });
+    seq(lf, f, E_GEL, R_GEL, [PARADO, ...pega('Loot:high', q1, naPorta(gp), 'L', { q0: 40, antes: 26, fica: 6, segura: 10, depois: 24 }), ...pega('Loot:high', q, A_FRE, 'L', { q0: 40, antes: 25 }), [palavra(6, 'volta') - 4, 's_emoteno', { vel: 1, mis: 22 }]]); maos({}, [{ q, mao: 'L', pega: 'beef' }]); olha(lf, E_GEL, [q1, q], [{ de: q1 - 24, ate: q1 + 14, alvo: A_POR, max: 24 }]); som('object_container_fridge_door_open_01', { q: q1, causa: 'S', motivo: 'ele abre o freezer', db: -14 }); som('object_container_fridge_transfer_items_02', { q, causa: 'S', motivo: 'a carne sai do freezer', db: -16 });
     camera(c, E_GEL.x + .25, E_GEL.z, zoom(lf, len, FE * 1.36, FE * 1.35)); },
   // T7: nega com a cabeça e toca a carne descongelada
   (lf, f, len, c) => { hora(16.2, 16.25); freezer(0, 0); cena(7); const q = palavra(7, 'continua') + 12;
     seq(lf, f, E_BAN, R_BAN, [[0, 's_emoteno', { vel: 1, mis: 1, q0: 6 }], ...pega('Loot', Math.max(q, 62), BORDA('b_quase', -.06, .11), 'L')]); maos({});
-    camera(c, E_BAN.x - .25, E_BAN.z - .36, zoom(lf, len, FE * 1.85, FE * 1.81)); },
+    camera(c, E_BAN.x - .5, E_BAN.z - .36, zoom(lf, len, FE * 1.85, FE * 1.81)); },
   // T8: a que entrou fresca × a que entrou quase podre
   (lf, f, len, c) => { hora(16.3, 16.35); freezer(0, 0); const q = palavra(8, 'fresca') + 20, qe = palavra(8, 'estraga') - 8, ts = cabe(qe + 6, 's_emotethumbsdown', len, 1.2); cena(8, lf >= qe ? { menos: ['b_quase'], mais: ['b_podre'] } : {});
-    seq(lf, f, E_BAN, R_BAN, [PARADO, ...pega('Loot', q, BORDA('b_boa', .06, .13), 'L'), [ts, 's_emotethumbsdown', { vel: 1.2, mis: 18 }]]); maos({}); { const b = EM('b_podre', .02); if (lf >= qe - 6 && lf < qe + 26) puff(b.x, b.y, b.z, lf - qe + 6, { n: 7, seed: 66, life: 32, spread: .12, rise: .22, size: .07, color: '#9DBB4A', op: .55 }); }
-    camera(c, E_BAN.x - .3, E_BAN.z - .4, zoom(lf, len, FE * .95, FE * .92)); },
+    seq(lf, f, E_BAN, R_BAN, [PARADO, ...pega('Loot', q, BORDA('b_boa', .06, .13), 'L'), [ts, 's_emotethumbsdown', { vel: 1.2, mis: 18 }]]); maos({}); MOFO = lf - qe + 6;
+    camera(c, E_BAN.x - .3, E_BAN.z - .4, zoom(lf, len, FE * 1.0, FE * .97)); },
   // T9: a carne do freezer é a primeira a usar
-  (lf, f, len, c) => { hora(16.4, 16.45); const q = palavra(9, 'coma') + 4, q1 = Math.max(34, palavra(9, 'fresca') - 4), gp = ABERTA * sm((lf - q1) / 28); freezer(gp, 0); cena(9, { carnes: lf >= q ? 13 : 14 });
+  (lf, f, len, c) => { hora(16.4, 16.45); const q1 = 26, q = Math.max(q1 + 50, palavra(9, 'freezer') + 2), gp = ABERTA * sm((lf - q1) / 28); freezer(gp, 0); cena(9, { carnes: lf >= q ? 13 : 14 });
     seq(lf, f, E_GEL, R_GEL, [PARADO, ...pega('Loot:high', q1, naPorta(gp), 'L', { q0: 40, antes: 26, fica: 6, segura: 10, depois: 24 }), ...pega('Loot:high', q, A_FRE, 'L', { q0: 40, antes: 25 })]); maos({}, [{ q, mao: 'L', pega: 'beef' }]); olha(lf, E_GEL, [q1, q], [{ de: q1 - 24, ate: q1 + 14, alvo: A_POR, max: 24 }]); som('object_container_fridge_door_open_01', { q: q1, causa: 'S', motivo: 'ele abre o freezer', db: -14 }); som('object_container_fridge_transfer_items_01', { q, causa: 'S', motivo: 'a carne sai do freezer', db: -16 });
     camera(c, E_GEL.x - .1, E_GEL.z + .1, zoom(lf, len, FE * 2.52, FE * 2.48)); },
   // T10: a batata vai para o caixote
   (lf, f, len, c) => { hora(16.5, 16.55); freezer(0, 0); const q = Math.max(33, palavra(10, 'batata') + 4), ts = palavra(10, 'duzentos') - 4; cena(10, { mais: lf >= q ? ['batnova'] : [] });
-    seq(lf, f, E_CX, R_CX, [PARADO, ...pega('Loot:low', q, A_CX, 'R', { vel: .6, mis: 30, fica: 10, segura: 34 }), [ts, 's_emoteclap', { vel: .7, mis: 18, loop: true, fica: true }], [ts + 52, 's_idle', { mis: 18, loop: true }]]); maos({ R: 'potato_ground' }, [{ q, mao: 'R', larga: 'potato_ground' }]); cabeca([{ de: -99, ate: q + 14, alvo: A_CX, max: 45 }, { de: q + 20, ate: 9999, alvo: E_CX.clone().add(new THREE.Vector3(4, 2.2, 4)), max: 45 }], lf);
+    seq(lf, f, E_CX, lerp(R_CX, FRENTE + .4, sm((lf - q - 14) / 30)), [PARADO, ...pega('Loot:low', q, A_CX, 'R', { vel: .6, mis: 30, fica: 6, segura: 22 }), [ts, 's_emoteclap', { vel: .7, mis: 18, loop: true, fica: true }], [ts + 52, 's_idle', { mis: 18, loop: true }]]); maos({ R: 'potato_ground' }, [{ q, mao: 'R', larga: 'potato_ground' }]); cabeca([{ de: -99, ate: q + 14, alvo: A_CX, max: 45 }, { de: q + 20, ate: 9999, alvo: E_CX.clone().add(new THREE.Vector3(4, 2.2, 4)), max: 45 }], lf);
     camera(c, E_CX.x + .75, E_CX.z + .4, zoom(lf, len, FE * 1.76, FE * 1.72)); },
   // T11: a regra, com a carne e a batata na mesa
   (lf, f, len, c) => { hora(16.6, 16.62); freezer(0, 0); cena(11); const ts = cabe(palavra(11, 'guarde') - 6, 's_thumbsup', len, 1);
     seq(lf, f, E_MESA, FRENTE + .3, [PARADO, [ts, 's_thumbsup', { vel: 1, mis: 16 }]]); maos({});
     camera(c, E_MESA.x + .4, E_MESA.z - .02, zoom(lf, len, FE * 1.47, FE * 1.44)); },
   // T12: pergunta e aceno; a câmera sobe
-  (lf, f, len, c) => { hora(16.62, 16.65); freezer(0, 0); cena(12); zumbiFora(lf, 15.6, 20); const tm = cabe(palavra(12, 'Manda') - 4, 's_emotewavehi', len);
+  (lf, f, len, c) => { hora(16.62, 16.65); freezer(0, 0); cena(12); zumbiFora(lf, 16.7, 20.6, 4.1); const tm = cabe(palavra(12, 'Manda') - 4, 's_emotewavehi', len);
     seq(lf, f, E_MESA, FRENTE + .3, [[-20, 's_idle', { loop: true }], [tm, 's_emotewavehi', { mis: 14 }]]); maos({}); if (lf >= tm) aceno();
-    const t0 = len - 90; camera(c, E_MESA.x + .4, lerp(E_MESA.z - .02, E_MESA.z - .3, sm((lf - t0) / 60)), lf < t0 ? lerp(FE * 1.44, FE * 1.42, lf / t0) : lerp(FE * 1.42, AB * 1.35, sm((lf - t0) / 58))); },
+    const t0 = len - 90; camera(c, lerp(E_MESA.x + .4, E_MESA.x + 1.9, sm((lf - t0) / 60)), lerp(E_MESA.z - .02, E_MESA.z - .7, sm((lf - t0) / 60)), lf < t0 ? lerp(FE * 1.44, FE * 1.42, lf / t0) : lerp(FE * 1.42, AB * 1.35, sm((lf - t0) / 58))); },
 ];
-rodar(TOMADAS.map((fn, i) => (lf, f, len, c) => { ZB.g.visible = false; PINGA = null; FRIO = 0; cabeca([{ de: -99, ate: 9999, cima: 12 }], lf); fn(lf, f, len, c); KT = i; }), {
-  antes: f => { ZB.g.visible = false; PINGA = null; FRIO = 0; energia(0); MAPA.atualizar?.(f); },
+rodar(TOMADAS.map((fn, i) => (lf, f, len, c) => { ZB.g.visible = false; PINGA = null; MOFO = -1; FRIO = 0; cabeca([{ de: -99, ate: 9999, cima: 12 }], lf); fn(lf, f, len, c); KT = i; }), {
+  antes: f => { ZB.g.visible = false; PINGA = null; MOFO = -1; FRIO = 0; energia(0); MAPA.atualizar?.(f); },
   depois: f => { realce(...(KT <= 5 ? [.9, .27] : [1.3, .24]));   // poeira no sol que entra pela janela oeste
     for (let i = 0; i < 10; i++) { const n = Math.floor((f + i * 25) / 150), h = (n * 7 + i * 3) % 5 / 5, p = P(6.3 + i * .55, 17.7 + h * 1.1, 1.25 - (i % 5) * .19); puff(p.x, p.y, p.z, (f + i * 25) % 150, { n: 4, seed: 900 + n * 11 + i, life: 150, spread: .45, rise: .12, size: .05, color: '#ffe9bf', op: .34 }); }
+    // mofo que sobe da carne que apodreceu; aqui e não na tomada: o ensaio do kit não desfaz a fumaça (bola verde no 1º quadro)
+    if (MOFO >= 0) { const b = EM('b_podre', -.04); for (const [dx, dz, a] of [[-.08, .02, 0], [.07, -.03, 5], [0, .07, 9]]) puff(b.x + dx, b.y, b.z + dz, MOFO - a, { n: 5, seed: 66 + a, life: 34, spread: .16, rise: .24, size: .032, color: '#8fae4a', op: .3 }); }
     // ar frio que escorre do freezer ligado; gotas da carne que descongela (acabamento)
     if (FRIO > .5) for (let i = 0; i < 3; i++) { const n = Math.floor((f + i * 14) / 42), p = P(8.75 + i * .22, 17.3, YD + .06); puff(p.x, p.y, p.z, (f + i * 14) % 42, { n: 3, seed: 21 + n * 7 + i, life: 42, spread: .1, rise: -.35, size: .05, color: '#e4f2f8', op: .3 }); }
     if (PINGA != null) { const h = S.pz.bones.Bip01_L_Hand.getWorldPosition(new THREE.Vector3()); GOTAS.forEach((g, i) => { const t = ((PINGA + i * 9) % 27) / 14; g.visible = t < 1; g.scale.setScalar(Math.max(.01, sm(Math.min(t, 1 - t) * 6))); g.position.set(h.x + .05 * (i - 1), h.y - .08 - t * t * (h.y - .1), h.z + .02 * i); }); } else GOTAS.forEach(g => { g.visible = false; }); } });

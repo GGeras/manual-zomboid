@@ -195,7 +195,7 @@
   {
    "T": 1,
    "titulo": "fácil · a carne envelhece",
-   "fala": "Primeiro, o básico: a carne envelhece. Vai de Fresco a Não Fresco e termina Podre.",
+   "fala": "Primeiro: a carne envelhece. Vai de Fresco a Não Fresco e termina Podre, conforme os dias passam.",
    "lugar": "cenario.sb_casaSuburbio:mesa@6.88,19.75",
    "hora": [
     14.1,
@@ -276,7 +276,7 @@
    ],
    "modais": [
     {
-     "palavra": "Fresco",
+     "palavra": "envelhece",
      "numeros": [],
      "nivel": "B"
     }
@@ -312,7 +312,7 @@
     "tipo": "termo",
     "partes": [
      {
-      "palavra": "Fresco",
+      "palavra": "envelhece",
       "onde": "cena",
       "ve": "a carne fresca na mesa",
       "id": "objeto.beef"
@@ -526,7 +526,7 @@
   {
    "T": 3,
    "titulo": "médio · guardar no freezer",
-   "fala": "Para parar isso, guarde a carne no freezer, a parte de cima da geladeira.",
+   "fala": "Então guarde a carne no freezer, a parte de cima da geladeira.",
    "lugar": "cenario.sb_casaSuburbio:geladeira@8.45,17.66",
    "hora": [
     14.3,
@@ -831,7 +831,7 @@
   {
    "T": 5,
    "titulo": "médio · a energia acaba",
-   "fala": "Só que o freezer precisa de energia. No modo de jogo Apocalipse, ela acaba entre os dias catorze e trinta.",
+   "fala": "Mas o freezer precisa de energia. No modo Apocalipse, ela acaba entre os dias catorze e trinta da partida.",
    "lugar": "cenario.sb_casaSuburbio:geladeira@8.45,17.66",
    "hora": [
     14.5,
@@ -966,12 +966,7 @@
      {
       "palavra": "catorze",
       "onde": "modal",
-      "ve": "contador até o dia 14"
-     },
-     {
-      "palavra": "trinta",
-      "onde": "modal",
-      "ve": "contador de 14 a 30"
+      "ve": "DO DIA 14 AO DIA 30"
      }
     ]
    },
@@ -984,7 +979,7 @@
    "termos": [
     {
      "termo": "Apocalipse",
-     "explica": "No modo de jogo Apocalipse",
+     "explica": "No modo Apocalipse",
      "mostra": "modal"
     }
    ],
@@ -1014,7 +1009,7 @@
   {
    "T": 6,
    "titulo": "extra · descongela",
-   "fala": "Agora, o detalhe. Sem energia, a carne descongela em uma hora e meia e volta a envelhecer.",
+   "fala": "O detalhe: sem energia, a carne descongela em uma hora e meia. E volta a envelhecer de onde parou.",
    "lugar": "cenario.sb_casaSuburbio:geladeira@8.45,17.66",
    "hora": [
     16.1,
@@ -1198,7 +1193,7 @@
   {
    "T": 7,
    "titulo": "extra · não rejuvenesce",
-   "fala": "E congelar não rejuvenesce: ela continua com a idade que tinha.",
+   "fala": "Congelar não rejuvenesce: ela continua com a idade que tinha.",
    "lugar": "cenario.sb_casaSuburbio:bancada@6.98,17.4",
    "hora": [
     16.2,
@@ -1280,7 +1275,7 @@
    ],
    "modais": [
     {
-     "palavra": "continua",
+     "palavra": "rejuvenesce",
      "numeros": [],
      "nivel": "A"
     }
@@ -1317,15 +1312,15 @@
     "tipo": "antes-depois",
     "partes": [
      {
-      "palavra": "continua",
+      "palavra": "ela",
       "onde": "cena",
       "ve": "a carne descongelada na bancada",
       "id": "objeto.beef"
      },
      {
-      "palavra": "idade",
+      "palavra": "rejuvenesce",
       "onde": "modal",
-      "ve": "a mesma idade antes e depois do freezer"
+      "ve": "NÃO FRESCO antes do freezer"
      }
     ]
    },
@@ -1523,7 +1518,7 @@
   {
    "T": 9,
    "titulo": "extra · o que fazer",
-   "fala": "Então, congele a carne ainda fresca. Sem energia, coma a carne do freezer primeiro.",
+   "fala": "Por isso, sem energia, coma primeiro a carne do freezer.",
    "lugar": "cenario.sb_casaSuburbio:geladeira@8.45,17.66",
    "hora": [
     16.4,
@@ -1533,12 +1528,12 @@
    "acoes": [
     {
      "acao": "Loot:high",
-     "palavra": "fresca",
+     "palavra": "energia",
      "alvo": "porta do freezer@8.6,17.3"
     },
     {
      "acao": "Loot:high",
-     "palavra": "coma",
+     "palavra": "freezer",
      "alvo": "freezer@8.95,17.2",
      "pega": {
       "item": "Base.Beef",
@@ -1614,7 +1609,7 @@
    ],
    "modais": [
     {
-     "palavra": "congele",
+     "palavra": "energia",
      "numeros": [],
      "nivel": "B"
     }
@@ -1659,12 +1654,12 @@
     "tipo": "passo",
     "partes": [
      {
-      "palavra": "congele",
+      "palavra": "coma",
       "onde": "modal",
-      "ve": "CONGELE AINDA FRESCA"
+      "ve": "COMA PRIMEIRO"
      },
      {
-      "palavra": "coma",
+      "palavra": "freezer",
       "onde": "animacao",
       "ve": "ele tira a carne do freezer"
      }
@@ -1863,7 +1858,7 @@
   {
    "T": 11,
    "titulo": "fecho · a regra",
-   "fala": "Resumindo: congele a carne fresca e guarde batata.",
+   "fala": "Resumindo: congele a carne fresca e guarde batata antes da energia acabar.",
    "lugar": "cenario.sb_casaSuburbio:mesa@6.88,19.75",
    "hora": [
     16.6,
