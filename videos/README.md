@@ -36,4 +36,4 @@ Só os **finais** entram nesta tabela.
 | ep49-pesca-chuva | final | GitHub Release `ep49-final` (rascunho) | |
 | ep51-curativo-sujo | final | GitHub Release `ep51-final` (rascunho) | |
 | ep63-revistas-receitas | final | GitHub Release `ep63-final` (rascunho) | |
-| ep64-cogumelo-venenoso | final | no PC do Bruno (`projeto/out/`), sem release | |
+| ep64-cogumelo-venenoso | final | GitHub Release `ep64-final` (rascunho) | |
