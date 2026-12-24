@@ -218,6 +218,18 @@
    null,
    "MÃO NO ROSTO: T9 item",
    "23 cm em vez de 24 por 3 quadros, enquanto ele se levanta com a baga na mão; o rosto fica livre"
+  ],
+  [
+   null,
+   null,
+   "MÃO NO ROSTO: T6 item",
+   "23 cm em vez de 24 por 2 quadros, ao levar o cogumelo à cesta; o rosto fica livre"
+  ],
+  [
+   20.0,
+   20.8,
+   "ROSTO TAPADO PELO ITEM",
+   "é a mordida: o cogumelo vai à boca (clipe de comer do jogo) e some em seguida"
   ]
  ]
 }

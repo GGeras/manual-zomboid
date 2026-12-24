@@ -47,10 +47,10 @@ novo('mtig', 'objeto.bowlground', BX, BZ, 0, TAMPO); novo('msal', 'objeto.bowlsa
 
 // chão da mata: miúdos 3D do jogo em volta de cada ponto, sorteio fixo, longe dos alvos e dos pés
 { let sem = 6401; const rnd = () => { sem = (sem * 16807) % 2147483647; return (sem - 1) / 2147483646; };
-  const LIVRE = [[20.4, 28.2], [20.4, 29], [20.8, 29], [20, 29.4], [21.9, 33.8], [21, 34], [8.5, 16.1], [8.5, 15.3], [17.8, 24.2], [17, 25], [16, 24], [19, 22], [19.3, 16.9], [18.6, 18.4], [18.5, 20], [18, 20], [19, 20], [19.5, 20], [18, 22.2], [16.4, 19.4], [17, 23.3], [16.4, 22.6], [15.7, 22], [26.5, 23.5], [27.1, 23.5]];
+  const LIVRE = [[20.4, 28.2], [20.4, 29], [20.8, 29], [20, 29.4], [21.9, 33.8], [21, 34], [8.5, 16.1], [8.5, 15.3], [17.8, 24.2], [17, 25], [16, 24], [19, 22], [19.3, 16.9], [18.6, 18.4], [18.5, 20], [18, 20], [19, 20], [19.5, 20], [18, 22.2], [16.4, 19.4], [17, 23.3], [16.4, 22.6], [15.7, 22], [26.5, 23.5], [27.1, 23.5], [26.9, 24.2], [26.8, 23.8]];
   const longe = (x, z, r) => LIVRE.every(([a, b]) => Math.hypot(a - x, b - z) > r) && !(x > 19 && x < 22 && z > 16 && z < 18);
   const MIUDO = [['objeto.grasstuft', 10], ['objeto.treebranch', 2], ['objeto.stone', 2], ['objeto.flatstone', 1], ['objeto.pinecone', 3], ['objeto.dandelion_ground', 1], ['objeto.nettles_ground', 2]].flatMap(([i, k]) => Array(k).fill(i)).filter(i => catalogo[i]);
-  const POSTOS = []; let n = 0; [[20.4, 28.6, 3.2, 24], [21.4, 33.6, 2.8, 18], [8.5, 15.8, 3.2, 24], [17.6, 24.2, 2.6, 14], [19.4, 17.2, 3, 16]].forEach(([cx, cz, r, k]) => {
+  const POSTOS = []; let n = 0; [[20.4, 28.6, 3.2, 24], [21.4, 33.6, 2.8, 18], [8.5, 15.8, 3.2, 24], [17.6, 24.2, 2.6, 14], [19.4, 17.2, 3, 16], [26.9, 23.7, 2.4, 14]].forEach(([cx, cz, r, k]) => {
     for (let t = 0; t < k * 8 && k > 0; t++) { const a = rnd() * Math.PI * 2, d = Math.sqrt(rnd()) * r, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d; if (!longe(x, z, .75) || POSTOS.some(q => Math.hypot(q[0] - x, q[1] - z) < .6)) continue; POSTOS.push([x, z]);
       novo('chao' + n++, MIUDO[Math.floor(rnd() * MIUDO.length)], +x.toFixed(2), +z.toFixed(2), Math.round(rnd() * 360)); k--; } }); }
 
@@ -109,8 +109,8 @@ firme({ s_lootmid: 4, s_lootlow: 3, s_forage: 3, s_making: 2, s_emoteno: 2, s_em
 const C1 = P(20.4, 29, .27), C8 = P(20.8, 29, .27), C2 = P(8.5, 15.3, .27);
 const E0 = encosta('s_lootlow', C1, { mao: 'R' }), E8 = encosta('s_lootlow', C8, { mao: 'R' }), E2 = encosta('s_lootlow', C2, { mao: 'R' });
 const C9 = P(26.9, 24.2, .27), E9 = encosta('s_lootlow', C9, { mao: 'L' }), T1A = P(20.93, 33.8, TOCO + .13), T1B = P(21.11, 33.73, TOCO + .13), E1 = { p: P(21.18, 33.5), ry: -.2 };
-// a mão encosta no chão no clipe de coletar (s_forage: direita no quadro 226, esquerda no 238), não no de pegar (para a 25 cm): o corpo fica onde ela cai no item
-const CHAO = { R: [226, .17, .206], L: [238, -.085, .298] };
+// a mão encosta no chão no clipe de coletar (s_forage: direita no quadro 226, esquerda no 221), não no de pegar (para a 25 cm): o corpo fica onde ela cai no item
+const CHAO = { R: [226, .17, .206], L: [221, -.084, .4] };
 [[E0, C1, 'R'], [E2, C2, 'R'], [E8, C8, 'R'], [E9, C9, 'L']].forEach(([E, C, l]) => { const [, x, z] = CHAO[l], s = Math.sin(E.ry), k = Math.cos(E.ry); E.p.set(C.x - x * k - z * s, 0, C.z + x * s - z * k); });
 const P3 = P(17.8, 24.2), MESA = P(19.42, 17), P5 = P(16.4, 19.4), CESTA = P(CX - .06, CZ - .03, TAMPO + .2), TRAB = P(TX, TZ, TAMPO + .05), MESA9 = P(19.42, 16.77), REV = P(19.74, 16.88, TAMPO + .09);
 let ALVO = null;   // alvo da seta neste quadro (desenhada depois da câmera da tomada)
@@ -124,7 +124,7 @@ const seq = (lf, f, p, ry, segs, o) => { contatos(segs.filter(([, n, op]) => /^L
 let NEVOA = null;   // desenhada uma vez por quadro em `depois`: dentro da tomada, o ensaio do kit a repetia centenas de vezes (30 s no 1º quadro)
 const nevoa = (f, k, p) => { NEVOA = [k, { at: [p.x, 1, p.z], raio: 520 }]; };
 // procurar e colher (T0, T2, T8): agachado o tempo todo; em `q` a mão direita pega o cogumelo do chão
-const colhe = (lf, f, E, alvo, uid, q, seta = 0) => { ALVO = lf >= seta && lf < q - 6 ? [porUid(uid), lf - seta] : null;   // assunto pequeno no chão: seta até a mão chegar (K6)
+const colhe = (lf, f, E, alvo, uid, q, seta = 0, fim = 6) => { ALVO = lf >= seta && lf < q - fim ? [porUid(uid), lf - seta] : null;   // assunto pequeno no chão: seta até a mão chegar (K6)
   const t = q + 6;
   seq(lf, f, E.p, E.ry, [[0, 'Forage', { vel: 1, q0: CHAO.R[0] - q, loop: true }], [t, 'Loot:low', { vel: .8, q0: 24, mis: 18 }]], { novo: true, semGesto: true, semGiro: true });
   if (lf >= q) mostra(uid, false); maos({}, [{ q, mao: 'R', pega: COGR }]);
@@ -132,8 +132,8 @@ const colhe = (lf, f, E, alvo, uid, q, seta = 0) => { ALVO = lf >= seta && lf < 
 
 const TOMADAS = [
   // T0 gancho: procura e colhe; a câmera chega da mata até perto
-  (lf, f, len, c) => { hora(8, 8.05); cena(); mostra('l46', false); mostra('c4', false); colhe(lf, f, E0, C1, 'l45', palavra(0, 'cogumelo'), 50);
-    const k = sm(lf / 150); nevoa(f, .2, E0.p); camera(c, lerp(E0.p.x - 1.2, E0.p.x, k), lerp(E0.p.z - 1.2, E0.p.z + .2, k), lf < 48 ? lerp(ME * 1.6, ME * 1.52, lf / 48) : zoom(lf - 48, 96, ME * 1.52, ME * .95)); },
+  (lf, f, len, c) => { hora(8, 8.05); cena(); mostra('l46', false); mostra('c4', false); colhe(lf, f, E0, C1, 'l45', palavra(0, 'cogumelo'), 10, 44);
+    const k = sm(lf / 150); nevoa(f, .2, E0.p); camera(c, lerp(E0.p.x - 1.2, E0.p.x, k), lerp(E0.p.z - 1.2, E0.p.z + .2, k), lf < 30 ? lerp(ME * 1.5, ME * 1.42, lf / 30) : zoom(lf - 30, 90, ME * 1.42, ME * .95)); },
   // T1: no toco, troca um tipo por outro
   (lf, f, len, c) => { hora(8.1, 8.15); const q1 = Math.max(22, palavra(1, 'olhar') + 8), q2 = palavra(1, 'tipos');
     cena('t5', 't7', ...(lf >= q1 ? ['t1'] : []), ...(lf < q2 ? ['t4'] : []));
@@ -179,11 +179,11 @@ const TOMADAS = [
   (lf, f, len, c) => { hora(9.8, 9.85); cena(); mostra('l45', false); mostra('c4', false); colhe(lf, f, E8, C8, 'l46', palavra(8, 'achado'));
     nevoa(f, .12, E8.p); camera(c, E8.p.x, E8.p.z + .1, zoom(lf, len, ME * 1.14, ME * .9)); },
   // T9: chega ao pé do azevinho, procura no chão, pega a baga e se levanta olhando para ela
-  (lf, f, len, c) => { hora(9.87, 9.92); cena('bag1'); mostra('l320', false); const q = palavra(9, 'Eles') + 4, t = q + 6; ALVO = lf >= q - 120 && lf < q - 6 ? [porUid('bag1'), lf - q + 120] : null;
+  (lf, f, len, c) => { hora(9.87, 9.92); cena('bag1'); mostra('l320', false); const q = palavra(9, 'Eles') + 4, t = q + 6; ALVO = lf >= q - 130 && lf < q - 24 ? [porUid('bag1'), lf - q + 130] : null;
     seq(lf, f, E9.p, E9.ry, [[0, 's_idle', { loop: true }], [6, 'Forage', { vel: .8, q0: CHAO.L[0] - (q - 6) * .8, mis: 64, loop: true, cima: 14 }], [t, 'Loot:low', { vel: .8, q0: 24, mis: 12 }], [q + 30, 's_read', { vel: .3, q0: 60, mis: 20, loop: true }]], { novo: true, semGesto: true, semGiro: true });
     if (lf >= q) mostra('bag1', false); maos({}, [{ q, mao: 'L', pega: 'hollyberries_ground' }]);
     [60, 190].forEach(k => som('bushes1', { q: k, causa: 'S', motivo: 'a mão afasta as folhas', db: -22 }));
-    nevoa(f, .12, E9.p); camera(c, E9.p.x + .3, E9.p.z + .1, zoom(lf, len, FE * 1.1, FE * .98)); },
+    nevoa(f, .12, E9.p); camera(c, E9.p.x + .3, E9.p.z + .1, zoom(lf, len, FE * 1.2, FE * 1.12)); },
   // T10: pousa a revista, pergunta e acena; a câmera sobe até o acampamento inteiro
   (lf, f, len, c) => { hora(9.95, 10); const q1 = Math.max(36, palavra(10, 'antes')), tm = cabe(palavra(10, 'Manda') - 6, 's_emotewavehi', len);
     cena('mcesta', 'mc4', 'mc1', 'msal9', ...(lf >= q1 ? ['mrev1'] : []));
