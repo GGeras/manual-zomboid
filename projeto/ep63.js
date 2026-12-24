@@ -178,7 +178,7 @@ const REV_PRAT = P(17.96, 3.83, .865), E_PRAT = encosta('s_lootmid', P(17.96, 3.
 // a revista fica a 12 cm da borda da bancada; ele para com o quadril a 35 cm dela e a mão termina o caminho (IK)
 const REV_BANC = P(9.88, 3.84, .72), E_BANC = encosta('s_lootmid', P(9.92, 3.99, .88), { ry: 2.6, mao: 'L' });
 // bigorna medida na malha (Bruno 24/12): meio em (12,50; 8,50), alto em .893; ele fica a 45 cm dela, com a peça à frente do martelo
-const PARA_MARTELO = LESTE + .28, E_BIG = { p: P(11.95, 8.8), ry: LESTE }, PECA = P(12.48, 8.62, TOPO + .05), naBig = (z, x = 12.4) => P(x, z, TOPO + .06);
+const PARA_MARTELO = LESTE + .28, E_BIG = { p: P(11.95, 8.8), ry: LESTE }, PECA = P(12.48, 8.65, TOPO + .05), naBig = (z, x = 12.4) => P(x, z, TOPO + .06);
 const B_PINCA = naBig(8.77, 12.28), B_MARTELO = P(12.3, 8.5, TOPO + .14), B_PREGOS = naBig(8.66), BOLSO = bolso(E_BIG.p, LESTE, 'L');
 const CARV = P(10.1, 9.6, .2), E_CARV = encosta('s_lootlow', CARV, { ry: -LESTE * .4 });
 // trilho: chaves [quadro, ponto, rumo?]; sem rumo, olha para onde anda. O caminho é a média de ± 10 quadros: arranca e para em rampa e faz a curva redonda; o giro é limitado
