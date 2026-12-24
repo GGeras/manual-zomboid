@@ -9,13 +9,19 @@ import { ik, gira } from './empunhar.js';
 import MODELS from './assets/pz/models.js';
 import { aposPose, maoEm } from './tomada.js';
 const sm = t => { t = U.clamp(t); return t * t * (3 - 2 * t); }, PERNA = /Thigh|Calf|Foot|Toe/, _a = new THREE.Vector3(), wp = (B, n) => new THREE.Vector3().setFromMatrixPosition(B[n].matrixWorld), wq = b => b.getWorldQuaternion(new THREE.Quaternion());
-let CT = [], LF = 0, DENTRO = false; const AVISO = new Set();
+let CT = [], CAB = [], LF = 0, DENTRO = false; const AVISO = new Set();
 export function contatos(l, lf) { CT = l; LF = lf; }
+// cabeça: UM desvio pequeno e lento por cima do clipe, nunca grudado no alvo. cabeca([{ de, ate, alvo, max: graus, cima: graus, rampa: 16 }]) por quadro
+export function cabeca(l) { CAB = l; }
 const pesa = c => sm((LF - (c.q - (c.antes ?? 14))) / (c.antes ?? 14)) * sm((c.q + (c.fica ?? 3) + (c.depois ?? 12) - LF) / (c.depois ?? 12));
 const pose = h => { if (DENTRO || h !== S || !h.clip) return; const B = h.pz.bones, G = [];
   for (const n in B) if (PERNA.test(n)) G.push([B[n], B[n].quaternion.clone(), B[n].position.clone()]);
   const pc = h.posClip; DENTRO = true; h.posClip = null; try { PZ.sync(h); } finally { h.posClip = pc; DENTRO = false; }
   for (const [b, q, p] of G) { b.quaternion.copy(q); b.position.copy(p); } for (const b of h.pz.order) if (PERNA.test(b.name)) { b.updateMatrix(); b.matrixWorld.multiplyMatrices(b.parent.matrixWorld, b.matrix); }
+  for (const c of CAB) { const ra = c.rampa ?? 16, w = sm((LF - c.de) / ra) * sm((c.ate - LF) / ra); if (w <= .001) continue; const b = B.Bip01_Head, e = b.matrixWorld.elements, rosto = Math.atan2(e[8], e[10]);
+    if (c.alvo) { const p = wp(B, 'Bip01_Head'), dx = c.alvo.x - p.x, dz = c.alvo.z - p.z, m = (c.max ?? 20) * Math.PI / 180, t = Math.atan2(dx, dz) - rosto, a = Math.atan2(Math.sin(t), Math.cos(t));   // chega ao limite aos poucos e volta a zero quando o alvo passa para as costas
+      const y = m * Math.tanh(a / m) * sm((Math.PI - Math.abs(a)) / .8); gira(b, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), y * w)); }
+    if (c.cima) gira(b, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(Math.cos(rosto), 0, -Math.sin(rosto)), -c.cima * Math.PI / 180 * w)); }
   for (const c of CT) { const w = pesa(c); if (w <= .001) continue; const L = c.mao, nat = maoEm(c.clip, h.g.position, h.g.rotation.y, L); if (!nat) continue; const d = _a.copy(c.alvo).sub(nat);
     if (d.length() > .22 && !AVISO.has(c.clip + L + c.q)) { AVISO.add(c.clip + L + c.q); console.warn('FIRME: alvo longe da mão', c.clip, d.length().toFixed(2), 'm'); }
     const hb = B['Bip01_' + L + '_Hand'], q0 = wq(hb), T = wp(B, hb.name).addScaledVector(d, w);

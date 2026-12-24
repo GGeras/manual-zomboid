@@ -188,6 +188,24 @@
    null,
    "DURAÇÃO FORA DE 60–75 s",
    "bloco final pedido pelo Bruno em 24/12 (profissão e traços que revelam o veneno), somado sem cortar o que já estava aprovado"
+  ],
+  [
+   null,
+   null,
+   "PRIMEIRO PLANO GRANDE: carpentry_01_24 sobre o personagem (4/60",
+   "é a própria mesa em que ele trabalha (T7): o pé da mesa cruza as botas; rosto, mãos e tigela livres"
+  ],
+  [
+   null,
+   null,
+   "ASSUNTO TAPADO: personagem com 3/5 pontos livres (mín 4 e o rosto) — por carpentry_01_24 (pé",
+   "a própria mesa tapa só os pés (T7); rosto, mãos e tigela livres"
+  ],
+  [
+   67.3,
+   80.1,
+   "PISCA: Mesh(PlaneGeometry, MeshLambertMaterial) mudou",
+   "água do rio do mapa em movimento, no canto da T9"
   ]
  ]
 }

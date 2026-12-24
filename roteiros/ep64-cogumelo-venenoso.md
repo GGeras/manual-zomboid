@@ -41,7 +41,7 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | 43,6 | recompensa: a caveira, até nos guardados |
 | 51,0 | **virada**: a salada denuncia o veneno |
 | 58,6 | como diminuir o risco, que nunca zera |
-| 67,4 | quem já começa sabendo, com cogumelo e baga |
+| 67,5 | quem já começa sabendo, com cogumelo e baga |
 | 80,0 | regra, pergunta e envio |
 | 87,2 | fim da voz |
 
@@ -452,30 +452,30 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | luz | 9 h 52 → 9 h 55; sol baixo de lado, filtrado pela copa; só sombra 3D; neblina leve só no fundo (véu até 20%) | a hora só avança; o sol fica entre 15° e 40°, de lado para a câmera |
 | roupa | touca, suéter de gola alta claro, colete de caça laranja, jeans e botas de trilha, com terra e folha nos joelhos; sem mochila | roupa por cenário: manhã fria de outono na mata; igual no vídeo inteiro |
 | mão | as duas livres; pega `objeto.hollyberries_ground` com a esquerda | o clipe de olhar o item em pé usa a esquerda; o modelo da baga é o mesmo do chão |
-| animação | `Loot:low` em "sabendo" → `animacao.s_idleeating1hand` em "profissão" → `Loot:low` em "baga" | abaixa, pega a baga do chão ao pé do azevinho, levanta, olha e devolve ao chão em "baga": com veneno, não leva |
+| animação | `Forage` em "Pegue" → `Loot:low` em "Eles" | chega em pé, agacha e procura no chão ao pé do azevinho; em "Eles" pega a baga e se levanta olhando para ela |
 | animais | nenhum animal; copas e mato no vento | nada disputa a baga na mão |
-| objetos | `objeto.hollyberries_ground`* chão@26.7,24; `objeto.hollyberries_ground`* chão@27.3,24.15; `vegetacao.arvore_americanholly_muda`* chão@27.2,23.4; `vegetacao.d_generic_1_24` chão@29,23.2 (ao fundo) | 3 ou mais objetos do lugar, apoiados na superfície |
+| objetos | `objeto.hollyberries_ground`* chão@26.7,24; `vegetacao.arvore_americanholly_muda`* chão@27.2,23.4; `vegetacao.d_generic_1_24` chão@29,23.2 (ao fundo) | 3 ou mais objetos do lugar, apoiados na superfície |
 | chão | grama e terra | piso real do mapa |
 | câmera | perto: rosto, mãos e a baga; o pé de azevinho ao lado | tipo diferente da tomada anterior |
 | transição | corte: muda o lugar: do canteiro ao pé de azevinho, na beira da mata, com o cogumelo já guardado | troca com motivo |
 | duração | 12,6 s | medido na voz provisória, com a pausa |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* ambiente da mata de manhã, a tomada toda; `som.agricultura_e_pesca_bushes1_ogg`* a mão afasta as folhas | cada som no quadro da ação |
-| modal | B · `Q.bloco` em "Pegue": AO CRIAR O PERSONAGEM: PROFISSÃO · GUARDA FLORESTAL em "Guarda" · TRAÇO · HERBALISTA em "Herbalista" · TRAÇO · SOBREVIVENCIALISTA em "Sobrevivencialista" · COGUMELO VENENOSO e FRUTO VENENOSO (nome da baga no jogo), com a caveira, em "cogumelo" e "baga" | cada peça entra na sua palavra |
+| modal | B · `Q.bloco` em "Pegue": AO CRIAR O PERSONAGEM: PROFISSÃO GUARDA FLORESTAL em "Guarda" · OU UM TRAÇO DELE em "traço" · HERBALISTA em "Herbalista" · SOBREVIVENCIALISTA em "Sobrevivencialista" · COGUMELO E FRUTO VENENOSO (nome da baga no jogo), com a caveira, em "cogumelo" | cada peça entra na sua palavra |
 | fato | cog-herbalista-fontes, cog-fruto-veneno | sem conta |
-| linha do tempo | 0–2 s: abaixa e pega a baga do chão em "sabendo"; 2–10 s: de pé, olha para ela enquanto entram a profissão e os dois traços, um em cada palavra; 10–12,6 s: entram os dois venenosos com a caveira e ele devolve a baga ao chão em "baga"; o mato balança no vento | a baga na mão mostra que a regra vale também para ela |
+| linha do tempo | 0–0,5 s: em pé ao lado do azevinho; 0,5–9 s: agachado, procura no chão enquanto entram a profissão e os dois traços, um em cada palavra; a seta mostra a baga; 9,6 s: pega a baga em "Eles"; 10–12,6 s: de pé, olha para ela enquanto entram os dois venenosos com a caveira | a baga na mão mostra que a regra vale também para ela |
 
 ```tomada
 {"fala": "Quer começar já sabendo? Pegue a profissão Guarda Florestal. Ou um traço, característica do personagem: Herbalista ou Sobrevivencialista. Eles revelam cogumelo e baga com veneno.",
  "lugar": "cenario.floresta:pé de azevinho, na beira da mata@26.6,23.7",
  "hora": [9.87, 9.92],
- "acoes": [{"acao": "Loot:low", "palavra": "sabendo", "alvo": "baga@26.7,24", "pega": {"item": "objeto.hollyberries_ground", "mao": "L"}}, {"acao": "animacao.s_idleeating1hand", "palavra": "profissão", "alvo": "-"}, {"acao": "Loot:low", "palavra": "baga", "alvo": "baga@26.7,24", "larga": {"item": "objeto.hollyberries_ground", "mao": "L", "onde": "baga@26.7,24"}}],
+ "acoes": [{"acao": "Forage", "palavra": "Pegue", "alvo": "-"}, {"acao": "Loot:low", "palavra": "Eles", "alvo": "baga@26.7,24", "pega": {"item": "objeto.hollyberries_ground", "mao": "L"}}],
  "maos_inicio": {"R": null, "L": null},
  "quem": ["S"],
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "perto", "excecao": null},
  "modais": [{"palavra": "Pegue", "numeros": [], "nivel": "B"}],
- "objetos": [{"id": "objeto.hollyberries_ground", "onde": "chão@26.7,24"}, {"id": "objeto.hollyberries_ground", "onde": "chão@27.3,24.15"}, {"id": "vegetacao.arvore_americanholly_muda", "onde": "chão@27.2,23.4"}, {"id": "vegetacao.d_generic_1_24", "onde": "chão@29,23.2", "estado": "ao fundo"}],
+ "objetos": [{"id": "objeto.hollyberries_ground", "onde": "chão@26.7,24"}, {"id": "vegetacao.arvore_americanholly_muda", "onde": "chão@27.2,23.4"}, {"id": "vegetacao.d_generic_1_24", "onde": "chão@29,23.2", "estado": "ao fundo"}],
  "sons": [{"id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg", "causa": "ambiente da mata de manhã, a tomada toda", "ambiente": true}, {"id": "som.agricultura_e_pesca_bushes1_ogg", "causa": "a mão afasta as folhas"}],
  "entra_de": "corte",
  "transicao": {"tipo": "corte", "motivo": "muda o lugar: do canteiro ao pé de azevinho, na beira da mata, com o cogumelo já guardado"},
@@ -497,7 +497,7 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | objetos | `objeto.gardenbasket_ground` mesa@19.86,17.29; `objeto.mushroomgeneric4` cesta@19.86,17.29 (dentro da cesta); `objeto.mushroomgeneric1` cesta@19.86,17.29 (dentro da cesta); `objeto.bowlsalad_ground` mesa@20.4,17.1 (a salada que ele não comeu); `objeto.survivalmag1`* mesa@19.86,16.88 (a que ele pousa em "antes"); `objeto.fogueira`* chão@19,22 (acesa); `objeto.lantern_hurricane` mesa@20.6,16.8 (apagado: é dia); `objeto.mug_metal` mesa@21.2,16.8; `movel.camping_04_112` chão@14,17 (barraca, ao fundo) | 3 ou mais objetos do lugar, apoiados na superfície |
 | chão | terra batida | piso real do mapa |
 | câmera | sobe e abre até o lugar inteiro: ele na mesa e o acampamento cercado de mata | tipo diferente da tomada anterior |
-| transição | corte: muda o lugar: do pé de azevinho à mesa, com a revista que acabou de reler na mão; a baga ficou no chão, o cogumelo da T8 já está na cesta e a salada foi afastada para dar lugar à revista | troca com motivo |
+| transição | corte: muda o lugar: do pé de azevinho à mesa, com a revista que acabou de reler na mão; a baga já está guardada, o cogumelo da T8 já está na cesta e a salada foi afastada para dar lugar à revista | troca com motivo |
 | duração | 7,2 s | medido na voz provisória, com a pausa |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* ambiente da mata de manhã, a tomada toda | cada som no quadro da ação |
 | modal | C · `Q.bloco` em "leia": PRIMEIRO LEIA em "leia" → SEM CAVEIRA, COMA em "comer" · VOCÊ ARRISCARIA UM? em "Você" | cada peça entra na sua palavra |
@@ -519,7 +519,7 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
  "fontes": [{"id": "objeto.fogueira", "acesa": true}, {"id": "objeto.lantern_hurricane", "acesa": false, "apagada": "é dia"}],
  "sons": [{"id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg", "causa": "ambiente da mata de manhã, a tomada toda", "ambiente": true}],
  "entra_de": "corte",
- "transicao": {"tipo": "corte", "motivo": "muda o lugar: do pé de azevinho à mesa, com a revista que acabou de reler na mão; a baga ficou no chão, o cogumelo da T8 já está na cesta e a salada foi afastada para dar lugar à revista"},
+ "transicao": {"tipo": "corte", "motivo": "muda o lugar: do pé de azevinho à mesa, com a revista que acabou de reler na mão; a baga já está guardada, o cogumelo da T8 já está na cesta e a salada foi afastada para dar lugar à revista"},
  "fato": {"ids": ["cog-herbalista-fontes"], "conta": "sem conta"},
  "exemplo": {"tipo": "recap", "partes": [{"palavra": "revista", "onde": "cena", "ve": "a revista já lida, que ele pousa na mesa", "id": "objeto.magazine"}, {"palavra": "cogumelo", "onde": "cena", "ve": "a cesta com os cogumelos ao lado", "id": "objeto.gardenbasket_ground"}]}}
 ```
@@ -538,7 +538,7 @@ Todas com `Q.bloco` (ícone + título). Máximo de 2 nível A: T0 e T7.
 | T6 | ler | `Q.bloco` | NOME NO INVENTÁRIO: COGUMELO DESCONHECIDO em "ler" → COGUMELO VENENOSO, com caveira, em "Cogumelo" · VALE PARA OS JÁ GUARDADOS em "Vale" | `Item_MushroomGeneric1` + `jogo:SkullPoison` | roxo | B |
 | T7 | cogumelo | `Q.bloco` | TESTE SEM REVISTA (título) · COGUMELO NA TIGELA em "cogumelo" · → SE TEM CAVEIRA, NÃO COMA, em "caveira" | `Item_Magazine_Survival1` + `Item_Bowl` + `Item_MushroomGeneric1` + `jogo:SkullPoison` | roxo | A |
 | T8 | Coleta | `Q.bloco` | COLETA sobe e RISCO desce, as barras em "Coleta", sem escala · CADA ACHADO TREINA em "cada" · troca por O RISCO NUNCA ZERA, em roxo, em "Mas" | `Item_MushroomGeneric1` + `jogo:SkullPoison` | verde / roxo | B |
-| T9 | Pegue | `Q.bloco` | AO CRIAR O PERSONAGEM: PROFISSÃO · GUARDA FLORESTAL em "Guarda" · TRAÇO · HERBALISTA em "Herbalista" · TRAÇO · SOBREVIVENCIALISTA em "Sobrevivencialista" · COGUMELO VENENOSO e FRUTO VENENOSO (nome da baga no jogo), com a caveira, em "cogumelo" e "baga" | `profession_parkranger2`, `trait_herbalist`, `trait_wildernessknowledge`, `Item_MushroomGeneric1`, `Item_HollyBerries`, `jogo:SkullPoison` | verde / roxo | B |
+| T9 | Pegue | `Q.bloco` | AO CRIAR O PERSONAGEM: PROFISSÃO GUARDA FLORESTAL em "Guarda" · OU UM TRAÇO DELE em "traço" · HERBALISTA em "Herbalista" · SOBREVIVENCIALISTA em "Sobrevivencialista" · COGUMELO E FRUTO VENENOSO (nome da baga no jogo), com a caveira, em "cogumelo" | `profession_parkranger2`, `trait_herbalist`, `trait_wildernessknowledge`, `Item_MushroomGeneric1`, `Item_HollyBerries`, `jogo:SkullPoison` | verde / roxo | B |
 | T10 | leia | `Q.bloco` | PRIMEIRO LEIA em "leia" → SEM CAVEIRA, COMA em "comer" · VOCÊ ARRISCARIA UM? em "Você" | `Item_Magazine_Survival1` | verde | C |
 
 ## Capa

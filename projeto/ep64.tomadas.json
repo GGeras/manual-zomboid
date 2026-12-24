@@ -1306,27 +1306,17 @@
    "luz": "9 h 52 → 9 h 55; sol baixo de lado, filtrado pela copa; só sombra 3D; neblina leve só no fundo (véu até 20%)",
    "acoes": [
     {
-     "acao": "Loot:low",
-     "palavra": "sabendo",
-     "alvo": "baga@26.7,24",
-     "pega": {
-      "item": "objeto.hollyberries_ground",
-      "mao": "L"
-     }
-    },
-    {
-     "acao": "animacao.s_idleeating1hand",
-     "palavra": "profissão",
+     "acao": "Forage",
+     "palavra": "Pegue",
      "alvo": "-"
     },
     {
      "acao": "Loot:low",
-     "palavra": "baga",
+     "palavra": "Eles",
      "alvo": "baga@26.7,24",
-     "larga": {
+     "pega": {
       "item": "objeto.hollyberries_ground",
-      "mao": "L",
-      "onde": "baga@26.7,24"
+      "mao": "L"
      }
     }
    ],
@@ -1349,10 +1339,6 @@
     {
      "id": "objeto.hollyberries_ground",
      "onde": "chão@26.7,24"
-    },
-    {
-     "id": "objeto.hollyberries_ground",
-     "onde": "chão@27.3,24.15"
     },
     {
      "id": "vegetacao.arvore_americanholly_muda",
@@ -1565,7 +1551,7 @@
    "derivados": [],
    "transicao": {
     "tipo": "corte",
-    "motivo": "muda o lugar: do pé de azevinho à mesa, com a revista que acabou de reler na mão; a baga ficou no chão, o cogumelo da T8 já está na cesta e a salada foi afastada para dar lugar à revista"
+    "motivo": "muda o lugar: do pé de azevinho à mesa, com a revista que acabou de reler na mão; a baga já está guardada, o cogumelo da T8 já está na cesta e a salada foi afastada para dar lugar à revista"
    },
    "passagem": null,
    "fontes": [
