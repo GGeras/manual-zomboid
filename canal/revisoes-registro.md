@@ -243,3 +243,48 @@ Origem: **P** = pedido, **A** = autoanálise.
 | EP63 | Bruno | "a luz do sol está muito forte; escureça de leve, entardecer, e a fornalha iluminando de leve" | episódio + kit | A história passou para 17 h 57 → 18 h 40 (tabela de luz do jogo), sol com metade da força. Fogo com `brasa` em `lampiao()`: poça laranja que cai com a distância, na cor do fogo do jogo, com tremor leve. Pó dourado na luz da janela (T2) e fagulhas da forja (T6) para o fundo não ficar parado. |
 | EP63 | portão | voz final: a pausa de cena caiu no meio da fala ("está no zero. \| E agora?") | ferramenta | `voz_pausas.py` escolhe o silêncio pela palavra ouvida (Whisper), não só pelas sílabas; `conferir_voz.py` confirma. |
 | EP63 | portão | com os tempos da voz final, um zumbi andava sobre um corpo (3,3 s) e outro tapava o personagem (4,7 s) | episódio | Ângulos e quedas da luta refeitos (`LUGAR_A`); golpe perto de 45° à direita fica na linha da câmera e esconde o personagem: evitar. |
+
+## 24/12/2026 — EP64 (cogumelo venenoso), montagem
+
+| ep | origem | ajuste | decisão | motivo |
+|---|---|---|---|---|
+| 64 | A | mesa do acampamento escondia cesta, tigela e revista | reforço O1 | O móvel do mapa é uma imagem plana; trocado pelo bloco 3D do EP57 (`moveis3d.json`). |
+| 64 | A | sombra de sol na neblina | reforço L | Sol quase zerado, brilho da cena compensado; a hora continua lida pela cor. |
+| 64 | A | mesmo plano em 4 tomadas da mesa | reforço D3 | A leitura foi para a frente da barraca; as outras com alturas bem diferentes. |
+| 64 | A | mão a 24 cm do lugar em que pousa a revista | reforço P3 | `ancora: true` no `seq`: o desvio do rosto não vale no contato. |
+| 64 | A | cogumelo sumia atrás da mesa depois de pego | pontual | Depois de pegar, a mão fica à altura do peito (T4) ou da barriga (T6, pose de leitura: no peito o cogumelo tapava o rosto) até ele guardar. |
+| 64 | A | mata parada, bicho cortado na borda e sob o título | pontual | Vento do jogo nas copas e no mato e folhas de outono caindo (recorte do desenho do jogo, crescem e somem aos poucos e nunca passam entre ele e a câmera); só ficam o coelho parado (T2) e o guaxinim (T3). |
+| 64 | R | salada: o cogumelo não se via entrar na tigela | reforço P5 | Segura à vista, põe na tigela (fica nela), mistura e só então vira salada; item largado aparece no destino no mesmo quadro. |
+| 64 | R | pedra cortada, flor branca e coelho morto do varal liam como falha | pontual | Três peças do mapa tiradas do episódio (l460, l293, l23). |
+| 64 | R | enjoo durava 2 s e voltava a ficar reto | reforço P14 | Clipe começa já perto da curvatura e anda mais devagar: fica curvado até a vida cair. |
+| 64 | R | cogumelo do chão pequeno | reforço K6 | Seta do kit (`setaObjeto`) nas três colheitas, chamada depois da câmera da tomada. |
+| 64 | R | "OU" da modal por cima dos cartões | pontual | Conector de texto a 30 px (o do kit, 48 px, só serve para seta). |
+| 64 | R | peça da modal antes da palavra, título repetido na modal | reforço T3, T12 | Nome novo entra em "Cogumelo Venenoso"; modal do fecho virou PRIMEIRO LEIA → SÓ DEPOIS COMA. |
+| 64 | R | cogumelo e revista na mão diferentes dos do chão e da mesa | mantido | É o modelo de mão do próprio jogo, no tamanho do jogo (P5, V10). |
+| 64 | R | três lugares da revista juntos em "livraria" | mantido | Declarado no roteiro aprovado: um por palavra deixaria o último menos de 2,5 s (T9). |
+| 64 | A | render caía ao abrir a cena: 30 s no 1º quadro | reforço kit | A neblina era redesenhada em cada passo do ensaio; agora sai no `depois` do `rodar`, uma vez por quadro (0,4 s). |
+| 64 | R | T7: a tigela virava salada antes da mistura, com as mãos sobre a cesta | corrigido | Tigela e personagem saíram de perto da cesta; solta o cogumelo em "Monte", mistura com as mãos na tigela e a salada só aparece em "aparecer". |
+| 64 | R | T7: o gesto de "não coma" não se lia | corrigido | `s_emoteno` com as mãos na mesa trocado por polegar para baixo (`s_emotethumbsdown`), inteiro antes do corte. |
+| 64 | R | T8: "o risco nunca zera" só na voz | corrigido | O pulso na barra cheia não aparecia (caixa com `overflow: hidden`); agora O RISCO NUNCA ZERA entra em "Mas" e fica 2 s (pausa da T8 de 0,9 para 1,2 s). |
+| 64 | R | T3: ele se endireitava com a vida ainda caindo; guaxinim nunca entrava no quadro | corrigido | Fica curvado até o corte (GESTO CORTADO aceito com motivo); guaxinim tirado da cena e da ficha. |
+| 64 | R | cogumelos atravessavam a parede da cesta e a tigela | corrigido | Os dois no miolo da cesta; o da mão some assim que ela chega ao recipiente. |
+| 64 | R | T1 roxo só 1 s antes do corte; T6 caveira sozinha; T9 "SÓ DEPOIS: COMA" ambíguo; T9 cesta sem o cogumelo branco; coelho da T2 lido como mancha | corrigido | Roxo em "têm"; caveira sobre o cogumelo; SEM CAVEIRA: COMA; cogumelo branco na cesta; coelho de lado para a câmera. |
+| 64 | R | T1: o cogumelo pousado parece outro objeto | mantido | Pousa a 2 cm da mão; muda só o modelo de mão do jogo, já decidido (P5, V10). |
+| 64 | R | arbusto e halo da lua na abertura | mantido | Abertura fixa do canal (kit), igual em todos os episódios. |
+| 64 | A | cache dos portões ignorado uma vez (24/12, 7 portões) | ferramenta | A impressão digital do quadro não lê os pixels do canvas da neblina, e a neblina mudou de lugar no código. Medidos de novo: OK. O episódio agora grava a chave da neblina no canvas (`data-nevoa`), e o cache passa a enxergá-la. A seta é HTML e já era vista. |
+| 64 | R | T7: no mudo, o polegar para baixo não basta para "não coma" (mão de poucos polígonos) | corrigido | O cartão da caveira diz SE TEM CAVEIRA: NÃO COMA. Linha separada em "não" teria menos de 2 s de leitura. |
+| 64 | R | T7 começava com o cogumelo atravessando o tampo; T6 com o branco saindo pela palha | corrigido | A T7 já abre com a mão acima da mesa; na T6 o cogumelo some quando a mão chega à cesta. |
+| 64 | R | T8: frase da modal 30 px à esquerda do centro | corrigido | Caixa fixa de 750 px não cabia no quadro; trocada por texto centrado. |
+| 64 | A | cabeça e braços "muito soltos e bugados" (Bruno, 24/12) | corrigido + regra | Medido quadro a quadro contra o clipe do jogo: o braço virava até 107° num quadro e a cabeça ficava a 93° do corpo. Causa: camadas automáticas do kit somadas (olhar, mão longe do rosto, tronco dobrado até o alvo) com o alvo a 27–34 cm de onde a mão do clipe cai. `projeto/firme.js`: cabeça, tronco e braços na pose do jogo; a mão só completa até 22 cm; punho amortecido; objetos mais perto do corpo. |
+| 64 | A | faltava dizer no fim quem já começa sabendo do veneno, e que vale para as bagas (Bruno, 24/12) | corrigido | T9 nova: profissão Guarda Florestal, traços Herbalista e Sobrevivencialista, com Cogumelo Venenoso e Fruto Venenoso (`cog-herbalista-fontes`, `cog-fruto-veneno`). O resumo virou T10. |
+| 64 | R | a mão não encostava no cogumelo nem na baga do chão (vão de 14 a 21 cm) | corrigido + regra | O clipe de pegar (`s_lootlow`) para a mão a 25 cm do chão. A colheita passou para o clipe de coletar (`s_forage`): a mão direita toca o chão no quadro 226 e a esquerda no 221; o corpo é posto onde ela cai (`CHAO` em `ep64.js`). Vão medido: 0,3 a 1,1 cm. |
+| 64 | R | item solto dos dedos (baga e cogumelo, até 5 cm) | corrigido + regra | O osso do item tem movimento próprio no clipe. `firme(suave, amp, [itens])` prende o cabo entre os dedos em todo quadro. |
+| 64 | R | T9 longe, moita cortada reta e "OU UM TRAÇO DELE" lido como traço do Guarda Florestal | corrigido | Câmera mais perto, moita fora da tomada, texto OU UM TRAÇO (CARACTERÍSTICA). |
+| 64 | R | T9: FRUTO VENENOSO entra 0,7 s antes de "baga"; T10 começa sem a baga | mantido | Uma linha só, em "cogumelo": separada, a segunda teria menos de 2 s de leitura. A ficha diz que a baga já foi guardada; muda o lugar no corte. |
+| 64 | A | traço citado sem os pontos dele (Bruno, 24/12: "sempre") | corrigido + regra T22 | `Q.traco` põe −N vermelho (custa) ou +N verde (devolve) ao lado do nome; portão `TRAÇO SEM PONTOS` confere o valor com o jogo. |
+| 64 | A | T0, T2, T8, T9: na pega o chapéu do cogumelo e a baga entravam no solo; baga do chão menor que a da mão | corrigido | `firme.js` põe o item de pé entre os dedos quando a mão está perto do chão (menor altura 2 cm); baga do chão na escala 1,5; T3 some antes de tocar a touca. |
+| 64 | P | fala com 85 s, acima da regra de 60 a 75 s | mantido (Bruno, 24/12) | Vale só para o EP64: o bloco das profissões e traços foi pedido por ele. A regra não muda. |
+| 64 | A | neblina simples e genérica, véu 2D por cima da tela (Bruno, 24/12) | corrigido | `projeto/nevoa.js` (`nevoa3d`): bruma com volume dentro da cena, bancos que o vento leva, fundo que some, feixes de sol entre as copas; abre das 8 h às 10 h. Véu 2D (`neblina`) não volta em mata. |
+| 64 | A | objetos grandes demais para o corpo, cogumelo na mão com 31 cm (Bruno, 24/12) | corrigido | `tamanhoReal({ malha: metros })` em `tomada.js`: chão, mesa, mão e portões na mesma medida real. Cogumelo 13 a 17 cm. |
+| 64 | A | luz e ambientação sem vida (Bruno, 24/12) | corrigido | feixes de sol entre as copas e manchas de luz no chão pela própria bruma (`nevoa3d`); sol direto baixo (.16 a .18) para a sombra macia que o portão pede em neblina; exposição 1,2. |
+| 64 | L, P, C | revisores antes do final: bruma tapando o toco e o banco, revista da mão diferente da pousada, cogumelo escondido na cesta e na tigela | corrigido | Bruma ajustada por tomada (altura, clareira e feixe), cor menos marrom; `survivalmag1` na mão da T10; cogumelo na mão direita na T6 e na T7; câmera mais perto na T1 e na T3. |

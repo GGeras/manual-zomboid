@@ -361,7 +361,9 @@ Object.defineProperty(H, 'modal', { configurable: true, get() {
   const ficha = (k, f) => { const ic = /^(Mood|Status)_/.test(f.n) ? `<div style="width:74px;margin:0 auto;padding:6px 0;background:url(./assets/moodles/_Moodles_BGsolid.png) center/contain no-repeat">${img(f.n, 62)}</div>` : img(f.n, 62);
     const id = caixa(k, `${ic}<div style="margin-top:6px">${cabe(f.lab)}</div><div style="margin-top:6px;font:900 30px/1 Inter,sans-serif;color:${f.cor}">${cabe(f.val)}</div>`,
       f.at, `left:40px;top:560px;width:260px;padding:10px 6px 12px;border-color:${f.cor}`); document.getElementById(id).dataset.tela = 'ficha'; if (fichas[k]) esconde(fichas[k], f.at); fichas[k] = id; if (f.ate != null) esconde(id, f.ate); return id; };
-  const Q = { V, A, R, B, ICO, receita, ficha, TOPO, FUNDO, fr, img, caixa, conta, card, sinal, fila, linha, dias, bloco, num, selo, esconde, tituloAlto,
+  // traço do personagem com os pontos ao lado (Bruno 24/12, T22): −N vermelho = custa, +N verde = devolve. Uso: { frase: Q.traco('trait_herbalist', 'HERBALISTA', -4), at }
+  const traco = (n, nome, pts, un = 'PONTOS') => `<div style="display:flex;align-items:center;gap:14px">${n ? img(n, 50) : ''}<div style="color:${B}">${nome}</div><div style="color:${pts < 0 ? R : V}">${pts < 0 ? '−' : '+'}${Math.abs(pts)}${un ? ' ' + un : ''}</div></div>`;
+  const Q = { traco, V, A, R, B, ICO, receita, ficha, TOPO, FUNDO, fr, img, caixa, conta, card, sinal, fila, linha, dias, bloco, num, selo, esconde, tituloAlto,
     NAO: MARCA('M11 11L35 35M35 11L11 35', R), SIM: MARCA('M8 24L19 35L38 11', V), nid: () => nid('mn') };
   Object.defineProperty(H, 'modal', { value: Q }); return Q; } });
 let flushModal = null, extrasFeito = false;   // H.modal (21/12): as entradas do kit viram tween depois do extras, quando a saída de cada peça já é conhecida

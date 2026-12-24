@@ -1,5 +1,6 @@
 // Capas v3: cena 3D isolada (sem chão), fundo preto/branco para recorte por diferença (?c=07&bg=0|1)
 import './capas/roupa63.js';   // antes do engine: roupa do EP63
+import './capas/roupa64.js';   // e a do EP64
 import { THREE, PZ, scene, cam, setCam, frame, draw, pose, S, Z, light, puff, sparks, burst, hitFx, waves, gen, dust, strike, swoosh, flashAt, prop, box, U } from './engine.js';
 import { cena } from './tiles.js';
 import { fire, potAt, pot, FIRE as FIRE_, inHand, rain } from './sets.js';
@@ -59,6 +60,25 @@ const FRIDGE = prop(new THREE.Group());
 const CAN = prop(PZ.itemModel('gascan')); scene.add(CAN);
 const CAPA43_RY = +(new URLSearchParams(location.search).get('ry') ?? 3.0);
 const SC = {
+  // 64 Quatro em dez com veneno (B42.22): prestes a morder o cogumelo (Eat do jogo, o mesmo da T3), no toco com os outros tipos colhidos; roupa do vídeo
+  // (capas/roupa64.js); cogumelos do jogo na medida real do corpo, como no EP64 (tamanhoReal)
+  '64': async () => { const [x, z] = A(0, 0), N = (k, v) => +(q.get(k) ?? v), ry = N('ry', .785); await PZ.addClips('s_idleeating1hand'); window.__JOGO = true;
+    await PZ.addModelos((await import('./assets/pz/itens/Food.js')).default);
+    const { montarSandbox } = await import('./cena.js'), { umaLuz, sombras } = await import('./cenarios.js');
+    const cat = Object.fromEntries((await (await fetch('./catalogo/catalogo.json')).json()).itens.map(i => [i.id, i])), W = THREE.Vector3;
+    const obj = (uid, item, ox = 0, oz = 0, rot = 0) => ({ uid, item, categoria: item.split('.')[0], x: ox, z: oz, andar: 0, rot, w: 1, d: 1 });
+    const bx = x + N('tx', .72), bz = z + N('tz', -.1), COG = [['mushroomgeneric1', -.16, .12, .17], ['mushroomgeneric4', .17, .1, .15], ['mushroomgeneric5', .02, -.16, .18], ['mushroomgeneric7', .0, .24, .15]];
+    const M = await montarSandbox({ pisos: [], paredes: [], objetos: [obj('toco', 'vegetacao.e_stumps_JUMBOXXL_11'), ...COG.map(([m], i) => obj('g' + i, 'objeto.' + m, 0, 0, i * 70))] }, cat, { x: bx - .5, z: bz - .5 });
+    const O = u => M.C.G.children.find(o => o.userData.uid === u), caixa = o => { o.updateMatrixWorld(true); return new THREE.Box3().setFromObject(o, true); }, ESC = PZ.fatorJogo(), toco = O('toco');
+    toco.scale.multiplyScalar(ESC * N('te', .8)); toco.position.y -= caixa(toco).min.y; const topo = caixa(toco).max.y - N('tq', .03), k = 1.47 / 1.78 * ESC;   // metros reais → mundo da capa
+    COG.forEach(([, dx, dz, m], i) => { const o = O('g' + i), s = caixa(o).getSize(new W()); o.scale.multiplyScalar(m * k * N('cg', 1) / Math.max(s.x, s.y, s.z)); const b = caixa(o), c = b.getCenter(new W()); o.position.add(new W(bx + dx - c.x, topo - b.min.y, bz + dz - c.z)); });
+    pose(S, { x, z, ry, clip: ['s_idleeating1hand', N('fr', 112), true] }); S.g.scale.setScalar(ESC); S.bat.visible = false; S.hammer.visible = false; if (S.pz.meshes.pack) S.pz.meshes.pack.visible = false; if (S.shadow) S.shadow.visible = false; PZ.apoiar(S, 0); PZ.sync(S);
+    // cogumelo entre os dedos, chapéu para cima e à frente da boca; gira o item, nunca o punho
+    const me = PZ.propMesh('mushroomgeneric1_hand'), g = new THREE.Group(); g.add(me); me.visible = true; me.material.side = THREE.DoubleSide; scene.add(g); { const s = caixa(g).getSize(new W()); me.scale.multiplyScalar(.18 * k * N('cm', 1) / Math.max(s.x, s.y, s.z)); }
+    S.g.updateMatrixWorld(true); const B = S.pz.bones, d = ['Bip01_L_Finger0', 'Bip01_L_Finger1'].filter(n => B[n]), m = d.reduce((p, n) => p.add(B[n].getWorldPosition(new W())), new W()).divideScalar(d.length || 1); if (!d.length) B.Bip01_L_Hand.getWorldPosition(m);
+    g.rotation.set(N('gx', 0), N('gy', 0), N('gz', 0)); const c = caixa(g).getCenter(new W()); g.position.add(m.sub(c)).add(new W(N('mx', 0), N('my', .05), N('mz', 0)));
+    umaLuz(M.C.G); sombras(M.C.G); sombras(S.g); umaLuz(S.g); sombras(g);
+    fit([toco, S], N('fill', .95)); },
   // 63 A revista vale um nível (B42.22): roupa de ferreiro do vídeo (capas/roupa63.js), Martelo de Ferreiro do jogo erguido no clipe de forja do
   // jogo (s_idlehammer_surface), Revista do jogo na mão esquerda na pega da leitura (s_read), bigorna no toco com a Sucata de Ferro, como no EP63
   '63': async () => { const [x, z] = A(0, 0), cl = q.get('clip') || 's_idlehammer_surface'; await PZ.addClips(cl, 's_read'); window.__JOGO = true;   // pega do jogo no osso da mão (pose_jogo.json)

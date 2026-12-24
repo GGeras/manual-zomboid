@@ -197,7 +197,9 @@ def analisa_at(expr):
 CHAVES_TXT = ('lab', 'val', 'rot', 'titulo', 'frase', 'tag', 'txt', 'texto', 'a', 'b')
 
 def ler_cfg(nn):
-    p = os.path.join(PROJ, f'ep{nn}.cfg.js'); src = open(p, encoding='utf-8').read(); msk = _mascara(src)
+    p = os.path.join(PROJ, f'ep{nn}.cfg.js'); src = open(p, encoding='utf-8').read()
+    src = re.sub(r"Q\.traco\(\s*(?:'[^']*'|null)\s*,\s*'([^']*)'\s*,\s*(-?)(\d+)\s*(?:,\s*'[^']*'\s*)?\)", lambda m: f"'TRAÇO {m[1]} {'−' if m[2] else '+'}{m[3]}'", src)   # T22: o kit pinta e põe o sinal
+    msk = _mascara(src)
     def js(nome, padrao=None):   # valor numérico ou lista (com listas dentro) de "nome: ..." no cfg
         m = re.search(r'\b' + nome + r':\s*', msk)
         if not m: return padrao
@@ -520,6 +522,24 @@ COMPARA = re.compile(r'\b(dobro|triplo|metade|vezes (?:mais|menos|maior|menor)|e
 VAZIAS = COMUNS | set('''voce esta este isto isso aquilo entao porque ainda sobre entre depois quase nunca sempre coisa jogo personagem resumindo resto manda
 quer faz fazer vira ficar pode poder precisa cada muito'''.split())
 
+def custo_tracos():   # nome (sem acento) → custos possíveis; tracos.md é gerado do jogo: custo positivo gasta pontos ("−" na tela), negativo devolve ("+")
+    out = {}
+    for ln in open(os.path.join(RAIZ, 'referencias', 'dados-do-jogo', 'tracos.md'), encoding='utf-8'):
+        c = [x.strip() for x in ln.strip().strip('|').split('|')]
+        if len(c) > 3 and c[1].startswith('base:') and not c[3] and re.fullmatch(r'-?\d+', c[2]): out.setdefault(sa(c[0]), set()).add(int(c[2]))
+    return out
+
+def tracos_sem_pontos(modais):   # T22 (Bruno 24/12): traço citado na modal leva os pontos ao lado, com o sinal e o valor do jogo
+    custo, out = custo_tracos(), []
+    for m in modais:
+        txt = sa(' '.join(str(v) for k, v in m['txt'].items() if k not in ('ate', 'v')))
+        if not (str(m.get('n') or '').startswith('trait_') or re.search(r'\btracos?\b', txt)): continue
+        nome = next((n for n in sorted(custo, key=len, reverse=True) if re.search(r'(?<!\w)' + re.escape(n) + r'(?!\w)', txt)), None)
+        if not nome: continue
+        certo = [f"{'−' if c > 0 else '+'}{abs(c)}" for c in sorted(custo[nome]) if c]; mm = re.search(re.escape(nome) + r'\s*([-−+])\s*(\d+)', txt)
+        if certo and (not mm or ('+' if mm[1] == '+' else '−') + mm[2] not in certo): out.append((m['i'], f'TRAÇO SEM PONTOS: "{nome}" sem {" ou ".join(certo)} ao lado (cfg linha {m["linha"]}): usar Q.traco(icone, nome, pontos); − vermelho custa, + verde devolve (T22)'))
+    return out
+
 def termos_do_jogo():
     """Termos que quem não joga não conhece: habilidades, moodles, traços e profissões de nomes-ptbr.md (com a grafia do jogo)."""
     p = os.path.join(RAIZ, 'info-validada', 'nomes-ptbr.md'); out, liga, moodle = set(), False, False
@@ -690,6 +710,8 @@ def main(nn):
         if (TXT[i] or '').strip() != (VOZ[i] or '').strip(): A(i, f'TXT do cfg ≠ fala da voz (ns{nn}.json): "{TXT[i]}" × "{VOZ[i]}"')
     for x in nao: A(None, f'MODAL NÃO LIDA pelo portão (conferir à mão): {x}')
 
+    if int(re.sub(r'\D', '', str(nn)) or 0) >= 64:
+        for i, msg in tracos_sem_pontos(modais): E(i, msg)
     # a + b: modais e títulos × fala
     for m in modais + titulos:
         i = m['i']
