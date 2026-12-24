@@ -33,7 +33,7 @@ const TAMPO = .78;   // tampo da mesa do acampamento; a 3D abaixo é a mesma alt
 const novo = (uid, item, x, z, giro = 0, y = 0) => CENA.objetos.push({ uid, item, categoria: item.split('.')[0], x, z, andar: 0, rot: 0, w: 1, d: 1, giro: [0, giro, 0], ...(y ? { y } : {}) });
 novo('c4', 'objeto.mushroomgeneric4', 20, 29.4, 40);
 if (catalogo['vegetacao.d_floorleaves_1_11']) novo('cfolhas', 'vegetacao.d_floorleaves_1_11', 20.9, 28.4);
-novo('azev', 'vegetacao.arvore_americanholly_muda', 27.4, 23.6); novo('bag1', 'objeto.hollyberries_ground', 26.9, 24.2, 30);   // pé de azevinho (T9): a baga venenosa do jogo
+novo('azev', 'vegetacao.arvore_americanholly_muda', 27.4, 23.6); novo('bag1', 'objeto.hollyberries_ground', 26.9, 24.28, 30);   // pé de azevinho (T9): a baga venenosa do jogo
 // toco: quatro tipos bem diferentes lado a lado
 const TOCO = .6;
 novo('t1', 'objeto.mushroomgeneric1', 20.93, 33.8, 20, TOCO); novo('t4', 'objeto.mushroomgeneric4', 21.11, 33.73, 200, TOCO); novo('t5', 'objeto.mushroomgeneric5', 20.9, 34.1, 90, TOCO); novo('t7', 'objeto.mushroomgeneric7', 21.2, 34.1, 300, TOCO);
@@ -69,6 +69,7 @@ const P = (x, z, y = 0) => new THREE.Vector3(X0 + x + .5, y, Z0 + z + .5);   // 
   b3.updateMatrixWorld(true); const cx = new THREE.Box3().setFromObject(b3), topo = cx.max.y; b3.userData.tile = 'carpentry_01_24'; b3.userData.h = topo; window.__mesa = cx;
   MAPA.C.G.children.forEach(o => { if (/^(m[a-z]|l9$|l10$)/.test(o.userData.uid || '') && o.position.y > .5) o.position.y += topo - TAMPO; }); }
 const porUid = uid => MAPA.C.G.children.find(o => o.userData.uid === uid);
+porUid('bag1').scale.setScalar(1.5);   // mesma medida da que vai para a mão (o osso da mão está na escala 1,5)
 ['mc4', 'mc1'].forEach(u => { porUid(u).userData.dentro = 'gardenbasket_ground'; }); Object.assign(porUid('mtc').userData, { dentro: 'bowlground', semApoio: true }); ['t1', 't4', 't5', 't7'].forEach(u => { porUid(u).userData.semApoio = true; });   // na cesta; no toco (vegetação: a sonda não mede o topo)
 await PZ.addModelos((await import('./assets/pz/itens/Food.js')).default);
 await PZ.addModelos((await import('./assets/pz/itens/RecipeResource.js')).default);
@@ -146,7 +147,7 @@ const TOMADAS = [
     COELHO.visible = true; poe(COELHO, P(7.35, 15.05), 2.36, 'rabbit_eat', f);
     nevoa(f, .22, E2.p); camera(c, E2.p.x, E2.p.z - .1, zoom(lf, len, ME * 1.12, ME * .9)); },
   // T3: come e passa mal
-  (lf, f, len, c) => { hora(8.7, 8.9); cena(); const tm = palavra(3, 'Mal-estar') - 6, some = palavra(3, 'comer') + 9;
+  (lf, f, len, c) => { hora(8.7, 8.9); cena(); const tm = palavra(3, 'Mal-estar') - 6, some = palavra(3, 'comer') + 6;
     seq(lf, f, P3, FRENTE, [[0, 'Eat', { vel: 1, q0: 103, loop: true }], [tm, 's_emotepainstomach', { vel: .5, q0: 26, mis: 20, cima: 30 }]], { novo: true, semGesto: true, semGiro: true });
     maos({ L: COGR }, [{ q: some, mao: 'L', larga: COGR }]);
     som('PZ_Eating', { q: some - 4, causa: 'S', motivo: 'a mordida', db: -18 });

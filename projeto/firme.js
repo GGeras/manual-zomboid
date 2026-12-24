@@ -18,7 +18,10 @@ const pesa = c => sm((LF - (c.q - (c.antes ?? 14))) / (c.antes ?? 14)) * sm((c.q
 // malha (o cabo) fica sempre entre os dedos; o giro continua o do clipe. firme(suave, amp, ['item', ...]) diz quais
 let PRESOS = []; const PALMA = new THREE.Vector3(.062, 0, 0);
 const segura = h => { for (const [p, l] of [['Bip01_Prop1', 'R'], ['Bip01_Prop2', 'L']]) for (const g of h.pz.bones[p].children) { if (!PRESOS.includes(g.userData.maoItem)) continue;
-  g.updateMatrixWorld(true); const me = g.children[0], b = me.userData.base0 ??= me.position.clone(); me.position.copy(g.worldToLocal(h.pz.bones['Bip01_' + l + '_Hand'].localToWorld(PALMA.clone()))).add(b); me.updateMatrixWorld(true); } };
+  const me = g.children[0], b = me.userData.base0 ??= me.position.clone(), q0 = g.userData.giro0 ??= g.quaternion.clone(); g.quaternion.copy(q0); g.updateMatrixWorld(true);
+  // perto do chão o item fica de pé entre os dedos (o clipe o virava para baixo e ele entrava no solo)
+  const alt = wp(h.pz.bones, 'Bip01_' + l + '_Hand').y - h.g.position.y, w = sm((.55 - alt) / .22), G = wq(g), pe = G.clone().premultiply(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0).applyQuaternion(G), new THREE.Vector3(0, 1, 0)));
+  g.quaternion.multiply(G.clone().invert().multiply(G.clone().slerp(pe, w))); g.updateMatrixWorld(true); me.position.copy(g.worldToLocal(h.pz.bones['Bip01_' + l + '_Hand'].localToWorld(PALMA.clone()))).add(b); me.updateMatrixWorld(true); } };
 const pose = h => { if (DENTRO || h !== S || !h.clip) return; const B = h.pz.bones, G = [];
   for (const n in B) if (PERNA.test(n)) G.push([B[n], B[n].quaternion.clone(), B[n].position.clone()]);
   const pc = h.posClip; DENTRO = true; h.posClip = null; try { PZ.sync(h); } finally { h.posClip = pc; DENTRO = false; }
