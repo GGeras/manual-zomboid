@@ -101,7 +101,8 @@ window.EP = {
     tira(9, b(9, { n: 'profession_parkranger2', titulo: 'AO CRIAR O PERSONAGEM', cor: V, at: na(9, 'Pegue') }, [
       { frase: `<div style="display:flex;align-items:center;gap:16px">${Q.img('profession_parkranger2', 52)}<div>PROFISSÃO GUARDA FLORESTAL</div></div>`, cor: V, fs: 36, at: na(9, 'Guarda') },
       { frase: 'OU UM TRAÇO (CARACTERÍSTICA)', cor: B, fs: 30, at: na(9, 'traço') },
-      { cel: [{ n: 'trait_herbalist', lab: 'TRAÇO', val: 'HERBALISTA', cor: V, borda: V, at: na(9, 'Herbalista') }, { n: 'trait_wildernessknowledge', lab: 'TRAÇO', val: 'SOBREVIVENCIALISTA', cor: V, borda: V, at: na(9, 'Sobrevivencialista') }], max: 375 },
+      { frase: Q.traco('trait_herbalist', 'HERBALISTA', -4), fs: 34, derivado: 'pontos do traço, regra T22', at: na(9, 'Herbalista') },
+      { frase: Q.traco('trait_wildernessknowledge', 'SOBREVIVENCIALISTA', -8), fs: 34, derivado: 'pontos do traço, regra T22', at: na(9, 'Sobrevivencialista') },
       { frase: `<div style="display:flex;align-items:center;gap:12px">${comCaveira(COG, 52)}<div>COGUMELO E</div>${comCaveira('Item_HollyBerries', 52)}<div>FRUTO VENENOSO</div></div>`, cor: X, fs: 34, at: na(9, 'cogumelo') }]));
     // T10 (C): a regra
     b(10, { n: REV, titulo: 'COGUMELO DA MATA', cor: V, at: na(10, 'leia') }, [{ cel: [{ n: REV, lab: 'PRIMEIRO', val: 'LEIA', cor: V, borda: V, at: na(10, 'leia') }, { s: '→', cor: V, at: na(10, 'comer') - 3 }, { n: COG, lab: 'SEM CAVEIRA', val: 'COMA', at: na(10, 'comer') }], max: 340 }, { frase: 'VOCÊ ARRISCARIA UM?', cor: B, fs: 40, at: na(10, 'Você') }]);

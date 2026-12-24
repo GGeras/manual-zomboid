@@ -229,3 +229,4 @@ Origem: **P** = pedido, **A** = autoanálise.
 | 64 | R | item solto dos dedos (baga e cogumelo, até 5 cm) | corrigido + regra | O osso do item tem movimento próprio no clipe. `firme(suave, amp, [itens])` prende o cabo entre os dedos em todo quadro. |
 | 64 | R | T9 longe, moita cortada reta e "OU UM TRAÇO DELE" lido como traço do Guarda Florestal | corrigido | Câmera mais perto, moita fora da tomada, texto OU UM TRAÇO (CARACTERÍSTICA). |
 | 64 | R | T9: FRUTO VENENOSO entra 0,7 s antes de "baga"; T10 começa sem a baga | mantido | Uma linha só, em "cogumelo": separada, a segunda teria menos de 2 s de leitura. A ficha diz que a baga já foi guardada; muda o lugar no corte. |
+| 64 | A | traço citado sem os pontos dele (Bruno, 24/12: "sempre") | corrigido + regra T22 | `Q.traco` põe −N vermelho (custa) ou +N verde (devolve) ao lado do nome; portão `TRAÇO SEM PONTOS` confere o valor com o jogo. |

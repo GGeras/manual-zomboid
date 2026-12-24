@@ -46,7 +46,8 @@
   "cog-veneno-efeito",
   "cog-prato-caveira",
   "col-xp-achado",
-  "cog-fruto-veneno"
+  "cog-fruto-veneno",
+  "cog-tracos-pontos"
  ],
  "roteiro": "[curioso] No começo, de cada dez vezes que você acha cogumelo, quatro vêm com veneno.\n\n[calmo] E olhar não ajuda. Os sete tipos de cogumelo da mata têm o mesmo risco.\nÉ que o mesmo tipo pode ser bom ou venenoso. O jogo sorteia o veneno a cada achado.\n\n[sério] E se comer um com bastante veneno? Aparece o Mal-estar, um aviso de doença, e sua vida começa a cair.\nEntão, como saber qual é qual? O inventário, sua lista de itens, mostra só Cogumelo Desconhecido.\nPara descobrir, leia a Revista: Sobrevivência na Natureza. Ela pode aparecer em livraria, biblioteca e loja de camping.\nDepois de ler, o venenoso aparece como Cogumelo Venenoso, com caveira. Vale até para os já guardados.\n\n[confiante] Não tem a revista? Monte uma salada com o cogumelo numa tigela. Se aparecer caveira nela, não coma.\nQuer achar menos veneno? Suba a Coleta, a habilidade de procurar na mata: cada achado treina. Mas o risco nunca zera.\nQuer começar já sabendo? Pegue a profissão Guarda Florestal. Ou um traço, característica do personagem: Herbalista ou Sobrevivencialista. Eles revelam cogumelo e baga com veneno.\n\n[animado] Resumindo: leia a revista antes de comer cogumelo. Você arriscaria um? Manda pra quem já passou mal.",
  "post": {

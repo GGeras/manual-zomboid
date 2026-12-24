@@ -2177,6 +2177,14 @@
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Foraging/Categories/Mushrooms.lua (tabela única para os 7 tipos)",
    "eps": []
   },
+  "cog-tracos-pontos": {
+   "texto": "Na criação do personagem, o traço Herbalista custa 4 pontos e o Sobrevivencialista custa 8 (na lista aparecem −4 e −8)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/characters/character_traits.txt (base:herbalist Cost = 4; base:wildernessknowledge Cost = 8)",
+   "eps": [
+    "64"
+   ]
+  },
   "cog-veneno-chance": {
    "texto": "Chance de o achado de cogumelos vir com veneno: 10% + 3% por nível de Coleta que falta para 10. Coleta 0: 40%; Coleta 5: 25%; Coleta 10: 10% (nunca zero)",
    "build": "B42.22",

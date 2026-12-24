@@ -6,7 +6,7 @@ status: validado
 nicho: Mata e sobrevivência
 estacao: outono
 build: B42.22
-fatos: [cog-veneno-chance, cog-tipos-iguais, cog-veneno-sorteio, cog-nome, cog-herbalista-fontes, cog-veneno-efeito, cog-prato-caveira, col-xp-achado, cog-fruto-veneno]
+fatos: [cog-veneno-chance, cog-tipos-iguais, cog-veneno-sorteio, cog-nome, cog-herbalista-fontes, cog-veneno-efeito, cog-prato-caveira, col-xp-achado, cog-fruto-veneno, cog-tracos-pontos]
 luz: manhã 8 h → 10 h, exterior; sol baixo de lado, filtrado pela copa, só sombra 3D; neblina no fundo que abre ao longo do vídeo; fogueira do acampamento acesa
 acao: `Forage` (coletar no chão)
 destaque: roxo; nível A em T0 (4 em 10) e T7 (a salada denuncia)
@@ -460,7 +460,7 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | transição | corte: muda o lugar: do canteiro ao pé de azevinho, na beira da mata, com o cogumelo já guardado | troca com motivo |
 | duração | 12,6 s | medido na voz provisória, com a pausa |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* ambiente da mata de manhã, a tomada toda; `som.agricultura_e_pesca_bushes1_ogg`* a mão afasta as folhas | cada som no quadro da ação |
-| modal | B · `Q.bloco` em "Pegue": AO CRIAR O PERSONAGEM: PROFISSÃO GUARDA FLORESTAL em "Guarda" · OU UM TRAÇO (CARACTERÍSTICA) em "traço" · HERBALISTA em "Herbalista" · SOBREVIVENCIALISTA em "Sobrevivencialista" · COGUMELO E FRUTO VENENOSO (nome da baga no jogo), com a caveira, em "cogumelo" | cada peça entra na sua palavra |
+| modal | B · `Q.bloco` em "Pegue": AO CRIAR O PERSONAGEM: PROFISSÃO GUARDA FLORESTAL em "Guarda" · OU UM TRAÇO (CARACTERÍSTICA) em "traço" · HERBALISTA −4 PONTOS (vermelho) em "Herbalista" · SOBREVIVENCIALISTA −8 PONTOS (vermelho) em "Sobrevivencialista" · COGUMELO E FRUTO VENENOSO (nome da baga no jogo), com a caveira, em "cogumelo" | cada peça entra na sua palavra |
 | fato | cog-herbalista-fontes, cog-fruto-veneno | sem conta |
 | linha do tempo | 0–0,5 s: em pé ao lado do azevinho; 0,5–9 s: agachado, procura no chão enquanto entram a profissão e os dois traços, um em cada palavra; a seta mostra a baga; 9,6 s: pega a baga em "Eles"; 10–12,6 s: de pé, olha para ela enquanto entram os dois venenosos com a caveira | a baga na mão mostra que a regra vale também para ela |
 
@@ -538,7 +538,7 @@ Todas com `Q.bloco` (ícone + título). Máximo de 2 nível A: T0 e T7.
 | T6 | ler | `Q.bloco` | NOME NO INVENTÁRIO: COGUMELO DESCONHECIDO em "ler" → COGUMELO VENENOSO, com caveira, em "Cogumelo" · VALE PARA OS JÁ GUARDADOS em "Vale" | `Item_MushroomGeneric1` + `jogo:SkullPoison` | roxo | B |
 | T7 | cogumelo | `Q.bloco` | TESTE SEM REVISTA (título) · COGUMELO NA TIGELA em "cogumelo" · → SE TEM CAVEIRA, NÃO COMA, em "caveira" | `Item_Magazine_Survival1` + `Item_Bowl` + `Item_MushroomGeneric1` + `jogo:SkullPoison` | roxo | A |
 | T8 | Coleta | `Q.bloco` | COLETA sobe e RISCO desce, as barras em "Coleta", sem escala · CADA ACHADO TREINA em "cada" · troca por O RISCO NUNCA ZERA, em roxo, em "Mas" | `Item_MushroomGeneric1` + `jogo:SkullPoison` | verde / roxo | B |
-| T9 | Pegue | `Q.bloco` | AO CRIAR O PERSONAGEM: PROFISSÃO GUARDA FLORESTAL em "Guarda" · OU UM TRAÇO (CARACTERÍSTICA) em "traço" · HERBALISTA em "Herbalista" · SOBREVIVENCIALISTA em "Sobrevivencialista" · COGUMELO E FRUTO VENENOSO (nome da baga no jogo), com a caveira, em "cogumelo" | `profession_parkranger2`, `trait_herbalist`, `trait_wildernessknowledge`, `Item_MushroomGeneric1`, `Item_HollyBerries`, `jogo:SkullPoison` | verde / roxo | B |
+| T9 | Pegue | `Q.bloco` | AO CRIAR O PERSONAGEM: PROFISSÃO GUARDA FLORESTAL em "Guarda" · OU UM TRAÇO (CARACTERÍSTICA) em "traço" · HERBALISTA −4 PONTOS (vermelho) em "Herbalista" · SOBREVIVENCIALISTA −8 PONTOS (vermelho) em "Sobrevivencialista" · COGUMELO E FRUTO VENENOSO (nome da baga no jogo), com a caveira, em "cogumelo" | `profession_parkranger2`, `trait_herbalist`, `trait_wildernessknowledge`, `Item_MushroomGeneric1`, `Item_HollyBerries`, `jogo:SkullPoison` | verde / roxo | B |
 | T10 | leia | `Q.bloco` | PRIMEIRO LEIA em "leia" → SEM CAVEIRA, COMA em "comer" · VOCÊ ARRISCARIA UM? em "Você" | `Item_Magazine_Survival1` | verde | C |
 
 ## Capa

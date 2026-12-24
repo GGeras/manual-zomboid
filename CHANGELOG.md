@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-24 · bruno (Claude) · Regra T22: traço citado leva os pontos ao lado (−N vermelho custa, +N verde devolve): `Q.traco`, portão `TRAÇO SEM PONTOS`, fato `cog-tracos-pontos`. EP64: mão encosta no item do chão e item preso nos dedos (`firme.js`).
 - 2026-12-24 · bruno (Claude) · EP64: tomada nova no fim com quem já começa sabendo do veneno (Guarda Florestal, Herbalista, Sobrevivencialista), que vale também para as bagas (fato `cog-fruto-veneno`); cabeça e braços firmes, na pose do jogo (`projeto/firme.js`), sem os giros bruscos do kit.
 - 2026-12-24 · bruno (Claude) · EP64 (cogumelo venenoso): roteiro v3 aprovado pelo revisor (10 falas, 70 s de voz, fichas de tomada, cena no canteiro, no toco e na mesa); fatos `col-xp-achado` e `cog-herbalista-fontes` na Coleta; voz provisória local; v2 em `versoes/`. Cena montada (mesa 3D, folhas de outono, setas nas colheitas), portões OK e 4 revisores de cena APROVADOS na 3ª rodada (salada na tigela, NÃO COMA, "o risco nunca zera").
 - 2026-12-23 · bruno (Claude) · Motor: porta 3D não pisca mais nos vídeos de 60 fps (`pz.js`: `abrir` define os 3 eixos); EP62: porta abre na hora na T9.

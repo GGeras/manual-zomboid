@@ -14,12 +14,12 @@ Fonte única das regras de cena: 2D, 3D, dicas e curta. Substitui `qualidade-de-
 | A cenário | 19 | 18 | 0 | 1 |
 | P personagem e animação | 34 | 31 | 0 | 3 (P1) |
 | O objetos e bichos | 12 | 12 | 0 | 0 |
-| T tela | 21 | 19 | 0 | 2 (T13) |
+| T tela | 22 | 20 | 0 | 2 (T13) |
 | S som e voz | 10 | 10 | 0 | 0 |
 | N continuidade | 7 | 7 | 0 | 0 |
 | G corte | 6 | 6 | 0 | 0 |
 | V fidelidade ao jogo | 10 | 10 | 0 | 0 |
-| **total** | **178** | **169** | **0** | **9** |
+| **total** | **179** | **170** | **0** | **9** |
 
 - **portão existente:** toda checagem da linha já está no código. **pendente:** a linha tem ao menos um `*` (mensagens novas; lista de trabalho em `canal/portoes.md` §7); até existir, o revisor da área confere. **só revisor:** sem medida possível.
 - **Meta:** só revisor = juízo estético (composição, sentido, didática visual). Hoje: D8 lógica do jogo, D14 entende sem som, P1 ação com sentido, T13 réplica do print. Linha com portão + item de revisor: o portão mede o número, o revisor julga só o sentido. Achado medível de revisor vira portão no mesmo dia.
@@ -262,6 +262,7 @@ Fonte única das regras de cena: 2D, 3D, dicas e curta. Substitui `qualidade-de-
 | T19 (Bruno 22/12) | A modal constrói o exemplo junto com a fala, com os dois lados quando compara (EP ≥ 61) | toda parte do exemplo com `onde: "modal"` tem peça que entra na mesma palavra (`na(i, 'palavra')`); fala com dobro, metade, vezes mais/menos, "mais … que" ou "em vez de" tem exemplo de ≥ 2 partes (`Q.bloco` com `lados` ou `muda`) | MOTOR + PORTÃO | `Q.bloco`; `EXEMPLO FORA DA MODAL`, `COMPARAÇÃO SEM DOIS LADOS` |
 | T20 (Bruno 22/12) | O número anda na tela quando a voz diz (EP ≥ 61) | exemplo `numero` na modal = contador (`de`/`ate`) que chega ao número falado e parte de 0 ou de valor já dito pela voz | MOTOR + PORTÃO | `Q.bloco` com `conta`; `NÚMERO PARADO` |
 | T21 (Bruno 23/12) | Janela do jogo com tempo de ler e usando | a réplica fica parada ≥ 3 s depois da última mudança; o cursor escolhe e o que foi escolhido acende; troca de janela em rampa, sem estalo | DECUPAGEM + REVISOR-f | item T21; `LUZ PULOU NO VÍDEO` |
+| T22 (Bruno 24/12) | Traço com os pontos ao lado (EP ≥ 64) | todo traço do personagem citado na modal leva o número de pontos dele ao lado do nome: −N vermelho quando custa, +N verde quando devolve; valor de `referencias/dados-do-jogo/tracos.md`, com fato em `info-validada/` | MOTOR + PORTÃO | `Q.traco(icone, nome, pontos)` (cor e sinal automáticos); `TRAÇO SEM PONTOS` (falta, sinal ou valor errado, no `conferir_roteiro`) |
 
 ## S — Som e voz
 | id | regra | critério | dono | checagem |
