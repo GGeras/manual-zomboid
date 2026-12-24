@@ -248,6 +248,7 @@ Fonte: arquivos do jogo B42.22 (Steam 26486631): `media/scripts/characters/chara
 | Lata de Milho (Aberta) · Lata de Ervilhas (Aberta) · Lata de Tomate (Aberta) · Sal · Cubo de Caldo · Tigela de Ensopado · Panela | itens; ItemName.json |
 | Dividir Comida em 2 Tigelas · Dividir Comida em 4 Tigelas · "Precisa estar cozido para porcionar." | receita e dica; Recipes.json, Tooltip.json |
 | Cogumelo Desconhecido · Cogumelo Venenoso | nome do cogumelo sem e com Herbalista; IG_UI.json |
+| Fruto Desconhecido · Fruto Venenoso · Fruta Silvestre | nome da baga sem e com Herbalista; IG_UI.json |
 | Revista: Sobrevivência na Natureza | item; ItemName.json |
 | Sobrevivencialista | traço; UI.json |
 | Semear · Terra Arada · Couve · Regador · Pacote de Sementes - Rabanete · Pacote de Sementes - Couve · Pacote de Sementes - Alface · Pacote de Sementes - Batata | horta (EP67); ContextMenu.json, Farming.json, ItemName.json |

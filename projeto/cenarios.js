@@ -1738,7 +1738,7 @@ export function luzDoJogo(J, o = {}) { const L = o.metade || 16; luzAutomatica()
     hora(h) { light('day'); PL.intensity = 0; const T = api.tom(h), h24 = ((h % 24) + 24) % 24, dia = h24 > est.nascer && h24 < est.por;
       const q = dia ? (h24 - est.nascer) / (est.por - est.nascer) * Math.PI : 2.2, el = dia ? .1 + .95 * Math.sin(q) : .75, vis = dia ? (1 - T.n) * clamp(Math.sin(q) / .12) : 0;
       // sol baixo pesa menos no chão e o céu pesa mais (22/12): a parte do sol acompanha a altura dele, sem degrau, e quem está contra a luz não perde o céu
-      const Ll = T.rgb.map(lin), s = SF * vis * (o.solForte ? clamp(Math.sin(el) / .3) : clamp(Math.sin(el) / .6));   // solForte (EP61, Bruno 22/12: "luz dinâmica fraca"): sol da manhã já vale quase inteiro
+      const Ll = T.rgb.map(lin), s = (o.sol ?? .25) * vis * (o.solForte ? clamp(Math.sin(el) / .3) : clamp(Math.sin(el) / .6));   // solForte (EP61, Bruno 22/12: "luz dinâmica fraca"): sol da manhã já vale quase inteiro
       hemi.color.setRGB(Ll[0] * (1 - s), Ll[1] * (1 - s), Ll[2] * (1 - s)); hemi.groundColor.copy(hemi.color); hemi.intensity = G;
       const se = Math.max(Math.sin(el), .3); sun.color.setRGB(Ll[0] * s / se, Ll[1] * s / se, Ll[2] * s / se); sun.intensity = G;
       // sol quente e sombra fria (solForte): a hora se lê na cor da face iluminada e da sombra, com o mesmo brilho total da tabela

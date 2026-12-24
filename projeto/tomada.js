@@ -102,7 +102,10 @@ const ENCAIXE = { cookingpotground: { p: [0.0401, 0.1732, -0.1821], q: [-0.0006,
 // todo o resto (EP63, 23/12): a tabela da Sandbox (tamanhos.json) guarda a conta do jogo com a curva dela por cima, a × U^b; a curva desfeita dá a mesma
 // medida do tamanho_jogo.json (erro máximo de 0,8% nos 93 que estão nas duas). Antes, objeto fora da tabela ficava no tamanho da Sandbox (prego 48% menor, bigorna 11% maior)
 const TAMS = await ler('../plataforma/app/src/sandbox/tamanhos.json'), daCurva = n => { const s = TAMS && TAMS.itens && TAMS.itens[n]; return s ? +(1.94 * Math.pow(s / 2.0046, 1 / 1.3143)).toFixed(3) : null; };
-export const tamanho = n => (TAMJ && TAMJ[n]) || TAM_MAO[n] || daCurva(n);
+// tamanho de verdade por episódio (EP64, Bruno 24/12: "revise o tamanho dos objetos, cogumelos principalmente"): o cogumelo na mão sai com 32 cm no jogo.
+// tamanhoReal({ malha: metros }) antes do mundoDoJogo e do maos: vale para o que está no chão, na mesa e na mão, e os portões cobram essa medida
+const TAM_EP = {}, K_REAL = 1.47 / 1.78; export const tamanhoReal = o => Object.assign(TAM_EP, o);
+export const tamanho = n => (TAM_EP[n] && +(TAM_EP[n] * K_REAL / TAM_K).toFixed(4)) || (TAMJ && TAMJ[n]) || TAM_MAO[n] || daCurva(n);
 // PEIXE NO CHÃO (21/12): no jogo o model de chão do peixe sai × comprimento/100 (Fish.lua:192 item:setWorldScale(fishSizeData.length / 100);
 // ItemModelRenderer: ModelScript.scale × InventoryItem.worldScale). Devolve o maior lado na referência 1,94 (× TAM_K = escala do jogo);
 // cm = comprimento do peixe (o mesmo que dá a XP: 2 por cm)
@@ -1515,7 +1518,6 @@ export const TAM_REAL = { magazineground: .414, nutsandbolts: .17, mug: .125, vi
   hammerforged: .35, sheetmetalsnips_open: .27, smallmetalworkingsaw: .33, metalworkingfile: .35, metalworkingchisel: .24, calipers: .25, hacksawground: .42, crudebenchvise: .36, handaxe: .4, ironband: .34, benchanvil: .36,
   woodglue: .24, epoxy: .22, ducttape: .13, painttinempty_ground: .26, nailsbox: .25, screwsbox: .2, clayjar: .34, ceramiccrucible: .3, ceramiccruciblesmall: .21, ceramicingotcast: .27, ironingotmold: .3, weldingrods: .35, wirestack: .42, barbedwirestack: .42,
   steelingot: .25, copperingot: .25, brassingot: .25, ironingot: .25, ironbarstockhalf: .33, blowtorchground: .3, blacksmithanvil: .88 };
-const K_REAL = 1.47 / 1.78;
 export function mundoDoJogo(raiz, objetos, catalogo, o = {}) { const IT = Object.fromEntries((objetos || []).map(o => [o.uid, o.item])), sem = [], r = new THREE.Euler();
   // desenho deitado no chão (bueiro, faixa, folha, rachadura, sangue) na mesma altura do piso piscava (EP61): vem à frente do piso e atrás da mancha de sombra (-8)
   raiz.traverse(m => { if (!m.isMesh || m.isInstancedMesh || !m.material || Array.isArray(m.material) || m.material.polygonOffset) return; _b.setFromObject(m); if (_b.max.y - _b.min.y > .02 || _b.max.y > .06 || _b.isEmpty()) return;
