@@ -250,3 +250,9 @@ Origem: **P** = pedido, **A** = autoanálise.
 | 65 | P | Voz provisória: última palavra da fala que o Whisper não casa cortava a frase | **motor** | `tts_qwen.py` usa a última palavra ouvida antes da fala seguinte; `conferir_voz.py` não conta o silêncio do começo como palavra. |
 | 65 | P | Portões acusavam a janela do jogo como móvel atravessado e a mesa 3D inteira como peça faltando | **portão** | Janela conta como parede (`ep3d.js`, `inspect.mjs`); bloco 3D diz as peças que tem (`userData.pecas3d`, `carga.mjs`). |
 | 65 | P | Despejar com a mão baixa deixava a lata dentro do caldo | reforço P3 | No fogão, `Loot:high` com o alvo acima da panela; colher em malha atravessava a borda e saiu. |
+| 65 | Bruno (EP64) | "Ajuste a animação da cabeça e braços dos personagem, está muito solto e bugado." | **motor** | `firme.js` do EP64 nas 12 tomadas. Graus por quadro, antes → depois: cabeça 43 → 6, braços 60 → 20, punhos 81 → 22. |
+| 65 | R | T1: a faca ficava dentro do tampo, longe da mão | **motor** | `tomada.js`: o osso do item segue a mão de novo depois do `aposPose` que refaz o braço (`firme.js`). |
+| 65 | R | T3, T4, T7 e T9: a lata atravessava a panela na subida e na volta | corrigido | A lata sobe por fora da borda, despeja e volta por cima. |
+| 65 | R | T9: a mesma lata despejada duas vezes contradiz "seis diferentes" | corrigido | Cenoura em "posto", batata em "seis"; a troca é com o braço abaixado. |
+| 65 | P | T2 e T7: título da modal curta e peça antes da palavra por 1 quadro | corrigido | T2 virou frase + 2 peças; pausa depois da T7 de 0,80 para 0,84 s. |
+| 65 | R | T11: a mão do aceno ficava no pescoço | corrigido | Mão ao lado do rosto. |

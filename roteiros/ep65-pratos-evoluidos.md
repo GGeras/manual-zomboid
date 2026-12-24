@@ -2,7 +2,7 @@
 ep: 65
 tema: Pratos que você monta (sopa, ensopado, salada)
 responsavel: bruno
-status: validado
+status: aprovado
 nicho: Interior da casa
 build: B42.22
 fatos: [prato-repetido, ted-tri-limiar, cozinha-panela, prato-menu, prato-variedade, prato-limite-nivel, prato-xp, tri-acoes-lentas]
