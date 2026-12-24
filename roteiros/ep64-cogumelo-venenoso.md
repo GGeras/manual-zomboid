@@ -325,7 +325,7 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | lugar | `cenario.floresta`*, mesa do acampamento@19.31,16.98 | o assunto e o lugar no mesmo quadro |
 | luz | 9 h 27 → 9 h 30; sol baixo de lado, filtrado pela copa; só sombra 3D; neblina leve só no fundo (véu até 20%) | a hora só avança; o sol fica entre 15° e 40°, de lado para a câmera |
 | roupa | touca, suéter de gola alta claro, colete de caça laranja, jeans e botas de trilha, com terra e folha nos joelhos; sem mochila | roupa por cenário: manhã fria de outono na mata; igual no vídeo inteiro |
-| mão | revista já na mesa; tira `objeto.mushroomgeneric4_hand` da cesta com a esquerda e devolve | item pousado antes do gesto; mesma mão da T4 |
+| mão | revista já na mesa; tira `objeto.mushroomgeneric1_hand` da cesta com a esquerda e devolve | item pousado antes do gesto; mesma mão da T4 |
 | animação | `Loot` em "venenoso" → `Loot` em "guardados" | uma ação: tira da cesta, vê e devolve; reação do kit: decepcao em "caveira" (o modelo do jogo não tem pálpebra: reação de cabeça e peito) |
 | animais | nenhum animal; mato e copas balançando ao vento | a mesa de cima é o assunto |
 | objetos | `objeto.gardenbasket_ground` mesa@19.88,17.32; `objeto.mushroomgeneric4` cesta@19.88,17.32 (dentro da cesta); `objeto.mushroomgeneric1` cesta@19.88,17.32 (dentro da cesta); `objeto.survivalmag1`* mesa@19.86,16.88 (fechada); `objeto.mug_metal` mesa@21.2,16.8; `objeto.lantern_hurricane` mesa@20.6,16.8 (apagado: é dia); `movel.camping_04_112` chão@14,17 (barraca, ao fundo) | 3 ou mais objetos do lugar, apoiados na superfície |
@@ -342,7 +342,7 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 {"fala": "Depois de ler, o venenoso aparece como Cogumelo Venenoso, com caveira. Vale até para os já guardados.",
  "lugar": "cenario.floresta:mesa do acampamento@19.31,16.98",
  "hora": [9.45, 9.5],
- "acoes": [{"acao": "Loot", "palavra": "venenoso", "alvo": "cesta@19.88,17.32", "pega": {"item": "objeto.mushroomgeneric4_hand", "mao": "L"}}, {"acao": "Loot", "palavra": "guardados", "alvo": "cesta@19.88,17.32", "larga": {"item": "objeto.mushroomgeneric4_hand", "mao": "L", "onde": "cesta@19.88,17.32"}}],
+ "acoes": [{"acao": "Loot", "palavra": "venenoso", "alvo": "cesta@19.88,17.32", "pega": {"item": "objeto.mushroomgeneric1_hand", "mao": "L"}}, {"acao": "Loot", "palavra": "guardados", "alvo": "cesta@19.88,17.32", "larga": {"item": "objeto.mushroomgeneric1_hand", "mao": "L", "onde": "cesta@19.88,17.32"}}],
  "maos_inicio": {"R": null, "L": null},
  "quem": ["S"],
  "bicho_acao": null,
@@ -356,7 +356,7 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
  "transicao": {"tipo": "corte", "motivo": "muda o lugar: volta à mesa, com a revista já lida e fechada ao lado da cesta"},
  "reacoes": [{"tipo": "decepcao", "palavra": "caveira"}],
  "fato": {"ids": ["cog-nome"], "conta": "sem conta"},
- "exemplo": {"tipo": "antes-depois", "partes": [{"palavra": "caveira", "onde": "modal", "ve": "o nome muda de Cogumelo Desconhecido para Cogumelo Venenoso, com caveira"}, {"palavra": "guardados", "onde": "cena", "ve": "o cogumelo que já estava na cesta", "id": "objeto.mushroomgeneric4_hand"}]}}
+ "exemplo": {"tipo": "antes-depois", "partes": [{"palavra": "caveira", "onde": "modal", "ve": "o nome muda de Cogumelo Desconhecido para Cogumelo Venenoso, com caveira"}, {"palavra": "guardados", "onde": "cena", "ve": "o cogumelo que já estava na cesta", "id": "objeto.mushroomgeneric1_hand"}]}}
 ```
 
 ### T7 · extra · a salada denuncia
@@ -491,7 +491,7 @@ Todas com `Q.bloco` (ícone + título). Máximo de 2 nível A: T0 e T7.
 | T3 | Mal-estar | `Q.bloco` | COMEU VENENO: MAL-ESTAR, com o ícone do jogo, em "Mal-estar" · a barra de VIDA desce, sem escala, em "vida" | `Mood_Nauseous` + `Status_InjuredMajor` | roxo → vermelho | B |
 | T4 | inventário | `Q.bloco` | INVENTÁRIO (título) em "inventário" · COGUMELO DESCONHECIDO em "mostra" | `Item_MushroomGeneric1` | osso | C |
 | T5 | Revista | `Q.bloco` | REVISTA: SOBREVIVÊNCIA NA NATUREZA · LEIA PARA DESCOBRIR · ONDE PROCURAR em "Ela" · LIVRARIA · BIBLIOTECA · LOJA DE CAMPING (juntos, em "livraria") | `Item_Magazine_Survival1` | verde | B |
-| T6 | caveira | `Q.bloco` | COGUMELO DESCONHECIDO → COGUMELO VENENOSO, com caveira · VALE PARA OS JÁ GUARDADOS em "Vale" | `Item_MushroomGeneric4` + `jogo:SkullPoison` | roxo | B |
+| T6 | caveira | `Q.bloco` | COGUMELO DESCONHECIDO → COGUMELO VENENOSO, com caveira · VALE PARA OS JÁ GUARDADOS em "Vale" | `Item_MushroomGeneric1` + `jogo:SkullPoison` | roxo | B |
 | T7 | cogumelo | `Q.bloco` | TESTE SEM REVISTA (título) · COGUMELO NA TIGELA em "cogumelo" · → SALADA, TEM VENENO, com caveira, em "caveira" | `Item_Magazine_Survival1` + `Item_Bowl` + `Item_MushroomGeneric5` + `jogo:SkullPoison` | roxo | A |
 | T8 | Coleta | `Q.bloco` | COLETA sobe e VENENO desce, as barras em "Coleta", sem escala · DESCE, MAS NÃO SOME em "treina" | `Item_MushroomGeneric1` + `jogo:SkullPoison` | verde / roxo | B |
 | T9 | revista | `Q.bloco` | LEIA ANTES DE COMER · VOCÊ ARRISCARIA UM? em "Você" | `Item_Magazine_Survival1` | verde | C |

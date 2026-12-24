@@ -200,5 +200,5 @@ Origem: **P** = pedido, **A** = autoanálise.
 | 64 | A | sombra de sol na neblina | reforço L | Sol quase zerado, brilho da cena compensado; a hora continua lida pela cor. |
 | 64 | A | mesmo plano em 4 tomadas da mesa | reforço D3 | A leitura foi para a frente da barraca; as outras com alturas bem diferentes. |
 | 64 | A | mão a 24 cm do lugar em que pousa a revista | reforço P3 | `ancora: true` no `seq`: o desvio do rosto não vale no contato. |
-| 64 | A | cogumelo sumia atrás da mesa depois de pego | pontual | Depois de pegar, a mão fica à altura do peito (`s_idleeating1hand`) até ele guardar. |
-| 64 | A | mata parada, bicho cortado na borda e sob o título | pontual | Vento do jogo nas copas e no mato e folhas de outono caindo (recorte do desenho do jogo); só ficam o coelho parado (T2) e o guaxinim (T3). |
+| 64 | A | cogumelo sumia atrás da mesa depois de pego | pontual | Depois de pegar, a mão fica à altura do peito (T4) ou da barriga (T6, pose de leitura: no peito o cogumelo tapava o rosto) até ele guardar. |
+| 64 | A | mata parada, bicho cortado na borda e sob o título | pontual | Vento do jogo nas copas e no mato e folhas de outono caindo (recorte do desenho do jogo, crescem e somem aos poucos e nunca passam entre ele e a câmera); só ficam o coelho parado (T2) e o guaxinim (T3). |

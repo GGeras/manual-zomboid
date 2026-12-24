@@ -849,7 +849,7 @@
      "palavra": "venenoso",
      "alvo": "cesta@19.88,17.32",
      "pega": {
-      "item": "objeto.mushroomgeneric4_hand",
+      "item": "objeto.mushroomgeneric1_hand",
       "mao": "L"
      }
     },
@@ -858,7 +858,7 @@
      "palavra": "guardados",
      "alvo": "cesta@19.88,17.32",
      "larga": {
-      "item": "objeto.mushroomgeneric4_hand",
+      "item": "objeto.mushroomgeneric1_hand",
       "mao": "L",
       "onde": "cesta@19.88,17.32"
      }
@@ -973,7 +973,7 @@
       "palavra": "guardados",
       "onde": "cena",
       "ve": "o cogumelo que já estava na cesta",
-      "id": "objeto.mushroomgeneric4_hand"
+      "id": "objeto.mushroomgeneric1_hand"
      }
     ]
    },

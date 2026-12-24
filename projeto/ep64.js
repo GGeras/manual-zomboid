@@ -90,7 +90,9 @@ const FOLHAS = await (async () => { const im = await new THREE.ImageLoader().loa
   return (f, c) => { const t = f / 30; L.forEach((m, n) => { const r1 = R(n + 3), r2 = R(n + 57), r3 = R(n + 111), q = (t * (.42 + r3 * .25) + r1 * 3.4) % 3.4;
     m.position.set(c.x + (r1 * 7.3 % 1 - .5) * 9 + q * .35 + Math.sin(t * 1.4 + n) * .22, 3.4 - q, c.z + (r2 - .5) * 9 - q * .35 + Math.cos(t * 1.1 + n * 1.7) * .18);
     m.rotation.set(t * (1.1 + r2) + n, n * 2.1 + Math.sin(t + n) * .8, Math.sin(t * 1.7 + n) * .9);
-    m.visible = Math.hypot(m.position.x - S.g.position.x, m.position.z - S.g.position.z) > .7; }); }; })();
+    // nasce e some aos poucos (sem pisca na volta ao alto) e nunca passa entre ele e a câmera (+x+z)
+    const dx = m.position.x - c.x, dz = m.position.z - c.z, frente = sm((dx + dz) / 1.414 + .6), lado = sm((Math.abs(dx - dz) / 1.414 - .8) / .5);
+    const k = sm(q / .5) * sm((3.4 - q) / .4) * (1 - frente * (1 - lado)); m.visible = k > .01; m.scale.setScalar(Math.max(.01, k)); }); }; })();
 
 // ---------- pontos ----------
 const FRENTE = Math.PI / 4, LESTE = Math.PI / 2;
@@ -149,9 +151,9 @@ const TOMADAS = [
     nevoa(f, .14, P5); camera(c, P5.x, P5.z, zoom(lf, len, FE * 1.25, FE)); },
   // T6: do alto: tira da cesta, vê e devolve
   (lf, f, len, c) => { hora(9.45, 9.5); const q1 = Math.max(34, palavra(6, 'venenoso')), q2 = palavra(6, 'guardados');
-    cena('mcesta', 'mc1', 'mrev1', ...(lf < q1 || lf >= q2 ? ['mc4'] : []));
-    seq(lf, f, MESA, LESTE, [[0, 'Loot', { vel: 1, q0: 30, alvo: CESTA, mao: 'L' }], [q1 + 10, 's_idleeating1hand', { vel: .5, q0: 34, mis: 16 }], [toca(q2, MID, .9, 30), 'Loot', { vel: .9, q0: 30, mis: 14, alvo: CESTA, mao: 'L' }], [q2 + 14, 's_idle', { mis: 16, loop: true }]], { novo: true, semGesto: true, semGiro: true });
-    maos({}, [{ q: q1, mao: 'L', pega: 'mushroomgeneric4_hand' }, { q: q2, mao: 'L', larga: 'mushroomgeneric4_hand' }]);
+    cena('mcesta', 'mc4', 'mrev1', ...(lf < q1 || lf >= q2 ? ['mc1'] : []));
+    seq(lf, f, MESA, LESTE, [[0, 'Loot', { vel: 1, q0: 30, alvo: CESTA, mao: 'L' }], [q1 + 10, 's_read', { vel: .5, q0: 60, mis: 16 }], [toca(q2, MID, .9, 30), 'Loot', { vel: .9, q0: 30, mis: 14, alvo: CESTA, mao: 'L' }], [q2 + 14, 's_idle', { mis: 16, loop: true }]], { novo: true, semGesto: true, semGiro: true });
+    maos({}, [{ q: q1, mao: 'L', pega: COGR }, { q: q2, mao: 'L', larga: COGR }]);
     som('PZ_OpenBag', { q: 8, causa: porUid('mcesta'), motivo: 'a mão entra na cesta', db: -20 });
     nevoa(f, .2, MESA); camera(c, MESA.x + .5, MESA.z + .1, zoom(lf, len, ME * 1.6, ME * 1.42), .5); },
   // T7: monta a salada na tigela e recusa
