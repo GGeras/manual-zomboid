@@ -214,9 +214,9 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
 | transição | corte: muda o lugar: do canteiro ao tronco do acampamento, com o mesmo cogumelo na mão | troca com motivo |
 | duração | 7,3 s | medido na voz provisória, com a pausa |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* ambiente da mata de manhã, a tomada toda; `som.itens_e_comida_pz_eating_wav`* a mordida | cada som no quadro da ação |
-| modal | B · `Q.bloco` em "Mal-estar": O QUE ACONTECE: MAL-ESTAR, com o ícone do jogo, em "Mal-estar" · a barra de VIDA desce, sem escala, em "vida" | cada peça entra na sua palavra |
+| modal | B · `Q.bloco` em "Mal-estar": O QUE ACONTECE: MAL-ESTAR, com o ícone do jogo, em "Mal-estar" · a barra de VIDA desce, sem escala, em "sua vida" | cada peça entra na sua palavra |
 | fato | cog-veneno-efeito | sem número na fala: depende da força sorteada e da porção |
-| linha do tempo | 0–3 s: leva o cogumelo à boca em "comer", ele some na mordida, e mastiga; 3–7,7 s: dobra o corpo com a mão na barriga em "Mal-estar"; logo depois a barra de vida desce na modal em "vida"; fica curvado até o corte; ao fundo fogueira acesa e folhas caindo | causa e efeito sem pausa |
+| linha do tempo | 0–3 s: leva o cogumelo à boca em "comer", ele some na mordida, e mastiga; 3–7,7 s: dobra o corpo com a mão na barriga em "Mal-estar"; logo depois a barra de vida desce na modal em "sua vida"; fica curvado até o corte; ao fundo fogueira acesa e folhas caindo | causa e efeito sem pausa |
 
 ```tomada
 {"fala": "E se comer um com bastante veneno? Aparece o Mal-estar, um aviso de doença, e sua vida começa a cair.",
@@ -236,7 +236,7 @@ Segundos do vídeo (abertura de 0 a 2 s), medidos na voz provisória.
  "entra_de": "corte",
  "transicao": {"tipo": "corte", "motivo": "muda o lugar: do canteiro ao tronco do acampamento, com o mesmo cogumelo na mão"},
  "fato": {"ids": ["cog-veneno-efeito"], "conta": "sem número na fala: depende da força sorteada e da porção"},
- "exemplo": {"tipo": "causa", "partes": [{"palavra": "comer", "onde": "animacao", "ve": "come o cogumelo"}, {"palavra": "Mal-estar", "onde": "animacao", "ve": "dobra o corpo com a mão na barriga"}, {"palavra": "vida", "onde": "modal", "ve": "a barra de vida, sem escala, desce"}]},
+ "exemplo": {"tipo": "causa", "partes": [{"palavra": "comer", "onde": "animacao", "ve": "come o cogumelo"}, {"palavra": "Mal-estar", "onde": "animacao", "ve": "dobra o corpo com a mão na barriga"}, {"palavra": "sua vida", "onde": "modal", "ve": "a barra de vida, sem escala, desce"}]},
  "termos": [{"termo": "Mal-estar", "explica": "um aviso de doença", "mostra": "modal"}]}
 ```
 
@@ -532,7 +532,7 @@ Todas com `Q.bloco` (ícone + título). Máximo de 2 nível A: T0 e T7.
 | T0 | quatro | `Q.bloco` | NO COMEÇO, A CADA 10 ACHADOS (os dez cogumelos em "dez") · quatro ficam roxos com caveira em "quatro" · contador 0 → 4 COM VENENO | `Item_MushroomGeneric1` + `jogo:SkullPoison` | roxo #C77DFF | A |
 | T1 | sete | `Q.bloco` | 7 TIPOS DE COGUMELO, lado a lado · os sete acendem iguais, em roxo, em "têm o mesmo risco" | `Item_MushroomGeneric1` a `Item_MushroomGeneric7` | osso | B |
 | T2 | bom | `Q.bloco` | MESMO TIPO: BOM (verde, em "bom") · VENENOSO (roxo, em "venenoso") | `Item_MushroomGeneric1` + `jogo:SkullPoison` | verde / roxo | B |
-| T3 | Mal-estar | `Q.bloco` | O QUE ACONTECE: MAL-ESTAR, com o ícone do jogo, em "Mal-estar" · a barra de VIDA desce, sem escala, em "vida" | `Mood_Nauseous` + `Status_InjuredMajor` | roxo → vermelho | B |
+| T3 | Mal-estar | `Q.bloco` | O QUE ACONTECE: MAL-ESTAR, com o ícone do jogo, em "Mal-estar" · a barra de VIDA desce, sem escala, em "sua vida" | `Mood_Nauseous` + `Status_InjuredMajor` | roxo → vermelho | B |
 | T4 | sua lista | `Q.bloco` | INVENTÁRIO, SUA LISTA DE ITENS em "sua lista" · COGUMELO DESCONHECIDO em "só" | `Item_MushroomGeneric1` | osso | C |
 | T5 | Revista | `Q.bloco` | REVISTA: SOBREVIVÊNCIA NA NATUREZA · MOSTRA QUAL TEM VENENO, que vira ONDE PROCURAR em "Ela" · LIVRARIA · BIBLIOTECA · CAMPING (juntos, em "livraria") | `Item_Magazine_Survival1` | verde | B |
 | T6 | ler | `Q.bloco` | NOME NO INVENTÁRIO: COGUMELO DESCONHECIDO em "ler" → COGUMELO VENENOSO, com caveira, em "Cogumelo" · VALE PARA OS JÁ GUARDADOS em "Vale" | `Item_MushroomGeneric1` + `jogo:SkullPoison` | roxo | B |
