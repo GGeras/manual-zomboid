@@ -93,6 +93,7 @@ function nuvens(f, k, dir = 1) { if (k <= .01) { if (NUV) NUV.d.style.opacity = 
 // =====================================================================================================================
 const GOTAS = 1500, RESP = 160;
 let CH = null;
+export const malhasDaChuva = () => CH ? [CH.risco, ...CH.resp] : [];   // mundo.js: a chuva não cai dentro do cômodo fechado
 function montarChuva() { const g = new THREE.PlaneGeometry(1, 1).translate(0, .5, 0);   // risco: base (a ponta da gota, parte mais forte do Rain_00_0) na origem
   const risco = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ map: tex('rain_00_0'), transparent: true, depthWrite: false, opacity: .75, side: THREE.DoubleSide, color: '#dfe8f2' }), GOTAS);
   risco.frustumCulled = false; risco.renderOrder = 6; prop(risco);
@@ -214,3 +215,8 @@ export function incendio(alvo, o = {}) { const C = alvo.C, raio = o.raio ?? 2, p
       return F; },
     off() { G.visible = false; T.forEach(t => t.queimado && t.queimado.forEach(m => { m.visible = false; })); return F; } };
   return F; }
+
+// CHAMA da fogueira acesa (SCampfireGlobalObject.lua: IsoFire com AttachAnim 'Fire' '01', 30 quadros, sobre o desenho camping_01_5): um plano que toca a folha Fire_01.
+// chama(): malha solta; quem usa põe a posição do ladrilho em chama.em(x, y, z) e o quadro em chama.set(f)
+export function chama(fase = 0) { const m = new THREE.Mesh(new THREE.PlaneGeometry(FW * K, FH * K), matFolha('fire_01', false, 1)); m.quaternion.copy(BASIS); m.renderOrder = 4; m.userData.tile = 'fire_01'; m.userData.chama = true;
+  return { m, em(x, y, z) { m.position.set(x, y, z).addScaledVector(UP, (FH / 2 - 32) * K).addScaledVector(D, .62); }, set(f) { quadroUV(m.geometry, ((Math.floor(f) + fase) % NQ + NQ) % NQ); } }; }

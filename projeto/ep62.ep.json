@@ -1,0 +1,70 @@
+{
+ "_ajuda": "EP62 (rascunho). Prévia: ferramentas/previa.bat 62",
+ "num": 62,
+ "nome": "Flexão não dá fôlego",
+ "vo": "audio/n62.mp3",
+ "vo_db": 1.5,
+ "musica": "where_is_everyone",
+ "musica_lufs": -33,
+ "sfx": [
+  [
+   "ambientOutsideDayBirds",
+   {
+    "f": 0,
+    "dt": 0
+   },
+   -30,
+   {
+    "ate": {
+     "c": 10,
+     "k": 1
+    },
+    "fin": 0.8,
+    "fout": 1
+   }
+  ]
+ ],
+ "pausas": [0.9, 0.75, 0.95, 0.45, 2.1, 1.05, 1.15, 0.45, 0.6, 1.15, 0.8],
+ "fatos": [
+  "exe-xp-repeticao",
+  "exe-folego-repeticao",
+  "perk-textos",
+  "xp-barra-nivel",
+  "exe-forca-por-folego",
+  "fad-exercicio-atraso",
+  "exe-regioes",
+  "exe-textos-distensao",
+  "exe-onde-treinar"
+ ],
+ "roteiro": "[curioso] Você fez flexão atrás de flexão para ganhar fôlego. Não ganhou nada. Por quê?\n\n[calmo] Porque são duas habilidades. Força aumenta seu golpe e o peso que carrega. Aptidão Física cuida do fôlego: você cansa mais devagar.\nÉ que a flexão só treina Força. Cada uma vale seis de XP de base, a experiência que sobe o nível.\nEntão, para ganhar fôlego, faça agachamento. Cada um dá quatro de XP de Aptidão Física.\nAbra a aba Saúde e clique em Exercitar-se. Ali, escolha o exercício.\n\n[sério] E se você achar um Haltere, um peso de mão? No Desenvolvimento com Halteres, cada repetição vale sete vírgula dois. É XP de Força, mas cansa mais.\nGastando o mesmo fôlego, a flexão rende mais Força que o Haltere.\nMas o treino dá Distensão Muscular: uma dor que só começa doze horas de jogo depois.\nNo dia seguinte, o agachamento dói nas pernas. A flexão dói nos braços e no peito.\nCom a perna doendo, você anda mais devagar. Com o braço doendo, luta pior. Vai sair amanhã? Hoje, treine menos.\n\n[animado] Resumindo: faça flexão para Força, agachamento para fôlego. Qual você faz? Manda pra quem só faz flexão.",
+ "capa": {
+  "t": 3.5,
+  "zoom": 1.15,
+  "pos": "50% 55%",
+  "tint": "rgba(0,0,0,.15)",
+  "linhas": [
+   [
+    "FLEXÃO GANHA",
+    "osso"
+   ],
+   [
+    "DO HALTERE",
+    "amarelo"
+   ]
+  ],
+  "gancho": {
+   "tipo": "selo",
+   "texto": "MESMO FÔLEGO",
+   "cor": "#FFD166"
+  }
+ },
+ "post": {"titulo": "Como ganhar Força e fôlego: qual exercício fazer (B42)", "gancho": "Fez flexão para ganhar fôlego e não ganhou nada?", "pontos": ["Flexões: só Força (6 de XP de base)", "Agachamentos: só Aptidão Física, o seu fôlego (4 de XP de base)", "Onde treinar: aba Saúde, Exercitar-se", "Gastando o mesmo fôlego, a flexão rende mais Força que o Desenvolvimento com Halteres", "A dor do treino só começa 12 horas de jogo depois"], "pergunta": "Qual exercício você faz?", "tags": ["pzdicas", "projectzomboidbr", "dicasdejogos", "survivalgame"], "sem_sufixo": true},
+ "aceitos": [[28, 32, "PAUSA LONGA", "T4: Bruno pediu mais tempo na tela de exercício (23/12, 00:31)"], [null, null, "OBJETO NO CAMINHO: pé do personagem dentro de recreational_sports_01_3", "colchonete do jogo: piso macio de 6 cm, se pisa e se deita em cima"], [null, null, "PERSONAGEM ATRAVESSANDO MÓVEL: recreational_sports_01_3", "colchonete do jogo: piso macio de 6 cm, se pisa e se deita em cima"], [null, null, "KIT: hora voltou T8", "T8 é a manhã seguinte (a dor só começa 12 h depois do treino)"], [null, null, "REAÇÃO FALTANDO", "T0: o não está no título vermelho e na modal +0; um gesto no meio cortaria a série de flexões (pedido do Bruno 23/12: uma ação clara por vez)"], [null, null, "dentro de recreational_sports_01_3", "colchonete do jogo: piso macio de 6 cm, se pisa em cima"], [null, null, "ATRAVESSANDO MÓVEL: recreational_sports_01_3", "colchonete do jogo: piso macio, se pisa em cima"], 
+  [
+   null,
+   null,
+   "JANELA DE HORA",
+   "T7 corre 12 h de jogo na luz de propósito: a fala é a dor que só começa doze horas depois (exe fad-exercicio-atraso); T8 volta à manhã seguinte"
+  ]
+ ]
+}

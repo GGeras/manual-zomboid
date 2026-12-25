@@ -169,7 +169,9 @@ function memo(chave: string, f: () => Promise<THREE.Object3D | null>): Promise<T
 type Meta = Record<string, [number, number, number, number, number, number]>
 /** [largura, altura, fundo, x, y, z, [u0, v0, u1, v1] de cada face na ordem do BoxGeometry] */
 type CaixaMovel = [number, number, number, number, number, number, [number, number, number, number][]]
-type ModeloMovel = { caixas: CaixaMovel[]; tex: string; pe?: [number, number] }
+/** malha lisa (projeto/pipeline/pz/malhas3d.py): p = posições em milésimos, u = UV em 1/10000, i = triângulos; vence as caixas */
+type MalhaLisa = { p: number[]; u: number[]; i: number[]; tex: string }
+type ModeloMovel = { caixas: CaixaMovel[]; malha?: MalhaLisa; tex: string; pe?: [number, number] }
 /** Índice (tiles/moveis3d.json): sprite → modelo, lado da frente no desenho (0..3 = S, E, N, W) e pacote da família. */
 type Moveis = {
   itens: Record<string, { m: string; base: number; c?: [number, number]; p?: string }>
@@ -179,8 +181,20 @@ type Moveis = {
 
 function modeloMovel(nome: string, m: ModeloMovel) {
   return memo(`movel3d#${nome}`, async () => {
-    const mat = materialIluminado({ map: textura(m.tex, true), alphaTest: 0.5, side: THREE.DoubleSide })
+    const mat = materialIluminado({ map: textura((m.malha ?? m).tex, true), alphaTest: 0.5, side: THREE.DoubleSide })
     const raiz = new THREE.Group()
+    if (m.malha) {
+      const g = new THREE.BufferGeometry()
+      g.setAttribute('position', new THREE.Float32BufferAttribute(m.malha.p.map((v) => v / 1000), 3))
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(m.malha.u.map((v) => v / 10000), 2))
+      g.setIndex(m.malha.i)
+      g.computeVertexNormals()
+      g.userData.compartilhado = true
+      const me = new THREE.Mesh(g, mat)
+      me.castShadow = me.receiveShadow = true
+      raiz.add(me)
+      return raiz
+    }
     for (const [w, h, d, x, y, z, faces] of m.caixas) {
       const g = new THREE.BoxGeometry(w, h, d).translate(x, y, z)
       const uv = g.attributes.uv as THREE.BufferAttribute

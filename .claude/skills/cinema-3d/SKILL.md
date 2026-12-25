@@ -85,7 +85,7 @@ Estilos: `firme` (embaixo, impacto no pico da sílaba forte) e `sussurro` (acima
 `{"tipo": "tom", "de", "ate", "rgb", "sat", "rampa"}` cor de um ato; `{"tipo": "tremor", "golpes": true, "forca"}` treme 0,25 s em cada golpe de `acao.golpes`. Uma vinheta só: a do look (não pôr outra no HTML).
 
 ## Ordem de trabalho (pouco token)
-1. Roteiro → plano JSON (planos com `nota`, falas). Voz: ElevenLabs, cada fala num arquivo.
+1. Roteiro → plano JSON (planos com `nota`, falas). Voz: provisória; ElevenLabs só com SIM no chat (gasta crédito, `CLAUDE.md`), cada fala num arquivo.
 2. Mundo no `epX.js`. Conferir 1 quadro-chave por plano no navegador (`__seek`), em 480p; nada de print de tudo.
 3. Rascunho (Git Bash na raiz, `source ferramentas/env.sh` antes: GPU, Chrome e jobs do PC): `cd projeto && python cinema/pos.py epX.plano.json --rascunho` → trilha, render 120 fps, look, fps, legenda, logo, medição de brilho/volume e folha de quadros (`out/<saida>-rascunho-final-folha.jpg`). Olhar a folha (1 imagem), não o vídeo.
 4. Ajustes do Jose/Bruno em UM lote com o tempo (ex.: "00:06") → trocar campos do plano. Só cor/fps/legenda mudou: `--pula-render --pula-trilha` (sem render).

@@ -17,6 +17,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
 SAIDA = RAIZ / 'plataforma' / 'app' / 'public' / 'regras.json'
+ESCOPOS = RAIZ / 'plataforma' / 'escopo-regras.json'    # em que jogo/formato cada regra vale
 SEMPRE = ['CLAUDE.md', 'README.md', 'COLABORACAO.md']   # CLAUDE.md: "Ler este arquivo, README.md e COLABORACAO.md antes de trabalhar"
 CHARS_POR_TOKEN = 3.6                                     # português com markdown, estimativa
 CARO = 2500                                               # tokens: doc lido sempre/por vídeo acima disso pesa em toda sessão
@@ -89,7 +90,19 @@ def ferramentas():
     return out
 
 
+def escopo_de(ident, mapa):
+    """Doc ou seção (doc#slug): exato > prefixo (termina em / ou *) mais longo > doc > padrão."""
+    if ident in mapa['regras']:
+        return mapa['regras'][ident]
+    doc = ident.split('#')[0]
+    if doc in mapa['regras']:
+        return mapa['regras'][doc]
+    pref = [k for k in mapa['regras'] if k.endswith(('/', '*')) and doc.startswith(k.rstrip('*'))]
+    return mapa['regras'][max(pref, key=len)] if pref else mapa['padrao']
+
+
 def gerar():
+    escopos = json.loads(ESCOPOS.read_text(encoding='utf-8'))
     textos = {f.relative_to(RAIZ).as_posix(): f.read_text(encoding='utf-8', errors='replace') for f in docs()}
     tools = ferramentas()
     todos = {**textos, **{p: t for p, _, t in tools}}
@@ -157,7 +170,9 @@ def gerar():
             sinais.append({'tipo': 'ruido', 'texto': 'Arquivo de um episódio só (CLAUDE.md 4.8: não criar .bat/doc por episódio): candidato a sair'})
         if p in textos and not secs:
             sinais.append({'tipo': 'ruido', 'texto': 'Doc vazio'})
-        saida.append({'id': p, 'titulo': titulo, 'grupo': grupo, 'leitura': ler, 'tokens': tk, 'refs': refs[p], 'citado': citado[p],
+        for s in secs:
+            s['escopo'] = escopo_de(s['id'], escopos)
+        saida.append({'id': p, 'escopo': escopo_de(p, escopos), 'titulo': titulo, 'grupo': grupo, 'leitura': ler, 'tokens': tk, 'refs': refs[p], 'citado': citado[p],
                       'sinais': sinais, 'secoes': secs, 'ferramenta': p not in textos})
     sessao = sum(d['tokens'] for d in saida if d['leitura'] == 'sempre')
     video = sessao + sum(d['tokens'] for d in saida if d['leitura'] == 'por vídeo')

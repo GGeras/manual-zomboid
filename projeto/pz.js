@@ -12,6 +12,8 @@ Object.assign(TEX, ANIMAIS.tex || {});   // texturas originais do jogo por raça
 import TEX from './assets/pz/tex.js';
 import VEIC from './assets/pz/veiculos/_index.js';   // veículos do jogo (add_veiculos.py): rodas, escala e skins do script
 import PORTAS from './assets/pz/portas.js';   // portas 3D do jogo (add_portas.py, B42 models_X/IsoObject)
+import GASTO from './assets/pz/gasto.js';
+Object.assign(TEX, GASTO);
 Object.assign(MODELS.mesh, PORTAS.mesh); Object.assign(TEX, PORTAS.tex);
 
 const IMG = {};
@@ -38,7 +40,7 @@ function trama(S, tipo) { const k = S + tipo; if (TRAMAS[k]) return TRAMAS[k]; c
 function drawLayer(x, name, tint, gain) { const im = IMG[name], S = x.canvas.width, hd = x.imageSmoothingEnabled; if (!im) { console.warn('pz: textura ausente:', name); return; }
   const tec = hd && TECIDO(name);
   if (!tint && !gain && !tec) { x.drawImage(im, 0, 0, S, S); return; }
-  const T = TMPS[S + (hd ? 'hd' : '')] || (TMPS[S + (hd ? 'hd' : '')] = cnv(S, hd)), t = T.x; t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, S, S); t.filter = gain ? `grayscale(1) brightness(${gain})` : 'none'; t.drawImage(im, 0, 0, S, S); t.filter = 'none';
+  const T = TMPS[S + (hd ? 'hd' : '')] || (TMPS[S + (hd ? 'hd' : '')] = cnv(S, hd)), t = T.x; t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, S, S); t.filter = gain ? `${tint ? 'grayscale(1) ' : ''}brightness(${gain})` : 'none'; t.drawImage(im, 0, 0, S, S); t.filter = 'none';
   if (tint) { t.globalCompositeOperation = 'multiply'; t.fillStyle = tint; t.fillRect(0, 0, S, S); }
   if (tec) { t.globalCompositeOperation = 'overlay'; t.drawImage(trama(S, tec), 0, 0); }
   t.globalCompositeOperation = 'destination-in'; t.drawImage(im, 0, 0, S, S); x.drawImage(T.c, 0, 0); }
@@ -60,6 +62,26 @@ function nitidez(x, S, a = .45) { const D = x.getImageData(0, 0, S, S), d = D.da
   for (let y = 1; y < S - 1; y++) for (let i = 1; i < S - 1; i++) { const p = (y * S + i) * 4; if (!d[p + 3]) continue;
     for (let c = 0; c < 3; c++) { const m = (o[p + c - 4] + o[p + c + 4] + o[p + c - S * 4] + o[p + c + S * 4]) / 4; d[p + c] = o[p + c] + a * (o[p + c] - m) * 4; } }
   x.putImageData(D, 0, 0); }
+// ROUPA GASTA (EP61, Bruno 22/12: "sangue, rasgado"): as máscaras do próprio jogo (textures/BloodTextures e HoleTextures, por parte do corpo) sobre a
+// roupa e a pele, como o jogo faz. o.gasto = { sangue: { chest: .9, ... }, rasgo: ['uarml', ...], sujeira: .5 }. Partes: chest back stomach neck head
+// uarml uarmr larml larmr handl handr ulegl ulegr llegl llegr. Rasgo fura a roupa de fora (malha e pintada) e deixa ver o que está por baixo.
+const recorte = (S, nome, cor, op) => { const { c, x } = cnv(S, true); x.drawImage(IMG[nome], 0, 0, S, S); if (cor) { x.globalCompositeOperation = op || 'source-in'; x.fillStyle = cor; x.fillRect(0, 0, S, S); } return { c, x }; };
+const furo = (x, S, partes, grosso = 2) => { x.globalCompositeOperation = 'destination-out'; partes.forEach(p => { if (IMG['holemask_' + p]) for (let k = 0; k < grosso; k++) x.drawImage(IMG['holemask_' + p], 0, 0, S, S); }); x.globalCompositeOperation = 'source-over'; };
+function suja(x, S, g) { x.globalCompositeOperation = 'source-atop';
+  if (g.sujeira && IMG.grime_overlay) { x.globalAlpha = g.sujeira; x.drawImage(IMG.grime_overlay, 0, 0, S, S); x.globalAlpha = 1; }
+  for (const [p, k] of Object.entries(g.sangue || {})) { if (!IMG['bloodmask_' + p]) { console.error('pz: parte sem máscara de sangue: ' + p); continue; }
+    const m = recorte(S, 'bloodmask_' + p, '#5a0a0c'); x.globalAlpha = k * .75; x.drawImage(m.c, 0, 0);   // a mancha da parte
+    const o = recorte(S, 'bloodmask_' + p); o.x.globalCompositeOperation = 'source-in'; o.x.drawImage(IMG.blood_overlay, 0, 0, S, S); o.x.globalCompositeOperation = 'source-atop'; o.x.fillStyle = 'rgba(40,0,4,.45)'; o.x.fillRect(0, 0, S, S);
+    x.globalAlpha = Math.min(1, k * 1.2); x.drawImage(o.c, 0, 0); x.globalAlpha = 1; }   // os respingos do jogo por cima
+  x.globalCompositeOperation = 'source-over'; }
+export const gasta = (t, S, g, rasga = false) => texGasta(t, S, g, rasga);
+export const rasga = (x, S, partes, grosso) => furo(x, S, partes, grosso);
+const texGasta = (t, S, g, rasga) => { const x = t.image.getContext('2d'); suja(x, S, g); if (rasga) furo(x, S, g.rasgo || []); t.needsUpdate = true; return t; };
+// corpo + roupa pintada: a pele fica inteira; a roupa pintada (calça, camiseta) é furada; a máscara da peça de malha não apaga a pele sob o furo dela
+function corpoGasto(o, S, hd) { const g = o.gasto, base = texture([o.skin], { size: S, hd }), x = base.image.getContext('2d'), roupa = texture(o.layers || [], { size: S, hd }), pernas = (g.rasgo || []).filter(p => /leg/.test(p));
+  furo(roupa.image.getContext('2d'), S, pernas); x.drawImage(roupa.image, 0, 0);
+  const { c, x: m } = cnv(S, true); (o.masks || []).forEach(n => { if (IMG[n]) m.drawImage(IMG[n], 0, 0, S, S); }); furo(m, S, (g.rasgo || []).filter(p => !/leg/.test(p)), 4);
+  x.globalCompositeOperation = 'destination-out'; x.drawImage(c, 0, 0); x.globalCompositeOperation = 'source-over'; return texGasta(base, S, g, false); }
 const TC = {};
 export function tex(name, tint, gain, hd = false) { const k = name + (tint || '') + (gain || '') + (hd ? 'hd' : ''); return TC[k] || (TC[k] = texture([[name, tint, gain]], { size: hd ? 1024 : IMG[name] ? Math.max(256, IMG[name].width) : 256, hd })); }
 // emissive leve com a própria textura: o personagem não some nas cenas escuras (o jogo também ilumina os personagens por igual)
@@ -75,6 +97,12 @@ function geom(name) { if (GC[name]) return GC[name]; const m = MODELS.mesh[name]
   if (m.si) { g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(m.si, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(m.sw, 4)); }
   return GC[name] = g; }
 export const hasMesh = n => !!MODELS.mesh[n];
+// ESCALA DO JOGO (Bruno 21/12, "o mundo cresce ×1,29"): no jogo todo modelo (personagem, bicho, item) passa por Core.ModelScale = 1,5 e o corpo
+// (MaleBody.x) mede 0,98: personagem com 1,47 ladrilho = 0,60 do andar (2,449). O motor monta o personagem pela perna (s ≈ 1,94: 1,90 de altura,
+// 0,78 do andar). fatorJogo() = 1,5 / s: o kit (tomada.js) encolhe personagem, bicho e item por ele e a câmera aproxima 1 / fator (o personagem
+// fica do mesmo tamanho na tela, o mundo de desenho 29% maior em volta). Episódios até o 59 e a Sandbox não usam (fator 1).
+export const ESCALA_JOGO = 1.5;
+export const fatorJogo = (sex = 'M') => ESCALA_JOGO / info(sex).s;
 
 // ---------- esqueleto do jogo + medidas ----------
 const M4 = a => new THREE.Matrix4().fromArray(a);   // DirectX (vetor-linha) -> three (vetor-coluna): mesma lista de números
@@ -137,11 +165,12 @@ export function humanPZ(o, scene) {
     const sk = new THREE.Skeleton(m.bones.map(n => bones[n]), m.inv.map(M4));
     const me = new THREE.SkinnedMesh(geom(meshName), mat0 || material(map, mo)); me.frustumCulled = false; me.castShadow = true; model.add(me); me.bind(sk, new THREE.Matrix4()); meshes[key] = me; return me; };
   const hd = !!o.hd;
-  skinned('body', sex + '_body', texture([o.skin, ...(o.layers || [])], { masks: o.masks, blood: o.blood, seed: o.seed, size: hd ? 1024 : 256, hd }));
+  const TS = hd ? 1024 : 256;
+  skinned('body', sex + '_body', o.gasto ? corpoGasto(o, TS, hd) : texture([o.skin, ...(o.layers || [])], { masks: o.masks, blood: o.blood, seed: o.seed, size: TS, hd }));
   if (o.hair) skinned('hair', `${sex}_hair_${o.hair}`, tex('f_hair_white', o.hairColor || '#4a2e1a', undefined, hd));
   // barba do jogo (beardStyles.xml: malha skinned/beards/bob_beard_*, textura F_Hair_White na cor do cabelo), 12/12: o.beard = 'full'
   if (o.beard) skinned('beard', `${sex}_beard_${o.beard}`, tex('f_hair_white', o.beardColor || o.hairColor || '#4a2e1a', undefined, hd));
-  (o.wear || []).forEach(([mn, tn, tint, gain], i) => skinned('wear' + i, mn, tex(tn, tint, gain, hd)));
+  (o.wear || []).forEach(([mn, tn, tint, gain], i) => skinned('wear' + i, mn, o.gasto ? texGasta(texture([[tn, tint, gain]], { size: TS, hd }), TS, o.gasto, true) : tex(tn, tint, gain, hd)));
   // chapéu/boné do jogo (malha estática presa em Bip01_Head, m_AttachBone do clothingItem), 13/12: o.hat = [malha, textura, cor]
   if (o.hat) { const [hm, ht, hc] = o.hat, me = new THREE.Mesh(geom(hm), material(tex(ht, hc, undefined, hd), { alphaTest: .3 })); if (MODELS.mesh[hm].frame) me.applyMatrix4(M4(MODELS.mesh[hm].frame)); me.castShadow = true; bones.Bip01_Head.add(me); meshes.hat = me; }
   let pack = null; if (o.pack) pack = skinned('pack', o.pack[0], tex(o.pack[1], o.pack[2], o.pack[3], hd));
@@ -228,6 +257,9 @@ export const AJUSTE_CLIP = {
   s_death:       { apoio: true, contato: { Bip01_Head: .1, Bip01_Spine1: .12, Bip01_L_Hand: .03, Bip01_R_Hand: .03 } },
   s_deadfront:   { apoio: true, uso: 'corpo caído de bruços: fim da queda de frente (s_death), sem girar' },
   s_satwipehead: { rot: { Bip01_L_UpperArm: [.2, -.1, 0], Bip01_R_UpperArm: [0, 0, .2] } },
+  // flexão (EP62, Bruno 23/12: "entra no chão"): a malha da mão fica 5 cm abaixo do osso e a ponta do tênis 6,6 cm abaixo do piso
+  s_pushup_in: { contato: { Bip01_L_Hand: .055, Bip01_R_Hand: .055 } }, s_pushup_loop: { contato: { Bip01_L_Hand: .055, Bip01_R_Hand: .055 } },
+  s_pushup_loop02: { contato: { Bip01_L_Hand: .055, Bip01_R_Hand: .055 } }, s_pushup_out: { contato: { Bip01_L_Hand: .055, Bip01_R_Hand: .055 } },
   s_seatedext:   { apoio: true },
   s_shout:       { fecha: 12 },
   s_sitdown:     { vel: .6 },
@@ -301,7 +333,9 @@ function clipPose(h, name, f, loop = true, up = null, mix = null) { let c = MODE
       b.quaternion.slerp(_qm, wm); if (tem) b.position.lerp(_pm, wm);
       if (mix[5] && b.name === 'Bip01') { b.position.x = 0; b.position.y = 0; } }   // mix[5] = no lugar (EP24 v8)
     if (cu0 && (h.camadaUp0[4] || UP).test(b.name) && cu0.b[b.name]) { sample(cu0.b[b.name], fcu0, _qm, _pm); b.quaternion.slerp(_qm, Math.min(1, h.camadaUp0[3])); }
-    if (cu && (h.camadaUp[4] || UP).test(b.name) && cu.b[b.name]) { sample(cu.b[b.name], fcu, _qm, _pm); b.quaternion.slerp(_qm, Math.min(1, h.camadaUp[3])); }   // camadaUp[4] (18/12, EP58): regex própria (ex.: /Neck|Head/ = "não" só com a cabeça)
+    if (cu && (h.camadaUp[4] || UP).test(b.name) && cu.b[b.name]) { sample(cu.b[b.name], fcu, _qm, _pm); b.quaternion.slerp(_qm, Math.min(1, h.camadaUp[3])); }
+    // h.camadas = [[clipe, quadro, loop, peso, regex dos ossos|null], ...] (22/12, junto() do kit): várias animações por cima, cada uma na sua parte do corpo
+    if (h.camadas) for (const m of h.camadas) { const cc = MODELS.clips[m[0]]; if (cc && m[3] > 0 && cc.b[b.name] && (m[4] || UP).test(b.name)) { sample(cc.b[b.name], frameOf(cc, m[1], m[2] !== false), _qm, _pm); b.quaternion.slerp(_qm, Math.min(1, m[3])); } }   // camadaUp[4] (18/12, EP58): regex própria (ex.: /Neck|Head/ = "não" só com a cabeça)
     // inclina (revisão 04/12, 2ª: "não acontece nada"): girava só o matrixWorld, que o render recalcula e apagava. Agora gira o PRÓPRIO osso
     // (no eixo lateral do corpo, em volta da junta): local' = pai⁻¹ · giro · pai · local
     if (h.inclina && INCLINA[b.name]) { par.matrixWorld.decompose(_p, _q, _s); _ax.set(1, 0, 0).applyQuaternion(h.g.quaternion); _qi.setFromAxisAngle(_ax, h.inclina * INCLINA[b.name]);
@@ -369,16 +403,37 @@ export const PERSONAGENS = {
 export const CONTATO = { calcanhar: .10, joelho: .05, nadega: .10 };
 export const ALTURA_ASSENTO = .486;   // Bob_SatChair: pelve a 0,586 com os pés no chão → nádega a 0,486
 const _cv = new THREE.Vector3();
-export function contatoMin(h) { const B = h.pz.bones, Y = n => _cv.setFromMatrixPosition(B[n].matrixWorld).y;
-  return Math.min(Y('Bip01_L_Toe0'), Y('Bip01_R_Toe0'), Y('Bip01_L_Foot') - CONTATO.calcanhar, Y('Bip01_R_Foot') - CONTATO.calcanhar,
-    Y('Bip01_L_Calf') - CONTATO.joelho, Y('Bip01_R_Calf') - CONTATO.joelho, Y('Bip01_Pelvis') - CONTATO.nadega,
-    ...Object.entries((h.clip && AJUSTE_CLIP[h.clip[0]] || {}).contato || {}).map(([n, k]) => Y(n) - k)); }
-export function nadega(h) { return _cv.setFromMatrixPosition(h.pz.bones.Bip01_Pelvis.matrixWorld).y - CONTATO.nadega; }
+// k = escala do corpo no mundo (h.g.scale): as folgas (calcanhar, joelho, nádega) são do corpo, encolhem junto (kit do jogo, 21/12: corpo × fatorJogo());
+// só no kit (window.__JOGO): os episódios publicados seguem com as folgas de sempre
+const folga = h => window.__JOGO ? h.g.scale.y : 1;
+export function contatoMin(h) { const B = h.pz.bones, Y = n => _cv.setFromMatrixPosition(B[n].matrixWorld).y, k = folga(h);
+  return Math.min(Y('Bip01_L_Toe0'), Y('Bip01_R_Toe0'), Y('Bip01_L_Foot') - CONTATO.calcanhar * k, Y('Bip01_R_Foot') - CONTATO.calcanhar * k,
+    Y('Bip01_L_Calf') - CONTATO.joelho * k, Y('Bip01_R_Calf') - CONTATO.joelho * k, Y('Bip01_Pelvis') - CONTATO.nadega * k,
+    ...Object.entries((h.clip && AJUSTE_CLIP[h.clip[0]] || {}).contato || {}).map(([n, c]) => Y(n) - c * k)); }
+export function nadega(h) { return _cv.setFromMatrixPosition(h.pz.bones.Bip01_Pelvis.matrixWorld).y - CONTATO.nadega * folga(h); }
 export function apoiar(h, base = 0) { if (!h.pz || !h.clip) return 0; h.g.position.y = 0; sync(h); const m = contatoMin(h);
   h.g.position.y = base - m; (h.userData ??= {}).apoio = base; return base - m; }
 
 // prende um objeto num osso do jogo (ex.: faca cravada nas costas). Medidas em unidades do jogo.
-export function attach(h, bone, obj) { h.pz.bones[bone].add(obj); return obj; }
+export function attach(h, bone, obj) { if (window.__JOGO) naPega(bone, obj); h.pz.bones[bone].add(obj); return obj; }
+// POSE DO JOGO (kit, window.__JOGO, 22/12; pipeline/pz/pose_jogo.py → assets/pz/pose_jogo.json): a malha dos lotes (assets/pz/itens) foi deitada pelo
+// eixo mais fino; a pose de verdade vem do script do jogo (attachments world, Bip01_Prop1 e Bip01_Prop2; ItemModelRenderer e transformToParent).
+// chao[item] = matriz 3x3 no itemModel (garrafa em pé, garfo e ancinho virados certo, rótulo sem espelho); mao[item][R|L] = 3x4 no item preso ao osso.
+// Episódios publicados (sem o kit) seguem com a pose de antes
+let POSEJ;
+function poseJogo() { if (!window.__JOGO) return null;
+  if (POSEJ === undefined) { try { const x = new XMLHttpRequest(); x.open('GET', './assets/pz/pose_jogo.json', false); x.send(); POSEJ = x.status === 200 || (x.status === 0 && x.responseText) ? JSON.parse(x.responseText) : null; } catch (e) { POSEJ = null; }
+    if (!POSEJ) console.error('pz: sem assets/pz/pose_jogo.json (rode pipeline/pz/pose_jogo.py)'); }
+  return POSEJ; }
+// item na mão: a pega do jogo vai para a GEOMETRIA (o osso, o grupo e a escala do kit ficam como estão; malha espelhada: geomPorTriangulo). Grupo com encaixe próprio (tomada.js ENCAIXE) não muda
+// SEM_PEGA: o mostra() da T8 do EP60 foi regulado com a pega antiga do robalo na direita; com a do jogo o antebraço tapa o peixe. Sai daqui quando a T8 for regulada
+const PEGA = {}, SEM_PEGA = new Set(['largemouthbass_hand_medium|R']);
+function naPega(bone, obj) { const L = bone === 'Bip01_Prop1' ? 'R' : bone === 'Bip01_Prop2' ? 'L' : null; if (!L) return;
+  if (obj.position.lengthSq() > 1e-10 || Math.abs(obj.quaternion.w) < .99999) return;
+  const me = obj.isMesh ? obj : obj.children.length === 1 && obj.children[0].isMesh ? obj.children[0] : null; if (!me || !me.userData.propJogo) return;
+  const n = me.userData.item, J = poseJogo(), m = J && J.mao[n] && J.mao[n][L]; if (!m || SEM_PEGA.has(n + '|' + L)) return;
+  const k = n + '|' + L; if (!PEGA[k]) { const g = me.geometry.clone(), M = new THREE.Matrix4().set(...m, 0, 0, 0, 1); g.applyMatrix4(M); PEGA[k] = geomPorTriangulo(g); }
+  me.geometry = PEGA[k]; }
 // veste no personagem já criado uma roupa do jogo com pele (malha Skinned/Clothes + textura do clothingItem), como o humanPZ faz com o.wear (EP42, armaduras).
 // Devolve a malha (visible = false tira a peça). Roupa estática (capacete, braçal) = attach(h, osso do m_AttachBone, propMesh(...)).
 // folga [sx, sz] (EP42, medido no navegador): a jaqueta do SOBREVIVENTE é mais larga que o corpo nu para o qual a peça do jogo foi feita; no jogo a peça
@@ -388,6 +443,13 @@ export function vestir(h, key, meshName, texName, { tint, hd = true, folga = nul
   let g = geom(meshName); if (folga) { g = g.clone(); g.computeBoundingBox(); const c = g.boundingBox.getCenter(new THREE.Vector3()); g.translate(-c.x, 0, -c.z); g.scale(folga[0], 1, folga[1]); g.translate(c.x, 0, c.z); }
   const mt = material(tex(texName, tint, undefined, hd)); mt.polygonOffset = true; mt.polygonOffsetFactor = -6; mt.polygonOffsetUnits = -6;
   const me = new THREE.SkinnedMesh(g, mt); me.frustumCulled = false; me.castShadow = true; h.pz.model.add(me); me.bind(sk, new THREE.Matrix4()); me.userData.extra = true; h.pz.meshes[key] = me; return me; }   // extra = peça vestida por um episódio (a abertura mostra só o personagem padrão)
+
+// pele + camadas de roupa do corpo (camisa, calça, bota) para trocar por cena; masks = o que a peça por cima esconde (braços sob jaqueta)
+export function corpo(h, layers, masks = []) { return texture([h.o.skin, ...layers], { masks, seed: h.o.seed, size: 1024, hd: true }); }
+
+// chapéu do jogo (malha estática presa em Bip01_Head, o mesmo desenho do o.hat) posto num personagem já criado; visible = false tira
+export function chapeu(h, key, meshName, texName, tint) { const me = new THREE.Mesh(geom(meshName), material(tex(texName, tint, undefined, true), { alphaTest: .3 }));
+  if (MODELS.mesh[meshName].frame) me.applyMatrix4(M4(MODELS.mesh[meshName].frame)); me.castShadow = true; h.pz.bones.Bip01_Head.add(me); me.userData.extra = true; h.pz.meshes[key] = me; return me; }
 
 // Armadura SOLTA é oca (revisão 17/12, Jose): a malha do jogo tem um tampo interno no pescoço e nas cavas, escondido pelo corpo quando vestida.
 // TAMPAS = vértices do centro de cada tampo (x, y, z da malha); solta, os triângulos que os usam saem. Vestida (vestir), a malha não muda.
@@ -407,13 +469,41 @@ function geomSolta(name) { const t = TAMPAS[name]; if (!t) return geom(name); co
 // item do jogo como modelo 3D (galão, garrafa, panela...). Devolve um grupo já na escala do personagem.
 const ITEM_ROT = { cookingpot: [-Math.PI / 2, 0, 0],   // acerto de pose: alguns modelos vêm deitados (feitos para a mão). Revisão 09/12: panela estava de boca para baixo (+90)
   bag_alice: [Math.PI / 2, Math.PI, 0], bag_bighiking: [Math.PI / 2, Math.PI, 0], bag_duffel: [Math.PI / 2, Math.PI, 0], bag_hiking: [Math.PI / 2, Math.PI, 0], bag_school: [Math.PI / 2, Math.PI, 0] };   // mochilas na pose de chão do jogo (*_Ground.fbx: rotação que alinha a malha, medida); os episódios usam propMesh e giram por conta própria
-export function itemModel(name, texName, s = 1.94) { const m = MODELS.mesh[name]; const g = new THREE.Group(); const me = new THREE.Mesh(geomSolta(name), material(tex(texName || name)));
+// 19/12 (Bruno: "fenos com iluminação bugada"): o x invertido (−s) do itemModel vira a ordem dos triângulos; com DoubleSide o three.js
+// tomava a face de fora por face de trás e virava a normal → luz por dentro (objeto escuro, topo mais escuro que o lado). A ordem volta aqui,
+// uma vez por malha (cache): todo item do jogo recebe a luz igual ao resto da cena, sem ajuste por objeto
+const GI = {};
+// só vira quando a malha está mesmo do avesso: a maioria dos triângulos aponta contra as normais gravadas (o fardo); pedra e ferramenta já vêm certas
+function avesso(g) { const P = g.attributes.position, N = g.attributes.normal; if (!N) return false; const I = g.index ? g.index.array : null, n = I ? I.length : P.count;
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), m = new THREE.Vector3(), t = new THREE.Vector3(); let contra = 0, total = 0;
+  for (let k = 0; k + 2 < n; k += 3) { const i0 = I ? I[k] : k, i1 = I ? I[k + 1] : k + 1, i2 = I ? I[k + 2] : k + 2;
+    a.fromBufferAttribute(P, i0); b.fromBufferAttribute(P, i1); c.fromBufferAttribute(P, i2); t.subVectors(c, b).cross(m.subVectors(a, b)); if (t.lengthSq() < 1e-12) continue;
+    m.fromBufferAttribute(N, i0).add(c.fromBufferAttribute(N, i1)).add(a.fromBufferAttribute(N, i2)); total++; if (t.dot(m) < 0) contra++; }
+  return total > 0 && contra > total / 2; }
+// kit (window.__JOGO, 21/12; portão MALHA DO AVESSO L17): malha com triângulos MISTURADOS (o tufo de grama grasstuft: 24% contra a normal) vira
+// triângulo a triângulo pela normal gravada; triângulo com a normal deitada em relação à face (|cos| < 0,3: folha com normal para cima) fica como está
+function geomPorTriangulo(g0) { const P = g0.attributes.position, N = g0.attributes.normal; if (!N) return g0; const g = g0.clone();
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), m = new THREE.Vector3(), t = new THREE.Vector3(), I = g.index ? g.index.array : null, n = I ? I.length : P.count; let vira = 0;
+  const troca = k => { if (I) { const x = I[k + 1]; I[k + 1] = I[k + 2]; I[k + 2] = x; } else for (const nm in g.attributes) { const at = g.attributes[nm], sz = at.itemSize, v = at.array; for (let q = 0; q < sz; q++) { const x = v[(k + 1) * sz + q]; v[(k + 1) * sz + q] = v[(k + 2) * sz + q]; v[(k + 2) * sz + q] = x; } } };
+  for (let k = 0; k + 2 < n; k += 3) { const i0 = I ? I[k] : k, i1 = I ? I[k + 1] : k + 1, i2 = I ? I[k + 2] : k + 2;
+    a.fromBufferAttribute(P, i0); b.fromBufferAttribute(P, i1); c.fromBufferAttribute(P, i2); t.subVectors(c, b).cross(m.subVectors(a, b)); if (t.lengthSq() < 1e-14) continue;
+    m.fromBufferAttribute(N, i0).add(c.fromBufferAttribute(N, i1)).add(a.fromBufferAttribute(N, i2)); if (m.lengthSq() < 1e-12) continue;
+    if (t.normalize().dot(m.normalize()) < -.3) { troca(k); vira++; } }
+  if (!vira) return g0; if (g.index) g.index.needsUpdate = true; else for (const nm in g.attributes) g.attributes[nm].needsUpdate = true; return g; }
+function geomEspelho(name) { if (GI[name]) return GI[name]; const g0 = geomSolta(name); if (window.__JOGO) return (GI[name] = geomPorTriangulo(g0)); if (!avesso(g0)) return (GI[name] = g0); const g = g0.clone(), I = g.index;
+  if (I) { const a = I.array; for (let k = 0; k < a.length; k += 3) { const t = a[k + 1]; a[k + 1] = a[k + 2]; a[k + 2] = t; } I.needsUpdate = true; }
+  else { const P = g.attributes; for (const nm in P) { const at = P[nm], n = at.itemSize, v = at.array; for (let k = 0; k < at.count; k += 3) for (let c = 0; c < n; c++) { const t = v[(k + 1) * n + c]; v[(k + 1) * n + c] = v[(k + 2) * n + c]; v[(k + 2) * n + c] = t; } at.needsUpdate = true; } }
+  return (GI[name] = g); }
+export function itemModel(name, texName, s = 1.94) { const m = MODELS.mesh[name]; const g = new THREE.Group(); const me = new THREE.Mesh(geomEspelho(name), material(tex(texName || name)));
   if (m.frame) me.applyMatrix4(M4(m.frame)); me.castShadow = true; const k = new THREE.Group(); k.scale.set(-s, s, s); const r = new THREE.Group();   // x invertido: desfaz o espelhamento do formato do jogo (textos legíveis)
-  if (ITEM_ROT[name]) r.rotation.set(...ITEM_ROT[name]); r.add(me); k.add(r);
+  if (ITEM_ROT[name]) r.rotation.set(...ITEM_ROT[name]);
+  const J = poseJogo(), pj = J && J.chao[name];
+  if (pj) { const [a, b, c, d, e, f, u, v, w] = pj; me.applyMatrix4(new THREE.Matrix4().set(a, b, c, 0, d, e, f, 0, u, v, w, 0, 0, 0, 0, 1)); g.userData.poseJogo = true; }
+  r.add(me); k.add(r);
   g.add(k); g.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(g); k.position.y = -bb.min.y; k.position.x = -(bb.min.x + bb.max.x) / 2; k.position.z = -(bb.min.z + bb.max.z) / 2; g.userData.item = name; return g; }
 
 // malha do jogo "crua" (unidades e eixos do jogo) para prender num osso com attach(h, 'Bip01_Prop1', ...): fica na mão como no jogo
-export function propMesh(name, texName) { const m = MODELS.mesh[name]; const me = new THREE.Mesh(geom(name), material(tex(texName || name), { alphaTest: .3 })); if (m.frame) me.applyMatrix4(M4(m.frame)); me.castShadow = true; me.userData.item = name; return me; }   // userData.item: a inspeção confere o apoio (ep3d.js objetos)
+export function propMesh(name, texName) { const m = MODELS.mesh[name]; const me = new THREE.Mesh(geom(name), material(tex(texName || name), { alphaTest: .3 })); if (m.frame) me.applyMatrix4(M4(m.frame)); me.castShadow = true; me.userData.item = name; me.userData.propJogo = true; return me; }   // userData.item: a inspeção confere o apoio (ep3d.js objetos)
 // ---------- portas 3D do jogo (add_portas.py; B42 media/models_X/IsoObject, textura do jogo) ----------
 // A folha gira na dobradiça (osso DoorBone do jogo); batente e parede continuam sprites (tiles.js). g.userData.abrir(ang) abre (rad).
 export const PORTAS_3D = Object.keys(PORTAS.mesh).filter(k => !k.includes('__')).map(k => k.slice(6));
@@ -427,7 +517,9 @@ export function porta(k) { const n = 'porta_' + k, m = MODELS.mesh[n]; if (!m) t
   const [px, py, pz] = m.piv, dob = new THREE.Group(), g = new THREE.Group(); dob.position.set(px, py, pz); g.add(dob);
   if (m.idx.length) { const me = parte(n); me.position.set(-px, -py, -pz); dob.add(me); }
   if (MODELS.mesh[n + '__fixo']) g.add(parte(n + '__fixo'));   // poste do portão (osso PostBone): não gira
-  g.userData.porta = k; g.userData.abrir = a => { dob.rotation.y = a; }; return g; }
+  g.userData.porta = k;
+  // os 3 eixos: a mistura dos quadros de 60 fps deixa x e z em π (mesma orientação); mexer só no y fazia a porta piscar (EP62, 23/12)
+  g.userData.abrir = a => { dob.rotation.set(0, a, 0); }; return g; }
 // roupa, mochila ou cabelo SOLTO, na pose de repouso do esqueleto (o mesmo desenho que veste o boneco)
 export function pecaDeRoupa(nome, texNome) { const sex = nome[0] === 'F' ? 'F' : 'M', { s } = info(sex), m = MODELS.mesh[nome];
   const g = new THREE.Group(), model = new THREE.Group(); model.rotation.y = Math.PI; model.scale.setScalar(s); g.add(model);

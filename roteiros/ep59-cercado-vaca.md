@@ -2,11 +2,11 @@
 ep: 59
 tema: Cercado pequeno faz o bicho crescer menos (espaço e tempo da criação)
 responsavel: bruno
-status: rascunho
+status: aprovado
 nicho: Animais e criação
 build: B42.22
 fatos: [anim-cercado-lento, anim-vaca-vida, anim-galinha-vida, anim-peru-vida, anim-ovelha-vida, anim-porco-vida, aba-tamanho, anim-vaca-idade-peso, anim-porco-cria, anim-ordenha]
-luz: um dia de sol na fazenda, exterior (10 h → 16 h 40); sol, cor e sombra andam juntos; lampião só no fecho
+luz: um dia de sol na fazenda, exterior (10 h → 15 h 50); sol, cor e sombra andam juntos; lampião só no fecho
 acao: andar ao longo da cerca contando a área (animacao.s_walk); a área vai na modal (sem grade no chão)
 destaque: nível A na T0 (÷8), na T7 ("VACA: 80 QUADRADOS · RESTO: 40", vermelho no 80) e na T5 (balança 360 → 950 kg, âmbar)
 variacoes: animal.cow-holstein, animal.calf-holstein, animal.pig-largeblack, animal.piglet
@@ -14,6 +14,43 @@ tomadas: aprovadas 18/12 (Bruno); 2ª rodada ≤65 s, 12 tomadas
 ---
 
 # EP59 — A vaca pede o dobro · ROTEIRO v1
+
+## Falas na escada didática (19/12, Bruno)
+Valem no lugar das falas das fichas abaixo (as cenas não mudam; uma fala por cena, na mesma ordem do `ep59.cfg.js`). Regra: `canal/processo/17-roteiro-profissional.md` seção 2b. Versão anterior: `versoes/ep59-cercado-vaca-antes-escada.md`.
+
+| fala | degrau | texto |
+|---|---|---|
+| 0 | gancho | Cercado pequeno faz a sua vaca crescer oito vezes mais devagar. |
+| 1 | gancho | E vaca menor rende menos carne no abate. |
+| 2 | fácil | Primeiro, o básico: o jogo mede o tamanho do cercado em quadrados, e cada bicho pede um mínimo. |
+| 3 | fácil | Galinha, perua, ovelha e porca pedem quarenta. |
+| 4 | fácil | Abaixo disso, o bicho cresce bem mais devagar. |
+| 5 | médio | E por que isso pesa tanto na vaca? Adulta, ela vai de trezentos e sessenta a novecentos e cinquenta quilos. |
+| 6 | médio | E o bezerro leva cento e oitenta dias pra virar vaca. |
+| 7 | extra | Agora, o detalhe: a vaca pede oitenta quadrados. O dobro dos outros bichos. |
+| 8 | extra | E se tem pressa de carne? A porca dá de cinco a dez leitões por cria. |
+| 9 | extra | Leite de porca? Não. Ordenhar, só vaca e ovelha: o leite da porca é dos leitões. |
+| 10 | fecho | Resumindo: Vaca, oitenta. O resto, quarenta. Mede antes de soltar o bicho. |
+| 11 | fecho | Quantos quadrados tem o seu cercado? Manda pra quem cria vaca no aperto. |
+
+**Voz (ElevenLabs), um parágrafo por degrau:**
+
+[sério] Cercado pequeno faz a sua vaca crescer oito vezes mais devagar.
+E vaca menor rende menos carne no abate.
+
+[calmo] Primeiro, o básico: o jogo mede o tamanho do cercado em quadrados, e cada bicho pede um mínimo.
+Galinha, perua, ovelha e porca pedem quarenta.
+Abaixo disso, o bicho cresce bem mais devagar.
+
+[confiante] E por que isso pesa tanto na vaca? Adulta, ela vai de trezentos e sessenta a novecentos e cinquenta quilos.
+E o bezerro leva cento e oitenta dias pra virar vaca.
+
+Agora, o detalhe: a vaca pede oitenta quadrados. O dobro dos outros bichos.
+[animado] E se tem pressa de carne? A porca dá de cinco a dez leitões por cria.
+Leite de porca? Não. Ordenhar, só vaca e ovelha: o leite da porca é dos leitões.
+
+[firme] Resumindo: Vaca, oitenta. O resto, quarenta. Mede antes de soltar o bicho.
+Quantos quadrados tem o seu cercado? Manda pra quem cria vaca no aperto.
 
 ## Mudanças (18/12, decisões do Bruno pelos números)
 - **Gancho com número:** "oito vezes mais devagar" validado (`anim-cercado-lento`, `info-validada/animais.md`); entra no gancho e na modal A da T0 ("CRESCE ÷8"). A T3 segue "cresce menos" (sem repetir o número).
@@ -407,3 +444,55 @@ Regras do EP58 (PR #352) conferidas: carne dentro do tampo medido (T1, `Box3`); 
 - O bloco da porca (T8–T11) amplia o tema de "espaço" para "espaço e tempo da carne". Fica, ou corta T9–T10 e deixa só "5 a 10 leitões" + o úbere (~8 s a menos, ~57 s no total)?
 - T4 no `cenario.patioAbate` (carne na mesa) ou na sede da fazenda? O pátio é do nicho, mas é o 2º lugar do vídeo.
 - Validar o "8 vezes mais devagar" antes da voz final? Troca o gancho para: "Cercado pequeno faz a vaca crescer oito vezes mais devagar."
+
+## Revisão 19/12 (Bruno)
+- Um bicho por cercado (raças e idades diferentes, mais filhotes): vacas, touro e 3 bezerros (Holstein, Simmental, comum) no cercado grande, agora de **grade de ferro** do jogo (`cerca_ferro`); a vaca e o bezerro do gancho saem do chiqueiro para um **cercado pequeno de ferro** (16 quadrados) ligado ao grande por 2 porteiras de ferro (abertas na T10); perus num cercado de alambrado só deles (peru, perua e 3 peruzinhos); mais pintinhos no galinheiro, mais um cordeiro e 5 leitões no chiqueiro; a ovelha do celeiro saiu.
+- 28 s: carinho colado no pescoço da vaca (do outro lado, de frente para a câmera); bezerro mamando com a cabeça no úbere, em diagonal no flanco.
+- 36 s: bezerro virado para a mãe (mamando) no cercado pequeno.
+
+## Revisão 19/12, 2ª rodada (Bruno)
+- Cercados das vacas e o pequeno: cerca de arame farpado do jogo (entity `BarbedWireFence`: `fencing_01_20`/`fencing_01_21`, só os fios) com o mourão de madeira do jogo (`fencing_01_19`) em cada vértice.
+- Fala 9 (porca): girada 180° (barriga para a câmera); os leitões mamam do lado da barriga, de frente para ela.
+
+## Mega revisão 20/12 (Bruno): pronto para a dublagem
+Texto e ordem das falas não mudaram: o prompt do ElevenLabs é o campo `roteiro` do `ep59.ep.json` (o mesmo de "Falas na escada didática").
+
+| tomada | o que mudou |
+|---|---|
+| T0, T4, T7, T11 | gesto cabe na tomada (`cabe()`, R32): com a voz curta o "não sei", o "sim" e o aceno eram cortados no meio |
+| T2 | o espinheiro do mapa (13, 39) sai só nesta tomada (cobria o corpo); a parada do andar sai por mistura (R30) |
+| T3 | na "porca", a câmera na porca rosa (a rosa ficava embaixo da modal) |
+| T6 | câmera mais alta: a vaca inteira com o bezerro (a cabeça saía do quadro) |
+| T7 | plano do alto sem o vazio preto (grama em volta maior); parada por mistura, "sim" depois dela |
+| T8 | põe o feno no cocho uma vez e termina em pé antes do carinho (antes: laço cortado agachado, 49 cm num quadro) |
+| T9 | o "pegar baixo" com o balde termina em pé no "Não" (48 cm num quadro); câmera mira a porca inteira |
+| T10 | rumo suave nas quinas da rota e parada por mistura (22 e 29 cm); 15 h 18 (personagem escuro: 39) |
+| T11 | 15 h 24 → 15 h 48 (personagem 43); lampião segue aceso no chão |
+
+Conferido: `saltos.mjs` sem saltos com os tempos atuais e com as tomadas 20% mais curtas; quadros-chave das 12 tomadas nas duas durações. Com a voz real: aplicar tempos (`ancoras.py --tempos` + `aplicar_tempos.py`) e medir de novo os sons de ação (passos T2/T10, carinho T5, ordenha T9; R18).
+
+## Voz real 20/12 (Bruno)
+ElevenLabs Jhony Tygas – Natural Mature, v4, estabilidade 50, similaridade 75 (`audio/n59_elevenlabs_original.mp3`, 58,8 s). As 12 falas cortadas e coladas com as pausas de cena (`n59_elevenlabs.mp3` = `n59.mp3`, 66,2 s); tempos por `ancoras.py --tempos` + `aplicar_tempos.py`: T = 0 · 3,01 · 6,92 · 16,2 · 20,43 · 24,59 · 32,06 · 36,42 · 42,41 · 47,47 · 53,76 · 61,68, fim 66,2.
+A voz real saiu mais longa que a provisória (T2 9,3 s, T10 7,9 s). Conferido: `saltos.mjs` sem saltos; quadros da T2 e da T10 (ele para em pé, modal completa); sons de ação no mesmo ponto (ordenha presa ao "Não", carinho e passos do início da tomada; R18).
+Revisão da prévia com a voz real (20/12): T2 parado, vira de frente e olha o chão em "quadrados"; T4 e T8 câmera com ele inteiro; T7–T11 15 min mais cedo (T10 escuro, 43 → ok). `saltos.mjs` sem saltos; inspeção com 4 avisos, todos conhecidos (2 sprites do mapa travado, vista do alto da T0, fecho).
+
+Final pedido e aprovado pelo Bruno em 20/12 ("Ao final gere a versão final com capa e txt e suba para uma release"): status aprovado. Capa v5 no grupo PACIÊNCIA (centro): "CERCADO PEQUENO / 8× MAIS DEVAGAR", carinho na vaca Holstein do jogo com o bezerro; ícones Fita Métrica e Bezerro, chip VACA 80.
+
+Correção 20/12 (Bruno): voz refeita com corte só em silêncio real (`ferramentas/voz_pausas.py`, R33; antes duas falas cortadas no meio), 65,1 s; T5 carinho na cabeça da vaca como na capa; vista do alto da T7 com chão enfeitado até a borda e câmera mais baixa; T9 câmera nos leitões em "o leite da porca".
+
+## Portões e revisores 20/12 (Bruno: "acabe com os erros repetidos")
+- O portão automático (`ferramentas/revisar.py 59`) achou no final v2: a cabeça encostando no título (T8 aos 45,7 s; T10 de 56 a 62 s) e, ao subir o quadro, o bezerro embaixo da modal (T10). Corrigido o enquadramento; a regressão confirmou que só a T8 e a T10 mudaram.
+- 3 revisores independentes (`.claude/agents/revisor-*.md`), corrigido:
+  - T8: carinho com a mão no dorso da porca (`s_petpig_small`, porca 16 cm mais perto) e sem a gestação na modal (não está na fala);
+  - T9: ele mais perto da porca;
+  - T10: o bezerro no trilho da mãe;
+  - T11: sem o lampião no chão e a câmera sobe desde 45%;
+  - sons sem causa tirados (carinho na galinha, ovelha estressada, ordenha na porca, grilos de dia → pássaros), mugido quando a vaca aparece, passos até ele parar (T2);
+  - T3: o chip "40" entra só em "quarenta";
+  - T2: a frase "O CERCADO É MEDIDO EM QUADRADOS" (sem "ladrilho").
+- Fracos (ficam, à espera de mapa ou cena nova):
+  - T10 de costas: a rota pela porteira sobe na tela;
+  - bichos do mapa nas bordas e embaixo do título nas vistas abertas;
+  - plantas do mapa atravessando os bichos;
+  - T1 com uma pilha só de carne;
+  - T0: a vista do alto mostra mais o chiqueiro que a vaca.

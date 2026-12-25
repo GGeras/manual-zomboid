@@ -8,6 +8,8 @@ const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserve
 renderer.setSize(W, H, false); renderer.setPixelRatio(window.EP && window.EP.altaRes ? (window.devicePixelRatio || 1) : 1);   // 10/12: EP.altaRes = o 3D acompanha o --scale do render (teaser em 2x); episódios seguem em 1
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NoToneMapping;
+// EP.vivo = { cor, contraste, brilho } (EP61): cor da cena 3D mais viva no episódio inteiro; modais e textos não mudam. A luz da hora segue mandando
+if (window.EP && window.EP.vivo) { const v = window.EP.vivo; cv.style.filter = `saturate(${v.cor ?? 1}) contrast(${v.contraste ?? 1}) brightness(${v.brilho ?? 1})`; }
 // modelos originais do jogo (EP.pz = true no cfg do episódio): personagens, veículos e ícones de itens
 const PZ = (window.EP && window.EP.pz) ? await import('./pz.js') : null;
 if (PZ) { await PZ.ready; await PZ.loadIcons(window.EP.itens || []); await PZ.loadVeiculos(window.EP.veiculos || []); }
@@ -19,11 +21,17 @@ scene.fog = new THREE.Fog('#0b0d12', 96, 150);
 
 // ---------- câmera isométrica (dimétrica 2:1, como no jogo) ----------
 const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 400);
-const DIR = new THREE.Vector3(1, 0.82, 1).normalize();
+// 21/12 (portão CÂMERA FORA DO JOGO, V1): a projeção do jogo é 2:1 exata (Core.DoPushIsoStuff) = 30,0° de elevação e 45° de azimute;
+// o 0,82 de antes dava 30,11°. y = √2·tan 30° = √(2/3). tiles.js e cenarios.js leem daqui (OLHO_Y)
+export const OLHO_Y = Math.SQRT2 * Math.tan(Math.PI / 6);
+const DIR = new THREE.Vector3(1, OLHO_Y, 1).normalize();
 // fx: { shake: amplitude (unid. do mundo), f: frame atual, punch: 0..1 (entrada de câmera: começa mais perto) }
 let NOW = 0; const TGT = new THREE.Vector3();
 function setCam(tx, tz, h, ty = 1.5, fx = {}) {
-  h *= 0.86 * (1 - (fx.punch || 0) * 0.12);
+  // kit do jogo (window.__JOGO, 21/12; portão TRANCO DE CÂMERA, C8): sem o "punch" de entrada (12% de zoom em 12 quadros = 3,1% num quadro);
+  // o jogo não tem esse zoom e o corte já marca a entrada. Episódios publicados seguem com o punch
+  const pu = window.__JOGO ? 0 : (fx.punch || 0);
+  h *= 0.86 * (1 - pu * 0.12);
   const w = h * W / H;
   cam.left = -w / 2; cam.right = w / 2; cam.top = h / 2; cam.bottom = -h / 2; cam.updateProjectionMatrix();
   const sk = (fx.shake || 0) * 1.7, f = fx.f || 0;   // revisão 04/12 (Jose: "mais impacto e menos constância"): solavanco aleatório por quadro, não onda contínua
@@ -31,8 +39,10 @@ function setCam(tx, tz, h, ty = 1.5, fx = {}) {
   const tgt = new THREE.Vector3(tx + jit(1) * sk + Math.sin(f * .037) * .06 * hand, ty + jit(7) * sk * .7 + Math.sin(f * .051) * .03 * hand, tz + jit(13) * sk + Math.cos(f * .029) * .06 * hand);
   TGT.copy(tgt);
   cam.position.copy(tgt).addScaledVector(DIR, 80); cam.lookAt(tgt);
-  // sombra acompanha o enquadramento
-  sun.position.set(tgt.x - 6, 12, tgt.z + 9); sun.target.position.copy(tgt); sun.target.updateMatrixWorld();
+  // sombra acompanha o enquadramento. Com o relógio do jogo (luzDoDia().hora, 20/12) o sol vem da direção da hora (window.SOL_DIR);
+  // sem ele, o lugar antigo (−6, 12, 9) de sempre (episódios até o 59 não mudam)
+  if (window.SOL_DIR) sun.position.copy(tgt).add(window.SOL_DIR); else sun.position.set(tgt.x - 6, 12, tgt.z + 9);
+  sun.target.position.copy(tgt); sun.target.updateMatrixWorld(); sun.updateMatrixWorld();
 }
 
 // ---------- helpers ----------
@@ -66,7 +76,7 @@ const grassTex = canvasTex(256, (g, s) => {
   g.strokeStyle = 'rgba(0,0,0,.10)'; g.lineWidth = 2; g.strokeRect(0, 0, s, s);
 }, [200, 200]);
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshLambertMaterial({ map: grassTex }));
-ground.rotation.x = -Math.PI / 2; scene.add(ground);
+ground.rotation.x = -Math.PI / 2; scene.add(ground); ground.userData.gramaMotor = true;   // 21/12: grama de reserva do motor (nunca no quadro do kit: portão GRAMA DO MOTOR)
 
 const roadTex = canvasTex(256, (g, s) => {
   g.fillStyle = '#3a3a3c'; g.fillRect(0, 0, s, s);
@@ -382,7 +392,9 @@ function pose(h, p) {
 // EP.visual (12/12): troca de cabelo/barba só no vídeo que pede (ex.: { hair: 'grungey', beard: 'full' }); sem ele = SOBREVIVENTE de sempre
 // EP.visual = 'chave' (13/12): personagem de curta inteiro (pz.js PERSONAGENS); bat fica ligado porque o frame() do engine usa S.bat (o curta esconde)
 const VIS = window.EP && window.EP.visual;
-const S = PZ ? PZ.humanPZ(Object.assign({}, PZ.SOBREVIVENTE, typeof VIS === 'string' ? { ...PZ.PERSONAGENS[VIS], bat: true } : VIS || {}), scene) : human({ shirt: '#d9d4c5', jacket: '#3e5a3a', pants: '#2f4a73', skin: '#d9a77f', hair: '#4a2e1a', shoes: '#3a2414', pack: '#5b4630', bat: true, sleeveLong: true, seed: 1 });
+// EP.visual.itens (EP61, Bruno 22/12: "pare de usar sempre essa verde com azul"): roupa do episódio por nome das peças do jogo, vestida como no traje (extra/zumbis.js vestidoCom)
+const ROUPA = VIS && VIS.itens ? await (await import('./extra/zumbis.js')).vestidoCom(VIS.itens, scene, (({ itens, ...r }) => ({ skin: PZ.SOBREVIVENTE.skin, hair: 'short', hairColor: PZ.SOBREVIVENTE.hairColor, bat: true, seed: 1, hd: true, fino: true, ...r }))(VIS)) : null;
+const S = ROUPA || (PZ ? PZ.humanPZ(Object.assign({}, PZ.SOBREVIVENTE, typeof VIS === 'string' ? { ...PZ.PERSONAGENS[VIS], bat: true } : VIS || {}), scene) : human({ shirt: '#d9d4c5', jacket: '#3e5a3a', pants: '#2f4a73', skin: '#d9a77f', hair: '#4a2e1a', shoes: '#3a2414', pack: '#5b4630', bat: true, sleeveLong: true, seed: 1 }));
 S.jacketMat = PZ ? new THREE.MeshLambertMaterial() : mat('#3e5a3a');
 const ZC = [['#c9c2b0', '#3b4a5e'], ['#5d7a96', '#2a2a2a'], ['#8a3b36', '#4a4030'], ['#d8d0bf', '#28384e'], ['#556b47', '#3a3a3a'], ['#b8a074', '#2b3b55'], ['#7b6a8e', '#333'], ['#c4c0b6', '#5a4a36']];
 const Z = [];
@@ -411,16 +423,17 @@ const BLOODC = ['#5e0a10', '#7a0d14', '#8e1018', '#4a070c'];
 const parts = [];
 for (let i = 0; i < 120; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(.035, 6, 4), new THREE.MeshLambertMaterial({ color: BLOODC[i % 4] })); m.visible = false; scene.add(m); parts.push(m); }
 let pi = 0;
+const gotas = n => { if (n == null) return pi; pi = n; for (let i = n; i < parts.length; i++) parts[i].visible = false; };   // o ensaio do kit devolve as gotas que usou (EP63: sangue parado no ar no 1º quadro da tomada)
 // burst: jato balístico a partir de (x,y,z); age = frames desde o impacto; seed muda o padrão
 // revisão 04/12 (2ª, "espalhe para trás do zumbi e mais em volta dele do que longe"): 2/3 das gotas saem num leque largo no sentido do golpe
 // (dir = para trás do zumbi) e caem perto; 1/3 respinga em volta do corpo, curtinho — a mancha fica concentrada no pé do zumbi
-function burst(x, y, z, age, n = 12, seed = 1, dir = 0) {
-  if (age < 0 || age > 60) return;
+function burst(x, y, z, age, n = 12, seed = 1, dir = 0, tam = 1) {   // tam: tamanho da gota (EP61 em diante .45: de perto a gota de 1 virava bola)
+  if (age < 0 || age > 60) return; const some = age > 46 ? (60 - age) / 14 : 1;   /* a mancha encolhe no fim: sumir de uma vez piscava (EP61) */
   for (let i = 0; i < n * 2; i++) { const m = parts[pi++]; if (!m) return; const volta = i % 3 === 2;
-    const a = volta ? R(seed + i) * 6.283 : dir + (R(seed + i) - .5) * 2.4, v = volta ? .25 + R(seed + i * 3) * .5 : .5 + R(seed + i * 3) * 1.3, up = .6 + R(seed + i * 7) * 1.4, t = age / 30, sz = .5 + R(seed + i * 11) * 1.3;
+    const a = volta ? R(seed + i) * 6.283 : dir + (R(seed + i) - .5) * 2.4, v = volta ? .25 + R(seed + i * 3) * .5 : .5 + R(seed + i * 3) * 1.3, up = .6 + R(seed + i * 7) * 1.4, t = age / 30, sz = (.5 + R(seed + i * 11) * 1.3) * tam;
     const vy = up - 9.8 * t, yy = y + up * t - 9.8 * t * t / 2;
     if (yy < .012) { const tc = (up + Math.sqrt(up * up + 2 * 9.8 * y)) / 9.8;   // quando bateu no chão: mancha achatada onde caiu
-      m.visible = true; m.position.set(x + Math.sin(a) * v * tc, .012 + i * .0002, z + Math.cos(a) * v * tc); m.rotation.set(0, a, 0); m.scale.set(sz * 1.6, .08, sz * (1.6 + v * .35)); continue; }
+      m.visible = true; m.position.set(x + Math.sin(a) * v * tc, .012 + i * .0002, z + Math.cos(a) * v * tc); m.rotation.set(0, a, 0); m.scale.set(sz * 1.6 * some, .08 * some, sz * (1.6 + v * .35) * some); continue; }
     if (age > 26) { m.visible = false; continue; }
     const sp = Math.hypot(v, vy); m.visible = true; m.position.set(x + Math.sin(a) * v * t, yy, z + Math.cos(a) * v * t);
     m.rotation.set(Math.atan2(v, vy), a, 0); m.scale.set(sz, sz * (1 + sp * .25), sz); }
@@ -535,6 +548,8 @@ beamSpot.rotation.x = -Math.PI / 2;
 const DN = 140, dpos = new Float32Array(DN * 3);
 const dust = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(dpos, 3)), new THREE.PointsMaterial({ color: '#fff1d6', size: 3.2, sizeAttenuation: false, transparent: true, opacity: .55, depthWrite: false }));
 dust.frustumCulled = false; scene.add(dust);
+// 21/12 (A17): efeito de acabamento com id do catálogo (efeito.poeira_ar); o portão EFEITO FORA DO CATÁLOGO lê userData.uid
+dust.name = 'poeira_ar'; dust.userData.uid = 'efeito.poeira_ar';
 function updDust() { for (let i = 0; i < DN; i++) { const t = NOW / 30;
   dpos[i * 3] = TGT.x + ((R(i) * 16 + t * (.15 + R(i + 1) * .2)) % 16) - 8; dpos[i * 3 + 1] = .3 + ((R(i + 2) * 4 + t * .08 + Math.sin(t + i) * .1) % 4); dpos[i * 3 + 2] = TGT.z + ((R(i + 3) * 16 + Math.sin(t * .3 + i) * .4) % 16) - 8; }
   dust.geometry.attributes.position.needsUpdate = true; }
@@ -548,7 +563,10 @@ smoke.forEach(m => { m.castShadow = false; m.receiveShadow = false; }); glassP.f
 const relogio = f => { NOW = f; };
 // zera o estado do frame (chamar no início de cada frame)
 function frame(f = 0) {
-  NOW = f; si = 0; gi = 0; ki = 0; smoke.forEach(m => m.visible = false); glassP.forEach(m => m.visible = false); sparkP.forEach(m => m.visible = false); flashL.intensity = 0; flashG.visible = flashChao.visible = flashMiolo.visible = false; dust.visible = true;
+  // 20/12: a direção do sol é do quadro (o __seek é acesso aleatório; a abertura não herda a hora de outro quadro)
+  // 21/12: o comentário acima estava no meio da linha e engolia o resto (si, gi, ki, fumaça, clarão, poeira não zeravam desde o b0cff0ae)
+  NOW = f; window.SOL_DIR = null;
+  si = 0; gi = 0; ki = 0; smoke.forEach(m => m.visible = false); glassP.forEach(m => m.visible = false); sparkP.forEach(m => m.visible = false); flashL.intensity = 0; flashG.visible = flashChao.visible = flashMiolo.visible = false; dust.visible = true;
   bi = 0; pi = 0; blood.forEach(b => b.visible = false); parts.forEach(p => p.visible = false); hideAllZ();
   S.g.visible = true; S.bat.visible = true; S.g.position.y = 0; light('day');
   shards.forEach(({ m, ex, ey }) => { m.visible = true; m.position.set(ex, ey, .05); m.rotation.x = 0; m.material.opacity = .85; });
@@ -561,7 +579,9 @@ function frame(f = 0) {
 const camP = new THREE.PerspectiveCamera(60, W / H, 0.03, 400); let LIVRE = false;
 function livre(olho, alvo, fov = 60) { if (!olho) { LIVRE = false; return; } LIVRE = true; camP.fov = fov; camP.updateProjectionMatrix();
   camP.position.set(olho.x, olho.y, olho.z); camP.lookAt(alvo.x, alvo.y, alvo.z); }
-const draw = () => { updDust(); if (PZ) PZ.syncAll(); renderer.render(scene, LIVRE ? camP : cam); };
+// window.__SEMDESENHO (20/12): pipeline/sons_cena.mjs percorre os quadros só para colher sons e avisos do kit, sem desenhar
+const desenhaSo = () => { if (!window.__SEMDESENHO) renderer.render(scene, LIVRE ? camP : cam); };   // sem posar de novo (meio quadro do ep3d.js)
+const draw = () => { updDust(); if (PZ) PZ.syncAll(); if (!window.__SEMDESENHO) renderer.render(scene, LIVRE ? camP : cam); };
 
 // ---------- efeitos de golpe ----------
 // rastro do taco (aparece só nos frames do golpe) e estrela de impacto
@@ -586,5 +606,6 @@ function hitFx(x, y, z, age, slot = 0, dir = null) { if (age < 0 || age > 26) re
 export { livre, camP };
 export const U = { R, clamp, lerp, ss, easeOut, face, T };
 export { PZ };
-export { cv, scene, cam, setCam, light, human, pose, S, Z, zWalk, splat, burst, shards, houses, frame, draw, puff, glass, sparks, flashAt, beam, beamSpot, dust, waves, planks, bottles, cans, gen, heli, rotor, cars, sirenMat, alarmLight, winMat, prop, box, mat, strike, shoveAt, stompAt, ACTD, swoosh, hitFx, relogio };
-export { hemi, sun };   // luzmapa.js: ambiente dos modelos 3D (09/12)
+export { lamps };   // 19/12: a grade de luz (luzmapa.js) desliga estas 3 luzes antigas (só acendiam modelos 3D, nunca sprites)
+export { cv, scene, cam, setCam, light, human, pose, S, Z, zWalk, splat, burst, gotas, shards, houses, frame, draw, desenhaSo, puff, glass, sparks, flashAt, beam, beamSpot, dust, waves, planks, bottles, cans, gen, heli, rotor, cars, sirenMat, alarmLight, winMat, prop, box, mat, strike, shoveAt, stompAt, ACTD, swoosh, hitFx, relogio };
+export { hemi, sun, ground };   // luzmapa.js: ambiente dos modelos 3D (09/12)

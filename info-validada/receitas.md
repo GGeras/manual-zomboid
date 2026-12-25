@@ -1,0 +1,17 @@
+---
+tema: receitas
+status: validado
+atualizado: 2026-12-22
+---
+# Receitas que precisam ser aprendidas — fatos validados (B42)
+
+| id | fato | build | fonte | usado em |
+|---|---|---|---|---|
+| rec-travada | Receita com "precisa aprender" aparece na lista de criação (padrão), com "Você não aprendeu esta receita.", mas não pode ser feita até o personagem aprender. Na tabela de receitas do projeto, 345 de 965 são assim | B42.22 | scripts/generated: NeedToBeLearn = true; projectzomboid.jar CraftRecipeManager.isValidRecipeForCharacter (isRecipeKnown); lua/shared/Sandbox/Apocalypse.lua SeeNotLearntRecipe = true; PTBR IGUI_CraftingWindow_RequiresLearning; contagem em referencias/dados-do-jogo/receitas.json | |
+| rec-aprende-fim | A revista ensina todas as receitas dela de uma vez, só ao terminar a leitura. Parou no meio: não aprende nada e o progresso não fica salvo (a revista não tem páginas). Ela não some depois de lida; reler não ensina nada novo | B42.22 | lua/shared/TimedActions/ISReadABook.lua (complete() chama ReadLiterature; stop() não); jar IsoGameCharacter.ReadLiterature (laço em LearnedRecipes) e learnRecipe; scripts/generated/items/literature.txt (sem NumberOfPages) | |
+| rec-mag-ferraria | A "Revista: Ferraria do Dia a Dia - Junho de 1993" ensina 17 receitas, entre elas Forjar 10 Pregos, Pinça de Ferreiro, Ferramenta de Encabeçamento e Lima | B42.22 | scripts/generated/items/literature.txt (SmithingMag1 LearnedRecipes, 17 entradas) | |
+| rec-pregos | Forjar 10 Pregos: Ferraria 1, precisa aprender, Forja Primitiva ou melhor. Gasta 2 Carvões e 1 Pedaço ou Sucata de Ferro ou de Aço; Martelo de Ferreiro, Pinça de Ferreiro (ou alicate de metal) e Ferramenta de Encabeçamento ficam. Dá 20 de experiência base | B42.22 | recipes_blacksmith_tools.txt (Forge_Nails: SkillRequired Blacksmith:1, NeedToBeLearn, Tags PrimitiveForge, item 2 charcoal, item 1 IronChunk/IronScrap/SteelChunk/SteelScrap, mode:keep nas 3 ferramentas, output 10 Base.Nails) | |
+| rec-nivel-continua | Aprender a receita não dispensa o nível de habilidade que ela pede | B42.22 | jar CraftRecipeManager.isValidRecipeForCharacter (validateHasRequiredSkill e isRecipeKnown, as duas) | |
+| rec-revista-mao | Com a revista que ensina a receita no inventário (ou em bolsa dele), a receita já aprendida pode ser feita com exatamente 1 nível a menos do que pede. Não vale no escuro. Texto do jogo: "Pode ser feita porque há uma receita legível no inventário." | B42.22 | jar CraftRecipe.couldBenefitFromRecipeAtHand (nível pedido − atual == 1), canBenefitFromRecipeAtHand (tooDarkToRead), validateBenefitFromRecipeAtHand; ItemContainer.hasRecipe (recursivo); CraftRecipeManager.validateHasRequiredSkill; PTBR IGUI_CraftingWindow_ValidateBenefitFromRecipeAtHand | |
+| rec-auto-nivel | Parte das receitas travadas é aprendida sozinha ao subir de nível (Forjar 10 Pregos: Ferraria 3). Na tabela do projeto são 283 das 345; as outras 62 não têm nível que ensine | B42.22 | recipes_blacksmith_tools.txt (AutoLearnAll Blacksmith:3); jar ScriptManager.checkAutoLearn → CraftRecipe.checkAutoLearnAllSkills; contagem em referencias/dados-do-jogo/receitas.json | |
+| rec-pesquisar | "Pesquisar Receita" num item pronto (ex.: Pregos) ensina a receita sem revista: precisa de luz e de 2/3 do nível pedido, arredondado, no mínimo 1 | B42.22 | lua ISResearchRecipe.lua; items (Nails Researchablerecipes = Forge_Nails;Forge_Heading_Tool); PTBR ContextMenu_ResearchCraft | |

@@ -54,6 +54,8 @@ export function aberturaZumbi(f, dur, ctx) {
 // (a duração vem do OFF; o som assets/base/abertura-fogueira.wav, de pipeline/abertura_som.py, é montado para 2,0 s).
 let _AB = null;
 const AB0 = 900, AB_CORTE = .54, AB_FECHA = 10, AB_ABRE = 15;   // canto do mundo do acampamento; cortes (fração); quadros do manual fechando / abrindo
+// AB_ABRE = fim da transição: o ep-core.js segura título e modais até __INTRO + 15 quadros (window.__TRANS_END); mudou aqui, muda lá (EP.transicao)
+// e o portão pipeline/tela.mjs reprova título/modal visível com a capa (#abManual) na tela.
 const _R = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };   // sorteio fixo por índice: cada partícula tem o seu ritmo
 export async function prepararAbertura() {
   if (_AB) return; const [CE, TL, ST, CN, CEU] = await Promise.all([import('./cena.js'), import('./tiles.js'), import('./sets.js'), import('./cenarios.js'), import('./ceu.js')]);
@@ -121,7 +123,7 @@ export async function prepararAbertura() {
   // camada de cinema (só na abertura): vinheta + a capa do MANUAL (couro com o emblema do canal), desenhada num canvas que queima
   const main = document.getElementById('main'), div = (css, pai = main) => { const d = document.createElement('div'); d.style.cssText = css; pai.appendChild(d); return d; };
   const vin = div('position:absolute;inset:0;pointer-events:none;z-index:30;display:none;background:radial-gradient(82% 64% at 50% 50%,rgba(0,0,0,0) 58%,rgba(0,0,0,.5) 100%)');
-  const man = div('position:absolute;inset:0;pointer-events:none;z-index:60;display:none;perspective:2600px;overflow:hidden');
+  const man = div('position:absolute;inset:0;pointer-events:none;z-index:60;display:none;perspective:2600px;overflow:hidden'); man.id = 'abManual';
 
 
   // v10 (Bruno: "transição simples/genérica, cara de ferramenta pronta"): a página do manual QUEIMA. Uma frente de brasa sai da fogueira e toma a
@@ -347,7 +349,7 @@ export function sentarNaBeirada(f, alvo, ry, altura) {
 
 // ---------- armadilhas do jogo (05/12, EP36): sprites constructedobjects_01, pares aberta/fechada de TrapDefinition.lua ----------
 export function armadilhaJogo(C, tipo, i, j) {
-  const [aberta, fechada] = { caixote: [2, 3], caixa: [4, 5], gaiola: [8, 9], gravetos: [13, 12], laco: [16, 17] }[tipo];
+  const [aberta, fechada] = { caixote: [3, 2], caixa: [4, 5], gaiola: [8, 9], gravetos: [13, 12], laco: [16, 17], ratoeira: [18, 19] }[tipo];
   const a = C.placa('constructedobjects_01_' + aberta, i, j), b = C.placa('constructedobjects_01_' + fechada, i, j), x = b.position.x;
   const t = { i, j, p: C.at(i, j), set(f = false) { a.visible = !f; b.visible = f; return t; }, off() { a.visible = b.visible = false; }, treme(k) { b.position.x = x + k; } };
   return t;
@@ -382,6 +384,8 @@ function manchaGeo() { const g = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI 
 function manchaTex(n) { const t = new THREE.Texture(); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter;
   const pr = new Promise(res => { const im = new Image(); im.onload = () => { t.image = im; t.needsUpdate = true; res(); }; im.onerror = () => { console.warn('tile ausente: ' + n); res(); }; im.src = './assets/tiles/' + n + '.png'; });
   if (window.__TILES) window.__TILES.push(pr); return t; }
+/** Uma mancha solta do jogo (blood_floor_<nome>), do tamanho de um ladrilho: pingo de quem anda sangrando (rastro, passante.js). */
+export function manchaSangue(nome) { const m = new THREE.Mesh(manchaGeo(), new THREE.MeshBasicMaterial({ map: manchaTex('blood_floor_' + nome), color: '#b8b8b8', transparent: true, alphaTest: .05, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); m.renderOrder = 3; return m; }
 export function pocaSangue(x, z, k = 1) {
   const g = new THREE.Group(), geo = manchaGeo();
   SANGUE.forEach(([n, dx, dz], i) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: manchaTex(n), color: '#b8b8b8', transparent: true, alphaTest: .05, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 - i * .1 }));

@@ -43,5 +43,5 @@ if __name__ == '__main__':
     if achou:
         print(f'Cenário(s) para "{" ".join(a)}": {", ".join(achou)}')
     else:
-        print(f'SEM CENÁRIO ADAPTADO para "{" ".join(a)}": perguntar ao Jose ANTES de criar rascunhos (CLAUDE.md 12).')
+        print(f'SEM CENÁRIO ADAPTADO para "{" ".join(a)}": usar o lugar aprovado mais próximo ou montar com malha do jogo e registrar em canal/lugares-de-gravacao.md (CLAUDE.md 12; não para o vídeo).')
         sys.exit(2)

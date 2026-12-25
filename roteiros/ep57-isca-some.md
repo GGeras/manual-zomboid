@@ -2,7 +2,7 @@
 ep: 57
 tema: Armadilhas: qual guarda a isca e como montar
 responsavel: bruno
-status: rascunho
+status: aprovado
 nicho: Mata e sobrevivência
 build: B42.22
 fatos: [arm-isca-dia, arm-isca-some, arm-presas, arm-isca-fresca, arm-isca-dura, arm-isca-certa, arm-vivo, arm-receitas]
@@ -11,11 +11,51 @@ acao: percorrer a linha de armadilhas: agachar, conferir e repor a isca (animaca
 destaque: nível A em T0 (LAÇO: ~7 EM 10, vermelho) e T9 (virada: COELHO ✕ nas três iscas que não estragam, vermelho)
 variacoes: animal.rabbit-cottontail, animal.raccoon, animal.rat-white, animal.mouse
 tomadas: aprovadas 18/12 (Bruno)
+voz: final com a voz provisória Qwen v2 (timbre do Tygas), exceção pedida pelo Bruno em 19/12; o ElevenLabs troca depois, se vier
 ---
 
 # EP57 — A isca some · ROTEIRO v2
 
 Formato: `canal/processo/17-roteiro-profissional.md` e `canal/modelo-roteiro.md`. v1 (aprovada em 17/12, antes da análise) em `versoes/ep57-isca-some-roteiro-v1.md`. Nada foi montado nem renderizado: a tabela espera o seu ok.
+
+## Falas na escada didática (19/12, Bruno)
+Valem no lugar das falas das fichas abaixo (as cenas não mudam; uma fala por cena, na mesma ordem do `ep57.cfg.js`). Regra: `canal/processo/17-roteiro-profissional.md` seção 2b. Versão anterior: `versoes/ep57-isca-some-antes-escada.md`.
+
+| fala | degrau | texto |
+|---|---|---|
+| 0 | gancho | Sua isca some da armadilha mesmo sem bicho nenhum: no Laço, isso acontece em sete de cada dez dias. |
+| 1 | fácil | Primeiro, o básico: a cada hora sem bicho, o jogo sorteia se a isca some. Então, qual armadilha guarda a isca? |
+| 2 | fácil | A Caixa e a de Gravetos perdem um pouco menos que o Laço. |
+| 3 | fácil | A campeã é a Ratoeira: perde em só um de cada três dias, mas só pega rato e camundongo. |
+| 4 | fácil | Pro coelho, a melhor é a Gaiola, mas ainda perde a isca em mais da metade dos dias. |
+| 5 | médio | Agora, o segundo problema: a isca só funciona fresca, e ela envelhece lá dentro. Isca velha não pega nada. |
+| 6 | médio | Alface e pão duram só três dias. Já Cereal, amendoim e manteiga de amendoim não estragam nunca. |
+| 7 | extra | Agora, o detalhe que pega muita gente: coelho e guaxinim recusam essas três. |
+| 8 | extra | Pra eles, a isca que mais dura é a batata: vinte e oito dias. |
+| 9 | extra | Pega um pouco menos bicho que a cenoura, mas dura muito mais. |
+| 10 | extra | E as três que nunca estragam? São a isca do esquilo. |
+| 11 | fecho | Resumindo: Gaiola com batata pro coelho, e manteiga de amendoim pro esquilo. |
+| 12 | fecho | Que isca você usava? Manda pra quem arma Laço com cenoura. |
+
+**Voz (ElevenLabs), um parágrafo por degrau:**
+
+[tenso] Sua isca some da armadilha mesmo sem bicho nenhum: no Laço, isso acontece em sete de cada dez dias.
+
+Primeiro, o básico: a cada hora sem bicho, o jogo sorteia se a isca some. Então, qual armadilha guarda a isca?
+[sério] A Caixa e a de Gravetos perdem um pouco menos que o Laço.
+A campeã é a Ratoeira: perde em só um de cada três dias, mas só pega rato e camundongo.
+Pro coelho, a melhor é a Gaiola, mas ainda perde a isca em mais da metade dos dias.
+
+[curioso] Agora, o segundo problema: a isca só funciona fresca, e ela envelhece lá dentro. Isca velha não pega nada.
+Alface e pão duram só três dias. Já Cereal, amendoim e manteiga de amendoim não estragam nunca.
+
+[surpreso] Agora, o detalhe que pega muita gente: coelho e guaxinim recusam essas três.
+Pra eles, a isca que mais dura é a batata: vinte e oito dias.
+Pega um pouco menos bicho que a cenoura, mas dura muito mais.
+E as três que nunca estragam? São a isca do esquilo.
+
+[confiante] Resumindo: Gaiola com batata pro coelho, e manteiga de amendoim pro esquilo.
+Que isca você usava? Manda pra quem arma Laço com cenoura.
 
 ## Mudanças v2 (por quê)
 Base: `canal/analise-metricas-2026-12.md` e os números de retenção de 18/12 (57 Shorts do YouTube). Prioridade nº 1: ninguém sai antes do fim.
@@ -439,3 +479,19 @@ Pelos portões da seção 6 de `canal/qualidade-de-take.md` (R1–R12, regras no
 - **Roupa de ronda** (R4) contra o `CLAUDE.md` 4.3 (jaqueta verde fixa): escolher uma (pendente desde a v1).
 - Armadilhas e lampião de mão agora aprovados no catálogo (18/12): o `*` saiu.
 - Sons `*`: nenhum `som.*` está aprovado no catálogo hoje: `som.ambiente_e_clima_ambientoutsidecricketsnight_ogg`, `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`, `som.ambiente_e_clima_campfire_wav`, `som.ambiente_e_clima_pz_owl_01_wav`, `som.personagem_pz_grassfoot_01_wav`.
+
+## Revisão 19/12 (Bruno: "todas as revisões no EP57")
+- Câmera mais alta nas falas 5, 6, 9 e 10 (de 2,4–3,4 para 3,6–4,6): ele inteiro no quadro, sem o chão e o tampo da bancada pixelados de perto.
+- Fala 6 começa por "Alface e pão": a alface e o pão podres entram no tampo da bancada (seta em cada um) e a ficha "ALFACE E PÃO · 3 DIAS" sai da fala 5 (que não os cita) e vai para a 6.
+- Luz: conferida, uma luz só (luzDoDia + umaLuz) em cenário, personagem, bichos e itens.
+- Luz/sombra (2ª rodada, Bruno: "iluminação/sombra fraca"): o céu mandava mais que o sol (quadro chapado, sombra sumida) e o motor (`setCam`) punha o sol sempre no mesmo lugar, desfazendo a hora. Agora: céu ×0,5 e sol ×1,6 no `luzDoDia`, e `LUZ.sol()` depois da câmera → o sol e a sombra andam com a hora (R2), com sombra marcada do personagem, das árvores e das armadilhas.
+- Falas 8 e 10: câmera mais alta no fim (a cabeça encostava no título).
+
+### Revisão 19/12, 2ª rodada (Bruno: armadilhas, posição dos objetos, luz artificial)
+- Armadilhas com o desenho do jogo armada (`TrapDefinition.lua`): Laço (vara envergada com laço), Caixa escorada, Gravetos, Gaiola; a Gaiola que pegou o esquilo (T10) chega fechada, ele abre e o esquilo fica ao lado. Ratoeira segue a malha (o desenho do jogo não está extraído).
+- Isca na boca da armadilha, do lado da câmera; personagem ao lado e à frente (T0, T4, T5, T8, T10, T11); seta na altura real; Gaiola do acampamento (T3, T12) de volta (estava num comentário).
+- Luz: lampião e fogueira com queda 1, alcance 11–14 m, força 3,2/3,4 e fonte mais alta; céu da noite .55 → .7. Câmera do T5 mais alta (4,6–5,2).
+
+## Final (19/12, Bruno)
+- Prévia aprovada pelo Bruno ("Gere a versão final"); voz do final = Qwen v2 (escolha do Bruno: exceção à regra da voz provisória).
+- Itens do catálogo ainda a revisar no final: cenario.floresta, movel.carpentry_01_24 e 5 sons de ambiente/passo — ok do Jose pendente (release em rascunho).

@@ -6,7 +6,7 @@
 // Personagem: traje de ronda do roteiro (camisa xadrez, calça e boné camuflados, botas), cabelo "de chapéu" (vestidoCom), sem mochila.
 import { THREE, PZ, pose, S, scene, cam, puff, U, hemi, sun } from './engine.js';
 import { run } from './ep3d.js';
-import { camOn, rota, VEL, neblina, umaLuz, sombras, luzDoDia } from './cenarios.js';
+import { camOn, rota, VEL, neblina, umaLuz, sombras, luzDoDia, semAtravessar } from './cenarios.js';
 import { aberturaFogueira, prepararAbertura, setaObjeto, pesAcimaModais } from './animacoes.js';
 import { montarSandbox } from './cena.js';
 import { vestidoCom } from './extra/zumbis.js';
@@ -27,25 +27,53 @@ CENA.objetos = CENA.objetos.filter(o => !/^(animal|personagem|zumbi)\./.test(o.i
 const limpa = (cx, cz, a = 1.4, b = 5) => { CENA.objetos = CENA.objetos.filter(o => !(/^vegetacao\./.test(o.item) && o.x > cx - a && o.x < cx + b && o.z > cz - a && o.z < cz + b)); };
 [[7.2, 21.0], [10.3, 10.0], [12.4, 11.6], [8.8, 12.2], [16.2, 20.8], [6.8, 10.8]].forEach(([x, z]) => limpa(x, z));
 const obj = (uid, item, x, z, giro = 0, extra = {}) => CENA.objetos.push({ uid, item, categoria: item.split('.')[0], x, z, andar: 0, rot: 0, w: 1, d: 1, giro: [0, giro, 0], ...extra });
+// armadilha ARMADA = desenho do jogo (media/lua/server/Traps/TrapDefinition.lua: sprite aberto; closedSprite quando pega bicho).
+// 19/12 (Bruno: "revise os elementos de armadilha"): a malha do item solto deitava no chão (o Laço virava um graveto); armada no jogo é este desenho.
+// A isca não aparece dentro dela no jogo: fica na boca da armadilha, do lado da câmera (+x+z), fora do desenho.
+const ARMADA = { laco: [16, 17], gravetos: [13, 12], caixa: [4, 5], gaiola: [8, 9] };
+Object.entries(ARMADA).forEach(([k, [a, f]]) => [['', a], ['_fechada', f]].forEach(([s, n]) => { catalogo['armadilha.' + k + s] = { id: 'armadilha.' + k + s, cena: { como: 'sprite', sprite: 'constructedobjects_01_' + n } }; }));
+const BOCA = .55;   // isca na boca da armadilha (ladrilho)
 let BANCA = 0.78;   // tampo da bancada do acampamento (l5, carpentry_01_24, 2 ladrilhos em x 20–21, z 17); medido no móvel 3D abaixo
 // ponto 1: clareira do Laço
-obj('p1laco', 'objeto.trapsnare', 8.0, 21.4, 30); obj('p1cen', 'objeto.carrots_ground', 8.05, 21.45, 0); obj('p1lamp', 'objeto.lantern_hurricane', 8.55, 21.0, 0);
+obj('p1laco', 'armadilha.laco', 8.0, 21.4); obj('p1cen', 'objeto.carrots_ground', 8.0 + BOCA, 21.4 + BOCA, 30); obj('p1lamp', 'objeto.lantern_hurricane', 8.55, 21.0, 0);
 // ponto 2: mata fechada
-obj('p2cx', 'objeto.trapbox', 10.4, 10.4, 20); obj('p2cxc', 'objeto.carrots_ground', 10.45, 10.45, 0); obj('p2gr', 'objeto.trapstick', 11.7, 9.9, 40);
-obj('p2grp', 'objeto.breadrotten', 11.2, 10.55, 70); obj('p2grl', 'objeto.lettuce_groundrotten', 11.55, 10.75, 0);
-obj('p2ga', 'objeto.trapcage', 12.5, 11.7, 330); obj('p2gal', 'objeto.lettuce_groundrotten', 12.5, 11.7, 0); obj('p2gaq', 'objeto.deadsquirrel', 12.5, 11.7, 90);
-obj('p2gab', 'objeto.potato_ground', 12.5, 11.7, 0); obj('p2pb', 'objeto.peanutbutter', 13.05, 12.15, 0);
-obj('p2ga2', 'objeto.trapcage', 13.6, 10.9, 300); obj('p2pb2', 'objeto.peanutbutter', 13.6, 10.9, 0);
-obj('p2la', 'objeto.trapsnare', 8.9, 12.3, 60); obj('p2lac', 'objeto.cereal', 8.95, 12.3, 20); obj('p2lab', 'objeto.potato_ground', 8.95, 12.3, 0); obj('p2lac2', 'objeto.cereal', 9.55, 12.85, 80);
+obj('p2cx', 'armadilha.caixa', 10.4, 10.4); obj('p2cxc', 'objeto.carrots_ground', 10.4 + BOCA, 10.4 + BOCA, 20); obj('p2gr', 'armadilha.gravetos', 11.7, 9.9);
+obj('p2grp', 'objeto.breadrotten', 11.7 + BOCA, 9.9 + BOCA, 70);
+obj('p2ga', 'armadilha.gaiola', 12.5, 11.7); obj('p2gaf', 'armadilha.gaiola_fechada', 12.5, 11.7);   // fechada = pegou bicho (T10)
+obj('p2gal', 'objeto.lettuce_groundrotten', 12.5 + BOCA, 11.7 + BOCA, 0); obj('p2gaq', 'objeto.deadsquirrel', 12.05 + BOCA, 11.7 + BOCA, 90);   // o esquilo sai da gaiola e fica ao lado
+obj('p2gab', 'objeto.potato_ground', 12.5 + BOCA, 11.7 + BOCA, 0); obj('p2pb', 'objeto.peanutbutter', 12.85 + BOCA, 11.6 + BOCA, 0);
+obj('p2ga2', 'armadilha.gaiola', 13.6, 10.9); obj('p2pb2', 'objeto.peanutbutter', 13.6 + BOCA, 10.9 + BOCA, 0);
+obj('p2la', 'armadilha.laco', 8.9, 12.3); obj('p2lac', 'objeto.cereal', 8.9 + BOCA, 12.3 + BOCA, 20); obj('p2lab', 'objeto.potato_ground', 8.9 + BOCA, 12.3 + BOCA, 0); obj('p2lac2', 'objeto.cereal', 9.0 + BOCA, 12.75 + BOCA, 80);
 // ponto 3: acampamento (fogueira l1 em 19,22; bancada l5 em 20–21,17)
 obj('p3rt', 'objeto.trapmouse', 17.2, 21.35, 60); obj('p3qj', 'objeto.cheese', 17.22, 21.33, 0); obj('p3lx', 'objeto.garbagebag_ground', 16.6, 22.2, 20);
-obj('p3pan', 'objeto.saucepan_world', 18.3, 22.9, 30);   // ao lado do fogo, no chão (autorrevisão 18/12: em cima do fogo ficava 12 cm no ar e escondida pelo desenho da fogueira) obj('p3ga', 'objeto.trapcage', 20.2, 23.3, 15);
+obj('p3pan', 'objeto.saucepan_world', 18.3, 22.9, 30);   // ao lado do fogo, no chão (autorrevisão 18/12: em cima do fogo ficava 12 cm no ar e escondida pelo desenho da fogueira)
+obj('p3ga', 'armadilha.gaiola', 20.4, 21.0);   // 19/12: estava dentro do comentário acima e nunca aparecia (T3 e T12 a pediam); atrás do fogo, à direita (na frente tapava o quadro)
 obj('b8c', 'objeto.cereal', 20.15, 17.0, 10, { y: BANCA }); obj('b8a', 'objeto.peanuts', 20.5, 17.05, 0, { y: BANCA }); obj('b8m', 'objeto.peanutbutter', 20.85, 17.0, 0, { y: BANCA });
+obj('b6l', 'objeto.lettuce_groundrotten', 20.3, 16.75, 0, { y: BANCA }); obj('b6p', 'objeto.breadrotten', 20.72, 16.78, 60, { y: BANCA });   // 19/12: "Alface e pão duram só três dias" (fala 6) ganha os dois no tampo
 obj('b11b', 'objeto.potato_ground', 20.3, 17.0, 0, { y: BANCA }); obj('b11c', 'objeto.carrots_ground', 20.75, 17.0, 0, { y: BANCA }); obj('b11r', 'objeto.carrots_groundrotten', 20.75, 17.0, 0, { y: BANCA });
 [[20.0, 16.85], [20.18, 17.1], [20.36, 16.9], [20.54, 17.12], [20.72, 16.88]].forEach(([x, z], n) => obj('b13w' + n, 'objeto.wire', x, z, n * 37, { y: BANCA }));
 obj('b13g', 'objeto.trapcage', 21.05, 17.0, 350, { y: BANCA });
 
+// chão da mata (Bruno 19/12: "cenários muito lisos/planos"; "sempre 3D, cenário principalmente"): malhas 3D do jogo espalhadas em volta de cada ponto
+// (tufo de grama, galho, pedra, pinha, cogumelo, dente-de-leão, urtiga; tronco só na borda) + folhas secas no chão (desenho do jogo, plano como o piso).
+// Sorteio fixo (mesma cena em toda prévia); longe das armadilhas, iscas, lugares do personagem e caminhos dos bichos.
+{ let sem = 5701; const rnd = () => { sem = (sem * 16807) % 2147483647; return (sem - 1) / 2147483646; };
+  const LIVRE = CENA.objetos.filter(o => /^(p[123]|b\d)/.test(o.uid)).map(o => [o.x, o.z]).concat([[7.4, 20.4], [9.55, 10.45], [11.7, 9.1], [11.75, 12.4], [8.35, 13.05], [8.6, 13.6],
+    [16.45, 21.3], [15.8, 20.7], [20.5, 16.3], [18.2, 21.25], [12.2, 11.0], [9.5, 11.7], [17.55, 21.1], [18.6, 20.9], [17.8, 21.6], [19, 22]]);
+  const longe = (x, z, r) => LIVRE.every(([a, b]) => Math.hypot(a - x, b - z) > r);
+  const MIUDO = [['objeto.grasstuft', 10], ['objeto.treebranch', 2], ['objeto.stone', 2], ['objeto.flatstone', 1], ['objeto.pinecone', 2], ['objeto.mushroomgeneric1', 1],
+    ['objeto.dandelion_ground', 2], ['objeto.nettles_ground', 2], ['objeto.largebranch', 1]].flatMap(([i, k]) => Array(k).fill(i)).filter(i => catalogo[i]);
+  const FOLHAS = [0, 1, 2, 3, 4, 5].map(n => 'vegetacao.d_floorleaves_1_' + n).filter(i => catalogo[i]);
+  let n = 0;
+  [[7.6, 21.0, 3.4, 34], [11.2, 11.2, 3.8, 46], [17.6, 20.6, 3.0, 26]].forEach(([cx, cz, r, k]) => {
+    for (let t = 0; t < k * 6 && k > 0; t++) { const a = rnd() * Math.PI * 2, d = Math.sqrt(rnd()) * r, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
+      if (!longe(x, z, .7)) continue; obj('chao' + n++, MIUDO[Math.floor(rnd() * MIUDO.length)], x, z, Math.round(rnd() * 360)); k--; }
+    for (let t = 0; t < 4; t++) { const x = cx - r + rnd() * 2 * r, z = cz - r + rnd() * 2 * r; if (longe(x, z, 1.2)) obj('tronco' + n++, 'objeto.log', x, z, Math.round(rnd() * 360)); }
+    FOLHAS.length && [0, 1, 2, 3, 4, 5, 6].forEach(() => { const x = Math.floor(cx - r + rnd() * 2 * r), z = Math.floor(cz - r + rnd() * 2 * r);
+      if (longe(x + .5, z + .5, .9)) obj('folha' + n++, FOLHAS[Math.floor(rnd() * FOLHAS.length)], x, z); }); });
+}
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 });
+semAtravessar(MAPA.C.G, /^(chao|folha|tronco)/);   // 19/12: nada do chão espalhado atravessa cerca ou parede
 const W = (i, j, y = 0) => new THREE.Vector3(X0 + .5 + i, y, Z0 + .5 + j);   // ladrilho → mundo (igual ao cena.js)
 const UID = Object.fromEntries(MAPA.C.G.children.filter(o => o.userData.uid).map(o => [o.userData.uid, o]));
 window.__ep57 = { UID, MAPA };   // conferência no navegador
@@ -76,8 +104,12 @@ const TAM = { trapbox: .75, trapcage: .8, trapsnare: .6, trapstick: .65, trapmou
     if (t) { const r = g.rotation.clone(); g.rotation.set(0, 0, 0); g.updateMatrixWorld(true); cx.setFromObject(g).getSize(v); g.rotation.copy(r); const m = Math.max(v.x, v.y, v.z); if (m > .001) g.scale.multiplyScalar(t / m); }
     g.userData.s0 = g.scale.x; g.updateMatrixWorld(true); cx.setFromObject(g); if (!cx.isEmpty()) g.position.y += (o.y || 0) - cx.min.y; }); }
 // isca dentro da armadilha: assenta no piso da armadilha (o.y do item = 0), pequena; o saco e a panela ficam como o jogo
-const LUZ = luzDoDia({ metade: 22 });
-const FOGO = new THREE.PointLight('#ff9448', 0, 9, 1.3); scene.add(FOGO);
+// 19/12 (Bruno: "iluminação/sombra fraca"): o céu (hemi) mandava mais que o sol → quadro chapado, sombra quase sumida; agora o sol manda de dia e a sombra marca
+const LUZ = luzDoDia({ metade: 22, ceu: .5, sol: 1.6 });   // céu .8 → .5 e sol .74 → 1,6 (medido: com o padrão, a sombra não aparecia)
+// 19/12 (Bruno: luz "artificial", forte num ponto e sem se espalhar): queda 1,3–1,4 com 7–9 de força estourava o chão junto da fonte e apagava a 3 m.
+// Agora queda 1 e alcance maior, força menor e a fonte mais alta: clarão largo e suave, sem mancha; cor menos saturada
+const FOGO = new THREE.PointLight('#ffad6a', 0, 14, 1); scene.add(FOGO);
+LUZ.PL.color.set('#ffd29a'); LUZ.PL.decay = 1;
 
 // ---------- personagem: traje de ronda do roteiro, itens de mão (malha do jogo presa ao osso da mão) ----------
 let H = null; const MAO = {};
@@ -123,22 +155,26 @@ const voo = (c, lf, ch) => { let k = 0; while (k < ch.length - 2 && lf >= ch[k +
   if (w > 0 && H) { const de = cam.position.clone(); pesAcimaModais(H.g); if (alvo && alvo.visible) pesAcimaModais(alvo, 1150); cam.position.lerpVectors(de, cam.position.clone(), w); cam.updateMatrixWorld(); } };
 const entre = (a, b, k = .5) => ({ x: lerp(a.x, b.x, k), z: lerp(a.z, b.z, k) });
 const seta = setaObjeto();
-const aponta = (lf, ...passos) => { let o, t = 0; passos.forEach(([t0, u]) => { if (lf >= t0) { o = u && UID[u]; t = t0; } }); seta(o || null, lf - t); };
+// armadilha desenhada: a caixa do desenho vai até o topo do ladrilho (a seta subia ao título); alvo invisível na altura da armadilha do jogo
+const ALTA = { laco: .95, caixa: .42, gaiola: .48, gravetos: .25 };
+MEUS.filter(o => o.item.startsWith('armadilha.')).forEach(o => { const g = UID[o.uid], h = ALTA[o.item.split('.')[1].replace('_fechada', '')]; if (!g || !h) return;
+  const a = new THREE.Mesh(new THREE.BoxGeometry(.3, h, .3), new THREE.MeshBasicMaterial({ visible: false })), p = W(o.x, o.z, h / 2); a.position.copy(p); scene.add(a); g.userData.alvo = a; });
+const aponta = (lf, ...passos) => { let o, t = 0; passos.forEach(([t0, u]) => { if (lf >= t0) { const g = u && UID[u]; o = g && g.visible ? g.userData.alvo || g : null; t = t0; } }); seta(o || null, lf - t); };
 // visibilidade por take: o que não é do take some (corte entre takes, nunca dentro dele)
 const TODOS = MEUS.map(o => o.uid);
 const so = (...us) => { const ok = new Set(us); TODOS.forEach(u => { if (UID[u]) UID[u].visible = ok.has(u); }); };
 // luz: hora do jogo move sol, céu, chão e sombra; lampião (no chão ou na mão) e fogueira são luzes pontuais nas fontes
 const hora = h => LUZ.hora(h);
-const lampiao = (p, k = 1, y = .55) => { LUZ.PL.intensity = 7 * k; LUZ.PL.distance = 6.5; LUZ.PL.position.set(p.x, y, p.z); };
+const lampiao = (p, k = 1, y = .9) => { LUZ.PL.intensity = 3.2 * k; LUZ.PL.distance = 11; LUZ.PL.position.set(p.x, y, p.z); };
 const FOG = W(19, 22);
-const fogueira = (f, k = 1) => { const t = .5 * Math.sin(f * .9) + .3 * Math.sin(f * 2.3 + 1); FOGO.intensity = (9 + 1.6 * t) * k; FOGO.position.set(FOG.x, .8, FOG.z); };
-const noite = () => { hemi.intensity *= .55; sun.intensity *= .5; };   // noite de mata: lua fraca, o lampião manda
+const fogueira = (f, k = 1) => { const t = .5 * Math.sin(f * .9) + .3 * Math.sin(f * 2.3 + 1); FOGO.intensity = (3.4 + .5 * t) * k; FOGO.position.set(FOG.x, 1.2, FOG.z); };
+const noite = () => { hemi.intensity *= .7; sun.intensity *= .5; };   // 19/12: céu .55 → .7, o clarão do lampião se funde no escuro em vez de recortar   // noite de mata: lua fraca, o lampião manda
 
 // ---------- pontos (ladrilho do mapa) ----------
-const LACO = W(8.0, 21.4), LAMP1 = W(8.55, 21.0), JUNTO1 = W(7.15, 21.2);
+const LACO = W(8.0, 21.4), LAMP1 = W(8.55, 21.0), JUNTO1 = W(7.4, 20.4);   // 19/12: atrás e à direita do Laço (a vara do desenho do jogo cruzava as pernas dele)
 const CAIXA = W(10.4, 10.4), GRAV = W(11.7, 9.9), JCAIXA = W(9.55, 10.45), JGRAV = W(11.7, 9.1);
-const GAI = W(12.5, 11.7), JGAI = W(11.65, 11.75), GAI2 = W(13.6, 10.9);
-const LACO2 = W(8.9, 12.3), JLACO2 = W(8.1, 12.3), ESPIA = W(8.6, 13.6);   // T7: ele espia do lado da câmera, o Laço e o coelho acima dele no quadro (autorrevisão 18/12)
+const GAI = W(12.5, 11.7), JGAI = W(11.75, 12.4), GAI2 = W(13.6, 10.9);   // 19/12: à esquerda e um pouco à frente da Gaiola (atrás dela o desenho do jogo o tapava)
+const LACO2 = W(8.9, 12.3), JLACO2 = W(8.35, 13.05), ESPIA = W(8.6, 13.6);   // T7: ele espia do lado da câmera, o Laço e o coelho acima dele no quadro (autorrevisão 18/12)
 const RATOEIRA = W(17.2, 21.35), JRAT = W(16.45, 21.3), RECUA = W(15.8, 20.7);
 const BANC = W(20.5, 17.0), JBANC = W(20.5, 16.3), FOGO_P = W(18.2, 21.25);
 const ARVORE_GUAX = W(12.2, 11.0);   // atrás dos Gravetos, no clarão do lampião e abaixo do título (autorrevisão 18/12: no alto e escuro)
@@ -155,7 +191,8 @@ const TOMADAS = [
     const olha = face(JUNTO1.x, JUNTO1.z, LACO.x, LACO.z);
     atua(lf, f, len, JUNTO1, antes ? olha : giro(olha, CAMV, (lf - corte - 2) / 12), antes ? [] : [[corte + 2, 's_emoteshrug']]);
     if (antes) voo(c, lf, [[0, entre(JUNTO1, LACO), 16], [40, entre(JUNTO1, LACO), 13], [corte - 6, LACO, 2.5, 1, 'p1laco'], [corte, LACO, 2.4, 1, 'p1laco']]);
-    else voo(c, lf, [[corte, entre(JUNTO1, LACO, .6), 4.4, 1, 'p1laco'], [len, entre(JUNTO1, LACO, .6), 4.8, 1, 'p1laco']]);
+    // plano médio mais alto (voz v2, 19/12): a 4,4 a cabeça dele ficava atrás do título
+    else voo(c, lf, [[corte, entre(JUNTO1, LACO, .6), 5.8, 1, 'p1laco'], [len, entre(JUNTO1, LACO, .6), 6.2, 1, 'p1laco']]);
     aponta(lf, [40, 'p1cen'], [corte, null]); },
   // T1 a pergunta (sorteio por hora só no modal): o mesmo laço de cima; 22 h → 2 h (a lua cruza: sombra gira); camundongo passa ao fundo; dá de ombros em "o que guarda"
   (lf, f, len, c) => { const w = x => na(1, x, len); hora(lerp(22, 26, lf / len)); noite(); lampiao(LAMP1); so('p1laco', 'p1lamp');
@@ -177,17 +214,20 @@ const TOMADAS = [
   // T4 a gaiola: 3 h 30, mata fechada, lampião na mão; confere a gaiola vazia (forrageia) e dá de ombros em "mais da metade"; coelho ao longe
   (lf, f, len, c) => { const w = x => na(4, x, len), ate = w('mais da') - 6; hora(27.5); noite(); so('p2ga');   // só a Gaiola (decupagem): a Caixa ao fundo parecia flutuar sobre ele
     poeBicho(COELHO, W(13.7, 10.3), -Math.PI * .25, 'rabbit_idle', f);
-    atua(lf, f, len, JGAI, giro(face(JGAI.x, JGAI.z, GAI.x, GAI.z), CAMV, (lf - ate) / 12), [[0, 's_forage', true, ate + 6], [ate + 8, 's_emoteshrug']], { mao: 'lamp' }); lampMao(GAI, .35, .8);
+    atua(lf, f, len, JGAI, giro(face(JGAI.x, JGAI.z, GAI.x, GAI.z), CAMV, (lf - ate) / 12), [[0, 's_forage', true, ate + 6], [ate + 8, 's_emoteshrug']], { mao: 'lamp' }); lampMao(GAI, .7, .8);
     voo(c, lf, [[0, entre(JGAI, W(11.5, 12.3), .5), 6.2], [w('Gaiola'), entre(JGAI, GAI, .5), 5.0, 1, 'p2ga'], [len, entre(JGAI, GAI, .45), 5.0, 1, 'p2ga']]); aponta(lf, [w('Gaiola'), 'p2ga'], [w('ainda'), null]); },
   // T5 a isca envelhece (dias depois): 5 h 30, primeira luz e névoa; tira a alface podre da gaiola e torce o nariz
   (lf, f, len, c) => { const w = x => na(5, x, len), ate = w('velha') - 4; hora(30.6); neblina(f, .16, { at: [GAI.x, 1, GAI.z], raio: 420 }); so('p2ga', 'p2gal');
     mexe(lf, f, len, JGAI, GAI, ate, [[ate + 6, 's_emotesmellbad']]);
-    voo(c, lf, [[0, GAI, 2.4, 1, 'p2gal'], [ate, entre(JGAI, GAI, .6), 2.8, 1, 'p2gal'], [len, entre(JGAI, GAI, .4), 3.8, 1, 'p2ga']]); aponta(lf, [w('isca'), 'p2gal'], [ate + 6, null]); },
+  // 19/12: de 2,4 → 3,6 (ele cortado e o chão estourado)
+  // 19/12: a Gaiola do jogo é mais alta que a malha; 3,6 cortava a cabeça no título
+    voo(c, lf, [[0, entre(JGAI, GAI, .6), 4.6, 1, 'p2gal'], [ate, entre(JGAI, GAI, .5), 4.8, 1, 'p2gal'], [len, entre(JGAI, GAI, .4), 5.2, 1, 'p2ga']]); aponta(lf, [w('isca'), 'p2gal'], [ate + 6, null]); },
   // T6 as que nunca estragam: 6 h, sol nascendo dourado, bancada do acampamento; separa as três e faz joinha
-  (lf, f, len, c) => { const w = x => na(6, x, len), ate = w('não'); hora(31.4); fogueira(f, .5); so(...(lf >= ate ? ['b8c'] : []), 'b8a', 'b8m', 'p3pan');   // o cereal da mão vai para o tampo (nunca dois cereais)
+  (lf, f, len, c) => { const w = x => na(6, x, len), ate = w('não'); hora(31.4); fogueira(f, .5); so(...(lf >= ate ? ['b8c'] : []), 'b8a', 'b8m', 'b6l', 'b6p', 'p3pan');   // o cereal da mão vai para o tampo (nunca dois cereais)
     atua(lf, f, len, JBANC, giro(0, CAMV, (lf - ate) / 12), [[0, 's_packbox', true, ate + 4], [ate + 6, 's_thumbsup']], { mao: lf < ate ? 'cereal' : null });
-    voo(c, lf, [[0, W(20.3, 17), 2.4, 1, 'b8c'], [w('manteiga'), W(20.6, 17), 2.4, 1, 'b8m'], [len, entre(JBANC, BANC, .5), 3.6, 1, 'b8m']]);
-    aponta(lf, [w('Cereal'), 'b8c'], [w('amendoim'), 'b8a'], [w('manteiga'), 'b8m'], [w('não'), null]); },
+  // 19/12: de 2,4 → 3,6 (tampo pixelado, ele sem cabeça)
+    voo(c, lf, [[0, entre(JBANC, W(20.5, 16.8), .65), 3.6, 1, 'b6l'], [w('Cereal'), entre(JBANC, W(20.5, 17), .6), 3.8, 1, 'b8m'], [len, entre(JBANC, BANC, .5), 4.4, 1, 'b8m']]);
+    aponta(lf, [w('Alface'), 'b6l'], [w('pão'), 'b6p'], [w('Cereal'), 'b8c'], [w('amendoim'), 'b8a'], [w('manteiga'), 'b8m'], [w('não'), null]); },
   // T7 VIRADA: 6 h 30, raios na névoa da mata; ele espia de longe; o coelho cheira o cereal do Laço e vai embora; o guaxinim passa reto
   (lf, f, len, c) => { const w = x => na(7, x, len), rec = w('recusam'); hora(31.6); neblina(f, .1, { at: [LACO2.x, 1, LACO2.z], raio: 420 }); so('p2la', 'p2lac');
     const ry0 = face(COELHO_LACO.x, COELHO_LACO.z, LACO2.x, LACO2.z);   // de lado: cheira o cereal e vai embora virando aos poucos (sem giro num quadro)
@@ -200,16 +240,18 @@ const TOMADAS = [
     if (UID.p2lac2) UID.p2lac2.visible = lf >= troca;
     mexe(lf, f, len, JLACO2, LACO2, w('vinte') + 4, [[w('vinte') + 10, 's_emoteyes']], { mao: lf < troca ? 'cereal' : lf < w('vinte') ? 'batata' : null });
     if (lf >= troca && UID.p2lab) UID.p2lab.visible = lf >= w('vinte');   // a batata sai da mão e fica no Laço no mesmo quadro
-    voo(c, lf, [[0, entre(JLACO2, LACO2, .5), 4.6], [len * .5, LACO2, 3.2, 1, 'p2la'], [len, entre(JLACO2, LACO2, .5), 6.0, 1, 'p2la']]); aponta(lf, [w('batata'), 'p2lab'], [w('vinte') + 10, null]); },   // fim mais alto (6,0): ele em pé encostava no título (autorrevisão 18/12)
+    voo(c, lf, [[0, entre(JLACO2, LACO2, .5), 4.6], [len * .5, LACO2, 3.2, 1, 'p2la'], [len, entre(JLACO2, LACO2, .5), 7.0, 1, 'p2la']]); aponta(lf, [w('batata'), 'p2lab'], [w('vinte') + 10, null]); },   // fim mais alto (6,0): ele em pé encostava no título (autorrevisão 18/12)
   // T9 batata × cenoura: 7 h 30, bancada; nega para a cenoura (que apodrece no tampo) e confirma a batata
   (lf, f, len, c) => { const w = x => na(9, x, len), pod = w('mas dura'); hora(32.5); fogueira(f, .4); so('b11b', lf < pod ? 'b11c' : 'b11r', 'p3pan');
     if (lf >= pod && lf < pod + 12) puff(W(20.75, 17).x, BANCA + .05, W(20.75, 17).z, lf - pod, { n: 5, seed: 8, life: 12, size: .05, rise: .15, color: '#5a6a3a', op: .5 });
     atua(lf, f, len, JBANC, CAMV, [[w('cenoura') - 6, 's_emoteno'], [w('muito'), 's_emoteyes']], {});   // sem cenoura na mão: a do tampo é a que apodrece (mão + tampo eram duas cenouras)
-    voo(c, lf, [[0, entre(JBANC, BANC, .15), 3.6, 0], [len, entre(JBANC, BANC, .15), 4.0, 0]]); aponta(lf, [w('cenoura'), lf < pod ? 'b11c' : 'b11r'], [pod, 'b11b'], [w('muito') + 10, null]); },   // sem empurrão das modais: a cabeça encostava no título; bancada e iscas ficam no meio, acima das modais
+  // 19/12: mais alto (tampo pixelado de perto)
+    voo(c, lf, [[0, entre(JBANC, BANC, .2), 4.2, 0], [len, entre(JBANC, BANC, .2), 4.6, 0]]); aponta(lf, [w('cenoura'), lf < pod ? 'b11c' : 'b11r'], [pod, 'b11b'], [w('muito') + 10, null]); },   // sem empurrão das modais: a cabeça encostava no título; bancada e iscas ficam no meio, acima das modais
   // T10 o esquilo: 8 h, a Gaiola na mata; esquilo morto dentro (sai morto: arm-vivo), manteiga de amendoim ao lado; joinha
-  (lf, f, len, c) => { const w = x => na(10, x, len), ate = w('São') + 4; hora(33); so('p2ga', 'p2gaq', 'p2pb');
+  (lf, f, len, c) => { const w = x => na(10, x, len), ate = w('São') + 4, abre = ate - 8; hora(33); so(lf < abre ? 'p2gaf' : 'p2ga', ...(lf >= abre ? ['p2gaq'] : []), 'p2pb');   // a Gaiola chega fechada (pegou), ele abre e o esquilo fica ao lado
     const q = anda([W(10.2, 13.6), JGAI], lf, 26); if (!q.parou) ele(q, q.ry, 's_walk', lf); else mexe(lf - 26, f, len, JGAI, GAI, ate - 26, [[ate - 20, 's_thumbsup']]);
-    voo(c, lf, [[0, entre(JGAI, GAI, .4), 5.0], [ate, entre(GAI, W(13.05, 12.15), .5), 3.4, 1, 'p2ga'], [len, entre(JGAI, GAI, .5), 4.0, 1, 'p2ga']]); aponta(lf, [w('esquilo') - 4, 'p2gaq']); },
+  // 19/12: ele inteiro no quadro (cortado à esquerda)
+    voo(c, lf, [[0, entre(JGAI, GAI, .4), 5.0], [ate, entre(JGAI, entre(GAI, W(13.05, 12.15), .5), .6), 4.2, 1, 'p2ga'], [len, entre(JGAI, GAI, .5), 5.6, 1, 'p2ga']]); aponta(lf, [w('esquilo') - 4, 'p2gaq']); },
   // T11 regra prática (a receita da Gaiola, T13 da v2, fica no modal lateral): 10 h, mata; isca a Gaiola com batata, levanta e vai embora; a câmera sobe; coelho ao longe
   (lf, f, len, c) => { const w = x => na(11, x, len), ate = w('manteiga'), sai = ate + 16; hora(34); so('p2ga', ...(lf >= w('batata') ? ['p2gab'] : []), 'p2ga2', 'p2pb2');   // a batata da mão vai para a Gaiola
     poeBicho(COELHO, W(10.6, 13.2), Math.PI * .35, 'rabbit_idle', f);
@@ -222,4 +264,4 @@ const TOMADAS = [
     atua(lf, f, len, FOGO_P, CAMV, [[w('Manda') - 6, 's_emotewavehi']]);
     voo(c, lf, [[0, entre(FOGO_P, FOG, .4), 4.2, 1], [w('Manda') + 20, entre(FOGO_P, FOG, .4), 4.6, 1], [len, entre(FOGO_P, FOG, .3), 11]]); },
 ];
-run(TOMADAS.map(fn => (lf, f, len, c) => { neblina(0, 0); MAPA.atualizar(f); BICHOS.forEach(b => { b.visible = false; }); FOGO.intensity = 0; LUZ.PL.intensity = 0; seta(null, 0); if (!H) return; fn(lf, f, len, c); }));
+run(TOMADAS.map(fn => (lf, f, len, c) => { neblina(0, 0); MAPA.atualizar(f); BICHOS.forEach(b => { b.visible = false; }); FOGO.intensity = 0; LUZ.PL.intensity = 0; seta(null, 0); if (!H) return; fn(lf, f, len, c); LUZ.sol(); }));   // o sol na direção da hora depois da câmera (o setCam o punha fixo)

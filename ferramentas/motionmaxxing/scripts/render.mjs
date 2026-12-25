@@ -49,7 +49,7 @@ import { launchChrome, parseArgs, die, helpFrom } from './_cdp.mjs';
 const HELP = helpFrom(import.meta.url);
 const { pos, opt } = parseArgs(process.argv.slice(2), {
   help: 'bool', fps: 's', width: 's', height: 's', from: 's', to: 's', duration: 's', audio: 's', crf: 's',
-  preset: 's', scale: 's', format: 's', still: 's', shutter: 's', subframes: 's', grain: 's', 'grain-seed': 's', encoder: 's',
+  preset: 's', scale: 's', format: 's', still: 's', shutter: 's', subframes: 's', grain: 's', 'grain-seed': 's', encoder: 's', gop: 's',
 });
 if (opt.help || pos.length < 1) { console.log(HELP); process.exit(opt.help ? 0 : 1); }
 
@@ -218,7 +218,7 @@ const cleanup = async () => { try { await browser?.close(); } catch {} };
     ? ['-c:v', 'h264_nvenc', '-preset', nvPreset, '-rc', 'vbr', '-cq', String(crf), '-b:v', '0']
     : ['-c:v', 'libx264', '-preset', opt.preset || 'medium', '-crf', String(crf)];
   args.push('-vf', head + ',scale=trunc(iw/2)*2:trunc(ih/2)*2:out_color_matrix=bt709:out_range=tv:flags=bicubic+accurate_rnd+full_chroma_int,format=yuv420p' + tail,
-    ...vEnc, '-r', String(fps),
+    ...vEnc, ...(opt.gop ? ['-g', String(+opt.gop), '-bf', '0', ...(useNvenc ? ['-forced-idr', '1', '-no-scenecut', '1'] : ['-sc_threshold', '0'])] : []), '-r', String(fps),   // --gop N: quadro-chave a cada N, para o render_par.py cortar sem recodificar
     '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-movflags', '+faststart');
   if (opt.audio) args.push('-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest');
   args.push(outFile);

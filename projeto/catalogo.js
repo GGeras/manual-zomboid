@@ -35,7 +35,9 @@ const TEX = {
 const TEX_VESTIR = { greave_l: 'greaves_left', greave_r: 'greaves_right', M_alicepack: 'alicepack_green', M_chestrig: 'chestrig', M_codpiece: 'codpiece_metal', M_cuirass: 'cuirass_metal', M_cuirassfull: 'cuirass_coatofplates', M_framepack3: 'craftedframepack_lrg3', M_garbagehand: 'garbagebag_hand', M_gorget: 'gorget_metal', M_necklace_crucifix: 'necklacecrucifix', M_satchel: 'satchel_leather', shoulderpad_l: 'metalshoulderpads', shoulderpad_r: 'metalshoulderpads', vambrace_l: 'vambrace', vambrace_r: 'vambrace', vambracefull_l: 'vambracefullmetal', vambracefull_r: 'vambracefullmetal' };
 // revisão 17/12 (Jose: "render erro"): as demais peças do EP44 e a jaqueta acolchoada (textureChoices do clothingItem do jogo)
 const TEX_VESTIR2 = { M_bulletvest: 'vest_bulletcamogreen', M_catchervest: 'vest_catchervest_blue', M_icehockeygloves: 'icehockeygloves_black', M_jacketleather: 'jacketlong_brownleather', M_jacketpadded: 'paddedjacket', M_suittrousers: 'suittrousersmesh_sheepskin' };
-const texDe = n => TEX_VESTIR2[n] || TEX_VESTIR[n] || TEX[n] || (/^[mf]_hair/i.test(n) ? (n.startsWith('F_') ? 'f_hair_brown' : 'hairshort') : n);
+// chapéus do jogo (23/12: a prévia saía vazia por falta do par de textura)
+const TEX_CHAPEU = { baseballcap: 'baseballcapgreen', bonniehat: 'bonniehat_camoolivedrab', rainhat: 'fishermanrainhat', woolyhat: 'woolyhat_white', cowboyhat: 'cowboyhat_brown' };
+const texDe = n => TEX_CHAPEU[n] || TEX_VESTIR2[n] || TEX_VESTIR[n] || TEX[n] || (/^[mf]_hair/i.test(n) ? (n.startsWith('F_') ? 'f_hair_brown' : 'hairshort') : n);
 
 // ângulo do 1º quadro (rad a mais) de quem começava mostrando o verso em branco (revisão 17/12, Jose: cartão "textura faltando"; no jogo o verso é branco)
 const GIRO_INI = { card_birthday: Math.PI };
@@ -53,6 +55,7 @@ function giro(n, cat) {
   if (cat === 'veiculo') o = PZ.vehicle(n.replace('car_', ''));
   else if (/^a_/.test(n)) o = PZ.animal(n);
   else o = PZ.itemModel(n, texDe(n));
+  if (TEX_CHAPEU[n]) o.rotation.z -= Math.PI / 2;   // a malha vem deitada (osso da cabeça): copa para cima
   const g = new THREE.Group(); g.add(o); scene.add(g);
   const bb = new THREE.Box3().setFromObject(g), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
   o.position.x -= c.x; o.position.z -= c.z; o.position.y -= bb.min.y;
@@ -111,6 +114,13 @@ else if (cat === 'cenario' && typeof CEN[nome] === 'function' && !IDS.cenario.in
 }
 else if (cat === 'personagem' && nome === 'sobrevivente') { clip = 's_idle'; zumbi = false; h = S; FR = 1; }
 else if (cat === 'personagem' && PZ.PERSONAGENS[nome]) { clip = 's_idle'; zumbi = false; S.g.visible = false; h = PZ.humanPZ(PZ.PERSONAGENS[nome], scene); FR = 1; }   // personagens dos curtas (pz.js PERSONAGENS)
+else if (cat === 'acao' && nome.startsWith('rosto_')) {   // expressão facial (expressoes.js): rosto neutro → expressão → neutro, de frente, com piscada
+  const X = await import('./expressoes.js'), n = nome.slice(6); if (!X.EXPRESSOES[n]) throw new Error('catalogo: expressão ausente: ' + n);
+  const hp = new THREE.Vector3(), fw = new THREE.Vector3(), sua = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }; h = null; FR = 90;
+  extra = { FR, render(f) { S.bat.visible = false; if (S.hammer) S.hammer.visible = false; pose(S, { x: 0, z: 0, ry: .6, clip: ['s_idle', f, true] });
+    const pk = f > 40 && f < 45 ? [.45, .05, .3, .75][f - 41] : 1, e = X.rosto(S, { de: 'neutro', para: n, k: sua((f - 14) / 8) * (1 - sua((f - 74) / 10)) }); if (pk < 1 && e.olho > .3) X.rosto(S, { ...e, olho: e.olho * pk });
+    setCam(0, 0, 4.2, 1.0, { still: true }); PZ.sync(S); S.g.updateMatrixWorld(true); S.pz.bones.Bip01_Head.getWorldPosition(hp); S.g.getWorldDirection(fw);
+    cam.position.copy(hp).addScaledVector(fw, 12).add(new THREE.Vector3(0, 3.1, 0)); cam.up.set(0, 1, 0); cam.lookAt(hp.x, hp.y + .06, hp.z); const a = .72; cam.top = a / 2; cam.bottom = -a / 2; cam.right = a / 2 * 9 / 16; cam.left = -cam.right; cam.zoom = 1; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); } }; }
 else if (cat === 'zumbi' && /^\d+$/.test(nome) && Z[+nome]) { clip = 'z_idle'; zumbi = true; h = Z[+nome]; FR = 1; }
 else if (id === 'modelo.tacklebox') { extra = montar(cat, nome); FR = extra.FR; }   // no chão ao lado do personagem (catalogo-prev.js)
 else if (['objeto', 'veiculo', 'modelo'].includes(cat) && (PZ.hasMesh(nome) || (cat === 'veiculo' && PZ.veiculos()[nomeBase]))) { obj = giro(nome, cat); FR = 120; }   // veiculo.car_<chave>[-<skin>]

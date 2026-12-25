@@ -59,6 +59,15 @@ Nome que não está aqui: confira em `Translate/PTBR` antes de usar e acrescente
 | Informações · Habilidades · Saúde · Proteção · Temperatura | abas |
 | Estado Geral do Corpo | não "Estado Corporal" |
 | Exercitar-se | botão |
+| Agachamentos | janela Exercitar-se (IG_UI PTBR 42.22) |
+| Flexões | janela Exercitar-se (IG_UI PTBR 42.22) |
+| Abdominais | janela Exercitar-se (IG_UI PTBR 42.22) |
+| Burpees | janela Exercitar-se (IG_UI PTBR 42.22) |
+| Rosca com Barra | janela Exercitar-se (IG_UI PTBR 42.22) |
+| Desenvolvimento com Halteres | janela Exercitar-se (IG_UI PTBR 42.22) |
+| Rosca de Bíceps | janela Exercitar-se (IG_UI PTBR 42.22) |
+| Regularidade | janela Exercitar-se (IG_UI PTBR 42.22) |
+| Tempo (minutos) | janela Exercitar-se (IG_UI PTBR 42.22) |
 | Clique com o botão direito para exibir o menu Tratamento | rodapé |
 | Parte · Mordida · Arranhão · Bala | aba Proteção, cabeçalho (IG_UI.json IGUI_health_*, B42.22) |
 | Mão Esquerda · Mão Direita · Antebraço Esquerdo · Antebraço Direito · Braço Esquerdo · Braço Direito · Tórax · Abdômen · Cabeça · Pescoço · Virilha · Coxa Esquerda · Coxa Direita · Canela Esquerda · Canela Direita · Pé Esquerdo · Pé Direito | partes do corpo, abas Saúde e Proteção (IG_UI.json IGUI_health_*, B42.22) |
@@ -172,6 +181,7 @@ Fonte: `media/lua/shared/Translate/PTBR` do jogo (B42.22, Steam 26486631): ItemN
 | Rifle MSR700 · Rifle MSR788 · Rifle de Assalto M16 · Rifle M1A | armas; ItemName.json |
 | Martelo de Pedra · Arco de Serra · Serrote · Arco de Serra Pequeno · Pá de Jardinagem · Forcado de Jardim · Ancinho · Rastelo · Tesoura · Alicate · Pinça de Ferreiro · Furadeira Manual | ferramentas; ItemName.json |
 | Abridor de Latas · Vara de Pesca · Maçarico de Solda · Lanterna · Galão de Gasolina · Panela · Panela com Cabo | ferramentas; ItemName.json |
+| Lampião · Lampião (Aceso) | luz (Base.Lantern_Hurricane, Base.Lantern_HurricaneLit); ItemName.json B42.22 |
 | Haste de Madeira | item (Base.WoodenStick2, receita da Armadilha de Gravetos); itens.tsv |
 | Tronco · Gravetos · Caixa de Pregos · Dobradiça de Porta · Maçaneta · Haste de Aço · Sucata Metálica · Sucata de Chapa Metálica · Lingote de Ferro · Arame · Arame Farpado · Sucata Eletrônica | materiais; ItemName.json |
 | Lençol · Barbante · Fita Isolante · Cola · Cola Madeira · Lona · Saco de Lixo · Saco de Cascalho · Saco de Terra · Tijolo · Saco de Concreto em Pó · Carvão | materiais; ItemName.json |
@@ -222,3 +232,26 @@ Fonte: arquivos do jogo B42.22 (Steam 26486631): `media/scripts/characters/chara
 | Volume I · II · III · IV · V | livros de habilidade; o nome completo é "Carpintaria I: \"Guia para Pregar\"" etc.; ItemName.json |
 | Muito escuro para ler. · Nível de habilidade muito baixo para ler. · Nível de habilidade muito alto para se beneficiar da leitura. | avisos ao ler; ContextMenu.json |
 
+## Pesca na TV e em VHS (EP60)
+| nome no jogo | o que é |
+|---|---|
+| VHS - Comercial · VHS - Caseiro | itens; ItemName.json |
+| VHS: Sobrevivência na Natureza EP01 · VHS: Sobrevivência na Natureza EP02 · VHS: Pesca Melhor com Jason Master | títulos das fitas que ensinam Pesca; Recorded_Media.json |
+| Life and Living | canal de TV (nome mantido em inglês na tradução) |
+
+## Revistas, pratos e coleta (EP63 a EP70)
+| nome no jogo | o que é |
+|---|---|
+| Revista: Ferraria do Dia a Dia - Junho de 1993 · Martelo de Ferreiro · Ferramenta de Encabeçamento · Sucata de Ferro · Lima | itens; ItemName.json (SmithingMag1, SmithingHammer, HeadingTool, IronScrap, File) |
+| Forjar 10 Pregos · Pesquisar Receita | receita e menu; Recipes.json, ContextMenu.json |
+| "Você não aprendeu esta receita." · "Pode ser feita porque há uma receita legível no inventário." | janela de criação; IG_UI.json |
+| Lata de Milho (Aberta) · Lata de Ervilhas (Aberta) · Lata de Tomate (Aberta) · Sal · Cubo de Caldo · Tigela de Ensopado · Panela | itens; ItemName.json |
+| Dividir Comida em 2 Tigelas · Dividir Comida em 4 Tigelas · "Precisa estar cozido para porcionar." | receita e dica; Recipes.json, Tooltip.json |
+| Cogumelo Desconhecido · Cogumelo Venenoso | nome do cogumelo sem e com Herbalista; IG_UI.json |
+| Fruto Desconhecido · Fruto Venenoso · Fruta Silvestre | nome da baga sem e com Herbalista; IG_UI.json |
+| Revista: Sobrevivência na Natureza | item; ItemName.json |
+| Sobrevivencialista | traço; UI.json |
+| Semear · Terra Arada · Couve · Regador · Pacote de Sementes - Rabanete · Pacote de Sementes - Couve · Pacote de Sementes - Alface · Pacote de Sementes - Batata | horta (EP67); ContextMenu.json, Farming.json, ItemName.json |
+| Galinheiro · Coletar Ovos · Caixas-ninho · Caixa de Ovos · Fertilizado · Fecundada | animais (EP68); ContextMenu.json, IG_UI.json, Tooltip.json, ItemName.json |
+| Arranhado · Corte · Mordido · Infeccionado | ferimento no painel de saúde (EP70); IG_UI.json IGUI_health_* |
+| Fresco · Não Fresco · Podre · Congelado | estado da comida na descrição (EP66); Tooltip.json Tooltip_food_* |

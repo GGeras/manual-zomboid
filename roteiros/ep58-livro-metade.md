@@ -2,7 +2,8 @@
 ep: 58
 tema: Livros de habilidade: quando o bônus começa
 responsavel: bruno
-status: rascunho
+status: aprovado
+voz: ElevenLabs (Jhony Tygas, v4, estab. 50, sim. 75) com as pausas de cena; 73,5 s
 nicho: Interior da casa
 build: B42.22
 fatos: [livro-limiar, livro-mult, livro-nivel, livro-exemplo, livro-parcial, livro-volumes, leit-tempo, livro-retoma, leit-escuro, xp-regras]
@@ -25,6 +26,43 @@ Formato: `canal/processo/17-roteiro-profissional.md` e `canal/modelo-roteiro.md`
 **Ângulo:** o EP19 (23/11) disse "metade das páginas, metade do bônus". Aqui o inédito vem do código: o multiplicador só vale acima de ×1, então o começo do livro não dá nada; e o progresso fica salvo.
 
 **Curva de retenção** (tempos estimados, com a abertura de 2 s e pausas de 0,5 s dentro do bloco e 0,8 s entre blocos): 0,0 abertura · **2,0 gancho** (perda: bônus zero) · 6,3 a perda dita em XP · **11,3 laço aberto** ("ponto exato, não é a metade") · 16,3 o custo (220 páginas, 7 h 20) · 21,7 alívio (página salva) · 27,1 nova trava (escuro) · **32,8 re-gancho no meio** ("Agora o ponto") · 40,6 o porquê (abaixo de um, ignora) · **46,0 virada: o laço fecha** (40%) · 50,7 2ª surpresa (Vol. IV e V: 10%) · 55,3 regra prática · 60,3 pergunta + envio · **65,2 fim seco**.
+
+## Falas na escada didática (19/12, Bruno)
+Valem no lugar das falas das fichas abaixo (as cenas não mudam; uma fala por cena, na mesma ordem do `ep58.cfg.js`). Regra: `canal/processo/17-roteiro-profissional.md` seção 2b. Versão anterior: `versoes/ep58-livro-metade-antes-escada.md`.
+
+| fala | degrau | texto |
+|---|---|---|
+| 0 | gancho | Leu trinta por cento do livro de Carpintaria? O bônus é zero. |
+| 1 | gancho | Martelando, sua XP sai igual à de quem nunca abriu o livro. |
+| 2 | fácil | Primeiro, o básico: o livro não dá nível, ele multiplica a XP que você ganha praticando. E esse bônus só liga num ponto exato, que não é a metade. |
+| 3 | fácil | Pra ler o volume um inteiro, são duzentas e vinte páginas: sete horas e vinte de jogo. |
+| 4 | fácil | Cansou no meio? Pode parar: as páginas lidas ficam salvas, até se você pegar outra cópia do livro. |
+| 5 | fácil | E precisa de luz: no escuro, o jogo trava com "Muito escuro para ler." Um Lampião aceso na mão resolve. |
+| 6 | médio | Agora, como o bônus é calculado. Lido inteiro, o volume um triplica a XP. |
+| 7 | médio | Cada dez por cento lido vale um décimo disso. Com trinta, o bônus fica abaixo de um, e abaixo de um o jogo ignora. |
+| 8 | extra | Então o detalhe é este: no volume um, o bônus só liga em quarenta por cento. |
+| 9 | extra | Nos volumes mais altos é mais fácil: no quatro e no cinco, dez por cento já liga. |
+| 10 | fecho | Resumindo: no volume um, passe dos quarenta antes de pegar no martelo. |
+| 11 | fecho | Lê tudo antes ou sai martelando? Manda pra quem largou o livro no começo. |
+
+**Voz (ElevenLabs), um parágrafo por degrau:**
+
+[curioso] Leu trinta por cento do livro de Carpintaria? O bônus é zero.
+[sério] Martelando, sua XP sai igual à de quem nunca abriu o livro.
+
+[calmo] Primeiro, o básico: o livro não dá nível, ele multiplica a XP que você ganha praticando. E esse bônus só liga num ponto exato, que não é a metade.
+Pra ler o volume um inteiro, são duzentas e vinte páginas: sete horas e vinte de jogo.
+Cansou no meio? Pode parar: as páginas lidas ficam salvas, até se você pegar outra cópia do livro.
+E precisa de luz: no escuro, o jogo trava com "Muito escuro para ler." Um Lampião aceso na mão resolve.
+
+[sério] Agora, como o bônus é calculado. Lido inteiro, o volume um triplica a XP.
+Cada dez por cento lido vale um décimo disso. Com trinta, o bônus fica abaixo de um, e abaixo de um o jogo ignora.
+
+[confiante] Então o detalhe é este: no volume um, o bônus só liga em quarenta por cento.
+Nos volumes mais altos é mais fácil: no quatro e no cinco, dez por cento já liga.
+
+[confiante] Resumindo: no volume um, passe dos quarenta antes de pegar no martelo.
+Lê tudo antes ou sai martelando? Manda pra quem largou o livro no começo.
 
 ## Mudanças v2 (por quê)
 | tomada | o que mudou | número que justifica |
@@ -154,10 +192,10 @@ Formato: `canal/processo/17-roteiro-profissional.md` e `canal/modelo-roteiro.md`
 |---|---|---|
 | fala | No escuro, o jogo trava: "Muito escuro para ler." Lanterna acesa na mão resolve. | nova trava e a saída |
 | lugar | canto 1: sala sem luz | o problema aparece |
-| luz | 23 h; vela apagada; só o azul da chuva; depois o facho da lanterna (`efeito.luz_lanterna`) | corte de luz com motivo |
+| luz | 23 h; vela apaga; só o azul da chuva; depois o Lampião aceso na mão: luz amarela/laranja fraca e ampla, caindo com a distância (19/12, Bruno) | corte de luz com motivo |
 | roupa | `jogo:Jumper_VNeck`, `jogo:Trousers_Denim`, `jogo:Shoes_Brown`, `jogo:Glasses_Reading` | roupa de casa e leitura (R4) |
-| mão | `objeto.handtorchground` → `objeto.handtorchon`* na mão | a solução |
-| animação | `animacao.s_emoteundecided` → `animacao.s_idleflashlight` | não enxerga, acende |
+| mão | `objeto.lantern_hurricane` no chão → Lampião na mão (model `Lantern_Hurricane_HandleUp` → `_HandleUpOn`, Prop1) | a solução (19/12: troca da lanterna pelo lampião) |
+| animação | `animacao.s_read` → `animacao.s_emoteundecided` (cabeça e mão livre) → `animacao.s_lootlow` (pega do chão) → `animacao.s_read` com o braço do lampião parado | não enxerga, pega, acende, lê |
 | animais | nenhum: escuro | silêncio |
 | objetos | livro aberto no colo, vela apagada | o estado anterior |
 | chão | tábuas e tapete da casa | interior |
@@ -390,3 +428,19 @@ Quadro do meio de cada tomada: (a) o que a fala cita está no quadro e no centro
 - T5: no fim ele está de pé com a lanterna acesa, mas sem o livro: "resolve" fica sem a leitura na imagem.
 - T10: as mãos passam por cima da cômoda (sprite) até a fila da estante baixa ao lado.
 - Rato da T1 e da T11: legível no meio do quadro, mas pequeno (tamanho do jogo) e por 1 a 2 s.
+
+## Revisão 19/12 (Bruno)
+- 01 s: textura da poltrona nítida (cinza do sprite trocado pelo couro do próprio sprite).
+- 07 s / 45 s: luz do mapa nos pisos instanciados corrigida (`luzmapa.js`: lia a luz da origem da cena); lanterna da T5 sai da mão dele, apontando para onde ele olha.
+- 13 s: mesa de lado (girada 90°); vela em pé.
+- 32 s: grama sem as diagonais (sorteio); camisa xadrez do jogo no lugar do suéter (a malha do suéter tem furos) e jaqueta com o capuz abaixado.
+- 50 s: oficina com caixa de ferramentas, toras, tábuas, marreta, pé de cabra e caixa de pregos; ele parado fora da bancada.
+- Fim: rua, calçada, postes, árvores, moitas e carro na entrada.
+
+## Revisão 19/12, 2ª rodada (Bruno)
+- Leitura (`s_read`) a 0,3 da velocidade (respiração lenta, como o aprovado "sentado lendo").
+- Lanterna como no jogo (model `HandTorchOn`: malha HandTorch + textura HandTorchON, ~26 cm, no Prop1), apontada para a frente; na fala 5 ele vira de lado e lê com a lanterna no livro.
+- Luz: as 3 luzes antigas do `engine.js` (só acendiam modelo 3D, nunca sprite) ficam apagadas sempre que a grade de luz (`luzmapa.js`) está ligada → cenário, personagem e objetos reagem igual.
+
+## Final (20/12, Bruno)
+- Prévia aprovada pelo Bruno ao pedir o final com a voz real do ElevenLabs (20/12). Voz cortada fala a fala com as pausas do `ep.json` (`audio/n58.tempos.txt`, original em `audio/n58_elevenlabs_original.mp3`); golpes do martelo e acender do lampião ressincronizados aos tempos novos. Capa v5 no grupo PACIÊNCIA (aguarda ok do Jose).

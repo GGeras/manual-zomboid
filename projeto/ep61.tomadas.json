@@ -1,0 +1,1987 @@
+{
+ "_ajuda": "Gerado de roteiros\\ep61-xp-por-nivel.md por ferramentas/decupagem.py 61; o bloco ```tomada de cada ficha manda, a tabela completa o que ele não traz; à mão no json só o que o bloco não diz (o gerador não apaga). Lido pelo kit (tomada.js) e pelo ferramentas/conferir_roteiro.py (portão).",
+ "estacao": "outono",
+ "tomadas": [
+  {
+   "T": 0,
+   "titulo": "gancho · um nível pelo preço de dez",
+   "fala": "O primeiro nível de Força que você sobe custa quase o mesmo que levar Machados do zero ao dez.",
+   "lugar": "cenario.estrada:engavetamento@22.6,14.6",
+   "hora": [
+    7.3,
+    7.32
+   ],
+   "luz": "6 h 36 a 6 h 39; sol nascendo a leste, rasteiro; amanhecer frio, lilás; exterior",
+   "acoes": [
+    {
+     "acao": "animacao.s_attackbat02_hit",
+     "alvo": "zumbi.traje_farmer_m",
+     "pega": {},
+     "larga": {}
+    },
+    {
+     "acao": "animacao.s_walkbwdaimbatslow",
+     "alvo": "zumbi.traje_farmer_m",
+     "pega": {},
+     "larga": {}
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.fireaxe",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "zumbi.traje_farmer_m",
+    "zumbi.traje_police_m",
+    "zumbi.traje_waiter_diner_f",
+    "zumbi.traje_biker_m",
+    "zumbi.traje_nurse_f",
+    "zumbi.traje_fireman_m",
+    "zumbi.traje_chef_m",
+    "zumbi.traje_bathrobe_f",
+    "zumbi.traje_golfer_m",
+    "zumbi.traje_honorstudent_f",
+    "zumbi.traje_cook_spiffos_m",
+    "zumbi.traje_hunter_m",
+    "zumbi.traje_gigamart_employee_f",
+    "zumbi.traje_classy_m",
+    "zumbi.traje_cyclist_m",
+    "zumbi.traje_dressnormal_f",
+    "zumbi.traje_fossoil_m",
+    "zumbi.traje_hobbo_m",
+    "zumbi.traje_detective_m",
+    "zumbi.traje_hospitalpatient_f",
+    "zumbi.traje_baseballfan_ky_m",
+    "zumbi.traje_clubgoer_f",
+    "zumbi.traje_trucker_m",
+    "zumbi.traje_postal_m",
+    "zumbi.traje_constructionworker_m",
+    "zumbi.traje_policestate_f",
+    "zumbi.traje_camper_f",
+    "zumbi.traje_doctor_m"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "alto-desce",
+    "excecao": "vista do alto no começo (C5)",
+    "texto": "abre do alto e desce até o geral"
+   },
+   "objetos": [
+    {
+     "id": "veiculo.car_pickupvancrash_left",
+     "onde": "(31, 12), batida"
+    },
+    {
+     "id": "veiculo.car_carstationwagonsmash_front",
+     "onde": "(26, 16), batida"
+    },
+    {
+     "id": "veiculo.car_suvcrash_rear",
+     "onde": "(22, 12), batida"
+    },
+    {
+     "id": "objeto.duffelbag_ground",
+     "onde": "(24.2, 18.3), no acostamento"
+    },
+    {
+     "id": "vegetacao.d_floorleaves_1_0",
+     "onde": "folhas secas no acostamento"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Força",
+     "numeros": [
+      "30000"
+     ],
+     "nivel": "A"
+    },
+    {
+     "palavra": "Machados",
+     "numeros": [
+      "32775"
+     ],
+     "nivel": "A"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "jogo:melee_whoosh_axe_heavy_01",
+     "causa": "machado no ar"
+    },
+    {
+     "id": "jogo:melee_hit_2h_axe_heavy_01",
+     "causa": "machado no zumbi"
+    },
+    {
+     "id": "som.personagem_pz_footsteps_concrete_01_wav",
+     "causa": "bota no asfalto"
+    }
+   ],
+   "entra_de": "abertura",
+   "fato": {
+    "ids": [
+     "hab-xp-nivel",
+     "perso-forca-aptidao-inicial",
+     "armcc-nivel-arma"
+    ],
+    "conta": "nível 6 = 30.000; soma comum = 32.775; vale para quem começa no 5; Machados é a habilidade dos machados"
+   },
+   "derivados": [
+    {
+     "numero": "30000",
+     "motivo": "custo do nível 6 (começa no 5)"
+    },
+    {
+     "numero": "32775",
+     "motivo": "soma dos dez níveis de habilidade comum"
+    }
+   ],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "sai da abertura"
+   },
+   "passagem": null,
+   "fontes": [],
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "Força",
+      "onde": "modal",
+      "ve": "um nível de Força: 30.000 de XP"
+     },
+     {
+      "palavra": "Machados",
+      "onde": "modal",
+      "ve": "do 0 ao 10 em Machados: 32.775, quase igual"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 1,
+   "titulo": "fácil · os dois nomes do gancho",
+   "fala": "Primeiro, o básico: Força é bater e carregar mais; Machados é lutar com machado.",
+   "lugar": "cenario.estrada:engavetamento@21.5,14.6",
+   "hora": [
+    7.34,
+    7.37
+   ],
+   "luz": "6 h 42 a 6 h 45; sol nascendo a leste, rasteiro; amanhecer frio, lilás; exterior",
+   "acoes": [
+    {
+     "acao": "animacao.s_attackbat01_hitb",
+     "alvo": "zumbi.traje_nurse_f",
+     "pega": {},
+     "larga": {},
+     "palavra": "bater"
+    },
+    {
+     "acao": "animacao.s_walkbwdaimbatslow",
+     "alvo": "zumbi.traje_farmer_m",
+     "pega": {},
+     "larga": {}
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.fireaxe",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "zumbi.traje_farmer_m",
+    "zumbi.traje_police_m",
+    "zumbi.traje_waiter_diner_f",
+    "zumbi.traje_biker_m",
+    "zumbi.traje_nurse_f",
+    "zumbi.traje_fireman_m",
+    "zumbi.traje_chef_m",
+    "zumbi.traje_bathrobe_f",
+    "zumbi.traje_golfer_m",
+    "zumbi.traje_honorstudent_f",
+    "zumbi.traje_cook_spiffos_m",
+    "zumbi.traje_hunter_m",
+    "zumbi.traje_gigamart_employee_f",
+    "zumbi.traje_classy_m",
+    "zumbi.traje_cyclist_m",
+    "zumbi.traje_dressnormal_f",
+    "zumbi.traje_fossoil_m",
+    "zumbi.traje_hobbo_m",
+    "zumbi.traje_detective_m",
+    "zumbi.traje_hospitalpatient_f",
+    "zumbi.traje_baseballfan_ky_m",
+    "zumbi.traje_clubgoer_f",
+    "zumbi.traje_trucker_m",
+    "zumbi.traje_postal_m",
+    "zumbi.traje_constructionworker_m",
+    "zumbi.traje_policestate_f",
+    "zumbi.traje_camper_f",
+    "zumbi.traje_doctor_m"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "aberto",
+    "excecao": null,
+    "texto": "mais perto, de lado"
+   },
+   "objetos": [
+    {
+     "id": "veiculo.car_pickupvancrash_left",
+     "onde": "(31, 12), batida"
+    },
+    {
+     "id": "veiculo.car_carstationwagonsmash_front",
+     "onde": "(26, 16), batida"
+    },
+    {
+     "id": "veiculo.car_suvcrash_rear",
+     "onde": "(22, 12), batida"
+    },
+    {
+     "id": "objeto.duffelbag_ground",
+     "onde": "(24.2, 18.3), no acostamento"
+    },
+    {
+     "id": "vegetacao.d_floorleaves_1_0",
+     "onde": "folhas secas no acostamento"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "bater",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "carregar",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "machado",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "jogo:melee_whoosh_axe_heavy_01",
+     "causa": "machado no ar"
+    },
+    {
+     "id": "jogo:melee_hit_2h_axe_heavy_01",
+     "causa": "machado no zumbi"
+    },
+    {
+     "id": "som.personagem_pz_footsteps_concrete_01_wav",
+     "causa": "bota no asfalto"
+    }
+   ],
+   "entra_de": "T0.fim",
+   "fato": {
+    "ids": [
+     "perk-textos",
+     "armcc-nivel-arma"
+    ],
+    "conta": "Força: \"Aumenta o dano […] além da capacidade de carga\"; Machados já citado na T0"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "a mesma luta segue sem corte de pose"
+   },
+   "passagem": null,
+   "fontes": [],
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "termo",
+    "partes": [
+     {
+      "palavra": "bater",
+      "onde": "animacao",
+      "ve": "ele acerta o zumbi.traje_farmer_m com o machado"
+     },
+     {
+      "palavra": "carregar",
+      "onde": "modal",
+      "ve": "a Bolsa de Viagem"
+     },
+     {
+      "palavra": "machado",
+      "onde": "modal",
+      "ve": "o Machado do jogo"
+     }
+    ]
+   },
+   "termos": [
+    {
+     "termo": "Força",
+     "explica": "Força é bater e carregar mais",
+     "mostra": "objeto.fireaxe"
+    },
+    {
+     "termo": "Machados",
+     "explica": "Machados é lutar com machado",
+     "mostra": "modal"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 2,
+   "titulo": "fácil · o que é XP",
+   "fala": "XP é a experiência que você ganha fazendo. Encheu a barra, sobe um nível.",
+   "lugar": "cenario.estrada:engavetamento@20,14.6",
+   "hora": [
+    7.38,
+    7.4
+   ],
+   "luz": "6 h 47 a 6 h 49; sol nascendo a leste, rasteiro; amanhecer frio, lilás; exterior",
+   "acoes": [
+    {
+     "acao": "animacao.s_attackbat",
+     "alvo": "zumbi.traje_honorstudent_f",
+     "pega": {},
+     "larga": {},
+     "palavra": "fazendo"
+    },
+    {
+     "acao": "animacao.s_walkbwdaimbatslow",
+     "alvo": "zumbi.traje_farmer_m",
+     "pega": {},
+     "larga": {}
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.fireaxe",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "zumbi.traje_farmer_m",
+    "zumbi.traje_police_m",
+    "zumbi.traje_waiter_diner_f",
+    "zumbi.traje_biker_m",
+    "zumbi.traje_nurse_f",
+    "zumbi.traje_fireman_m",
+    "zumbi.traje_chef_m",
+    "zumbi.traje_bathrobe_f",
+    "zumbi.traje_golfer_m",
+    "zumbi.traje_honorstudent_f",
+    "zumbi.traje_cook_spiffos_m",
+    "zumbi.traje_hunter_m",
+    "zumbi.traje_gigamart_employee_f",
+    "zumbi.traje_classy_m",
+    "zumbi.traje_cyclist_m",
+    "zumbi.traje_dressnormal_f",
+    "zumbi.traje_fossoil_m",
+    "zumbi.traje_hobbo_m",
+    "zumbi.traje_detective_m",
+    "zumbi.traje_hospitalpatient_f",
+    "zumbi.traje_baseballfan_ky_m",
+    "zumbi.traje_clubgoer_f",
+    "zumbi.traje_trucker_m",
+    "zumbi.traje_postal_m",
+    "zumbi.traje_constructionworker_m",
+    "zumbi.traje_policestate_f",
+    "zumbi.traje_camper_f",
+    "zumbi.traje_doctor_m"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "plano médio, vê a pegada no machado"
+   },
+   "objetos": [
+    {
+     "id": "veiculo.car_pickupvancrash_left",
+     "onde": "(31, 12), batida"
+    },
+    {
+     "id": "veiculo.car_carstationwagonsmash_front",
+     "onde": "(26, 16), batida"
+    },
+    {
+     "id": "veiculo.car_suvcrash_rear",
+     "onde": "(22, 12), batida"
+    },
+    {
+     "id": "objeto.duffelbag_ground",
+     "onde": "(24.2, 18.3), no acostamento"
+    },
+    {
+     "id": "vegetacao.d_floorleaves_1_0",
+     "onde": "folhas secas no acostamento"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "fazendo",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "barra",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "nível",
+     "numeros": [
+      "1"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "jogo:melee_whoosh_axe_heavy_01",
+     "causa": "machado no ar"
+    },
+    {
+     "id": "jogo:melee_hit_2h_axe_heavy_01",
+     "causa": "machado no zumbi"
+    },
+    {
+     "id": "som.personagem_pz_footsteps_concrete_01_wav",
+     "causa": "bota no asfalto"
+    }
+   ],
+   "entra_de": "T1.fim",
+   "fato": {
+    "ids": [
+     "xp-barra-nivel"
+    ],
+    "conta": "o nível sobe quando a XP chega ao mínimo do próximo"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "a mesma luta segue sem corte de pose"
+   },
+   "passagem": null,
+   "fontes": [],
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "fazendo",
+      "onde": "animacao",
+      "ve": "o golpe derruba o zumbi.traje_farmer_m"
+     },
+     {
+      "palavra": "barra",
+      "onde": "modal",
+      "ve": "a barra enche"
+     },
+     {
+      "palavra": "nível",
+      "onde": "modal",
+      "ve": "+1 nível"
+     }
+    ]
+   },
+   "termos": [
+    {
+     "termo": "XP",
+     "explica": "a experiência que você ganha fazendo",
+     "mostra": "modal"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 3,
+   "titulo": "fácil · a barra recomeça",
+   "fala": "A cada nível, a barra recomeça. Em Machados, o nível um pede setenta e cinco.",
+   "lugar": "cenario.estrada:engavetamento@19,14.6",
+   "hora": [
+    7.41,
+    7.46
+   ],
+   "luz": "6 h 51 a 6 h 57; sol nascendo a leste, rasteiro; amanhecer frio, lilás; exterior",
+   "acoes": [
+    {
+     "acao": "animacao.s_shove_bat",
+     "alvo": "zumbi.traje_gigamart_employee_f",
+     "pega": {},
+     "larga": {},
+     "palavra": "recomeça"
+    },
+    {
+     "acao": "animacao.s_walkbwdaimbatslow",
+     "alvo": "zumbi.traje_farmer_m",
+     "pega": {},
+     "larga": {}
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.fireaxe",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "animal.raccoon",
+    "zumbi.traje_farmer_m",
+    "zumbi.traje_police_m",
+    "zumbi.traje_waiter_diner_f",
+    "zumbi.traje_biker_m",
+    "zumbi.traje_nurse_f",
+    "zumbi.traje_fireman_m",
+    "zumbi.traje_chef_m",
+    "zumbi.traje_bathrobe_f",
+    "zumbi.traje_golfer_m",
+    "zumbi.traje_honorstudent_f",
+    "zumbi.traje_cook_spiffos_m",
+    "zumbi.traje_hunter_m",
+    "zumbi.traje_gigamart_employee_f",
+    "zumbi.traje_classy_m",
+    "zumbi.traje_cyclist_m",
+    "zumbi.traje_dressnormal_f",
+    "zumbi.traje_fossoil_m",
+    "zumbi.traje_hobbo_m",
+    "zumbi.traje_detective_m",
+    "zumbi.traje_hospitalpatient_f",
+    "zumbi.traje_baseballfan_ky_m",
+    "zumbi.traje_clubgoer_f",
+    "zumbi.traje_trucker_m",
+    "zumbi.traje_postal_m",
+    "zumbi.traje_constructionworker_m",
+    "zumbi.traje_policestate_f",
+    "zumbi.traje_camper_f",
+    "zumbi.traje_doctor_m"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "aberto",
+    "excecao": null,
+    "texto": "aberto: aparece o guaxinim fugindo"
+   },
+   "objetos": [
+    {
+     "id": "veiculo.car_pickupvancrash_left",
+     "onde": "(31, 12), batida"
+    },
+    {
+     "id": "veiculo.car_carstationwagonsmash_front",
+     "onde": "(26, 16), batida"
+    },
+    {
+     "id": "veiculo.car_suvcrash_rear",
+     "onde": "(22, 12), batida"
+    },
+    {
+     "id": "objeto.duffelbag_ground",
+     "onde": "(24.2, 18.3), no acostamento"
+    },
+    {
+     "id": "vegetacao.d_floorleaves_1_0",
+     "onde": "folhas secas no acostamento"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "recomeça",
+     "numeros": [
+      "0"
+     ],
+     "nivel": "B"
+    },
+    {
+     "palavra": "setenta",
+     "numeros": [
+      "75"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "jogo:melee_whoosh_axe_heavy_01",
+     "causa": "machado no ar"
+    },
+    {
+     "id": "jogo:melee_hit_2h_axe_heavy_01",
+     "causa": "machado no zumbi"
+    },
+    {
+     "id": "som.personagem_pz_footsteps_concrete_01_wav",
+     "causa": "bota no asfalto"
+    }
+   ],
+   "entra_de": "T2.fim",
+   "fato": {
+    "ids": [
+     "xp-barra-nivel",
+     "hab-xp-nivel"
+    ],
+    "conta": "nível 1 comum = 75"
+   },
+   "derivados": [
+    {
+     "numero": "0",
+     "motivo": "a barra recomeça"
+    }
+   ],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "a mesma luta segue sem corte de pose"
+   },
+   "passagem": null,
+   "fontes": [],
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "numero",
+    "partes": [
+     {
+      "palavra": "recomeça",
+      "onde": "modal",
+      "ve": "a barra volta ao começo"
+     },
+     {
+      "palavra": "setenta",
+      "onde": "modal",
+      "ve": "o contador vai de 0 a 75 de XP"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 4,
+   "titulo": "médio · as duas mais caras",
+   "fala": "Agora, Força e Aptidão Física, o seu fôlego, são mais caras: o nível um pede mil e quinhentos.",
+   "lugar": "cenario.estrada:engavetamento@17,14.6",
+   "hora": [
+    7.55,
+    7.59
+   ],
+   "luz": "7 h 09 a 7 h 15; sol nascendo a leste, rasteiro; amanhecer frio, lilás; exterior",
+   "acoes": [
+    {
+     "acao": "animacao.s_idle_heavybreathing_bat",
+     "alvo": "camera",
+     "pega": {},
+     "larga": {},
+     "palavra": "fôlego"
+    },
+    {
+     "acao": "animacao.s_attackbat01_hitb",
+     "alvo": "zumbi.traje_dressnormal_f",
+     "pega": {},
+     "larga": {}
+    },
+    {
+     "acao": "animacao.s_walkbwdaimbatslow",
+     "alvo": "zumbi.traje_farmer_m",
+     "pega": {},
+     "larga": {}
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.fireaxe",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "zumbi.traje_farmer_m",
+    "zumbi.traje_police_m",
+    "zumbi.traje_waiter_diner_f",
+    "zumbi.traje_biker_m",
+    "zumbi.traje_nurse_f",
+    "zumbi.traje_fireman_m",
+    "zumbi.traje_chef_m",
+    "zumbi.traje_bathrobe_f",
+    "zumbi.traje_golfer_m",
+    "zumbi.traje_honorstudent_f",
+    "zumbi.traje_cook_spiffos_m",
+    "zumbi.traje_hunter_m",
+    "zumbi.traje_gigamart_employee_f",
+    "zumbi.traje_classy_m",
+    "zumbi.traje_cyclist_m",
+    "zumbi.traje_dressnormal_f",
+    "zumbi.traje_fossoil_m",
+    "zumbi.traje_hobbo_m",
+    "zumbi.traje_detective_m",
+    "zumbi.traje_hospitalpatient_f",
+    "zumbi.traje_baseballfan_ky_m",
+    "zumbi.traje_clubgoer_f",
+    "zumbi.traje_trucker_m",
+    "zumbi.traje_postal_m",
+    "zumbi.traje_constructionworker_m",
+    "zumbi.traje_policestate_f",
+    "zumbi.traje_camper_f",
+    "zumbi.traje_doctor_m"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "plano médio"
+   },
+   "objetos": [
+    {
+     "id": "veiculo.car_pickupvancrash_left",
+     "onde": "(31, 12), batida"
+    },
+    {
+     "id": "veiculo.car_carstationwagonsmash_front",
+     "onde": "(26, 16), batida"
+    },
+    {
+     "id": "veiculo.car_suvcrash_rear",
+     "onde": "(22, 12), batida"
+    },
+    {
+     "id": "objeto.duffelbag_ground",
+     "onde": "(24.2, 18.3), no acostamento"
+    },
+    {
+     "id": "vegetacao.d_floorleaves_1_0",
+     "onde": "folhas secas no acostamento"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Força",
+     "numeros": [
+      "75"
+     ],
+     "nivel": "B"
+    },
+    {
+     "palavra": "mil",
+     "numeros": [
+      "1500"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "jogo:melee_whoosh_axe_heavy_01",
+     "causa": "machado no ar"
+    },
+    {
+     "id": "jogo:melee_hit_2h_axe_heavy_01",
+     "causa": "machado no zumbi"
+    },
+    {
+     "id": "som.personagem_pz_footsteps_concrete_01_wav",
+     "causa": "bota no asfalto"
+    }
+   ],
+   "entra_de": "T3.fim",
+   "fato": {
+    "ids": [
+     "hab-xp-nivel",
+     "perk-textos"
+    ],
+    "conta": "nível 1 de Força e Aptidão Física = 1.500; fôlego = \"cansar mais devagar\""
+   },
+   "derivados": [
+    {
+     "numero": "75",
+     "motivo": "dito na T3"
+    }
+   ],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "a mesma luta segue sem corte de pose"
+   },
+   "passagem": null,
+   "fontes": [],
+   "reacoes": [
+    {
+     "tipo": "ofego",
+     "palavra": "fôlego"
+    }
+   ],
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "numero",
+    "partes": [
+     {
+      "palavra": "Força",
+      "onde": "modal",
+      "ve": "ao lado, os 75 de Machados"
+     },
+     {
+      "palavra": "fôlego",
+      "onde": "animacao",
+      "ve": "ele respira ofegante"
+     },
+     {
+      "palavra": "mil",
+      "onde": "modal",
+      "ve": "o contador vai de 75 a 1.500"
+     }
+    ]
+   },
+   "termos": [
+    {
+     "termo": "Aptidão Física",
+     "explica": "o seu fôlego",
+     "mostra": "S"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 5,
+   "titulo": "médio · começa no cinco",
+   "fala": "A boa notícia: se você não mexer nisso ao criar o personagem, começa no nível cinco.",
+   "lugar": "cenario.estrada:barreira@38.7,14.5",
+   "hora": [
+    7.64,
+    7.68
+   ],
+   "luz": "7 h 21 a 7 h 27; sol baixo a leste; claro frio, lilás; exterior",
+   "acoes": [
+    {
+     "acao": "animacao.s_attackbat",
+     "alvo": "zumbi.traje_dressnormal_f",
+     "pega": {},
+     "larga": {},
+     "palavra": "notícia"
+    },
+    {
+     "acao": "animacao.s_walkbwdaimbatslow",
+     "alvo": "zumbi.traje_dressnormal_f",
+     "pega": {},
+     "larga": {}
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.fireaxe",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "zumbi.traje_cyclist_m",
+    "zumbi.traje_dressnormal_f",
+    "zumbi.traje_fossoil_m",
+    "zumbi.traje_hobbo_m",
+    "zumbi.traje_detective_m",
+    "zumbi.traje_hospitalpatient_f",
+    "zumbi.traje_baseballfan_ky_m",
+    "zumbi.traje_clubgoer_f",
+    "zumbi.traje_farmer_m",
+    "zumbi.traje_police_m",
+    "zumbi.traje_waiter_diner_f",
+    "zumbi.traje_biker_m",
+    "zumbi.traje_nurse_f",
+    "zumbi.traje_fireman_m",
+    "zumbi.traje_chef_m",
+    "zumbi.traje_bathrobe_f",
+    "zumbi.traje_trucker_m",
+    "zumbi.traje_postal_m",
+    "zumbi.traje_constructionworker_m",
+    "zumbi.traje_policestate_f",
+    "zumbi.traje_camper_f",
+    "zumbi.traje_doctor_m"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "alto",
+    "excecao": "lugar novo visto do alto (C5)",
+    "texto": "do alto, a barreira inteira"
+   },
+   "objetos": [
+    {
+     "id": "veiculo.car_carnormallights-vehicle_carlights_police",
+     "onde": "(43, 11.6), viatura"
+    },
+    {
+     "id": "objeto.barreira_concreto",
+     "onde": "(40, 13) e (40, 16)"
+    },
+    {
+     "id": "objeto.cone_transito",
+     "onde": "(38.6, 18)"
+    },
+    {
+     "id": "vegetacao.d_floorleaves_1_0",
+     "onde": "folhas secas no acostamento"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "cinco",
+     "numeros": [
+      "5"
+     ],
+     "nivel": "C"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "jogo:melee_whoosh_axe_heavy_01",
+     "causa": "machado no ar"
+    },
+    {
+     "id": "jogo:melee_hit_2h_axe_heavy_01",
+     "causa": "machado no zumbi"
+    },
+    {
+     "id": "som.personagem_pz_footsteps_concrete_01_wav",
+     "causa": "bota no asfalto"
+    }
+   ],
+   "entra_de": "corte: chegou à barreira, tempo depois",
+   "fato": {
+    "ids": [
+     "perso-forca-aptidao-inicial"
+    ],
+    "conta": "applyTraits: as duas começam em 5"
+   },
+   "derivados": [
+    {
+     "numero": "0",
+     "motivo": "partida do contador"
+    }
+   ],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "lugar novo: a barreira policial"
+   },
+   "passagem": null,
+   "fontes": [],
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "numero",
+    "partes": [
+     {
+      "palavra": "notícia",
+      "onde": "animacao",
+      "ve": "joinha para a câmera"
+     },
+     {
+      "palavra": "cinco",
+      "onde": "modal",
+      "ve": "o contador vai de 0 a 5"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 6,
+   "titulo": "extra · a virada",
+   "fala": "Mas o detalhe: cinco de dez parece metade, e não é nem um décimo da XP.",
+   "lugar": "cenario.estrada:barreira@37.5,14.5",
+   "hora": [
+    7.71,
+    7.73
+   ],
+   "luz": "7 h 30 a 7 h 33; sol baixo a leste; claro frio, lilás; exterior",
+   "acoes": [
+    {
+     "acao": "animacao.s_attackfloorbat",
+     "alvo": "zumbi.traje_hobbo_m",
+     "pega": {},
+     "larga": {}
+    },
+    {
+     "acao": "animacao.s_attackbat02_hit",
+     "alvo": "zumbi.traje_detective_m",
+     "pega": {},
+     "larga": {},
+     "palavra": "não é"
+    },
+    {
+     "acao": "animacao.s_walkbwdaimbatslow",
+     "alvo": "zumbi.traje_dressnormal_f",
+     "pega": {},
+     "larga": {}
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.fireaxe",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "zumbi.traje_cyclist_m",
+    "zumbi.traje_dressnormal_f",
+    "zumbi.traje_fossoil_m",
+    "zumbi.traje_hobbo_m",
+    "zumbi.traje_detective_m",
+    "zumbi.traje_hospitalpatient_f",
+    "zumbi.traje_baseballfan_ky_m",
+    "zumbi.traje_clubgoer_f",
+    "zumbi.traje_farmer_m",
+    "zumbi.traje_police_m",
+    "zumbi.traje_waiter_diner_f",
+    "zumbi.traje_biker_m",
+    "zumbi.traje_nurse_f",
+    "zumbi.traje_fireman_m",
+    "zumbi.traje_chef_m",
+    "zumbi.traje_bathrobe_f",
+    "zumbi.traje_trucker_m",
+    "zumbi.traje_postal_m",
+    "zumbi.traje_constructionworker_m",
+    "zumbi.traje_policestate_f",
+    "zumbi.traje_camper_f",
+    "zumbi.traje_doctor_m"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "o mais perto do vídeo: a virada"
+   },
+   "objetos": [
+    {
+     "id": "veiculo.car_carnormallights-vehicle_carlights_police",
+     "onde": "(43, 11.6), viatura"
+    },
+    {
+     "id": "objeto.barreira_concreto",
+     "onde": "(40, 13) e (40, 16)"
+    },
+    {
+     "id": "objeto.cone_transito",
+     "onde": "(38.6, 18)"
+    },
+    {
+     "id": "vegetacao.d_floorleaves_1_0",
+     "onde": "folhas secas no acostamento"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "metade",
+     "numeros": [
+      "5",
+      "10"
+     ],
+     "nivel": "A"
+    },
+    {
+     "palavra": "décimo",
+     "numeros": [
+      "37500",
+      "450000"
+     ],
+     "nivel": "A"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "jogo:melee_whoosh_axe_heavy_01",
+     "causa": "machado no ar"
+    },
+    {
+     "id": "jogo:melee_hit_2h_axe_heavy_01",
+     "causa": "machado no zumbi"
+    },
+    {
+     "id": "som.personagem_pz_footsteps_concrete_01_wav",
+     "causa": "bota no asfalto"
+    }
+   ],
+   "entra_de": "T5.fim",
+   "fato": {
+    "ids": [
+     "hab-xp-nivel",
+     "xp-fisico-ponto-partida"
+    ],
+    "conta": "37.500 ÷ 487.500 = 7,7%"
+   },
+   "derivados": [
+    {
+     "numero": "37500",
+     "motivo": "1.500+3.000+6.000+9.000+18.000"
+    },
+    {
+     "numero": "450000",
+     "motivo": "487.500 − 37.500"
+    }
+   ],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "a mesma luta segue sem corte de pose"
+   },
+   "passagem": null,
+   "fontes": [],
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "certo-errado",
+    "partes": [
+     {
+      "palavra": "metade",
+      "onde": "modal",
+      "ve": "o que parece: a barra de níveis cheia até o meio"
+     },
+     {
+      "palavra": "décimo",
+      "onde": "modal",
+      "ve": "o que é: a barra de XP com um pedaço pequeno"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ],
+   "reacoes": [
+    {
+     "tipo": "nega",
+     "palavra": "não é"
+    }
+   ]
+  },
+  {
+   "T": 7,
+   "titulo": "extra · a conta do gancho",
+   "fala": "Só o nível seis pede trinta mil. É a conta do começo.",
+   "lugar": "cenario.estrada:barreira@36.8,14.5",
+   "hora": [
+    7.75,
+    7.77
+   ],
+   "luz": "7 h 36 a 7 h 39; sol baixo a leste; claro frio, lilás; exterior",
+   "acoes": [
+    {
+     "acao": "animacao.s_attackbat",
+     "alvo": "zumbi.traje_detective_m",
+     "pega": {},
+     "larga": {},
+     "palavra": "trinta"
+    },
+    {
+     "acao": "animacao.s_walkbwdaimbatslow",
+     "alvo": "zumbi.traje_dressnormal_f",
+     "pega": {},
+     "larga": {}
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.fireaxe",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "zumbi.traje_cyclist_m",
+    "zumbi.traje_dressnormal_f",
+    "zumbi.traje_fossoil_m",
+    "zumbi.traje_hobbo_m",
+    "zumbi.traje_detective_m",
+    "zumbi.traje_hospitalpatient_f",
+    "zumbi.traje_baseballfan_ky_m",
+    "zumbi.traje_clubgoer_f",
+    "zumbi.traje_farmer_m",
+    "zumbi.traje_police_m",
+    "zumbi.traje_waiter_diner_f",
+    "zumbi.traje_biker_m",
+    "zumbi.traje_nurse_f",
+    "zumbi.traje_fireman_m",
+    "zumbi.traje_chef_m",
+    "zumbi.traje_bathrobe_f",
+    "zumbi.traje_trucker_m",
+    "zumbi.traje_postal_m",
+    "zumbi.traje_constructionworker_m",
+    "zumbi.traje_policestate_f",
+    "zumbi.traje_camper_f",
+    "zumbi.traje_doctor_m"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "plano médio"
+   },
+   "objetos": [
+    {
+     "id": "veiculo.car_carnormallights-vehicle_carlights_police",
+     "onde": "(43, 11.6), viatura"
+    },
+    {
+     "id": "objeto.barreira_concreto",
+     "onde": "(40, 13) e (40, 16)"
+    },
+    {
+     "id": "objeto.cone_transito",
+     "onde": "(38.6, 18)"
+    },
+    {
+     "id": "vegetacao.d_floorleaves_1_0",
+     "onde": "folhas secas no acostamento"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "seis",
+     "numeros": [
+      "5",
+      "6"
+     ],
+     "nivel": "B"
+    },
+    {
+     "palavra": "trinta",
+     "numeros": [
+      "30000"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "jogo:melee_whoosh_axe_heavy_01",
+     "causa": "machado no ar"
+    },
+    {
+     "id": "jogo:melee_hit_2h_axe_heavy_01",
+     "causa": "machado no zumbi"
+    },
+    {
+     "id": "som.personagem_pz_footsteps_concrete_01_wav",
+     "causa": "bota no asfalto"
+    }
+   ],
+   "entra_de": "T6.fim",
+   "fato": {
+    "ids": [
+     "hab-xp-nivel"
+    ],
+    "conta": "nível 6 = 30.000"
+   },
+   "derivados": [
+    {
+     "numero": "5",
+     "motivo": "nível inicial, dito na T5"
+    },
+    {
+     "numero": "0",
+     "motivo": "partida do contador"
+    }
+   ],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "a mesma luta segue sem corte de pose"
+   },
+   "passagem": null,
+   "fontes": [],
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "numero",
+    "partes": [
+     {
+      "palavra": "seis",
+      "onde": "modal",
+      "ve": "nível 5 → 6"
+     },
+     {
+      "palavra": "trinta",
+      "onde": "modal",
+      "ve": "o contador vai de 0 a 30.000, o número do gancho"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 8,
+   "titulo": "extra · a luta paga pouco",
+   "fala": "E de onde vem XP? Acertar um zumbi dá só um de Força.",
+   "lugar": "cenario.estrada:barreira@36,14.5",
+   "hora": [
+    7.84,
+    7.86
+   ],
+   "luz": "7 h 48 a 7 h 51; sol a leste, mais alto; claro frio, ainda azulado; exterior",
+   "acoes": [
+    {
+     "acao": "animacao.s_attackbat01_hitb",
+     "alvo": "zumbi.traje_baseballfan_ky_m",
+     "pega": {},
+     "larga": {},
+     "palavra": "Acertar"
+    },
+    {
+     "acao": "animacao.s_walkbwdaimbatslow",
+     "alvo": "zumbi.traje_dressnormal_f",
+     "pega": {},
+     "larga": {}
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.fireaxe",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "zumbi.traje_cyclist_m",
+    "zumbi.traje_dressnormal_f",
+    "zumbi.traje_fossoil_m",
+    "zumbi.traje_hobbo_m",
+    "zumbi.traje_detective_m",
+    "zumbi.traje_hospitalpatient_f",
+    "zumbi.traje_baseballfan_ky_m",
+    "zumbi.traje_clubgoer_f",
+    "zumbi.traje_farmer_m",
+    "zumbi.traje_police_m",
+    "zumbi.traje_waiter_diner_f",
+    "zumbi.traje_biker_m",
+    "zumbi.traje_nurse_f",
+    "zumbi.traje_fireman_m",
+    "zumbi.traje_chef_m",
+    "zumbi.traje_bathrobe_f",
+    "zumbi.traje_trucker_m",
+    "zumbi.traje_postal_m",
+    "zumbi.traje_constructionworker_m",
+    "zumbi.traje_policestate_f",
+    "zumbi.traje_camper_f",
+    "zumbi.traje_doctor_m"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "aberto",
+    "excecao": null,
+    "texto": "abre: mostra quantos ainda vêm"
+   },
+   "objetos": [
+    {
+     "id": "veiculo.car_carnormallights-vehicle_carlights_police",
+     "onde": "(43, 11.6), viatura"
+    },
+    {
+     "id": "objeto.barreira_concreto",
+     "onde": "(40, 13) e (40, 16)"
+    },
+    {
+     "id": "objeto.cone_transito",
+     "onde": "(38.6, 18)"
+    },
+    {
+     "id": "vegetacao.d_floorleaves_1_0",
+     "onde": "folhas secas no acostamento"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Força",
+     "numeros": [
+      "1"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "jogo:melee_whoosh_axe_heavy_01",
+     "causa": "machado no ar"
+    },
+    {
+     "id": "jogo:melee_hit_2h_axe_heavy_01",
+     "causa": "machado no zumbi"
+    },
+    {
+     "id": "som.personagem_pz_footsteps_concrete_01_wav",
+     "causa": "bota no asfalto"
+    }
+   ],
+   "entra_de": "T7.fim",
+   "fato": {
+    "ids": [
+     "xp-corpo-a-corpo"
+    ],
+    "conta": "golpe em alvo único: +1 de Força"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "a mesma luta segue sem corte de pose"
+   },
+   "passagem": null,
+   "fontes": [],
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "Acertar",
+      "onde": "animacao",
+      "ve": "o machado acerta o zumbi.traje_police_m"
+     },
+     {
+      "palavra": "Força",
+      "onde": "modal",
+      "ve": "+1 XP de Força, e ele balança a cabeça: é pouco"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ],
+   "reacoes": null
+  },
+  {
+   "T": 9,
+   "titulo": "extra · peso treina",
+   "fala": "Andar carregado, com mais da metade do peso máximo, também dá Força, às vezes.",
+   "lugar": "cenario.estrada:engavetamento@14.2,17.1",
+   "hora": [
+    7.93,
+    7.97
+   ],
+   "luz": "8 h 00 a 8 h 06; sol a leste, mais alto; claro frio, ainda azulado; exterior",
+   "acoes": [
+    {
+     "acao": "animacao.s_walk_bag",
+     "alvo": "engavetamento@21.6,17.1",
+     "pega": {},
+     "larga": {}
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.roupa_bag_duffelbag_rhand",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "zumbi.traje_cyclist_m",
+    "zumbi.traje_dressnormal_f",
+    "zumbi.traje_fossoil_m",
+    "zumbi.traje_hobbo_m",
+    "zumbi.traje_detective_m",
+    "zumbi.traje_hospitalpatient_f",
+    "zumbi.traje_baseballfan_ky_m",
+    "zumbi.traje_farmer_m",
+    "zumbi.traje_police_m",
+    "zumbi.traje_waiter_diner_f",
+    "zumbi.traje_biker_m",
+    "zumbi.traje_nurse_f",
+    "zumbi.traje_fireman_m",
+    "zumbi.traje_chef_m",
+    "zumbi.traje_bathrobe_f",
+    "zumbi.traje_golfer_m",
+    "zumbi.traje_honorstudent_f",
+    "zumbi.traje_cook_spiffos_m",
+    "zumbi.traje_hunter_m",
+    "zumbi.traje_gigamart_employee_f",
+    "zumbi.traje_classy_m",
+    "zumbi.traje_trucker_m",
+    "zumbi.traje_postal_m",
+    "zumbi.traje_constructionworker_m",
+    "zumbi.traje_policestate_f",
+    "zumbi.traje_camper_f",
+    "zumbi.traje_doctor_m"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "segue",
+    "excecao": null,
+    "texto": "segue de lado, com a horda no quadro"
+   },
+   "objetos": [
+    {
+     "id": "veiculo.car_pickupvancrash_left",
+     "onde": "(31, 12), batida"
+    },
+    {
+     "id": "veiculo.car_carstationwagonsmash_front",
+     "onde": "(26, 16), batida"
+    },
+    {
+     "id": "veiculo.car_suvcrash_rear",
+     "onde": "(22, 12), batida"
+    },
+    {
+     "id": "vegetacao.d_floorleaves_1_0",
+     "onde": "folhas secas no acostamento"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "metade",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "Força",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.personagem_pz_footsteps_concrete_01_wav",
+     "causa": "bota no asfalto"
+    }
+   ],
+   "entra_de": "corte: anda com a bolsa, tempo depois",
+   "fato": {
+    "ids": [
+     "xp-movimento"
+    ],
+    "conta": "acima de 50% do peso máximo; chance de 1 em 20, no máximo 1 por segundo"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "salto curto: guardou o machado e pegou a bolsa"
+   },
+   "passagem": null,
+   "fontes": [],
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "carregado",
+      "onde": "cena",
+      "id": "objeto.roupa_bag_duffelbag_rhand",
+      "ve": "a Bolsa de Viagem na mão, andando"
+     },
+     {
+      "palavra": "metade",
+      "onde": "modal",
+      "ve": "mais da metade do peso"
+     },
+     {
+      "palavra": "Força",
+      "onde": "modal",
+      "ve": "a Força sobe"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 10,
+   "titulo": "fecho",
+   "fala": "Resumindo: lute e carregue peso. Em que nível está sua Força? Manda pra quem só treina machado.",
+   "lugar": "cenario.estrada:engavetamento@21.2,17",
+   "hora": [
+    8,
+    8.04
+   ],
+   "luz": "8 h 09 a 8 h 15; sol a leste, mais alto; claro frio, ainda azulado; exterior",
+   "acoes": [
+    {
+     "acao": "animacao.s_attackbat",
+     "alvo": "zumbi.traje_fossoil_m",
+     "pega": {},
+     "larga": {},
+     "palavra": "lute"
+    },
+    {
+     "acao": "animacao.s_walkbwdaimbatslow",
+     "alvo": "zumbi.traje_cyclist_m",
+     "pega": {},
+     "larga": {}
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.fireaxe",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "zumbi.traje_farmer_m",
+    "zumbi.traje_police_m",
+    "zumbi.traje_waiter_diner_f",
+    "zumbi.traje_biker_m",
+    "zumbi.traje_nurse_f",
+    "zumbi.traje_fireman_m",
+    "zumbi.traje_chef_m",
+    "zumbi.traje_bathrobe_f",
+    "zumbi.traje_golfer_m",
+    "zumbi.traje_honorstudent_f",
+    "zumbi.traje_cook_spiffos_m",
+    "zumbi.traje_hunter_m",
+    "zumbi.traje_gigamart_employee_f",
+    "zumbi.traje_classy_m",
+    "zumbi.traje_cyclist_m",
+    "zumbi.traje_dressnormal_f",
+    "zumbi.traje_fossoil_m",
+    "zumbi.traje_hobbo_m",
+    "zumbi.traje_detective_m",
+    "zumbi.traje_hospitalpatient_f",
+    "zumbi.traje_baseballfan_ky_m",
+    "zumbi.traje_clubgoer_f",
+    "zumbi.traje_trucker_m",
+    "zumbi.traje_postal_m",
+    "zumbi.traje_constructionworker_m",
+    "zumbi.traje_policestate_f",
+    "zumbi.traje_camper_f",
+    "zumbi.traje_doctor_m"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "sobe",
+    "excecao": null,
+    "texto": "sobe no fim e mostra a estrada cheia"
+   },
+   "objetos": [
+    {
+     "id": "veiculo.car_pickupvancrash_left",
+     "onde": "(31, 12), batida"
+    },
+    {
+     "id": "veiculo.car_carstationwagonsmash_front",
+     "onde": "(26, 16), batida"
+    },
+    {
+     "id": "veiculo.car_suvcrash_rear",
+     "onde": "(22, 12), batida"
+    },
+    {
+     "id": "objeto.duffelbag_ground",
+     "onde": "(23.6, 17.6), no chão ao lado dele"
+    },
+    {
+     "id": "vegetacao.d_floorleaves_1_0",
+     "onde": "folhas secas no acostamento"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "lute",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "peso",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "jogo:melee_whoosh_axe_heavy_01",
+     "causa": "machado no ar"
+    },
+    {
+     "id": "jogo:melee_hit_2h_axe_heavy_01",
+     "causa": "machado no zumbi"
+    },
+    {
+     "id": "som.personagem_pz_footsteps_concrete_01_wav",
+     "causa": "bota no asfalto"
+    }
+   ],
+   "entra_de": "corte: outro ponto, largou a bolsa e pegou o machado",
+   "fato": {
+    "ids": [
+     "xp-corpo-a-corpo",
+     "xp-movimento"
+    ],
+    "conta": "resumo das T8 e T9"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "salto curto: a bolsa no chão, o machado na mão"
+   },
+   "passagem": null,
+   "fontes": [],
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "recap",
+    "partes": [
+     {
+      "palavra": "lute",
+      "onde": "cena",
+      "id": "objeto.fireaxe",
+      "ve": "o machado derruba um zumbi"
+     },
+     {
+      "palavra": "peso",
+      "onde": "cena",
+      "id": "objeto.duffelbag_ground",
+      "ve": "a bolsa que ele carregou, no chão ao lado dele"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  }
+ ]
+}

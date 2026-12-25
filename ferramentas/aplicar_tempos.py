@@ -15,6 +15,10 @@ if re.search(r'\bPAL: \[.*\],', s):
     frases = json.load(open(os.path.join(proj, 'audio', f'ns{n}.json'), encoding='utf-8'))
     T = json.loads(m.group(1)); RESPIRO = .25
     novo = [T[0]] + [round(t - RESPIRO, 2) for t in T[1:]]
+    # voz reaproveitada (mesmo áudio) e tempos iguais: o PAL do cfg fica, porque pode ter palavra acertada à mão (22/12, EP61: a prévia desfazia o acerto)
+    vT = re.search(r'\bT:\s*(\[[^\]]*\]),\s*END:\s*([0-9.]+)', s); vP = json.loads(re.search(r'\bPAL: (\[.*\]),', s).group(1))
+    if 'reaproveitada' in saida and vT and json.loads(vT.group(1)) == novo and float(vT.group(2)) == float(m.group(2)) and [len(x) for x in vP] == [len(f.split()) for f in frases]:
+        print('voz e tempos iguais: PAL do cfg mantido', cfg, '->', novo, 'END', m.group(2)); sys.exit(0)
     # mede cada fala só dentro do seu trecho (o alinhamento do áudio inteiro podia cair na fala vizinha: EP52, até 1,5 s)
     import subprocess, tempfile
     END = float(m.group(2)); PAL = []
@@ -28,3 +32,8 @@ if re.search(r'\bPAL: \[.*\],', s):
 s2, k = re.subn(r'T:\s*\[[^\]]*\],\s*END:\s*[0-9.]+', f'T: {m.group(1)}, END: {m.group(2)}', s, count=1)
 if not k: sys.exit('ERRO: nao achei "T: [...], END: x" em ' + cfg)
 open(cfg, 'w', encoding='utf-8').write(s2); print('tempos aplicados em', cfg, '->', m.group(1), 'END', m.group(2))
+if PAL:   # a estimativa por oração erra até 0,7 s dentro de uma fala longa (EP60): o Whisper (.venv-qwen, se houver) mede palavra a palavra
+    import subprocess
+    proj = os.path.dirname(cfg); d = proj; qw = os.environ.get('PZ_QWEN_PY', '')
+    while not os.path.exists(qw) and os.path.dirname(d) != d: d = os.path.dirname(d); qw = os.path.join(d, '.venv-qwen', 'Scripts', 'python.exe')
+    subprocess.run([qw if os.path.exists(qw) else sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'conferir_voz.py'), str(sys.argv[1]).zfill(2), '--pal'], cwd=proj, env=dict(os.environ, PYTHONUTF8='1', OMP_NUM_THREADS=os.environ.get('PZ_VOZ_THREADS', '4')))   # as mesmas threads do revisar.py: o Whisper muda de um número para outro

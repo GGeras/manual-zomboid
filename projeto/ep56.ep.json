@@ -226,20 +226,8 @@
    "survivalgame"
   ]
  },
- "roteiro": "[curioso] Comida podre não é lixo: faz nascer minhoca. Mas só com um detalhe.\n[sério] No cocho, o bicho não come.\nComer mata pouca fome e pode intoxicar; panela pede Culinária sete.\n[confiante] O lugar dele é a composteira: em duas semanas, vira composto.\nPra tirar, leva um saco: cada saco tira dez por cento.\nComposto não mata a planta; fertilizante repetido pode matar.\nSem composteira? Carpintaria três, tábua e prego: você faz.\n[animado] O detalhe: com duas minhocas frescas dentro, cada podre cria mais uma.\nSó não no inverno, com a composteira ao ar livre.\nMinhoca é isca: na vara e na armadilha de pássaro.\n[confiante] Estragou? Composteira com duas minhocas. Manda pra quem joga fora.",
- "pausas": [
-  0.7,
-  0.8,
-  0.7,
-  0.4,
-  1.0,
-  1.4,
-  0.7,
-  1.3,
-  1.0,
-  0.7,
-  0.5
- ],
+ "roteiro": "[curioso] Comida podre, no Zomboid, não é lixo: ela pode virar minhoca. Mas só com um detalhe, que eu conto no fim.\n[sério] Primeiro, o básico: o que não fazer. Dar pros animais não adianta: comida podre no cocho, eles não comem.\nComer também é ruim: mata menos da metade da fome e pode te intoxicar. E cozinhar só dá com Culinária sete, e quase não rende.\n[confiante] Então o lugar dela é a composteira: uma caixa de madeira que transforma comida podre em composto, o adubo da horta. Esterco também vale. Leva duas semanas.\nAgora, como usar. Passadas as duas semanas, leve um saco vazio: cada saco tira dez por cento do composto.\nNa horta, o composto faz a planta crescer mais rápido e não faz mal, mas vale uma vez por planta. Já o Fertilizante, se repetir na mesma planta, pode matar.\nAinda não tem composteira? Dá pra construir: Carpintaria três, martelo, quatro tábuas e quatro pregos.\n[animado] Agora, o detalhe do começo. Ponha duas minhocas frescas dentro da composteira. Cada comida podre que vira composto cria uma minhoca nova, e as suas não são gastas.\nSó tem uma exceção: no inverno, com a composteira ao ar livre, não nasce minhoca.\nE pra que tanta minhoca? É isca: na vara de pesca, atrai mais tipos de peixe no começo, e também serve na armadilha de pássaro.\n[confiante] Resumindo: estragou, vai pra composteira, com duas minhocas dentro. Manda pra quem joga comida fora.",
+ "pausas": [1.0, 0.8, 0.8, 1.2, 0.8, 0.8, 1.2, 0.8, 0.8, 1.0, 0.5],
  "fatos": [
   "comp-minhoca",
   "cocho-podre",

@@ -1,0 +1,937 @@
+{
+ "_ajuda": "Gerado de roteiros\\ep60-peixe-quinze.md por ferramentas/decupagem.py 60; o bloco ```tomada de cada ficha manda, a tabela completa o que ele não traz; à mão no json só o que o bloco não diz (o gerador não apaga). Lido pelo kit (tomada.js) e pelo ferramentas/conferir_roteiro.py (portão).",
+ "estacao": "verão",
+ "tomadas": [
+  {
+   "T": 0,
+   "titulo": "gancho: o peixe de 60 que deu 15",
+   "fala": "Esse peixe valia sessenta de XP em Pesca. Seu personagem ganhou quinze. Cadê o resto da XP?",
+   "lugar": "cenario.lago, ponto 1: ponta do píer, lago aberto atrás",
+   "hora": [
+    18.2,
+    18.25
+   ],
+   "luz": "18 h 12; sol baixo a oeste; dourada; sombra longa no píer; lampião do píer (l10) apagado: é dia",
+   "acoes": [
+    {
+     "acao": "animacao.s_fishpickup",
+     "alvo": "água no ponto da mão esquerda (contato.json s_fishpickup L q21), a mão chega ao peixe em \"peixe\"",
+     "pega": {
+      "item": "objeto.largemouthbass_hand_medium",
+      "mao": "L"
+     },
+     "larga": {}
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.fishingrod_modern",
+    "L": ""
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "aberto-desce-medio",
+    "excecao": "vista do alto (R11): abre do alto (ABERTURA), ele, o peixe e a água → desce devagar até o médio",
+    "texto": "abre do alto com ele já tirando o robalo da água (o peixe no quadro em \"Esse peixe\"); o peixe vai direto ao peito, de perfil, braço afastado, longe da cabeça; a boia sobe para a ponta da vara; desce até o médio"
+   },
+   "objetos": [
+    "objeto.bobbermodel",
+    "objeto.tacklebox_ground",
+    "objeto.lantern_hurricane"
+   ],
+   "modais": [
+    {
+     "palavra": "sessenta",
+     "numeros": [
+      "60"
+     ],
+     "texto": "+60 XP · PESCA",
+     "nivel": "A"
+    },
+    {
+     "palavra": "quinze",
+     "numeros": [
+      "15"
+     ],
+     "texto": "+15 ? (título: CADÊ O RESTO?)",
+     "nivel": "C"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "waterSplash",
+     "causa": "o peixe se debate na água junto da boia (início da tomada)"
+    },
+    {
+     "id": "getFish",
+     "causa": "o peixe sai da água na mão esquerda (contato do s_fishpickup)"
+    }
+   ],
+   "entra_de": "corte (da abertura)",
+   "fato": {
+    "ids": [
+     "xp-pesca",
+     "xp-bonus-inicial"
+    ],
+    "conta": "30 cm = 60 base; sem bônus ×0,25 = 15"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "da abertura · lugar novo"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": false
+    }
+   ],
+   "anima": [
+    "objeto.bobbermodel: balança na água, voa no arremesso e corre com o peixe (como no jogo)"
+   ]
+  },
+  {
+   "T": 1,
+   "titulo": "a XP vem do tamanho",
+   "fala": "Primeiro, o básico: na Pesca, são dois de XP por centímetro de peixe.",
+   "lugar": "ponto 1: ponta do píer",
+   "hora": [
+    18.25,
+    18.31
+   ],
+   "luz": "18 h 15; sol baixo; dourada; lampião apagado",
+   "acoes": [
+    {
+     "acao": "animacao.s_idle",
+     "alvo": "o robalo na mão esquerda, mostrado de perfil no peito",
+     "pega": {},
+     "larga": {}
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "",
+    "L": "objeto.largemouthbass_hand_medium"
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "fechado-de lado",
+    "excecao": "",
+    "texto": "fechado: ele mostra o robalo de perfil na altura do peito, braço afastado, longe do rosto, e olha o peixe; a vara deitada nas tábuas atrás, a boia ao lado da ponta; seta no peixe"
+   },
+   "objetos": [
+    "objeto.tacklebox_ground"
+   ],
+   "modais": [
+    {
+     "palavra": "dois",
+     "numeros": [
+      "2"
+     ],
+     "texto": "2 XP POR CM DE PEIXE",
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [],
+   "entra_de": "corte (alguns segundos depois: ele pousou a vara nas tábuas e a boia (bobbermodel) ficou ao lado da ponta; anda 0,1 m para dentro das tábuas e mostra o peixe; do médio para o fechado)",
+   "fato": {
+    "ids": [
+     "xp-pesca"
+    ],
+    "conta": "2 de XP por centímetro"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "alguns segundos depois, a vara pousada no píer · a vara sai da mão fora de quadro"
+   },
+   "passagem": null,
+   "fontes": []
+  },
+  {
+   "T": 2,
+   "titulo": "lixo vale um",
+   "fala": "Pescou lixo? Um só de XP: quase nada.",
+   "lugar": "ponto 1: ponta do píer; 2º ponto da borda do píer (2 m do 1º)",
+   "hora": [
+    18.33,
+    18.37
+   ],
+   "luz": "18 h 20; sol mais baixo; laranja",
+   "acoes": [
+    {
+     "acao": "animacao.s_fishingpickup_trash",
+     "alvo": "água no ponto da mão esquerda (contato.json s_fishingpickup_trash L q21)",
+     "pega": {
+      "item": "objeto.fishingtrash",
+      "mao": "L"
+     },
+     "larga": {}
+    },
+    {
+     "acao": "animacao.s_emotethumbsdown",
+     "alvo": "camera",
+     "pega": {},
+     "larga": {
+      "item": "objeto.fishingtrash",
+      "onde": "de volta à água, na beira do píer (cai da mão e afunda)"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.fishingrod_modern",
+    "L": ""
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio-de frente",
+    "excecao": "",
+    "texto": "médio, de frente para a reação, num 2º ponto da borda do píer; aproxima um pouco no polegar para baixo"
+   },
+   "objetos": [
+    "objeto.largemouthbass_ground"
+   ],
+   "modais": [
+    {
+     "palavra": "Um",
+     "numeros": [
+      "1"
+     ],
+     "texto": "+1 XP",
+     "nivel": "B",
+     "ficha": true
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "waterSplash",
+     "causa": "o lixo sai da água (contato do s_fishingpickup_trash)"
+    },
+    {
+     "id": "waterSplash",
+     "causa": "o lixo que ele devolve cai na água"
+    }
+   ],
+   "entra_de": "corte (outra lançada; o robalo da T0 já no píer, l6)",
+   "fato": {
+    "ids": [
+     "xp-pesca"
+    ],
+    "conta": "lixo pescado dá 1"
+   },
+   "derivados": [],
+   "ficha": {
+    "palavra": "Um",
+    "item": "",
+    "texto": "B · Q.ficha ícone Item_ do lixo de pesca \"+1 XP\" em \"Um\""
+   },
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "outra lançada · passa o tempo"
+   },
+   "passagem": "passa o tempo",
+   "fontes": []
+  },
+  {
+   "T": 3,
+   "titulo": "no nível zero, só peixe leve",
+   "fala": "Agora, o peso: no nível zero, um quilo e quatrocentos é o máximo que morde.",
+   "lugar": "ponto 1: ponta do píer, boia na água",
+   "hora": [
+    18.39,
+    18.43
+   ],
+   "luz": "18 h 23; sol baixo; laranja; reflexo na água; lampião do píer apagado",
+   "acoes": [
+    {
+     "acao": "animacao.s_fishingcast",
+     "alvo": "",
+     "pega": {},
+     "larga": {}
+    },
+    {
+     "acao": "animacao.s_fishingidle",
+     "alvo": "-",
+     "pega": {},
+     "larga": {}
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.fishingrod_modern",
+    "L": ""
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "aberto-de cima",
+    "excecao": "vista do alto (R11): aberto, do alto: o píer até a boia",
+    "texto": "aberto, do alto: o píer até a boia"
+   },
+   "objetos": [
+    "objeto.bobbermodel"
+   ],
+   "modais": [
+    {
+     "palavra": "um quilo",
+     "numeros": [
+      "0",
+      "1.4"
+     ],
+     "texto": "PESCA 0 → ATÉ 1,4 kg",
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "fishingline",
+     "causa": "a linha corre quando a boia solta da ponta da vara (quadro 26 do s_fishingcast)"
+    }
+   ],
+   "entra_de": "corte (o lixo foi guardado; outra lançada)",
+   "fato": {
+    "ids": [
+     "pesca-nivel-peso"
+    ],
+    "conta": "nível 0 até 1,4 kg"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "de lançar para esperar · sem salto"
+   },
+   "passagem": null,
+   "fontes": [],
+   "anima": [
+    "objeto.bobbermodel: balança na água, voa no arremesso e corre com o peixe (como no jogo)"
+   ]
+  },
+  {
+   "T": 4,
+   "titulo": "a beira diminui o peixe",
+   "fala": "Com a boia perto da margem, metade dos peixes médios e grandes vira peixe pequeno. Vale onde a boia cai, esteja você onde estiver.",
+   "lugar": "ponto 2: praia do lago; ele na areia a 1,1 m da água, a boia rente à margem (0,8 m): o lugar da boia é o que vale",
+   "hora": [
+    18.45,
+    18.52
+   ],
+   "luz": "18 h 27; sol tocando a mata; laranja forte; lampião da praia apagado (acende às 18 h 37)",
+   "acoes": [
+    {
+     "acao": "animacao.s_fishingstrike",
+     "alvo": "boia perto da beira",
+     "pega": {},
+     "larga": {}
+    },
+    {
+     "acao": "animacao.s_fishingpull_centre",
+     "alvo": "o peixe na linha (lado conforme o peixe)",
+     "pega": {},
+     "larga": {}
+    },
+    {
+     "acao": "animacao.s_fishpickup",
+     "alvo": "areia no ponto da mão esquerda (contato.json s_fishpickup L q21)",
+     "pega": {
+      "item": "objeto.bluegill_hand_little",
+      "mao": "L"
+     },
+     "larga": {}
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.fishingrod_modern",
+    "L": ""
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "aberto-fecha-fechado",
+    "excecao": "vista do alto (R11): aberto, do alto: a beira e a boia → médio nele tirando o peixe",
+    "texto": "aberto, do alto: ele recuado na areia e a boia rente à margem → fecha nele tirando o peixe e mostrando-o de perfil no peito (o peixe pequeno grande na tela); seta vermelha na boia só enquanto ela está na água rente à margem"
+   },
+   "objetos": [
+    "objeto.bobbermodel"
+   ],
+   "modais": [
+    {
+     "palavra": "metade",
+     "numeros": [
+      "0.5"
+     ],
+     "texto": "MÉDIO + GRANDE ½ → PEQUENO",
+     "nivel": "B"
+    },
+    {
+     "palavra": "Vale",
+     "numeros": [],
+     "texto": "VALE ONDE A BOIA CAI",
+     "nivel": "C"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "waterSplash",
+     "causa": "a boia afunda perto da beira: o peixe morde"
+    },
+    {
+     "id": "getFish",
+     "causa": "o peixe pequeno sai na mão esquerda (contato do s_fishpickup)"
+    }
+   ],
+   "entra_de": "corte do píer à praia, aberto do alto",
+   "fato": {
+    "ids": [
+     "pesca-margem"
+    ],
+    "conta": "margem corta pela metade médio e grande"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "do píer à praia, aberto do alto · lugar novo (R11)"
+   },
+   "passagem": null,
+   "fontes": [],
+   "anima": [
+    "objeto.bobbermodel: balança na água, voa no arremesso e corre com o peixe (como no jogo)"
+   ]
+  },
+  {
+   "T": 5,
+   "titulo": "re-gancho: não é isso",
+   "fala": "Mas o que corta os sessenta para quinze é outra coisa, e quase ninguém sabe.",
+   "lugar": "ponto 2: praia",
+   "hora": [
+    18.52,
+    18.58
+   ],
+   "luz": "18 h 31; sol baixo; céu de entardecer; lampião da praia apagado",
+   "acoes": [
+    {
+     "acao": "animacao.s_emoteno",
+     "alvo": "camera",
+     "pega": {},
+     "larga": {}
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.fishingrod_modern",
+    "L": "objeto.bluegill_hand_little"
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "fechado-de frente",
+    "excecao": "",
+    "texto": "fechado, de frente, a reação (abre do fechado máximo do fim da T4); o peixe pequeno de perfil na frente do quadril, contra a areia"
+   },
+   "objetos": [],
+   "modais": [
+    {
+     "palavra": "sessenta",
+     "numeros": [
+      "60",
+      "15"
+     ],
+     "texto": "VALIA 60 → GANHOU 15 ?",
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [],
+   "entra_de": "mistura do fim do s_fishpickup (T4) para o s_idle; do fechado para o médio",
+   "fato": {
+    "ids": [
+     "xp-bonus-inicial"
+    ],
+    "conta": "anuncia a virada"
+   },
+   "derivados": [
+    {
+     "numero": "15",
+     "motivo": "60 × ¼ sem bônus (xp-pesca: 2 por cm; xp-bonus-inicial: sem bônus ×0,25), a mesma conta da T0"
+    },
+    {
+     "numero": "60",
+     "motivo": "robalo de 30 cm × 2 (xp-pesca), a mesma conta da T0"
+    }
+   ],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "de tirar o peixe para negar · sem salto"
+   },
+   "passagem": null,
+   "fontes": []
+  },
+  {
+   "T": 6,
+   "titulo": "VIRADA: sem bônus, ¼",
+   "fala": "É o bônus inicial, que vem da profissão e dos traços. Sem bônus de Pesca, toda XP de Pesca vale só um quarto.",
+   "lugar": "ponto 3: acampamento da beira, junto da fogueira acesa",
+   "hora": [
+    22.05,
+    22.08
+   ],
+   "luz": "22 h 03 (o sol se pôs às 19 h 49); noite do jogo: chão cinza-escuro da tabela fora do raio; fogueira acesa e lampião objeto.lantern_hurricane aceso na caixa térmica: poça de luz quente só no raio deles",
+   "acoes": [
+    {
+     "acao": "animacao.s_walk",
+     "alvo": "ponto do cesto (CAMP, medido pelo s_lootlow)",
+     "pega": {},
+     "larga": {}
+    },
+    {
+     "acao": "animacao.s_idle",
+     "alvo": "-",
+     "pega": {},
+     "larga": {}
+    },
+    {
+     "acao": "animacao.s_emotethumbsdown",
+     "alvo": "camera",
+     "pega": {},
+     "larga": {}
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.largemouthbass_hand_medium",
+    "L": ""
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "aberto-fecha-fechado",
+    "excecao": "",
+    "texto": "aberto: ele entra pela direita (x ≤ 0,72) e chega andando → fecha no rosto e no peixe; polegar para baixo na altura do peito em \"um quarto\""
+   },
+   "objetos": [
+    "objeto.cooler_ground",
+    "objeto.fishingbasket_ground"
+   ],
+   "modais": [
+    {
+     "palavra": "um quarto",
+     "numeros": [
+      "0.25"
+     ],
+     "texto": "PROFISSÃO + TRAÇOS → BÔNUS · SEM BÔNUS DE PESCA → TODA XP ×¼",
+     "nivel": "A"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "PZ_grassFoot_01",
+     "causa": "passo dele na grama (pé no chão no s_walk)"
+    }
+   ],
+   "entra_de": "corte do praia ao acampamento; ele chega andando com o robalo na mão direita",
+   "fato": {
+    "ids": [
+     "xp-bonus-inicial"
+    ],
+    "conta": "sem bônus ×0,25"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "da praia ao acampamento; ele chega andando com o peixe; passa o tempo (18 h 35 → 22 h 03), passagem · muda de ponto sem teleporte"
+   },
+   "passagem": "corte da praia (18 h 35) ao acampamento (21 h 59): o tempo passa enquanto ele volta da pesca; o sol se põe no caminho e ele acende a fogueira e o lampião",
+   "fontes": [
+    {
+     "id": "lampiao_camp",
+     "acesa": true
+    },
+    {
+     "id": "camping_01_4",
+     "acesa": true
+    }
+   ]
+  },
+  {
+   "T": 7,
+   "titulo": "nível 3 e dezenas de peixes",
+   "fala": "O nível três pede quinhentos e vinte e cinco de XP: sem bônus, são dezenas de peixes.",
+   "lugar": "ponto 3: acampamento",
+   "hora": [
+    22.09,
+    22.11
+   ],
+   "luz": "22 h 05; noite; fogueira e lampião (luz só no raio deles)",
+   "acoes": [
+    {
+     "acao": "animacao.s_lootlow",
+     "alvo": "boca do cesto (objeto.fishingbasket_ground, contato.json s_lootlow R q19)",
+     "pega": {},
+     "larga": {
+      "item": "objeto.largemouthbass_hand_medium",
+      "onde": "dentro do cesto"
+     }
+    },
+    {
+     "acao": "animacao.s_emoteundecided",
+     "alvo": "camera",
+     "pega": {},
+     "larga": {}
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.largemouthbass_hand_medium",
+    "L": ""
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": "",
+    "texto": "médio: ele junto do cesto e 2 fileiras retas de 8 peixes (16) que crescem só na terra, na frente dele (do lado da câmera), deitados de lado para a câmera, inteiras no quadro, longe do cesto e da caixa térmica; ele olha as fileiras, de rosto à vista, inteiro em \"dezenas\""
+   },
+   "objetos": [
+    "objeto.fishingbasket_ground",
+    "objeto.largemouthbass_ground"
+   ],
+   "modais": [
+    {
+     "palavra": "quinhentos",
+     "numeros": [
+      "3",
+      "525"
+     ],
+     "texto": "NÍVEL 3 · 525 XP → SEM BÔNUS = DEZENAS DE PEIXES (título: NÍVEL 3 / DEZENAS DE PEIXES)",
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "getFish",
+     "causa": "curto a cada peixe que entra (acelera)"
+    }
+   ],
+   "entra_de": "corte no mesmo lugar: começa na pose e no lugar do fim da T6 (kit: continuidade ≤ 1,5 m), abre do fechado para o médio",
+   "fato": {
+    "ids": [
+     "xp-pesca",
+     "xp-bonus-inicial",
+     "xp-life-and-living"
+    ],
+    "conta": "60 × ¼ = 15; 525 do nível 3"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "no mesmo lugar: começa na pose e no lugar do fim da T6 (kit), do médio para o fechado · assunto novo sem salto"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao_camp",
+     "acesa": true
+    },
+    {
+     "id": "camping_01_4",
+     "acesa": true
+    }
+   ]
+  },
+  {
+   "T": 8,
+   "titulo": "com bônus, quatro vezes",
+   "fala": "Com um ponto de bônus, o mesmo peixe dá os sessenta: quatro vezes mais.",
+   "lugar": "ponto 3: acampamento",
+   "hora": [
+    22.12,
+    22.14
+   ],
+   "luz": "22 h 07; noite; fogueira e lampião (luz só no raio deles)",
+   "acoes": [
+    {
+     "acao": "animacao.s_lootlow",
+     "alvo": "boca do cesto (contato.json s_lootlow R q19)",
+     "pega": {
+      "item": "objeto.largemouthbass_hand_medium",
+      "mao": "R"
+     },
+     "larga": {}
+    },
+    {
+     "acao": "animacao.s_thumbsup",
+     "alvo": "camera",
+     "pega": {},
+     "larga": {}
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "",
+    "L": ""
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "aberto",
+    "excecao": "",
+    "texto": "aberto: agacha, tira o peixe do cesto, mostra-o de perfil na frente do peito (na tela longe da fogueira) e faz joinha com a esquerda na altura do peito em \"quatro vezes\"; as fileiras caem para 4 peixes (um quarto de 16), acima da modal; o som de nível acaba no corte"
+   },
+   "objetos": [
+    "objeto.largemouthbass_hand_medium",
+    "objeto.largemouthbass_ground",
+    "objeto.fishingbasket_ground"
+   ],
+   "modais": [
+    {
+     "palavra": "mesmo peixe",
+     "numeros": [
+      "15",
+      "1",
+      "60"
+     ],
+     "texto": "O MESMO PEIXE: SEM BÔNUS 15 XP → BÔNUS +1 60 XP",
+     "nivel": "B"
+    },
+    {
+     "palavra": "quatro",
+     "numeros": [
+      "4"
+     ],
+     "texto": "×4 DE XP",
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "levelup",
+     "causa": "o XP sobe: \"quatro vezes\" (som de nível do jogo)"
+    }
+   ],
+   "entra_de": "corte no mesmo lugar: começa na pose e no lugar do fim da T7 (kit), do médio para o aberto",
+   "fato": {
+    "ids": [
+     "xp-bonus-inicial",
+     "xp-pesca"
+    ],
+    "conta": "bônus 1 ×1 = 60"
+   },
+   "derivados": [
+    {
+     "numero": "4",
+     "motivo": "60 ÷ 15: com bônus a XP vale inteira (×1), sem bônus ×¼ (xp-bonus-inicial)"
+    },
+    {
+     "numero": "15",
+     "motivo": "60 × ¼ (xp-bonus-inicial, xp-pesca): o mesmo 15 do gancho (T0) e do re-gancho (T5)"
+    }
+   ],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "sem salto"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao_camp",
+     "acesa": true
+    },
+    {
+     "id": "camping_01_4",
+     "acesa": true
+    }
+   ]
+  },
+  {
+   "T": 9,
+   "titulo": "regra prática",
+   "fala": "Resumindo: lance a boia longe da margem e ponha bônus em Pesca no personagem novo.",
+   "lugar": "ponto 1: ponta do píer, à noite",
+   "hora": [
+    22.15,
+    22.17
+   ],
+   "luz": "22 h 09; noite com lua; lampião do píer aceso (ele acendeu ao escurecer, entre a T5 e a T9); reflexo na água",
+   "acoes": [
+    {
+     "acao": "animacao.s_fishingcast",
+     "alvo": "",
+     "pega": {},
+     "larga": {}
+    },
+    {
+     "acao": "animacao.s_fishingidle",
+     "alvo": "-",
+     "pega": {},
+     "larga": {}
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.fishingrod_modern",
+    "L": ""
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "geral-de cima",
+    "excecao": "vista do alto (R11): geral, do alto: píer comprido, boia longe da beira",
+    "texto": "geral, do alto: píer comprido, boia longe da beira (no quadro até o corte, seta nela)"
+   },
+   "objetos": [
+    "objeto.lantern_hurricane",
+    "objeto.bobbermodel",
+    "objeto.tacklebox_ground"
+   ],
+   "modais": [
+    {
+     "palavra": "margem",
+     "numeros": [],
+     "texto": "BOIA LONGE DA MARGEM ✓ · BÔNUS EM PESCA NA CRIAÇÃO ✓",
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "fishingline",
+     "causa": "a linha corre quando a boia solta da ponta da vara (quadro 26 do s_fishingcast)"
+    }
+   ],
+   "entra_de": "corte (volta ao píer, à noite: o tempo passou de 18 h para 22 h)",
+   "fato": {
+    "ids": [
+     "pesca-margem",
+     "xp-bonus-inicial"
+    ],
+    "conta": "as duas saídas do vídeo"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "volta ao píer; passa o tempo: 22 h 08 → 22 h 09, passagem · lugar do gancho"
+   },
+   "passagem": "corte do acampamento (22 h 07) de volta ao píer (22 h 08): ele volta ao píer com o lampião aceso",
+   "fontes": [
+    {
+     "id": "l10",
+     "acende": {
+      "como": "entre",
+      "motivo": "o tempo passou entre os cortes (T3 18 h 23, de dia, apagado → T9 22 h 08, noite): ele acendeu o lampião do píer ao escurecer, fora de quadro"
+     },
+     "acesa": true
+    }
+   ],
+   "anima": [
+    "objeto.bobbermodel: balança na água, voa no arremesso e corre com o peixe (como no jogo)"
+   ]
+  },
+  {
+   "T": 10,
+   "titulo": "pergunta + envio",
+   "fala": "Tem bônus em Pesca? Manda pra quem só pesca na beira.",
+   "lugar": "ponto 1: ponta do píer",
+   "hora": [
+    22.17,
+    22.19
+   ],
+   "luz": "22 h 11; noite; lampião aceso",
+   "acoes": [
+    {
+     "acao": "animacao.s_fishingidle",
+     "alvo": "-",
+     "pega": {},
+     "larga": {}
+    },
+    {
+     "acao": "animacao.s_emotewavebye",
+     "alvo": "camera",
+     "pega": {},
+     "larga": {}
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.fishingrod_modern",
+    "L": ""
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "fechado-sobe",
+    "excecao": "vista do alto (R11): fechado nele → sobe no fim, o lago à noite (R11)",
+    "texto": "fechado nele, acena com a mão bem ao lado da cabeça → sobe no fim, o lago à noite (R11)"
+   },
+   "objetos": [],
+   "modais": [],
+   "sem_modal": "sem modal: a pergunta fica sozinha",
+   "sons": [],
+   "entra_de": "mistura",
+   "fato": {
+    "ids": [],
+    "conta": "fecho"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "sem salto"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "l10",
+     "acesa": true
+    }
+   ],
+   "anima": [
+    "objeto.bobbermodel: balança na água, voa no arremesso e corre com o peixe (como no jogo)"
+   ]
+  }
+ ]
+}

@@ -11,5 +11,31 @@
         "repo": "anthropics/claude-code"
       }
     }
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/ferramentas/hook_guarda.py\" inicio",
+            "timeout": 150
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/ferramentas/hook_guarda.py\" guarda",
+            "timeout": 150
+          }
+        ]
+      }
+    ]
   }
 }

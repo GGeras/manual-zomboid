@@ -19,5 +19,271 @@
   "grupo": "player_farming_sow_seeds",
   "dur": 0.87,
   "canais": 1
+ },
+ "Combate/melee_hit_2h_axe_heavy_01.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#melee_hit_2h_axe_heavy_01",
+  "familia": "avulso",
+  "grupo": "melee_hit_2h_axe_heavy",
+  "dur": 0.67,
+  "canais": 2
+ },
+ "Combate/melee_hit_2h_axe_heavy_02.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#melee_hit_2h_axe_heavy_02",
+  "familia": "avulso",
+  "grupo": "melee_hit_2h_axe_heavy",
+  "dur": 0.75,
+  "canais": 2
+ },
+ "Combate/melee_hit_2h_axe_heavy_03.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#melee_hit_2h_axe_heavy_03",
+  "familia": "avulso",
+  "grupo": "melee_hit_2h_axe_heavy",
+  "dur": 0.77,
+  "canais": 2
+ },
+ "Combate/melee_whoosh_axe_heavy_01.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#melee_whoosh_axe_heavy_01",
+  "familia": "avulso",
+  "grupo": "melee_whoosh_axe_heavy",
+  "dur": 0.27,
+  "canais": 1
+ },
+ "Combate/melee_whoosh_axe_heavy_02.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#melee_whoosh_axe_heavy_02",
+  "familia": "avulso",
+  "grupo": "melee_whoosh_axe_heavy",
+  "dur": 0.28,
+  "canais": 1
+ },
+ "Combate/melee_whoosh_axe_heavy_03.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#melee_whoosh_axe_heavy_03",
+  "familia": "avulso",
+  "grupo": "melee_whoosh_axe_heavy",
+  "dur": 0.27,
+  "canais": 1
+ },
+ "Personagem/player_stinger_level_up.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#player_stinger_level_up",
+  "familia": "avulso",
+  "grupo": "player_stinger_level_up",
+  "dur": 10.05,
+  "canais": 2
+ },
+ "Jogo B42/animal_chick_vocal_idle_01.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#animal_chick_vocal_idle_01",
+  "familia": "avulso",
+  "grupo": "animal_chick_vocal_idle",
+  "dur": 0.77,
+  "canais": 2
+ },
+ "Jogo B42/animal_chick_vocal_idle_02.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#animal_chick_vocal_idle_02",
+  "familia": "avulso",
+  "grupo": "animal_chick_vocal_idle",
+  "dur": 0.54,
+  "canais": 2
+ },
+ "Jogo B42/animal_chicken_foley_idle_peck_01.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#animal_chicken_foley_idle_peck_01",
+  "familia": "avulso",
+  "grupo": "animal_chicken_foley_idle_peck",
+  "dur": 1.29,
+  "canais": 1
+ },
+ "Jogo B42/animal_chicken_foley_idle_peck_02.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#animal_chicken_foley_idle_peck_02",
+  "familia": "avulso",
+  "grupo": "animal_chicken_foley_idle_peck",
+  "dur": 1.07,
+  "canais": 1
+ },
+ "Jogo B42/object_container_fridge_door_close_01.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#object_container_fridge_door_close_01",
+  "familia": "avulso",
+  "grupo": "object_container_fridge_door_close",
+  "dur": 0.98,
+  "canais": 1
+ },
+ "Jogo B42/object_container_fridge_door_close_02.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#object_container_fridge_door_close_02",
+  "familia": "avulso",
+  "grupo": "object_container_fridge_door_close",
+  "dur": 0.82,
+  "canais": 1
+ },
+ "Jogo B42/object_container_fridge_door_open_01.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#object_container_fridge_door_open_01",
+  "familia": "avulso",
+  "grupo": "object_container_fridge_door_open",
+  "dur": 0.88,
+  "canais": 1
+ },
+ "Jogo B42/object_container_fridge_door_open_02.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#object_container_fridge_door_open_02",
+  "familia": "avulso",
+  "grupo": "object_container_fridge_door_open",
+  "dur": 0.99,
+  "canais": 1
+ },
+ "Jogo B42/object_container_fridge_transfer_items_01.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#object_container_fridge_transfer_items_01",
+  "familia": "avulso",
+  "grupo": "object_container_fridge_transfer_items",
+  "dur": 0.67,
+  "canais": 1
+ },
+ "Jogo B42/object_container_fridge_transfer_items_02.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#object_container_fridge_transfer_items_02",
+  "familia": "avulso",
+  "grupo": "object_container_fridge_transfer_items",
+  "dur": 0.61,
+  "canais": 1
+ },
+ "Jogo B42/player_apply_alcohol_wipes_01.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#player_apply_alcohol_wipes_01",
+  "familia": "avulso",
+  "grupo": "player_apply_alcohol_wipes",
+  "dur": 1.99,
+  "canais": 1
+ },
+ "Jogo B42/player_apply_alcohol_wipes_02.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#player_apply_alcohol_wipes_02",
+  "familia": "avulso",
+  "grupo": "player_apply_alcohol_wipes",
+  "dur": 1.94,
+  "canais": 1
+ },
+ "Jogo B42/player_cooking_add_item_in_recipe_01.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#player_cooking_add_item_in_recipe_01",
+  "familia": "avulso",
+  "grupo": "player_cooking_add_item_in_recipe",
+  "dur": 2.16,
+  "canais": 1
+ },
+ "Jogo B42/player_cooking_add_item_in_recipe_02.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#player_cooking_add_item_in_recipe_02",
+  "familia": "avulso",
+  "grupo": "player_cooking_add_item_in_recipe",
+  "dur": 2.19,
+  "canais": 1
+ },
+ "Jogo B42/player_cooking_boiling.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#player_cooking_boiling",
+  "familia": "avulso",
+  "grupo": "player_cooking_boiling",
+  "dur": 9.6,
+  "canais": 1
+ },
+ "Jogo B42/player_crafting_smash_metal_dry_01.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#player_crafting_smash_metal_dry_01",
+  "familia": "avulso",
+  "grupo": "player_crafting_smash_metal_dry",
+  "dur": 0.5,
+  "canais": 1
+ },
+ "Jogo B42/player_crafting_smash_metal_dry_02.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#player_crafting_smash_metal_dry_02",
+  "familia": "avulso",
+  "grupo": "player_crafting_smash_metal_dry",
+  "dur": 0.5,
+  "canais": 1
+ },
+ "Jogo B42/player_crafting_smash_metal_stop_01.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#player_crafting_smash_metal_stop_01",
+  "familia": "avulso",
+  "grupo": "player_crafting_smash_metal_stop",
+  "dur": 0.88,
+  "canais": 1
+ },
+ "Jogo B42/player_crafting_smash_metal_stop_02.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#player_crafting_smash_metal_stop_02",
+  "familia": "avulso",
+  "grupo": "player_crafting_smash_metal_stop",
+  "dur": 0.88,
+  "canais": 1
+ },
+ "Jogo B42/player_farming_grab_eggs_loop.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#player_farming_grab_eggs_loop",
+  "familia": "avulso",
+  "grupo": "player_farming_grab_eggs_loop",
+  "dur": 8.41,
+  "canais": 1
+ },
+ "Jogo B42/player_farming_grab_eggs_start_01.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#player_farming_grab_eggs_start_01",
+  "familia": "avulso",
+  "grupo": "player_farming_grab_eggs_start",
+  "dur": 0.91,
+  "canais": 1
+ },
+ "Jogo B42/player_farming_grab_eggs_stop_01.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#player_farming_grab_eggs_stop_01",
+  "familia": "avulso",
+  "grupo": "player_farming_grab_eggs_stop",
+  "dur": 0.91,
+  "canais": 1
+ },
+ "Jogo B42/player_reading_magazine_close_01.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#player_reading_magazine_close_01",
+  "familia": "avulso",
+  "grupo": "player_reading_magazine_close",
+  "dur": 0.88,
+  "canais": 1
+ },
+ "Jogo B42/player_reading_magazine_close_02.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#player_reading_magazine_close_02",
+  "familia": "avulso",
+  "grupo": "player_reading_magazine_close",
+  "dur": 0.88,
+  "canais": 1
+ },
+ "Jogo B42/player_reading_magazine_open_01.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#player_reading_magazine_open_01",
+  "familia": "avulso",
+  "grupo": "player_reading_magazine_open",
+  "dur": 0.9,
+  "canais": 1
+ },
+ "Jogo B42/player_reading_magazine_open_02.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#player_reading_magazine_open_02",
+  "familia": "avulso",
+  "grupo": "player_reading_magazine_open",
+  "dur": 0.9,
+  "canais": 1
+ },
+ "Jogo B42/player_reading_magazine_page_flip_01.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#player_reading_magazine_page_flip_01",
+  "familia": "avulso",
+  "grupo": "player_reading_magazine_page_flip",
+  "dur": 1.78,
+  "canais": 1
+ },
+ "Jogo B42/player_reading_magazine_page_flip_02.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#player_reading_magazine_page_flip_02",
+  "familia": "avulso",
+  "grupo": "player_reading_magazine_page_flip",
+  "dur": 2.14,
+  "canais": 1
+ },
+ "Jogo B42/player_reading_magazine_paper_touch_01.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#player_reading_magazine_paper_touch_01",
+  "familia": "avulso",
+  "grupo": "player_reading_magazine_paper_touch",
+  "dur": 2.82,
+  "canais": 1
+ },
+ "Jogo B42/player_reading_magazine_paper_touch_02.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#player_reading_magazine_paper_touch_02",
+  "familia": "avulso",
+  "grupo": "player_reading_magazine_paper_touch",
+  "dur": 3.29,
+  "canais": 1
+ },
+ "Jogo B42/player_rummage_in_inventory_loop_02.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#player_rummage_in_inventory_loop_02",
+  "familia": "avulso",
+  "grupo": "player_rummage_in_inventory_loop",
+  "dur": 45.71,
+  "canais": 1
  }
 }

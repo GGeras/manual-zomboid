@@ -126,7 +126,7 @@ def main():
     assert fps in (15, 24, 30, 60) and ent % fps == 0, 'fps: 15 (rascunho), 24, 30 ou 60; o render (--entrada) tem de ser múltiplo'
     assert look in LOOKS, f'look desconhecido: {look} ({", ".join(LOOKS)})'
     G = ent // fps; TOMA = max(1, round(G * .6))       # grupo de quadros de 120 fps por quadro de saída; obturador ~216°
-    cut120 = {ent // 30 * (round((t + .3) * 30) - 3) for t in T[1:]}   # quadro do corte a 120 fps
+    cut120 = {round(ent / 30 * (round((t + .3) * 30) - 3)) for t in T[1:]}   # quadro do corte a 120 fps
     info = json.loads(subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height,nb_frames', '-of', 'json', src]))['streams'][0]
     W, H = info['width'], info['height']; N = W * H * 3
     FX = efeitos(a[a.index('--efeitos') + 1], fps, H) if '--efeitos' in a else None

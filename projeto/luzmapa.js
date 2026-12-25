@@ -14,7 +14,8 @@
 // Uso:  const LM = luzMapa(C, { i0, j0, i1, j1, ambiente: 'noite' });   // área em ladrilhos da cena C (tiles.js cena())
 //       const L = luz('fogueira'); ... a cada quadro: L.set(f, x, z, k); LM.update(f)   (luz.js)
 //       LM.ambiente(t)  // 0 = noite, .5 = sol baixo, 1 = sol alto (ou o nome). Fixo até ser mudado (nada de ciclo sozinho).
-import { THREE, scene, hemi, sun } from './engine.js';
+import { THREE, scene, hemi, sun, lamps } from './engine.js';
+import { luzAutomatica } from './cenarios.js';   // 19/12: a mesma luz para tudo, sem aplicar à mão
 import { JANELAS } from './assets/tiles/familias.js';
 
 const JAN = new Set(JANELAS), ESC = 4;   // a textura guarda luz/4 (8 bits): permite luz até 4× a cor do ladrilho
@@ -44,7 +45,7 @@ function patch(m) {
   m.onBeforeCompile = (sh, r) => { if (ant) ant(sh, r); Object.assign(sh.uniforms, U);
     sh.vertexShader = DECL + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n' + (sprite
       ? '#ifdef USE_INSTANCING\n vLuzP = (modelMatrix * instanceMatrix * vec4(transformed, 1.)).xyz;\n#else\n vLuzP = (modelMatrix * vec4(0., 0., 0., 1.)).xyz;\n#endif\n'   // piso: o ponto; resto: a base
-      : ' vLuzP = (modelMatrix * vec4(transformed, 1.)).xyz;\n'));
+      : '#ifdef USE_INSTANCING\n vLuzP = (modelMatrix * instanceMatrix * vec4(transformed, 1.)).xyz;\n#else\n vLuzP = (modelMatrix * vec4(transformed, 1.)).xyz;\n#endif\n'));   // 19/12 (EP58): piso Lambert instanciado lia a luz da origem da cena, não do ladrilho
     sh.fragmentShader = DECL + AMOSTRA + (sprite
       ? sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n if (uLuzOn > .5) diffuseColor.rgb *= luzEm(vLuzP);')
       : sh.fragmentShader.replace('#include <opaque_fragment>', ' if (uLuzOn > .5) outgoingLight += diffuseColor.rgb * max(luzEm(vLuzP) - uLuzAmb, 0.);\n#include <opaque_fragment>')); };
@@ -54,7 +55,7 @@ function patch(m) {
 // ---------- a grade ----------
 let ATIVO = null, ORIG = null;
 export const mapaAtivo = () => ATIVO;
-export function luzMapa(C, o = {}) {
+export function luzMapa(C, o = {}) { luzAutomatica({ luz: false });
   const i0 = o.i0 ?? -12, j0 = o.j0 ?? -12, i1 = o.i1 ?? 12, j1 = o.j1 ?? 12, nx = i1 - i0 + 2, nz = j1 - j0 + 2;   // cantos
   const dado = new Uint8Array(nx * nz * 4), tex = new THREE.DataTexture(dado, nx, nz, THREE.RGBAFormat);
   tex.magFilter = tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false; tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
@@ -69,7 +70,7 @@ export function luzMapa(C, o = {}) {
       if (!passa(C.paredeEm('N', Math.round(ax + (bx - ax) * t), n + 1))) return true; }
     return false; };
   const M = {
-    C, fontes, add(s) { fontes.add(s); return s; }, remove(s) { fontes.delete(s); },
+    C, fontes, tex, i0, j0, nx, add(s) { fontes.add(s); return s; }, remove(s) { fontes.delete(s); },
     ambiente(t) { amb = ambienteEm(t); return M; }, get amb() { return amb; },
     // liga a grade: material de tudo que está na cena passa a ler a luz (fogo/brilho fica de fora). Chamar a cada quadro (update já chama).
     update(f = 0) {
@@ -87,6 +88,7 @@ export function luzMapa(C, o = {}) {
           L[v] += s.cor[0] * q * k0; L[v + 1] += s.cor[1] * q * k0; L[v + 2] += s.cor[2] * q * k0; } }
       for (let k = 0; k < nx * nz; k++) for (let c = 0; c < 3; c++) dado[k * 4 + c] = Math.min(255, Math.round(L[k * 3 + c] / ESC * 255));
       tex.needsUpdate = true;
+      lamps.forEach(l => { l.intensity = 0; });   // 19/12 (Bruno: "todos os elementos com a iluminação reagindo igualmente"): os 3 postes antigos do motor perto da origem acendiam só o personagem e os modelos
       U.uLuzOn.value = 1; U.uLuzTex.value = tex; U.uLuzO.value.set(gx + i0 - .5 - .5, gz + j0 - .5 - .5); U.uLuzN.value.set(nx, nz); U.uLuzAmb.value.set(...amb.spr);
       if (!ORIG) ORIG = { hc: hemi.color.clone(), hg: hemi.groundColor.clone(), hi: hemi.intensity, sc: sun.color.clone(), si: sun.intensity };   // para desligar() voltar como estava
       // modelos: o ambiente vem das luzes do motor (o luzEm deles só soma a parte das fontes)

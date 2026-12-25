@@ -225,6 +225,12 @@
     "28"
    ]
   },
+  "agr-batata-mes-ruim": {
+   "texto": "Mês ruim da batata: de agosto a janeiro",
+   "build": "B42.22",
+   "fonte": "media/lua/server/Farming/farming_vegetableconf_vegetables.lua Potatoes badMonth {8,9,10,11,12,1}",
+   "eps": []
+  },
   "agr-chuva": {
    "texto": "A chuva rega as plantas ao ar livre",
    "build": "B42.22",
@@ -233,6 +239,12 @@
     "28"
    ]
   },
+  "agr-condenada-dobro": {
+   "texto": "Planta condenada perde saúde em dobro e ganha pela metade",
+   "build": "B42.22",
+   "fonte": "media/lua/server/Farming/SFarmingSystem.lua changeHealth(): cursed → badMultiplier × 2 (perdas ×, ganhos ÷)",
+   "eps": []
+  },
   "agr-fora-do-mes": {
    "texto": "Plantou fora dos meses de plantio: a planta nasce condenada (cursed) e perde mais saúde (multiplicador ×2)",
    "build": "B42.22",
@@ -240,6 +252,12 @@
    "eps": [
     "28"
    ]
+  },
+  "agr-inicio-julho": {
+   "texto": "No Apocalipse padrão o jogo começa em 9 de julho, com as estações de plantio ligadas",
+   "build": "B42.22",
+   "fonte": "media/lua/shared/Sandbox/Apocalypse.lua: StartMonth = 7, StartDay = 9, PlantGrowingSeasons = true",
+   "eps": []
   },
   "agr-inverno": {
    "texto": "No inverno, ao ar livre, só as plantas resistentes ao frio escapam; o repolho é uma delas",
@@ -265,6 +283,18 @@
     "28"
    ]
   },
+  "agr-melhor-mes-saude": {
+   "texto": "Plantada no melhor mês, a planta nasce com saúde 57 a 63 (mais o nível de Agricultura); fora dele, fora da lua cheia ou minguante, 47 a 53; condenada, 37 a 43",
+   "build": "B42.22",
+   "fonte": "media/lua/server/Farming/SPlantGlobalObject.lua initHealth(): ZombRand(57,64) + skill; cursed ZombRand(37,44) + skill; SFarmingSystem:getHealth() pela lua (cheia 57–63)",
+   "eps": []
+  },
+  "agr-menu-sem-aviso": {
+   "texto": "O menu Semear aceita a semente fora da época; o rótulo de época no nome da semente só aparece no modo de trapaça. A época vem na dica de quem conhece a receita da planta ou tem Agricultura 6",
+   "build": "B42.22",
+   "fonte": "media/lua/client/Farming/ISUI/ISFarmingMenu.lua doSeedMenu: `if seasons and cheat then` (l. 1148) e canPlow/plantInfo (dica); SPlantGlobalObject.lua seed() não impede o plantio",
+   "eps": []
+  },
   "agr-mes-batata": {
    "texto": "Batata: plantio de fevereiro a abril",
    "build": "B42.22",
@@ -273,6 +303,18 @@
     "28"
    ]
   },
+  "agr-mes-couve-alface": {
+   "texto": "Couve e Alface: melhores meses março e julho; colhem em cerca de 60 dias, o dobro do Rabanete. Couve planta de fevereiro a agosto; Alface em fevereiro, março, abril, julho, agosto e setembro",
+   "build": "B42.22",
+   "fonte": "media/lua/server/Farming (props Kale e Lettuce): bestMonth {3,7}, timeToGrow 292 × 5 = 1460 h; referencias/dados-do-jogo/horta.md",
+   "eps": []
+  },
+  "agr-mes-rabanete": {
+   "texto": "Rabanete: plantio de fevereiro a agosto; melhores meses março e julho; risco agosto; ruim de setembro a janeiro; colhe em cerca de 30 dias",
+   "build": "B42.22",
+   "fonte": "media/lua/server/Farming/farming_vegetableconf_vegetables.lua Radishes: sowMonth {2..8}, bestMonth {3,7}, riskMonth {8}, badMonth {9,10,11,12,1}, timeToGrow 144 × harvestLevel 5 = 720 h",
+   "eps": []
+  },
   "agr-mes-repolho-cenoura": {
    "texto": "Repolho e cenoura: plantio de fevereiro a julho",
    "build": "B42.22",
@@ -280,6 +322,18 @@
    "eps": [
     "28"
    ]
+  },
+  "agr-mes-ruim-excecao": {
+   "texto": "Cenoura (a partir da fase 4) e Couve (a partir da fase 3) resistem ao mês ruim",
+   "build": "B42.22",
+   "fonte": "media/lua/server/Farming: badMonthHardyLevel = 4 (Carrots) e 3 (Kale); SPlantGlobalObject.lua isBadMonthHardy()",
+   "eps": []
+  },
+  "agr-mes-ruim-mata": {
+   "texto": "No mês ruim da cultura, quase toda planta ao ar livre vira condenada e perde 6 de saúde a cada 2 horas de jogo, mesmo plantada na época certa: de 100 a zero em cerca de 36 horas (conta: regada, sem mato, sem ganho de sol)",
+   "build": "B42.22",
+   "fonte": "media/lua/server/Farming/SFarmingSystem.lua changeHealth(): exterior + isBadMonth + não isBadMonthHardy → cursed = true, badMultiplier ×2, health − 3 × badMultiplier; roda a cada 2 h (previousHourHealth); ganho de água 0,4 ÷ 2 = 0,2; saúde ≤ 0 → killThis()",
+   "eps": []
   },
   "agr-mes-tomate": {
    "texto": "Tomate: plantio de abril a junho",
@@ -296,6 +350,18 @@
    "eps": [
     "28"
    ]
+  },
+  "agr-pacotes-epoca": {
+   "texto": "Os pacotes de sementes de rabanete, couve, alface e batata também ensinam a época da própria planta, como o de repolho",
+   "build": "B42.22",
+   "fonte": "media/scripts/generated/items/literature.txt (RedRadishBagSeed2, KaleBagSeed, LettuceBagSeed, PotatoBagSeed2: ReadType photo, LearnedRecipes \"… growing season\")",
+   "eps": []
+  },
+  "agr-risco-sorteio": {
+   "texto": "No Mês Desfavorável o plantio é sorteado: com Agricultura 0, 55% nascem condenadas; cada nível tira 5 pontos",
+   "build": "B42.22",
+   "fonte": "media/lua/server/Farming/SPlantGlobalObject.lua seed(): riskMonth e ZombRand(20) < 11 − skill → cursed; skill = Perks.Farming (ISSeedActionNew.lua)",
+   "eps": []
   },
   "agr-sem-nov-dez": {
    "texto": "Nenhuma planta tem novembro ou dezembro nos meses de plantio",
@@ -379,6 +445,12 @@
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/fluids.txt, fluids_Beverages.txt, fluids_Alcoholic.txt (ThirstChange) + projectzomboid.jar B42.22 (Steam 26486631): FluidDefinitionScript.getThirstChange (÷ 100, por litro)",
    "eps": []
   },
+  "agua-tempo-moodle": {
+   "texto": "Da sede zero, sem beber, até cada nível (horas do jogo, sem correr, temperatura normal, sem traço): Sede Leve ≈4,2 h, Com Sede ≈8,7 h, Sede Intensa ≈24,3 h, Morrendo de Sede ≈29,2 h. Correndo sobe ×1,2",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/defines.lua (ThirstIncrease 0,0000040 × 2) × 3600 = 0,0288/h; conta nossa: limiar ÷ 0,0288",
+   "eps": []
+  },
   "ani-agua-botao-direito": {
    "texto": "Água no cocho: botão direito no cocho e escolher a opção de adicionar água; cocho leva comida OU água, nunca os dois",
    "build": "B42.22.2",
@@ -402,6 +474,12 @@
    "eps": [
     "16"
    ]
+  },
+  "ani-choca-sozinho": {
+   "texto": "O ovo fertilizado conta o tempo sozinho, sem galinha chocando: na caixa-ninho, no chão, num recipiente ou no inventário. Em 504 horas (21 dias) nasce o Pintinho; no inventário ele vira item",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar Food.checkEggHatch (fertilizedTime +1 por hora; ≥ timeToHatch cria o IsoAnimal; recipiente → item Base.Animal) e IsoHutch$NestBox.update; ChickenDefinitions.lua timeToHatch = 21*24",
+   "eps": []
   },
   "ani-cocho": {
    "texto": "Cocho com itens não aceita água (\"Os itens devem ser removidos do recipiente para adicionar água.\"); cocho fica ligado à zona do animal; logo 2 por cercado",
@@ -428,6 +506,12 @@
     "16",
     "29"
    ]
+  },
+  "ani-fecunda-14": {
+   "texto": "Um cruzamento deixa a galinha fecundada por 336 horas (14 dias); todo ovo botado nesse prazo sai fertilizado",
+   "build": "B42.22",
+   "fonte": "ChickenDefinitions.lua fertilizedTimeMax = 14*24; projectzomboid.jar AnimalData.checkFertilizedTime (+1 por hora) e IsoAnimal.createEgg",
+   "eps": []
   },
   "ani-fome": {
    "texto": "Sem comida ou água o animal perde vida até morrer",
@@ -462,6 +546,18 @@
     "29"
    ]
   },
+  "ani-ovo-calor": {
+   "texto": "Esquentar o ovo para cozinhar também tira a fertilização",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar Food.update (isCookable, heat > 1,6 → setFertilized(false))",
+   "eps": []
+  },
+  "ani-ovo-descricao": {
+   "texto": "A descrição do ovo fertilizado só mostra \"Fertilizado\" depois de um quarto do tempo de choco: mais de 126 horas, no 6º dia",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar Food.DoTooltip (timeToHatch ÷ fertilizedTime < 4 → Tooltip_food_fertilized); Tooltip.json PTBR \"Fertilizado\"",
+   "eps": []
+  },
   "ani-ovo-dia": {
    "texto": "Galinha bota 1 ovo por dia (\"Egg, 1 a day\")",
    "build": "B42.22.2",
@@ -469,6 +565,30 @@
    "eps": [
     "29"
    ]
+  },
+  "ani-ovo-frio": {
+   "texto": "Geladeira ou freezer ligados tiram a fertilização do ovo, para sempre, em poucos minutos de jogo (conta: cerca de 500 quadros a 30 por segundo, perto de 17 s reais na velocidade normal). Sem energia, não",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar Food.updateTemperature (isFertilized e heat < 0,5 → setFertilized(false); heat cai 0,001 × tempo) e ItemContainer.getTemperature (isPowered + isFridge/isFreezer = 0,2); Food.updateFreezing também tira ao congelar",
+   "eps": []
+  },
+  "ani-ovo-na-hora": {
+   "texto": "O ovo só sai fertilizado se a galinha já estava fecundada na hora de botar; ovo já posto não vira fertilizado depois",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar IsoAnimal.createEgg (setFertilized só se AnimalData.isFertilized, com timeToHatch e animalHatch); nenhum outro método do jogo fertiliza ovo pronto (jar.py --grep setFertilized)",
+   "eps": []
+  },
+  "ani-ovo-nao-apodrece": {
+   "texto": "Ovo fertilizado não fica velho nem podre: conta sempre como Fresco",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar Food.isRotten (isFertilized → false) e Food.isFresh (isFertilized → true)",
+   "eps": []
+  },
+  "ani-pintinho-idade": {
+   "texto": "Na prática o Pintinho leva de 132 a 141 dias para virar Galinha ou Galo, conforme a genética inicial; o padrão do jogo não acelera",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar AnimalGrowStage.getAgeToGrow: 126 × (1 + 0,25 − gene ÷ 4); AnimalGenomeDefinitions.lua ageToGrow 0,5 a 0,8; Apocalypse.lua AnimalAgeModifier = 4 → AnimalData.getAgeGrowModifier = 1; AnimalEggHatch = 4 → Food.setTimeToHatch ×1",
+   "eps": []
   },
   "ani-produto": {
    "texto": "Leite (vaca/ovelha) só alguns dias depois de emprenhar; sem ordenhar seca; lã: Tosquiar com Tesoura de Tosquia",
@@ -556,7 +676,7 @@
    "eps": []
   },
   "anim-galinha-idade-peso": {
-   "texto": "Pintinho vira Galinha ou Galo com 126 dias; peso: Galinha 2–5 kg, Galo 2,5–6 kg, Pintinho 0,05–0,2 kg",
+   "texto": "Pintinho vira Galinha ou Galo com 126 dias; peso: Galinha 2–5 kg, Galo 2,5–6 kg, Pintinho 0,05–0,2 kg. Os 126 dias são a base: com a genética inicial dá 132 a 141 (`ani-pintinho-idade`)",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/ChickenDefinitions.lua (AnimalDefinitions.animals[\"hen\"]: minWeight, maxWeight) + stages[\"chick\"].ageToGrow + animals[\"cockerel\"], animals[\"chick\"]",
    "eps": []
@@ -2009,6 +2129,80 @@
     "56"
    ]
   },
+  "cog-capim-limao": {
+   "texto": "Capim-limão comido inteiro, já doente, tira 12 de enjoo e 12 de veneno; há um intervalo até o próximo fazer efeito. Também nasce na Coleta, na mata, de março a novembro",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (LemonGrass FoodSicknessChange = -12) + projectzomboid.jar IsoGameCharacter.Eat (effectiveEdibleBuffTimer) + media/lua/shared/Foraging/Categories/MedicinalPlants.lua LemonGrass",
+   "eps": []
+  },
+  "cog-cozinhar": {
+   "texto": "Cozinhar não tira o veneno do cogumelo",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): projectzomboid.jar Food.update (ao cozinhar limpa só isTainted; não chama setPoisonPower)",
+   "eps": []
+  },
+  "cog-fruto-veneno": {
+   "texto": "As frutas silvestres (bagas) seguem a mesma regra do cogumelo: sem o conhecimento de Herbalista aparecem como \"Fruto Desconhecido\"; com ele, \"Fruta Silvestre\" ou, com veneno, \"Fruto Venenoso\" com a caveira. O azevinho sai sempre com veneno",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/client/ISUI/ISInventoryPane.lua linhas 2108–2125 (HerbalistType Berry, isRecipeActuallyKnown(\"Herbalist\")) + media/lua/shared/Foraging/Categories/Berries.lua (poison: poisonChance 1000, HollyBerry) + items/food.txt HollyBerry (HerbalistType = Berry) + PTBR IG_UI.json IGUI_UnknownBerry, IGUI_PoisonousBerry, IGUI_Berry",
+   "eps": []
+  },
+  "cog-herbalista-fontes": {
+   "texto": "O conhecimento de Herbalista vem do traço Herbalista, do traço Sobrevivencialista, da profissão Guarda Florestal ou de ler a \"Revista: Sobrevivência na Natureza\". A revista pode aparecer, por sorteio, em livraria, biblioteca e loja de camping, entre outros lugares",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/characters/character_traits.txt e character_professions.txt (GrantedTraits herbalist_prof) + items/literature.txt HerbalistMag (LearnedRecipes = Herbalist;…) + PTBR ItemName.json; onde aparece: media/lua/server/Items/Distributions.lua (bookstore → BookstoreOutdoors, library → LibraryMagazines, camping → CampingStoreBooks, outdoorsupply → OutdoorSupplyMagazines) + ProceduralDistributions.lua (HerbalistMag em cada lista)",
+   "eps": []
+  },
+  "cog-meses": {
+   "texto": "Cogumelos só aparecem na Coleta de março a novembro; agosto, setembro e outubro têm bônus",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Foraging/Categories/Mushrooms.lua (months 3–11, bonusMonths 8, 9, 10)",
+   "eps": []
+  },
+  "cog-nome": {
+   "texto": "Sem o conhecimento de Herbalista o cogumelo colhido aparece como \"Cogumelo Desconhecido\"; com ele, \"Cogumelo\" ou \"Cogumelo Venenoso\" com ícone de caveira, inclusive nos que já estavam guardados. O nível de Coleta sozinho não identifica",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/client/ISUI/ISInventoryPane.lua (nome, linhas 2106–2125; caveira, linha 2331) + projectzomboid.jar IsoGameCharacter.isKnownPoison (herbalistType: isRecipeActuallyKnown(\"Herbalist\")) + PTBR IG_UI.json IGUI_UnknownMushroom, IGUI_PoisonousMushroom, IGUI_Mushroom",
+   "eps": []
+  },
+  "cog-prato-caveira": {
+   "texto": "Cogumelo com veneno posto num prato passa a força inteira para o prato, e quem montou vê a caveira nele mesmo sem Herbalista (outra pessoa só vê com Culinária 5 ou mais)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): projectzomboid.jar EvolvedRecipe.addPoison (soma poisonPower; modData addedPoisonBy = nome de quem montou) + IsoGameCharacter.isKnownPoison + media/lua/client/ISUI/ISInventoryPane.lua linha 2331; Salada: base Tigela",
+   "eps": []
+  },
+  "cog-tipos-iguais": {
+   "texto": "Os 7 cogumelos da mata (Cogumelos, MushroomGeneric1 a 7) têm a mesma chance e a mesma força de veneno: a aparência não indica nada",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Foraging/Categories/Mushrooms.lua (tabela única para os 7 tipos)",
+   "eps": []
+  },
+  "cog-tracos-pontos": {
+   "texto": "Na criação do personagem, o traço Herbalista custa 4 pontos e o Sobrevivencialista custa 8 (na lista aparecem −4 e −8)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/characters/character_traits.txt (base:herbalist Cost = 4; base:wildernessknowledge Cost = 8)",
+   "eps": [
+    "64"
+   ]
+  },
+  "cog-veneno-chance": {
+   "texto": "Chance de o achado de cogumelos vir com veneno: 10% + 3% por nível de Coleta que falta para 10. Coleta 0: 40%; Coleta 5: 25%; Coleta 10: 10% (nunca zero)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Foraging/forageSystem.lua doPoisonItemSpawn (ZombRand(100) < poisonChance + (10 - perkLevel) * 3) + Categories/Mushrooms.lua (poisonChance = 10)",
+   "eps": []
+  },
+  "cog-veneno-efeito": {
+   "texto": "Comer cogumelo com veneno soma a força dele (× a parte comida) ao veneno do corpo e, comido puro, até 50 de enjoo. Com veneno acima de 10 e Mal-estar, a vida cai. Estômago de Ferro corta o veneno pela metade; Estômago Fraco dobra",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): projectzomboid.jar BodyDamage.JustAteFood, BodyDamage.Update, BodyDamage.UpdateIllness + RecipeCodeOnEat.consumeWildFoodGeneric",
+   "eps": []
+  },
+  "cog-veneno-sorteio": {
+   "texto": "O veneno é sorteado a cada achado, não por mundo nem por tipo; o achado (1 a 3 cogumelos) sai todo com veneno ou todo sem. A força é sorteada por cogumelo, de 6 a 50",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Foraging/forageSystem.lua doPoisonItemSpawn (um ZombRand por achado; ZombRand(powerMin, powerMax) + 1 por item) + Mushrooms.lua (poisonPowerMin 5, poisonPowerMax 50, minCount 1, maxCount 3)",
+   "eps": []
+  },
   "col-andar": {
    "texto": "Andar enquanto procura revela mais itens; evite andar em círculos",
    "build": "B42.22",
@@ -2081,6 +2275,12 @@
     "21"
    ]
   },
+  "col-xp-achado": {
+   "texto": "Cada item achado no Modo de Busca dá XP de Coleta (no mínimo 1 antes dos multiplicadores)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/server/Foraging/forageServer.lua linha 363 (giveXP a cada achado) + media/lua/shared/Foraging/forageSystem.lua giveXP (math.max(…, 1); addXp Perks.PlantScavenging)",
+   "eps": []
+  },
   "combate-ataque-multiplo": {
    "texto": "No padrão Apocalipse a opção Ataque Múltiplo com Armas vem desligada: todo golpe corpo a corpo e todo empurrão acerta só 1 zumbi, mesmo arma de até 3 zumbis por golpe. Ligada (padrão em Surto e Reconstrução), vale o máximo da arma, o empurrão com arma pega até 3 (sem arma 1) e o dano cai por alvo: o 2º zumbi leva metade do 1º, o 3º um terço",
    "build": "B42.22",
@@ -2113,8 +2313,8 @@
   },
   "combate-empurrao": {
    "texto": "Empurrão (espaço) afasta e pode derrubar; pisar em zumbi caído não gasta a arma",
-   "build": "B42",
-   "fonte": "projectzomboid.wiki combat-basics",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: media/lua/shared/keyBinding.lua (MELEE = KEY_SPACE, tecla padrão) + projectzomboid.wiki combat-basics",
    "eps": [
     "08"
    ]
@@ -2276,7 +2476,7 @@
    "eps": []
   },
   "comida-batata": {
-   "texto": "Batata: fome -18; 70 calorias; sede -7; peso 0,2; cozinha em 10 min (queima em 30); deixa mais triste (5)",
+   "texto": "Batata: fome -18; 70 calorias; sede -7; peso 0,2; cozinha em 10 min (queima em 30); deixa mais triste (5); fresca 28 dias, podre em 280 (`est-batata`)",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Potato; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
    "eps": []
@@ -2588,7 +2788,7 @@
    "eps": []
   },
   "comida-ovo": {
-   "texto": "Ovo: fome -7; 63 calorias; fresco 14 dias, podre 21; peso 0,1; cozinha em 4 min (queima em 20); perigoso cru",
+   "texto": "Ovo: fome -7; 63 calorias; fresco 14 dias, podre 21; peso 0,1; cozinha em 4 min (queima em 20); perigoso cru. O prazo vale para ovo comum: o fertilizado não estraga (`ani-ovo-nao-apodrece`)",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Egg; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
    "eps": []
@@ -2947,6 +3147,12 @@
     "ep37"
    ]
   },
+  "cost-tempo-nivel": {
+   "texto": "Tempo da ação de remendar: 150 − 6 × nível de Costura (nível 0 = 150; nível 4 = 126)",
+   "build": "B42.22",
+   "fonte": "media/lua/shared/TimedActions/ISRepairClothing.lua, getDuration, linha 90",
+   "eps": []
+  },
   "cost-tiras": {
    "texto": "Pano sai rasgando roupa de algodão; Tiras de Jeans e de Couro pedem tesoura ou faca afiada",
    "build": "B42.22",
@@ -3235,6 +3441,12 @@
     "13"
    ]
   },
+  "criacao-ponto-sobra": {
+   "texto": "Ponto que sobra na criação não é usado depois: o saldo só vale na tela de criação",
+   "build": "B42.22",
+   "fonte": "media/lua/client/OptionScreens/CharacterCreationProfession.lua (PointToSpend); busca em media/lua sem outro uso do saldo",
+   "eps": []
+  },
   "criacao-pontos-v2": {
    "texto": "Criação é conta de pontos (Pontos Disponíveis). Profissão: Desempregado/Profissão Personalizada +8 sem bônus; Veterano −8 com Pontaria 2 e Recarga 2; Lenhador 0 com Machado 2 e Força 1. Traços: Atlético custa 10, Fumante devolve 3, Surdo devolve 12. Texto do jogo: positivos e negativos devem ser equilibrados.",
    "build": "B42.22",
@@ -3242,6 +3454,18 @@
    "eps": [
     "13"
    ]
+  },
+  "criacao-profissao-sem-preco": {
+   "texto": "A lista de profissões mostra só ícone e nome, sem o custo; só o número de \"Pontos Disponíveis\" muda ao escolher. Nos traços o custo aparece com sinal: gasta \"−\", devolve \"+\"",
+   "build": "B42.22",
+   "fonte": "media/lua/client/OptionScreens/CharacterCreationProfession.lua (drawProfessionMap) + projectzomboid.jar CharacterTraitDefinition.getRightLabel",
+   "eps": []
+  },
+  "criacao-saldo-negativo": {
+   "texto": "O saldo da criação soma o que a profissão dá ou tira e o que cada traço gasta ou devolve. Com saldo abaixo de zero o jogo não deixa continuar; com zero ou mais, deixa",
+   "build": "B42.22",
+   "fonte": "media/lua/client/OptionScreens/CharacterCreationProfession.lua (PointToSpend; botão desativado com saldo < 0 e o aviso \"Você precisa equilibrar traços positivos com traços negativos antes de jogar.\") + lua/shared/Sandbox/Apocalypse.lua (CharacterFreePoints = 0)",
+   "eps": []
   },
   "doe-capim": {
    "texto": "Capim-limão: \"Coma para tratar intoxicação alimentar leve.\"",
@@ -3301,6 +3525,36 @@
    "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoGenerator.update (condition ≤40/30/20, Rand.Next 15/10/5; StartFire, explode) + campos GeneratorBackfireChance*, GeneratorFireChance, GeneratorExplodeChance",
    "eps": []
   },
+  "est-batata": {
+   "texto": "Batata: fresca 28 dias, podre em 280, fora da geladeira",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Potato DaysFresh = 28, DaysTotallyRotten = 280)",
+   "eps": []
+  },
+  "est-congela": {
+   "texto": "No freezer ligado a comida que pode congelar congela em 4 horas; congelada, não envelhece",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): projectzomboid.jar Food.updateFreezing (+100 a cada 4 h) e Food.updateAge (congelado × 0) + items/food.txt (CantBeFrozen nos que não congelam)",
+   "eps": []
+  },
+  "est-cozinhar-idade": {
+   "texto": "Cozinhar carne não zera a idade dela; só panelas e tigelas de arroz e de macarrão ficam com idade zero ao cozinhar",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): projectzomboid.jar Food.update (setAge(0) só para RicePot, PastaPot, RicePan, PastaPan, WaterPotRice, WaterPotPasta, WaterSaucepanRice, WaterSaucepanPasta, RiceBowl, PastaBowl)",
+   "eps": []
+  },
+  "est-descongela": {
+   "texto": "Fora do freezer, ou com ele sem energia, a comida descongela em 1 h 30; em geladeira ligada leva 3 horas; em recipiente quente, 6 vezes mais rápido (15 min)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): projectzomboid.jar Food.updateFreezing (1.5 h; × 2 em geladeira isPowered; ÷ 6 com temperatura > 1)",
+   "eps": []
+  },
+  "est-estados": {
+   "texto": "A comida passa por três estados: Fresco, Não Fresco e Podre; congelada, mostra Congelado",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): PTBR Tooltip.json Tooltip_food_Fresh, _Stale, _Rotten, _Frozen + projectzomboid.jar Food.updateAge (idade × DaysFresh / DaysTotallyRotten)",
+   "eps": []
+  },
   "est-fumante": {
    "texto": "Fumante: estresse e tristeza diminuem depois de fumar; a tristeza aumenta quando fica sem fumar",
    "build": "B42.22",
@@ -3309,6 +3563,18 @@
     "24",
     "25"
    ]
+  },
+  "est-geladeira": {
+   "texto": "Na geladeira ligada, qualquer comida envelhece a 0,2 da velocidade no Apocalipse: o prazo fica 5 vezes maior (Carne Bovina: fresca 10 dias em vez de 2)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): projectzomboid.jar Food.updateAge + getFridgeFactor (opção 3 = 0,2) + media/lua/shared/Sandbox/Apocalypse.lua; 2 ÷ 0,2 = 10",
+   "eps": []
+  },
+  "est-idade-guardada": {
+   "texto": "Congelar não rejuvenesce: ao descongelar, a comida continua da idade que tinha",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): projectzomboid.jar Food.updateAge (congelado só para de somar) e Food.updateFreezing (não chama setAge)",
+   "eps": []
   },
   "est-leitura": {
    "texto": "Ler reduz estresse e tédio: Livro mais que Revista em Quadrinhos, que vale mais que Revista",
@@ -3339,10 +3605,22 @@
    "fonte": "projectzomboid.jar B42.22 (Steam 26486631): Fitness.reduceEndurance (0,015; FitnessHeavy ×1,3) + arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/FitnessExercises.lua (stiffness, xpMod, type)",
    "eps": []
   },
+  "exe-forca-por-folego": {
+   "texto": "Pelo mesmo fôlego gasto na repetição, Flexões rendem mais Força que os exercícios com peso: 4,0 de XP por 1% de fôlego, contra 3,7 de Rosca com Barra, Desenvolvimento com Halteres e Rosca de Bíceps. Não conta o fôlego que volta sozinho nem a duração da repetição",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): Fitness.incStats (Flexões 6; pesados 7,2) ÷ Fitness.reduceEndurance (0,015; FitnessHeavy ×1,3 = 0,0195) + arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/FitnessExercises.lua (xpMod 1; 1,2; 1,8)",
+   "eps": []
+  },
   "exe-limites": {
    "texto": "Dá para treinar até Esforço Intenso; em Esforço Excessivo o treino para ou nem começa. Também não começa com Sobrecarga Elevada ou pior, com Agonia, sentado ou no carro. Duração de 10 a 60 min, de 10 em 10",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/client/ISUI/ISFitnessUI.lua (enduranceLevelThreshold = 2; HEAVY_LOAD > 2; PAIN > 3; duração 10–60); nomes: referencias/dados-do-jogo/moodles.md",
+   "eps": []
+  },
+  "exe-onde-treinar": {
+   "texto": "O treino começa na aba Saúde: o botão Exercitar-se abre a janela de exercícios",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: media/lua/client/XpSystem/ISUI/ISHealthPanel.lua (botão ContextMenu_Fitness → ISFitnessUI)",
    "eps": []
   },
   "exe-proteina-forca": {
@@ -3357,10 +3635,28 @@
    "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter.getRecoveryMod (0,7…1,6 por nível; traços de peso) e IsoPlayer.updateEndurance (HEAVY_LOAD > 1)",
    "eps": []
   },
+  "exe-regioes": {
+   "texto": "Onde cada exercício guarda distensão: Agachamentos, pernas; Flexões e Rosca com Barra, braços e peito; Abdominais, abdômen; Burpees, pernas, braços e peito; Desenvolvimento com Halteres e Rosca de Bíceps, só braços",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/FitnessExercises.lua (stiffness: legs; arms,chest; abs; legs,arms,chest; arms) + projectzomboid.jar B42.22 (Steam 26486631): Fitness.incFutureStiffness",
+   "eps": []
+  },
   "exe-regularidade": {
    "texto": "Regularidade (0 a 100, separada por exercício): cada repetição soma ~0,09 com Aptidão Física 0 e ~0,07 no nível 10; depois de 24 h sem fazer aquele exercício cai ~0,29 por dia",
    "build": "B42.22",
    "fonte": "projectzomboid.jar B42.22 (Steam 26486631): Fitness.incRegularity (0,08 × ln5 ÷ ln(Aptidão/5 + 4)) e Fitness.decreaseRegularity (−0,002 a cada 10 min após 24 h); nome: media/lua/shared/Translate/PTBR/IG_UI.json (IGUI_FitnessRegularity)",
+   "eps": []
+  },
+  "exe-regularidade-inicial": {
+   "texto": "Três profissões começam com Regularidade em todos os exercícios: Personal Trainer 40 a 59, Bombeiro 10 a 19, Segurança 7 a 11 (sorteio)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): Fitness.initRegularityMapProfession (Rand.Next com máximo exclusivo)",
+   "eps": []
+  },
+  "exe-textos-distensao": {
+   "texto": "O menu Exercícios avisa: pernas \"Causa dores musculares nas pernas, reduzindo a velocidade de movimento.\"; braços \"Causa dores musculares nos braços, reduzindo a capacidade de combate.\"; abdômen \"Causa fadiga geral, deixando os movimentos mais desajeitados.\" Para o peito não há aviso",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/client/ISUI/ISFitnessUI.lua (selectedNewExercise) + media/lua/shared/Translate/PTBR/IG_UI.json (IGUI_Fitness_LegsStiffness, ArmsStiffness, AbsStiffness)",
    "eps": []
   },
   "exe-trava-peso": {
@@ -3940,6 +4236,12 @@
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/server/Camping/SCampfireSystem.lua (EveryOneMinute, lowerFuelAmount: amt = 1) + media/lua/server/Camping/SCampfireGlobalObject.lua (putOut: fuelAmt × 0.90) + projectzomboid.jar B42.22 (Steam 26486631): IsoFireplace.update, IsoBarbecue.update (minuteAccumulator, useFuel)",
    "eps": []
   },
+  "folego-sentado": {
+   "texto": "Sentado (chão ou assento) o fôlego volta 5× mais rápido que parado em pé; quanto mais sono, mais devagar volta",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): ZomboidGlobals.sittingEnduranceMultiplier = 5,0; IsoPlayer.updateEnduranceWhileSitting (fator 1 − 0,8 × FATIGUE) contra updateEndurance (1 − 0,85 × FATIGUE); isSitting = chão ou móvel",
+   "eps": []
+  },
   "fome-calorias-por-kg": {
    "texto": "Mais calorias por kg entre comidas que não estragam e se comem direto: Banha 13.650; Azeite 12.400; Cereal 11.800; Margarina 10.850; Manteiga ~10.670; Óleo Vegetal 10.600; Manteiga de Amendoim ~8.870; Ketchup 7.400; Biscoitos de Escoteiro 6.000; Xarope de Bordo 5.500. Lata de Atum: ~1.230. Banha, Azeite e Óleo Vegetal deixam mais triste (30, 50, 50)",
    "build": "B42.22",
@@ -3994,6 +4296,12 @@
    "texto": "Comida podre: chance (%) de intoxicar = dias desde que apodreceu (1 a 5) ÷ (dias até apodrecer − dias fresco) × 100; Estômago de Ferro corta pela metade, Estômago Fraco dobra. Ex.: Bife (fresco 2, podre 4) com 1 dia de podre: 50%. Se escapar do sorteio, ainda envenena um pouco",
    "build": "B42.22",
    "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyDamage.JustAteFood (idade − DaysTotallyRotten, mín 1, máx 5; ÷ (DaysTotallyRotten − DaysFresh) × 100; IRON_GUT ÷2, WEAK_STOMACH ×2); bife: media/scripts/generated/items/food.txt",
+   "eps": []
+  },
+  "fome-tempo-moodle": {
+   "texto": "Da fome zero, sem comer, até cada nível (horas do jogo, sem correr, sem traço, padrão): Fome Leve ≈4,7 h, Fome ≈8,3 h, Fome Intensa ≈17,3 h, Morrendo de Fome ≈34,8 h. Com Saciado ativo a fome não sobe",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/defines.lua (HungerIncrease 0,0000032 × 3) × 3600 = 0,0346/h × (1 − fome) (getAppetiteMultiplier); conta nossa: −ln(1 − limiar) ÷ 0,0346",
    "eps": []
   },
   "hab-xp-nivel": {
@@ -4623,6 +4931,12 @@
    "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyPart.DamageUpdate (40000; bandaged/getBandageLife; scratch/cut/deepWound/haveGlass/burn/needBurnWash; hasDirtyClothing/hasBloodyClothing; mínimo 5000; alcoholicBandage); nomes: referencias/dados-do-jogo/medicina-e-efeitos.md",
    "eps": []
   },
+  "med-knox-mal-estar": {
+   "texto": "Com a infecção zumbi, os ícones de doença vêm por fração do prazo: Mal-estar passados 25% (12 a 18 h), Náusea 50% (24 a 36 h), Doença 75%, Febre 90%. O mesmo ícone também acende por comida estragada e doença: sozinho não prova o vírus",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): MoodleStat/Moodle.Update (SICK usa getApparentInfectionLevel ÷ 100 e SICKNESS) + pickMortalityDuration; conta nossa: 0,25 × 48 a 72 h",
+   "eps": []
+  },
   "med-knox-painel": {
    "texto": "A infecção zumbi não aparece no painel de saúde",
    "build": "B42.22",
@@ -4630,6 +4944,12 @@
    "eps": [
     "15"
    ]
+  },
+  "med-knox-prazo": {
+   "texto": "Infecção zumbi mata em 2 a 3 dias do jogo (48 a 72 h) no padrão; Resiliente ×1,25, Propenso a Doença ×0,75",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyDamage.pickMortalityDuration (Mortality 5 em Apocalypse.lua) + ZOMBIE_INFECTION até 100%",
+   "eps": []
   },
   "med-limpa": {
    "texto": "Arranhão, corte e queimadura: enfaixar. Curativo esterilizado impede a infecção da ferida enquanto dura; desinfetar não previne, só trata a infecção que já existe; queimadura precisa de curativo novo de tempos em tempos",
@@ -4795,6 +5115,36 @@
    "texto": "Capacidade / redução / peso / corrida: Mochila Grande com Armação 35 / 75% / 4 / 0,96; Mochila Militar 28 / 85% / 2 / 0,94; Mochila com Armação 25 / 80% / 3 / 0,96; Mochila Grande de Trilha 22 / 80% / 1,5 / 0,95; Mochila de Trilha 20 / 75% / 1,2 / 0,96; Mochila Simples com Armação 20 / 75% / 2 / 0,96; Bolsa de Viagem 18 / 65% / 1 / 0,95; Mochila Pequena 15 / 70% / 1 / 0,97; Mochila Pequena de Couro 14 / 65% / 1 / 0,96",
    "build": "B42.22",
    "fonte": "media/scripts/generated/items/container.txt (Bag_CraftedFramepack_Large3, Bag_ALICEpack, Bag_CraftedFramepack_Large2, Bag_BigHikingBag, Bag_NormalHikingBag, Bag_CraftedFramepack_Large, Bag_DuffelBag, Bag_Schoolbag, Bag_CrudeLeatherBag: Capacity, WeightReduction, Weight, RunSpeedModifier) + PTBR ItemName.json",
+   "eps": []
+  },
+  "moodle-folego-limiar": {
+   "texto": "Fôlego (1 = cheio, cai com esforço): Sem Fôlego em 0,75 ou menos, Esforço Intenso em 0,5, Esforço Excessivo em 0,25, Exaustão em 0,1",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): MoodleStat (ENDURANCE) + Moodle.Update",
+   "eps": []
+  },
+  "moodle-fome-limiar": {
+   "texto": "Fome (escala 0 a 1): Fome Leve acima de 0,15, Fome acima de 0,25, Fome Intensa acima de 0,45, Morrendo de Fome acima de 0,7",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): MoodleStat (HUNGER) + Moodle.Update",
+   "eps": []
+  },
+  "moodle-icone": {
+   "texto": "Ícone de cada moodle: fôlego `Status_DifficultyBreathing`, sono `Mood_Sleepy`, fome `Status_Hunger`, sede `Status_Thirst`, doença `Mood_Nauseous`, resfriado `Mood_Ill`, ferimentos `Status_InjuredMinor`",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): zombie/ui/MoodleTextureSet construtor (ordem dos MoodleType × ordem dos nomes de textura na classe)",
+   "eps": []
+  },
+  "moodle-nivel1-gratis": {
+   "texto": "Fome Leve e Sede Leve (nível 1) não tiram nada: carga e cura só pioram a partir do nível 2",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): MoodleType.HUNGRY/THIRST só pesam em BodyDamage.UpdateStrength (nível 2 ou mais) e BodyDamage.Update (cura, nível 2 ou mais); sem uso no Lua de media",
+   "eps": []
+  },
+  "moodle-sono-limiar": {
+   "texto": "Sono (escala 0 a 1): Sonolência acima de 0,6, Cansaço acima de 0,7, Cansaço Intenso acima de 0,8, Cansaço Absurdo acima de 0,9",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): MoodleStat (FATIGUE) + Moodle.Update",
    "eps": []
   },
   "movel-appliances-cooking-01-12": {
@@ -5075,6 +5425,12 @@
     "24"
    ]
   },
+  "perk-textos": {
+   "texto": "Textos do jogo: Força \"Aumenta o dano e a capacidade de repelir inimigos com ataques corpo a corpo, além da capacidade de carga. Reduz a distensão muscular.\"; Aptidão Física \"Aumenta a velocidade dos ataques corpo a corpo e melhora a velocidade e a chance de sucesso ao escalar. Faz você se cansar mais devagar.\"",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Translate/PTBR/IG_UI.json (IGUI_perks_Strength_Description, IGUI_perks_Fitness_Description)",
+   "eps": []
+  },
   "perso-cabelo": {
    "texto": "Cabelo cresce em 20 dias; barba em 5 dias",
    "build": "B42.22",
@@ -5232,6 +5588,14 @@
     "30"
    ]
   },
+  "pesca-onde": {
+   "texto": "O que conta para a margem é onde a boia cai, não onde o personagem está: o teste de margem (7 quadrados) e o tamanho do peixe usam a posição da boia; pescar pisando na beira, no píer, na ponte ou no barco não muda nada. Do personagem só conta a distância até a boia (`pesca-perto`)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Fishing/Bobber.lua update (isNearShore(self:getX(), self:getY()) = boia; distToPlayer < 3) + media/lua/shared/Fishing/Fish.lua (isNearShore(self.x, self.y), x/y = boia na mordida) + media/lua/shared/Fishing/FishingUtils.lua isNearShore (−7..7, isActualShore)",
+   "eps": [
+    "60"
+   ]
+  },
   "pesca-perto": {
    "texto": "Boia a menos de 3 quadrados do personagem: cada nova espera ×3",
    "build": "B42.22",
@@ -5351,6 +5715,108 @@
    "texto": "Ritmo máximo: engorda ~1 kg por dia de jogo com a reserva de calorias cheia (3.700); com reserva de Carboidratos ou Lipídios acima de 400, ~2 kg; acima de 700, ~3 kg. Emagrece no máximo ~0,65 kg por dia (reserva no fundo, −2.200)",
    "build": "B42.22",
    "fonte": "projectzomboid.jar B42.22 (Steam 26486631): Nutrition.updateWeight (ganho 1,3e-5 × min(1, calorias/4000) por segundo de jogo, ×2 se carboidratos ou lipídios > 400, ×3 se > 700; perda 8,5e-6 × min(1, calorias/2500)); nomes: media/lua/shared/Translate/PTBR/Fluids.json (Fluid_Prop_*)",
+   "eps": []
+  },
+  "prato-cozido-fome": {
+   "texto": "Comida cozida mata 30% mais fome que a mesma comida crua (fome × 1,3); vale para o prato montado",
+   "build": "B42.22",
+   "fonte": "jar Food.getHungerChange (isCooked: × 1.3)",
+   "eps": []
+  },
+  "prato-limite-nivel": {
+   "texto": "Culinária 0: do 4º ingrediente em diante há penalidade mesmo sem repetir. Tristeza acumulada com 1 a 6 diferentes: −5, −10, −15, −15, −10, 0. Do nível 3 em diante: −5 por ingrediente até −30. Nos níveis 1 e 2 a conta é irregular (6 diferentes: −35 e −45)",
+   "build": "B42.22",
+   "fonte": "jar EvolvedRecipe.addItem (se extraItems.size() − 2 > nível: repetições += size − 2 − nível × 3)",
+   "eps": []
+  },
+  "prato-maximos": {
+   "texto": "Máximo de ingredientes: Sopa, Ensopado e Salada 6; Frigideira (legumes) 4; Sanduíche 4; Macarrão e Arroz na Panela 5; Omelete 3",
+   "build": "B42.22",
+   "fonte": "scripts/generated/evolvedrecipes.txt (MaxItems); referencias/dados-do-jogo/pratos-evoluidos.md",
+   "eps": []
+  },
+  "prato-queimado-humor": {
+   "texto": "Comida queimada acrescenta 20 de tristeza e 20 de tédio e mata só 1/3 da fome",
+   "build": "B42.22",
+   "fonte": "jar Food.getUnhappyChange e getBoredomChange (burnt +20), getHungerChange (÷ 3)",
+   "eps": []
+  },
+  "prato-repetido": {
+   "texto": "Ingrediente repetido no mesmo prato: o 2º igual não muda a tristeza, o 3º põe 5, o 4º põe 10 ou mais; o prato para em +25. Seis iguais chegam a +25 em qualquer nível de Culinária. A comparação é pelo item exato (Lata de Milho e Milho são diferentes)",
+   "build": "B42.22",
+   "fonte": "jar EvolvedRecipe.addItem (conta getFullType em extraItems; teto 25.0)",
+   "eps": []
+  },
+  "prato-tempero": {
+   "texto": "Tempero não conta no limite de ingredientes e cada tipo entra uma vez por prato, com pelo menos 1 ingrediente já dentro (sopa, ensopado, salada, frigideira). Tira da tristeza e do tédio 2 vezes o que ele usa: Sal 2 e 2; Cubo de Caldo 6 e 6 no ensopado",
+   "build": "B42.22",
+   "fonte": "jar EvolvedRecipe.useSpice (uso × 200 em UnhappyChange e BoredomChange; entra em spices, não em extraItems), isSpiceAdded, checkItemCanBeUse (canAddSpicesEmpty); items EvolvedRecipe Stew:1 (Salt), Stew:3 (BouillonCube)",
+   "eps": []
+  },
+  "prato-variedade": {
+   "texto": "Prato montado (sopa, ensopado, salada etc.) começa com tristeza e tédio 0, seja qual for o valor do arquivo. Cada ingrediente diferente tira 5 de tristeza",
+   "build": "B42.22",
+   "fonte": "jar EvolvedRecipe.addItem (setUnhappyChange(0) e setBoredomChange(0) ao criar; depois tristeza −(5 − 5 × repetições))",
+   "eps": []
+  },
+  "prof-mecanico": {
+   "texto": "Mecânico custa 4 pontos e começa com Mecânica 4, Soldagem 1 e as receitas Manutenção de Veículos Populares, Pesados e Esportivos",
+   "build": "B42.22",
+   "fonte": "media/scripts/generated/characters/character_professions.txt (base:mechanics: Cost = -4, XPBoosts Mechanics=4;MetalWelding=1, GrantedRecipes Basic, Intermediate e Advanced Mechanics)",
+   "eps": []
+  },
+  "prof-soldador": {
+   "texto": "Soldador custa 4 pontos e começa com Soldagem 4 e 36 receitas conhecidas",
+   "build": "B42.22",
+   "fonte": "media/scripts/generated/characters/character_professions.txt (base:metalworker: Cost = -4, XPBoosts MetalWelding=4, GrantedRecipes com 36 nomes)",
+   "eps": []
+  },
+  "rec-aprende-fim": {
+   "texto": "A revista ensina todas as receitas dela de uma vez, só ao terminar a leitura. Parou no meio: não aprende nada e o progresso não fica salvo (a revista não tem páginas). Ela não some depois de lida; reler não ensina nada novo",
+   "build": "B42.22",
+   "fonte": "lua/shared/TimedActions/ISReadABook.lua (complete() chama ReadLiterature; stop() não); jar IsoGameCharacter.ReadLiterature (laço em LearnedRecipes) e learnRecipe; scripts/generated/items/literature.txt (sem NumberOfPages)",
+   "eps": []
+  },
+  "rec-auto-nivel": {
+   "texto": "Parte das receitas travadas é aprendida sozinha ao subir de nível (Forjar 10 Pregos: Ferraria 3). Na tabela do projeto são 283 das 345; as outras 62 não têm nível que ensine",
+   "build": "B42.22",
+   "fonte": "recipes_blacksmith_tools.txt (AutoLearnAll Blacksmith:3); jar ScriptManager.checkAutoLearn → CraftRecipe.checkAutoLearnAllSkills; contagem em referencias/dados-do-jogo/receitas.json",
+   "eps": []
+  },
+  "rec-mag-ferraria": {
+   "texto": "A \"Revista: Ferraria do Dia a Dia - Junho de 1993\" ensina 17 receitas, entre elas Forjar 10 Pregos, Pinça de Ferreiro, Ferramenta de Encabeçamento e Lima",
+   "build": "B42.22",
+   "fonte": "scripts/generated/items/literature.txt (SmithingMag1 LearnedRecipes, 17 entradas)",
+   "eps": []
+  },
+  "rec-nivel-continua": {
+   "texto": "Aprender a receita não dispensa o nível de habilidade que ela pede",
+   "build": "B42.22",
+   "fonte": "jar CraftRecipeManager.isValidRecipeForCharacter (validateHasRequiredSkill e isRecipeKnown, as duas)",
+   "eps": []
+  },
+  "rec-pesquisar": {
+   "texto": "\"Pesquisar Receita\" num item pronto (ex.: Pregos) ensina a receita sem revista: precisa de luz e de 2/3 do nível pedido, arredondado, no mínimo 1",
+   "build": "B42.22",
+   "fonte": "lua ISResearchRecipe.lua; items (Nails Researchablerecipes = Forge_Nails;Forge_Heading_Tool); PTBR ContextMenu_ResearchCraft",
+   "eps": []
+  },
+  "rec-pregos": {
+   "texto": "Forjar 10 Pregos: Ferraria 1, precisa aprender, Forja Primitiva ou melhor. Gasta 2 Carvões e 1 Pedaço ou Sucata de Ferro ou de Aço; Martelo de Ferreiro, Pinça de Ferreiro (ou alicate de metal) e Ferramenta de Encabeçamento ficam. Dá 20 de experiência base",
+   "build": "B42.22",
+   "fonte": "recipes_blacksmith_tools.txt (Forge_Nails: SkillRequired Blacksmith:1, NeedToBeLearn, Tags PrimitiveForge, item 2 charcoal, item 1 IronChunk/IronScrap/SteelChunk/SteelScrap, mode:keep nas 3 ferramentas, output 10 Base.Nails)",
+   "eps": []
+  },
+  "rec-revista-mao": {
+   "texto": "Com a revista que ensina a receita no inventário (ou em bolsa dele), a receita já aprendida pode ser feita com exatamente 1 nível a menos do que pede. Não vale no escuro. Texto do jogo: \"Pode ser feita porque há uma receita legível no inventário.\"",
+   "build": "B42.22",
+   "fonte": "jar CraftRecipe.couldBenefitFromRecipeAtHand (nível pedido − atual == 1), canBenefitFromRecipeAtHand (tooDarkToRead), validateBenefitFromRecipeAtHand; ItemContainer.hasRecipe (recursivo); CraftRecipeManager.validateHasRequiredSkill; PTBR IGUI_CraftingWindow_ValidateBenefitFromRecipeAtHand",
+   "eps": []
+  },
+  "rec-travada": {
+   "texto": "Receita com \"precisa aprender\" aparece na lista de criação (padrão), com \"Você não aprendeu esta receita.\", mas não pode ser feita até o personagem aprender. Na tabela de receitas do projeto, 345 de 965 são assim",
+   "build": "B42.22",
+   "fonte": "scripts/generated: NeedToBeLearn = true; projectzomboid.jar CraftRecipeManager.isValidRecipeForCharacter (isRecipeKnown); lua/shared/Sandbox/Apocalypse.lua SeeNotLearntRecipe = true; PTBR IGUI_CraftingWindow_RequiresLearning; contagem em referencias/dados-do-jogo/receitas.json",
    "eps": []
   },
   "rep-agua": {
@@ -5535,6 +6001,54 @@
    "texto": "Peça com \"visão\" abaixo de 1 fecha o campo de visão: o ângulo do cone de visão é multiplicado pelo valor (0,75 = 25% menor), peça por peça, limitado entre 18° e 360°. Capacete de Bombeiro e Capacete Militar: 0,75",
    "build": "B42.22",
    "fonte": "projectzomboid.jar B42.22: IsoGameCharacter.updateWornItemsVisionModifier (1 ÷ VisionModifier de cada peça vestida) + getWornItemsVisionMultiplier (1 ÷ esse valor) + LightingJNI.calculateVisionCone (ângulo × multiplicador, clamp 18–360)",
+   "eps": []
+  },
+  "sbx-ferimento": {
+   "texto": "Gravidade dos Ferimentos: Normal no Apocalipse, Baixa no Surto. Em Baixa, corte e arranhão começam com metade do tempo de cura (Alta: 1,5 vez)",
+   "build": "B42.22",
+   "fonte": "Apocalypse.lua (InjurySeverity = 2) e Outbreak.lua (1) + projectzomboid.jar BodyPart.setCut e BodyPart.setScratched (injurySeverity 1 → × 0,5; 3 → × 1,5)",
+   "eps": []
+  },
+  "sbx-pico-dia": {
+   "texto": "Dia do Pico da População: 28 no Apocalipse e 20 no Surto",
+   "build": "B42.22",
+   "fonte": "Apocalypse.lua e Outbreak.lua, ZombieConfig.PopulationPeakDay (28 × 20) + PTBR Sandbox.json (Sandbox_PopulationPeakDay_help)",
+   "eps": []
+  },
+  "sbx-pico-tamanho": {
+   "texto": "No dia do pico a população desejada é 1,5 vez a do começo, em Apocalipse e em Surto",
+   "build": "B42.22",
+   "fonte": "Apocalypse.lua e Outbreak.lua, ZombieConfig (PopulationStartMultiplier 1.0, PopulationPeakMultiplier 1.5) + PTBR Sandbox.json (textos de ajuda das duas opções). A curva entre os dois dias roda na biblioteca nativa: não verificada",
+   "eps": []
+  },
+  "sbx-predefinicao": {
+   "texto": "Apocalipse e Surto são predefinições: escolher o modo no Novo Jogo aplica um pacote pronto de opções. O jogo descreve o Apocalipse como a experiência clássica (\"Vá com calma, tenha cuidado e não baixe a guarda\") e o Surto como experiência acelerada, com mais saque e \"mesma letalidade\"",
+   "build": "B42.22",
+   "fonte": "media/lua/client/OptionScreens/NewGameScreen.lua (setSandboxPreset(getSandboxPreset(mode))) + PTBR UI.json (UI_NewGame_Apocalypse_desc, UI_NewGame_Outbreak_desc)",
+   "eps": []
+  },
+  "sbx-saque-igual": {
+   "texto": "Saque igual em Apocalipse e Surto: Alimentos Perecíveis 0,8; Alimentos Não Perecíveis, Itens Médicos e Munição 0,6; Armas de Longo Alcance 1,2",
+   "build": "B42.22",
+   "fonte": "Apocalypse.lua × Outbreak.lua (FoodLootNew, CannedFoodLootNew, MedicalLootNew, AmmoLootNew, RangedWeaponLootNew)",
+   "eps": []
+  },
+  "sbx-saque-muda": {
+   "texto": "Saque maior no Surto (Apocalipse → Surto): Livros de Habilidade 0,6 → 1,0; Ferramentas 0,6 → 1,0; Utensílios de Cozinha 0,6 → 2,0; Mídia 0,6 → 1,2; Armas Corpo a Corpo 0,6 → 0,8; Outras Leituras 0,6 → 0,8; Chaves 0,4 → 0,6; Geradores Raros → Normais",
+   "build": "B42.22",
+   "fonte": "Apocalypse.lua × Outbreak.lua (SkillBookLoot, ToolLootNew, CookwareLootNew, MediaLootNew, WeaponLootNew, LiteratureLootNew, KeyLootNew; GeneratorSpawning 4 × 5) + projectzomboid.jar ItemPickerJava.getActualSpawnChance",
+   "eps": []
+  },
+  "sbx-taco-alvos": {
+   "texto": "Taco de Beisebol: até 2 zumbis por golpe, só com Ataque Múltiplo com Armas ligado (Surto)",
+   "build": "B42.22",
+   "fonte": "media/scripts/generated/items/weapon.txt (BaseballBat, MaxHitcount = 2) + CombatManager.calculateHitInfoList",
+   "eps": []
+  },
+  "sbx-zumbi-igual": {
+   "texto": "Apocalipse e Surto têm a mesma ficha de zumbi: velocidade, força, resistência, visão, audição, memória e transmissão iguais, 0% de corredores, e a mesma quantidade inicial (Normal)",
+   "build": "B42.22",
+   "fonte": "Apocalypse.lua × Outbreak.lua: bloco ZombieLore idêntico (Speed 4, SprinterPercentage 0, Strength 2, Toughness 4, Sight 5); Zombies = 4, PopulationMultiplier 0.65, PopulationStartMultiplier 1.0",
    "eps": []
   },
   "sem-apodrece": {
@@ -5850,6 +6364,18 @@
     "18"
    ]
   },
+  "traco-costureiro": {
+   "texto": "O traço Costureiro custa 4 e dá Costura 1; soma com a profissão Alfaiate (Costura 5)",
+   "build": "B42.22",
+   "fonte": "media/scripts/generated/characters/character_traits.txt (base:tailor) + media/lua (applyTraits soma profissão e traço, limite 0 a 10)",
+   "eps": []
+  },
+  "traco-sem-soldagem": {
+   "texto": "Nenhum traço dá nível inicial em Soldagem; na criação ela só vem de profissão: Soldador (4) ou Mecânico (1)",
+   "build": "B42.22",
+   "fonte": "media/scripts/generated/characters/ (busca por MetalWelding= nos XPBoosts: só base:metalworker e base:mechanics em character_professions.txt; zero em traços)",
+   "eps": []
+  },
   "tri-acoes-lentas": {
    "texto": "Toda ação com barra de tempo demora mais com Tristeza e bebida: × (1 + nível de Tristeza ÷ 4) × (1 + nível de Embriaguez ÷ 4). Sem Esperança = ×2; Podre de Bêbado = ×2; os dois juntos ×4. Dor nas mãos e temperatura do corpo também pesam (ler ignora a dor nas mãos)",
    "build": "B42.22",
@@ -5879,7 +6405,7 @@
    ]
   },
   "tri-comida-bons": {
-   "texto": "Alimentos que tiram tristeza (UnhappyChange negativo): Panela de Ensopado, Sorvete, Croissant (também bolo, donut, sopa). Carne crua (Bife, Frango) não tem valor de tristeza no arquivo",
+   "texto": "Alimentos que tiram tristeza (UnhappyChange negativo): Panela de Ensopado, Sorvete, Croissant (também bolo, donut, sopa). Carne crua (Bife, Frango) não tem valor de tristeza no arquivo. No prato que o jogador monta, o valor do arquivo é zerado e recalculado pelos ingredientes (`prato-variedade`)",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22: media/scripts/generated/items/food.txt (PotForgedStew/PotOfStew −20, Icecream −10, Croissant −15; Steak/Chicken sem UnhappyChange); PTBR ItemName.json Base.PotOfStew \"Panela de Ensopado\", Base.Icecream \"Sorvete\", Base.Croissant \"Croissant\"",
    "eps": [
@@ -6220,10 +6746,22 @@
    "fonte": "media/lua/server/Traps/STrapGlobalObject.lua (ZombRand(10, 20); size/3 com mínimo 3; self.player == username) + projectzomboid.jar B42.22 (Steam 26486631): LuaManager$GlobalObject.ZombRand e RandAbstract.Next (sem o máximo)",
    "eps": []
   },
+  "xp-barra-nivel": {
+   "texto": "A tabela de XP é por nível: a barra recomeça a cada nível e mostra \"XP: ganha / pedida\" só do próximo nível; o nível sobe quando a XP total chega à soma dos níveis até ele",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): PerkFactory$Perk.getXpForLevel (custo daquele nível), getTotalXpForLevel (soma de 1 a n) e IsoGameCharacter$XP.AddXP (compara com getTotalXpForLevel(nível + 1)) + arquivos do jogo B42.22 (Steam 26486631): media/lua/client/XpSystem/ISUI/ISSkillProgressBar.lua (getXpForLevel(level + 1)); texto: IGUI_XP_tooltipxp \"XP: %1 / %2\"",
+   "eps": []
+  },
   "xp-bonus-inicial": {
    "texto": "Velocidade de XP pelo bônus inicial (profissão + traços, fixado na criação): sem bônus ×0,25; bônus 1 ×1; 2 ×1,33; 3 ou mais ×1,66. A tela mostra +75%, +100% e +125%, mas a conta real é essa. Corrida sem bônus fica em ×1 (bônus 1 nela dá ×1,25); Força e Aptidão Física ficam sempre em ×1",
    "build": "B42.22",
    "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter$XP.AddXP (0.25, 1.25, 1.0, 1.33, 1.66), isSkillExcludedFromSpeedReduction (Sprinting, Fitness, Strength) e isSkillExcludedFromSpeedIncrease (Fitness, Strength); IsoGameCharacter.applyTraits (bônus = mín(3, nível inicial)) + media/lua/client/XpSystem/ISUI/ISSkillProgressBar.lua (updateTooltip: 75%, 100%, 125%)",
+   "eps": []
+  },
+  "xp-bonus-pesca-fontes": {
+   "texto": "Bônus de Pesca na criação do personagem: profissão Guia de Pesca (Pesca +3), traço Pescador (Pesca +1) e traço Ex-Escoteiro (Pesca +1)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo (Steam 26486631): characters/character_professions.txt e character_traits.txt + nomes PTBR UI.json (`referencias/dados-do-jogo/profissoes.md`, `tracos.md`)",
    "eps": []
   },
   "xp-corpo-a-corpo": {
@@ -6244,6 +6782,12 @@
    "fonte": "media/lua/server/XpSystem/XpUpdate.lua (strengthUpTimer e fitnessUpTimer: começam em −50000, −3000 por ganho, perda acima de 20000 a cada 1200, voltam a 0 acima de 31000; everyTenMinutes; checkForLosingLevel) + projectzomboid.jar B42.22 (Steam 26486631): LuaManager$GlobalObject.getLoosingXpTick (10) e getLoosingXpValue (−1)",
    "eps": []
   },
+  "xp-fisico-ponto-partida": {
+   "texto": "Quem começa no nível 5 de Força ou Aptidão Física já tem 37.500 de XP, 7,7% dos 487.500 do nível 10: faltam 450.000. O nível 6 sozinho pede 30.000, quase o total de uma habilidade comum do 0 ao 10 (32.775)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter.applyTraits (Fitness e Strength = 5; setXPToLevel põe a XP no mínimo do nível) + PerkFactory.AddPerk (1.500+3.000+6.000+9.000+18.000 = 37.500)",
+   "eps": []
+  },
   "xp-furtividade": {
    "texto": "Furtividade e Discrição só sobem andando agachado perto de zumbi que não te viu: a cada checagem de visão de um zumbi que falha, chance de 1 em 1.100 de +1 em cada uma. Sem zumbi por perto, ou se ele te vê, não sobe",
    "build": "B42.22",
@@ -6255,6 +6799,14 @@
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/radio/RadioData.xml (ChannelEntry Life and Living TV: codes COO+1, CRP+1, FIS+1, FOR+1, TRA+1, FRM+1, um ID por fala) + media/lua/shared/Translate/PTBR/RadioData.json + media/lua/shared/RadioCom/ISRadioInteractions.lua (50*_amount)",
    "eps": []
+  },
+  "xp-life-and-living-pesca": {
+   "texto": "Life and Living: as falas de Pesca passam só no começo do jogo, às 18h do dia 1 (5 falas) e às 18h do dia 3 (6 falas), e na madrugada do dia 1, de 0h às 6h (6 falas), que o início padrão (9h) já perdeu: 11 falas no início padrão. Às 6h passa Culinária (dias 1 a 9) e às 12h Carpintaria (dias 1 a 7), não Pesca. A grade não se repete e o canal acaba no dia 12; com \"Meses desde o Apocalipse\" acima de 0 não há essas falas",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/radio/RadioData.xml (ChannelEntry Life and Living TV, script main loopmin/loopmax 1: BroadcastEntry timestamp 0–360 dia 0 com 6 FIS+1, 1080–1410 dia 0 com 5 FIS+1, 3960–4290 dia 2 com 6 FIS+1; timestamp = minutos desde 0h do dia 0, o dia em que o jogo começa) + media/lua/shared/Sandbox/Apocalypse.lua (StartTime 2 = 9h, TimeSinceApo 1)",
+   "eps": [
+    "60"
+   ]
   },
   "xp-manutencao": {
    "texto": "Manutenção: cada acerto corpo a corpo com arma tem 50% de chance de dar 2 de XP; arma resistente dá menos (× 10 ÷ N quando \"quebra 1 em N\" passa de 10). Ex.: Faca de Cozinha (N 2) dá 2; Taco de Beisebol (20) 1; Machado de Bombeiro (35) 0,57; Pé de Cabra (70) 0,29. Empurrão e pisão não dão",
@@ -6278,6 +6830,12 @@
    "texto": "XP passiva ao se mover (no máximo 1 chance por segundo real em cada habilidade, de 1 em 20): correndo com fôlego acima do aviso, +1 de Aptidão Física e +1 de Corrida; andando com mais da metade do peso máximo, +2 de Força; mirando enquanto anda, +1 de Agilidade",
    "build": "B42.22",
    "fonte": "media/lua/server/XpSystem/XpUpdate.lua (onPlayerMove: checkInterval 1000, addXpChance 0.05; peso > 0,5 × máximo) + projectzomboid.jar B42.22 (Steam 26486631): IsoPlayer.isRandXp (System.currentTimeMillis + intervalo; ZombRand(1/chance) = 0)",
+   "eps": []
+  },
+  "xp-nivel-4-total": {
+   "texto": "Do nível 0 ao 4 de uma habilidade comum são 1.275 de XP: 75 + 150 + 300 + 750",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar PerkFactory.init (AddPerk 50, 100, 200, 500 × 1,5) + referencias/dados-do-jogo/xp-por-nivel.md (Soldagem, Mecânica, Costura)",
    "eps": []
   },
   "xp-pesca": {
@@ -6333,6 +6891,14 @@
    "build": "B42.22",
    "fonte": "media/lua/shared/Sandbox/Outbreak.lua e Apocalypse.lua (MultiplierConfig: Global, GlobalToggle e valor por habilidade) + projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter$XP.AddXP (xpMultiplierGlobalToggle, xpMultiplierGlobal ou opção da habilidade)",
    "eps": []
+  },
+  "xp-vhs-pesca": {
+   "texto": "Fitas VHS que ensinam Pesca (todas FIS+1, 50 de XP base por fala, regra `xp-midia`): \"VHS: Sobrevivência na Natureza EP01\" (4 falas, comum; ensina também a receita da vara), \"VHS: Sobrevivência na Natureza EP02\" (6 falas, comum) e \"VHS: Pesca Melhor com Jason Master\" (6 falas, rara; ensina fazer e consertar a vara). O item é \"VHS - Comercial\"",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/RecordedMedia/recorded_media.lua (Exposure Survival E1 l.5764, E2 l.5791, Better Fishing With Jason Master l.10108: codes FIS+1, spawning 0/0/2, RCP=MakeFishingRod/FixFishingRod) + Translate/PTBR/Recorded_Media.json (títulos) + Translate/PTBR/ItemName.json (Base.VHS_Retail) + scripts/generated/items/normal.txt (VHS_Retail, Icon Cassette3)",
+   "eps": [
+    "60"
+   ]
   },
   "zum-arrastar": {
    "texto": "Arrastar para o Chão (ligado no padrão): com 3 zumbis atacando você ao mesmo tempo (Força Normal ou Aleatória; Super-humana 2; Fraca 6) você é derrubado e morre na hora; não vale se estiver sentado no chão",
