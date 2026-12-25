@@ -26,18 +26,6 @@
    "vinheta": 0.42,
    "grao": 7
   },
-  "fogueira": {
-   "nome": "Fogueira",
-   "desc": "noite na mata com a fogueira como luz (curta Helicóptero v3): o noite com sombras um pouco levantadas e vinheta mais leve; v7: sombras e meios mais abertos (a luz da fogueira caiu com a distância: média 45 → padrão 55–85)",
-   "halo": 0.5,
-   "base": "0/0.03 0.15/0.3 0.4/0.63 0.75/0.9 1/0.97",
-   "cor": "rs=-0.04:bs=0.05:rm=-0.01:bm=0.01:rh=0.05:gh=0.02:bh=-0.03",
-   "sat": 0.8,
-   "contraste": 1.05,
-   "aberracao": 2,
-   "vinheta": 0.3,
-   "grao": 7
-  },
   "dia-quente": {
    "nome": "Dia quente",
    "desc": "dia aberto, calor do apocalipse: tons quentes e secos, contraste mais duro",
@@ -86,6 +74,30 @@
    "aberracao": 0,
    "vinheta": 0.25,
    "grao": 4
+  },
+  "noite-leve": {
+   "nome": "Noite leve",
+   "desc": "noite para filtro por take: azul leve nas sombras, halo nas luzes, sem vinheta (a vinheta e a luz no rosto vêm do filtro de cada take)",
+   "halo": 0.3,
+   "base": "0/0.02 0.25/0.26 0.5/0.53 0.8/0.83 1/0.98",
+   "cor": "rs=-0.02:bs=0.03:rh=0.03:gh=0.01:bh=-0.02",
+   "sat": 0.92,
+   "contraste": 1.02,
+   "aberracao": 1,
+   "vinheta": 0,
+   "grao": 6
+  },
+  "fogueira": {
+   "nome": "Fogueira",
+   "desc": "noite na mata com a fogueira como luz (curta Helicóptero v3): o noite com sombras um pouco levantadas e vinheta mais leve; v7: sombras e meios mais abertos (a luz da fogueira caiu com a distância: média 45 → padrão 55–85)",
+   "halo": 0.5,
+   "base": "0/0.03 0.15/0.3 0.4/0.63 0.75/0.9 1/0.97",
+   "cor": "rs=-0.04:bs=0.05:rm=-0.01:bm=0.01:rh=0.05:gh=0.02:bh=-0.03",
+   "sat": 0.8,
+   "contraste": 1.05,
+   "aberracao": 2,
+   "vinheta": 0.3,
+   "grao": 7
   },
   "esperanca": {
    "nome": "Esperança",

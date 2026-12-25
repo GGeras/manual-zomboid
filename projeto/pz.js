@@ -317,6 +317,8 @@ function clipPose(h, name, f, loop = true, up = null, mix = null) { let c = MODE
   // h.camadaUp = [clipe, quadro, loop, peso, regex dos ossos opcional] (13/12, ferro-velho rev. 9): tronco e braços puxados para outra animação por um PESO (0..1), por cima de
   // tudo, até da mistura de troca de trecho (o braço meio erguido não some quando o clipe troca)
   const cu = h.camadaUp && h.camadaUp[3] > 0 && MODELS.clips[h.camadaUp[0]], fcu = cu ? frameOf(cu, h.camadaUp[1], h.camadaUp[2] !== false) : 0;
+  // h.camadaUp0 (19/12, curta Câmbio): mesma forma, aplicada ANTES da camadaUp (ex.: comer no espeto por baixo, o rádio à boca por cima quando fala)
+  const cu0 = h.camadaUp0 && h.camadaUp0[3] > 0 && MODELS.clips[h.camadaUp0[0]], fcu0 = cu0 ? frameOf(cu0, h.camadaUp0[1], h.camadaUp0[2] !== false) : 0;
   const UP = h.pz.tronco || UPPER;   // h.pz.tronco (13/12): regex própria dos ossos que seguem o clipe de cima (ex.: a coluna toda)
   const upRe = up && up[3] ? (_upRe[up[3]] || (_upRe[up[3]] = new RegExp(up[3]))) : UP, upW = up && up[4] != null ? Math.max(0, Math.min(1, up[4])) : 1;
   for (const b of h.pz.order) { const two = c2 && upW > 0 && upRe.test(b.name), d = (two ? c2 : c).b[b.name], par = b.parent; const ff = two ? f2 : f, i0 = Math.floor(ff), k = ff - i0;
@@ -338,6 +340,7 @@ function clipPose(h, name, f, loop = true, up = null, mix = null) { let c = MODE
       if (tem && b.name === 'Bip01' && !mu && !mix[5]) { const dm = cm.b.Bip01; if ((AJUSTE_CLIP[mix[0]] || {}).raiz) { _pm.x -= dm.t[0]; _pm.y -= dm.t[1]; } else { _pm.x = 0; _pm.y = 0; } }
       b.quaternion.slerp(_qm, wm); if (tem) b.position.lerp(_pm, wm);
       if (mix[5] && b.name === 'Bip01') { b.position.x = 0; b.position.y = 0; } }   // mix[5] = no lugar (EP24 v8)
+    if (cu0 && (h.camadaUp0[4] || UP).test(b.name) && cu0.b[b.name]) { sample(cu0.b[b.name], fcu0, _qm, _pm); b.quaternion.slerp(_qm, Math.min(1, h.camadaUp0[3])); }
     if (cu && (h.camadaUp[4] || UP).test(b.name) && cu.b[b.name]) { sample(cu.b[b.name], fcu, _qm, _pm); b.quaternion.slerp(_qm, Math.min(1, h.camadaUp[3])); }
     // h.camadas = [[clipe, quadro, loop, peso, regex dos ossos|null], ...] (22/12, junto() do kit): várias animações por cima, cada uma na sua parte do corpo
     if (h.camadas) for (const m of h.camadas) { const cc = MODELS.clips[m[0]]; if (cc && m[3] > 0 && cc.b[b.name] && (m[4] || UP).test(b.name)) { sample(cc.b[b.name], frameOf(cc, m[1], m[2] !== false), _qm, _pm); b.quaternion.slerp(_qm, Math.min(1, m[3])); } }   // camadaUp[4] (18/12, EP58): regex própria (ex.: /Neck|Head/ = "não" só com a cabeça)

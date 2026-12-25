@@ -35,7 +35,8 @@ def grade(nome, tag=''):
     if L['sat'] != 1 or L['contraste'] != 1: f.append(f"eq=saturation={L['sat']}:contrast={L['contraste']}")
     if L.get('extra'): f.append(L['extra'])
     if L['aberracao']: f.append(f"rgbashift=rh=-{L['aberracao']}:bh={L['aberracao']}")
-    f += [f"vignette=angle={L['vinheta']}", CELULAR, "eq=saturation=1.08", f"noise=alls={L['grao']}:allf=t+u", "unsharp=5:5:0.35", "format=yuv420p"]
+    if L['vinheta']: f.append(f"vignette=angle={L['vinheta']}")
+    f += [CELULAR, "eq=saturation=1.08", f"noise=alls={L['grao']}:allf=t+u", "unsharp=5:5:0.35", "format=yuv420p"]
     return ','.join(f)
 
 def grafo(trechos):
@@ -68,10 +69,46 @@ def trechos_do_plano(plano, look0):
 
 GRADE = grade('chuva-fria')
 
+def filtros_take(P, fps, H):
+    """Filtro por take (Bruno 19/12: cada take com o seu, feito para o ângulo; nunca apagar o ponto onde o olho está).
+    Plano: "filtros": {nome: {...}} e em cada plano "filtro": {"nome": ..., campos que trocam}. Campos (todos opcionais):
+      foco  [[x, y], ...] ponto do olhar na tela (0–1, de cima à esquerda), anda pelos pontos ao longo do take (rosto medido no navegador)
+      raio  tamanho da área do foco (fração da altura; .28)    luz    quanto o foco sobe (.0–.35; ganho suave, sem estourar)
+      vinheta  quanto as bordas LONGE do foco descem (.0–.4)   expo   ganho geral (1)
+      rgb   ganho por canal [r, g, b] (cor do take)             sat    saturação (1)        sombra  levanta o preto (0–.05)
+    Troca seca no corte (quadro do corte de cada plano)."""
+    PL = P.get('planos', [])
+    if not any('filtro' in p for p in PL): return None
+    QF = lambda s: round((s + .3) * 30) - 3
+    CUTS = [QF(p['t']) / 30 for p in PL] + [QF(P.get('fim', PL[-1]['t'] + 5)) / 30 + 9]
+    BASE = {'foco': [[.5, .4]], 'raio': .28, 'luz': .0, 'vinheta': .0, 'expo': 1., 'rgb': [1, 1, 1], 'sat': 1., 'sombra': 0.}
+    F = [{**BASE, **P.get('filtros', {}).get(p.get('filtro', {}).get('nome'), {}), **p.get('filtro', {})} for p in PL]
+    cache = {}
+    def grade_take(t, im):
+        i = max(0, sum(1 for c in CUTS[:-1] if c <= t) - 1); f = F[i]; h, w = im.shape[:2]
+        u = min(1., max(0., (t - CUTS[i]) / max(.01, CUTS[i + 1] - CUTS[i]))); u = u * u * (3 - 2 * u)
+        fo = f['foco']; k = u * (len(fo) - 1); a = int(min(len(fo) - 2, k)) if len(fo) > 1 else 0
+        fx, fy = (fo[0] if len(fo) == 1 else [fo[a][j] + (fo[a + 1][j] - fo[a][j]) * (k - a) for j in (0, 1)])
+        if (h, w) not in cache:
+            yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); cache[(h, w)] = (xx / h, yy / h)
+        X, Y = cache[(h, w)]
+        d = np.sqrt((X - fx * w / h) ** 2 + (Y - fy) ** 2)
+        ss = lambda e0, e1, x: (lambda v: v * v * (3 - 2 * v))(np.clip((x - e0) / (e1 - e0), 0, 1))
+        r = f['raio']
+        g = f['expo'] * (1 + f['luz'] * (1 - ss(r * .5, r * 2.2, d))) * (1 - f['vinheta'] * ss(r * 1.5, r * 1.5 + .6, d))
+        if f['sat'] != 1:
+            y = im @ np.array([.299, .587, .114], np.float32); im = y[..., None] + (im - y[..., None]) * f['sat']
+        im = im * g[..., None] * np.array(f['rgb'], np.float32)
+        hi = 235.; im = np.where(im > hi, hi + (im - hi) * .35, im)            # joelho: o foco sobe sem estourar
+        if f['sombra']: im = im + f['sombra'] * 255 * (1 - np.clip(im, 0, 255) / 255)
+        return im
+    return grade_take
+
 def efeitos(plano, fps, H):
     """função (n, quadro float32) -> quadro, com os efeitos do plano; None se o plano não tem efeitos."""
     P = json.load(open(plano, encoding='utf-8')); E = [e for e in P.get('efeitos', []) if 'tipo' in e]
-    if not E: return None
+    FT = filtros_take(P, fps, H)
+    if not E and not FT: return None
     QF = lambda s: round((s + .3) * 30) - 3                       # tempo do plano -> quadro de 30 fps (ep-core); vídeo = quadro / 30
     sm = lambda u: (lambda v: v * v * (3 - 2 * v))(min(1., max(0., u)))
     TOM = [(QF(e['de']) / 30, QF(e['ate']) / 30, np.array(e['rgb'], np.float32), e.get('sat', 1.), e.get('rampa', .5)) for e in E if e['tipo'] == 'tom']
@@ -95,6 +132,7 @@ def efeitos(plano, fps, H):
             d = t - th
             if 0 <= d < .25:
                 A = F * px * np.exp(-d / .07); dx += A * np.cos(d * 95); dy += A * .7 * np.sin(d * 71 + 1)
+        if FT: im = FT(t, im)
         dx, dy = int(round(dx)), int(round(dy))
         if dx or dy:                                               # desloca e repete a borda (sem faixa preta)
             im = np.roll(im, (dy, dx), (0, 1))
@@ -103,7 +141,7 @@ def efeitos(plano, fps, H):
             if dy > 0: im[:dy] = im[dy:dy + 1]
             if dy < 0: im[dy:] = im[dy - 1:dy]
         return im
-    print(f'efeitos: {len(TOM)} tons, {len(HITS)} tremores')
+    print(f'efeitos: {len(TOM)} tons, {len(HITS)} tremores, filtro por take: {"sim" if FT else "não"}')
     return fx   # compatível com quem importava GRADE
 
 def main():

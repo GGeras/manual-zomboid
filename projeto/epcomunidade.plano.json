@@ -1,0 +1,795 @@
+{
+ "id": "comunidade",
+ "titulo": "Ninguém viu você morrer",
+ "roteiro": "roteiros/curta-comunidade.md",
+ "fps": 15,
+ "look": "por-do-sol",
+ "fim": 39.6,
+ "saida": "comunidade",
+ "html": "epcomunidade.html",
+ "trilha": "epcomunidade.sfx.py",
+ "audio": "out/comunidade-sfx.wav",
+ "logo_fim": true,
+ "vozes": {
+  "a": {
+   "estilo": "firme",
+   "arquivo": "out/comunidade-voz/{id}.wav",
+   "tom": "rascunho Piper (cinema/voz.py); definitiva ElevenLabs Jhony Tygas em audio/comunidade/<id>.mp3"
+  }
+ },
+ "planos": [
+  {
+   "t": 0.0,
+   "cen": [
+    23.6,
+    27.4,
+    345
+   ],
+   "fala": "c01",
+   "nota": "gancho: fecha nele, quadro torto que endireita; 'ninguém ficou sabendo' = dá de ombros",
+   "camera": "frente",
+   "dist": [
+    3.2,
+    1.5
+   ],
+   "altura": 1.4,
+   "alvoY": 1.45,
+   "lado": 0.2,
+   "lente": [
+    26,
+    38
+   ],
+   "curva": "sai",
+   "giro": [
+    -0.16,
+    0.02
+   ]
+  },
+  {
+   "t": 3.5,
+   "cen": [
+    23.6,
+    27.4,
+    345
+   ],
+   "fala": "c02",
+   "nota": "'Isso acaba hoje': zoom de soco no rosto",
+   "camera": "rosto",
+   "dist": [
+    1.5,
+    1.15
+   ],
+   "lente": [
+    38,
+    30
+   ],
+   "curva": "sai"
+  },
+  {
+   "t": 4.55,
+   "cen": [
+    16,
+    16,
+    60
+   ],
+   "marca": "cai",
+   "nota": "o telão cai do céu atrás dele e quica (contra-plongée aberto)",
+   "camera": "frente",
+   "dist": [
+    5.4,
+    5.0
+   ],
+   "altura": 0.45,
+   "alvoY": [
+    1.3,
+    1.6
+   ],
+   "lado": 0.1,
+   "foco": "meio",
+   "lente": 40,
+   "tela": [
+    "com-como-morri",
+    0,
+    0
+   ]
+  },
+  {
+   "t": 5.35,
+   "cen": [
+    26,
+    16.5,
+    330
+   ],
+   "fala": "c03",
+   "nota": "ele vira para o telão (lookright); o telão mostra a Comunidade",
+   "camera": "fixo",
+   "olho": [
+    -0.1,
+    1.45,
+    4.6
+   ],
+   "olho2": [
+    0.1,
+    1.5,
+    4.0
+   ],
+   "alvoY": 1.5,
+   "foco": "meio",
+   "lente": 40,
+   "tela": [
+    "com-como-morri",
+    0,
+    0
+   ]
+  },
+  {
+   "t": 9.8,
+   "cen": [
+    26,
+    16.5,
+    330
+   ],
+   "marca": "comomorri",
+   "nota": "close no telão: card 'Como morri' acende (destaque A)",
+   "camera": "fixo",
+   "olho": [
+    0.0,
+    2.45,
+    0.5
+   ],
+   "olho2": [
+    -0.02,
+    2.45,
+    0.3
+   ],
+   "alvoY": 2.4,
+   "foco": "telao",
+   "lente": 40,
+   "tela": [
+    "com-como-morri",
+    0,
+    0
+   ],
+   "realce": [
+    262,
+    452
+   ]
+  },
+  {
+   "t": 11.3,
+   "cen": [
+    20,
+    12.5,
+    0
+   ],
+   "fala": "c04",
+   "nota": "lê/escreve na prancheta (s_read): o post",
+   "camera": "frente",
+   "dist": [
+    2.4,
+    2.1
+   ],
+   "altura": 1.2,
+   "alvoY": 1.25,
+   "lado": 0.35,
+   "lente": 40,
+   "tela": [
+    "comunidade",
+    0,
+    600
+   ]
+  },
+  {
+   "t": 13.65,
+   "cen": [
+    25,
+    16,
+    180
+   ],
+   "fala": "c05",
+   "nota": "o zumbi 'amigo' entra e para do lado; joinha no 'Brabo'",
+   "camera": "fixo",
+   "olho": [
+    1.0,
+    1.45,
+    4.4
+   ],
+   "olho2": [
+    0.95,
+    1.45,
+    4.1
+   ],
+   "alvoY": 1.2,
+   "foco": "zumbi",
+   "lente": 40,
+   "tela": [
+    "comunidade",
+    600,
+    900
+   ]
+  },
+  {
+   "t": 16.1,
+   "cen": [
+    20,
+    12.5,
+    330
+   ],
+   "fala": "c06",
+   "nota": "'Travou?' dá de ombros (rosto)",
+   "camera": "rosto",
+   "dist": [
+    1.55,
+    1.3
+   ],
+   "lente": 38
+  },
+  {
+   "t": 17.75,
+   "cen": [
+    20,
+    12.5,
+    330
+   ],
+   "marca": "duvida",
+   "nota": "telão: categoria Dúvida",
+   "camera": "fixo",
+   "olho": [
+    0.0,
+    2.45,
+    0.5
+   ],
+   "olho2": [
+    -0.02,
+    2.45,
+    0.3
+   ],
+   "alvoY": 2.4,
+   "foco": "telao",
+   "lente": 40,
+   "tela": [
+    "com-duvida",
+    0,
+    0
+   ],
+   "realce": [
+    258,
+    488
+   ]
+  },
+  {
+   "t": 19.3,
+   "cen": [
+    10,
+    15.5,
+    180
+   ],
+   "fala": "c07",
+   "nota": "'Quem resolver': concorda (emoteyes); telão com 'O autor marca a melhor resposta'",
+   "camera": "frente",
+   "dist": [
+    3.4,
+    3.0
+   ],
+   "altura": 1.2,
+   "alvoY": 1.4,
+   "lado": -0.3,
+   "foco": "meio",
+   "lente": 40,
+   "tela": [
+    "com-duvida",
+    0,
+    0
+   ],
+   "realce": [
+    362,
+    430
+   ]
+  },
+  {
+   "t": 22.3,
+   "cen": [
+    10,
+    15.5,
+    200
+   ],
+   "fala": "c08",
+   "nota": "'Responderam?' olha pra cima; 'o sino avisa': toca o sino do jogo",
+   "camera": "frente",
+   "dist": [
+    2.5,
+    2.2
+   ],
+   "altura": 1.3,
+   "alvoY": 1.4,
+   "lado": 0.3,
+   "lente": 40
+  },
+  {
+   "t": 25.25,
+   "cen": [
+    31,
+    22,
+    315
+   ],
+   "fala": "c09",
+   "nota": "'Quer grupo?': o zumbi chega mais perto; ele nega",
+   "camera": "fixo",
+   "olho": [
+    1.1,
+    1.5,
+    4.0
+   ],
+   "olho2": [
+    1.0,
+    1.5,
+    3.6
+   ],
+   "alvoY": 1.3,
+   "foco": "zumbi",
+   "lente": 40,
+   "tela": [
+    "com-multiplayer",
+    0,
+    0
+   ],
+   "realce": [
+    258,
+    550
+   ]
+  },
+  {
+   "t": 28.35,
+   "cen": [
+    31,
+    16.5,
+    0
+   ],
+   "fala": "c10",
+   "nota": "joinha pra baixo → a tela quebra (o vídeo 'pune') → joinha no 'Só Brabo'",
+   "camera": "frente",
+   "dist": [
+    2.6,
+    2.2
+   ],
+   "altura": 1.35,
+   "alvoY": 1.4,
+   "lado": 0.2,
+   "lente": 38
+  },
+  {
+   "t": 31.55,
+   "cen": [
+    36,
+    28,
+    315
+   ],
+   "fala": "c11",
+   "nota": "telão: perfil; ele aplaude",
+   "camera": "frente",
+   "dist": [
+    3.6,
+    3.2
+   ],
+   "altura": 1.1,
+   "alvoY": 1.5,
+   "lado": -0.2,
+   "foco": "meio",
+   "lente": 40,
+   "tela": [
+    "perfil",
+    0,
+    300
+   ]
+  },
+  {
+   "t": 35.05,
+   "cen": [
+    20,
+    3,
+    277
+   ],
+   "fala": "c12",
+   "nota": "fecho de frente pro pôr do sol: 'Manda' = acena; zoom de soco em 'primeiro'",
+   "camera": "rosto",
+   "dist": [
+    1.9,
+    1.2
+   ],
+   "lente": [
+    40,
+    32
+   ],
+   "curva": "sai",
+   "preto": 24
+  }
+ ],
+ "falas": [
+  {
+   "id": "c01",
+   "voz": "a",
+   "t": 0.3,
+   "texto": "Você morreu no dia 3. E ninguém ficou sabendo.",
+   "tts": "Você morreu no dia três. E ninguém ficou sabendo."
+  },
+  {
+   "id": "c02",
+   "voz": "a",
+   "t": 3.8,
+   "texto": "Isso acaba hoje."
+  },
+  {
+   "id": "c03",
+   "voz": "a",
+   "t": 5.65,
+   "texto": "Na Comunidade do manualzomboid.site tem uma categoria só pra isso: Como morri.",
+   "tts": "Na Comunidade do manual zômboid ponto saite, tem uma categoria só pra isso: Como morri.",
+   "partes": [
+    [
+     "Na Comunidade do manualzomboid.site",
+     0
+    ],
+    [
+     "tem uma categoria só pra isso:",
+     2.6
+    ],
+    [
+     "Como morri.",
+     4.75,
+     "forte"
+    ]
+   ]
+  },
+  {
+   "id": "c04",
+   "voz": "a",
+   "t": 11.6,
+   "texto": "Cola o print, conta a desgraça...",
+   "tts": "Cola o print, conta a desgraça."
+  },
+  {
+   "id": "c05",
+   "voz": "a",
+   "t": 13.95,
+   "texto": "...e a galera dá Brabo.",
+   "tts": "E a galera dá brabo.",
+   "partes": [
+    [
+     "...e a galera dá",
+     0
+    ],
+    [
+     "Brabo.",
+     1.6,
+     "forte"
+    ]
+   ]
+  },
+  {
+   "id": "c06",
+   "voz": "a",
+   "t": 16.4,
+   "texto": "Travou em alguma coisa? Posta em Dúvida."
+  },
+  {
+   "id": "c07",
+   "voz": "a",
+   "t": 19.6,
+   "texto": "Quem resolver ganha a melhor resposta."
+  },
+  {
+   "id": "c08",
+   "voz": "a",
+   "t": 22.6,
+   "texto": "Responderam seu tópico? O sino avisa."
+  },
+  {
+   "id": "c09",
+   "voz": "a",
+   "t": 25.55,
+   "texto": "Quer grupo? Tem Multiplayer, procuro grupo.",
+   "tts": "Quer grupo? Tem Multiplêier, procuro grupo."
+  },
+  {
+   "id": "c10",
+   "voz": "a",
+   "t": 28.65,
+   "texto": "E aqui não existe deslike. Só Brabo.",
+   "tts": "E aqui não existe deslaique. Só brabo.",
+   "partes": [
+    [
+     "E aqui não existe deslike.",
+     0
+    ],
+    [
+     "Só Brabo.",
+     2.05,
+     "forte"
+    ]
+   ]
+  },
+  {
+   "id": "c11",
+   "voz": "a",
+   "t": 31.85,
+   "texto": "Primeiro post já ganha o selo Sobrevivente.",
+   "tts": "Primeiro póst já ganha o selo Sobrevivente."
+  },
+  {
+   "id": "c12",
+   "voz": "a",
+   "t": 35.35,
+   "texto": "É de graça. Manda pra quem sempre morre primeiro."
+  }
+ ],
+ "luz": {
+  "_nota": "fim de tarde do ferro-velho (Jose 15/12), feito para o look por-do-sol. Guia: canal/especial-site-luz.md. Um plano pode ter o próprio \"luz\" só com o que muda",
+  "exposicao": 0.15,
+  "sol": {
+   "cor": "#ff8752",
+   "forca": 9,
+   "rumo": 262,
+   "altura": 22
+  },
+  "ceu": {
+   "cor": "#9496d8",
+   "chao": "#8a5248",
+   "forca": 2
+  },
+  "rosto": {
+   "cor": "#ff9f92",
+   "forca": 0.9,
+   "contraluz": 3
+  },
+  "recorte": {
+   "cor": "#ff7a35",
+   "forca": 16
+  },
+  "telao": {
+   "forca": 2.2
+  },
+  "nevoa": {
+   "sol": "#f5773c",
+   "sombra": "#8c5f86",
+   "de": 16,
+   "ate": 95
+  },
+  "sombra": {
+   "mapa": 4096,
+   "alcance": 20,
+   "maciez": 4
+  }
+ },
+ "legenda": {
+  "estilo": "linha",
+  "forte": {
+   "_nota": "mesma legenda v7 do curta-site (série); destaques que no roteiro eram modal entram no telão (realce) e aqui: no vídeo 3D a única camada 2D é a legenda (canal/video3d-pontos.json, camada_2d)",
+   "fs": 92,
+   "bord": 7,
+   "larg": 680,
+   "textos": [
+    {
+     "texto": "Até 10 imagens por post",
+     "de": 12.6,
+     "ate": 14.0,
+     "x": 540,
+     "y": 520,
+     "fs": 60,
+     "larg": 700,
+     "alfa": "&H20&"
+    },
+    {
+     "texto": "Melhor resposta ✔",
+     "de": 20.9,
+     "ate": 22.4,
+     "x": 540,
+     "y": 520,
+     "fs": 60,
+     "larg": 700,
+     "alfa": "&H20&"
+    },
+    {
+     "texto": "Selo Sobrevivente: 1º post",
+     "de": 33.2,
+     "ate": 35.1,
+     "x": 540,
+     "y": 520,
+     "fs": 60,
+     "larg": 700,
+     "alfa": "&H20&"
+    }
+   ]
+  }
+ },
+ "telao": {
+  "_nota": "cinema/telao.js; telas de ferramentas/destaques/site.mjs --longa (categorias: a tela do celular, a página cabe nela) (site no ar, 18/12, sem usuário de terceiro); tela = [nome, y0, y1] px da imagem (780 de largura); realce = [y0, y1] faixa contornada (destaque no lugar do modal)",
+  "desce": 4.7,
+  "pousa": 5.25,
+  "pos": [
+   -0.5,
+   -1.1
+  ],
+  "giro": 0.32,
+  "largura": 1.25
+ },
+ "atuacao": {
+  "_nota": "personagem: [t (s), clipe, repete?, mistura (quadros)]; clipe que não repete volta sozinho ao s_idle. Mão: [objeto, mão, de, até]",
+  "clipes": [
+   [
+    0,
+    "s_idle",
+    true,
+    0
+   ],
+   [
+    2.0,
+    "s_emoteundecided",
+    false,
+    6
+   ],
+   [
+    5.3,
+    "s_lookright",
+    false,
+    8
+   ],
+   [
+    9.8,
+    "s_idle",
+    true,
+    8
+   ],
+   [
+    11.55,
+    "s_read",
+    true,
+    8
+   ],
+   [
+    13.95,
+    "s_idle",
+    true,
+    8
+   ],
+   [
+    15.35,
+    "s_thumbsup",
+    false,
+    5
+   ],
+   [
+    16.45,
+    "s_emoteshrug",
+    false,
+    6
+   ],
+   [
+    19.95,
+    "s_emoteyes",
+    false,
+    6
+   ],
+   [
+    22.6,
+    "s_lookup",
+    false,
+    8
+   ],
+   [
+    24.05,
+    "s_emotewavehi",
+    false,
+    6
+   ],
+   [
+    26.8,
+    "s_emoteno",
+    false,
+    6
+   ],
+   [
+    29.0,
+    "s_emotethumbsdown",
+    false,
+    6
+   ],
+   [
+    30.75,
+    "s_thumbsup",
+    false,
+    5
+   ],
+   [
+    33.35,
+    "s_emoteclap",
+    false,
+    6
+   ],
+   [
+    36.4,
+    "s_emotewavehi",
+    false,
+    6
+   ]
+  ],
+  "mao": [
+   [
+    "clipboard",
+    "L",
+    11.5,
+    13.95
+   ],
+   [
+    "bell",
+    "L",
+    24.0,
+    25.8
+   ]
+  ],
+  "zumbi": {
+   "_nota": "zumbi.03 do jogo: [t, x, z, ry, clipe]; entre dois pontos anda (z_walk) se a posição muda, senão fica no clipe",
+   "pontos": [
+    [
+     13.5,
+     3.6,
+     0.15,
+     -1.57,
+     "z_walk"
+    ],
+    [
+     14.95,
+     1.35,
+     0.12,
+     -1.2,
+     "z_walk"
+    ],
+    [
+     15.1,
+     1.35,
+     0.12,
+     -0.5,
+     "z_idle"
+    ],
+    [
+     26.0,
+     1.35,
+     0.12,
+     -1.2,
+     "z_walk"
+    ],
+    [
+     26.75,
+     1.0,
+     0.1,
+     -1.3,
+     "z_walk"
+    ],
+    [
+     26.9,
+     1.0,
+     0.1,
+     -0.6,
+     "z_idle"
+    ]
+   ]
+  },
+  "efeitos": {
+   "brabo": [
+    15.72,
+    31.05
+   ],
+   "quebra": 30.1,
+   "sino": [
+    24.45,
+    24.95,
+    25.4
+   ],
+   "tum": [
+    2.85,
+    10.5,
+    21.2
+   ]
+  }
+ },
+ "_fps": "rascunho a 15 fps (render a 30); final: 30"
+}

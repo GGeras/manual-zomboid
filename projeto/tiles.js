@@ -251,7 +251,7 @@ export function cena(x0, z0) {
       project(g, name); return put(new THREE.Mesh(g, mat(name, o)), i, j, o.y || 0, name); },
     // objeto: caixa com o sprite projetado; w/d = base (1 = ladrilho inteiro), dx/dz = deslocamento da base dentro do ladrilho
     // o.yb: peça presa na parede (armário de cima), em px do desenho acima do chão: a caixa começa nessa altura e a textura cai no lugar certo
-    obj(name, i, j, o = {}) { if ((o.m3d ?? (window.EP && window.EP.m3d)) && !FP) { const g3 = m3dGrupo(name, o); if (g3) { put(g3, i, j, 0, name); if (o.dy) g3.position.y = o.dy; OBJS.push([name, i, j]); return g3; } }   // m3d: modelo 3D (pipeline/pz/moveis3d.py); sem modelo = caixa projetada if (FP && /^(f_|e_|d_|vegetation_|lighting_outdoor)/.test(name)) return C.placa(name, i, j, o);   // 1ª pessoa: arbusto e poste em pé (a caixa virava um cubo pintado)
+    obj(name, i, j, o = {}) { if ((o.m3d ?? (window.EP && window.EP.m3d)) && (!FP || (window.EP && window.EP.m3dFP))) { const g3 = m3dGrupo(name, o); if (g3) { put(g3, i, j, 0, name); if (o.dy) g3.position.y = o.dy; OBJS.push([name, i, j]); return g3; } }   // m3d: modelo 3D (pipeline/pz/moveis3d.py); sem modelo = caixa projetada if (FP && /^(f_|e_|d_|vegetation_|lighting_outdoor)/.test(name)) return C.placa(name, i, j, o);   // 1ª pessoa: arbusto e poste em pé (a caixa virava um cubo pintado)
       const GJ = !o.semJogo && geoJogo(name);
       if (GJ) {   // kit (21/12): a caixa e o tampo do jogo (tileGeometry); o desenho inteiro dobrado atrás da caixa; o.dy continua (objeto sobre outro móvel)
         const g = caixaJogo(GJ, x => project(x, name)); if (o.dy) g.translate(0, o.dy, 0);

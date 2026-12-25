@@ -21,13 +21,17 @@ export const TELAS = {
   chat: ['/comunidade/chat?sala=jogar-junto', 0],
   guias: ['/guias', 0],
   perfil: ['/comunidade/u/manualzomboid', 0],
+  // especial da Comunidade (roteiros/curta-comunidade.md)
+  'com-como-morri': ['/comunidade/c/como-morri', 0],
+  'com-duvida': ['/comunidade/c/duvida', 0],
+  'com-multiplayer': ['/comunidade/c/multiplayer', 0],
 };
 
 const LONGA = process.argv.includes('--longa'), OUT_LONGA = path.join(RAIZ, 'projeto', 'assets', 'site');
 if (LONGA) fs.mkdirSync(OUT_LONGA, { recursive: true });
 const pedidos = process.argv.slice(2).filter((a) => TELAS[a]);
 const nomes = pedidos.length ? pedidos : Object.keys(TELAS);
-const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'pt-BR', reducedMotion: 'no-preference' });
 for (const nome of nomes) {
   const [rota, rolar] = TELAS[nome];
