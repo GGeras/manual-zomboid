@@ -85,6 +85,7 @@ Ler este arquivo, `README.md` e `COLABORACAO.md` antes de trabalhar.
 | `referencias/` | prints de telas, marca, fichas de modelos, capas |
 | `projeto/` | pipeline (Three.js + render) e assets do jogo. Guia: `projeto/README.md` |
 | `ferramentas/` | `instalar.bat`, `rodar.bat`, `env.sh`, `validar.py`, skill `motionmaxxing` |
+| `live/` | live no OBS: cenas, painel, comandos (`live/README.md`; teste: `node live/teste.mjs`) |
 | `videos/` | só a tabela de status; vídeo nunca entra no repo |
 
 ## 6. Produzir um vídeo

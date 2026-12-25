@@ -76,6 +76,32 @@ const AVULSOS = [['agora', 'AO VIVO', 'AGORA'], ['hoje', 'LIVE', 'HOJE']].map(([
     { fundo: ['61:1.6', 340, 880, 1.1, 840], t1, t2, seta: '↓ ASSISTA NA TWITCH', link: TWITCH, ligar: 'https://www.' + TWITCH },
   ] }));
 
+// YouTube (capa da live 16:9, post da Comunidade 1:1) e TikTok (9:16, sem figurinha de link: mostra o @).
+const FUNDO_LIVE = '61:1.6';
+AVULSOS.push({ id: 'live-tiktok', rotulo: '● PROJECT ZOMBOID', cor: C.vermelho, avulso: true,
+  css: '.sticker{height:0}.baixo{bottom:480px}.base{top:1470px}.url{font-size:68px}',
+  stories: [{ fundo: [FUNDO_LIVE, 340, 880, 1.1, 840], t1: 'AO VIVO', t2: 'AGORA', seta: '▶ NO YOUTUBE', link: '@manualzomboid' }] });
+// quadro do fundo com escala z e canto (x, y); o personagem fica em ~(340, 724..1180) do quadro 1080x1920
+const cartaz = (w, h, z, x, y, css, corpo) => (s) => `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${BASE_CSS}
+  html,body{width:${w}px;height:${h}px}
+  .cena{position:absolute;left:${x}px;top:${y}px;width:${1080 * z}px;height:${1920 * z}px}
+  .veu{position:absolute;inset:0}
+  .rot{position:absolute;font-family:'JetBrains Mono',monospace;font-weight:800;letter-spacing:4px;color:#fff;background:${C.sangue};padding:10px 22px;white-space:nowrap}
+  .tit{position:absolute;font-weight:900;letter-spacing:-4px;line-height:.95;text-shadow:0 8px 0 rgba(0,0,0,.6),0 0 40px rgba(0,0,0,.7)}
+  .l2{color:${C.vermelho}}
+  .marca{position:absolute}
+  ${css}</style></head><body><img class="cena" src="${FUNDO(s.fundo[0])}"><div class="veu"></div><div class="grao"></div>${corpo}</body></html>`;
+const TIT = '<div class="rot">● PROJECT ZOMBOID</div><div class="tit"><div>AO VIVO</div><div class="l2">AGORA</div></div>';
+AVULSOS.push({ id: 'live-yt-capa', avulso: true, tam: [1280, 720], stories: [{ fundo: [FUNDO_LIVE] }], html: cartaz(1280, 720, 1.15, 560, -780,
+  `.cena{-webkit-mask-image:linear-gradient(90deg,transparent,#000 26%);mask-image:linear-gradient(90deg,transparent,#000 26%)}
+  .rot{left:64px;top:70px;font-size:30px}.tit{left:56px;top:170px;font-size:150px}.l2{font-size:178px}.marca{left:60px;bottom:56px;width:390px}`,
+  `${TIT}<img class="marca" src="${LOGO_H}">`) });
+AVULSOS.push({ id: 'live-yt-post', avulso: true, tam: [1080, 1080], stories: [{ fundo: [FUNDO_LIVE] }], html: cartaz(1080, 1080, 1.15, 0, -450,
+  `.veu{background:linear-gradient(180deg,rgba(8,8,8,.95) 0%,rgba(8,8,8,.7) 24%,transparent 44%,transparent 72%,rgba(8,8,8,.94) 100%)}
+  .rot{left:50%;transform:translateX(-50%);top:50px;font-size:30px}.tit{left:0;right:0;top:128px;text-align:center;font-size:104px}.l2{font-size:156px}
+  .marca{left:50%;transform:translateX(-50%);bottom:40px;width:360px}`,
+  `${TIT}<img class="marca" src="${LOGO_H}">`) });
+
 // --- estilo ---
 const tint = (cor, a) => cor + Math.round(a * 255).toString(16).padStart(2, '0');
 const GRAO = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")`;
@@ -161,7 +187,7 @@ function storyHTML(d, s, i, n) {
   .seta{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:40px;letter-spacing:6px;color:${cor};text-shadow:0 2px 10px #000}
   .sticker{height:200px}
   .url{font-family:'JetBrains Mono',monospace;font-size:30px;color:#a89f90;white-space:nowrap;display:inline-block}
-  ${d.avulso ? `.l1{font-size:110px}.l2{font-size:170px}.url{font-size:48px;font-weight:800;color:${C.bege}}` : ''}
+  ${d.avulso ? `.l1{font-size:110px}.l2{font-size:170px}.url{font-size:48px;font-weight:800;color:${C.bege}}` : ''}${d.css || ''}
   .fone{position:absolute;left:240px;top:670px;width:600px;overflow:hidden;border-radius:46px;border:12px solid #0c0c0c;outline:3px solid ${tint(cor, .7)};box-shadow:0 40px 90px #000e,0 0 60px ${tint(cor, .25)};transform:rotate(-2.5deg)}
   .fone img{display:block;width:600px}
   .base{position:absolute;left:0;right:0;top:1610px;display:flex;justify-content:center}.base img{width:300px}
@@ -236,10 +262,12 @@ function pacote(v) {
   for (const d of lista) {
     const pasta = path.join(OUT, d.id);
     fs.rmSync(pasta, { recursive: true, force: true }); fs.mkdirSync(pasta, { recursive: true });
-    const jobs = [...(d.avulso ? [] : [['0-capa.png', capaHTML(d)]]), ...d.stories.map((s, i) => [`${i + 1}.png`, storyHTML(d, s, i, d.stories.length)])];
+    const jobs = [...(d.avulso ? [] : [['0-capa.png', capaHTML(d)]]), ...d.stories.map((s, i) => [`${i + 1}.png`, d.html ? d.html(s) : storyHTML(d, s, i, d.stories.length)])];
     for (const [nome, html] of jobs) {
       const tmp = path.join(pasta, '_tmp.html');
       fs.writeFileSync(tmp, html);
+      const [w, h] = d.tam || [1080, 1920];
+      await page.setViewportSize({ width: w, height: h });
       await page.goto('file://' + tmp);
       await page.evaluate(() => window.pronto || document.fonts.ready);
       await page.waitForFunction(() => [...document.images].every((im) => im.complete));
