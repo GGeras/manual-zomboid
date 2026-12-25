@@ -6,7 +6,7 @@ status: validado
 tomadas: aprovadas 24/12 (revisor)
 nicho: Interior da casa
 build: B42.22
-fatos: [est-estados, est-congela, est-descongela, est-idade-guardada, est-batata, comida-carne-bovina, ene-corte-luz, est-freezer-em-cima, movel-appliances-refrigeration-01-0]
+fatos: [est-estados, est-congela, est-descongela, est-idade-guardada, est-batata, comida-carne-bovina, ene-corte-luz, est-freezer-em-cima, movel-appliances-refrigeration-01-0, est-geladeira, est-cozinhar-idade, comp-podre, cocho-podre, comida-coxa-de-frango, comida-bacon, comida-presunto, comida-salame, comida-cebola, cons-vegetais, comida-lata-fechada, comida-macarrao, comida-manteiga-de-amendoim, ene-gerador-consumo, ene-gerador-falha]
 luz: tarde de verão na cozinha (14 h → 16 h 39); sol pela janela e luminária acesa até o corte de energia (T5); depois, só o sol
 estacao: verão
 acao: guardar e tirar carne do freezer (`Loot:high`), sem luta
@@ -102,6 +102,7 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | duração | 6,5 s | estimada; acertar pela voz |
 | som | `som.jogo_b42_object_container_fridge_transfer_items_01_ogg` a carne entra no freezer; `som.casa_e_construcao_fridgehum_ogg` a geladeira ligada zumbe | som só com causa |
 | modal | A · `Q.bloco` SEM ENERGIA: contador 0 → 40 CARNES em "quarenta" · PODRE em "apodrecem" · POUCO MAIS DE 4 DIAS em vermelho, em "pouco" | cada peça entra na sua palavra |
+| nota lateral | EM JOGO: cada carne 440 cal; cada uma tira 80 de fome; as 40, 17.600 cal | o que a voz não diz: `comida-carne-bovina`; 40 × 440 = 17.600 |
 | fato | `movel-appliances-refrigeration-01-0`, `comida-carne-bovina`, `est-descongela` | 20 de capacidade ÷ 0,5 por carne = 40; 1 h 30 para descongelar + 4 dias |
 | linha do tempo | 0–1,5 s: a câmera desce até o freezer cheio; 1,5 s: ele encaixa mais uma carne; 3,5 s: em "todas" se assusta com o tamanho da perda | a ação acompanha a fala |
 
@@ -126,6 +127,7 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | duração | 6 s | estimada; acertar pela voz |
 | som | `som.casa_e_construcao_fridgehum_ogg` a geladeira ligada zumbe | som só com causa |
 | modal | B · `Q.bloco` IDADE DA CARNE: FRESCO em "envelhece" → NÃO FRESCO em "Não" → PODRE em "Podre" | cada peça entra na sua palavra |
+| nota lateral | E A PODRE?: composteira vira composto; dar a animal, ele não come | o que a voz não diz: `comp-podre`, `cocho-podre` |
 | fato | `est-estados` | sem conta |
 | linha do tempo | 0–2 s: olha as três carnes; em "envelhece" toca a primeira; em "Podre" sente o cheiro da última e recua a cabeça | a ação acompanha a fala |
 
@@ -150,6 +152,7 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | duração | 6 s | estimada; acertar pela voz |
 | som | `som.casa_e_construcao_fridgehum_ogg` a geladeira ligada zumbe | som só com causa |
 | modal | B · `Q.bloco` CARNE FORA DA GELADEIRA: contador 0 → 2 DIAS FRESCA em "dois" · contador 2 → 4 DIAS PODRE em "quatro" | cada peça entra na sua palavra |
+| nota lateral | PODRE EM: coxa de frango 4 dias; bacon 5; presunto 10; salame 15 | o que a voz não diz: `comida-coxa-de-frango`, `comida-bacon`, `comida-presunto`, `comida-salame` |
 | fato | `comida-carne-bovina` | sem conta |
 | linha do tempo | 0–2 s: a mão vai até a carne fresca; em "Bovina" pega; em "quatro" nega com a cabeça, com a carne podre à vista | a ação acompanha a fala |
 
@@ -174,6 +177,7 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | duração | 5,8 s | estimada; acertar pela voz |
 | som | `som.jogo_b42_object_container_fridge_transfer_items_01_ogg` a carne entra no freezer; `som.casa_e_construcao_fridgehum_ogg` a geladeira ligada zumbe | som só com causa |
 | modal | B · `Q.bloco` ONDE GUARDAR: CARNE em "guarde" → FREEZER, PARTE DE CIMA em "freezer" | cada peça entra na sua palavra |
+| nota lateral | NA GELADEIRA: fresca 10 dias; podre em 20; sem energia, prazo normal | o que a voz não diz: `est-geladeira`; 2 ÷ 0,2 = 10 e 4 ÷ 0,2 = 20 |
 | fato | `est-freezer-em-cima` | sem conta |
 | linha do tempo | 0–2,5 s: chega com a carne na mão; em "freezer" encaixa a carne na parte de cima; a geladeira aparece inteira | a ação acompanha a fala |
 
@@ -198,6 +202,7 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | duração | 4,6 s | estimada; acertar pela voz |
 | som | `som.jogo_b42_object_container_fridge_door_close_01_ogg` ele fecha a porta do freezer; `som.casa_e_construcao_fridgehum_ogg` a geladeira ligada zumbe | som só com causa |
 | modal | B · `Q.bloco` NO FREEZER: contador 0 → 4 HORAS em "quatro" · CONGELADA, NÃO ENVELHECE em "congela" | cada peça entra na sua palavra |
+| nota lateral | ENVELHECE: na mesa normal; geladeira 5× mais lento | o que a voz não diz: `est-geladeira` |
 | fato | `est-congela` | sem conta |
 | linha do tempo | o ar frio escorre do freezer; em "quatro" empurra a porta e ela fecha; depois vira para a câmera | a ação acompanha a fala |
 
@@ -222,6 +227,7 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | duração | 6,4 s | estimada; acertar pela voz |
 | som | `som.casa_e_construcao_fridgehum_ogg` a geladeira zumbe até a energia cair em "acaba"; `som.casa_e_construcao_lightswitch_wav` a luminária se apaga quando a energia cai | som só com causa |
 | modal | B · `Q.bloco` CORTE DE ENERGIA: MODO DE JOGO, APOCALIPSE em "Apocalipse" · contador DO DIA 14 AO 30 em "catorze" | cada peça entra na sua palavra |
+| nota lateral | OUTROS MODOS: Extinção, mesmo prazo; Surto até 2 meses; Seis Meses Depois sem luz | o que a voz não diz: `ene-corte-luz` |
 | fato | `ene-corte-luz` | sem conta |
 | linha do tempo | em "energia" confere a porta com a mão, tudo ligado; em "acaba" a luminária e o zumbido morrem no mesmo quadro e ele se assusta | a ação acompanha a fala |
 
@@ -246,6 +252,7 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | duração | 5,8 s | estimada; acertar pela voz |
 | som | `som.jogo_b42_object_container_fridge_door_open_01_ogg` ele abre a porta do freezer; `som.jogo_b42_object_container_fridge_transfer_items_01_ogg` ele tira a carne do freezer; `som.ambiente_e_clima_ambientinsidewind_ogg` casa sem energia: só o vento lá fora | som só com causa |
 | modal | B · `Q.bloco` SEM ENERGIA: contador 0 → 1 h 30 em "uma" → VOLTA A ENVELHECER em "volta" | cada peça entra na sua palavra |
+| nota lateral | DESCONGELA EM: geladeira ligada 3 horas; lugar quente 15 min | o que a voz não diz: `est-descongela` |
 | fato | `est-descongela` | uma hora e meia = 1 h 30 |
 | linha do tempo | em "detalhe" abre o freezer escuro; em "descongela" tira uma carne, que pinga (acabamento) | a ação acompanha a fala |
 
@@ -270,6 +277,7 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | duração | 4,4 s | estimada; acertar pela voz |
 | som | `som.ambiente_e_clima_ambientinsidewind_ogg` casa sem energia: só o vento lá fora | som só com causa |
 | modal | A · `Q.bloco` A IDADE NÃO VOLTA: dois cartões sem seta · ANTES: NÃO FRESCO em "rejuvenesce" · DEPOIS: NÃO FRESCO em "ela" | cada peça entra na sua palavra |
+| nota lateral | E COZINHAR?: a carne mantém a idade; panela de macarrão, idade zera | o que a voz não diz: `est-cozinhar-idade` |
 | fato | `est-idade-guardada` | sem conta |
 | linha do tempo | em "não" nega com a cabeça; em "continua" toca a carne descongelada na bancada | a ação acompanha a fala |
 
@@ -294,6 +302,7 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | duração | 5,2 s | estimada; acertar pela voz |
 | som | `som.ambiente_e_clima_ambientinsidewind_ogg` casa sem energia: só o vento lá fora | som só com causa |
 | modal | B · `Q.bloco` COMO ENTROU NO FREEZER: dois lados · FRESCA, ATÉ 4 DIAS (verde) em "fresca" · QUASE PODRE, ESTRAGA ANTES (verde-mofo) em "quase" | cada peça entra na sua palavra |
+| nota lateral | PODRE EM: entrou com 1 dia, 3 dias; com 2 dias, 2 dias; com 3 dias, 1 dia | o que a voz não diz: `est-idade-guardada`, `comida-carne-bovina`; 4 − idade |
 | fato | `est-idade-guardada`, `comida-carne-bovina` | sem conta |
 | linha do tempo | em "fresca" toca a carne boa; em "estraga" a outra vira carne podre e ele reprova | a ação acompanha a fala |
 
@@ -318,6 +327,7 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | duração | 5,6 s | estimada; acertar pela voz |
 | som | `som.jogo_b42_object_container_fridge_door_open_01_ogg` ele abre a porta do freezer; `som.jogo_b42_object_container_fridge_transfer_items_01_ogg` ele tira a carne do freezer; `som.ambiente_e_clima_ambientinsidewind_ogg` casa sem energia: só o vento lá fora | som só com causa |
 | modal | B · `Q.bloco` CARNE NO FREEZER: SEM ENERGIA em "energia" → CARNE DO FREEZER, COMA PRIMEIRO em "coma" | cada peça entra na sua palavra |
+| nota lateral | GERADOR: liga o freezer; condição até 20%, pode pegar fogo | o que a voz não diz: `ene-gerador-consumo`, `ene-gerador-falha` |
 | fato | `est-idade-guardada` | sem conta |
 | linha do tempo | em "energia" abre o freezer; em "freezer" tira uma carne do freezer | a ação acompanha a fala |
 
@@ -342,6 +352,7 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | duração | 5,4 s | estimada; acertar pela voz |
 | som | `som.ambiente_e_clima_ambientinsidewind_ogg` casa sem energia: só o vento lá fora | som só com causa |
 | modal | B · `Q.bloco` BATATA FORA DA GELADEIRA: BATATA em "geladeira" · contador até 280 DIAS em "duzentos" | cada peça entra na sua palavra |
+| nota lateral | PODRE EM: repolho 4 dias; cenoura 8; tomate 12; cebola 28 | o que a voz não diz: `cons-vegetais`, `comida-cebola` |
 | fato | `est-batata` | sem conta |
 | linha do tempo | em "batata" solta a batata no caixote cheio; levanta e bate palmas em "duzentos" | a ação acompanha a fala |
 
@@ -366,6 +377,7 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | duração | 5 s | estimada; acertar pela voz |
 | som | `som.ambiente_e_clima_ambientinsidewind_ogg` casa sem energia: só o vento lá fora | som só com causa |
 | modal | B · `Q.bloco` ANTES DO CORTE DE ENERGIA: lista · CONGELE CARNE FRESCA em "congele" · GUARDE BATATA em "guarde" | cada peça entra na sua palavra |
+| nota lateral | NÃO ESTRAGA: lata fechada, macarrão, manteiga de amendoim | o que a voz não diz: `comida-lata-fechada`, `comida-macarrao`, `comida-manteiga-de-amendoim` |
 | fato | `est-idade-guardada`, `est-batata` | sem conta |
 | linha do tempo | 0–2 s: olha a carne e as batatas na mesa; em "guarde" faz sinal de positivo | a ação acompanha a fala |
 
@@ -390,6 +402,7 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | duração | 4 s | estimada; acertar pela voz |
 | som | `som.ambiente_e_clima_ambientinsidewind_ogg` casa sem energia: só o vento lá fora | som só com causa |
 | modal | C · `Q.bloco` CARNES PODRES: quatro carnes podres a partir de "perdeu" | cada peça entra na sua palavra |
+| nota lateral | PODRE EM: carne 4 dias; batata 280 dias; lata fechada nunca | o que a voz não diz: `comida-carne-bovina`, `est-batata`, `comida-lata-fechada` |
 | fato | `est-estados` | nenhum: pergunta |
 | linha do tempo | 0–2 s: vira para a câmera; em "Manda" acena, e a câmera sobe | a ação acompanha a fala |
 

@@ -106,7 +106,7 @@ const naEstante = ([u, m, x, z0, y, g]) => { const z = z0 - .3; /* a estante rec
 [['e0', 'jarfoodtomatoes_ground', 6.24, 19.0, T_EST, 20], ['e1', 'canclosedsoup', 6.24, 19.18, T_EST, 90], ['e2', 'specimen_octopus', 6.2, 19.42, T_EST, 90], ['e3', 'cookiejar', 6.16, 19.7, T_EST, 60], ['e4', 'canclosedcorn', 6.24, 19.92, T_EST, 120], ['e5', 'canclosedpeas', 6.24, 20.06, T_EST, 70], ['e6', 'jarfoodcarrots_ground', 6.24, 20.22, T_EST, 10], ['e7', 'cereal2', 5.96, 19.14, T_EST, 88], ['e8', 'cereal4', 5.96, 19.5, T_EST, 94], ['e9', 'whiskeybottle', 5.96, 20.04, T_EST, 0], ['e10', 'flour', 5.96, 20.3, T_EST, 80],
    ['e13', 'cooler_ground', 6.08, 19.78, T_BAIXO, 90], ['e14', 'trapmouse', 6.22, 20.22, T_BAIXO, 80], ['e15', 'canclosedchilli', 6.24, 20.42, T_BAIXO, 30],
   ['e16', 'plushabug', 6.18, 19.1, T_ALTO, 90], ['e17', 'hominid_skull', 6.12, 19.44, T_ALTO, 90], ['e18', 'specimen_butterflies', 6.0, 19.8, T_ALTO, 90], ['e19', 'megaphone', 6.12, 20.14, T_ALTO, 60], ['e20', 'saucepan_world', 6.1, 20.46, T_ALTO, 50]].forEach(naEstante);
-[['d_tabua', 'cuttingboard_wood_ground', 6.66, 16.96, T_BANC, 10], ['d_sal', 'salt', 7.42, 16.68, T_BANC, 30], ['d_pim', 'pepper', 7.54, 16.68, T_BANC, 10], ['d_azeite', 'oilolive_ground', 7.04, 16.68, T_BANC, 20], ['d_vinagre', 'vinegar', 7.18, 16.68, T_BANC, 50], ['d_caneca', 'mugblue', 6.16, 17.06, T_BANC, 140], ['d_radio', 'radioblue_ground', 8.12, 16.72, T_BANC, 10], ['d_guard', 'papernapkins_ground', 8.4, 16.7, T_BANC, 5], ['d_pote', 'jarfoodbellpeppers_ground', 7.88, 16.68, T_BANC, 0], ['d_pote2', 'jarfoodeggplants_ground', 7.72, 16.68, T_BANC, 40], ['d_pano', 'dishtowel', 7.84, 17.08, T_BANC, 5],
+[['d_tabua', 'cuttingboard_wood_ground', 6.8, 16.86, T_BANC, 10], ['d_sal', 'salt', 7.42, 16.68, T_BANC, 30], ['d_pim', 'pepper', 7.54, 16.68, T_BANC, 10], ['d_azeite', 'oilolive_ground', 7.04, 16.68, T_BANC, 20], ['d_vinagre', 'vinegar', 7.18, 16.68, T_BANC, 50], ['d_caneca', 'mugblue', 6.16, 17.06, T_BANC, 140], ['d_radio', 'radioblue_ground', 8.12, 16.72, T_BANC, 10], ['d_guard', 'papernapkins_ground', 8.4, 16.7, T_BANC, 5], ['d_pote', 'jarfoodbellpeppers_ground', 7.88, 16.68, T_BANC, 0], ['d_pote2', 'jarfoodeggplants_ground', 7.72, 16.68, T_BANC, 40], ['d_pano', 'dishtowel', 7.84, 17.08, T_BANC, 5],
   ['d_urso', 'toybear_crafted_cotton', 8.76, 16.86, T_GELA, 8], ['d_cereal', 'cereal', 9.28, 16.82, T_GELA, 12], ['d_lanche', 'lunchbox_ground', 9.02, 16.84, T_GELA, 0], ['d_ovos', 'eggcarton', 8.12, 17.07, T_BANC, 80], ['d_pao', 'bread', 8.66, 19.5, T_MESA, 80], ['d_timer', 'timer', 8.36, 16.88, T_BANC, 40], ['d_abac', 'pineapple_ground', 8.66, 19.98, T_MESA, 0],
   ['d_chaleira', 'kettleground', 11.95, 16.86, T_FOGAO, 200], ['d_copo', 'drinkingglass', 8.44, 19.76, T_MESA, 0], ['d_jogo', 'checkerboard_ground', 8.3, 19.46, T_MESA, 8], ['d_remedio', 'pillbottleground', 8.48, 20.12, T_MESA, 0], ['d_revista', 'magazine', 8.24, 20.12, T_MESA, 24], ['d_giz', 'crayons', 7.5, 19.5, T_MESA, 70],
   ['d_balde', 'bucket_ground', 6.35, 17.72, 0, 20], ['d_sacola', 'paperbag_ground', 12.05, 19.1, 0, 15], ['d_sementes', 'potatoseedbag_ground', 11.4, 17.9, 0, 40], ['d_bola', 'soccerball', 9.95, 19.35, 0, 0], ['d_brinq', 'walkietalkietoy', 9.5, 20.24, 0, 70], ['d_jornal', 'magazine', 10.3, 18.6, 0, 60], ['d_tigela', 'plate_ground', 10.95, 18.35, 0, 0], ['d_racao2', 'cancloseddogfood', 11.2, 18.6, 0, 30], ['d_lata', 'popcanredworld', 11.6, 19.5, 0, 0], ['d_racao', 'catfoodbag', 11.95, 18.3, 0, 80], ['d_barata', 'cockroach_ground', 10.2, 19.4, 0, 130]].forEach(([u, m, x, z, y, g]) => poeItem(u, m, x, z, y, g, { fixo: 1 }));
@@ -166,7 +166,7 @@ const TOMADAS = [
   // T2: pega a carne fresca; reprova a podre
   (lf, f, len, c) => { hora(14.2, 14.25); freezer(0, 1); const q = palavra(2, 'Bovina') + 4, ts = cabe(palavra(2, 'quatro') + 4, 's_emoteno', len, 1.1); cena(2, { menos: lf >= q ? ['m_fresca'] : [] });
     seq(lf, f, E_MESA, R_MESA, [PARADO, ...pega('Loot', q, BORDA('m_fresca', -.12, -.02), 'L'), [ts, 's_emoteno', { vel: 1.1, mis: 16 }]]); maos({}, [{ q, mao: 'L', pega: 'beef' }]);
-    camera(c, E_MESA.x + .45, E_MESA.z - .05, zoom(lf, len, FE * 1.08, FE * 1.05)); },
+    camera(c, E_MESA.x + .3, E_MESA.z + .1, zoom(lf, len, FE * 1.08, FE * 1.05)); },
   // T3: a carne vai para a parte de cima da geladeira
   (lf, f, len, c) => { hora(14.3, 14.35); freezer(ABERTA, 1); const q = palavra(3, 'freezer') + 4; cena(3, { menos: ['m_fresca'], carnes: lf >= q ? 15 : 14 });
     seq(lf, f, E_GEL, R_GEL, [PARADO, ...pega('Loot:high', q, A_FRE, 'L', { q0: 24, segura: 18 })]); olha(lf, E_GEL, [q]); maos({ L: 'beef' }, [{ q, mao: 'L', larga: 'beef' }]); som('object_container_fridge_transfer_items_01', { q, causa: 'S', motivo: 'a carne entra no freezer', db: -16 });
@@ -174,9 +174,9 @@ const TOMADAS = [
   // T4: fecha a porta do freezer e confirma
   (lf, f, len, c) => { hora(14.4, 14.45); const q = palavra(4, 'quatro') + 18, q2 = q + 16; const gp = 14 * (1 - sm((lf - q) / 16)); freezer(gp, 1); cena(4, { menos: ['m_fresca'] });
     seq(lf, f, E_GEL, lerp(R_GEL, FRENTE + .9, sm((lf - q - 26) / 34)), [PARADO, ...pega('Loot:high', q, naPorta(gp), 'L', { fica: 16, segura: 18 })]); maos({}); olha(lf, E_GEL, [q]); som('object_container_fridge_door_close_01', { q: q2 - 2, causa: 'S', motivo: 'a porta do freezer fecha', db: -14 });
-    camera(c, E_GEL.x + .3, E_GEL.z - .05, zoom(lf, len, FE * .95, FE * .92)); },
+    camera(c, E_GEL.x + .16, E_GEL.z + .09, zoom(lf, len, FE * .95, FE * .92)); },
   // T5: confere a geladeira com a mão; a energia acaba e ele se assusta
-  (lf, f, len, c) => { hora(14.5, 14.55); const q = palavra(5, 'acaba'), qm = palavra(5, 'energia') + 6; freezer(0, 1 - sm((lf - q) / 16)); cena(5, { menos: ['m_fresca'] }); zumbiFora(lf, 19.3, 14.6); const ts = cabe(q + 8, 's_emotespooked', len, 1.5);
+  (lf, f, len, c) => { hora(14.5, 14.55); const q = palavra(5, 'acaba'), qm = palavra(5, 'energia') + 6; freezer(0, 1 - sm((lf - q) / 16)); cena(5, { menos: ['m_fresca'] }); zumbiFora(lf, 18.55, 14.6); const ts = cabe(q + 8, 's_emotespooked', len, 1.5);
     seq(lf, f, E_GEL, lerp(R_GEL, FRENTE + .7, sm((lf - ts + 4) / 24)), [PARADO, ...pega('Loot', qm, A_GEL, 'L'), [ts, 's_emotespooked', { vel: 1.5, mis: 18 }]]); maos({}); olha(lf, E_GEL, [qm], [{ de: ts, ate: len + 20, cima: 18 }]); som('lightswitch', { q, causa: LUMI, motivo: 'a luminária se apaga quando a energia cai', db: -10 });
     camera(c, E_GEL.x - .55, E_GEL.z + .45, zoom(lf, len, FE * 2.54, FE * 2.48)); },
   // T6: uma hora e meia depois: a carne sai pingando
@@ -206,7 +206,7 @@ const TOMADAS = [
   // T12: pergunta e aceno; a câmera sobe
   (lf, f, len, c) => { hora(16.62, 16.65); freezer(0, 0); cena(12); zumbiFora(lf, 16.7, 20.6, 4.1); const tm = cabe(palavra(12, 'Manda') - 4, 's_emotewavehi', len);
     seq(lf, f, E_MESA, FRENTE + .3, [[-20, 's_idle', { loop: true }], [tm, 's_emotewavehi', { mis: 14 }]]); maos({}); if (lf >= tm) aceno();
-    const t0 = len - 90; camera(c, lerp(E_MESA.x + .4, E_MESA.x + 1.9, sm((lf - t0) / 60)), lerp(E_MESA.z - .02, E_MESA.z - .7, sm((lf - t0) / 60)), lf < t0 ? lerp(FE * 1.44, FE * 1.42, lf / t0) : lerp(FE * 1.42, AB * 1.35, sm((lf - t0) / 58))); },
+    const t0 = len - 90; camera(c, lerp(E_MESA.x + .4, E_MESA.x + 1.15, sm((lf - t0) / 60)), lerp(E_MESA.z - .02, E_MESA.z + .05, sm((lf - t0) / 60)), lf < t0 ? lerp(FE * 1.44, FE * 1.42, lf / t0) : lerp(FE * 1.42, AB * 1.35, sm((lf - t0) / 58))); },
 ];
 rodar(TOMADAS.map((fn, i) => (lf, f, len, c) => { ZB.g.visible = false; PINGA = null; MOFO = -1; FRIO = 0; cabeca([{ de: -99, ate: 9999, cima: 12 }], lf); fn(lf, f, len, c); KT = i; }), {
   antes: f => { ZB.g.visible = false; PINGA = null; MOFO = -1; FRIO = 0; energia(0); MAPA.atualizar?.(f); },

@@ -1,5 +1,6 @@
 // EP 66 — 40 carnes no freezer (B42.22). Roteiro: roteiros/ep66-comida-estragando.md (v2, 24/12).
 // Fatos (info-validada): est-estados, est-congela, est-descongela, est-idade-guardada, est-batata, comida-carne-bovina, ene-corte-luz, movel-appliances-refrigeration-01-0, est-freezer-em-cima.
+// Notas laterais: est-geladeira, est-cozinhar-idade, comp-podre, cocho-podre, comida-coxa-de-frango, comida-bacon, comida-presunto, comida-salame, comida-cebola, cons-vegetais, comida-lata-fechada, comida-macarrao, comida-manteiga-de-amendoim, ene-gerador-consumo, ene-gerador-falha.
 // Modais só pelo kit H.modal (Q.bloco): entram na palavra (PAL da voz) e saem quando a fala seguinte começa.
 const LAB = 'PROJECT ZOMBOID · <b>GELADEIRA</b>';
 const TXT = [
@@ -57,6 +58,23 @@ window.EP = {
     // o cabeçalho entra 4 quadros antes da 1ª peça
     const b = (k, h, linhas) => { const p = linhas[0], c0 = (p.cel || p.conta || p.muda || p.lados || p.lista || [p])[0]; if (c0.at > h.at + 4) h.at = c0.at - 4; else c0.at = h.at + 4; h.cresce = true; const id = Q.bloco(k, h, linhas); if (k + 1 < NF) esconde(id, fr(k + 1, 0)); return id; };
     const seta = (cor, at) => ({ s: '→', cor, at });
+
+    // notas laterais: o que a voz não diz (cocho, comp-podre, est-geladeira, ficha-comidas, ene-*); saem no corte
+    const nota = (k, titulo, cor, itens, at) => Q.notas(k, { titulo, cor, itens, at: at ?? ini(k) + 12, ate: k + 1 < NF ? fr(k + 1, 0) : null });
+    const FRI = 'ui-jogo/inventario/Container_Fridge';
+    nota(0, 'EM JOGO', R, [[C, 'CADA CARNE', '440 CAL', B], ['Status_Hunger', 'CADA UMA', 'TIRA 80 DE FOME', V], [C, 'AS 40', '17.600 CAL', R]], na(0, 'energia'));
+    nota(1, 'E A PODRE?', X, [['ui-jogo/inventario/Container_Composter', 'COMPOSTEIRA', 'VIRA COMPOSTO', V], [CP, 'DAR A ANIMAL', 'ELE NÃO COME', R]], na(1, 'Não'));
+    nota(2, 'PODRE EM', A, [['Item_Chicken', 'COXA DE FRANGO', '4 DIAS', R], ['Item_Bacon', 'BACON', '5 DIAS', A], ['Item_Ham', 'PRESUNTO', '10 DIAS', V], ['Item_Salami', 'SALAME', '15 DIAS', V]]);
+    nota(3, 'NA GELADEIRA', G, [[C, 'FRESCA', '10 DIAS', V], [CP, 'PODRE EM', '20 DIAS', X], [LZ, 'SEM ENERGIA', 'PRAZO NORMAL', R]]);
+    nota(4, 'ENVELHECE', G, [[C, 'NA MESA', 'NORMAL', R], [FRI, 'GELADEIRA', '5× MAIS LENTO', A]]);
+    nota(5, 'OUTROS MODOS', A, [[LZ, 'EXTINÇÃO', 'MESMO PRAZO', A], [LZ, 'SURTO', 'ATÉ 2 MESES', V], [LZ, 'SEIS MESES DEPOIS', 'SEM LUZ', R]], na(5, 'Apocalipse'));
+    nota(6, 'DESCONGELA EM', G, [[FRI, 'GELADEIRA LIGADA', '3 HORAS', V], [C, 'LUGAR QUENTE', '15 MIN', R]]);
+    nota(7, 'E COZINHAR?', A, [[C, 'A CARNE', 'MANTÉM A IDADE', R], ['Item_PotFull', 'PANELA DE MACARRÃO', 'IDADE ZERA', V]]);
+    nota(8, 'PODRE EM', X, [[C, 'ENTROU COM 1 DIA', '3 DIAS', V], [C, 'ENTROU COM 2 DIAS', '2 DIAS', A], [C, 'ENTROU COM 3 DIAS', '1 DIA', R]]);
+    nota(9, 'GERADOR', A, [[GEL, 'LIGA O', 'FREEZER', V], ['Item_Generator', 'CONDIÇÃO ATÉ 20%', 'PODE PEGAR FOGO', R]]);
+    nota(10, 'PODRE EM', A, [['Item_Cabbage', 'REPOLHO', '4 DIAS', R], ['Item_Carrots', 'CENOURA', '8 DIAS', A], ['Item_Tomato', 'TOMATE', '12 DIAS', A], ['Item_Onion', 'CEBOLA', '28 DIAS', V]]);
+    nota(11, 'NÃO ESTRAGA', V, [['Item_CannedCorn', 'LATA FECHADA'], ['Item_SpagettiRaw', 'MACARRÃO'], ['Item_PeanutButter', 'MANTEIGA DE AMENDOIM']]);
+    nota(12, 'PODRE EM', A, [[C, 'CARNE', '4 DIAS', R], [BT, 'BATATA', '280 DIAS', V], ['Item_CannedCorn', 'LATA FECHADA', 'NUNCA', V]]);
 
     // T0 gancho (A): 40 carnes, podres, mais de 4 dias
     b(0, { n: LZ, titulo: 'SE A ENERGIA CAIR', cor: R, at: na(0, 'quarenta') }, [{ cel: [
