@@ -23,7 +23,7 @@ Vale para todo episódio de dicas a partir do **EP62**. É o mínimo, não o tet
 1. Quadro da casa inteira, sem personagem nem HUD: quinas fechadas, batente em todo vão, janela com vidro, porta com folha.
 2. Móvel com as costas na parede e a frente livre; nada na frente de porta.
 3. Quintal com uso em todo trecho que a câmera mostra; planta da estação certa.
-4. Nota lateral em toda tomada, com dado que a voz não diz; contador nunca mostra valor errado no caminho (número fixo quando for o dado da fala).
+4. Nota lateral em toda tomada, com dado que a voz não diz; contador que parte de zero pode dizer o contrário da fala ("só apodrece em 0 dias"): partir de perto do valor final e subir rápido.
 5. `node pipeline/casa.mjs NN` com 0 erro.
 
 ## Do pedido ao post, sem refazer
