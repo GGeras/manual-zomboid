@@ -7,27 +7,53 @@ Regras de cena (o que a ficha decide): `canal/regras-de-cena.md`. Portões e rev
 - **Compartilhamento move as views** (correlação 0,7; tempo assistido, 0,08): o vídeo é escrito para ser mandado a quem joga junto.
 - **92% do alcance é de quem não segue:** quem vê não sabe o jogo. A dica começa no 1º segundo e fecha sozinha.
 - **Pilar: sistemas de produção da B42.** Narrativo está cortado (`regras-conteudo-redes.md` §4).
+- **View não vira seguidor** (25/12): 6 por mil no Instagram, 3 por mil no YouTube. O vídeo resolve um problema e deixa claro que existe outro, da mesma série, no próximo (§3b).
+- **A maioria sai em 1 a 2 s** (TikTok); no YouTube, 26,7% passam. O 1º quadro já é o problema.
+- **Quem escreve:** agente `roteirista` (`.claude/agents/roteirista.md`). Quem aprova: `revisor-roteiro`.
 
 ## 2. Gancho (REGRA)
 - Gancho = **surpresa/contradição** ("a culpa não é dos zumbis") ou **perda concreta** ("sua horta vai morrer").
 - 1 frase, fato de `info-validada/`, com o número na tela na mesma hora. Nada de lista.
+- **Gancho próprio do vídeo** (Bruno, 25/12; EP ≥ 67; portão `ferramentas/gancho.py`):
+  - **Sem abertura.** O vídeo começa no gancho: 1ª palavra em até 0,4 s, `OFF: 0.1`, sem logo e sem "Noite na mata".
+  - **Só serve para este vídeo:** a 1ª frase traz o item ou a ação do tema. Se couber em outro episódio, está errado. Proibido "você sabia", "nesse vídeo", "fica até o final", "ninguém te conta".
+  - **Entendido em 3 s por quem nunca jogou:** 1ª frase até 12 palavras; T0 até 20.
+  - **1º quadro mudo:** o problema já acontecendo, perto e grande, com reação do personagem. Quem vê sem som entende o que deu errado. Nada de abrir do alto (C5).
+  - **Testado:** 8 candidatos escritos, os 5 melhores com nota em `## Ganchos testados`, de pelo menos 3 tipos.
+  - **`gancho_tipo` no cabeçalho:** `perda`, `contradicao`, `erro`, `misterio` ou `comparacao`. Nunca o mesmo do vídeo anterior.
 - Proibido no gancho, título e capa: "5 regras", "5 coisas", "aperta X e…".
 - **O gancho promete, o fecho paga:** se o gancho diz que o detalhe vem ("que eu conto no fim"), a virada aparece antes do fecho e o fecho abre com "Resumindo:".
 
 ## 3. Estrutura única
 | bloco | função | regra |
 |---|---|---|
-| Abertura | marca, 2 s | "Noite na mata" (`processo/17-roteiro-profissional.md` §3). Sem susto |
 | Gancho | surpresa ou perda | §2 |
 | **Fácil** | o básico: o que é, onde fica, o erro de quem começa | 2 a 4 falas |
 | **Médio** | como funciona e como usar, nos passos na ordem do jogador | 2 a 4 falas; aqui entra a ação-assinatura (`acao:`) e as variações do nicho (`variacoes:`) |
 | **Extra** | a virada: o detalhe que quase ninguém sabe, a exceção | 2 a 4 falas; a virada vira o texto da capa e a modal de nível A |
-| Fecho | "Resumindo:" + regra prática no imperativo + pergunta de resposta curta + "manda pra quem…" ligado ao tema | 1 a 2 falas |
+| **Convite** | o motivo para seguir, logo depois da virada (§3b) | 1 fala |
+| Solução | o que fazer agora, completo | 1 a 2 falas, **depois** do convite |
+| Fecho | "Resumindo:" + regra prática no imperativo; a última fala é uma pergunta curta que liga de volta ao 1º quadro (o vídeo recomeça sem emenda) | 2 falas |
+
+EP ≤ 66: abertura "Noite na mata" e "manda pra quem…" na fala, como já estão. Não refazer.
+
+## 3b. Convite e série (REGRA, EP ≥ 67)
+Objetivo: a pessoa segue porque quer o próximo vídeo, não porque foi pedido.
+1. **Uma frase, uma vez:** "Segue o Manual:" + o que vem no próximo da série. Ex.: "Segue o Manual: no próximo, o erro que esvazia o galinheiro." De 6 a 14 palavras.
+2. **No pico:** logo depois da virada, entre 50% e 85% do texto. No fim quase ninguém ouve (média de 52 s no YouTube e 14 s no melhor do TikTok).
+3. **Nunca trava a solução.** O vídeo entrega tudo; o próximo é outro problema do mesmo sistema.
+4. **Só promete o que está na pauta** (`proximo:` no cabeçalho, igual ao tema do próximo da série).
+5. **Na tela junto com a fala:** nome da série e título do próximo (nível B, até 3 s). Sem botão falso de seguir.
+6. **Um pedido só na voz.** Envio, salvamento e comentário vão na legenda e no comentário fixado de cada rede.
+7. **Série de 3** com nome (`serie:`): mesmo tema geral, três problemas, playlist própria no YouTube e no TikTok.
 
 Um tema central por vídeo; os 3 degraus são partes do mesmo sistema. A dica que não cabe vai para "Ideias para outros vídeos".
 
 ## 4. Duração e ritmo (um número só)
-- **Duração: 60 a 75 s** (Bruno, 20/12). Passou de 75 s, corta uma dica inteira (nunca a explicação de outra) antes da voz; abaixo de 60 s faltou bloco.
+- **Duração: 62 a 75 s de voz** (EP ≥ 67; antes, 60 a 75). O vídeo pronto fica entre 65 e 79 s: melhor faixa do YouTube (61 a 90 s) e acima de 1 minuto, exigência das recompensas do TikTok.
+- **Texto: 155 a 184 palavras** (EP ≥ 67; portão `gancho.py`). Ritmo real com as pausas: 2,5 palavras por segundo, medido nos EP60 a EP65.
+- **Uma novidade a cada 5 s** (imagem, dado ou plano) e um re-gancho ("só que…") a cada 12 a 15 s. A tabela `## Curva de retenção` mostra os segundos.
+- (20/12) Passou de 75 s, corta uma dica inteira (nunca a explicação de outra) antes da voz; abaixo de 60 s faltou bloco.
 - **Pausas:** 1,2 s entre degraus, 0,8 s dentro do degrau (`pausas` do `epNN.ep.json`). Silêncio inserido só entre falas (`regras-de-cena.md` S6, S8).
 - **Fala cabe na tomada:** 1,8 a 3,6 palavras por segundo (`conferir_roteiro.py` avisa fora disso).
 - `roteiro` do ElevenLabs: um parágrafo por degrau.
@@ -110,7 +136,8 @@ Uma ficha `### T<n> · <degrau> · <nome curto>` por fala, na ordem (`T0` = 1ª 
 | `modais` | lista de `{palavra, numeros: ["15"], nivel: "A"\|"B"\|"C"}` | kit `palavra()`; `MODAL ANTES DA PALAVRA`, `MODAL COM NÚMERO NÃO FALADO` |
 | `objetos` | lista de `{id, onde, dentro?, estado?}`; `dentro` = recipiente ou prateleira (O12); `estado` = desenho do jogo do estado (D10) | kit `poe()`; `ITEM CITADO SEM IMAGEM`, `FORA DA FICHA` |
 | `fontes` | lista de `{id, acesa: true\|false, apagada?: "motivo", acende?: s, apaga?: s}` (L7, L16, N7) | kit `luz()`; `FONTE APAGADA`, `LUZ PULOU`, `FONTE MUDOU DE ESTADO` |
-| `ficha` | ficha lateral `{palavra, item}` (T16; zona x 40–300, y 560–960) | kit `Q.receita`; `FICHA FORA DA FALA` |
+| `notas` (EP ≥ 67, **toda** tomada, convite e final também) | nota lateral `{titulo, palavra, itens: [{icone, rotulo, valor, fato}]}`: 2 a 4 linhas de dado validado que a voz e a modal não dizem; no convite entra antes de "Segue" ou com a modal do próximo já na tela, sem falar do próximo vídeo (T16) | kit `Q.notas`; `NOTA LATERAL FALTANDO` (`decupagem.py`), `TOMADA SEM NOTA` (`casa.mjs`) |
+| `ficha` | ficha lateral `{palavra, item}`, só até o EP66 (depois, `notas`) (T16; zona x 40–300, y 560–960) | kit `Q.receita`; `FICHA FORA DA FALA` |
 | `primeiro_plano` | `null` ou `"motivo"` (C11) | `PRIMEIRO PLANO GRANDE` |
 | `passagem` | `null` ou `"motivo"` para hora que salta além da janela (L18) | `JANELA DE HORA` |
 | `sons` | lista de `{id, causa, k?}` (`causa` = quem ou o quê faz o som) | kit `som()`; `SOM SEM CAUSA DECLARADA`, `SOM FORA DO EVENTO` |
@@ -150,6 +177,9 @@ status: rascunho
 nicho: <nicho de canal/cenarios-nichos.md>
 build: B42.xx
 fatos: [id, id]
+gancho_tipo: <perda | contradicao | erro | misterio | comparacao; diferente do vídeo anterior>
+serie: <nome da série>
+proximo: <o que o convite promete, na pauta>
 luz: <horário, interior/exterior, fonte dominante>
 estacao: <verão | outono | inverno | primavera; padrão verão: luz e pôr do sol pela tabela do jogo, regras-de-cena.md V4>
 acao: <ação-assinatura, chave de acao-clipe.json>
@@ -163,6 +193,19 @@ tomadas: aguardando
 **Gancho:** "<1 frase>"
 **Virada (capa):** <texto>
 **Regra prática:** <1 frase no imperativo>
+**Convite:** "Segue o Manual: <o próximo>."
+
+## Ganchos testados
+| # | gancho | tipo | 3 s | só deste | 1º quadro | pergunta | soma |
+|---|---|---|---|---|---|---|---|
+| 1 | | | | | | | |
+
+## Curva de retenção
+| s | T | o que prende |
+|---|---|---|
+
+## Textos por rede
+<blocos `redes` e `youtube` de canal/modelo-descricoes.md>
 
 ## Decupagem
 ### T0 · gancho · <nome curto>

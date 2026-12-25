@@ -26,6 +26,8 @@ ep = sys.argv[1]; stages = sys.argv[2:] or ['fatos', 'audio', 'revisar', 'render
 MAN = json.load(open(f'ep{ep}.ep.json', encoding='utf-8'))
 cfg = open(f'ep{ep}.cfg.js', encoding='utf-8').read()
 _off = re.search(r'\bOFF:\s*([\d.]+)', cfg); OFF = float(_off.group(1)) if _off else OFF   # a página usa EP.OFF: a voz tem de entrar no mesmo instante
+# sem abertura (Bruno 25/12): do EP67 em diante, igual ao ep-core.js (EP.semAbertura); sem som, sem susto e sem logo de entrada
+_sa = re.search(r'\bsemAbertura:\s*(true|false)', cfg); SEM_ABERTURA = _sa.group(1) == 'true' if _sa else ep.isdigit() and 67 <= int(ep) < 90
 T = json.loads(re.search(r'T: (\[[^\]]*\])', cfg).group(1)); END = float(re.search(r'END: ([\d.]+)', cfg).group(1))
 SC = re.findall(r'\{ at: (\d+)(, red: true)?', cfg)
 if f'ep{ep}.voz.js' in open(f'ep{ep}.html', encoding='utf-8').read():   # sincronia palavra x voz (modais e cortes)
@@ -91,7 +93,8 @@ def st_audio():
     base, vo, sfx, mus = z(), z(), z(), z()
     # 14/12: abertura sem susto (animacoes.js aberturaFogueira): fogueira, grilos e página do livro, sons do jogo (pipeline/abertura_som.py)
     nova = os.path.exists(f'ep{ep}.js') and 'aberturaFogueira' in open(f'ep{ep}.js', encoding='utf-8').read()
-    if nova:                                                  # 14/12 (Bruno: "som da abertura muito alto, o início fica fraco"): a abertura fica 4 LU abaixo da voz
+    if SEM_ABERTURA: pass
+    elif nova:                                                # 14/12 (Bruno: "som da abertura muito alto, o início fica fraco"): a abertura fica 4 LU abaixo da voz
         ab = load('assets/base/abertura-fogueira.wav'); put(base, ab, 0, db(VOL['abertura'] - medir(x=ab)['I']))
     else: put(base, load('assets/base/scare.wav'), 0)
     fala = load(MAN['vo']); put(vo, fala, OFF, db(VOL['voz'] - medir(x=fala)['I']))   # toda voz entra no mesmo nível ("vo_db" antigo não vale mais)
@@ -205,7 +208,7 @@ def st_final():
     D = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f'raw{ep}.mp4']))
     fc = (f"[0:v]tpad=stop_mode=clone:stop_duration={TAIL}[v0];[v0][1:v]overlay=36:36:enable='between(t,{OFF},{D})'[v1];"
           "[v1][3:v]overlay=eof_action=pass[v2];[v2][2:v]overlay=eof_action=pass,format=yuv420p[v]")
-    if os.path.exists(f'ep{ep}.js') and 'aberturaFogueira' in open(f'ep{ep}.js', encoding='utf-8').read():   # 14/12: na abertura nova o emblema já vem na capa do manual (sem o logo solto por cima)
+    if SEM_ABERTURA or os.path.exists(f'ep{ep}.js') and 'aberturaFogueira' in open(f'ep{ep}.js', encoding='utf-8').read():   # 14/12: na abertura nova o emblema já vem na capa do manual (sem o logo solto por cima)
         fc = fc.replace("[v1][3:v]overlay=eof_action=pass[v2]", "[v1]null[v2]")
     run('ffmpeg', '-loglevel', 'error', '-y', '-i', f'raw{ep}.mp4', '-i', 'assets/logo/icone-132.png',
         '-framerate', '30', '-itsoffset', str(D), '-i', 'assets/logo/outro/%03d.png',

@@ -1,5 +1,5 @@
 ---
-ep: 70
+ep: 74
 tema: Arranhão, corte e mordida: o que cada ferida faz e o que decide entre elas
 responsavel: bruno
 status: validado
@@ -14,7 +14,9 @@ variacoes: objeto.baseballbat, objeto.alcoholwipes, objeto.bandage, objeto.first
 tomadas: falas reescritas 22/12 (a revisar)
 ---
 
-# EP70 — Dois zumbis, três vezes mais mordida · ROTEIRO v2
+# EP74 — Dois zumbis, três vezes mais mordida · ROTEIRO v2
+
+> **Formato antigo** (25/12): antes de montar, passar pelo agente `roteirista` (sem abertura, gancho próprio, convite). Número novo: `canal/pauta-ep67-76.md`.
 
 **Gancho:** "Dois zumbis juntos na sua frente triplicam a chance de mordida. E mordida sempre mata."
 **Virada (capa):** 1 ZUMBI: 14% · 2 ZUMBIS: 44% (de frente)
@@ -22,7 +24,7 @@ tomadas: falas reescritas 22/12 (a revisar)
 **Duração:** 168 palavras ÷ 2,6 ≈ 65 s de voz; com pausas, abertura de 2 s e cauda, ≈ 77 s; 10 tomadas (T0–T9).
 
 ## Ponto escolhido na `rua` (registro)
-**A praça ao sul da rua**, faixa x 12–29, z 30–36: calçada (24,35), mesa de piquenique (14,32), caminho de concreto (25.5,32) e banco (19,33). A rua com carros, as casas e o asfalto (z ≤ 29) ficam livres para o EP72 (noite, inverno).
+**A praça ao sul da rua**, faixa x 12–29, z 30–36: calçada (24,35), mesa de piquenique (14,32), caminho de concreto (25.5,32) e banco (19,33). A rua com carros, as casas e o asfalto (z ≤ 29) ficam livres para o EP76 (noite, inverno).
 
 ## Por que este ângulo
 - **Novo:** o que decide se a ferida é arranhão ou mordida é **quantos zumbis atacam juntos** (de frente: 14% com um, 44% com dois, morte com três). Nenhum episódio usou `zum-ataque-ferida`, `zum-ataque-grupo` nem `zum-arrastar`.
@@ -56,7 +58,7 @@ Segundos estimados (palavras ÷ 2,6 + pausas); refazer com os tempos da voz.
 | objeto-símbolo | o arranhão no antebraço esquerdo: aparece na T1 e fica até o fim |
 | acessório | nenhum: roupa fixa; na mão, só o taco |
 | violência | os zumbis caem e morrem com os clipes do jogo, um por golpe, e o corpo fica no chão (também quando a cena volta ao mesmo ponto); uma mancha pequena no antebraço dele, sem jorro e sem mordida mostrada |
-| difere do vizinho | EP69 é noite parada na fogueira. EP72 é a mesma `rua`, mas de noite, no inverno e no asfalto; aqui é praça, verão e dia |
+| difere do vizinho | EP73 é noite parada na fogueira. EP76 é a mesma `rua`, mas de noite, no inverno e no asfalto; aqui é praça, verão e dia |
 
 ## Elenco do catálogo
 Conferido em 22/12 com `catalogo_aviso.py --aprovados`. `*` = não aprovado na Central.

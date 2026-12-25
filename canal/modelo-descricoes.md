@@ -47,6 +47,20 @@ Em `projeto/epNN.ep.json`, dentro de `post`. Escrever junto com o roteiro; o fin
 - O `post.py` soma sozinho as tags do canal (`TAGS_CANAL`), `#projectzomboid` e `#shorts`, tira repetidas e barra acima de 500 caracteres.
 - Peso real: para o YouTube, título, capa e descrição contam mais; a tag ajuda pouco, principalmente com grafia errada (support.google.com/youtube/answer/146402).
 
+## Texto por rede, do EP67 em diante (Bruno, 25/12)
+Regra de cada rede: `canal/regras-conteudo-redes.md` §1. Dentro de `post`, junto do bloco `youtube`; o `post.py` monta os 3 textos e barra o final se faltar campo ou passar do limite.
+```json
+"redes": {
+  "proximo": "o que o convite promete, sem ponto (igual ao cabeçalho do roteiro)",
+  "fixado": "pergunta de escolha para fixar nos comentários",
+  "playlist": "nome da série",
+  "relacionado": "vídeo longo do tema ou o anterior da série",
+  "instagram": {"abre": "Project Zomboid: [tema e perda], até 125", "envio": "Manda pra quem [situação deste vídeo].", "hashtags": ["3 do tema"]},
+  "tiktok": {"busca": "Project Zomboid: [problema que o vídeo resolve].", "hashtags": ["tema", "assunto"]}
+}
+```
+Título do YouTube: até 70 caracteres, já com o sufixo (usar `"sem_sufixo": true` e "(B42)" no fim). O modelo por plataforma acima vale até o EP66.
+
 `instrucoes.txt` = só o que se cola ou marca ao postar. Narração: `legendas.srt` e roteiro. Texto do ElevenLabs: só no `ep.json` (`roteiro`), nunca no txt.
 
 ## Bio dos perfis (16/12)

@@ -4,14 +4,16 @@ if (!window.PZ_ITENS) document.write('<script src="./assets/items/itens.js"><\/s
 (function () {
 const EP = window.EP, FPS = 30, OFF = EP.OFF ?? 0.3, L = 3;
 const EP_N = +(/ep(\d+)\.html/.exec(location.pathname) || [])[1];
-{ const n = EP_N; EP.fps ??= n >= 62 && n < 90 ? 60 : 30; }   // 60 quadros no final é o padrão desde o EP62 (Bruno 22/12; canal/padrao-de-qualidade.md)
-window.__INTRO = EP.OFF ? Math.round(EP.OFF * 30) - 3 : 0;
+{ const n = EP_N; EP.fps ??= n >= 62 && n < 90 ? 60 : 30;   // 60 quadros no final é o padrão desde o EP62 (Bruno 22/12; canal/padrao-de-qualidade.md)
+  EP.semAbertura ??= n >= 67 && n < 90; }   // sem abertura (Bruno 25/12): do EP67 em diante o gancho está no quadro 0; cfg com OFF: 0.1. Antes disso, nada muda
+const COM_ABERTURA = EP.OFF && !EP.semAbertura;
+window.__INTRO = COM_ABERTURA ? Math.round(EP.OFF * 30) - 3 : 0;
 const F = EP.T.map(t => Math.round((t + OFF) * FPS)), C = i => F[i] - L;
 const VO_END = Math.round((EP.END + OFF) * FPS), DUR = (VO_END + (EP.cauda ?? 24)) / FPS;   // cauda (25/11): quadros depois da última fala (padrão 24)
 window.__F = F; window.__VO_END = VO_END; window.__DUR = DUR;
 // fim da transição da abertura (21/12, portão pipeline/tela.mjs; EP54–59: a queima do manual comia o título, "SE BICHO", "ÔNUS ZERO"):
 // a capa queima por cima até __INTRO + 15 quadros (AB_ABRE em animacoes.js). Título e modais só entram depois disso.
-const TRANS = EP.OFF ? window.__INTRO + (EP.transicao ?? 15) : 0; window.__TRANS_END = TRANS;
+const TRANS = COM_ABERTURA ? window.__INTRO + (EP.transicao ?? 15) : 0; window.__TRANS_END = TRANS;
 const main = document.getElementById('main');
 const el = (tag, cls, html, parent, style) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (style) e.style.cssText = style; (parent || main).appendChild(e); return e; };
 let uid = 0; const nid = p => (p || 'x') + (uid++);
@@ -83,7 +85,7 @@ M.kf('#cutflash', 'opacity', [[0, 0]].concat(...SC.slice(1).map(s => [[s.f0 - 1,
 // vinheta de cor (perigo / infecção) controlada pelo episódio
 const vg = el('div', null, null, main, 'position:absolute;inset:0;pointer-events:none;opacity:0'); vg.id = 'vig';
 if (window.EP && window.EP.versao) el('div', 'ver', window.EP.versao, main);   // class versao: selo discreto da build do jogo
-if (EP.OFF) { const sc = el('div', null, null, main, 'position:absolute;inset:0;pointer-events:none;background:radial-gradient(110% 80% at 50% 50%,rgba(255,30,50,.0) 20%,rgba(200,0,20,.85) 100%)'); sc.id = 'scarefx';
+if (COM_ABERTURA) { const sc = el('div', null, null, main, 'position:absolute;inset:0;pointer-events:none;background:radial-gradient(110% 80% at 50% 50%,rgba(255,30,50,.0) 20%,rgba(200,0,20,.85) 100%)'); sc.id = 'scarefx';
   M.kf('#scarefx', 'opacity', [[0, 0], [8, 0], [9, 1], [24, .25, 'softLand'], [window.__INTRO, 0]]); const ifl = el('div', null, null, main, 'position:absolute;inset:0;background:#fff;pointer-events:none;mix-blend-mode:overlay;opacity:0'); ifl.id = 'introflash'; M.kf('#introflash', 'opacity', [[0, 0], [window.__INTRO - 1, 0], [window.__INTRO, .6], [window.__INTRO + 5, 0, 'softLand']]); }
 SC.forEach((s, k) => { if (s.red) { M.hide('#shade', s.f0); if (k + 1 < SC.length) M.show('#shade', s.f1); } });
 // ---- entrada do título (21/12, portão pipeline/tela.mjs; EP54–59: "BICHOS" saindo da tela, "NÃO" gigante sobre "LEITE DE", buraco duplo,

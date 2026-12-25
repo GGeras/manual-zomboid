@@ -18,7 +18,7 @@ Português, curto, em tabela.
 - **Regras:** só as linhas abaixo de `canal/regras-de-cena.md`. O número da linha manda.
 
 ## O que o portão já mede: não olhe
-Linha sem `*` e sem `REVISOR-f` no dono já é barrada (T4, T10, T11, T14, S1, S2, S5–S9 e as mensagens sem `*`: `MODAL COM NÚMERO NÃO FALADO`, `PALAVRA DA MODAL NÃO ESTÁ NA FALA`, `NÚMERO SEM FATO`, `TERMO PROIBIDO`, `TEXTO VAZANDO DA CAIXA`, `TEXTO SOBREPOSTO`, `SOM SEM CAUSA DECLARADA`, `VOZ ANTES DO FIM DA ABERTURA`…). Não repita. Se vir um desses: "portão não pegou: <mensagem>".
+Linha sem `*` e sem `REVISOR-f` no dono já é barrada (T4, T10, T11, T14, S1, S2, S5–S9 e as mensagens sem `*`: `MODAL COM NÚMERO NÃO FALADO`, `PALAVRA DA MODAL NÃO ESTÁ NA FALA`, `NÚMERO SEM FATO`, `TERMO PROIBIDO`, `TEXTO VAZANDO DA CAIXA`, `TEXTO SOBREPOSTO`, `SOM SEM CAUSA DECLARADA`, `VOZ ANTES DO FIM DA ABERTURA`, `GANCHO …`, `CONVITE …`, `ABERTURA PROIBIDA`…). Não repita. Se vir um desses: "portão não pegou: <mensagem>".
 
 ## Checklist (cada tomada, cada item: sim ou achado)
 **1. Juízo (sempre):**

@@ -1,5 +1,5 @@
 ---
-ep: 69
+ep: 73
 tema: Quando cada moodle aparece e o que ele já está custando
 responsavel: bruno
 status: validado
@@ -14,7 +14,9 @@ variacoes: objeto.canopen, objeto.waterbottle, objeto.twigsbundle, objeto.lanter
 tomadas: falas reescritas 22/12 (a revisar)
 ---
 
-# EP69 — Dois ícones chegam tarde · ROTEIRO v1
+# EP73 — Dois ícones chegam tarde · ROTEIRO v1
+
+> **Formato antigo** (25/12): antes de montar, passar pelo agente `roteirista` (sem abertura, gancho próprio, convite). Número novo: `canal/pauta-ep67-76.md`.
 
 **Gancho:** "Você está lutando, um ícone acende, e o golpe perde metade da força."
 **Virada (capa):** DOIS ÍCONES, UM QUARTO DO GOLPE
@@ -54,7 +56,7 @@ Segundos estimados (palavras ÷ 2,6 + pausas); refazer com os tempos da voz.
 | ação | luta recuando no começo e na virada; comer, beber, alimentar o fogo, sentar no chão |
 | objeto-símbolo | o ícone do moodle no canto, sempre com o fundo do jogo (`H.moodle`) |
 | acessório | nenhum: roupa fixa; na mão, taco (a arma do vídeo), lata, garrafa ou gravetos |
-| difere do vizinho | EP68 é manhã clara na fazenda; EP70 é tarde de verão na rua. Aqui é noite, acampamento na mata com zumbis saindo do escuro |
+| difere do vizinho | EP69 é manhã clara na fazenda; EP74 é tarde de verão na rua. Aqui é noite, acampamento na mata com zumbis saindo do escuro |
 
 ## Elenco do catálogo
 Conferido em 22/12 com `catalogo_aviso.py --aprovados`. `*` = não aprovado na Central.

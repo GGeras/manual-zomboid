@@ -1,64 +1,81 @@
-# Regras de conteúdo e redes (27/11/2026)
+# Regras de conteúdo e redes (25/12/2026)
 
-Base: análise das 3 redes de 26/11 (exports + prints) e decisões do Jose em 27/11.
-Ler ANTES de roteiro, capa, `instrucoes.txt`, ideias e publicação. Não reabrir os CSVs: os números estão aqui.
+Base: relatórios das 3 redes de 25/12 e decisões do Bruno no mesmo dia; antes, análise de 26/11 e decisões do Jose (texto antigo em `versoes/canal-2026-12-25/`).
+Ler ANTES de roteiro, capa, `instrucoes.txt`, ideias e publicação. Não reabrir os relatórios: os números estão aqui.
 
 - **REGRA** = obrigatório.
 - **INDICATIVO** = sinal dos dados, não é certeza. Serve para escolher e priorizar, não para vetar sozinho.
 
-## 1. Redes — REGRA
-- As 3 redes continuam. **Instagram é a principal**: prioridade em horário, legenda e capa.
-- **Cada rede tem versão própria** de título, legenda e gancho escrito (o vídeo e a capa são os mesmos).
-  - Instagram: frase-gancho + tópicos ▪ + pergunta + "Salva e manda pra quem joga com você" + aviso de fã.
-  - TikTok: texto curto voltado a iniciante, pergunta no fim.
-  - YouTube: título com termo de busca ("como", "iniciante", "começar") + tema + "(B42)".
-  - YouTube, EP64 em diante: `post.youtube` no ep.json com resumo, tags e hashtags do tema (`canal/modelo-descricoes.md`); sem isso o final não renderiza.
-- `instrucoes.txt` traz um bloco por rede com esses textos e mais nada (sem narração, sem texto do ElevenLabs).
+## 1. Redes — REGRA (Bruno, 25/12; EP67 em diante)
+- **YouTube e TikTok são as principais** (monetização, §5). O Instagram continua, com o mesmo vídeo e a mesma capa.
+- O vídeo é um só. **Título, legenda, hashtags e pedido são de cada rede.** Campos em `post.redes` e `post.youtube` do ep.json (`canal/modelo-descricoes.md`); o `post.py` barra o final sem eles.
+- Na voz há **um pedido só**, o convite (`canal/roteiro.md` §3b). O resto vai no texto da rede.
+
+| | YouTube Shorts | TikTok | Instagram Reels |
+|---|---|---|---|
+| Objetivo | inscrito e horas no vídeo longo | seguidor e tempo assistido | envio por direct |
+| 1ª linha | título de até 70 caracteres, tema primeiro, com "Project Zomboid" e "(B42)" | "Project Zomboid: [problema que o vídeo resolve]" | "Project Zomboid" + o tema, até 125 caracteres |
+| Corpo | resumo, pontos, pergunta, "no próximo, …" | só a pergunta; até 150 caracteres no total | pontos ▪, envio específico, pergunta, "no próximo, …" |
+| Pedido | inscrição, com o próximo vídeo | comentar | "Manda pra quem [situação deste vídeo]" |
+| Hashtags | #projectzomboid + 1 a 3 do tema + #shorts | 5: #projectzomboid #projectzomboidbr #dicasdejogos + tema + assunto | 5: #projectzomboid #projectzomboidbr + 3 do tema |
+| Nunca | título com mais de 70, lista de tags na descrição | #shorts, #gamerbr, site na legenda (fica na bio) | mais de 5 hashtags, #gamerbr, #survivalgame, "manda pra quem joga com você" |
+| Depois de postar | fixar a pergunta; vídeo relacionado = o longo do tema, ou o anterior da série; pôr na playlist | fixar a pergunta; pôr na playlist; responder o melhor comentário **com vídeo** | fixar a pergunta; responder no mesmo dia; repostar no story |
+
+- **Site no TikTok só na bio:** teste em 10 vídeos (EP67 a EP76). Com o site na legenda a mediana foi 670; sem, 852. Os com site eram mais novos, então não prova causa.
+- **Playlists por série** no YouTube e no TikTok: Fazenda, Comida, Horta, Base, Equipamento.
+- **Fixados do Instagram:** repolho, couro e horta (hoje um deles não traz seguidor).
+- `instrucoes.txt` traz um bloco por rede com esses textos, mais o "Depois de postar", e mais nada.
+- EP ≤ 66 seguem o modelo antigo (Instagram principal, 5 a 8 hashtags): não refazer.
 
 ## 2. Gancho, formato e duração — REGRA
 - Gancho = **surpresa/contradição** ("a culpa não é dos zumbis", "arranhão quase nunca vira zumbi") ou **perda concreta** ("sua horta vai morrer", "se descuidar, eles morrem"). Fato de `info-validada/`.
+- **Próprio do vídeo**, no quadro 0, sem abertura, testado contra outros candidatos (EP ≥ 67).
 - Proibido no gancho, título ou capa: "5 regras", "5 coisas", "aperta X e…" (lista ou instrução).
-- Formato novo de legenda em todas as redes, adaptado a cada uma.
-- Gancho no roteiro, estrutura, duração e pausas do vídeo: **`canal/roteiro.md`** §2–§4 (um número só).
+- Gancho no roteiro, convite, estrutura, duração e pausas do vídeo: **`canal/roteiro.md`** §2–§4 (um número só).
 
 ## 3. Horários — REGRA
 - **Mesmo horário nas 3 redes**: **12h** e **18h30** (Brasília). Nunca entre 0h e 8h.
-- Teste de 27/11 encerrado (análise do Instagram de 13/12): **mantidos 12h e 18h30**.
-  - Views medianas por faixa (BRT, 45 Reels de 14/11 a 13/12): 8h–11h 2.027 (pior); 12h–15h 2.920; 16h–19h 2.614; 20h–23h 2.995.
-  - Diferença pequena e amostra curta: o horário pesa menos que o tema. Evitar a manhã.
-- Base: Instagram (fuso BRT) com pico 12h–15h e 18h–21h, terça e quarta mais ativas; TikTok com pico 12h e 20h e vale às 4h.
+- O horário pesa pouco: no Instagram a mediana vai de 2.334 (antes das 12h) a 3.164 (depois das 21h, só 5 vídeos). Pico do TikTok: 12h e 18h–19h. Não gastar teste com isso.
 
 ## 4. Temas — INDICATIVO (não é certeza)
-**Instagram, 14/11 a 13/12** (45 Reels, export de 13/12; decisão do Jose em 14/12)
-- **Pilar: sistemas de produção da B42** (horta, conservas, animais, abate, pesca, armadilhas, couro, sementes). Média de 4.944 views contra 2.448 nos outros temas. Os 6 maiores do mês são todos desse pilar: pote/colheita 17.054, horta 14.225, gancho de açougueiro 12.961, animais 8.610, peixe 7.532, galinheiro 6.635.
-- Pelo menos 2 de cada 3 posts nesse pilar. Pauta da semana: `canal/pauta-semana-AAAA-MM-DD.md`.
-- **Compartilhamento move as views**: a correlação das views com a taxa de compartilhamento é 0,7; com o tempo assistido, 0,08. O gancho mira a dica que a pessoa manda para quem joga junto.
-- **Narrativo/história de run: cortado.** "Dia 34…" e "Quantos dias você aguentaria…" foram os piores do mês: 10 a 13 s assistidos (contra 20 a 35 s nos demais), metade pulou, 1 e 3 compartilhamentos.
-- **Repetir um tema no dia seguinte não funciona**: gancho de açougueiro 12.961 → couro no chão, no dia seguinte, 2.483. Tema que passou de 6 mil views volta com outro ângulo, uns 7 dias depois.
-- 92% do alcance vem de quem não segue; 1.341 seguidores novos em 30 dias.
-- Público: 94% homens; 25–34 anos é 43%, 18–24 é 22%.
-- Toques no link da bio vieram 0 nos 30 dias: provável falha da coleta (Windsor.ai, plano gratuito). Não usar como resultado.
+**As 3 redes, 25/12** (69 Reels, 69 TikToks, 59 Shorts)
+- **Vencem nas três:** animais de fazenda, comida e conserva, abate e couro. Horta vai muito bem no Instagram e converte no YouTube; no TikTok o mesmo vídeo fez 417.
+- **YouTube:** mochila 19,2 mil; animais 16,9 mil; sono 9,2 mil; cozinhar 8,1 mil; arma corpo a corpo 8,0 mil. Inscritos por mil views: couro 6,5; livros 5,1; agricultura 4,5; abate 4,3 (a média do canal é 3).
+- **TikTok:** pote 5,9 mil; um tiro num zumbi 5,2 mil; galinheiro 4,7 mil; esquartejar no chão 4,5 mil. Mediana por tema: animais 1.675; base 1.236; comida 973; saúde 859; listas 750; habilidades 625; curta 3D 537.
+- **Instagram:** repolho 18,9 mil; couro 15,3 mil; horta 14,9 mil; animais 8,9 mil.
+- **Padrão:** erro comum + consequência concreta num objeto do dia a dia.
+- **Queda desde 8/12:** Instagram de 15,1 para 7,4 envios e de 7,3 para 2,6 seguidores por mil views; TikTok sem vídeo acima de 900 views entre 18 e 24/12 (os mais novos ainda podem subir).
+- **Curto ganha do longo no mesmo tema:** esquartejar em 56 s fez 4.477 no TikTok; em 2 min 14, 1.203.
+- **Pedido do público:** galinha que não dá pintinho (TikTok); coelhos (YouTube).
 
-**Sinal bom (análise de 26/11)**
-- Produção e rotina: Horta (1º no IG, 11.704 views), Animais (1º no YT, 69% continuaram), Cozinha (1º no TikTok, 69% no YT), Sono.
-- Barricada e Livros: mais seguidores por view no IG (14,6 e 12,7 por mil).
-- Medicina: equilibrado nas 3 redes e gera comentário.
+**Regras de escolha**
+- Pelo menos 2 de cada 3 posts no pilar **sistemas de produção da B42** (horta, conservas, animais, abate, pesca, armadilhas, couro, sementes).
+- **Curta 3D de história: no máximo 1 por mês** (2 envios por mil views contra 12 da média). Listas e narrativa de run: cortadas.
+- Tema campeão volta com **outro problema**, uns 7 dias depois; a informação já dita não se repete. No dia seguinte não funciona (gancho de açougueiro 12.961 → couro no chão 2.483).
+- Fracos: gerador, água, carro, furtividade, distensão, comida que estraga sem um item concreto.
+- Público: 94% a 96% Brasil; 25–34 anos é a maior faixa nas três.
 
-**Sinal ruim (análise de 26/11)**
-- Infraestrutura técnica: Gerador e Água (33% e 35% continuaram no YT), Carro.
-- Comida que estraga, Furtividade, Dia 2: muitos pulados e poucas views.
-- Distensão: quase ninguém salvou.
+## 5. Monetização — REGRA de rumo (Bruno, 25/12)
+| rede | exigência | hoje (25/12) |
+|---|---|---|
+| YouTube até 31/01/2027 | 1.000 inscritos e 4.000 horas em 12 meses, **ou** 10 milhões de views de Shorts em 90 dias | 837 inscritos; 224 mil views em 28 dias |
+| YouTube a partir de 01/02/2027 (canal novo no programa) | 8.000 horas em 12 meses, ou 20 milhões de views de Shorts em 90 dias | — |
+| TikTok (recompensas) | 10 mil seguidores, 100 mil views em 30 dias, vídeo com mais de 1 minuto | 847 seguidores; 108,5 mil views em 60 dias |
 
-**Formato e dia**
-- Formato novo de legenda: mediana de 2.248 views no IG contra 1.203 no antigo (coincide com o crescimento do canal).
-- Vídeos de 60 s ou mais seguraram mais no YT (54% contra 47%).
-- Terça e quarta: dias mais ativos no IG, bons para os temas mais fortes.
+Fontes: blog.youtube (10/08/2026), support.google.com/youtube/answer/72851, newsroom.tiktok.com (03/2024, conferir no app).
+- **Hora assistida no feed de Shorts não conta** para as horas do YouTube. Pelos Shorts seriam precisas cerca de 14 vezes as views de hoje. **O caminho do YouTube é o vídeo longo 16:9**; o Short leva até ele pelo vídeo relacionado.
+- **Todo vídeo pronto passa de 1 minuto** (62 a 75 s de voz), sem marca-d'água de outra rede.
+- Original sempre: cena, voz e texto do canal.
 
-## 5. Pendente (decisão do Jose)
-- Pontuar os temas.
-- Qual tema testar com dois ganchos.
-- Medição semanal: quem exporta, quando, ferramenta automática ou manual.
+## 6. Meta e medição — REGRA
+- Medir cada vídeo **aos 7 dias**, nas 3 redes, por **mil views**: seguidores e envios; e, no YouTube e no TikTok, % que ficou e tempo médio.
+- Metas até o EP76:
 
-## 6. Economia de token
-- Roteiro, capa, publicação e ideias leem só este doc, não os relatórios.
-- Analista de métricas: atualizar só as seções 3 e 4 após cada export.
+| | hoje | meta |
+|---|---|---|
+| Instagram | 2,6 seguidores e 7,4 envios por mil | 7 e 14 |
+| YouTube | 3 inscritos por mil; 73% ficaram | 5 por mil; 78% |
+| TikTok | mediana 848; maioria sai aos 2 s | mediana 1.500; média acima de 14 s |
+
+- EP67 a EP69 são o **teste do formato novo** (sem abertura, gancho próprio, convite). Mudam várias partes de uma vez: o resultado julga o conjunto, não cada parte. Comparar com EP58 a EP66.
+- Atualizar só as seções 4, 5 e 6 a cada relatório. Roteiro, capa e publicação leem só este doc.
