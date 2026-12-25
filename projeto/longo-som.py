@@ -33,7 +33,7 @@ def faixa(arq, ini, fim, alvo, ent=1.5, sai=1.5):
 
 poe(le('audio/n900.mp3'), 0)
 # música: uma faixa por capítulo, emendada com 1,5 s de cruzamento
-MUS = ['where_is_everyone', 'long_ambient', 'alone', 'what_was_lost', 'they_were_once_here', 'long_ambient', 'where_is_everyone', 'low', 'alone', 'what_was_lost']
+MUS = ['where_is_everyone', 'long_ambient', 'alone', 'what_was_lost', 'they_were_once_here', 'long_ambient', 'where_is_everyone', 'low', 'alone', 'long_ambient', 'what_was_lost']
 ini = {c: T[caps.index(c)] for c in sorted(set(caps))}
 ordem = sorted(ini)
 for n, c in enumerate(ordem):
@@ -45,7 +45,7 @@ AMB, AG, IT, CASA, JB = S + 'Ambiente e Clima/', S + 'Agricultura e Pesca/', S +
 fim = lambda k: T[k + 1] if k + 1 < len(T) else DUR
 def trecho(c): k = [i for i, x in enumerate(caps) if x == c]; return T[k[0]], fim(k[-1])
 for c, arq, v in [(0, 'ambientOutsideDayBirds', -40), (1, 'ambientOutsideDayBirds', -40), (2, 'ambientOutsideDayBirds', -41), (3, 'ambientOutsideWindyDay', -42),
-                  (4, 'ambientOutsideDayBirds', -39), (5, 'ambientOutsideDayBirds', -39), (6, 'ambientOutsideWindyDay', -42), (7, 'ambientOutsideWindyDay', -40), (9, 'ambientOutsideDayBirds', -42)]:
+                  (4, 'ambientOutsideDayBirds', -39), (5, 'ambientOutsideDayBirds', -39), (6, 'ambientOutsideWindyDay', -42), (7, 'ambientOutsideWindyDay', -40), (8, 'ambientOutsideDayBirds', -40), (10, 'ambientOutsideDayBirds', -42)]:
     a, b = trecho(c); faixa(AMB + arq + '.ogg', a, b, v, .8, .8)
 def acha(nome):
     for d, _, fs in os.walk(S):
@@ -57,23 +57,38 @@ def som(nome, k, atraso=0.0, v=-30, max_s=3.0):
     if not p: return
     a = le(p)[:int(max_s * SR)]; pico = np.abs(a).max() or 1
     poe(fade(a * (db(v + 12) / pico), .02, .15), T[k] + atraso)
-# chuva (tomadas 13 e 34)
-for k in (11, 34):
-    faixa(AMB + 'rain.ogg', T[k], fim(k), -31, .4, .4)
-# mapas de capítulo: folha de papel
-for c in range(1, 9): som('player_reading_magazine_page_flip_01.ogg', caps.index(c), 0, -20)
-for k in range(79, 85): som('player_reading_book_page_flip_01.ogg', k, 0, -24)
-som('player_farming_dig_furrow_throwel_01.ogg', 5, .4, -18); som('player_farming_dig_furrow_throwel_01.ogg', 5, 1.9, -20)
-som('player_farming_sow_seeds_01.ogg', 7, 1.6, -18); som('player_farming_harvest_01.ogg', 13, .8, -18); som('player_farming_harvest_01.ogg', 18, .8, -18); som('player_farming_harvest_01.ogg', 20, .6, -18)
-for k in (10, 17): som('PZ_GetWater.wav', k, .3, -22)
-som('PZ_Hammer.wav', 25, .6, -20); som('PZ_Hammer.wav', 25, 1.6, -22)
-for k in (31, 33, 34): som('waterSplash.ogg', k, .3, -24, 1.5)
-som('fishingline.ogg', 37, .5, -20); som('waterSplash.ogg', 38, 1.0, -22, 1.5)
-som('bushes1.ogg', 39, .6, -22); som('bushes2.ogg', 50, .5, -22); som('bushes3.ogg', 52, .5, -22)
-som('player_reading_magazine_page_flip_02.ogg', 57, .5, -20)
-som('animal_cow_vocal_idle_04.ogg', 59, 1.0, -22); som('player_pet_chicken_02.ogg', 61, 1.2, -26); som('player_pet_cow_03.ogg', 62, .8, -22)
-som('object_container_fridge_door_open_01.ogg', 72, .5, -20); faixa(CASA + 'fridgehum.ogg', T[72], fim(72), -36, .3, .3) if acha('fridgehum.ogg') else None
-som('object_container_fridge_transfer_items_01.ogg', 74, .6, -24)
+# sons por fala (pelo começo do texto: inserir fala não desloca nada)
+def K(ini):
+    k = [i for i, f in enumerate(falas) if f.startswith(ini)]; assert len(k) == 1, ini; return k[0]
+for ini_ in ('A chuva rega', 'Chuva também ajuda'):
+    faixa(AMB + 'rain.ogg', T[K(ini_)], fim(K(ini_)), -31, .4, .4)
+for c in range(1, 10): som('player_reading_magazine_page_flip_01.ogg', caps.index(c), 0, -20)
+for k in range(caps.index(10), len(falas) - 1): som('player_reading_book_page_flip_01.ogg', k, 0, -24)
+S_ = lambda nome, ini_, atraso=0.0, v=-30, m=3.0: som(nome, K(ini_), atraso, v, m)
+S_('player_farming_dig_furrow_throwel_01.ogg', 'Começa pela terra', .4, -18); S_('player_farming_dig_furrow_throwel_01.ogg', 'Começa pela terra', 1.9, -20)
+S_('player_farming_dig_furrow_throwel_01.ogg', 'Para começar agora', .5, -20)
+S_('player_farming_sow_seeds_01.ogg', 'Cada quadrado plantado', 1.6, -18)
+for ini_ in ('Na colheita', 'Cada pé dá', 'Cada um devolve'): S_('player_farming_harvest_01.ogg', ini_, .8, -18)
+for ini_ in ('Depois é água', 'E ele pede mais água', 'O tomate se planta'): S_('PZ_GetWater.wav', ini_, .3, -22)
+S_('PZ_Hammer.wav', 'Para montar a básica', .6, -20); S_('PZ_Hammer.wav', 'Para montar a básica', 1.6, -22)
+S_('PZ_Hammer.wav', 'Para montar o gancho', .6, -22)
+for ini_ in ('Pescar com vara', 'No começo, a minhoca', 'A hora faz'): S_('waterSplash.ogg', ini_, .3, -24, 1.5)
+S_('fishingline.ogg', 'Anzol de verdade', .5, -20); S_('fishingline.ogg', 'Para lançar', .6, -18); S_('waterSplash.ogg', 'Para lançar', 1.3, -22, 1.5)
+S_('waterSplash.ogg', 'Quando o peixe puxar', .5, -20, 1.5); S_('waterSplash.ogg', 'A linha decide', 1.0, -22, 1.5)
+S_('bushes1.ogg', 'Só que pescar', .6, -22); S_('bushes2.ogg', 'Então arme longe', .5, -22); S_('bushes3.ogg', 'A mata também', .5, -22)
+S_('player_reading_magazine_page_flip_02.ogg', 'Vem também da profissão', .5, -20); S_('player_reading_magazine_page_flip_02.ogg', 'E a receita precisa', .5, -20)
+S_('animal_cow_vocal_idle_04.ogg', 'Quando a horta começa', 1.0, -22); S_('player_pet_chicken_02.ogg', 'A vaca precisa', 1.2, -26); S_('player_pet_cow_03.ogg', 'Leite, só de vaca', .8, -22)
+S_('animal_chicken_foley_idle_peck_01.ogg', 'A galinha bota', .4, -22); S_('animal_chick_vocal_idle_01.ogg', 'O ovo fecundado', 1.6, -22)
+S_('object_container_fridge_door_open_01.ogg', 'A geladeira ligada', .5, -20); S_('object_container_fridge_door_open_01.ogg', 'Só não guarde', .5, -22)
+S_('object_container_fridge_door_open_01.ogg', 'No freezer ligado', .5, -22); S_('object_container_fridge_transfer_items_01.ogg', 'Vai o pote', .6, -24)
+if acha('fridgehum.ogg'):
+    for ini_ in ('A geladeira ligada', 'No freezer ligado'): faixa(CASA + 'fridgehum.ogg', T[K(ini_)], fim(K(ini_)), -36, .3, .3)
+# cozinha: fogueira acesa e panela
+fogo = acha('campfire.wav')
+for ini_ in ('Carne na mão', 'Sem luz, fogueira', 'O melhor aproveitamento', 'Varie:', 'Repetir o mesmo', 'E o tempero', 'Água contaminada'):
+    if fogo: faixa(fogo, T[K(ini_)], fim(K(ini_)), -37, .4, .4)
+S_('player_cooking_add_item_in_recipe_01.ogg', 'O melhor aproveitamento', .9, -20); S_('player_cooking_add_item_in_recipe_02.ogg', 'Varie:', 1.4, -22)
+S_('player_cooking_add_item_in_recipe_01.ogg', 'E o tempero', .7, -22); S_('player_cooking_boiling.ogg', 'Água contaminada', .5, -24)
 
 mix = mix[:int(DUR * SR)]
 mix = fade(mix, .3, 1.2)

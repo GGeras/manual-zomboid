@@ -4,18 +4,44 @@ html, body, #main { margin: 0; padding: 0; width: 1920px; height: 1080px; overfl
 #gl, #folha { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
 #folha { z-index: 20; opacity: 0; }
 #vinheta { position: absolute; inset: 0; z-index: 5; pointer-events: none; background: radial-gradient(70% 70% at 58% 48%, rgba(0,0,0,0) 62%, rgba(0,0,0,.42) 100%); }
-#painel { position: absolute; z-index: 10; left: 44px; top: 44px; width: 468px; box-sizing: border-box; padding: 26px 30px 22px; opacity: 0;
-  background: rgba(17, 15, 11, .82); border: 2px solid rgba(239, 229, 207, .34); border-left: 10px solid #e0263f; box-shadow: 0 18px 50px rgba(0,0,0,.45); }
-#painel .marca { font: 800 17px/1 Inter, sans-serif; letter-spacing: .34em; color: #b9ab8c; }
-#painel .cap { margin-top: 18px; font: 700 20px/1 Inter, sans-serif; letter-spacing: .18em; color: #8fe04a; }
-#painel .titulo { margin-top: 8px; font: 900 46px/1.02 Inter, sans-serif; letter-spacing: -.01em; }
-#painel .regua { margin: 18px 0 8px; height: 2px; background: rgba(239, 229, 207, .28); }
-#painel .linha { display: flex; align-items: center; gap: 18px; padding: 12px 0; border-bottom: 1px solid rgba(239, 229, 207, .12); }
-#painel .linha img { width: 58px; height: 58px; object-fit: contain; image-rendering: pixelated; flex: none; }
-#painel .linha .sem { width: 58px; flex: none; }
-#painel .linha .r { font: 800 17px/1.2 Inter, sans-serif; letter-spacing: .12em; color: #b9ab8c; }
-#painel .linha .v { margin-top: 5px; font: 800 29px/1.12 Inter, sans-serif; }
-#grande { position: absolute; z-index: 11; left: 560px; right: 0; bottom: 74px; text-align: center; opacity: 0; text-shadow: 0 6px 24px rgba(0,0,0,.85), 0 0 4px #000; }
-#grande .g { font: 900 128px/1 Inter, sans-serif; letter-spacing: -.02em; }
-#grande .s { margin-top: 8px; font: 800 34px/1.1 Inter, sans-serif; letter-spacing: .06em; color: #efe5cf; }
+/* modais no padrão Q.bloco dos Shorts (longo-modal.js) */
+:root { --mono: ui-monospace, "DejaVu Sans Mono", monospace; }
+#painel { position: absolute; z-index: 10; left: 44px; top: 44px; width: 640px; box-sizing: border-box; padding: 22px 24px 20px; opacity: 0; overflow: hidden;
+  border: 3px solid rgba(239,229,207,.45); border-radius: 16px; background: linear-gradient(180deg, rgba(42,36,30,.93), rgba(16,13,12,.93) 38%, rgba(11,9,9,.95)); }
+#painel img, #grande img { object-fit: contain; image-rendering: pixelated; display: block; filter: drop-shadow(0 5px 4px rgba(0,0,0,.65)); }
+#painel .topo { display: flex; align-items: center; gap: 18px; }
+#painel .selo { width: 78px; height: 78px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 14px; border: 2px solid rgba(239,229,207,.22);
+  background: radial-gradient(70% 70% at 50% 40%, rgba(255,236,190,.22), rgba(239,229,207,.04) 70%); box-shadow: inset 0 2px 8px rgba(0,0,0,.45); }
+#painel .cab { flex: 1; min-width: 0; }
+#painel .sobre { font: 800 22px/1 var(--mono); letter-spacing: 4px; color: #b9ab8c; }
+#painel .titulo { margin-top: 8px; font: 900 44px/1 Inter, sans-serif; letter-spacing: -.01em; white-space: nowrap; text-shadow: 0 3px 10px rgba(0,0,0,.7); }
+#painel .tag { flex: none; align-self: flex-start; font: 900 24px/1 Inter, sans-serif; color: #14110d; border-radius: 8px; padding: 8px 12px; }
+#painel .filete { height: 4px; margin: 16px 0; border-radius: 2px; opacity: .75; }
+#painel .dest { border: 3px solid; border-radius: 14px; overflow: hidden; background: linear-gradient(180deg, rgba(239,229,207,.1), rgba(239,229,207,.035)); box-shadow: 0 12px 26px rgba(0,0,0,.42); }
+#painel .faixa { display: flex; align-items: center; justify-content: center; gap: 10px; height: 40px; color: #14110d; font: 900 29px/1 Inter, sans-serif; letter-spacing: 3px; }
+#painel .faixa svg { display: block; }
+#painel .corpo { display: flex; align-items: center; gap: 18px; min-height: 150px; padding: 12px 18px; }
+.disco { width: 120px; height: 120px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 50%; position: relative; }
+.disco::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--luz); opacity: .26; -webkit-mask: radial-gradient(closest-side, #000 25%, transparent 100%); }
+.disco img { position: relative; }
+.disco.p { width: 60px; height: 60px; }
+#painel .corpo .txt { flex: 1; min-width: 0; }
+#painel .corpo .r { font: 800 23px/1.25 var(--mono); letter-spacing: 1px; color: #d8ccae; }
+#painel .corpo .v { margin-top: 10px; font: 900 43px/1.08 Inter, sans-serif; letter-spacing: -.005em; text-shadow: 0 3px 10px rgba(0,0,0,.65); font-variant-numeric: tabular-nums; }
+#painel .barra { height: 18px; margin: 0 18px 16px; border-radius: 6px; overflow: hidden; background: #0d0b0b; border: 2px solid rgba(239,229,207,.2); }
+#painel .barra i { display: block; height: 100%; transform-origin: left center; }
+#painel .hist { margin-top: 6px; }
+#painel .linha { display: flex; align-items: center; gap: 14px; margin-top: 10px; padding: 6px 14px; border: 2px solid rgba(239,229,207,.16); border-radius: 10px; background: rgba(239,229,207,.045); }
+#painel .linha .r { flex: none; max-width: 220px; font: 800 19px/1.2 var(--mono); letter-spacing: 1px; color: #b9ab8c; }
+#painel .linha .v { flex: 1; min-width: 0; text-align: right; font: 900 28px/1.12 Inter, sans-serif; }
+#painel .trilho { height: 8px; margin-top: 16px; border-radius: 4px; overflow: hidden; background: rgba(239,229,207,.14); }
+#painel .andou { height: 100%; transform-origin: left center; }
+.varre { position: absolute; top: -20px; bottom: -20px; left: 0; width: 140px; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(255,246,220,0), rgba(255,246,220,.13), rgba(255,246,220,0)); }
+#grande { position: absolute; z-index: 11; left: 660px; right: 0; bottom: 56px; display: flex; justify-content: center; opacity: 0; }
+#grande .cartao { position: relative; overflow: hidden; display: flex; align-items: center; gap: 30px; max-width: 1180px; padding: 20px 46px 22px 30px; border: 3px solid; border-radius: 18px;
+  background: linear-gradient(180deg, rgba(42,36,30,.93), rgba(14,11,10,.95)); }
+#grande .disco.g { width: 140px; height: 140px; }
+#grande .g-val { font: 900 92px/1 Inter, sans-serif; letter-spacing: -.02em; white-space: nowrap; font-variant-numeric: tabular-nums; text-shadow: 0 5px 18px rgba(0,0,0,.75); }
+#grande .g-sub { margin-top: 10px; font: 800 26px/1.2 var(--mono); letter-spacing: 2px; color: #efe5cf; }
+#ver { position: absolute; z-index: 12; right: 40px; top: 40px; font: 700 22px/1 var(--mono); letter-spacing: 2px; color: #efe5cf; opacity: .72; padding: 8px 12px; border: 2px solid rgba(239,229,207,.4); border-radius: 6px; background: rgba(13,11,11,.5); }
 #preto { position: absolute; inset: 0; z-index: 40; background: #000; opacity: 0; pointer-events: none; }
