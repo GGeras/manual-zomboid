@@ -91,7 +91,7 @@ poeItem('resto', 'cabbage_ground', 15.4, 2.92, T_BANC, 40); LATA('espera4', MI, 
 // bancada da direita: o repolho debaixo da faca e a fila de latas
 poeItem('repolho', 'cabbage_ground', 19.48, 2.96, T_BANC, 20);
 // pia: a panela dentro da cuba, a água dentro dela e o fio que cai da torneira (acabamento)
-const PIA = [18.0, 2.92]; poeItem('panpia', 'cookingpotground', ...PIA, .79, 30); delete ITENS.panpia.userData.dentro; const PAN0 = ITENS.panpia.position.clone();
+const PIA = [18.0, 2.92]; poeItem('panpia', 'cookingpotground', ...PIA, .79, 7); delete ITENS.panpia.userData.dentro; const PAN0 = ITENS.panpia.position.clone();
 // o que fica abaixo da borda da cuba não se vê (a pia do jogo é um bloco cheio): o fundo da panela encosta na borda
 ITENS.panpia.updateMatrixWorld(true); ITENS.panpia.traverse(m => { if (!m.isMesh) return; m.geometry = m.geometry.clone(); const p = m.geometry.attributes.position, v = new THREE.Vector3(), inv = m.matrixWorld.clone().invert();
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); if (v.y < .934) { v.y = .934; v.applyMatrix4(inv); p.setXYZ(i, v.x, v.y, v.z); } } p.needsUpdate = true; m.geometry.computeBoundingBox(); m.geometry.computeBoundingSphere(); });
