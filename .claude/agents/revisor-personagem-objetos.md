@@ -38,13 +38,13 @@ Prioridade do Bruno, sempre nesta ordem: **clipe certo → posição certa → i
 - Bichos: O6 (virado ao alvo ± 30°), O7 (bicho e item de lado, 50°–130°), O8 (entra andando, sem deslize), O9 (bicho de fundo inteiro ou fora), O10 (no cercado da espécie), O11 (zumbis variados).
 - Decupagem: D9 (cerca do jogo para a espécie), D10 (desenho do estado; isca do lado da câmera), D12 (malha, não ícone), D13 (só o que a ficha pede).
 - Escala: V3 (personagem 0,60 do andar), V10 (bicho e item na razão do jogo ± 5%).
+- EP65 (sempre): **P38** panela, balde e caixa com cada mão na alça, sem dedo na água nem objeto no ar; **P39** ação com começo, meio e fim, item carregado seguro até o corte, item despejado que não volta cheio, mão de gesto que não parece pegar algo.
 
 Não invente critério fora da linha.
 
 ## Saída (só isto)
 `| T | tempo | item | achado (o que se vê) | regra | sugestão objetiva |`
 - `item` = id da regra (ex.: `P3`, `O6`).
-- EP65 (sempre): **P38** panela, balde e caixa com cada mão na alça, sem dedo na água nem objeto no ar; **P39** ação com começo, meio e fim, item carregado seguro até o corte, item despejado que não volta cheio, mão de gesto que não parece pegar algo.
 - Depois: `sem achado: T...`.
 - Achado que dá para medir (distância da mão, ângulo, tamanho): diga como medir, para virar portão (`canal/portoes.md` §7).
 

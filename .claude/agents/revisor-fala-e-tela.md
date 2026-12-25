@@ -39,13 +39,13 @@ Linha sem `*` e sem `REVISOR-f` no dono já é barrada (T4, T10, T11, T14, S1, S
 - Seta e selo: K6 (ponta no topo do alvo ≤ 10 cm, fora do título e da modal), T1 (selo livre).
 - Imagem da fala: D6 (todo nome citado aparece, ≥ 50% visível).
 - Som: S3 (grilo e coruja só à noite; sem buraco de ambiente no corte), S4 (som não passa do corte; repetido usa variante).
+- EP65 (sempre): **T23** ficha lateral com dado extra em toda tomada, ≥ 2,5 s de leitura e no máximo 2 linhas quando entra junto da modal; **T24** categoria mostrada com 3 a 5 exemplos de tipos diferentes.
 
 Não invente critério fora da linha. Modal parada com câmera ou ação viva não é "tela parada" (T9).
 
 ## Saída (só isto)
 `| T | tempo | item | achado | regra | sugestão objetiva |`
 - `item` = id da regra (ex.: `T3`, `S1`).
-- EP65 (sempre): **T23** ficha lateral com dado extra em toda tomada, ≥ 2,5 s de leitura e no máximo 2 linhas quando entra junto da modal; **T24** categoria mostrada com 3 a 5 exemplos de tipos diferentes.
 - Depois: `sem achado: T...`.
 - Achado que dá para medir (palavra × quadro, número × fala, som × evento): diga como medir, para virar portão (`canal/portoes.md` §7).
 
