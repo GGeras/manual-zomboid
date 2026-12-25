@@ -62,7 +62,7 @@ def pontos(forma, d):
     if forma == 'cylinder':
         r = max(int(d.get('radius1', '0').rstrip(',')), int(d.get('radius2', '0').rstrip(','))) / 10000
         h = int(d['height'].rstrip(',')) / 10000
-        return [[x, y, z] for x in (-r, r) for y in (-r, r) for z in (0, h)]
+        return [[x, y, z] for x in (-r, r) for y in (-r, r) for z in (-h / 2, h / 2)]   # o cilindro do jogo é centrado no translate (conferido 23/12: o centro + h/2 bate com o Surface do forno e do barril)
     if forma == 'polygon':
         pl = d.get('plane', 'XY').rstrip(',').strip()
         out = []

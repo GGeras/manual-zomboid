@@ -9,7 +9,7 @@ Só desenha o que mudou desde o último render (pedaços de 2 s guardados em out
 Uso:  python3 pipeline/render_par.py ep13.html saida.mp4 [--audio a.wav] [--jobs N] [--chunk 12] [opções do render.mjs...]
 Variáveis: RENDER_JOBS (padrão = metade dos núcleos, mín 1), SKILL (pasta do motionmaxxing).
 """
-import sys, os, re, json, time, shutil, subprocess, threading, tempfile, hashlib
+import sys, os, re, json, math, time, shutil, subprocess, threading, tempfile, hashlib
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from progresso import Progresso
@@ -28,7 +28,7 @@ def main():
     rest = [x for x in rest if x != '--tudo']
     jobs = int(pop('--jobs', os.environ.get('RENDER_JOBS', max(1, (os.cpu_count() or 2) // 2))))
     fps = float(rest[rest.index('--fps') + 1]) if '--fps' in rest else 30.0
-    dur = duration(html); nf = round(dur * fps); t0 = time.time()
+    dur = duration(html); nf = meio(dur * fps); t0 = time.time()
     saida = os.path.abspath(out); pasta = os.path.dirname(saida) or '.'
     tmp = tempfile.mkdtemp(prefix='rpar_', dir=pasta)
     log = open(os.path.splitext(out)[0] + '.render.log', 'w', encoding='utf-8'); lk = threading.Lock(); pr = None
@@ -42,7 +42,7 @@ def main():
     P = max(1, round(2 * fps)); np_ = (nf + P - 1) // P; ks = [None] * np_; guarda = os.path.join(ROOT, 'out', '.pedacos'); os.makedirs(guarda, exist_ok=True)
     imp = impressao(html, fps, nf, tmp, say)
     if imp:
-        base = hashlib.sha1(json.dumps([sorted_opts(rest), fps, P, imp['imagens'], arq_sha(f'{SKILL}/scripts/render.mjs'), bool(os.environ.get('PZ_NVENC'))]).encode()).hexdigest()
+        base = hashlib.sha1(json.dumps([sorted_opts(rest), fps, P, imp['imagens'], arq_sha(f'{SKILL}/scripts/render.mjs'), arq_sha('ep3d.js'), bool(os.environ.get('PZ_NVENC'))]).encode()).hexdigest()
         ks = [hashlib.sha1((base + '|'.join(imp['quadros'][i * P:min(nf, (i + 1) * P)])).encode()).hexdigest() for i in range(np_)]
     arq = [os.path.join(guarda, k + '.mp4') if k else None for k in ks]
     usa = [bool(f and not tudo and os.path.exists(f)) for f in arq]
@@ -59,7 +59,7 @@ def main():
     def one(c):
         r = corr[c]; f0, f1 = r[0] * P / fps, min(nf, (r[-1] + 1) * P) / fps; seg = os.path.join(tmp, f'c{c:03d}.mp4'); nome = f'corrida {c + 1}'; pr.inicia(nome)
         for k in range(TRIES):
-            cmd = ['node', f'{SKILL}/scripts/render.mjs', pag, seg, '--from', f'{f0:.6f}', '--to', f'{f1:.6f}', '--gop', str(P)] + rest
+            cmd = ['node', f'{SKILL}/scripts/render.mjs', pag, seg, '--from', f'{f0:.6f}', '--to', f'{f1:.6f}', '--duration', f'{nf / fps:.6f}', '--gop', str(P)] + rest   # --duration (24/12): sem ele o render.mjs corta o --to em __DUR e perde o último quadro quando a conta cai em x,5
             lf = os.path.join(tmp, f'c{c:03d}.log'); fh = open(lf, 'w')
             p = subprocess.Popen(cmd, stdout=fh, stderr=subprocess.STDOUT, cwd=ROOT, **({'creationflags': 0x200} if os.name == 'nt' else {'start_new_session': True}))
             last = time.time(); size = 0
@@ -132,6 +132,8 @@ def limpa(guarda, teto=6e9):   # fora do git; apaga os mais antigos acima de 6 G
             try: os.remove(f)
             except OSError: pass
 
+def meio(x):   # Math.round do navegador (24/12, EP64): o round do Python leva 1110,5 a 1110 e a impressão contava 1111 = nada reaproveitado
+    return math.floor(x + .5)
 def duration(html):   # igual ao ep-core.js: DUR = (round((END+OFF)*30)+24)/30
     ep = re.search(r'ep(\w+)\.html', html).group(1)
     cfg = open(os.path.join(ROOT, f'ep{ep}.cfg.js'), encoding='utf-8').read()
@@ -140,7 +142,7 @@ def duration(html):   # igual ao ep-core.js: DUR = (round((END+OFF)*30)+24)/30
     m = re.search(r'OFF: ?([\d.]+)', cfg)
     OFF = float(m.group(1)) if m else 0.3
     c = re.search(r'cauda: (\d+)', cfg)   # mesma cauda do ep-core.js e do build.py
-    return (round((END + OFF) * 30) + (int(c.group(1)) if c else 24)) / 30
+    return (meio((END + OFF) * 30) + (int(c.group(1)) if c else 24)) / 30
 
 def kill(p):   # mata o node e o Chrome filho dele
     try:

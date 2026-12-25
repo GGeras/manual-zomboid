@@ -76,12 +76,20 @@ function inteiro(name) { if (!META[name]) throw new Error('tiles: sprite ausente
 // Gerado por pipeline/pz/moveis3d.py (assets/tiles/moveis3d.json). Lido uma vez, na 1ª peça com { m3d: true }.
 let M3D;
 function m3dDados() { if (M3D !== undefined) return M3D; try { const x = new XMLHttpRequest(); x.open('GET', './assets/tiles/moveis3d.json', false); x.send(); M3D = x.status === 200 ? JSON.parse(x.responseText) : null; } catch (e) { M3D = null; } return M3D; }
-function m3dGrupo(name, o) { const d = m3dDados(), it = d && d.itens[name]; if (!it) return null; const md = d.modelos[it.m];
+// malha lisa (23/12, pipeline/pz/malhas3d.py → assets/tiles/malhas3d.json): cone, correio, bueiro, hidrante, poste e arbustos sem degrau. Episódio até o 62 segue com as caixas
+let MALHAS;
+function malhaLisa(m) { if (MALHAS === undefined) { MALHAS = null; const ep = +((/ep(\d+)\.html/.exec(typeof location === 'undefined' ? '' : location.pathname) || [])[1] || 99);
+  if (ep >= 63) try { const x = new XMLHttpRequest(); x.open('GET', './assets/tiles/malhas3d.json', false); x.send(); if (x.status === 200) MALHAS = JSON.parse(x.responseText).modelos; } catch (e) { /* sem o arquivo: caixas */ } }
+  return MALHAS && MALHAS[m]; }
+export function geoMalha(d) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(d.p.map(v => v / 1000), 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(d.u.map(v => v / 10000), 2)); g.setIndex(d.i); g.computeVertexNormals(); return g; }
+function m3dGrupo(name, o) { const d = m3dDados(), it = d && d.itens[name] || (malhaLisa(name) && { m: name, base: 0 }); if (!it) return null; const md = d.modelos[it.m], lisa = malhaLisa(it.m);   // sem caixas: peça que só tem malha lisa (porteira_ferro)
   const k = it.m + '#m3d|' + (o.tint || ''); let mt = MAT[k];
-  if (!mt) { const t = filtro(new THREE.Texture()); PEND.push(new Promise(res => { const im = new Image(); im.onload = () => { t.image = im; t.needsUpdate = true; res(); }; im.onerror = res; im.src = md.tex; }));
+  if (!mt) { const t = filtro(new THREE.Texture()); PEND.push(new Promise(res => { const im = new Image(); im.onload = () => { t.image = im; t.needsUpdate = true; res(); }; im.onerror = res; im.src = (lisa || md).tex; }));
     mt = MAT[k] = alfaLimpo(new THREE.MeshBasicMaterial({ map: t, alphaTest: .5, side: THREE.DoubleSide })); mt.userData.tint = new THREE.Color(o.tint || '#ffffff'); mt.color.copy(mt.userData.tint); MATS.push(mt); }
   const g = new THREE.Group(), r = new THREE.Group();
-  for (const [w, h, p, x, y, z, faces] of md.caixas) { const b = new THREE.BoxGeometry(w, h, p).translate(x, y, z), uv = b.attributes.uv;
+  if (lisa) r.add(new THREE.Mesh(geoMalha(lisa), mt));
+  else for (const [w, h, p, x, y, z, faces] of md.caixas) { const b = new THREE.BoxGeometry(w, h, p).translate(x, y, z), uv = b.attributes.uv;
     faces.forEach(([u0, v0, u1, v1], f) => { for (let q = f * 4; q < f * 4 + 4; q++) uv.setXY(q, u0 + uv.getX(q) * (u1 - u0), v0 + uv.getY(q) * (v1 - v0)); }); r.add(new THREE.Mesh(b, mt)); }
   r.rotation.y = it.base * Math.PI / 2; if (it.c) r.position.set(it.c[0], 0, it.c[1]); g.add(r);
   // quem põe algo em cima (o.sobre) lê a caixa da peça em geometry: a do modelo, sem desenhar
@@ -272,7 +280,7 @@ export function cena(x0, z0) {
           for (let k = 0; k < P.count; k++) { q.fromBufferAttribute(P, k); U[k * 2] = (ax + q.dot(RT) / K) / w; U[k * 2 + 1] = 1 - (ay - q.dot(UP) / K) / h; } geo.setAttribute('uv', new THREE.BufferAttribute(U, 2)); return geo; };
         const b = Math.max(...GJ.map(([, a, bb, G]) => atras([G[0] + a, 0, G[2] + bb, G[3] + a, 0, G[5] + bb], di, dj)));
         // a peça partes[0] é a âncora do objeto (o objeto fica no ladrilho dela, como o carga.mjs conta as peças); o resto vai deslocado
-        const a0 = partes[0][1], b0 = partes[0][2], gd = uvC(dobrado([-ax * K, (w - ax) * K].map(x => x - cx * K), (ay + cy) * K, (ay + cy - h) * K, b, new THREE.Vector3(di, 0, dj))).translate(-a0, 0, -b0);
+        const a0 = partes[0][1], b0 = partes[0][2], gd = uvC(dobrado([-ax * K, (w - ax) * K].map(x => x - cx * K), (ay + cy) * K, (ay + cy - h) * K, b, new THREE.Vector3(di, 0, dj))).translate(-a0, .02, -b0);   // 2 cm: o piso da cena fica a 1,2 cm e cobria a parte deitada (Forja Primitiva cortada ao meio, EP63 23/12)
         const f = put(new THREE.Mesh(gd, m), i + a0, j + b0, 0, partes[0][0]); let topo = 0, tampo = 0;
         GJ.forEach(([n, a, bb, G]) => { const cg = caixaJogo(G, x => x); cg.translate(a, 0, bb); uvC(cg); cg.translate(-a, 0, -bb);
           const c = new THREE.Mesh(cg, m); c.position.set(a - a0, 0, bb - b0); Object.assign(c.userData, { tile: n, h: G[4], tampo: G[6] ?? G[4], caixaJogo: true }); f.add(c);

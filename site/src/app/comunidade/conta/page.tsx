@@ -18,7 +18,7 @@ export default function Conta() {
   if (!conta) return (
     <div className="mx-auto max-w-xl px-4 py-24 text-center">
       <p className="titulo text-4xl">Sem conta aberta.</p>
-      <p className="mt-3 text-osso-2">Entre pelo botão lá em cima, com seu nome de usuário e senha.</p>
+      <p className="mt-3 text-osso-2">Entre pelo botão lá em cima, com seu usuário (ou e-mail) e senha.</p>
       <Link href="/comunidade" className="botao botao-contorno mt-6">Voltar para a Comunidade</Link>
     </div>
   )

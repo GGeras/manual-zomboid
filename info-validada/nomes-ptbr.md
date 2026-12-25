@@ -59,6 +59,15 @@ Nome que não está aqui: confira em `Translate/PTBR` antes de usar e acrescente
 | Informações · Habilidades · Saúde · Proteção · Temperatura | abas |
 | Estado Geral do Corpo | não "Estado Corporal" |
 | Exercitar-se | botão |
+| Agachamentos | janela Exercitar-se (IG_UI PTBR 42.22) |
+| Flexões | janela Exercitar-se (IG_UI PTBR 42.22) |
+| Abdominais | janela Exercitar-se (IG_UI PTBR 42.22) |
+| Burpees | janela Exercitar-se (IG_UI PTBR 42.22) |
+| Rosca com Barra | janela Exercitar-se (IG_UI PTBR 42.22) |
+| Desenvolvimento com Halteres | janela Exercitar-se (IG_UI PTBR 42.22) |
+| Rosca de Bíceps | janela Exercitar-se (IG_UI PTBR 42.22) |
+| Regularidade | janela Exercitar-se (IG_UI PTBR 42.22) |
+| Tempo (minutos) | janela Exercitar-se (IG_UI PTBR 42.22) |
 | Clique com o botão direito para exibir o menu Tratamento | rodapé |
 | Parte · Mordida · Arranhão · Bala | aba Proteção, cabeçalho (IG_UI.json IGUI_health_*, B42.22) |
 | Mão Esquerda · Mão Direita · Antebraço Esquerdo · Antebraço Direito · Braço Esquerdo · Braço Direito · Tórax · Abdômen · Cabeça · Pescoço · Virilha · Coxa Esquerda · Coxa Direita · Canela Esquerda · Canela Direita · Pé Esquerdo · Pé Direito | partes do corpo, abas Saúde e Proteção (IG_UI.json IGUI_health_*, B42.22) |
@@ -239,6 +248,7 @@ Fonte: arquivos do jogo B42.22 (Steam 26486631): `media/scripts/characters/chara
 | Lata de Milho (Aberta) · Lata de Ervilhas (Aberta) · Lata de Tomate (Aberta) · Sal · Cubo de Caldo · Tigela de Ensopado · Panela | itens; ItemName.json |
 | Dividir Comida em 2 Tigelas · Dividir Comida em 4 Tigelas · "Precisa estar cozido para porcionar." | receita e dica; Recipes.json, Tooltip.json |
 | Cogumelo Desconhecido · Cogumelo Venenoso | nome do cogumelo sem e com Herbalista; IG_UI.json |
+| Fruto Desconhecido · Fruto Venenoso · Fruta Silvestre | nome da baga sem e com Herbalista; IG_UI.json |
 | Revista: Sobrevivência na Natureza | item; ItemName.json |
 | Sobrevivencialista | traço; UI.json |
 | Semear · Terra Arada · Couve · Regador · Pacote de Sementes - Rabanete · Pacote de Sementes - Couve · Pacote de Sementes - Alface · Pacote de Sementes - Batata | horta (EP67); ContextMenu.json, Farming.json, ItemName.json |

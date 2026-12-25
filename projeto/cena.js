@@ -8,6 +8,7 @@
 // O vídeo mostra a faixa central 9:16 do visor (a Sandbox tem o "Quadro do vídeo").
 import { THREE, scene, PZ, S as SOBREV, Z, pose, setCam, livre, camP, ACTD, relogio, flashAt } from './engine.js';
 import * as TL from './tiles.js';
+import { geoMalha } from './tiles.js';
 import META from './assets/tiles/meta.js';
 import GIROS from './assets/tiles/giros.js';
 import PALETAS from './assets/tiles/paletas.js';
@@ -85,8 +86,8 @@ function pecaDeCodigo(nome, C, i, j, CN, SETS, VG, o = {}) {
   if (nome.startsWith('toco_')) { const m = /^toco_(\w+)_(\d)$/.exec(nome); return VG.toco(C, i, j, m[1], { k: +m[2] - 1, d3: true }); }   // toco da árvore grande da espécie
   if (nome.startsWith('plantio_')) { const s = spriteVegetal(VG, nome, o.anim); return o.d3 ? VG.cruzadas(C, i, j, [s]) : C.placa(s, i, j, { fz: .3 }); }   // na câmera do jogo, o desenho inteiro de frente
   if (nome.startsWith('veg_') || nome.startsWith('grupo_')) return VG.doGrupo(C, i, j, nome.slice(nome.indexOf('_') + 1), spriteVegetal(VG, nome, o.anim), o.d3);   // em pé (veg_) ou no chão (grupo_: folhas, rachadura, lixo, feno)
-  if (nome === 'porteira_ferro') { const r = (o.rot % 4 + 4) % 4; return CN.porteiraFerro(C, o.x + (r === 1), o.z + (r === 2), r % 2 === 0); }   // giro 0 = borda norte, 1 leste, 2 sul, 3 oeste
-  if (CN.PECAS_3D[nome]) return CN.peca3d(C, nome, i, j);
+  if (nome === 'porteira_ferro') { const r = (o.rot % 4 + 4) % 4; const L = CN.porteiraFerro(C, o.x + (r === 1), o.z + (r === 2), r % 2 === 0); if (L[0].isGroup) L[0].rotation.y = -giro(o.rot); return L; }   // giro 0 = borda norte, 1 leste, 2 sul, 3 oeste
+  if (CN.em3d(nome)) { const g = nome === 'galinheiro' ? .5 : 0; return CN.peca3d(C, nome, g ? o.x + g : i, g ? o.z + g : j); }   // 2 x 2: âncora no ladrilho noroeste
   if (nome === 'cocho_comida' || nome === 'cocho_agua') return CN.cochoCheio(C, o.x, o.z, nome === 'cocho_agua', o.rot % 2 === 0, o.d3);
   if (CN.PECAS_JOGO[nome]) { const g = CN.PECAS_JOGO[nome][0] === 'grupo'; return CN.pecaDoJogo(C, nome, g ? o.x : i, g ? o.z : j, { v: +o.anim || 0, d3: o.d3 }); }
   if (nome === 'ARBUSTO') return CN.arbusto3d(C, i, j, CN.ARBUSTO[k % CN.ARBUSTO.length]);
@@ -105,14 +106,27 @@ async function carregarItem(c) {
 
 let tamanhos = null;
 let moveis3d = null;
+// janela com cômodo do lado de cá (a que a câmera vê por dentro): mundo.js põe nela a luz que se mexe
+const RUA = /grama|terra|asfalto|calcada|areia|neve|agua|mata|cascalho|estrada|^concreto$/;
+const janelasDeDentro = cena => { const P = new Map((cena.pisos || []).map(p => [[p.x, p.z, p.andar].join(), p.tex])), fora = (x, z, a) => { const t = P.get([x, z, a].join()); return !t || RUA.test(t); };
+  return (cena.paredes || []).filter(p => p.abertura === 'janela' && !fora(p.x, p.z, p.andar) && fora(p.x - (p.lado === 'o'), p.z - (p.lado !== 'o'), p.andar)).map(p => ({ x: p.x, z: p.z, y: p.andar * TL.WALL_H, lado: p.lado })); };
+// ladrilhos cobertos (térreo): os que a rua não alcança sem passar por parede; cerca não fecha, porta e janela fecham
+const cobertos = cena => { const W = cena.largura, H = cena.profundidade, muro = new Set((cena.paredes || []).filter(p => !p.andar && (PAREDES[p.tex] || {}).grupo !== 'Cercas').map(p => [p.x, p.z, p.lado === 'o' ? 'o' : 'n'].join()));
+  const d = new Uint8Array((W + 2) * (H + 2)).fill(1), k = (x, z) => (z + 1) * (W + 2) + x + 1, fila = [[-1, -1]]; d[k(-1, -1)] = 0;
+  while (fila.length) { const [x, z] = fila.pop(); for (const [a, b, m] of [[x - 1, z, [x, z, 'o']], [x + 1, z, [x + 1, z, 'o']], [x, z - 1, [x, z, 'n']], [x, z + 1, [x, z + 1, 'n']]])
+    if (a >= -1 && b >= -1 && a <= W && b <= H && d[k(a, b)] && !muro.has(m.join())) { d[k(a, b)] = 0; fila.push([a, b]); } }
+  return d.some(v => v) ? { d, w: W + 2, h: H + 2 } : null; };
+let malhas3d = null;   // malha lisa (pipeline/pz/malhas3d.py; 23/12): cone, correio, bueiro, hidrante, poste, arbustos e mesa de piquenique no lugar das caixas
 async function movel3d(sprite) {
   const d = await (moveis3d ||= fetch(new URL('./assets/tiles/moveis3d.json', import.meta.url)).then(r => r.json()));
   const item = d.itens[sprite];
   if (!item) return null;
-  const m = d.modelos[item.m], tex = await new THREE.TextureLoader().loadAsync(m.tex);
+  const lisas = await (malhas3d ||= +((/ep(\d+)\.html/.exec(location.pathname) || [])[1] || 99) >= 63 ? fetch(new URL('./assets/tiles/malhas3d.json', import.meta.url)).then(r => r.ok ? r.json() : { modelos: {} }) : Promise.resolve({ modelos: {} }));
+  const lisa = lisas.modelos[item.m], m = d.modelos[item.m], tex = await new THREE.TextureLoader().loadAsync((lisa || m).tex);
   tex.colorSpace = THREE.SRGBColorSpace;
   const mat = new THREE.MeshBasicMaterial({ map: tex, alphaTest: .5, side: THREE.DoubleSide }), g = new THREE.Group();
-  for (const [w, h, p, x, y, z, faces] of m.caixas) {
+  if (lisa) { const me = new THREE.Mesh(geoMalha(lisa), mat); me.castShadow = true; g.add(me); }
+  else for (const [w, h, p, x, y, z, faces] of m.caixas) {
     const caixa = new THREE.BoxGeometry(w, h, p).translate(x, y, z), uv = caixa.attributes.uv;
     faces.forEach(([u0, v0, u1, v1], f) => { for (let i = f * 4; i < f * 4 + 4; i++) uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), v0 + uv.getY(i) * (v1 - v0)); });
     const me = new THREE.Mesh(caixa, mat); me.castShadow = true; g.add(me);
@@ -293,6 +307,6 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
     TL.fpCamera(camP);
     return true;
   };
-  (window.__MAPAS ??= []).push({ C, lugar, clima: cena.clima });   // mundo.js: vento e água sozinhos
+  (window.__MAPAS ??= []).push({ C, lugar, clima: cena.clima, janelas: janelasDeDentro(cena), cobertos: cobertos(cena) });   // mundo.js: vento e água sozinhos
   return { C, lugar, faltando, camera, proprios, atualizar: f => { C.show(); lugar?.show(); anims.forEach(a => a(f)); } };
 }

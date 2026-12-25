@@ -12,7 +12,8 @@ Ler ANTES de roteiro, capa, `instrucoes.txt`, ideias e publicação. Não reabri
   - Instagram: frase-gancho + tópicos ▪ + pergunta + "Salva e manda pra quem joga com você" + aviso de fã.
   - TikTok: texto curto voltado a iniciante, pergunta no fim.
   - YouTube: título com termo de busca ("como", "iniciante", "começar") + tema + "(B42)".
-- `instrucoes.txt` traz um bloco por rede com esses textos (`canal/modelo-descricoes.md`).
+  - YouTube, EP64 em diante: `post.youtube` no ep.json com resumo, tags e hashtags do tema (`canal/modelo-descricoes.md`); sem isso o final não renderiza.
+- `instrucoes.txt` traz um bloco por rede com esses textos e mais nada (sem narração, sem texto do ElevenLabs).
 
 ## 2. Gancho, formato e duração — REGRA
 - Gancho = **surpresa/contradição** ("a culpa não é dos zumbis", "arranhão quase nunca vira zumbi") ou **perda concreta** ("sua horta vai morrer", "se descuidar, eles morrem"). Fato de `info-validada/`.

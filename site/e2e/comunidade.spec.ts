@@ -49,7 +49,7 @@ test('entrar: usuário e senha; o que não está configurado fica interditado', 
   }).toPass({ timeout: 30_000 })
   const modal = page.locator('dialog[open]')
   await expect(modal.getByText('Conta de teste')).toHaveCount(0)
-  await expect(modal.getByLabel('Nome de usuário')).toBeVisible()
+  await expect(modal.getByLabel('Usuário ou e-mail')).toBeVisible()
   await expect(modal.getByRole('tab', { name: 'Criar conta' })).toBeVisible()
   await expect(modal.getByText(/em desenvolvimento/i).first()).toBeAttached()
 })

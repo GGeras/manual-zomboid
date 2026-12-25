@@ -169,3 +169,4 @@ function naMao(h, o, lado, s, rx) { o.visible = true; h.g.updateMatrixWorld(true
   o.rotation.order = 'YXZ'; o.rotation.set(rx, h.g.rotation.y, 0); o.scale.setScalar(s); }
 export function inHand(h, o, s = 1, rx = 0) { naMao(h, o, 'R', s, rx); }
 export function inHandL(h, o, s = 1, rx = 0) { naMao(h, o, 'L', s, rx); }
+export const CHUVA_DO_MAPA = [RAIN, SPLASH].map(m => (m.userData.chuva = true, m));   // mundo.js: a chuva não cai dentro do cômodo fechado

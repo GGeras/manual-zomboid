@@ -10,7 +10,7 @@ export function run(shots) {
   };
   // 60 FPS DE VERDADE (Bruno 22/12, EP61; EP.fps = 60): o kit posa por quadro inteiro de 30; o meio quadro é a média das duas poses vizinhas
   // (posição, giro, escala e câmera de todo objeto à vista nas duas). No corte, no salto > 0,6 m (objeto reaproveitado) e no fim vale o quadro de antes.
-  const foto = () => { const m = new Map(); scene.traverseVisible(o => { if (o !== scene) m.set(o, o.matrixAutoUpdate ? { p: o.position.clone(), q: o.quaternion.clone(), s: o.scale.clone() } : { p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3(), M: true }); });
+  const foto = () => { const m = new Map(); scene.traverseVisible(o => { if (o !== scene) m.set(o, o.matrixAutoUpdate ? { p: o.position.clone(), q: o.quaternion.clone(), r: o.rotation.clone(), s: o.scale.clone() } : { p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3(), M: true }); });
     m.forEach((v, o) => { if (v.M) o.matrix.decompose(v.p, v.q, v.s); }); return { m, c: ['left', 'right', 'top', 'bottom', 'zoom'].map(k => cam[k]), p: cam.position.clone(), q: cam.quaternion.clone() }; };
   function meio(f) { const sd = window.__SEMDESENHO, seg = x => x < (window.__INTRO || 0) ? -1 : CUTS.reduce((k, c, i) => x >= c ? i : k, 0);
     if (seg(f) !== seg(f + 1) || f + 1 >= END) return quadro30(f);
@@ -18,7 +18,10 @@ export function run(shots) {
     a.m.forEach((A, o) => { const B = b.m.get(o); if (!B || A.p.distanceTo(B.p) > .6 && !o.isLight) return; const p = A.p.clone().lerp(B.p, .5), q = A.q.clone().slerp(B.q, .5), s = A.s.clone().lerp(B.s, .5);
       if (A.M) { o.matrix.compose(p, q, s); o.matrixWorldNeedsUpdate = true; } else { o.position.copy(p); o.quaternion.copy(q); o.scale.copy(s); } });
     ['left', 'right', 'top', 'bottom', 'zoom'].forEach((k, i) => { cam[k] = (a.c[i] + b.c[i]) / 2; }); cam.position.copy(a.p).lerp(b.p, .5); cam.quaternion.copy(a.q).slerp(b.q, .5); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); scene.updateMatrixWorld(true);
-    desenhaSo(); }
+    desenhaSo();
+    // devolve o quadro f como estava: a mistura deixava x e z do giro em π, e quem só mexe em rotation.y piscava no quadro seguinte (porta do EP62, 23/12)
+    a.m.forEach((A, o) => { if (A.M) { o.matrix.compose(A.p, A.q, A.s); o.matrixWorldNeedsUpdate = true; } else { o.position.copy(A.p); o.rotation.copy(A.r); o.scale.copy(A.s); } });
+    scene.updateMatrixWorld(true); }
   function render(t) { const x = t * 30; if (window.EP && window.EP.fps === 60 && Math.abs(x - Math.floor(x) - .5) < .02) return meio(Math.floor(x)); return quadro30(null, t); }
   function quadro30(f0, t) {
     const f = f0 != null ? f0 : window.__SUBQ ? Math.round(t * 120) / 4 : Math.round(t * 30); frame(f); st.f = f; st.shake = 0;   // __SUBQ (curta Perdido, 13/12): quarto de quadro = 60 e 24 fps de verdade
@@ -79,8 +82,8 @@ export function run(shots) {
     const preso = o => { for (let p = o.parent; p; p = p.parent) { if (p.isBone || p.userData.semApoio || p.userData.sobreSprite) return true; if (p === S.g || Z.some(z => z.g === p)) return true; } return false; };
     const itens = [], moveis = [], pisos = []; scene.updateMatrixWorld(true);
     scene.traverse(o => { if (o.isInstancedMesh && o.renderOrder === -1 && seen(o)) pisos.push(o); });   // ladrilhos de C.chao
-    scene.traverse(o => { if (o.userData.item && seen(o) && !o.userData.semApoio && !preso(o)) { let dentro = false; for (let p = o.parent; p; p = p.parent) if (p.userData.item) dentro = true; if (!dentro) itens.push(o); }
-      else if (o.userData.tile && typeof o.userData.h === 'number' && seen(o) && !/^(floors|blends|walls|fencing|f_bushes|e_|vegetation|lighting)/.test(o.userData.tile)) moveis.push(o); });
+    scene.traverse(o => { if (o.userData.item && seen(o) && !o.userData.semApoio && !o.userData.sobreItem && !preso(o)) { let dentro = false; for (let p = o.parent; p; p = p.parent) if (p.userData.item) dentro = true; if (!dentro) itens.push(o); }
+      else if (o.userData.tile && typeof o.userData.h === 'number' && seen(o) && !/^(floors|blends|walls|fencing|f_bushes|e_(?!stumps)|vegetation|lighting)/.test(o.userData.tile)) moveis.push(o); });
     const bb = new THREE.Box3(), bm = new THREE.Box3(), c = new THREE.Vector3(), w = new THREE.Vector3(), out = [];
     cam.updateMatrixWorld(); const quadro = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));   // só o que aparece no quadro (18/12)
     const tops = moveis.map(m => { bm.setFromObject(m); return { n: m.userData.tile, x0: bm.min.x + .03, x1: bm.max.x - .03, z0: bm.min.z + .03, z1: bm.max.z - .03, y: m.getWorldPosition(w).y + m.userData.h }; });

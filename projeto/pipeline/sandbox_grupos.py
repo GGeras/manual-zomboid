@@ -111,6 +111,8 @@ def grupo(i, jogo):
         return ['Pessoas', 'Corpo' if chave.endswith('_body') else 'Roupas']
     if i['id'] == 'objeto.' + chave and chave in PECAS:
         return list(PECAS[chave])
+    if chave.startswith('crafted_skins_drying'):   # 23/12 (Jose: não é vegetação): varal de couro junto dos materiais
+        return [TRAB, 'Materiais']
     if chave in ('arvore', 'ARBUSTO', 'arbustoFruta'):
         return ['Natureza', 'Árvores e arbustos']
     if cat == 'vegetacao' or i['id'].startswith('vegetacao.'):   # só o que tem cena (catalogo.py): árvore por espécie, cultura da horta, folhas em pé; o resto é chão/parede

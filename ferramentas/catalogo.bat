@@ -4,7 +4,7 @@ chcp 65001 >nul
 rem Manual Zomboid - PREVIAS DO CATALOGO (fase 2): video curto em loop de cada item. Sem capa.
 rem Uso: catalogo.bat                 (animacoes que faltam ou mudaram)
 rem      catalogo.bat animacao.s_pills (so esses ids)   |   catalogo.bat --refazer
-rem No fim sobe as previas para a Central (precisa de SUPABASE_SECRET_KEY no .env da raiz). Pular: set SEM_SUBIR=1
+rem No fim sobe as previas para a Central (precisa de SUPABASE_SECRET_KEY no .env da raiz). Pular: set SEM_SUBIR=1. Usar o catalogo.json como esta, sem regerar: set SEM_GERAR=1
 cd /d "%~dp0"
 set "SKILL=%~dp0motionmaxxing"
 set PYTHONUTF8=1
@@ -40,7 +40,7 @@ echo Render: %MODO% · %RENDER_JOBS% em paralelo · %PLACA%
 cd /d "%~dp0.."
 call "%~dp0libs.bat" || goto :erro
 cd /d "%~dp0..\projeto"
-%PY% pipeline\catalogo.py --gerar || goto :erro
+if not "%SEM_GERAR%"=="1" (%PY% pipeline\catalogo.py --gerar || goto :erro)
 %PY% pipeline\previas_catalogo.py %*
 set ERRO=%ERRORLEVEL%
 cd /d "%~dp0.."

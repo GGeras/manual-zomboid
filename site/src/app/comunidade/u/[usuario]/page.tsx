@@ -4,6 +4,7 @@ import { TrilhoSecoes } from '@/componentes/trilho-secoes'
 import { Avatar } from '@/componentes/avatar'
 import { CartaoTopico } from '@/componentes/comunidade/cartao-topico'
 import { MinhaConta, Selos } from '@/componentes/comunidade/minha-conta'
+import { AvisoEmail } from '@/componentes/comunidade/aviso-email'
 import { AvaliacaoSobrevivente } from '@/componentes/comunidade/perfil-social'
 import { Recados } from '@/componentes/comunidade/recados'
 import { VisitasPerfil } from '@/componentes/comunidade/visitas'
@@ -60,6 +61,7 @@ export default async function PerfilPagina({ params }: { params: Promise<{ usuar
           </dl>
         )}
       </header>
+      <AvisoEmail usuario={p.usuario} />
       <TrilhoSecoes rotulo="Seções do perfil" className="-mx-3 mt-4 sm:-mx-6" largura="" secoes={[
         { id: 'visitas', texto: 'Visitas' }, { id: 'avaliacao', texto: 'Avaliação' }, { id: 'recados', texto: 'Recados' },
         { id: 'topicos', texto: 'Tópicos' }, { id: 'conta', texto: 'Sua conta' }, { id: 'votos', texto: 'Votos' },

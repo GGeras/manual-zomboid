@@ -384,6 +384,8 @@ function manchaGeo() { const g = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI 
 function manchaTex(n) { const t = new THREE.Texture(); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter;
   const pr = new Promise(res => { const im = new Image(); im.onload = () => { t.image = im; t.needsUpdate = true; res(); }; im.onerror = () => { console.warn('tile ausente: ' + n); res(); }; im.src = './assets/tiles/' + n + '.png'; });
   if (window.__TILES) window.__TILES.push(pr); return t; }
+/** Uma mancha solta do jogo (blood_floor_<nome>), do tamanho de um ladrilho: pingo de quem anda sangrando (rastro, passante.js). */
+export function manchaSangue(nome) { const m = new THREE.Mesh(manchaGeo(), new THREE.MeshBasicMaterial({ map: manchaTex('blood_floor_' + nome), color: '#b8b8b8', transparent: true, alphaTest: .05, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); m.renderOrder = 3; return m; }
 export function pocaSangue(x, z, k = 1) {
   const g = new THREE.Group(), geo = manchaGeo();
   SANGUE.forEach(([n, dx, dz], i) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: manchaTex(n), color: '#b8b8b8', transparent: true, alphaTest: .05, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 - i * .1 }));

@@ -383,7 +383,28 @@ export async function efeitoArma(cat, nome) {
     else setCam(v.x, v.z, 1.6, v.y, { still: true }); } };
 }
 
+export async function efeitoTracante(nome) {
+  // traçante de lado e em câmera lenta (1/40): de frente para a câmera e com 1 quadro na tela, a prévia parecia vazia (Jose; 23/12). Fora do efeitoArma: o bloco dele entra no hash dos clarões
+  const FX = await import('./extra/fx.js'); await PZ.ready; await FX.pronto(); await FX.carregarArmasMao();
+  const k = nome.slice(9), T = 20, item = Object.keys(FX.DADOS.armas).filter(a => FX.DADOS.armas[a].tracante === k).sort((a, b) => a.localeCompare(b))[0];
+  const PALCO = [...scene.children], CH = new THREE.Mesh(new THREE.CircleGeometry(8, 64), new THREE.MeshLambertMaterial({ color: '#68794d' }));
+  CH.rotation.x = -Math.PI / 2; CH.position.y = -.001; CH.receiveShadow = true; scene.add(CH);
+  if (!item) {   // nenhuma arma do jogo usa este calibre: só o risco
+    if (!FX.DADOS.tracantes[k]) return null;
+    const de = new THREE.Vector3(-.4, 1.2, .4), t = FX.tracante(k, de, de.clone().add(new THREE.Vector3(5.6, 0, -5.6))); scene.add(t.g);
+    return { FR: 3 * T, render: f => { light('dark'); PALCO.forEach(o => { if (!o.isLight) o.visible = false; }); soS(); S.g.visible = false; CH.visible = true; t.atualizar((f % T) / 40); setCam(.62, -.62, 5.2, 1.0, { still: true }); } }; }
+  const curta = /pistol|revolver|handgun/i.test(item + ' ' + FX.DADOS.armas[item].malhaArma), cl = curta ? 's_shoothg' : 's_idlesneak_shotgun';
+  if (!PZ.CLIPS.includes(cl)) await PZ.addClips(cl).catch(() => {});
+  const arma = FX.armaNaMao(S, item), c = arma.userData.fx.clarao; let t = null;
+  return { FR: 3 * T, render: f => { const l = f % T; light('dark'); PALCO.forEach(o => { if (!o.isLight) o.visible = false; }); soS(); S.g.visible = CH.visible = true;
+    pose(S, { x: 0, z: 0, ry: Math.PI * .75, clip: [cl, curta ? l : 0, false] }); arma.visible = true; PZ.apoiar(S, 0); PZ.sync(S);
+    FX.disparo(arma, l, { tiro: Math.floor(f / T), luz: 1 }); const v = FX.bocaNoMundo(c);
+    if (!t) { t = FX.tracante(k, v, v.clone().addScaledVector(FX.direcaoNoMundo(c), 8)); scene.add(t.g); }
+    t.atualizar(l / 40); setCam(.62, -.62, 5.2, 1.0, { still: true }); } };
+}
+
 export function montar(cat, nome) {
+  if (cat === 'efeito' && nome.startsWith('tracante_')) return efeitoTracante(nome);
   if (cat === 'efeito' && (/^(clarao|tracante)_/.test(nome) || nome === 'marca_sangue_arma')) return efeitoArma(cat, nome);
   if ((cat === 'efeito' && /^(marca|clarao|tracante)_/.test(nome)) || (cat === 'modelo' && nome.startsWith('cabelo_')) || (cat === 'zumbi' && nome.startsWith('traje_'))) return frentes15(cat, nome);
   if (cat === 'modelo' && nome === 'tacklebox') return caixaPesca();
@@ -540,7 +561,7 @@ function movelJogo(nome, x0 = LX, z0 = LZ, raio = 4) {   // x0/z0/raio: centro e
       if (bb) {   // peça de parede: na borda do desenho, com a parede do jogo atrás (cortina: com a janela do jogo)
         if (bb === 'W' || bb === 'N') { const cort = /curtain/.test(n);
           C.parede(bb, PAREDE_JOGO[bb][cort ? 2 : 0], x, y); if (cort) C.parede(bb, bb === 'W' ? 'fixtures_windows_01_16' : 'fixtures_windows_01_17', x, y, { off: .02 });
-          C.parede(bb, n, x, y, { off: cort ? .035 : .02 }); h = Math.max(h, 4.4); }
+          if (NO_PISO.test(n)) C.obj(n, x, y); else C.parede(bb, n, x, y, { off: cort ? .035 : .02 }); h = Math.max(h, 4.4); }
         else C.parede(bb === 'E' ? 'W' : 'N', n, x, y, { off: .98 });
       } else if (o.cama && !cabeceira(p)) continue;
       else if (o.senta && (dir === 'S' || dir === 'E') && (!o.cama || cabeceira(p)))
@@ -551,8 +572,15 @@ function movelJogo(nome, x0 = LX, z0 = LZ, raio = 4) {   // x0/z0/raio: centro e
   const p = C.at(ci, cj);
   return { FR, C, p, h, anima, render: f => { soZ(); CEN.tileLuz('#ffffff'); C.show(); anima(f); CEN.camOn(CAM, p.x, p.z, h, .5); } };
 }
+// móvel que encosta na parede mas fica no chão (vaso, pia de coluna, armário): colado no plano da parede saía cortado ao meio (Jose, 'peça pela metade'; 23/12)
+const NO_PISO = /^(fixtures_bathroom_01_[0-7]|fixtures_sinks_01_(12|13|28|29)|furniture_storage_02_(3[2-9]|4[0-7])|location_restaurant_spiffos_03_(3[2-9]|4[0-5])|location_restaurant_pileocrepe_01_[45])$/;
 // os itens do orient.js (já revisados) mantêm a prévia deles; os objetos de moveis.js usam movelJogo
-const movel = nome => (!MOVEIS[nome] || ORIENT0[nome]) ? movelManual(nome) : movelJogo(nome);
+// mesa de piquenique (Jose: "junção de texturas com listra"; 23/12): peça única em 3D, girando
+function mesaInteira(nome) {
+  const C = cena(LX, LZ), p = C.at(0, 0); C.chao(CEN.PISO.grama, -4, -4, 4, 4, { seed: 7 }); const g = C.peca3d(nome, 0, 0), r = g.children[0]; if (r) r.position.set(0, 0, 0);
+  return { FR: 90, render: f => { soZ(); light('day'); CEN.tileLuz('#ffffff'); C.show(); g.rotation.y = f / 90 * Math.PI * 2; CEN.camOn(CAM, p.x, p.z, 4.6, .5); } };
+}
+const movel = nome => nome === 'camping_01_9' ? mesaInteira(nome) : (!MOVEIS[nome] || ORIENT0[nome]) ? movelManual(nome) : movelJogo(nome);
 // ids que têm prévia aqui (o previas_catalogo.py usa a mesma lista: manter em dia)
 export const IDS = {
   clima: ['neve', 'nevada', 'manchasNeve', 'pocas', 'chuvaChao', 'rain', 'calor', 'calorOff', 'clarao', 'clima', 'coneLuz', 'luzInterior', 'neblina', 'vento', 'tempestade', 'incendio'],
@@ -570,16 +598,17 @@ export const IDS = {
 // peças dos lugares novos (15/12): a mesma função que monta o cenário, 1 ou 2 ladrilhos, câmera do jogo.
 // No fim do arquivo de propósito: o código de objeto() entra no hash de outros itens.
 const LUGAR_NOVO = /^cocho_|^porteira_ferro$/;
-function pecaDeLugar(nome) {
+async function pecaDeLugar(nome) {
   const C = cena(LX, LZ), p = C.at(0, 0), rua = nome.startsWith('faixa_rua') || nome === 'bueiro';
   C.chao(rua ? CEN.PISO.asfalto : CEN.PISO.grama, -4, -4, 4, 4, { seed: 7 });
-  const m3 = CEN.PECAS_3D[nome] && CEN.peca3d(C, nome, nome.startsWith('cocho_') ? .5 : 0, 0);   // peça em 3D: gira para mostrar os lados
-  if (nome === 'porteira_ferro') CEN.porteiraFerro(C, 0, 0, true);
+  const m3 = CEN.PECAS_3D[nome] && CEN.peca3d(C, nome, nome.startsWith('cocho_') || nome === 'galinheiro' ? .5 : 0, nome === 'galinheiro' ? .5 : 0);   // peça em 3D: gira para mostrar os lados
+  if (nome === 'porteira_ferro') m3.children[0].position.x = -2;   // a porteira inteira do jogo (4 ladrilhos): gira pelo meio
   else if (!m3 && nome.startsWith('cocho_')) CEN.cochoCheio(C, 0, 0, nome === 'cocho_agua', true);
   else if (!m3) CEN.pecaDoJogo(C, nome, 0, 0);
-  const alto = { poste_rua: [8.5, .72], galinheiro: [5.6, .5], porteira_ferro: [4.2, .5], cocho_comida: [4.6, .5], cocho_agua: [4.6, .5], abrigo_animal: [4.6, .5], placa_pare: [4.6, .62], placa_curva: [4.6, .62] }[nome] || [3.6, .5];
-  const dx = /^cocho_|^porteira_|^galinheiro$/.test(nome) ? .5 : 0, dz = nome === 'galinheiro' ? .5 : nome === 'porteira_ferro' ? -.5 : 0;   // porteira: na borda norte
-  return { FR: 60, render: f => { soZ(); CEN.tileLuz('#ffffff'); C.show(); if (m3) m3.rotation.y = f / 60 * Math.PI * 2; CEN.camOn(CAM, p.x + dx, p.z + dz, alto[0], alto[1]); } };
+  const fogo = nome === 'fogueira' ? (await import('./extra/clima2.js')).chama(0) : null; if (fogo) { C.G.add(fogo.m); fogo.em(0, .4, 0); }   // a chama do jogo por cima da brasa
+  const alto = { poste_rua: [8.5, .72], galinheiro: [5.6, .5], porteira_ferro: [7.8, .5], cocho_comida: [4.6, .5], cocho_agua: [4.6, .5], abrigo_animal: [4.6, .5], placa_pare: [4.6, .62], placa_curva: [4.6, .62] }[nome] || [3.6, .5];
+  const dx = /^cocho_|^galinheiro$/.test(nome) ? .5 : 0, dz = nome === 'galinheiro' ? .5 : 0;
+  return { FR: 60, render: f => { soZ(); CEN.tileLuz('#ffffff'); C.show(); if (fogo) fogo.set(f); if (m3) m3.rotation.y = f / 60 * Math.PI * 2; CEN.camOn(CAM, p.x + dx, p.z + dz, alto[0], alto[1]); } };
 }
 
 // vento, tempestade e incêndio do jogo (extra/clima2.js, add_clima.py; 18/12): o mesmo lugar das prévias de clima, 5 s.
