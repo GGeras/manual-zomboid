@@ -2,7 +2,7 @@
 ep: 66
 tema: Comida estragando (estoque de carne e o corte de energia)
 responsavel: bruno
-status: aprovado
+status: final
 tomadas: aprovadas 24/12 (revisor)
 nicho: Interior da casa
 build: B42.22
