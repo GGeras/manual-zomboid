@@ -1,7 +1,7 @@
 // EP 66 — 40 carnes no freezer — cenas 3D. Roteiro: roteiros/ep66-comida-estragando.md; decupagem: ep66.tomadas.json (13 tomadas).
 // Lugar: a cozinha da casaSuburbio do Sandbox, começo de tarde de verão. Os móveis foram para as paredes que a câmera vê (norte e oeste); o mapa não muda.
 // A energia cai em T5 ("acaba"): luminária, luz de dentro do freezer e zumbido param juntos e não voltam.
-import { THREE, PZ, S, scene, U, puff } from './engine.js';
+import { THREE, PZ, S, scene, U, puff, setCam, desenhaSo } from './engine.js';
 import { camOn, sombras, umaLuz } from './cenarios.js';
 import { aberturaFogueira, prepararAbertura } from './animacoes.js';
 import { montarSandbox } from './cena.js';
@@ -22,10 +22,16 @@ delete CENA.clima; delete CENA.camera; CENA.encaixe = true;   // câmera do epis
 CENA.pisos.forEach(p => { if (p.tex === 'grama_seca') p.tex = 'grama'; });
 for (let x = -14; x < 34; x++) for (let z = -14; z < 44; z++) if (x < 0 || z < 0 || z > 29) CENA.pisos.push({ x, z, andar: 0, tex: 'grama' });   // o terreno passa do fim do mapa: sem canto vazio no alto do quadro
 // saem os móveis da parede sul (de costas para a câmera), a neve e a pá; a cozinha volta arrumada nas paredes norte e oeste
-const SAI = ['g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7', 'g8', 'g9', 'g10', 'g11', 'g12', 'g13', 'g14', 'g15', 'g16', 'g34', 'g50', 'g57', 'g79', 'g38', 'g20', 'g26', 'g28', 'g36', 'g42', 'g68'];   // g79: azevinho encostado na janela, virava um bloco escuro atrás da parede norte
-CENA.objetos = CENA.objetos.filter(o => !/^(animal|personagem|zumbi)\./.test(o.item) && !/snow|neve/i.test(o.item) && !SAI.includes(o.uid)); CENA.objetos.forEach(o => { if (o.uid === 'g35') { o.x = 15; o.z = 18; } if (o.uid === 'g60') { o.x = 11; o.z = 23; } if (o.uid === 'g61') { o.x = 6; o.z = 23; } });
-// parede do lado da câmera cortada a 0,42 m, como no jogo (A15); por dentro, a cozinha tem a mesma parede bege do jogo no oeste e no norte (com vão de janela)
-CENA.paredes.forEach(p => { if ((p.lado === 'n' && p.z === 21) || (p.lado === 'o' && (p.x === 13 || p.x === 17) && p.z >= 17)) p.corte = .42; if ((p.lado === 'o' && p.x === 6 && p.z >= 17) || (p.lado === 'n' && p.z === 17 && p.x <= 12)) p.tex = 'bege'; });
+const SAI = ['g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7', 'g8', 'g9', 'g10', 'g11', 'g12', 'g13', 'g14', 'g15', 'g16', 'g34', 'g50', 'g57', 'g79', 'g38', 'g20', 'g26', 'g28', 'g36', 'g42', 'g68', 'g24', 'g40', 'g41', 'g37', 'g39'];   // g79: azevinho encostado na janela, virava um bloco escuro atrás da parede norte
+CENA.objetos = CENA.objetos.filter(o => !/^(animal|personagem|zumbi)\./.test(o.item) && !/snow|neve/i.test(o.item) && !SAI.includes(o.uid));
+// CASA (Bruno, 25/12: "construção pela metade, sem quina"): uma regra só para todas as paredes, como o jogo recorta a casa.
+// De fundo (norte de cada cômodo e oeste) = inteira; na frente da câmera (sul e leste, e as divisórias dos cômodos do sul) = cortada na mesma altura, até a quina
+const PAR = CENA.paredes, parede = (x, z, lado, tex, abertura) => { let p = PAR.find(q => q.x === x && q.z === z && q.lado === lado); if (!p) PAR.push(p = { x, z, andar: 0, lado, tex }); p.tex = tex; if (abertura) p.abertura = abertura; else delete p.abertura; };
+[10, 14, 18].forEach(x => parede(x, 17, 'n', x < 13 ? 'bege' : 'branca_rodape', 'porta')); parede(13, 13, 'o', 'branca_rodape', 'porta');   // vão interno com batente e a parede por cima, não um buraco até o alto
+parede(6, 14, 'o', 'branca_rodape'); parede(9, 21, 'n', 'siding'); parede(11, 21, 'n', 'siding', 'porta');   // porta dos fundos no fim do deque, com o caminho livre (na frente da mesa ela ficava tapada)
+PAR.forEach(p => { if ((p.lado === 'n' && p.z === 21) || (p.lado === 'o' && (p.x === 20 || ((p.x === 13 || p.x === 17) && p.z >= 17)))) { p.corte = .42; if (p.lado === 'o' && p.x < 20) p.tex = 'branca_rodape'; }
+  if ((p.lado === 'o' && p.x === 6 && p.z >= 17) || (p.lado === 'n' && p.z === 17 && p.x <= 12)) p.tex = 'bege'; else if ((p.lado === 'o' && p.x === 6) || (p.lado === 'n' && p.z === 11)) p.tex = 'branca_rodape'; });   // por dentro, papel de parede; a tábua de fora só no que se vê de fora
+{ const em = { g35: [15, 19], g21: [12, 15], g19: [8, 15], g17: [8, 12], g60: [8, 23], g61: [6, 23] }; CENA.objetos.forEach(o => { if (em[o.uid]) [o.x, o.z] = em[o.uid]; if (o.uid === 'g17') { o.item = 'movel.floors_rugs_01_8'; o.w = o.d = 3; } }); }   // cama dentro do quarto, TV fora do vão, cadeiras do quintal fora do caminho da porta
 const novo = (uid, item, x, z, o = {}) => CENA.objetos.push({ uid, item, categoria: item.split('.')[0], x, z, andar: 0, rot: 0, w: 1, d: 1, giro: [0, 0, 0], ...o });
 [['f_bushes_1_75', 4.1, 19.6], ['d_plants_1_57', 4.6, 16.9], ['f_bushes_1_101', 3.3, 17.4], ['d_plants_1_20', 4.4, 18.9], ['f_bushes_1_68', 2.6, 18.6], ['d_plants_1_51', 3.5, 20.6], ['d_plants_1_60', 5, 21.4], ['f_bushes_1_99', 3, 15.4], ['d_generic_1_38', 4.3, 14.2], ['d_plants_1_32', 2.2, 16.6], ['d_plants_1_38', 6.6, 22.3], ['f_bushes_1_99', 7.4, 23.4], ['d_plants_1_57', 11.4, 22.6], ['d_generic_1_32', 12.6, 23.2]]
   .forEach(([n, x, z], i) => novo('mato' + i, 'vegetacao.' + n, x, z));
@@ -34,10 +40,15 @@ novo('tapete', 'movel.floors_rugs_01_16', 9, 18);   // centro da cozinha
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 });
 const P = (x, z, y = 0) => new THREE.Vector3(X0 + x + .5, y, Z0 + z + .5);   // o mapa centra o objeto no ladrilho (+.5)
 const C = MAPA.C;
+// tapete da cozinha a 2/3: inteiro entre a geladeira e a porta, sem passar debaixo da cadeira nem da parede
+{ const T = []; C.G.traverse(o => { if (o.userData.uid === 'tapete') T.push(o); }); T.forEach(o => { const c1 = P(10.15, 18.45); o.scale.multiplyScalar(2 / 3); o.updateMatrixWorld(true); const c2 = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()); o.position.x += c1.x - c2.x; o.position.z += c1.z - c2.z; }); }
 // parede com vida: janela do jogo no vão, cortina, relógio, quadro, calendário e encardido
 C.parede('W', 'fixtures_windows_01_16', 6, 18, { off: .02 }); C.parede('W', 'fixtures_windows_curtains_01_28', 6, 18, { off: .035 });
 C.parede('N', 'walls_decoration_01_105', 7, 17, { off: .055 }); C.parede('N', 'walls_decoration_01_48', 11, 17, { off: .055 }); C.parede('W', 'walls_decoration_01_51', 6, 17, { off: .055 });
-C.parede('W', 'fixtures_windows_01_16', 6, 14, { off: .02 }); C.parede('W', 'fixtures_windows_curtains_01_28', 6, 14, { off: .035 });
+// janela inteira (caixilho, vidro e cortina) nos vãos da sala e folha nas portas fechadas: nenhum buraco aberto para o quintal
+for (const x of [8, 10, 17]) { C.parede('N', 'fixtures_windows_01_17', x, 11, { off: .02 }); C.parede('N', 'fixtures_windows_curtains_01_30', x, 11, { off: .035 }); }
+C.parede('N', 'fixtures_doors_01_5', 13, 11, { off: .03 }); for (const x of [14, 18]) C.parede('N', 'fixtures_doors_01_1', x, 17, { off: .03 });
+for (const [l, n, x, z] of [['W', 56, 6, 14], ['N', 35, 12, 11], ['W', 34, 13, 15], ['N', 42, 15, 11], ['N', 46, 15, 17]]) C.parede(l, 'walls_decoration_01_' + n, x, z, { off: .055 });   // quadros do jogo nas paredes nuas
 // dentro de casa a luz é menor que no quintal: paredes, piso e chão mais escuros deixam ele como o ponto claro (L10)
 { const V = new Set(); C.G.traverse(o => [].concat(o.material || []).forEach(m => { if (m.color && !V.has(m)) { V.add(m); const u = String(m.map?.image?.src || m.map?.name || ''); m.color.multiplyScalar(/counters|shelving|tables|seating_indoor/.test(u) ? 1.45 : /floors|tilesandwood/.test(u) ? .35 : .52); } })); }
 const NOVOS = C.G.children.length;
@@ -55,7 +66,7 @@ const fecha = (b3, uid, sprite, m) => { scene.add(b3); umaLuz(b3); sombras(b3); 
 const grupo = () => { const g = new THREE.Group(); g.userData.h = 1; return g; };
 const movel = async (uid, sprite, cx, cz, rot = 0) => { const it = M3.itens[sprite], mat = await matDe(it.m), g = grupo(), b3 = grupo(); M3.modelos[it.m].caixas.forEach(c => caixa(g, mat, c));
   g.rotation.y = (it.base - rot) * Math.PI / 2; b3.add(g); b3.position.copy(P(cx, cz)); return fecha(b3, uid, sprite, it.m); };
-for (const [u, s, x, z, r] of [['banc6', 'fixtures_counters_01_45', 6, 17, 0], ['banc7', 'fixtures_counters_01_45', 7, 17, 0], ['banc8', 'fixtures_counters_01_45', 8, 17, 0], ['mesa', 'furniture_tables_high_01_8', 8, 19.8, 0], ['estante', 'furniture_shelving_01_26', 6, 19.8, 3], ['fogao', 'appliances_cooking_01_12', 12, 17, 0], ['cadeira', 'furniture_seating_indoor_02_56', 9.2, 20.0, 3], ['lixeira', 'trashcontainers_01_20', 12, 20.2, 1]]) await movel(u, s, x, z, r);
+for (const [u, s, x, z, r] of [['banc6', 'fixtures_counters_01_45', 6, 17, 0], ['banc7', 'fixtures_counters_01_45', 7, 17, 0], ['banc8', 'fixtures_counters_01_45', 8, 17, 0], ['mesa', 'furniture_tables_high_01_8', 8, 19.8, 0], ['estante', 'furniture_shelving_01_26', 6, 19.5, 3], ['fogao', 'appliances_cooking_01_12', 12, 17, 0], ['cadeira', 'furniture_seating_indoor_02_56', 9.2, 20.0, 1], ['lixeira', 'trashcontainers_01_20', 12, 19.4, 1]]) await movel(u, s, x, z, r);
 
 // Geladeira Branca com o freezer (em cima, FreezerPosition High) que abre: o desenho do jogo é fechado; a casca oca e a porta são acabamento, com a textura dela
 const GELA = 'appliances_refrigeration_01_0', Y0 = .06, YD = 1.075, Y1 = 1.52, F0 = M3.modelos[GELA].caixas[0][6], FV = y => F0[4][1] + (y - Y0) / (Y1 - Y0) * (F0[4][3] - F0[4][1]);
@@ -91,14 +102,14 @@ const CX = [10.75, 17.02]; poeItem('caixote', 'producebox_large', ...CX, 0, 0, {
 // luminária: acesa até "acaba"
 const LUMI = poeItem('lamp', 'lamp', 6.05, 16.88, T_BANC, 30, { tam: .42, fixo: 1 }); LUMI.userData.item = 'lamp';
 // o que enche a cozinha e ninguém comenta (Bruno, 24/12)
-const naEstante = ([u, m, x, z, y, g]) => { const o = poeItem(u, m, x, z, y, g, { fixo: 1 }); if (!o) return; o.userData.dentro = 'furniture_shelving_01_26'; if (y === T_ALTO) o.userData.semApoio = 'tábua de cima medida (1,62 m); a sonda só conhece o topo dos postes (1,87 m)'; };
+const naEstante = ([u, m, x, z0, y, g]) => { const z = z0 - .3; /* a estante recuou 0,3 m: a ponta furava a parede da frente */ const o = poeItem(u, m, x, z, y, g, { fixo: 1 }); if (!o) return; o.userData.dentro = 'furniture_shelving_01_26'; if (y === T_ALTO) o.userData.semApoio = 'tábua de cima medida (1,62 m); a sonda só conhece o topo dos postes (1,87 m)'; };
 [['e0', 'jarfoodtomatoes_ground', 6.24, 19.0, T_EST, 20], ['e1', 'canclosedsoup', 6.24, 19.18, T_EST, 90], ['e2', 'specimen_octopus', 6.2, 19.42, T_EST, 90], ['e3', 'cookiejar', 6.16, 19.7, T_EST, 60], ['e4', 'canclosedcorn', 6.24, 19.92, T_EST, 120], ['e5', 'canclosedpeas', 6.24, 20.06, T_EST, 70], ['e6', 'jarfoodcarrots_ground', 6.24, 20.22, T_EST, 10], ['e7', 'cereal2', 5.96, 19.14, T_EST, 88], ['e8', 'cereal4', 5.96, 19.5, T_EST, 94], ['e9', 'whiskeybottle', 5.96, 20.04, T_EST, 0], ['e10', 'flour', 5.96, 20.3, T_EST, 80],
    ['e13', 'cooler_ground', 6.08, 19.78, T_BAIXO, 90], ['e14', 'trapmouse', 6.22, 20.22, T_BAIXO, 80], ['e15', 'canclosedchilli', 6.24, 20.42, T_BAIXO, 30],
   ['e16', 'plushabug', 6.18, 19.1, T_ALTO, 90], ['e17', 'hominid_skull', 6.12, 19.44, T_ALTO, 90], ['e18', 'specimen_butterflies', 6.0, 19.8, T_ALTO, 90], ['e19', 'megaphone', 6.12, 20.14, T_ALTO, 60], ['e20', 'saucepan_world', 6.1, 20.46, T_ALTO, 50]].forEach(naEstante);
 [['d_tabua', 'cuttingboard_wood_ground', 6.66, 16.96, T_BANC, 10], ['d_sal', 'salt', 7.42, 16.68, T_BANC, 30], ['d_pim', 'pepper', 7.54, 16.68, T_BANC, 10], ['d_azeite', 'oilolive_ground', 7.04, 16.68, T_BANC, 20], ['d_vinagre', 'vinegar', 7.18, 16.68, T_BANC, 50], ['d_caneca', 'mugblue', 6.16, 17.06, T_BANC, 140], ['d_radio', 'radioblue_ground', 8.12, 16.72, T_BANC, 10], ['d_guard', 'papernapkins_ground', 8.4, 16.7, T_BANC, 5], ['d_pote', 'jarfoodbellpeppers_ground', 7.88, 16.68, T_BANC, 0], ['d_pote2', 'jarfoodeggplants_ground', 7.72, 16.68, T_BANC, 40], ['d_pano', 'dishtowel', 7.84, 17.08, T_BANC, 5],
   ['d_urso', 'toybear_crafted_cotton', 8.76, 16.86, T_GELA, 8], ['d_cereal', 'cereal', 9.28, 16.82, T_GELA, 12], ['d_lanche', 'lunchbox_ground', 9.02, 16.84, T_GELA, 0], ['d_ovos', 'eggcarton', 8.12, 17.07, T_BANC, 80], ['d_pao', 'bread', 8.66, 19.5, T_MESA, 80], ['d_timer', 'timer', 8.36, 16.88, T_BANC, 40], ['d_abac', 'pineapple_ground', 8.66, 19.98, T_MESA, 0],
   ['d_chaleira', 'kettleground', 11.95, 16.86, T_FOGAO, 200], ['d_copo', 'drinkingglass', 8.44, 19.76, T_MESA, 0], ['d_jogo', 'checkerboard_ground', 8.3, 19.46, T_MESA, 8], ['d_remedio', 'pillbottleground', 8.48, 20.12, T_MESA, 0], ['d_revista', 'magazine', 8.24, 20.12, T_MESA, 24], ['d_giz', 'crayons', 7.5, 19.5, T_MESA, 70],
-  ['d_balde', 'bucket_ground', 6.35, 17.72, 0, 20], ['d_sacola', 'paperbag_ground', 12.05, 19.1, 0, 15], ['d_sementes', 'potatoseedbag_ground', 10.24, 16.8, 0, 40], ['d_bola', 'soccerball', 9.9, 20.1, 0, 0], ['d_brinq', 'walkietalkietoy', 9.5, 20.24, 0, 70], ['d_jornal', 'magazine', 10.3, 18.6, 0, 60], ['d_tigela', 'plate_ground', 10.95, 18.35, 0, 0], ['d_racao2', 'cancloseddogfood', 11.2, 18.6, 0, 30], ['d_lata', 'popcanredworld', 10.6, 20.2, 0, 0], ['d_racao', 'catfoodbag', 11.95, 18.3, 0, 80], ['d_barata', 'cockroach_ground', 10.2, 19.4, 0, 130]].forEach(([u, m, x, z, y, g]) => poeItem(u, m, x, z, y, g, { fixo: 1 }));
+  ['d_balde', 'bucket_ground', 6.35, 17.72, 0, 20], ['d_sacola', 'paperbag_ground', 12.05, 19.1, 0, 15], ['d_sementes', 'potatoseedbag_ground', 11.4, 17.9, 0, 40], ['d_bola', 'soccerball', 9.95, 19.35, 0, 0], ['d_brinq', 'walkietalkietoy', 9.5, 20.24, 0, 70], ['d_jornal', 'magazine', 10.3, 18.6, 0, 60], ['d_tigela', 'plate_ground', 10.95, 18.35, 0, 0], ['d_racao2', 'cancloseddogfood', 11.2, 18.6, 0, 30], ['d_lata', 'popcanredworld', 11.6, 19.5, 0, 0], ['d_racao', 'catfoodbag', 11.95, 18.3, 0, 80], ['d_barata', 'cockroach_ground', 10.2, 19.4, 0, 130]].forEach(([u, m, x, z, y, g]) => poeItem(u, m, x, z, y, g, { fixo: 1 }));
 
 // luz de preenchimento nele (sobe a sombra sem estourar a pele): cor × k + um pouco da própria textura
 let KT = 0; const realce = (k, e) => S.g.traverse(o => { if (o.isSkinnedMesh) [].concat(o.material || []).forEach(m => { if (!m.color || !m.emissive) return; m.color.multiplyScalar(k); m.emissiveIntensity += e; }); });   // depois da luz do kit, que refaz a cor a cada quadro; ele é o ponto claro da cozinha (L10)
@@ -206,4 +217,4 @@ rodar(TOMADAS.map((fn, i) => (lf, f, len, c) => { ZB.g.visible = false; PINGA = 
     // ar frio que escorre do freezer ligado; gotas da carne que descongela (acabamento)
     if (FRIO > .5) for (let i = 0; i < 3; i++) { const n = Math.floor((f + i * 14) / 42), p = P(8.75 + i * .22, 17.3, YD + .06); puff(p.x, p.y, p.z, (f + i * 14) % 42, { n: 3, seed: 21 + n * 7 + i, life: 42, spread: .1, rise: -.35, size: .05, color: '#e4f2f8', op: .3 }); }
     if (PINGA != null) { const h = S.pz.bones.Bip01_L_Hand.getWorldPosition(new THREE.Vector3()); GOTAS.forEach((g, i) => { const t = ((PINGA + i * 9) % 27) / 14; g.visible = t < 1; g.scale.setScalar(Math.max(.01, sm(Math.min(t, 1 - t) * 6))); g.position.set(h.x + .05 * (i - 1), h.y - .08 - t * t * (h.y - .1), h.z + .02 * i); }); } else GOTAS.forEach(g => { g.visible = false; }); } });
-window.__E66 = { P, ITENS, GEL, PORTA, THREE, S, scene, PZ, MAPA, ZB, maoEm, A_FRE, E_GEL };
+window.__E66 = { PAR, setCam, desenhaSo, P, ITENS, GEL, PORTA, THREE, S, scene, PZ, MAPA, ZB, maoEm, A_FRE, E_GEL };
