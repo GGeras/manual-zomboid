@@ -61,6 +61,11 @@ def cortes(w, sr, n):
                 ini = [est + .4]; fim = [est - .4]   # procura o silêncio em volta da estimativa; o fim da palavra anterior vem esticado
                 print(f'  corte {i}: "{ref[k0][0]}" casada em {hyp[par[k0]][1]:.2f} s, fim anterior {fim[-1]:.2f}', file=sys.stderr)
             if falta: print(f'  corte {i}: {falta} palavra(s) sem casar no começo da fala {i + 1}; início em {ini[0]:.2f} s', file=sys.stderr)
+        # 24/12 (EP65: "...mais triste. Por quê?" ouvido como "Porque" não casou e o corte caiu antes dele, com a pausa no meio da fala): fim da fala i
+        # sem casar e fala seguinte casada desde a 1ª palavra → o que o Whisper ouviu entre as duas é da fala i, e ela só acaba ali
+        if fim and k0 is not None and not falta and max(k for k, r in enumerate(ref) if r[1] == i) not in par:
+            u = max(par[k] for k, r in enumerate(ref) if r[1] == i and k in par)
+            if par[k0] - 1 > u: fim = [hyp[par[k0] - 1][2]]; print(f'  corte {i}: fim da fala {i} sem casar; vale "{hyp[par[k0] - 1][0]}" até {fim[-1]:.2f} s', file=sys.stderr)
         if not fim or not ini: return None
         a, b = int(fim[-1] * 100), max(int(ini[0] * 100), int(fim[-1] * 100) + 1)
         # 20/12 (EP60: "pesa | um quilo e quatrocentos"): número dito por extenso e escrito em algarismo pelo Whisper não casa, a última palavra

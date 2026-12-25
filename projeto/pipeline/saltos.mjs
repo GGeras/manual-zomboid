@@ -791,8 +791,8 @@ else {
   corteEm.forEach((tipo, i) => { const a = R[i - 1].cam, b = R[i].cam, tam = Math.abs(b.vh / a.vh - 1), dp = sub(b.tg, a.tg), cen = Math.hypot(dot(dp, a.rt), dot(dp, a.up)) / a.vw, an = ang3(a.d, b.d);
     if (tam < .25 && cen < .3 && an < 30) add(R[i - 1].t, R[i].t, `CORTE SEM MUDANÇA: T${Tde(R[i - 1].k)}→T${Tde(R[i].k)} tamanho ${pc(tam)}, centro ${pc(cen)} da largura, ângulo ${Math.round(an)}° (mín 25%, 30% ou 30°; senão o plano segue com mistura, sem corte)`, Tde(R[i].k)); });
   const ins = T => { const t = TOM && TOM[T]; return !!(t && (t.inserto || /inserto/i.test(JSON.stringify(t.camera || {})))); };
-  // último trecho cortado pelo t1 pedido
-  planos.forEach((pl, j) => { const n = R[pl.i1].k - R[pl.i0].k + 1; if (n >= 45 || Ts[j].every(ins)) return; if (j === planos.length - 1 && R[pl.i1].k < r.end - 2) return;
+  // último trecho cortado pelo t1 pedido; o primeiro, pelo t0 (EP65, 24/12: medir só T0 a T2 começava no meio da abertura)
+  planos.forEach((pl, j) => { const n = R[pl.i1].k - R[pl.i0].k + 1; if (n >= 45 || Ts[j].every(ins)) return; if (j === planos.length - 1 && R[pl.i1].k < r.end - 2) return; if (j === 0 && +a0 > 0) return;
     add(R[pl.i0].t, R[pl.i1].t, `PLANO CURTO: T${Ts[j].join('+')} plano de ${f2(n / 30)} s (mín 1,5 s, salvo inserto declarado)`, Ts[j][0]); });
   if (!r.cinema) INFO.push('INFO: EIXO CRUZADO (G1) só no vídeo 3D/cinema (nas dicas a câmera não gira: V1)');
   else corteEm.forEach((tipo, i) => { const u = R[i - 1], v = R[i]; if (!P(u) || !P(v)) return; const al = q => q.alvo || (q.tom && q.tom.bicho_acao && (q.an || []).find(x => x.u === q.tom.bicho_acao)?.pel); const au = al(u), av = al(v); if (!au || !av) return;

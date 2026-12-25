@@ -1,0 +1,198 @@
+{
+ "_ajuda": "EP65 (rascunho). Prévia: ferramentas/previa.bat 65",
+ "num": 65,
+ "nome": "Ensopado que deixa triste",
+ "vo": "audio/n65.mp3",
+ "vo_db": 1.5,
+ "musica": "where_is_everyone",
+ "musica_lufs": -33,
+ "sfx": [
+  [
+   "campfire",
+   {
+    "f": 0,
+    "dt": 0
+   },
+   -30,
+   {
+    "ate": {
+     "c": 11,
+     "k": 1
+    },
+    "fin": 0.8,
+    "fout": 1
+   }
+  ]
+ ],
+ "pausas": [
+  1.2,
+  0.9,
+  1.2,
+  0.8,
+  0.6,
+  1.2,
+  0.87,
+  0.84,
+  0.9,
+  1.2,
+  0.8,
+  0.64
+ ],
+ "fatos": [
+  "prato-repetido",
+  "ted-tri-limiar",
+  "cozinha-panela",
+  "cozinha-ensopado-aceita",
+  "prato-menu",
+  "prato-variedade",
+  "prato-limite-nivel",
+  "prato-xp",
+  "tri-acoes-lentas",
+  "prato-cozido-fome",
+  "prato-maximos",
+  "cozinha-fogo-sem-luz",
+  "prato-tempero",
+  "leit-humor-ranking",
+  "cozinha-nivel-nutricao",
+  "prato-queimado-humor"
+ ],
+ "roteiro": "[curioso] Seis latas de milho no ensopado. Você comeu tudo e ficou mais triste. Por quê?\n\n[calmo] Primeiro, o básico: o ensopado você monta na panela, com até seis ingredientes.\nEncha uma panela com água, clique nela com o botão direito e escolha Criar Ensopado. Depois, leve ao fogo.\n\n[sério] E o humor? No começo, cada ingrediente diferente tira cinco de tristeza.\nSó que repetir estraga. O segundo milho não muda nada. Do terceiro em diante, cada um põe tristeza.\nPor isso, seis milhos dão vinte e cinco de tristeza. Acima de vinte, você fica Triste, e suas ações passam a demorar mais.\nEntão é só variar até seis? Não, se a sua Culinária for zero. Ela é a habilidade de cozinhar.\nCom zero, o quarto ingrediente diferente não ajuda. O quinto já devolve tristeza.\n\n[confiante] Então, com Culinária zero, ponha três diferentes e pare: isso tira quinze de tristeza.\nCada ingrediente posto treina a Culinária. No nível três, seis diferentes tiram trinta de tristeza.\n\n[animado] Resumindo: varie o ensopado e, com Culinária zero, pare no terceiro ingrediente.\nO que vai no seu? Manda pra quem só põe milho.",
+ "post": {
+  "titulo": "Ensopado que deixa triste no Project Zomboid (B42)",
+  "gancho": "Seis latas de milho no ensopado deixam você mais triste.",
+  "pontos": [
+   "Ingrediente diferente tira tristeza; do terceiro igual em diante, põe",
+   "Culinária 0: pare no terceiro ingrediente",
+   "Culinária 3: os seis diferentes valem"
+  ],
+  "pergunta": "O que vai no seu ensopado?",
+  "tags": [
+   "pzdicas",
+   "projectzomboidbr",
+   "dicasdejogos",
+   "survivalgame"
+  ],
+  "sem_sufixo": true,
+  "youtube": {
+   "resumo": "Como fazer ensopado no Project Zomboid (Build 42) sem deixar o personagem triste. Veja o que acontece quando você repete ingrediente e quantos usar de acordo com o seu nível de Culinária.",
+   "tags": [
+    "ensopado project zomboid",
+    "como fazer ensopado project zomboid",
+    "tristeza project zomboid",
+    "como tirar tristeza project zomboid",
+    "culinária project zomboid",
+    "como cozinhar no project zomboid",
+    "receita project zomboid",
+    "comida project zomboid"
+   ],
+   "hashtags": [
+    "ensopado",
+    "culinaria"
+   ]
+  }
+ },
+ "aceitos": [
+  [
+   50.9,
+   51.5,
+   "ESCALA FORA DO JOGO: personagem",
+   "o portão mede a malha inteira: nesse quadro a mão ainda está erguida com a lata, acima da cabeça; o corpo não mudou de tamanho"
+  ],
+  [
+   7.4,
+   8.6,
+   "EXPRESSÃO CURTA: duvida na T0",
+   "a pergunta \"Por quê?\" fecha a fala: a expressão entra na palavra e fica até o corte; a pausa já está no máximo de 1,2 s"
+  ],
+  [
+   2,
+   5.5,
+   "ROSTO TAPADO PELO ITEM",
+   "é a panela de que ele bebe (s_idledrinkcookingpot, clipe do próprio jogo): sobe à boca por instantes, como no jogo"
+  ],
+  [
+   42.1,
+   45.6,
+   "NÃO OLHA O ASSUNTO: T6",
+   "curvado para a estante, a cabeça fica quase em cima da lata: o ângulo medido no chão não vale; no quadro ele olha para a lata que toca"
+  ],
+  [
+   14,
+   22.4,
+   "TANGENTE NA CABEÇA: borda de fixtures_sinks",
+   "ele está diante da pia em que enche a panela: é o objeto da ação"
+  ],
+  [
+   21.6,
+   73.6,
+   "PISCA: location_restaurant_pizzawhirled",
+   "é o vapor da panela passando na frente da parede"
+  ],
+  [
+   42.1,
+   49.4,
+   "TANGENTE NA CABEÇA: borda de canclosed",
+   "são as latas da estante em que ele mexe: é o assunto da tomada"
+  ],
+  [
+   8.3,
+   68.0,
+   "TANGENTE NA CABEÇA: borda de location_restaurant_pizzawhirled",
+   "emenda da parede com a bancada ou o fogão em que ele trabalha: curvado sobre o tampo, a cabeça passa por ela em qualquer posição"
+  ],
+  [
+   5,
+   5.6,
+   "PRIMEIRO PLANO GRANDE: furniture_tables_high",
+   "a quina da mesa em que ele pousa a panela: 1 de 60 raios, por 0,2 s"
+  ],
+  [
+   8.3,
+   14.6,
+   "MÃO NO ROSTO: T1",
+   "debruçado sobre o repolho que corta, como no clipe do jogo: as mãos trabalham abaixo do queixo, sem encostar nem cobrir o rosto"
+  ],
+  [
+   8.3,
+   22.4,
+   "OBJETO AFUNDANDO: cookingpotground",
+   "a panela está dentro da cuba: a pia do jogo desenha a cuba funda, e o móvel 3D tem a caixa cheia"
+  ],
+  [
+   14,
+   22.4,
+   "TANGENTE NA CABEÇA: borda de appliances_cooking",
+   "o fogão fica encostado na pia em que ele enche a panela: vizinho fixo do lugar da ação"
+  ],
+  [
+   25.3,
+   25.8,
+   "MÃO NO ROSTO: T3 item",
+   "por menos de 0,2 s, na volta da panela, a tampa aberta da lata passa a 22-23 cm do centro da cabeça: não encosta nem cobre o rosto"
+  ],
+  [
+   51.6,
+   52.1,
+   "MÃO NO ROSTO: T7 item",
+   "por menos de 0,2 s, na volta da panela, a tampa aberta da lata passa a 22-23 cm do centro da cabeça: não encosta nem cobre o rosto"
+  ],
+  [
+   62.9,
+   63.6,
+   "MÃO NO ROSTO: T9 item",
+   "por menos de 0,2 s, na volta da panela, a tampa aberta da lata passa a 22-23 cm do centro da cabeça: não encosta nem cobre o rosto"
+  ],
+  [
+   65.7,
+   66.4,
+   "MÃO NO ROSTO: T9 item",
+   "por menos de 0,2 s, na volta da panela, a tampa aberta da lata passa a 22-23 cm do centro da cabeça: não encosta nem cobre o rosto"
+  ],
+  [
+   2,
+   3.1,
+   "KICKER SUMIU NO VÍDEO",
+   "o kicker está legível nos quadros do vídeo desde 2,5 s; o vermelho fino sobre a parede escura fica abaixo do limite de cor na prévia de 480p"
+  ]
+ ]
+}
