@@ -280,7 +280,7 @@ export function cena(x0, z0) {
           for (let k = 0; k < P.count; k++) { q.fromBufferAttribute(P, k); U[k * 2] = (ax + q.dot(RT) / K) / w; U[k * 2 + 1] = 1 - (ay - q.dot(UP) / K) / h; } geo.setAttribute('uv', new THREE.BufferAttribute(U, 2)); return geo; };
         const b = Math.max(...GJ.map(([, a, bb, G]) => atras([G[0] + a, 0, G[2] + bb, G[3] + a, 0, G[5] + bb], di, dj)));
         // a peça partes[0] é a âncora do objeto (o objeto fica no ladrilho dela, como o carga.mjs conta as peças); o resto vai deslocado
-        const a0 = partes[0][1], b0 = partes[0][2], gd = uvC(dobrado([-ax * K, (w - ax) * K].map(x => x - cx * K), (ay + cy) * K, (ay + cy - h) * K, b, new THREE.Vector3(di, 0, dj))).translate(-a0, 0, -b0);
+        const a0 = partes[0][1], b0 = partes[0][2], gd = uvC(dobrado([-ax * K, (w - ax) * K].map(x => x - cx * K), (ay + cy) * K, (ay + cy - h) * K, b, new THREE.Vector3(di, 0, dj))).translate(-a0, .02, -b0);   // 2 cm: o piso da cena fica a 1,2 cm e cobria a parte deitada (Forja Primitiva cortada ao meio, EP63 23/12)
         const f = put(new THREE.Mesh(gd, m), i + a0, j + b0, 0, partes[0][0]); let topo = 0, tampo = 0;
         GJ.forEach(([n, a, bb, G]) => { const cg = caixaJogo(G, x => x); cg.translate(a, 0, bb); uvC(cg); cg.translate(-a, 0, -bb);
           const c = new THREE.Mesh(cg, m); c.position.set(a - a0, 0, bb - b0); Object.assign(c.userData, { tile: n, h: G[4], tampo: G[6] ?? G[4], caixaJogo: true }); f.add(c);

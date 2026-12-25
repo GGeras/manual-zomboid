@@ -348,7 +348,9 @@ const INI = await page.evaluate(async ({ TOM }) => {
     else add('INFO: sem impressão digital da água (assets/tiles/paletas.js): NA ÁGUA pulado');
     // V10: fora do tamanho (relativo à escala do personagem: a tabela é medida com o personagem em escala 1)
     if (tamKit && TAM_K) G('FORA DO TAMANHO', () => { const vistos = new Set(); for (const x of itens) { if (vistos.has(x.n)) continue; const t = tamJogo(x.n); if (!t) continue; vistos.add(x.n);
-      const m = tamI(x.o), alvo = t * TAM_K; if (m > 0 && Math.abs(m / alvo - 1) > .05) add(`FORA DO TAMANHO: ${x.n} maior lado ${m.toFixed(3)} m, jogo ${alvo.toFixed(3)} m (tamanho_jogo ${t} × TAM_K ${TAM_K.toFixed(3)}; ± 5%)`, Math.abs(m / alvo - 1)); } });
+      // tamanho de verdade declarado pelo kit (TAM_REAL, mundoDoJogo com real: true, EP63): cobra esse, com a mesma folga
+      let real = 0; for (let p = x.o; p && !real; p = p.parent) real = (p.userData && p.userData.tamReal) || 0;
+      const m = tamI(x.o), alvo = real || t * TAM_K; if (m > 0 && Math.abs(m / alvo - 1) > .05) add(`FORA DO TAMANHO: ${x.n} maior lado ${m.toFixed(3)} m, jogo ${alvo.toFixed(3)} m (tamanho_jogo ${t} × TAM_K ${TAM_K.toFixed(3)}; ± 5%)`, Math.abs(m / alvo - 1)); } });
     else add('INFO: sem o kit (tamanho() e PZ.ESCALA_JOGO): FORA DO TAMANHO pulado');
     // A9 e K4: item no tampo / dentro de móvel de sprite
     G('MÓVEL DE SPRITE', () => { for (const x of itens) { const c = x.bb.getCenter(V());
@@ -442,7 +444,10 @@ const INI = await page.evaluate(async ({ TOM }) => {
           const rtv = V(1, 0, 0).applyQuaternion(cam.quaternion), ob = Object.keys(ossosS()).filter(n => /Head|Neck|Spine|Clavicle|UpperArm|Forearm|Hand$|Pelvis|Thigh|Calf|Foot$/.test(n)).map(pS).filter(Boolean);
           const bx = caixa(ob.flatMap(p => [p.clone().addScaledVector(rtv, .1), p.clone().addScaledVector(rtv, -.1)])); if (!bx) return; const [bx0, , bx1] = bx;
           for (const x of itens) { if (x.bb.min.y > .1 || flag(x.o, 'anima') || NATURAL.test(x.n)) continue; const c = x.bb.getCenter(V()); if (prof(c) > prof(pelve) - .3 || Math.hypot(c.x - pelve.x, c.z - pelve.z) > 3) continue;
-            const t = tamI(x.o); if (!t || t > .5) continue; const ib = caixaV(x.o); if (!ib || dentro(ib) < .9) continue; const cy = (ib[1] + ib[3]) / 2, gap = Math.max(bx0 - ib[2], ib[0] - bx1);
+            const t = tamI(x.o); if (!t || t > .5) continue;
+            // na tábua de baixo de uma prateleira (móvel com a caixa do jogo) não lê como solto: o apoio está desenhado (EP63 23/12)
+            ray.set(V(c.x, x.bb.min.y + .02, c.z), DN); ray.near = 0; ray.far = .15; const ap = acertos(ray, CS).find(h => !sub(h.object, x.o)); ray.far = Infinity; if (ap && ap.object.userData.caixaJogo) continue;
+            const ib = caixaV(x.o); if (!ib || dentro(ib) < .9) continue; const cy = (ib[1] + ib[3]) / 2, gap = Math.max(bx0 - ib[2], ib[0] - bx1);
             const px = Math.max((ib[2] - ib[0]) * 1080, (ib[3] - ib[1]) * 1920);
             if (cy > sN[1] && cy < sP[1] && gap * 1080 <= 30 && px >= 50) add(`ITEM SOLTO NO AR: ${x.n} no chão ${f2(Math.hypot(c.x - pelve.x, c.z - pelve.z))} m atrás do personagem e desenhado colado ao tronco, na altura do peito (lê como solto no ar: afastar ≥ 30 px do corpo na tela ou tirar)`); } } });
       // vara (item longo, ≥ 0,8 m) na mão com a ponta abaixo do joelho fora de pousar/tirar da água; linha que sai de perto do pé
@@ -508,7 +513,7 @@ const INI = await page.evaluate(async ({ TOM }) => {
           const ruim = []; if (pq) ruim.push(`${pq} de ${g.length} peças < 70 px (menor ${Math.round(Math.min(...px))} px)`); if (comp > 0 && dv > .2 * comp) ruim.push(`fora da linha ${Math.round(dv)} px (máx 20% de ${Math.round(comp)} px)`);
           if (ruim.length) add(`FILEIRA ILEGÍVEL: grupo de ${g.length} (${[...new Set(g.map(x => x.n))].slice(0, 3).join(', ')}) que a fala cita ("${m[0]}"): ${ruim.join('; ')} — cada peça ≥ 70 px, em linha reta`, pq); }); }); }
     // dados para os portões entre amostras: altura do corpo em pé (V3), objetos soltos e mãos (O2)
-    if (Sv) G('ESCALA', () => { const me = S.pz.meshes && S.pz.meshes.body; const cl = (tom && tom.clipes) || (S.clip ? [S.clip[0]] : []); if (!me || !cl.some(c => /idle(?!aim)/i.test(String(c)))) return;
+    if (Sv) G('ESCALA', () => { const me = S.pz.meshes && S.pz.meshes.body; const cl = (tom && tom.clipes) || (S.clip ? [S.clip[0]] : []); if (!me || !cl.some(c => /idle(?!aim|hammer)/i.test(String(c)))) return;   // martelando (s_idlehammer) o braço passa da cabeça
       me.computeBoundingBox(); const bb = me.boundingBox.clone().applyMatrix4(me.matrixWorld); out.altura = { h: bb.max.y - bb.min.y, andar: WALL_H }; });
     G('OBJETO SE MOVEU', () => { const maos = Sv ? ['Bip01_L_Hand', 'Bip01_R_Hand'].map(pS).filter(Boolean) : []; out.objs = [];
       for (const x of itens) { if (x.o.userData.kitChao) continue; const c = x.bb.getCenter(V()), mao = maos.length ? Math.min(...maos.map(m => m.distanceTo(c) - x.bb.getSize(V()).length() / 2)) : 99;
@@ -575,7 +580,9 @@ const INI = await page.evaluate(async ({ TOM }) => {
     G('SPRITE FLUTUANDO', () => { const L = []; scene.traverseVisible(o => { const u = o.userData || {}; if (!u.tile || typeof u.h !== 'number' || MOV_FORA.test(u.tile) || o.isInstancedMesh || !o.geometry) return;
         if (o.parent && o.parent.userData && o.parent.userData.tile === u.tile) return; o.updateMatrixWorld(true); if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
         const bb = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld); if (!bb.isEmpty()) L.push({ o, n: u.tile, bb, top: bb.max.y - (u.h - (u.tampo ?? u.h)), sprite: !!o.isMesh }); });
-      for (const a of L) { if (!a.sprite || a.bb.min.y < .05 || !FR.intersectsBox(a.bb)) continue; const c = a.bb.getCenter(V()); let best = null;
+      for (const a of L) { if (!a.sprite || a.bb.min.y < .05 || !FR.intersectsBox(a.bb)) continue;
+        // pendurado na parede (painel perfurado sobre a bancada, EP63 23/12): a caixa do jogo é uma chapa de até 10 cm, não apoia no tampo
+        if (a.o.userData.caixaJogo && Math.min(a.bb.max.x - a.bb.min.x, a.bb.max.z - a.bb.min.z) < .1) continue; const c = a.bb.getCenter(V()); let best = null;
         for (const b of L) { if (b === a || sub(a.o, b.o) || c.x < b.bb.min.x + .03 || c.x > b.bb.max.x - .03 || c.z < b.bb.min.z + .03 || c.z > b.bb.max.z - .03 || a.bb.min.y < b.bb.min.y + .05 || a.bb.min.y > b.top + .3) continue;
           const d = a.bb.min.y - b.top; if (!best || Math.abs(d) < Math.abs(best.d)) best = { b, d }; }
         if (best && Math.abs(best.d) > .01) add(`SPRITE FLUTUANDO: ${a.n} com a base do desenho ${Math.round(Math.abs(best.d) * 100)} cm ${best.d > 0 ? 'acima' : 'abaixo'} do tampo de ${best.b.n} (± 1 cm)`, best.d); } });

@@ -31,10 +31,31 @@ def cortes(mp3, frases, W=1.0):
     for k in ks[::-1]: seg.append((round(t, 2), round(S[k][0], 2))); t = S[k][1]
     return seg + [(round(t, 2), round(fim, 2))], dur
 
+def pela_palavra(mp3, frases, seg):
+    """Confere cada corte pela palavra ouvida (Whisper do .venv-qwen) e o leva para o silêncio entre a última palavra de uma fala e a 1ª da
+    seguinte. Por que (EP63, 24/12): só pelas sílabas, "...está no zero. | E agora?" ganhou a pausa de cena no meio da fala."""
+    try:
+        import numpy as np, difflib, unicodedata
+        from faster_whisper import WhisperModel
+    except ImportError: print('AVISO voz_pausas: sem faster-whisper neste python (use o do .venv-qwen); cortes só pelas sílabas'); return seg
+    norm = lambda t: re.sub(r'[^a-z0-9 ]+', ' ', ''.join(c for c in unicodedata.normalize('NFKD', t.lower()) if not unicodedata.combining(c))).split()
+    x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', mp3, '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], capture_output=True).stdout, np.int16).astype(np.float32) / 32768
+    hyp = [(t, w.start, w.end) for g in WhisperModel('small', device='cpu', compute_type='int8').transcribe(x, language='pt', word_timestamps=True, beam_size=5)[0] for w in g.words for t in norm(w.word)]
+    ref = [(t, i) for i, f in enumerate(frases) for t in norm(f)]; W = [[] for _ in frases]
+    for b in difflib.SequenceMatcher(None, [r[0] for r in ref], [h[0] for h in hyp], autojunk=False).get_matching_blocks():
+        for k in range(b.size): W[ref[b.a + k][1]].append(hyp[b.b + k])
+    S, seg = silencios(mp3)[0], [list(p) for p in seg]
+    for i in range(len(seg) - 1):
+        if not W[i] or not W[i + 1]: continue
+        m = (W[i][-1][2] + W[i + 1][0][1]) / 2; s0, s1 = min(S, key=lambda q: max(q[0] - m, m - q[1], 0))   # silêncio que contém (ou fica mais perto de) a troca de fala
+        if max(s0 - m, m - s1, 0) < .5 and abs(s0 - seg[i][1]) > .02: print(f'corte {i + 1}|{i + 2} pela palavra: {seg[i][1]} -> {s0:.2f}'); seg[i][1], seg[i + 1][0] = round(s0, 2), round(s1, 2)
+    return [tuple(p) for p in seg]
+
 if __name__ == '__main__':
     nn = sys.argv[1]; src = f'audio/n{nn}_elevenlabs_original.mp3'
     frases = json.load(open(f'audio/ns{nn}.json', encoding='utf-8')); P = json.load(open(f'ep{nn}.ep.json', encoding='utf-8'))['pausas']
     seg, dur = cortes(src, frases)
+    seg = pela_palavra(src, frases, seg)
     if len(P) != len(seg): sys.exit(f'ERRO: {len(P)} pausas no ep{nn}.ep.json para {len(seg)} falas')
     fc, lab, T, t = [], [], [], 0.0
     for i, (a, b) in enumerate(seg):

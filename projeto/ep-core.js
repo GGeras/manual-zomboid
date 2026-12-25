@@ -3,7 +3,8 @@
 if (!window.PZ_ITENS) document.write('<script src="./assets/items/itens.js"><\/script>');
 (function () {
 const EP = window.EP, FPS = 30, OFF = EP.OFF ?? 0.3, L = 3;
-{ const n = +(/ep(\d+)\.html/.exec(location.pathname) || [])[1]; EP.fps ??= n >= 62 && n < 90 ? 60 : 30; }   // 60 quadros no final é o padrão desde o EP62 (Bruno 22/12; canal/padrao-de-qualidade.md)
+const EP_N = +(/ep(\d+)\.html/.exec(location.pathname) || [])[1];
+{ const n = EP_N; EP.fps ??= n >= 62 && n < 90 ? 60 : 30; }   // 60 quadros no final é o padrão desde o EP62 (Bruno 22/12; canal/padrao-de-qualidade.md)
 window.__INTRO = EP.OFF ? Math.round(EP.OFF * 30) - 3 : 0;
 const F = EP.T.map(t => Math.round((t + OFF) * FPS)), C = i => F[i] - L;
 const VO_END = Math.round((EP.END + OFF) * FPS), DUR = (VO_END + (EP.cauda ?? 24)) / FPS;   // cauda (25/11): quadros depois da última fala (padrão 24)
@@ -117,6 +118,7 @@ const montaTitulos = () => { if (tPronto) return; tPronto = true;
     if (q.b.textContent.trim()) { const B = tEncaixa(q.b, TESC); M.words('#' + q.b.id, { at: q.at + (q.o.d || 6), mech: 'pop', gaps: 3, dist: tEsc(B.m, TESC), frames: 10, ease: 'crashIn' }); } }); };
 const tFontes = (document.fonts ? Promise.all([document.fonts.load('900 100px "Inter"').catch(() => 0), document.fonts.ready]) : Promise.resolve()).then(montaTitulos);
 { const s0 = window.__seek; if (s0) window.__seek = t => { montaTitulos(); return s0(t); }; }
+// h.cresce: linha ainda escondida (data-cresce) sai do fluxo em runtime/motion.js: visibility guardava o lugar dela e a caixa abria no tamanho final, com vazio preto (EP63, 23/12)
 titles.forEach((t, n) => { const at = Math.max(TRANS, (n === 0 || titles[n - 1].s !== t.s) ? Math.max(t.s.f0, C(t.i)) + (t.delay || 0) : C(t.i));
   const nxt = titles.slice(n + 1).find(u => u.s === t.s); const end = nxt ? C(nxt.i) : null;
   if (n > 0 && titles[n - 1].s === t.s) { M.show('#' + t.a.id, at); M.show('#' + t.b.id, at); }
@@ -284,7 +286,7 @@ Object.defineProperty(H, 'modal', { configurable: true, get() {
         `<div style="display:flex;align-items:center;justify-content:center;gap:10px;height:38px;padding:0 8px;background:${cor};color:#0d0b0b;font:900 28px/1 Inter,sans-serif">${marca}<div style="min-width:0">${cabe(faixa)}</div></div>` +
         `<div style="display:flex;align-items:center;gap:12px;min-height:92px;padding:8px 10px">${c.n ? `<div style="flex:none">${img(c.n, 64)}</div>` : ''}<div style="flex:1;min-width:0;text-align:${c.n ? 'left' : 'center'}">` +
         (c.lab ? `<div style="font:800 28px/1 var(--mono);color:${c.lcor || B}">${cabe(c.lab)}</div>` : '') +
-        (c.val != null ? `<div style="margin-top:${c.lab ? 6 : 0}px;font:900 36px/1 Inter,sans-serif;color:${cor}">${cabe(c.val)}</div>` : '') + '</div></div></div></div>';
+        (c.val != null ? `<div style="margin-top:${c.lab ? 6 : 0}px;font:900 ${EP_N >= 63 && muda && String(c.val).length < 4 ? 76 : 36}px/1 Inter,sans-serif;color:${cor}">${cabe(c.val)}</div>` : '') + '</div></div></div></div>';
       const e = peca(cid, k, c.at ?? h.at, grupo, i && muda ? a => M.kf('#' + dentro[0], 'opacity', [[a, 1], [a + 9, .55, 'softLand']]) : null);
       ent.push(e); if (seta && i) seta.dir = e; });
     return html + '</div>'; };
@@ -306,7 +308,7 @@ Object.defineProperty(H, 'modal', { configurable: true, get() {
       `</div><div style="height:3px;margin:8px 0 10px;background:${cor};opacity:.6;border-radius:2px"></div>`;
     const LIN = [];   // h.cresce (EP62, Bruno 23/12: "refinamento das modais"): cada linha depois da 1ª só ocupa espaço na sua palavra, sem caixa preta vazia
     const cresce = () => { while (LIN.length) { const [wid, de, ate] = LIN.shift(); ent.slice(de, ate ?? ent.length).forEach(e => { const f = e.fn; e.fn = a => { M.hide('#' + wid, 0); M.show('#' + wid, a); f(a); }; }); } };
-    linhas.forEach((L, li) => { if (h.cresce && li) { const wid = nid('mkl'); if (LIN.length) LIN[LIN.length - 1][2] = ent.length; else if (html.endsWith('<!--l-->')) html += '</div>'; html += `${li > 1 ? '</div>' : ''}<div id="${wid}">`; LIN.push([wid, ent.length]); }
+    linhas.forEach((L, li) => { if (h.cresce && li) { const wid = nid('mkl'); if (LIN.length) LIN[LIN.length - 1][2] = ent.length; else if (html.endsWith('<!--l-->')) html += '</div>'; html += `${li > 1 ? '</div>' : ''}<div id="${wid}" data-cresce="1">`; LIN.push([wid, ent.length]); }
       if (li) html += '<div style="height:12px"></div>';
       if (L.barra) { const rid = nid('mkb'), tot = L.barra.reduce((a, s) => a + s[0], 0), BW = 500;
         html += `<div id="${rid}" style="display:flex;align-items:center;gap:14px"><div style="flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;font:800 28px/1.1 var(--mono);white-space:normal">` +
@@ -348,18 +350,20 @@ Object.defineProperty(H, 'modal', { configurable: true, get() {
   //   receita(k, { ing: [[ícone, quantidade, NOME]], res: ícone, nome: 'ARMADILHA<br>DE CAIXA', req: ['SERRA + MARTELO', 'ARMADILHAS 2'], at, ate })
   // 21/12 (portão tela.mjs, FICHA FORA DA ZONA): zona fixa x 40–300, y 560–960; ingrediente numa linha (ícone ×N NOME); alta demais, some o '+'
   // e depois o ícone do resultado (ajustaFicha); ainda alta = aviso TELA no console e erro no portão (cortar ingrediente ou requisito no cfg)
-  const receita = (k, r) => {
+  const receita = (k, r) => { const quando = [], em = (at, h) => { if (at == null) return h; const i = nid('mr'); quando.push([i, at]); return `<div id="${i}">${h}</div>`; };   // cada peça pode ter a palavra dela: [ícone, n, NOME, at] e resAt
     const um = ([ic, q, n]) => `<div style="display:grid;grid-template-columns:46px 1fr;column-gap:10px;align-items:center;height:50px;padding:0 4px">${img(ic, 44)}<div style="min-width:0;text-align:left;font:800 28px/1 var(--mono)">${cabe(`<b style="font:900 34px/1 Inter,sans-serif">×${q}</b> ${n}`)}</div></div>`;
     const req = (r.req || []).map(t => `<div style="margin-top:6px;font:800 28px/1 var(--mono)">${cabe(t)}</div>`).join('');
-    const id = caixa(k, `<div style="margin-bottom:6px;font:800 28px/1 var(--mono);color:${A}">RECEITA</div>` + r.ing.map(um).join('<div data-opc="1" style="font:900 28px/24px Inter,sans-serif">+</div>') +
-      `<div style="margin:0 0 2px;font:900 30px/1 Inter,sans-serif;color:${V}">↓</div><div style="margin:0 6px;padding:6px 4px 8px;border:3px solid ${V};border-radius:10px"><div data-opc="2">${img(r.res, 48)}</div><div style="margin-top:4px;font:900 28px/1.1 Inter,sans-serif;color:${V}">${cabe(r.nome)}</div></div>` + req,
-      r.at, `left:40px;top:560px;width:260px;padding:10px 6px;border-color:${V}`); document.getElementById(id).dataset.tela = 'ficha'; if (r.ate != null) esconde(id, r.ate); return id; };
+    const id = caixa(k, `<div style="margin-bottom:6px;font:800 28px/1 var(--mono);color:${A}">RECEITA</div>` + r.ing.map((g, i) => em(g[3], (i ? '<div data-opc="1" style="font:900 28px/24px Inter,sans-serif">+</div>' : '') + um(g))).join('') +
+      em(r.resAt, `<div style="margin:0 0 2px;font:900 30px/1 Inter,sans-serif;color:${V}">↓</div><div style="margin:0 6px;padding:6px 4px 8px;border:3px solid ${V};border-radius:10px"><div data-opc="2">${img(r.res, 48)}</div><div style="margin-top:4px;font:900 28px/1.1 Inter,sans-serif;color:${V}">${cabe(r.nome)}</div></div>`) + req,
+      r.at, `left:40px;top:560px;width:260px;padding:10px 6px;border-color:${V}`); document.getElementById(id).dataset.tela = 'ficha'; quando.forEach(([i, at]) => M.kf('#' + i, 'opacity', [[at, 0], [at + 7, 1, 'softLand']])); if (r.ate != null) esconde(id, r.ate); return id; };
   // FICHA LATERAL (EP51/52): ícone + rótulo + valor. No máximo 1 ficha na tela junto da modal: a ficha nova tira a anterior do mesmo take.
   const fichas = {};
   const ficha = (k, f) => { const ic = /^(Mood|Status)_/.test(f.n) ? `<div style="width:74px;margin:0 auto;padding:6px 0;background:url(./assets/moodles/_Moodles_BGsolid.png) center/contain no-repeat">${img(f.n, 62)}</div>` : img(f.n, 62);
     const id = caixa(k, `${ic}<div style="margin-top:6px">${cabe(f.lab)}</div><div style="margin-top:6px;font:900 30px/1 Inter,sans-serif;color:${f.cor}">${cabe(f.val)}</div>`,
       f.at, `left:40px;top:560px;width:260px;padding:10px 6px 12px;border-color:${f.cor}`); document.getElementById(id).dataset.tela = 'ficha'; if (fichas[k]) esconde(fichas[k], f.at); fichas[k] = id; if (f.ate != null) esconde(id, f.ate); return id; };
-  const Q = { V, A, R, B, ICO, receita, ficha, TOPO, FUNDO, fr, img, caixa, conta, card, sinal, fila, linha, dias, bloco, num, selo, esconde, tituloAlto,
+  // traço do personagem com os pontos ao lado (Bruno 24/12, T22): −N vermelho = custa, +N verde = devolve. Uso: { frase: Q.traco('trait_herbalist', 'HERBALISTA', -4), at }
+  const traco = (n, nome, pts, un = 'PONTOS') => `<div style="display:flex;align-items:center;gap:14px">${n ? img(n, 50) : ''}<div style="color:${B}">${nome}</div><div style="color:${pts < 0 ? R : V}">${pts < 0 ? '−' : '+'}${Math.abs(pts)}${un ? ' ' + un : ''}</div></div>`;
+  const Q = { traco, V, A, R, B, ICO, receita, ficha, TOPO, FUNDO, fr, img, caixa, conta, card, sinal, fila, linha, dias, bloco, num, selo, esconde, tituloAlto,
     NAO: MARCA('M11 11L35 35M35 11L11 35', R), SIM: MARCA('M8 24L19 35L38 11', V), nid: () => nid('mn') };
   Object.defineProperty(H, 'modal', { value: Q }); return Q; } });
 let flushModal = null, extrasFeito = false;   // H.modal (21/12): as entradas do kit viram tween depois do extras, quando a saída de cada peça já é conhecida
