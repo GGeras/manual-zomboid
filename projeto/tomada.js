@@ -633,11 +633,14 @@ const DUAS_MAOS = new Set(['baseballbat', 'fireaxe']); let GUARDA = null;
 // ficava a um palmo dos dedos e a panela virava de boca para baixo e atravessava a mesa. itemEmPe(lado, o), na tomada, a cada quadro: o item fica em
 // pé (eixo Y da malha para cima), preso à PALMA da pose final. o = { w: peso (0 = encaixe do jogo), alt: altura da pega acima da base (m), braco:
 // Vector3 da palma ao eixo do item, giro: rumo no mundo, tomba: ângulo (rad) para o rumo `para` (despejar), chao: a base nunca desce disto,
-// pousa: { p: Vector3 da base, k: 0..1 } (chega ao lugar exato em que o item de chão aparece) }
+// duas: seguro pelas duas alças (ângulo delas na malha). pousa: { p: Vector3 da base, k: 0..1 } (chega ao lugar exato em que o item de chão aparece) }
 const emPeIni = () => { for (const k in MAO) { const M = MAO[k]; if (M.emPe) { M.g.position.copy(M.base); M.g.quaternion.copy(M.baseQ); M.g.userData.deitado = false; M.emPe = false; } } };
 const emPe = h => { const E = Q && Q._emPe; if (!E) return; for (const L in E) { const o = E[L], it = Q.maos && Q.maos[L], M = it && MAO[it.item + '|' + L]; if (!M || !M.g.visible || !(o.w > .001)) continue;
     // roda duas vezes: antes de rostoLivre/afastaRosto (medem o item já em pé: com o encaixe antigo a mão pulava 14 cm) e na pose final
-    M.g.position.copy(M.base); M.g.quaternion.copy(M.baseQ); h.g.updateMatrixWorld(true); const P = palma(h.pz.bones, L), q = new THREE.Quaternion().setFromAxisAngle(UPW, o.giro || 0);
+    M.g.position.copy(M.base); M.g.quaternion.copy(M.baseQ); h.g.updateMatrixWorld(true); const P = palma(h.pz.bones, L); let giro = o.giro || 0;
+    // duas: ângulo das alças na malha (rad). O item fica no meio das duas palmas, com as alças apontadas para elas (panela, balde, caixa: EP65, 25/12)
+    if (o.duas != null) { const R = palma(h.pz.bones, 'R'), E = palma(h.pz.bones, 'L'); giro = Math.atan2(R.x - E.x, R.z - E.z) - o.duas; P.copy(R).add(E).multiplyScalar(.5); }
+    const q = new THREE.Quaternion().setFromAxisAngle(UPW, giro); if (o.duas != null && q.angleTo(M.g.getWorldQuaternion(new THREE.Quaternion())) > Math.PI / 2) q.multiply(new THREE.Quaternion().setFromAxisAngle(UPW, Math.PI));
     if (o.tomba) q.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3().crossVectors(UPW, o.para).normalize(), o.tomba));
     const p = P.clone(); if (o.braco) p.add(o.braco); p.sub(new THREE.Vector3(0, o.alt || 0, 0).applyQuaternion(q)); if (o.chao != null) p.y = Math.max(p.y, o.chao); if (o.pousa) p.lerp(o.pousa.p, o.pousa.k);
     M.g.updateMatrixWorld(true); const p0 = M.g.getWorldPosition(new THREE.Vector3()), q0 = M.g.getWorldQuaternion(new THREE.Quaternion());

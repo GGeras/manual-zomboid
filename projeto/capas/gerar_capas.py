@@ -335,6 +335,10 @@ GRUPOS.append(dict(nome="COMIDA", cor="#C77DFF", fundo=("#0e0616", "#2c1247"), e
     dict(ep="64", l1="4 EM CADA 10", l2="TÊM VENENO", slot=2, ordem=0, area=(30, 600, 1050, 1235), res=[(30, 1370, 1050, 1530)],
          els=[("ic", "Item_MushroomGeneric1", 160, -8, "tl", None), ("ic", "Item_Magazine_Survival1", 160, 10, "tr", None),
               ("chip", "OLHAR NÃO AJUDA", 76, 6, "br", None)]),
+    # EP65 Ensopado: centro. Gancho = virada do roteiro (prato-limite-nivel: Culinária 0, do 4º ingrediente em diante o prato perde); chip = a condição dela
+    dict(ep="65", l1="PARE NO", l2="3º INGREDIENTE", slot=1, ordem=1, area=(30, 600, 1050, 1235), res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_CannedCornOpen", 160, -8, "tl", None), ("ic", "Mood_Sad", 160, 10, "tr", None),
+              ("chip", "CULINÁRIA 0", 84, 6, "br", None)]),
     # EP66 Comida estragando: esquerda. Gancho = 1ª fala (40 carnes); chip = a causa (ene-corte-luz: sem energia, descongela e volta a envelhecer)
     dict(ep="66", l1="40 CARNES", l2="VÃO APODRECER", slot=0, ordem=2, area=(30, 600, 1050, 1235), res=[(30, 1370, 1050, 1530)],
          els=[("ic", "Item_BeefLoinRotten", 160, -8, "tl", None), ("ic", "Item_LightBulb", 160, 10, "tr", None),

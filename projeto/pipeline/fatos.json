@@ -3389,6 +3389,14 @@
     "14"
    ]
   },
+  "cozinha-ensopado-aceita": {
+   "texto": "O ensopado aceita ingrediente de todo tipo. Carne: Bife, Linguiça. Peixe: filé. Legumes e verduras: Cenouras, Batata, Brócolis, Repolho. Também Ovo, Queijo, cogumelo, latas abertas e até camundongo morto",
+   "build": "B42.22",
+   "fonte": "media/scripts/generated/items, campo EvolvedRecipe com `Stew` (Steak, Sausage, FishFillet, Carrots, Potato, Broccoli, Cabbage, Egg, Cheese, MushroomsButton, CannedCarrotsOpen, CannedPotatoOpen, DeadMouse), em `referencias/dados-do-jogo/itens.json`",
+   "eps": [
+    "65"
+   ]
+  },
   "cozinha-fogo-sem-luz": {
    "texto": "Sem energia: fogueira, lareira e churrasqueira cozinham",
    "build": "B42.22",
@@ -5741,6 +5749,12 @@
    "fonte": "scripts/generated/evolvedrecipes.txt (MaxItems); referencias/dados-do-jogo/pratos-evoluidos.md",
    "eps": []
   },
+  "prato-menu": {
+   "texto": "Para começar o prato: clicar com o botão direito na panela com água abre \"Criar Ensopado\" (também sopa e outros), com a lista de ingredientes que servem; depois cada um entra por \"Adicionar\"",
+   "build": "B42.22",
+   "fonte": "media/lua/client/ISUI/ISInventoryPaneContextMenu.lua (doEvorecipeMenu / addItemInEvoRecipe) + Translate/PTBR/ContextMenu.json (ContextMenu_Create_From_Ingredient \"Criar %1\", ContextMenu_EvolvedRecipe_Stew \"Ensopado\") + scripts/generated/evolvedrecipes.txt (Stew: Base.Pot, MinimumWater 0.9)",
+   "eps": []
+  },
   "prato-queimado-humor": {
    "texto": "Comida queimada acrescenta 20 de tristeza e 20 de tédio e mata só 1/3 da fome",
    "build": "B42.22",
@@ -5763,6 +5777,12 @@
    "texto": "Prato montado (sopa, ensopado, salada etc.) começa com tristeza e tédio 0, seja qual for o valor do arquivo. Cada ingrediente diferente tira 5 de tristeza",
    "build": "B42.22",
    "fonte": "jar EvolvedRecipe.addItem (setUnhappyChange(0) e setBoredomChange(0) ao criar; depois tristeza −(5 − 5 × repetições))",
+   "eps": []
+  },
+  "prato-xp": {
+   "texto": "Cada ingrediente posto num prato montado dá experiência de Culinária (3 de base, antes dos multiplicadores)",
+   "build": "B42.22",
+   "fonte": "jar B42.22 (Steam 26486631) EvolvedRecipe.addItem (AddXP(Perks.Cooking, 3.0) a cada ingrediente)",
    "eps": []
   },
   "prof-mecanico": {

@@ -359,7 +359,7 @@ Object.defineProperty(H, 'modal', { configurable: true, get() {
   // FICHA LATERAL (EP51/52): ícone + rótulo + valor. No máximo 1 ficha na tela junto da modal: a ficha nova tira a anterior do mesmo take.
   const fichas = {};
   const ficha = (k, f) => { const ic = /^(Mood|Status)_/.test(f.n) ? `<div style="width:74px;margin:0 auto;padding:6px 0;background:url(./assets/moodles/_Moodles_BGsolid.png) center/contain no-repeat">${img(f.n, 62)}</div>` : img(f.n, 62);
-    const id = caixa(k, `${ic}<div style="margin-top:6px">${cabe(f.lab)}</div><div style="margin-top:6px;font:900 30px/1 Inter,sans-serif;color:${f.cor}">${cabe(f.val)}</div>`,
+    const id = caixa(k, `${ic}<div style="margin-top:6px">${cabe(f.lab)}</div>${f.val ? `<div style="margin-top:6px;font:900 ${f.nota ? 34 : 30}px/1 Inter,sans-serif;color:${f.cor}">${cabe(f.val)}</div>` : ''}${(f.nota || []).map((t, i) => `<div style="margin-top:${i ? 4 : 8}px;font:800 28px/1.1 var(--mono)">${cabe(t)}</div>`).join('')}`,   // nota: linhas curtas com o dado extra da tomada (Bruno, 25/12)
       f.at, `left:40px;top:560px;width:260px;padding:10px 6px 12px;border-color:${f.cor}`); document.getElementById(id).dataset.tela = 'ficha'; if (fichas[k]) esconde(fichas[k], f.at); fichas[k] = id; if (f.ate != null) esconde(id, f.ate); return id; };
   // NOTAS LATERAIS (Bruno 25/12, EP66: "modais laterais com mais dicas/dados de cada take"): título + 2 a 4 linhas (ícone · rótulo · valor) na zona da
   // ficha; completa a fala com dado validado que a voz não diz, nunca repete a modal de baixo. Uma por tomada, no lugar da ficha/receita.

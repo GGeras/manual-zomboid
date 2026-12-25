@@ -94,6 +94,8 @@ Mensagem sem `*` = já está no código. `*` = portão pendente (lista de trabal
 | roteiro desatualizado: tabela × decupagem, "T14", cabeçalho velho; ritmo lento; "não" depois da vírgula sem negação (EP60) | D16, S8, P14 | PORTÃO | `TABELA × DECUPAGEM`, `T INEXISTENTE`, `CABEÇALHO VELHO`, `RITMO FORA DE 1,8–3,6`, `REAÇÃO FALTANDO` |
 | fala sem nada à vista que a explique; ideia demais; termo sem explicação; fecho que não paga o gancho (EP ≥ 61) | D17–D20, T19, T20 | DECUPAGEM + PORTÃO | `exemplo` e `termos` no bloco `tomada`; `FALA SEM EXEMPLO`, `EXEMPLO FORA DA FALA`, `EXEMPLO SEM LASTRO`, `EXEMPLO SÓ NA MODAL`, `IDEIA DEMAIS NA TOMADA`, `TERMO SEM EXPLICAÇÃO`, `RECAPITULAÇÃO AUSENTE`/`LONGA`/`COM DADO NOVO`/`SEM O GANCHO`, `EXEMPLO FORA DA MODAL`, `COMPARAÇÃO SEM DOIS LADOS`, `NÚMERO PARADO` |
 | didática, gancho não pago, fala que não cabe | roteiro §2–6 | REVISOR-r | `revisor-roteiro`, antes da aprovação |
+| exceção aceita no segundo da voz antiga; som acusado de cruzar o corte com lista velha (EP65, troca de voz) | S9 | MOTOR | `aplicar_tempos.py` leva os `aceitos` para os tempos novos (`tempos_aceitos.py`, `test_tempos_aceitos.py`); `SOM CRUZA O CORTE` com `sons.json` velho só avisa |
+| pedidos que o Bruno repetiu no EP65: cenário liso, categoria com um só exemplo, panela solta da mão, tomada sem ficha lateral, cômodo vizinho à mostra | A20, A21, P38, P39, T23, T24 | DECUPAGEM + REVISOR | itens dos revisores; `prende()`, `duas`, `Q.ficha` com `nota` |
 
 ### Casa e quintal: o que o EP66 ensinou (Bruno, 25/12)
 Portão `casa` (`cd projeto && node pipeline/casa.mjs NN`, ~20 s; roda no `revisar.py`; ERRO no EP ≥ 66, AVISO antes).

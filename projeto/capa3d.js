@@ -1,6 +1,7 @@
 // Capas v3: cena 3D isolada (sem chão), fundo preto/branco para recorte por diferença (?c=07&bg=0|1)
 import './capas/roupa63.js';   // antes do engine: roupa do EP63
 import './capas/roupa64.js';   // e a do EP64
+import './capas/roupa65.js';   // e a do EP65
 import './capas/roupa66.js';   // e a do EP66
 import { THREE, PZ, scene, cam, setCam, frame, draw, pose, S, Z, light, puff, sparks, burst, hitFx, waves, gen, dust, strike, swoosh, flashAt, prop, box, U } from './engine.js';
 import { cena } from './tiles.js';
@@ -97,6 +98,27 @@ const SC = {
     g.rotation.set(N('gx', 0), N('gy', 0), N('gz', 0)); const c = caixa(g).getCenter(new W()); g.position.add(m.sub(c)).add(new W(N('mx', 0), N('my', .05), N('mz', 0)));
     umaLuz(M.C.G); sombras(M.C.G); sombras(S.g); umaLuz(S.g); sombras(g);
     fit([toco, S], N('fill', .95)); },
+  // 65 Ensopado que deixa triste (B42.22): roupa de cozinha do vídeo (capas/roupa65.js), Lata de Milho (Aberta) do jogo erguida na mão esquerda
+  // (clipe s_idleeating1hand), Panela de Sopa do jogo no Fogão Antigo ao lado dele
+  '65': async () => { const [x, z] = A(0, 0), N = (k, v) => +(q.get(k) ?? v); await PZ.addClips('s_idleeating1hand'); window.__JOGO = true;
+    for (const c of ['Food', 'Cooking']) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
+    const { montarSandbox } = await import('./cena.js'), { umaLuz, sombras } = await import('./cenarios.js');
+    const cat = Object.fromEntries((await (await fetch('./catalogo/catalogo.json')).json()).itens.map(i => [i.id, i])), W = THREE.Vector3;
+    const obj = (uid, item) => ({ uid, item, categoria: item.split('.')[0], x: 0, z: 0, andar: 0, rot: 0, w: 1, d: 1 });
+    const bx = x + N('tx', .6), bz = z + N('tz', -.1);
+    const M = await montarSandbox({ pisos: [], paredes: [], objetos: [obj('fogao', 'movel.appliances_cooking_01_17'), obj('panela', 'objeto.cookingpotsoup_ground')] }, cat, { x: bx - .5, z: bz - .5 });
+    const O = u => M.C.G.children.find(o => o.userData.uid === u), caixa = o => { o.updateMatrixWorld(true); return new THREE.Box3().setFromObject(o, true); }, ESC = PZ.fatorJogo(), k = 1.47 / 1.78 * ESC;
+    const poe = (o, y, cx, cz) => { const b = caixa(o), c = b.getCenter(new W()); o.position.add(new W(cx - c.x, y - b.min.y, cz - c.z)); }, fogao = O('fogao'), panela = O('panela');
+    fogao.scale.multiplyScalar(ESC * N('fe', .75)); poe(fogao, 0, bx, bz); { const s = caixa(panela).getSize(new W()); panela.scale.multiplyScalar(N('pm', .5) * k / Math.max(s.x, s.y, s.z)); } panela.rotation.y = N('pr', 2.4); const px = bx + N('px', -.19), pz = bz + N('pz', -.23);
+    // a malha do fogão é a caixa da figura inteira (com a chaminé): o tampo fica a py da altura dela, e a panela é desenhada por cima
+    poe(panela, caixa(fogao).max.y * N('py', .25), px, pz); let limpo = false; panela.traverse(o => { if (o.isMesh) { o.renderOrder = 5; if (!limpo) { limpo = true; o.onBeforeRender = r => r.clearDepth(); } } });
+    pose(S, { x, z, ry: N('ry', .95), clip: ['s_idleeating1hand', N('fr', 150), true] }); S.g.scale.setScalar(ESC); S.bat.visible = false; S.hammer.visible = false; if (S.pz.meshes.pack) S.pz.meshes.pack.visible = false; if (S.shadow) S.shadow.visible = false; PZ.apoiar(S, 0); PZ.sync(S);
+    // lata em pé entre os dedos: gira o item, nunca o punho
+    const me = PZ.propMesh('canopencorn'), g = new THREE.Group(); g.add(me); me.visible = true; me.material.side = THREE.DoubleSide; scene.add(g); { const s = caixa(g).getSize(new W()); me.scale.multiplyScalar(.17 * k * N('cm', 1.3) / Math.max(s.x, s.y, s.z)); }
+    S.g.updateMatrixWorld(true); const B = S.pz.bones, m = new W(), d = ['Bip01_L_Finger0', 'Bip01_L_Finger1'].filter(n => B[n]); d.forEach(n => m.add(B[n].getWorldPosition(new W()))); if (d.length) m.divideScalar(d.length); else B.Bip01_L_Hand.getWorldPosition(m);
+    g.rotation.set(N('gx', 0), N('gy', .8), N('gz', 0)); g.position.add(m.sub(caixa(g).getCenter(new W()))).add(new W(N('mx', 0), N('my', .03), N('mz', 0)));
+    umaLuz(M.C.G); sombras(M.C.G); sombras(S.g); umaLuz(S.g); sombras(g); panela.traverse(o => { o.castShadow = false; });
+    fit([fogao, panela, S], N('fill', .95)); },
   // 63 A revista vale um nível (B42.22): roupa de ferreiro do vídeo (capas/roupa63.js), Martelo de Ferreiro do jogo erguido no clipe de forja do
   // jogo (s_idlehammer_surface), Revista do jogo na mão esquerda na pega da leitura (s_read), bigorna no toco com a Sucata de Ferro, como no EP63
   '63': async () => { const [x, z] = A(0, 0), cl = q.get('clip') || 's_idlehammer_surface'; await PZ.addClips(cl, 's_read'); window.__JOGO = true;   // pega do jogo no osso da mão (pose_jogo.json)
