@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>capa — três desenhos diferentes</title>
+<link rel="stylesheet" href="../../runtime/fonts.css">
+<style>html, body { margin: 0; padding: 0; background: #000; } canvas { display: block; }</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script>
+// Três desenhos de miniatura sem parentesco entre si, para o teste do YouTube: caderno (colagem), cinema (pôster) e pop (chapado).
+const W = 1920, H = 1080, cv = document.getElementById('c'), x = cv.getContext('2d');
+const nova = (w = W, h = H) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const carrega = src => new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => erro(new Error('imagem')); i.src = src; });
+let IM = {}, REPOLHO, POTE, ZUMBI, semente = 11;
+const sorte = () => (semente = (semente * 16807) % 2147483647) / 2147483647;
+
+function caixaDe(img) { const c = nova(480, 270), y = c.getContext('2d', { willReadFrequently: true }); y.drawImage(img, 0, 0, 480, 270); const d = y.getImageData(0, 0, 480, 270).data; let a = 480, b = 270, e = 0, f = 0;
+  for (let j = 0; j < 270; j++) for (let i = 0; i < 480; i++) if (d[(j * 480 + i) * 4 + 3] > 40) { if (i < a) a = i; if (i > e) e = i; if (j < b) b = j; if (j > f) f = j; } return { x: a * 4, y: b * 4, w: (e - a + 1) * 4, h: (f - b + 1) * 4 }; }
+// recorte justo de um item: cor × alfa, só a caixa do que é opaco
+function peca(cor, alfa) { const c = nova(), y = c.getContext('2d'); y.drawImage(cor, 0, 0, W, H); y.globalCompositeOperation = 'destination-in'; y.drawImage(alfa, 0, 0, W, H);
+  const l = caixaDe(c), o = nova(l.w, l.h); o.getContext('2d').drawImage(c, l.x, l.y, l.w, l.h, 0, 0, l.w, l.h); return o; }
+function silhueta(img, cor) { const c = nova(img.width, img.height), y = c.getContext('2d'); y.drawImage(img, 0, 0); y.globalCompositeOperation = 'source-in'; y.fillStyle = cor; y.fillRect(0, 0, c.width, c.height); return c; }
+function adesivo(img, cx, cy, alt, ang = 0, borda = 14, sombra = 28) { const k = alt / img.height, w = img.width * k, f = silhueta(img, '#fffdf4');
+  x.save(); x.translate(cx, cy); x.rotate(ang); x.shadowColor = 'rgba(40,25,5,.45)'; x.shadowBlur = sombra; x.shadowOffsetY = sombra * .6;
+  const c = nova(Math.ceil(w + borda * 2 + 4), Math.ceil(alt + borda * 2 + 4)), y = c.getContext('2d'); for (let i = 0; i < 36; i++) { const a = i / 36 * Math.PI * 2; y.drawImage(f, borda + 2 + Math.cos(a) * borda, borda + 2 + Math.sin(a) * borda, w, alt); }
+  x.drawImage(c, -c.width / 2, -c.height / 2); x.shadowColor = 'transparent'; x.drawImage(img, -w / 2, -alt / 2, w, alt); x.restore(); }
+function escreve(s, cx, base, tam, fam, cor, { al = 'center', ang = 0, esp = 0, maxW = 0, contorno = 0, corC = '#000', peso = 700 } = {}) {
+  x.save(); x.translate(cx, base); x.rotate(ang); const fonte = t => { x.font = `${peso} ${t}px ${fam}`; x.letterSpacing = esp + 'px'; }; fonte(tam); let w = x.measureText(s).width; if (maxW && w > maxW) { tam *= maxW / w; fonte(tam); w = x.measureText(s).width; }
+  const X = al === 'center' ? -w / 2 : al === 'right' ? -w : 0; x.textBaseline = 'alphabetic'; if (contorno) { x.lineJoin = 'round'; x.strokeStyle = corC; x.lineWidth = contorno; x.strokeText(s, X, 0); } x.fillStyle = cor; x.fillText(s, X, 0); x.restore(); return w; }
+function grao(a, modo = 'overlay') { const n = nova(640, 360), y = n.getContext('2d'), d = y.createImageData(640, 360); for (let i = 0; i < d.data.length; i += 4) { const v = sorte() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } y.putImageData(d, 0, 0);
+  x.save(); x.globalAlpha = a; x.globalCompositeOperation = modo; x.drawImage(n, 0, 0, W, H); x.restore(); }
+function vinheta(a, r0 = .35, r1 = .68, cor = '0,0,0') { const g = x.createRadialGradient(W / 2, H * .5, H * r0, W / 2, H / 2, W * r1); g.addColorStop(0, `rgba(${cor},0)`); g.addColorStop(1, `rgba(${cor},${a})`); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+function cobre(img, w, h, px = .5, py = .5, zoom = 1) { const k = Math.max(w / img.width, h / img.height) * zoom; return [(w - img.width * k) * px, (h - img.height * k) * py, img.width * k, img.height * k]; }
+// traço de caneta: caminho repetido com leve tremido
+function caneta(pontos, cor, larg, voltas = 2) { x.save(); x.strokeStyle = cor; x.lineCap = 'round'; x.lineJoin = 'round';
+  for (let v = 0; v < voltas; v++) { x.lineWidth = larg * (1 - v * .28); x.globalAlpha = v ? .7 : .95; x.beginPath(); pontos.forEach(([px, py], i) => { const X = px + (sorte() - .5) * 10, Y = py + (sorte() - .5) * 10; i ? x.lineTo(X, Y) : x.moveTo(X, Y); }); x.stroke(); } x.restore(); }
+const elipse = (cx, cy, rx, ry, de = -2.5, volta = 6.7) => Array.from({ length: 46 }, (_, i) => { const a = de + volta * i / 45, k = 1 + .045 * i / 45; return [cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]; });
+const bezier = (p0, p1, p2, n = 30) => Array.from({ length: n }, (_, i) => { const t = i / (n - 1), u = 1 - t; return [u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0], u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1]]; });
+const MAO = "'Segoe Print'", POSTER = "Impact, 'Bahnschrift Condensed'", BLOCO = 'Inter';
+
+const IDEIAS = {
+  // 1) caderno do sobrevivente: papel, fotos coladas, caneta vermelha
+  caderno() {
+    x.fillStyle = '#efe2bd'; x.fillRect(0, 0, W, H);
+    x.strokeStyle = 'rgba(64,110,160,.26)'; x.lineWidth = 3; for (let y = 96; y < H; y += 66) { x.beginPath(); x.moveTo(0, y); x.lineTo(W, y + 2); x.stroke(); }
+    x.strokeStyle = 'rgba(190,50,40,.45)'; x.lineWidth = 4; x.beginPath(); x.moveTo(150, 0); x.lineTo(146, H); x.stroke();
+    for (let y = 60; y < H; y += 108) { x.fillStyle = '#2a2117'; x.beginPath(); x.arc(64, y, 25, 0, 7); x.fill(); x.strokeStyle = '#9b9488'; x.lineWidth = 11; x.beginPath(); x.moveTo(-10, y - 14); x.quadraticCurveTo(36, y - 34, 64, y - 6); x.stroke(); }
+    x.save(); x.strokeStyle = 'rgba(130,85,30,.2)'; x.lineWidth = 16; x.beginPath(); x.arc(1810, 930, 150, 0, 6.1); x.stroke(); x.restore();
+    grao(.22); vinheta(.34, .45, .7, '70,40,5');
+    // comparação
+    escreve('o mesmo repolho:', 215, 130, 82, MAO, '#22314f', { al: 'left', ang: -.015 });
+    adesivo(REPOLHO, 455, 350, 360, -.07);
+    caneta([[272, 180], [650, 520]], '#d3210f', 30); caneta([[645, 195], [265, 505]], '#d3210f', 30);
+    escreve('4 DIAS', 455, 655, 150, MAO, '#c51d0c', { ang: -.03, contorno: 16, corC: '#fffdf4' });
+    caneta(bezier([700, 300], [930, 120], [1130, 290]), '#22314f', 20); caneta([[1062, 268], [1134, 294], [1110, 216]], '#22314f', 20, 1);
+    escreve('no pote certo', 880, 355, 52, MAO, '#22314f', { ang: .02 });
+    adesivo(POTE, 1400, 395, 560, .05);
+    caneta(elipse(1405, 398, 290, 345), '#1f7a24', 20);
+    escreve('4 ANOS!', 1415, 880, 190, MAO, '#1c6f21', { ang: -.03, contorno: 20, corC: '#fffdf4', maxW: 760 });
+    // fotos coladas com fita
+    [['horta', 'planta', 345, 868, -.06], ['lago', 'pesca', 770, 880, .045]].forEach(([k, nome, cx, cy, ang]) => { x.save(); x.translate(cx, cy); x.rotate(ang); x.scale(.88, .88);
+      x.shadowColor = 'rgba(40,25,5,.5)'; x.shadowBlur = 30; x.shadowOffsetY = 14; x.fillStyle = '#fffdf6'; x.fillRect(-200, -160, 400, 350); x.shadowColor = 'transparent';
+      const im = IM[k]; x.save(); x.beginPath(); x.rect(-180, -140, 360, 250); x.clip(); x.translate(-180, -140); x.filter = 'brightness(1.2) saturate(1.15)'; x.drawImage(im, ...cobre(im, 360, 250, .5, .5, 1.05)); x.restore();
+      escreve(nome, 0, 166, 54, MAO, '#22314f'); x.fillStyle = 'rgba(222,196,120,.78)'; x.rotate(-.06); x.fillRect(-85, -188, 170, 54); x.restore(); });
+    // carimbo
+    x.save(); x.translate(1660, 992); x.rotate(-.07); x.strokeStyle = 'rgba(178,28,18,.88)'; x.lineWidth = 8; x.strokeRect(-215, -66, 430, 132); x.lineWidth = 3; x.strokeRect(-199, -52, 398, 104);
+    escreve('MANUAL', 0, -2, 54, BLOCO, 'rgba(178,28,18,.9)', { peso: 900, esp: 8 }); escreve('ZOMBOID · B42', 0, 40, 30, BLOCO, 'rgba(178,28,18,.9)', { peso: 900, esp: 4 }); x.restore();
+  },
+  // 2) pôster de cinema: a cena do vídeo, zumbis em silhueta, faixas pretas
+  cinema() {
+    x.save(); x.filter = 'brightness(1.75) contrast(1.14) saturate(1.2)'; x.drawImage(IM.noite, ...cobre(IM.noite, W, H, 0, .12, 1.13)); x.restore();
+    x.save(); x.globalCompositeOperation = 'multiply'; const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#4d86a4'); g.addColorStop(.42, '#cfe0dc'); g.addColorStop(.75, '#ffead0'); g.addColorStop(1, '#b4805a'); x.fillStyle = g; x.fillRect(0, 0, W, H); x.restore();
+    x.save(); x.globalCompositeOperation = 'screen'; const f = x.createRadialGradient(1500, 930, 0, 1500, 930, 620); f.addColorStop(0, 'rgba(255,150,40,.78)'); f.addColorStop(.4, 'rgba(255,100,10,.28)'); f.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = f; x.fillRect(0, 0, W, H); x.restore();
+    const zumbi = (cx, base, alt, espelho) => { const k = alt / ZUMBI.height, w = ZUMBI.width * k; x.save(); x.translate(cx, base); if (espelho) x.scale(-1, 1);
+      x.shadowColor = 'rgba(255,120,30,.95)'; x.shadowBlur = 34; x.shadowOffsetX = espelho ? -12 : 12; x.drawImage(silhueta(ZUMBI, '#05070a'), -w / 2, -alt, w, alt); x.shadowColor = 'transparent'; x.globalAlpha = .5; x.drawImage(ZUMBI, -w / 2, -alt, w, alt); x.restore(); };
+    zumbi(60, 1190, 900, true); zumbi(1835, 1150, 640, false);
+    vinheta(.55, .32, .68);
+    const t = x.createLinearGradient(0, 0, 0, 520); t.addColorStop(0, 'rgba(0,0,0,.82)'); t.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = t; x.fillRect(0, 0, W, 520); const d = x.createLinearGradient(W, 0, 760, 0); d.addColorStop(0, 'rgba(0,0,0,.55)'); d.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = d; x.fillRect(760, 0, W - 760, H);
+    x.save(); x.shadowColor = 'rgba(255,120,20,.55)'; x.shadowBlur = 46; escreve('A FOME', 1345, 385, 285, POSTER, '#f6ead0', { esp: 12, peso: 400, maxW: 960 }); x.restore();
+    x.save(); x.shadowColor = 'rgba(255,60,0,.7)'; x.shadowBlur = 40; escreve('VAI', 1345, 605, 205, POSTER, '#ff7a1a', { esp: 22, peso: 400 }); escreve('CHEGAR', 1345, 830, 215, POSTER, '#ff7a1a', { esp: 18, peso: 400, maxW: 960 }); x.restore();
+    grao(.16); x.fillStyle = '#000'; x.fillRect(0, 0, W, 76); x.fillRect(0, H - 118, W, 118);
+    escreve('COMECE ANTES DELA', W / 2, H - 38, 58, POSTER, '#f6ead0', { esp: 20, peso: 400 });
+    escreve('MANUAL ZOMBOID', W / 2, 53, 34, POSTER, '#bfb29a', { esp: 18, peso: 400 });
+  },
+  // 3) pop chapado: fundo de uma cor, um objeto gigante, quase sem texto
+  pop() {
+    x.fillStyle = '#ffd000'; x.fillRect(0, 0, W, H);
+    const g = x.createRadialGradient(1400, 520, 0, 1400, 520, 900); g.addColorStop(0, '#fff3a8'); g.addColorStop(1, 'rgba(255,208,0,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.fillStyle = 'rgba(214,120,0,.34)'; for (let j = 0; j * 34 < H + 34; j++) for (let i = 0; i * 34 < 760; i++) { const d = 1 - (i * 34) / 760, r = 11 * d * (j * 34 / H); if (r > 1) { x.beginPath(); x.arc(i * 34 + (j % 2) * 17, j * 34, r, 0, 7); x.fill(); } }
+    const k = 1010 / POTE.height, w = POTE.width * k;
+    x.save(); x.translate(1420, 560); x.rotate(.09); x.drawImage(silhueta(POTE, '#111'), -w / 2 + 46, -505 + 40, w, 1010); x.drawImage(POTE, -w / 2, -505, w, 1010); x.restore();
+    escreve('DURA', 110, 228, 190, BLOCO, '#121212', { al: 'left', peso: 900, esp: -6 });
+    escreve('4', 82, 822, 700, BLOCO, '#121212', { al: 'left', peso: 900 });
+    escreve('ANOS', 560, 640, 232, BLOCO, '#121212', { al: 'left', peso: 900, esp: -8, maxW: 520 });
+    const kr = 300 / REPOLHO.height, wr = REPOLHO.width * kr;
+    x.save(); x.translate(720, 862); x.rotate(-.12); x.drawImage(silhueta(REPOLHO, '#111'), -wr / 2 + 20, -150 + 18, wr, 300); x.drawImage(REPOLHO, -wr / 2, -150, wr, 300); x.restore();
+    x.save(); x.lineCap = 'round'; x.strokeStyle = '#e01505'; x.lineWidth = 46; x.beginPath(); x.moveTo(570, 730); x.lineTo(880, 1000); x.moveTo(880, 730); x.lineTo(570, 1000); x.stroke(); x.restore();
+    escreve('4 DIAS', 110, 1012, 112, BLOCO, '#e01505', { al: 'left', peso: 900 });
+    x.save(); x.fillStyle = '#121212'; x.fillRect(110, 964, 410, 17); x.restore();
+    x.save(); x.shadowColor = 'rgba(0,0,0,.3)'; x.shadowBlur = 12; x.drawImage(IM.marca, W - 150, 30, 118, 118); x.restore();
+  },
+};
+
+window.__capa = async (nome, urls) => {
+  await Promise.all(['900 100px Inter', `700 100px ${MAO}`, '400 100px Impact'].map(f => document.fonts.load(f, 'ÀÇÃÍ ABC 0123')));
+  IM = {}; for (const [k, u] of Object.entries(urls)) IM[k] = await carrega(u);
+  REPOLHO = peca(IM.cor, IM.item); POTE = peca(IM.pote, IM.potealfa); ZUMBI = peca(IM.zumbi, IM.zumbialfa);
+  semente = 11; x.filter = 'none'; x.clearRect(0, 0, W, H); IDEIAS[nome]();
+  const red = (w, h, q) => { const c = nova(w, h), y = c.getContext('2d'); y.imageSmoothingQuality = 'high'; y.drawImage(cv, 0, 0, w, h); return c.toDataURL('image/jpeg', q); };
+  return red(1280, 720, .93);
+};
+window.__pronto = true;
+</script></body></html>
