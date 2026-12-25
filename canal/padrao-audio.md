@@ -13,6 +13,7 @@ Vale para todo vídeo. Aplicado sozinho no `projeto/pipeline/build.py` (etapa `a
 | Música de fundo (antes do ajuste final) | **-33 LUFS** | -36 | -33 |
 
 - Voz acima de tudo: a música fica pelo menos 13 LU abaixo dela, e abaixa mais um pouco quando a narração fala.
+- **Sem abertura do EP67 em diante** (Bruno, 25/12): a voz entra no quadro 0 e nenhum som de entrada toca. A linha da abertura na tabela vale só até o EP66.
 - Abertura (Bruno, 14/12): entrava sem nivelar, ~3,5 LU acima da voz, e o começo da fala soava fraco; o build agora mede o som da abertura e põe 4 LU abaixo da voz.
 - Voz: o build mede e coloca no alvo. `vo_db` do manifesto não é mais usado.
 - Música: `musica_lufs` fora da faixa é puxado para dentro dela.

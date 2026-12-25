@@ -467,12 +467,28 @@
     "16"
    ]
   },
+  "ani-barulho-foge": {
+   "texto": "Barulho alto faz o animal correr para longe do som, e o estresse sobe conforme o alcance do barulho. Animal criado ignora som de veículo, e grito de quem ele já confia chama em vez de espantar",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar IsoAnimal.respondToSound (changeStress = alcance × 0,05; foge no sentido oposto; aceitação ≥ 40 atende ao chamado)",
+   "eps": [
+    "67"
+   ]
+  },
   "ani-carinho": {
    "texto": "Acariciar (ContextMenu_PetAnimal) reduz o estresse do animal",
    "build": "B42",
    "fonte": "itemlevel.net + slashskill B42; nome: PTBR ContextMenu_PetAnimal",
    "eps": [
     "16"
+   ]
+  },
+  "ani-cerca-forca": {
+   "texto": "Animal atacado, com estresse de 80 ou mais, ou com fome ou sede de 0,9 ou mais, passa a forçar a cerca. Coelho, galinha, rato, camundongo, veado, perua e filhotes não forçam (`canThump = false`)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar IsoAnimal.animalShouldThump + AnimalDefinitions (padrão true); lua/shared/Definitions/animal/*Definitions.lua (canThump)",
+   "eps": [
+    "67"
    ]
   },
   "ani-choca-sozinho": {
@@ -499,13 +515,25 @@
    ]
   },
   "ani-estresse": {
-   "texto": "Zumbi não ataca animal; zumbi perto, tiro, grito e correria estressam; animal estressado/faminto foge da área",
+   "texto": "Zumbi não ataca animal; zumbi perto, tiro, grito e correria estressam; animal estressado/faminto foge da área (só o que força a cerca: `ani-cerca-forca`; \"zumbi não ataca\" ainda sem confirmação no código: não usar em vídeo novo)",
    "build": "B42.22.2",
    "fonte": "pindrop.gg animals (B42.22.2) + slashskill B42",
    "eps": [
     "16",
     "29"
    ]
+  },
+  "ani-estresse-causa": {
+   "texto": "Barulho alto, zumbis e gente correndo por perto estressam os animais",
+   "build": "B42.22",
+   "fonte": "Translate/PTBR/IG_UI.json IGUI_AnimalUI_Info",
+   "eps": []
+  },
+  "ani-estresse-gestacao": {
+   "texto": "Prenha com estresse acima de 80 pode perder a gestação (sorteio de 1 em 50 a cada verificação)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar AnimalData.checkPregnancy (stressLevel > 80, Rand.NextBool(50))",
+   "eps": []
   },
   "ani-fecunda-14": {
    "texto": "Um cruzamento deixa a galinha fecundada por 336 horas (14 dias); todo ovo botado nesse prazo sai fertilizado",
@@ -521,6 +549,12 @@
     "16"
    ]
   },
+  "ani-fome-vida": {
+   "texto": "Animal criado com fome ou sede alta (acima de 0,8) perde vida; sem fome nem sede, a vida volta aos poucos",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar AnimalData.updateHealth",
+   "eps": []
+  },
   "ani-galinheiro-20": {
    "texto": "O galinheiro (hutch) abriga 20 animais (\"Hutch: 20 animals, 4 nest boxes\")",
    "build": "B42.22.2",
@@ -528,6 +562,12 @@
    "eps": [
     "29"
    ]
+  },
+  "ani-mae-fraca": {
+   "texto": "Se a mãe estiver com menos de metade da vida no parto, não nasce nenhum filhote",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar AnimalData.checkPregnancy (getHealth < 0,5 → filhotes × parte inteira da vida = 0)",
+   "eps": []
   },
   "ani-ovelha-cria": {
    "texto": "Ovelha só cruza de setembro a fevereiro",
@@ -606,6 +646,18 @@
    "eps": [
     "16"
    ]
+  },
+  "ani-zona-criacao": {
+   "texto": "Os animais precisam de uma Zona de Criação, marcada pelo ícone Zoneamento, no canto superior esquerdo (Adicionar Zona); zonas que se encostam contam como uma só; cocho e galinheiro têm de ficar dentro dela",
+   "build": "B42.22",
+   "fonte": "Translate/PTBR/IG_UI.json IGUI_DesignationZone_Info, IGUI_Animal_ZoneFirstInfo",
+   "eps": []
+  },
+  "ani-zona-cruza": {
+   "texto": "O macho só procura fêmea entre os animais da Zona de Criação dele (ou das zonas encostadas); sem zona não há cruzamento",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar AnimalData.findFemaleToInseminate (getConnectedDZone, getAnimalsInZone) e IsoAnimal.checkZone",
+   "eps": []
   },
   "anim-camundongo-cria": {
    "texto": "Camundongo Fêmea: gestação 20 dias; 5 a 9 filhotes por cria; nova cria só 5 dias depois",
@@ -2129,6 +2181,30 @@
     "56"
    ]
   },
+  "coe-ano-todo": {
+   "texto": "Coelho não tem época de acasalamento: cruza o ano todo",
+   "build": "B42.22",
+   "fonte": "RabbitDefinitions.lua (rabdoe e rabbuck sem matingPeriodStart/End)",
+   "eps": []
+  },
+  "coe-armadilha-idade": {
+   "texto": "Coelho Macho ou Coelho Fêmea que sai vivo da armadilha já tem 180 dias ou mais (uns 6 meses). A idade de cruzar fica entre 189 e 202 dias, conforme o gene dele: cruza na hora ou em até cerca de 3 semanas. A armadilha também pode dar Filhote de Coelho",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar IsoAnimal.randomizeAge (sorteio a partir de minAgeForBaby) e IsoAnimal.getMinAgeForBaby (minAgeForBaby × (1,25 − gene ÷ 4)); AnimalGenomeDefinitions.lua ageToGrow 0,5 a 0,8; RabbitDefinitions.lua minAgeForBaby = 6*30; TrapDefinition.lua rabbit.aliveAnimals",
+   "eps": []
+  },
+  "coe-filhote-mama": {
+   "texto": "Filhote de Coelho mama na mãe e não come do cocho; precisa ter acesso a ela",
+   "build": "B42.22",
+   "fonte": "RabbitDefinitions.lua rabkitten eatFromMother = true, eatTypeTrough comentado; Translate/PTBR/IG_UI.json IGUI_AnimalUI_Info",
+   "eps": []
+  },
+  "coe-vivo-manso": {
+   "texto": "O coelho que sai vivo da armadilha deixa de ser selvagem e pode ser criado",
+   "build": "B42.22",
+   "fonte": "media/lua/server/Traps/STrapGlobalObject.lua addAliveAnimal (animal:setWild(false)); projectzomboid.jar IsoAnimal.checkZone (em zona, setWild(false))",
+   "eps": []
+  },
   "cog-capim-limao": {
    "texto": "Capim-limão comido inteiro, já doente, tira 12 de enjoo e 12 de veneno; há um intervalo até o próximo fazer efeito. Também nasce na Coleta, na mata, de março a novembro",
    "build": "B42.22",
@@ -2985,6 +3061,24 @@
     "46"
    ]
   },
+  "cons-idade-conta": {
+   "texto": "Pote cozido logo depois de feito: tomate de 0 dia fica fresco até 730 dias; de 2 dias, 340. Cada dia do vegetal parado tira 195 dias (tomate), 390 (repolho) ou cerca de 28 (batata)",
+   "build": "B42.22",
+   "fonte": "conta com cons-idade-herda, cons-cozido e cons-vegetais: idade ÷ fresco × 30 ÷ 60 × 1560; RecipeCodeOnCooked.cannedFood",
+   "eps": []
+  },
+  "cons-idade-herda": {
+   "texto": "O pote nasce com a idade do vegetal, na proporção do prazo de fresco: tomate na metade dos 4 dias faz pote na metade dos 30. Com vegetais de idades diferentes, vale a do primeiro usado",
+   "build": "B42.22",
+   "fonte": "recipes_jarring.txt MakeJar (InheritFood); projectzomboid.jar CraftRecipeData.createOutputItems (getFirstInputItemWithFlag → Food.copyFoodFromSplit → Food.copyAgeFrom); RecipeCodeOnCreate.makeJar não mexe na idade",
+   "eps": []
+  },
+  "cons-idade-podre": {
+   "texto": "Vegetal com o dobro do prazo de fresco ou mais, mesmo sem estar podre, faz um pote que já nasce podre: tomate com 8 dias ou mais (ele só apodrece no 12º)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar Food.copyAgeFrom (8 ÷ 4 × 30 = 60) e Food.isRotten (idade ≥ 60); food.txt Tomato 4/12, CannedTomato 30/60; InputScript.passesRottenTest só barra podre",
+   "eps": []
+  },
   "cons-onde": {
    "texto": "Pote e Tampa de Pote podem aparecer em cozinha, caixa de conservas (CrateCanning), casa rural (Homesteading) e lixeiras; a revista também em livraria de fazenda, biblioteca e sala",
    "build": "B42.22",
@@ -3173,6 +3267,12 @@
    "fonte": "arquivos do jogo B42.22: media/lua/shared/TimedActions/ISRepairClothing.lua",
    "eps": []
   },
+  "cou-bezerro": {
+   "texto": "A pele de bezerro com pelo conta como pequena; tirando o pelo ela vira pele média. No corte, couro pequeno dá 6 tiras e couro médio dá 12",
+   "build": "B42.22",
+   "fonte": "media/scripts/generated/items/normal.txt (CalfLeather_*_Fur com base:leatherfursmall) + entities/animals/craftRecipes/recipes_leather_prep.txt (RemoveFur: CalfLeather_* → médio; CutUpLeather_Small 6, CutUpLeather_Medium 12)",
+   "eps": []
+  },
   "cou-cadeia": {
    "texto": "Da pele ao couro: Remover Carne (pele não processada vira pele com pelo), Remover Pelo (vira pele bruta), Curtir Couro (vira couro bruto molhado) e Secar (vira couro bruto, pronto para uso)",
    "build": "B42.22",
@@ -3350,7 +3450,7 @@
    ]
   },
   "cou-tamanhos": {
-   "texto": "Três tamanhos de pele: grande (vaca, touro), média (bezerro, ovelha, porco, cervo) e pequena (cordeiro, leitão, filhote de veado, coelho, guaxinim)",
+   "texto": "Três tamanhos de pele: grande (vaca, touro), média (ovelha, porco, cervo) e pequena (cordeiro, leitão, filhote de veado, coelho, guaxinim). O bezerro muda no meio: ver `cou-bezerro`",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 do Jose: recipes_leather_prep.txt (RemoveFurMapper)",
    "eps": [

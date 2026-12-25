@@ -22,6 +22,17 @@ class Post(unittest.TestCase):
     def test_limites(self):
         self.assertTrue(self.erros(resumo='curto')); self.assertTrue(self.erros(tags=['a', 'b'])); self.assertTrue(self.erros(tags=['#a', 'b', 'c', 'd', 'e']))
         self.assertTrue(self.erros(tags=[f'{i} ' + 'x' * 40 for i in range(12)])); self.assertTrue(self.erros(hashtags=['duas palavras'])); self.assertTrue(self.erros(hashtags=[]))
+    def test_67_texto_por_rede(self):
+        m = copy.deepcopy(M); self.assertTrue(any('post.redes' in x for x in post.textos('67', m)[1])); self.assertEqual(post.textos('66', m)[1], [])
+        m['post']['titulo'] = 'Vaca sem leite no Project Zomboid (B42)'
+        m['post']['redes'] = {'proximo': 'o galo certo', 'fixado': 'Vaca ou galinha?', 'instagram': {'abre': 'Project Zomboid: vaca sem leite.', 'envio': 'Manda pra quem deixou a vaca com sede.', 'hashtags': ['pzdicas', 'build42', 'fazenda']},
+                              'tiktok': {'busca': 'Project Zomboid: por que a vaca não dá leite.', 'hashtags': ['fazenda', 'vaca']}}
+        t, e, _ = post.textos('67', m); self.assertEqual(e, []); yt, resto = t.split('INSTAGRAM REELS'); ig, tk = resto.split('= TIKTOK =')
+        for bloco in (ig, tk): self.assertEqual(len(re.findall(r'#\w+', bloco)), 5)
+        self.assertNotIn('manualzomboid.site', tk); self.assertNotIn('#shorts', tk); self.assertIn('no próximo, o galo certo', yt); self.assertIn('no próximo, o galo certo', ig)
+        m['post']['redes']['instagram']['hashtags'].append('gamerbr'); self.assertEqual(len(post.textos('67', m)[1]), 2)
+        m['post']['titulo'] = 'Vaca sem leite'; self.assertTrue(any('sem "Project Zomboid"' in x for x in post.textos('67', m)[1]))
+        m['post']['titulo'] = 'x' * 71; self.assertTrue(any('máx. 70' in x for x in post.textos('67', m)[1]))
     def test_conta_do_youtube(self): self.assertEqual(post.tam_tags(['ab', 'c d']), 2 + 5 + 1)
     def test_episodios_prontos_continuam_gerando(self):
         for f in glob.glob(os.path.join(RAIZ, 'projeto', 'ep*.ep.json')):

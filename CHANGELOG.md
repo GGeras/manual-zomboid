@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-25 · bruno (Claude) · Regras novas do EP67 em diante, pedido do Bruno: vídeo sem abertura (motor, build e portões), gancho próprio testado, um convite para seguir depois da virada (`ferramentas/gancho.py`, com teste), texto próprio por rede (`post.redes`), YouTube e TikTok como principais, rumo de monetização e metas por mil views. Agente `roteirista`. Roteiros completos do EP67 (coelho vivo), EP68 (conserva que nasce podre) e EP69 (ovo que não vira pintinho); pauta dos EP70 a 72 em `canal/pauta-ep67-76.md`; os antigos 69 a 72 viraram 73 a 76. 16 fatos novos conferidos no código do jogo. O `decupagem.py` acusa ação repetida, falta de aceno e tomada sem nota lateral antes de montar.
 - 2026-12-25 · bruno (Claude) · EP66: final 1080×1920 a 60 fps (75 s, -16,2 LUFS) em release-rascunho `ep66-final`; status final, tabela de vídeos e uso no catálogo.
 - 2026-12-25 · bruno (Claude) · EP66: dublagem do Tygas (ElevenLabs, SIM do Bruno) sincronizada nas 13 tomadas, pausas reabertas para a leitura das modais e capa v5 (grupo COMIDA).
 - 2026-12-25 · bruno (Claude) · erros do EP66 viram regra e portão: `pipeline/casa.mjs` (objeto na parede, porta tapada, móvel virado, planta de inverno, tomada sem nota) no `revisar.py`; A3, A8, A12, A15, A19, O12, T16; lista "Antes da 1ª prévia com casa".

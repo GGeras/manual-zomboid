@@ -239,7 +239,7 @@ Fonte: arquivos do jogo B42.22 (Steam 26486631): `media/scripts/characters/chara
 | VHS: Sobrevivência na Natureza EP01 · VHS: Sobrevivência na Natureza EP02 · VHS: Pesca Melhor com Jason Master | títulos das fitas que ensinam Pesca; Recorded_Media.json |
 | Life and Living | canal de TV (nome mantido em inglês na tradução) |
 
-## Revistas, pratos e coleta (EP63 a EP70)
+## Revistas, pratos e coleta (EP63 a EP74)
 | nome no jogo | o que é |
 |---|---|
 | Revista: Ferraria do Dia a Dia - Junho de 1993 · Martelo de Ferreiro · Ferramenta de Encabeçamento · Sucata de Ferro · Lima | itens; ItemName.json (SmithingMag1, SmithingHammer, HeadingTool, IronScrap, File) |
@@ -251,7 +251,8 @@ Fonte: arquivos do jogo B42.22 (Steam 26486631): `media/scripts/characters/chara
 | Fruto Desconhecido · Fruto Venenoso · Fruta Silvestre | nome da baga sem e com Herbalista; IG_UI.json |
 | Revista: Sobrevivência na Natureza | item; ItemName.json |
 | Sobrevivencialista | traço; UI.json |
-| Semear · Terra Arada · Couve · Regador · Pacote de Sementes - Rabanete · Pacote de Sementes - Couve · Pacote de Sementes - Alface · Pacote de Sementes - Batata | horta (EP67); ContextMenu.json, Farming.json, ItemName.json |
-| Galinheiro · Coletar Ovos · Caixas-ninho · Caixa de Ovos · Fertilizado · Fecundada | animais (EP68); ContextMenu.json, IG_UI.json, Tooltip.json, ItemName.json |
-| Arranhado · Corte · Mordido · Infeccionado | ferimento no painel de saúde (EP70); IG_UI.json IGUI_health_* |
+| Semear · Terra Arada · Couve · Regador · Pacote de Sementes - Rabanete · Pacote de Sementes - Couve · Pacote de Sementes - Alface · Pacote de Sementes - Batata | horta (EP70); ContextMenu.json, Farming.json, ItemName.json |
+| Galinheiro · Coletar Ovos · Caixas-ninho · Caixa de Ovos · Fertilizado · Fecundada | animais (EP69); ContextMenu.json, IG_UI.json, Tooltip.json, ItemName.json |
+| Zona de Criação · Zoneamento · Adicionar Zona | animais (EP67, EP69); IG_UI.json IGUI_DesignationZone_Info |
+| Arranhado · Corte · Mordido · Infeccionado | ferimento no painel de saúde (EP74); IG_UI.json IGUI_health_* |
 | Fresco · Não Fresco · Podre · Congelado | estado da comida na descrição (EP66); Tooltip.json Tooltip_food_* |

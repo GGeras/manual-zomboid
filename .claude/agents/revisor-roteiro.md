@@ -13,13 +13,17 @@ Português, curto, em tabela.
 - **Regras:** `canal/roteiro.md` §2–§8 e as linhas de `canal/regras-de-cena.md` citadas abaixo.
 - **Não leia** `projeto/epNN.js`, `epNN.cfg.js` nem quadros: o roteiro é julgado antes da cena.
 
+EP ≥ 67: rode também `python ferramentas/gancho.py NN` (tamanho, tipo, candidatos, lugar do convite). Duração: 62–75 s.
+
 ## Checklist (cada item: sim ou achado)
 **1. Juízo (sempre):**
 1. **Gancho** (§2): surpresa ou perda, 1 frase, fato de `info-validada/`, sem lista; o que promete é pago antes do fecho.
+   EP ≥ 67: só serve para este vídeo? quem nunca jogou entende em 3 s? o 1º quadro, sem som, mostra o problema de perto? é o melhor dos candidatos? Escreva um gancho melhor se houver.
+1b. **Retenção e convite** (§3b; EP ≥ 67): novidade a cada 5 s, re-gancho a cada 12 a 15 s, virada entre 45% e 65%. O convite vem logo depois da virada, dá vontade de ver o próximo, não esconde a solução e promete o que está na pauta. A última fala emenda no 1º quadro.
 2. **Escada** (§3, §6): degraus fácil → médio → extra, 2 a 4 falas cada; ponte em cada troca; cada fala responde à pergunta da anterior.
 3. **Termo explicado** (§6): todo termo do jogo explicado em palavras simples na 1ª vez.
 4. **Frase completa** (§6): sujeito e verbo; nada telegráfico nem lista falada.
-5. **Fecho** (§3): "Resumindo:", regra prática no imperativo, pergunta de resposta curta, pedido de envio ligado ao tema.
+5. **Fecho** (§3): "Resumindo:", regra prática no imperativo, pergunta de resposta curta. Pedido de envio na voz só até o EP66.
 6. **Ação com sentido** (P1, D8): a ação de cada ficha é a do tema, na lógica do jogo; nenhuma ação que a fala desmente.
 
 **2. O que a ficha trava e o portão ainda não mede (`*`):**

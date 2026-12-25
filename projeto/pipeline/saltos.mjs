@@ -51,6 +51,7 @@
 //   ZOOM ALÉM DO JOGO (V2)      h < 5,0 (zoom do jogo na escala do jogo: personagem do mesmo tamanho na tela) com sprite no quadro
 //   TRANCO DE CÂMERA (C8)       altura muda > 3% num quadro; inversão de sentido em < 10 quadros
 //   PAN RÁPIDO (C8)             > 0,35 da largura por segundo; arranque/freada em < 10 quadros
+//   GANCHO LONGE (C5, EP ≥ 67)  sem abertura: no 1º segundo a câmera não abre do alto (altura ≤ 1,15 × a mediana do vídeo)
 //   ABERTURA SEM PLANO ABERTO (C5) nos 1,5 s após OFF, altura < 1,5 × a mediana do vídeo
 //   FECHO SEM SUBIR (G6)        nos últimos 30 quadros a altura não chega a 1,5 × a do meio da última tomada
 //   PLANO REPETIDO (D3)         o mesmo plano (alvo < 2 m, altura ±25%, ângulo ±20°; em 15%, 50% ou 85% do trecho, câmera parada) em mais de 2 planos
@@ -301,7 +302,7 @@ r = await p.evaluate(async ([a0, a1, SEMDES, ENC]) => { const E = await import('
         try { q.mixH = [r3(hp([c0[0], c0[1], c0[2], c0[3], null])), r3(hp([c0[4][0], c0[4][1], c0[4][2], c0[3], null]))]; } catch { } finally { E.S.clip = c0; E.PZ.syncAll(); } }
       res.push(q); }
   } finally { window.__SEMDESENHO = antes; }
-  return { res, cortes, falas, cuts: window.__CUTS || [], intro, lens: LENS, cinema, end: Math.round((window.__DUR || 0) * 30) }; }, [a0, a1, SEMDES, ENC]);
+  return { res, cortes, falas, cuts: window.__CUTS || [], intro, semAbertura: !!EP.semAbertura, lens: LENS, cinema, end: Math.round((window.__DUR || 0) * 30) }; }, [a0, a1, SEMDES, ENC]);
 TEMPO = (Date.now() - T0) / 1000;
 // DE COSTAS NA FALA-CHAVE: quadro (global) em que a voz chega à palavra de cada modal da ficha (mesma conta do kit: palavra(i, frag))
 PALQ = await p.evaluate(TM => { const E = window.EP, TX = window.TXT || [], OFF = E.OFF || 0, out = [];
@@ -769,7 +770,9 @@ else {
     add(R[a[0].i0].t, R[a[a.length - 1].i1].t, `PAN RÁPIDO: T${T} arranque/freada de até ${f2(Math.max(...v) * 30)} da largura/s²${a.length > 1 ? `, ${a.length} vezes` : ''} (aceleração e frenagem em ≥ 10 quadros)`, +T); }); }
 // ABERTURA SEM PLANO ABERTO (C5) e FECHO SEM SUBIR (G6)
 { const off = r.falas.length ? r.falas[0] + 3 : 0, vh = R.map(q => q.cam.vh), m = med(vh), ab = R.map((q, i) => i).filter(i => R[i].k >= off && R[i].k < off + 45);
-  if (ab.length) { const mn = Math.min(...ab.map(i => vh[i])); if (mn < 1.5 * m) add(R[ab[0]].t, R[ab[ab.length - 1]].t, `ABERTURA SEM PLANO ABERTO: nos 1,5 s após OFF a altura cai a ${f2(mn / m)} × a mediana do vídeo (mín 1,5×: abre do alto, fecha na ação)`, Tcam(ab[0])); }
+  if (ab.length && !r.semAbertura) { const mn = Math.min(...ab.map(i => vh[i])); if (mn < 1.5 * m) add(R[ab[0]].t, R[ab[ab.length - 1]].t, `ABERTURA SEM PLANO ABERTO: nos 1,5 s após OFF a altura cai a ${f2(mn / m)} × a mediana do vídeo (mín 1,5×: abre do alto, fecha na ação)`, Tcam(ab[0])); }
+  if (r.semAbertura) { const g = R.map((q, i) => i).filter(i => R[i].k < 30); const mx = g.length ? Math.max(...g.map(i => vh[i])) : 0;
+    if (mx > 1.15 * m) add(R[g[0]].t, R[g[g.length - 1]].t, `GANCHO LONGE: no 1º segundo a câmera está a ${f2(mx / m)} × a altura mediana do vídeo (máx 1,15×: o problema perto e grande já no 1º quadro)`, 0); }
   const uT = r.falas.length - 1, iu = R.map((q, i) => i).filter(i => Tde(R[i].k) === uT);
   if (uT >= 0 && iu.length > 30) { const hm = vh[iu[iu.length >> 1]], fim = iu.slice(-30), mx = Math.max(...fim.map(i => vh[i]));
     if (mx < 1.5 * hm) add(R[fim[0]].t, R[fim[fim.length - 1]].t, `FECHO SEM SUBIR: T${uT} nos últimos 30 quadros a câmera chega a ${f2(mx / hm)} × a altura do meio da tomada (mín 1,5×: o último plano sobe e segura)`, uT); } }
