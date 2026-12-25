@@ -84,7 +84,7 @@ CHAVE = {
 # portões extras de quadro (21/12): cada um é um .mjs que imprime linhas 'ERRO …' e sai 1; entra sozinho quando o arquivo existe
 # teste08 (P12, 22/12): o saltos.mjs de novo com as tomadas × 0,8 (--08), cache próprio
 EXTRA = [(p, f, a) for p, f, a in (('tela', 'pipeline/tela.mjs', []), ('carga', 'pipeline/carga.mjs', []), ('cena', 'pipeline/cena_portoes.mjs', []),
-                                   ('luz', 'pipeline/luz_portoes.mjs', []), ('vivo', 'pipeline/vivo.mjs', []), ('teste08', 'pipeline/saltos.mjs', ['--08'])) if os.path.exists(f)]
+                                   ('luz', 'pipeline/luz_portoes.mjs', []), ('vivo', 'pipeline/vivo.mjs', []), ('casa', 'pipeline/casa.mjs', []), ('teste08', 'pipeline/saltos.mjs', ['--08'])) if os.path.exists(f)]
 for p, f, a in EXTRA: CHAVE[p] = sha(EPF + MOTOR + [f]) + ''.join(a)
 # a voz só depende dos tempos do cfg (título, cor e modal mudam sem mexer nela)
 _tm = ''.join(m.group(0) for m in re.finditer(r'\b(OFF|T|END|PAL|pausas):\s*(\[.*\]|[\d.]+)', open(f'ep{nn}.cfg.js', encoding='utf-8').read()))

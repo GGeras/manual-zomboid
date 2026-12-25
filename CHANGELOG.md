@@ -2,6 +2,8 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-25 · bruno (Claude) · erros do EP66 viram regra e portão: `pipeline/casa.mjs` (objeto na parede, porta tapada, móvel virado, planta de inverno, tomada sem nota) no `revisar.py`; A3, A8, A12, A15, A19, O12, T16; lista "Antes da 1ª prévia com casa".
+- 2026-12-25 · bruno (Claude) · EP66: fogão virado para a cozinha e quintal montado fora da casa (cerca, canteiro, horta, churrasqueira, mesa, casinha).
 - 2026-12-25 · bruno (Claude) · EP66: nota lateral com dicas e dados validados nas 13 tomadas (pedido do Bruno); kit: `Q.notas` em `ep-core.js`; T16 em `canal/regras-de-cena.md`.
 - 2026-12-24 · bruno (Claude) · EP66 (carnes no freezer), da pauta à prévia: roteiro v2 (13 falas, 75 s de voz provisória), cozinha da casa do subúrbio rearrumada, freezer que abre com a pilha de carne, queda de energia, zumbi na janela e modais no tempo da fala. Cenário refeito a pedido do Bruno (25/12): casa com quina e batente, nada atravessando parede, porta livre.
 - 2026-12-15 · bruno (Claude) · curta Helicóptero v19 (rascunho): revisão inteira pelas regras novas de vídeo 3D — merge da main (206 commits); legenda no padrão de curta (`estilo: linha`, partes nas reticências pelos tempos medidos); céu 360° `noite-lua` (`ceu.js`) no fundo; cabeçalho do roteiro com `luz/acao/destaque/variacoes`; `cena.placas2d` (cena.js) mantém árvores e moitas como os desenhos do jogo (a main montava em 3D/caixas e do alto virava blocos); `engine.js` `light()` não quebra com céu em textura; `epheli.sfx.py` lê a saída do ffmpeg sem erro de codificação. Medição: brilho 81 (46–146), -16,4 LUFS, pico -3,3 dBFS.

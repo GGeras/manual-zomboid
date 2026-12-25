@@ -95,6 +95,19 @@ Mensagem sem `*` = já está no código. `*` = portão pendente (lista de trabal
 | fala sem nada à vista que a explique; ideia demais; termo sem explicação; fecho que não paga o gancho (EP ≥ 61) | D17–D20, T19, T20 | DECUPAGEM + PORTÃO | `exemplo` e `termos` no bloco `tomada`; `FALA SEM EXEMPLO`, `EXEMPLO FORA DA FALA`, `EXEMPLO SEM LASTRO`, `EXEMPLO SÓ NA MODAL`, `IDEIA DEMAIS NA TOMADA`, `TERMO SEM EXPLICAÇÃO`, `RECAPITULAÇÃO AUSENTE`/`LONGA`/`COM DADO NOVO`/`SEM O GANCHO`, `EXEMPLO FORA DA MODAL`, `COMPARAÇÃO SEM DOIS LADOS`, `NÚMERO PARADO` |
 | didática, gancho não pago, fala que não cabe | roteiro §2–6 | REVISOR-r | `revisor-roteiro`, antes da aprovação |
 
+### Casa e quintal: o que o EP66 ensinou (Bruno, 25/12)
+Portão `casa` (`cd projeto && node pipeline/casa.mjs NN`, ~20 s; roda no `revisar.py`; ERRO no EP ≥ 66, AVISO antes).
+
+| chamada do Bruno no EP66 | regra | quem barra |
+|---|---|---|
+| elemento atravessando a parede | O12 | `OBJETO NA PAREDE` |
+| mesa na frente da porta | A19 | `PORTA TAPADA` |
+| fogão com a frente errada | A8 | `MÓVEL VIRADO` |
+| planta com neve no verão (achada na revisão) | A12 | `PLANTA DE INVERNO` |
+| vídeo sem conteúdo | T16 | `TOMADA SEM NOTA` |
+| casa pela metade, sem quina | A15 | olhar a casa inteira, sem personagem nem HUD, antes dos portões |
+| fora da casa vazio | A3 | `revisor-camera-luz-cenario` |
+
 ## 5. Quem faz o quê
 - **Portões:** máquina, sempre, sem custo de token. Reprovam antes de gastar render.
 - **Revisores:** cada um lê só a sua área de `regras-de-cena.md`; não recebe o código da cena, só quadros, decupagem e fala. Rodam em paralelo.

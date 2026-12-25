@@ -33,8 +33,22 @@ PAR.forEach(p => { if ((p.lado === 'n' && p.z === 21) || (p.lado === 'o' && (p.x
   if ((p.lado === 'o' && p.x === 6 && p.z >= 17) || (p.lado === 'n' && p.z === 17 && p.x <= 12)) p.tex = 'bege'; else if ((p.lado === 'o' && p.x === 6) || (p.lado === 'n' && p.z === 11)) p.tex = 'branca_rodape'; });   // por dentro, papel de parede; a tábua de fora só no que se vê de fora
 { const em = { g35: [15, 19], g21: [12, 15], g19: [8, 15], g17: [8, 12], g60: [8, 23], g61: [6, 23] }; CENA.objetos.forEach(o => { if (em[o.uid]) [o.x, o.z] = em[o.uid]; if (o.uid === 'g17') { o.item = 'movel.floors_rugs_01_8'; o.w = o.d = 3; } }); }   // cama dentro do quarto, TV fora do vão, cadeiras do quintal fora do caminho da porta
 const novo = (uid, item, x, z, o = {}) => CENA.objetos.push({ uid, item, categoria: item.split('.')[0], x, z, andar: 0, rot: 0, w: 1, d: 1, giro: [0, 0, 0], ...o });
-[['f_bushes_1_75', 4.1, 19.6], ['d_plants_1_57', 4.6, 16.9], ['f_bushes_1_101', 3.3, 17.4], ['d_plants_1_20', 4.4, 18.9], ['f_bushes_1_68', 2.6, 18.6], ['d_plants_1_51', 3.5, 20.6], ['d_plants_1_60', 5, 21.4], ['f_bushes_1_99', 3, 15.4], ['d_generic_1_38', 4.3, 14.2], ['d_plants_1_32', 2.2, 16.6], ['d_plants_1_38', 6.6, 22.3], ['f_bushes_1_99', 7.4, 23.4], ['d_plants_1_57', 11.4, 22.6], ['d_generic_1_32', 12.6, 23.2]]
+[['f_bushes_1_75', 4.1, 19.6], ['d_plants_1_57', 4.6, 16.9], ['f_bushes_1_101', 3.3, 17.4], ['d_plants_1_20', 4.4, 18.9], ['f_bushes_1_68', 2.6, 18.6], ['d_plants_1_51', 3.5, 20.6], ['d_plants_1_60', 5, 21.4], ['f_bushes_1_99', 3, 15.4], ['d_generic_1_38', 4.3, 14.2], ['d_plants_1_32', 2.2, 16.6], ['d_plants_1_38', 6.6, 22.3], ['f_bushes_1_99', 7.4, 23.4], ]
   .forEach(([n, x, z], i) => novo('mato' + i, 'vegetacao.' + n, x, z));
+
+// QUINTAL (Bruno, 25/12: "ajuste o cenario fora da casa"): cerca branca com portão, caminho do deque ao portão, canteiro junto da parede, horta de batata,
+// churrasqueira, mesa, casinha do cachorro, composteira e brinquedos; calçada, rua e arbustos por fora da cerca
+for (let x = 1; x < 21; x++) if (x !== 11) parede(x, 29, 'n', 'cerca_branca');
+for (let z = 11; z < 29; z++) parede(1, z, 'o', 'cerca_branca'); for (let x = 1; x < 6; x++) parede(x, 11, 'n', 'cerca_branca');
+for (let z = 21; z < 29; z++) parede(21, z, 'o', 'cerca_branca');
+{ const em = { g69: [18.6, 26.2], g62: [15.6, 23], g63: [16.8, 23.6], g67: [16.6, 27.6] }; CENA.objetos.forEach(o => { if (em[o.uid]) [o.x, o.z] = em[o.uid]; }); }   // escorregador longe da mesa; casinha do cachorro à vista
+const piso = (x, z, tex) => { CENA.pisos = CENA.pisos.filter(p => p.x !== x || p.z !== z); CENA.pisos.push({ x, z, andar: 0, tex }); };
+for (let z = 24; z < 31; z++) piso(11, z, 'laje');
+for (let x = -14; x < 34; x++) { for (const z of [31, 32]) piso(x, z, 'calcada'); for (let z = 33; z < 39; z++) piso(x, z, 'asfalto'); }
+for (let x = 4; x < 8; x++) for (const z of [26, 27]) { piso(x, z, 'terra_escura'); novo('horta' + x + '_' + z, 'vegetacao.plantio_Potatoes_' + (5 + (x + z) % 3), x, z); }
+for (let x = 14; x < 20; x++) novo('canteiro' + x, 'vegetacao.f_flowerbed_1_' + [0, 3, 6, 9, 13, 16, 19][x - 13], x, 21.1);
+[['appliances_cooking_01_35', 12.4, 23.2], ['camping_01_9', 13.2, 25.6], ['camping_01_19', 2.4, 25.4]].forEach(([n, x, z], i) => novo('quintal' + i, 'movel.' + n, x, z));
+[['f_bushes_1_75', 2.2, 28], ['f_bushes_1_101', 9, 28], ['f_bushes_1_75', 13.2, 28.1], ['f_bushes_1_68', 19.8, 28], ['f_bushes_1_68', 4.6, 30], ['f_bushes_1_99', 15.4, 30], ['d_plants_1_57', 9.4, 26.4], ['d_plants_1_20', 19.6, 23.4], ['d_generic_1_38', 3, 23.4], ['d_plants_1_51', 17.4, 27.8], ['d_plants_1_60', 12.6, 26.8]].forEach(([n, x, z], i) => novo('jardim' + i, 'vegetacao.' + n, x, z));
 
 novo('tapete', 'movel.floors_rugs_01_16', 9, 18);   // centro da cozinha
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 });
@@ -66,7 +80,7 @@ const fecha = (b3, uid, sprite, m) => { scene.add(b3); umaLuz(b3); sombras(b3); 
 const grupo = () => { const g = new THREE.Group(); g.userData.h = 1; return g; };
 const movel = async (uid, sprite, cx, cz, rot = 0) => { const it = M3.itens[sprite], mat = await matDe(it.m), g = grupo(), b3 = grupo(); M3.modelos[it.m].caixas.forEach(c => caixa(g, mat, c));
   g.rotation.y = (it.base - rot) * Math.PI / 2; b3.add(g); b3.position.copy(P(cx, cz)); return fecha(b3, uid, sprite, it.m); };
-for (const [u, s, x, z, r] of [['banc6', 'fixtures_counters_01_45', 6, 17, 0], ['banc7', 'fixtures_counters_01_45', 7, 17, 0], ['banc8', 'fixtures_counters_01_45', 8, 17, 0], ['mesa', 'furniture_tables_high_01_8', 8, 19.8, 0], ['estante', 'furniture_shelving_01_26', 6, 19.5, 3], ['fogao', 'appliances_cooking_01_12', 12, 17, 0], ['cadeira', 'furniture_seating_indoor_02_56', 9.2, 20.0, 1], ['lixeira', 'trashcontainers_01_20', 12, 19.4, 1]]) await movel(u, s, x, z, r);
+for (const [u, s, x, z, r] of [['banc6', 'fixtures_counters_01_45', 6, 17, 0], ['banc7', 'fixtures_counters_01_45', 7, 17, 0], ['banc8', 'fixtures_counters_01_45', 8, 17, 0], ['mesa', 'furniture_tables_high_01_8', 8, 19.8, 0], ['estante', 'furniture_shelving_01_26', 6, 19.5, 3], ['fogao', 'appliances_cooking_01_12', 12, 17, 1], ['cadeira', 'furniture_seating_indoor_02_56', 9.2, 20.0, 1], ['lixeira', 'trashcontainers_01_20', 12, 19.4, 1]]) await movel(u, s, x, z, r);
 
 // Geladeira Branca com o freezer (em cima, FreezerPosition High) que abre: o desenho do jogo é fechado; a casca oca e a porta são acabamento, com a textura dela
 const GELA = 'appliances_refrigeration_01_0', Y0 = .06, YD = 1.075, Y1 = 1.52, F0 = M3.modelos[GELA].caixas[0][6], FV = y => F0[4][1] + (y - Y0) / (Y1 - Y0) * (F0[4][3] - F0[4][1]);
@@ -109,7 +123,7 @@ const naEstante = ([u, m, x, z0, y, g]) => { const z = z0 - .3; /* a estante rec
 [['d_tabua', 'cuttingboard_wood_ground', 6.8, 16.86, T_BANC, 10], ['d_sal', 'salt', 7.42, 16.68, T_BANC, 30], ['d_pim', 'pepper', 7.54, 16.68, T_BANC, 10], ['d_azeite', 'oilolive_ground', 7.04, 16.68, T_BANC, 20], ['d_vinagre', 'vinegar', 7.18, 16.68, T_BANC, 50], ['d_caneca', 'mugblue', 6.16, 17.06, T_BANC, 140], ['d_radio', 'radioblue_ground', 8.12, 16.72, T_BANC, 10], ['d_guard', 'papernapkins_ground', 8.4, 16.7, T_BANC, 5], ['d_pote', 'jarfoodbellpeppers_ground', 7.88, 16.68, T_BANC, 0], ['d_pote2', 'jarfoodeggplants_ground', 7.72, 16.68, T_BANC, 40], ['d_pano', 'dishtowel', 7.84, 17.08, T_BANC, 5],
   ['d_urso', 'toybear_crafted_cotton', 8.76, 16.86, T_GELA, 8], ['d_cereal', 'cereal', 9.28, 16.82, T_GELA, 12], ['d_lanche', 'lunchbox_ground', 9.02, 16.84, T_GELA, 0], ['d_ovos', 'eggcarton', 8.12, 17.07, T_BANC, 80], ['d_pao', 'bread', 8.66, 19.5, T_MESA, 80], ['d_timer', 'timer', 8.36, 16.88, T_BANC, 40], ['d_abac', 'pineapple_ground', 8.66, 19.98, T_MESA, 0],
   ['d_chaleira', 'kettleground', 11.95, 16.86, T_FOGAO, 200], ['d_copo', 'drinkingglass', 8.44, 19.76, T_MESA, 0], ['d_jogo', 'checkerboard_ground', 8.3, 19.46, T_MESA, 8], ['d_remedio', 'pillbottleground', 8.48, 20.12, T_MESA, 0], ['d_revista', 'magazine', 8.24, 20.12, T_MESA, 24], ['d_giz', 'crayons', 7.5, 19.5, T_MESA, 70],
-  ['d_balde', 'bucket_ground', 6.35, 17.72, 0, 20], ['d_sacola', 'paperbag_ground', 12.05, 19.1, 0, 15], ['d_sementes', 'potatoseedbag_ground', 11.4, 17.9, 0, 40], ['d_bola', 'soccerball', 9.95, 19.35, 0, 0], ['d_brinq', 'walkietalkietoy', 9.5, 20.24, 0, 70], ['d_jornal', 'magazine', 10.3, 18.6, 0, 60], ['d_tigela', 'plate_ground', 10.95, 18.35, 0, 0], ['d_racao2', 'cancloseddogfood', 11.2, 18.6, 0, 30], ['d_lata', 'popcanredworld', 11.6, 19.5, 0, 0], ['d_racao', 'catfoodbag', 11.95, 18.3, 0, 80], ['d_barata', 'cockroach_ground', 10.2, 19.4, 0, 130]].forEach(([u, m, x, z, y, g]) => poeItem(u, m, x, z, y, g, { fixo: 1 }));
+  ['d_balde', 'bucket_ground', 6.35, 17.72, 0, 20], ['d_sacola', 'paperbag_ground', 12.05, 19.1, 0, 15], ['d_sementes', 'potatoseedbag_ground', 11.4, 17.9, 0, 40], ['d_bola', 'soccerball', 9.95, 19.35, 0, 0], ['d_brinq', 'walkietalkietoy', 9.5, 20.24, 0, 70], ['d_jornal', 'magazine', 10.3, 18.6, 0, 60], ['d_tigela', 'plate_ground', 10.75, 18.75, 0, 0], ['d_racao2', 'cancloseddogfood', 11.2, 18.6, 0, 30], ['d_lata', 'popcanredworld', 11.6, 19.5, 0, 0], ['d_racao', 'catfoodbag', 11.95, 18.3, 0, 80], ['d_barata', 'cockroach_ground', 10.2, 19.4, 0, 130]].forEach(([u, m, x, z, y, g]) => poeItem(u, m, x, z, y, g, { fixo: 1 }));
 
 // luz de preenchimento nele (sobe a sombra sem estourar a pele): cor × k + um pouco da própria textura
 let KT = 0; const realce = (k, e) => S.g.traverse(o => { if (o.isSkinnedMesh) [].concat(o.material || []).forEach(m => { if (!m.color || !m.emissive) return; m.color.multiplyScalar(k); m.emissiveIntensity += e; }); });   // depois da luz do kit, que refaz a cor a cada quadro; ele é o ponto claro da cozinha (L10)
@@ -122,7 +136,7 @@ const L_LUMI = pl('#ffcf8a', 'luminaria', P(6.15, 17.02, T_BANC + .42), 8), L_FR
 const HALO = new THREE.Sprite(new THREE.SpriteMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,220,150,.9)'); g.addColorStop(1, 'rgba(255,200,110,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); HALO.position.copy(P(6.06, 16.9, T_BANC + .33)); HALO.scale.setScalar(.6); HALO.userData.uid = 'efeito.luz_luminaria'; scene.add(HALO);
 const energia = (k, aberto = 0) => { L_LUMI.intensity = 5.6 * k; L_FREE.intensity = .8 * k * aberto; HALO.material.opacity = .75 * k; HALO.visible = k > .01; DENTRO.forEach(o => { o.material.color.set('#dfe9ee').multiplyScalar(.42 + .58 * k); }); };
 const ZB = await zumbiDoTraje('Bathrobe', scene); umaLuz(ZB.g); sombras(ZB.g); ZB.g.traverse(o => [].concat(o.material || []).forEach(m => m.color && m.color.multiplyScalar(1.7))); ZB.g.visible = false;
-const zumbiFora = (lf, z0, z1, x = 5.08) => { ZB.g.visible = true; zumbiAnda(ZB, P(x, z0), P(x, z1), lf, .02); };
+const zumbiFora = (lf, z0, z1, x = 4.1) => { ZB.g.visible = true; zumbiAnda(ZB, P(x, z0), P(x, z1), lf, .02); };
 
 // ---------- pontos ----------
 const FRENTE = Math.PI / 4, LESTE = Math.PI / 2, { fechado: FE, medio: ME, aberto: AB } = PLANO;
@@ -204,7 +218,7 @@ const TOMADAS = [
     seq(lf, f, E_MESA, FRENTE + .3, [PARADO, [ts, 's_thumbsup', { vel: 1, mis: 16 }]]); maos({});
     camera(c, E_MESA.x + .4, E_MESA.z - .02, zoom(lf, len, FE * 1.47, FE * 1.44)); },
   // T12: pergunta e aceno; a câmera sobe
-  (lf, f, len, c) => { hora(16.62, 16.65); freezer(0, 0); cena(12); zumbiFora(lf, 16.7, 20.6, 4.1); const tm = cabe(palavra(12, 'Manda') - 4, 's_emotewavehi', len);
+  (lf, f, len, c) => { hora(16.62, 16.65); freezer(0, 0); cena(12); const tm = cabe(palavra(12, 'Manda') - 4, 's_emotewavehi', len);
     seq(lf, f, E_MESA, FRENTE + .3, [[-20, 's_idle', { loop: true }], [tm, 's_emotewavehi', { mis: 14 }]]); maos({}); if (lf >= tm) aceno();
     const t0 = len - 90; camera(c, lerp(E_MESA.x + .4, E_MESA.x + 1.15, sm((lf - t0) / 60)), lerp(E_MESA.z - .02, E_MESA.z + .05, sm((lf - t0) / 60)), lf < t0 ? lerp(FE * 1.44, FE * 1.42, lf / t0) : lerp(FE * 1.42, AB * 1.35, sm((lf - t0) / 58))); },
 ];

@@ -19,6 +19,13 @@ Vale para todo episódio de dicas a partir do **EP62**. É o mínimo, não o tet
 | **Som na causa** | cada som nasce da cena (`sfxDaCena`); passo, golpe e queda no mesmo quadro | S; `sons_cena.mjs` |
 | **Entrega** | 1080×1920, -16 LUFS, capa v5, texto por rede, legenda; release em rascunho | `final.bat`, seção abaixo |
 
+## Antes da 1ª prévia com casa (EP66, 25/12)
+1. Quadro da casa inteira, sem personagem nem HUD: quinas fechadas, batente em todo vão, janela com vidro, porta com folha.
+2. Móvel com as costas na parede e a frente livre; nada na frente de porta.
+3. Quintal com uso em todo trecho que a câmera mostra; planta da estação certa.
+4. Nota lateral em toda tomada, com dado que a voz não diz; contador nunca mostra valor errado no caminho (número fixo quando for o dado da fala).
+5. `node pipeline/casa.mjs NN` com 0 erro.
+
 ## Do pedido ao post, sem refazer
 1. **Montar** pelo kit e pelo catálogo (fichas aprovadas pelo `revisor-roteiro`).
 2. **Rascunho** (`previa.bat NN`): os portões só avisam (`PZ_REVISAR_AVISO=1`). Os revisores olham uma vez e os achados são corrigidos num lote só.
