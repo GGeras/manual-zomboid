@@ -2,6 +2,12 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-25 · bruno (Claude) · EP66: final 1080×1920 a 60 fps (75 s, -16,2 LUFS) em release-rascunho `ep66-final`; status final, tabela de vídeos e uso no catálogo.
+- 2026-12-25 · bruno (Claude) · EP66: dublagem do Tygas (ElevenLabs, SIM do Bruno) sincronizada nas 13 tomadas, pausas reabertas para a leitura das modais e capa v5 (grupo COMIDA).
+- 2026-12-25 · bruno (Claude) · erros do EP66 viram regra e portão: `pipeline/casa.mjs` (objeto na parede, porta tapada, móvel virado, planta de inverno, tomada sem nota) no `revisar.py`; A3, A8, A12, A15, A19, O12, T16; lista "Antes da 1ª prévia com casa".
+- 2026-12-25 · bruno (Claude) · EP66: fogão virado para a cozinha e quintal montado fora da casa (cerca, canteiro, horta, churrasqueira, mesa, casinha).
+- 2026-12-25 · bruno (Claude) · EP66: nota lateral com dicas e dados validados nas 13 tomadas (pedido do Bruno); kit: `Q.notas` em `ep-core.js`; T16 em `canal/regras-de-cena.md`.
+- 2026-12-24 · bruno (Claude) · EP66 (carnes no freezer), da pauta à prévia: roteiro v2 (13 falas, 75 s de voz provisória), cozinha da casa do subúrbio rearrumada, freezer que abre com a pilha de carne, queda de energia, zumbi na janela e modais no tempo da fala. Cenário refeito a pedido do Bruno (25/12): casa com quina e batente, nada atravessando parede, porta livre.
 - 2026-12-25 · bruno (Claude) · EP65 final (1080×1920, voz real, capa v5, release `ep65-final` em rascunho) e lições do episódio nas regras: A20, A21, P38, P39, T23, T24; exceções dos portões acompanham a voz nova.
 - 2026-12-25 · bruno (Claude) · EP65, revisão final: dublagem do ElevenLabs (autorizada pelo Bruno) cortada e sincronizada, cenas e modais nos tempos da voz real, roteiro aprovado.
 - 2026-12-25 · bruno (Claude) · EP65, prévia 5, pedido do Bruno: cenário de 0:41 a 0:47 fechado (sem banheiro à mostra), mãos presas às alças da panela ao manusear (`prende` em `firme.js`, `duas` em `itemEmPe`) e uma ficha lateral com dado extra por tomada (`nota` em `Q.ficha`).

@@ -1,0 +1,281 @@
+{
+ "_ajuda": "EP66 (rascunho). Prévia: ferramentas/previa.bat 66",
+ "num": 66,
+ "nome": "40 carnes no freezer",
+ "vo": "audio/n66.mp3",
+ "vo_db": 1.5,
+ "musica": "where_is_everyone",
+ "musica_lufs": -33,
+ "sfx": [
+  [
+   "fridgehum",
+   {
+    "f": 0,
+    "dt": 0
+   },
+   -32,
+   {
+    "ate": {
+     "f": 5,
+     "dt": 4.29
+    },
+    "fin": 0.8,
+    "fout": 0.15
+   }
+  ],
+  [
+   "ambientinsidewind",
+   {
+    "f": 0,
+    "dt": 0
+   },
+   -34,
+   {
+    "ate": {
+     "c": 12,
+     "k": 1
+    },
+    "fin": 0.8,
+    "fout": 1
+   }
+  ]
+ ],
+ "pausas": [1.2, 1.2, 1.2, 0.75, 0.75, 0.85, 0.95, 0.6, 1.05, 0.92, 1.15, 0.35, 0.1],
+ "fatos": [
+  "est-estados",
+  "est-congela",
+  "est-descongela",
+  "est-idade-guardada",
+  "est-batata",
+  "comida-carne-bovina",
+  "ene-corte-luz",
+  "movel-appliances-refrigeration-01-0",
+  "est-freezer-em-cima"
+ ],
+ "roteiro": "[curioso] Seu freezer tem quarenta carnes. Se a energia cair, todas apodrecem em pouco mais de quatro dias.\n\n[calmo] Primeiro: a carne envelhece. Vai de Fresco a Não Fresco e termina Podre, conforme os dias passam.\nFora da geladeira, a Carne Bovina fica fresca por dois dias. Com quatro, está podre.\n\n[confiante] Então guarde a carne no freezer, a parte de cima da geladeira.\nEm quatro horas, ela congela e para de envelhecer.\nMas o freezer precisa de energia. No modo Apocalipse, ela acaba entre os dias catorze e trinta da partida.\n\n[sério] O detalhe: sem energia, a carne descongela em uma hora e meia. E volta a envelhecer de onde parou.\nCongelar não rejuvenesce: ela continua com a idade que tinha.\nA que entrou fresca dura até quatro dias. A quase podre estraga primeiro.\n\n[confiante] Sem energia, coma primeiro a carne do freezer.\nE guarde batata. Fora da geladeira, só apodrece em duzentos e oitenta dias.\n\n[animado] Resumindo: congele a carne fresca e guarde batata antes da energia acabar.\nQuantas carnes você já perdeu? Manda pra quem só estoca carne.",
+ "post": {
+  "titulo": "Como estocar carne antes do corte de energia (B42)",
+  "gancho": "Sem energia, 40 carnes do freezer apodrecem em pouco mais de 4 dias.",
+  "pontos": [
+   "Carne Bovina fora da geladeira: fresca 2 dias, podre em 4",
+   "No freezer ligado, congela em 4 horas e para de envelhecer",
+   "Sem energia, descongela em 1 h 30 e continua com a idade que tinha",
+   "Batata: só apodrece em 280 dias, fora da geladeira"
+  ],
+  "pergunta": "Quantas carnes você já perdeu?",
+  "tags": [
+   "pzdicas",
+   "projectzomboidbr",
+   "dicasdejogos",
+   "survivalgame"
+  ],
+  "sem_sufixo": true,
+  "youtube": {
+   "resumo": "Como guardar carne no freezer no Project Zomboid (Build 42) sem perder o estoque quando a energia acaba. Veja por que congelar não deixa a carne nova de novo e qual comida aguenta muito mais tempo fora da geladeira.",
+   "tags": [
+    "carne project zomboid",
+    "freezer project zomboid",
+    "carne congelada project zomboid",
+    "comida estragando project zomboid",
+    "comida podre project zomboid",
+    "corte de energia project zomboid",
+    "como guardar comida project zomboid",
+    "geladeira project zomboid",
+    "batata project zomboid",
+    "estocar comida project zomboid"
+   ],
+   "hashtags": [
+    "freezer",
+    "carne"
+   ]
+  }
+ },
+ "aceitos": [
+  [
+   2.3,
+   3.5,
+   "KICKER SUMIU NO VÍDEO: T0",
+   "conferido nos quadros do vídeo (2,7 s, 3,0 s e 3,2 s): o kicker está na tela e legível; a compressão da prévia em 480p desbota o vermelho fino sobre o fundo escuro parado e o contador de pixels não o reconhece"
+  ],
+  [
+   null,
+   null,
+   "MÃO NO ROSTO: T0 mão R",
+   "clipe do próprio jogo (s_loothigh): as duas mãos sobem até o vão do freezer; na tela a mão de trás passa ao lado do rosto, sem encostar nem cobrir"
+  ],
+  [
+   null,
+   null,
+   "MÃO NO ROSTO: T3 mão R",
+   "clipe do próprio jogo (s_loothigh): as duas mãos sobem até o vão do freezer; na tela a mão de trás passa ao lado do rosto, sem encostar nem cobrir"
+  ],
+  [
+   null,
+   null,
+   "MÃO NO ROSTO: T4 mão R",
+   "clipe do próprio jogo (s_loothigh): as duas mãos sobem até o vão do freezer; na tela a mão de trás passa ao lado do rosto, sem encostar nem cobrir"
+  ],
+  [
+   null,
+   null,
+   "MÃO NO ROSTO: T6 mão R",
+   "clipe do próprio jogo (s_loothigh): as duas mãos sobem até o vão do freezer; na tela a mão de trás passa ao lado do rosto, sem encostar nem cobrir"
+  ],
+  [
+   null,
+   null,
+   "MÃO NO ROSTO: T9 mão R",
+   "clipe do próprio jogo (s_loothigh): as duas mãos sobem até o vão do freezer; na tela a mão de trás passa ao lado do rosto, sem encostar nem cobrir"
+  ],
+  [
+   null,
+   null,
+   "MÃO NO ROSTO: T5 mão R",
+   "clipe do próprio jogo (s_lootmid): por menos de 0,3 s a mão de trás passa ao lado do rosto na tela, sem cobrir"
+  ],
+  [
+   null,
+   null,
+   "MÃO NO ROSTO: T7 mão R",
+   "clipe do próprio jogo (s_lootmid): por menos de 0,3 s a mão de trás passa ao lado do rosto na tela, sem cobrir"
+  ],
+  [
+   null,
+   null,
+   "MÃO NO ROSTO: T8 mão R",
+   "clipe do próprio jogo (s_lootmid): por menos de 0,3 s a mão de trás passa ao lado do rosto na tela, sem cobrir"
+  ],
+  [
+   null,
+   null,
+   "MÃO NO ROSTO: T1 mão L",
+   "clipe do próprio jogo de cheiro ruim (s_emotesmellbad): a mão abana na frente do nariz, é o gesto"
+  ],
+  [
+   null,
+   null,
+   "LADO DE USO: T4 appliances_refrigeration",
+   "ele fica ao lado do vão de propósito: a porta do freezer abre para o outro lado e de frente ela atravessaria o corpo"
+  ],
+  [
+   null,
+   null,
+   "LADO DE USO: T6 appliances_refrigeration",
+   "ele fica ao lado do vão de propósito: a porta do freezer abre para o outro lado e de frente ela atravessaria o corpo"
+  ],
+  [
+   null,
+   null,
+   "LADO DE USO: T9 appliances_refrigeration",
+   "ele fica ao lado do vão de propósito: a porta do freezer abre para o outro lado e de frente ela atravessaria o corpo"
+  ],
+  [
+   null,
+   null,
+   "ITEM VIRADO NA MÃO: T10",
+   "perto do caixote a batata fica de pé entre os dedos: no giro do clipe ela entrava na madeira; longe dele volta ao encaixe do jogo"
+  ],
+  [
+   null,
+   null,
+   "GESTO BAIXO: T11",
+   "s_thumbsup do próprio jogo: o polegar fica na altura da barriga, de frente e livre na tela"
+  ],
+  [
+   null,
+   null,
+   "ITEM NA PAREDE DO RECIPIENTE: beef",
+   "a pilha fica dentro do vão do freezer, que é casca oca montada no episódio; o portão mede a caixa cheia da geladeira"
+  ],
+  [
+   null,
+   null,
+   "ITEM NA PAREDE DO RECIPIENTE: potato_ground",
+   "as batatas ficam dentro do caixote aberto do jogo; o portão mede o fundo pela caixa cheia"
+  ],
+  [
+   null,
+   null,
+   "SPRITE REPETIDO: item beef",
+   "é o assunto: o freezer cheio de carne, em pilha com giros diferentes"
+  ],
+  [
+   null,
+   null,
+   "SPRITE PIXELADO: fixtures_windows_curtains_01_28",
+   "desenho original do jogo, no limite (5,0) e no canto do quadro"
+  ],
+  [
+   null,
+   null,
+   "OBJETO AFUNDANDO: kettleground",
+   "a chaleira está sobre a boca do fogão: o portão mede o topo pelo painel de trás, mais alto que o tampo"
+  ],
+  [
+   null,
+   null,
+   "LUZ PULOU: PointLight de efeito.luz_luminaria",
+   "é a energia acabando: rampa de 16 quadros; só no fim, já quase apagada, a queda passa de 50% num quadro"
+  ],
+  [
+   null,
+   null,
+   "TANGENTE NA CABEÇA: borda de fixtures_counters",
+   "a bancada encosta na geladeira em que ele trabalha: vizinha fixa do lugar da ação, o rosto fica livre"
+  ],
+  [
+   null,
+   null,
+   "TANGENTE NA CABEÇA: borda de walls_interior_house",
+   "emenda da parede com a bancada, atrás dele em qualquer posição da cozinha; o rosto fica livre"
+  ],
+  [
+   null,
+   null,
+   "TANGENTE NA CABEÇA: borda de jarfoodtomatoes_ground",
+   "item da estante atrás da mesa, no fundo; o rosto fica livre"
+  ],
+  [
+   null,
+   null,
+   "TANGENTE NA CABEÇA: borda de canclosedsoup",
+   "item da estante atrás da mesa, no fundo; o rosto fica livre"
+  ],
+  [
+   null,
+   null,
+   "PRIMEIRO PLANO GRANDE: 1",
+   "é o tapete, plano no chão, e móveis nas bordas do quadro (cadeira, geladeira, parede cortada): nada cobre o personagem, a carne nem a modal"
+  ],
+  [
+   null,
+   null,
+   "NÃO OLHA O ASSUNTO: T10",
+   "agachado no caixote, a cabeça fica quase em cima da batata: o ângulo medido no chão não vale; no quadro ele olha para a mão"
+  ],
+  [
+   null,
+   null,
+   "PISCA: appliances_refrigeration_01_0",
+   "é o ar frio que escorre do freezer aberto, na frente da geladeira"
+  ],
+  [
+   null,
+   null,
+   "PERSONAGEM MAIS ESCURO QUE O FUNDO",
+   "por 2 a 8% abaixo do limite: o retângulo medido pega a bermuda escura, a estante preta e o armário marrom atrás dele; rosto e camisa são o ponto claro, e mais luz estouraria a pele (máx 240)"
+  ],
+  [
+   null,
+   null,
+   "PISCA: fixtures_counters_01_45",
+   "é a poeira do sol da janela passando na frente do armário (21 a 31 px, limite 20): conferido no quadro ampliado"
+  ],
+  [
+   null,
+   null,
+   "SPRITE PIXELADO: mato7",
+   "arbusto original do jogo no canto do quadro, no limite (5,0)"
+  ]
+ ]
+}

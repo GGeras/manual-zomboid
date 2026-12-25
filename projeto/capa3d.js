@@ -2,6 +2,7 @@
 import './capas/roupa63.js';   // antes do engine: roupa do EP63
 import './capas/roupa64.js';   // e a do EP64
 import './capas/roupa65.js';   // e a do EP65
+import './capas/roupa66.js';   // e a do EP66
 import { THREE, PZ, scene, cam, setCam, frame, draw, pose, S, Z, light, puff, sparks, burst, hitFx, waves, gen, dust, strike, swoosh, flashAt, prop, box, U } from './engine.js';
 import { cena } from './tiles.js';
 import { fire, potAt, pot, FIRE as FIRE_, inHand, rain } from './sets.js';
@@ -61,6 +62,23 @@ const FRIDGE = prop(new THREE.Group());
 const CAN = prop(PZ.itemModel('gascan')); scene.add(CAN);
 const CAPA43_RY = +(new URLSearchParams(location.search).get('ry') ?? 3.0);
 const SC = {
+  // 66 Quarenta carnes no freezer (B42.22): geladeira do jogo com o freezer aberto e cheio de Carne Bovina, como no EP66 (mesma caixa oca), e ele
+  // tirando uma carne (Loot:high); roupa do vídeo (capas/roupa66.js)
+  '66': async () => { const [x, z] = A(0, 0), N = (k, v) => +(q.get(k) ?? v); await PZ.addClips('s_idleeating1hand'); window.__JOGO = true;
+    await PZ.addModelos((await import('./assets/pz/itens/Food.js')).default); const { umaLuz, sombras } = await import('./cenarios.js');
+    const M3 = await (await fetch('./assets/tiles/moveis3d.json')).json(), GELA = 'appliances_refrigeration_01_0', MD = M3.modelos[GELA], ESC = PZ.fatorJogo(), Y0 = .06, YD = 1.075, Y1 = 1.52, F0 = MD.caixas[0][6], W = .9, H = Y1 - YD, e = .04;
+    const tex = await new THREE.TextureLoader().loadAsync(MD.tex); tex.colorSpace = THREE.SRGBColorSpace; const mt = (c, o) => new THREE.MeshBasicMaterial({ color: c, map: tex, side: THREE.DoubleSide, ...o }), mat = mt('#b8b8b8', { alphaTest: .5 }), claro = mt('#dfe9ee');
+    const g = new THREE.Group(), cx = (gr, m, [w, h, p, a, b, c, faces]) => { const geo = new THREE.BoxGeometry(w, h, p).translate(a, b, c), uv = geo.attributes.uv; faces.forEach(([u0, v0, u1, v1], f) => { for (let i = f * 4; i < f * 4 + 4; i++) uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), v0 + uv.getY(i) * (v1 - v0)); }); gr.add(new THREE.Mesh(geo, m)); };
+    const corta = (y0, y1) => F0.map((f, i) => i === 2 || i === 3 ? f : [f[0], f[1] + (y0 - Y0) / (Y1 - Y0) * (f[3] - f[1]), f[2], f[1] + (y1 - Y0) / (Y1 - Y0) * (f[3] - f[1])]), up = corta(YD, Y1), ym = YD + (H - e) / 2;
+    cx(g, mat, [.9, YD - Y0, .72, 0, (YD + Y0) / 2, -.08, corta(Y0, YD)]); cx(g, mat, MD.caixas[1]); cx(g, mat, [W, e, .66, 0, Y1 - e / 2, -.11, up]); cx(g, mat, [e, H - e, .66, -W / 2 + e / 2, ym, -.11, up]); cx(g, mat, [e, H - e, .66, W / 2 - e / 2, ym, -.11, up]); cx(g, mat, [W, H - e, e, 0, ym, -.42, up]);
+    for (const c of [[W - 2 * e, H - e, .01, 0, ym, -.395], [.01, H - e, .6, -W / 2 + e + .006, ym, -.1], [.01, H - e, .6, W / 2 - e - .006, ym, -.1], [W - 2 * e, .01, .6, 0, YD + .006, -.1]]) cx(g, claro, [...c, Array(6).fill(up[0])]);
+    const po = new THREE.Group(); cx(po, mat, [W, H, .06, -.45, YD + H / 2, 0, up]); cx(po, claro, [W - .1, H - .08, .012, -.45, YD + H / 2, -.034, Array(6).fill(up[0])]); po.position.set(.45, 0, .25); po.rotation.y = N('porta', 152) * Math.PI / 180; g.add(po);
+    const carne = lado => { const m = PZ.itemModel('beef'), s = new THREE.Box3().setFromObject(m, true).getSize(new THREE.Vector3()); m.scale.multiplyScalar(lado / Math.max(s.x, s.y, s.z)); const c = new THREE.Group(); c.add(m); return c; };
+    for (const [y, l] of [[0, 6], [1, 5], [2, 4]]) for (let i = 0; i < l; i++) { const c = carne(.29); c.rotation.y = (80 + ((i * 37 + y * 53) % 50) - 25) * Math.PI / 180; g.add(c); c.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(c, true); c.position.set(-.26 + (i % 3) * .26 + (y % 2) * .05, YD + .012 + y * .098 - b.min.y, -.27 + Math.floor(i / 3) * .27); }
+    g.position.set(x + N('gx', .55), 0, z + N('gz', -.66)); scene.add(g);
+    pose(S, { x, z, ry: N('ry', .85), clip: ['s_idleeating1hand', N('fr', 112), true] }); S.g.scale.setScalar(ESC); S.bat.visible = false; S.hammer.visible = false; if (S.pz.meshes.pack) S.pz.meshes.pack.visible = false; if (S.shadow) S.shadow.visible = false; PZ.apoiar(S, 0); PZ.sync(S); S.g.updateMatrixWorld(true);
+    const B = S.pz.bones, d = ['Bip01_L_Finger0', 'Bip01_L_Finger1'].filter(n => B[n]), m = d.reduce((p, n) => p.add(B[n].getWorldPosition(new THREE.Vector3())), new THREE.Vector3()).divideScalar(d.length || 1), c = carne(N('cm', .23)); c.rotation.set(N('cx', 0), N('cy', .6), N('cz', 0)); scene.add(c); c.updateMatrixWorld(true); m.sub(new THREE.Box3().setFromObject(c, true).getCenter(new THREE.Vector3())); c.position.add(m).add(new THREE.Vector3(N('mx', 0), N('my', .09), N('mz', 0)));
+    umaLuz(g); sombras(g); sombras(S.g); umaLuz(S.g); umaLuz(c); sombras(c); fit([g, S], N('fill', .92)); },
   // 64 Quatro em dez com veneno (B42.22): prestes a morder o cogumelo (Eat do jogo, o mesmo da T3), no toco com os outros tipos colhidos; roupa do vídeo
   // (capas/roupa64.js); cogumelos do jogo na medida real do corpo, como no EP64 (tamanhoReal)
   '64': async () => { const [x, z] = A(0, 0), N = (k, v) => +(q.get(k) ?? v), ry = N('ry', .785); await PZ.addClips('s_idleeating1hand'); window.__JOGO = true;

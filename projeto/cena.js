@@ -350,5 +350,6 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
     return true;
   };
   (window.__MAPAS ??= []).push({ C, lugar, clima: cena.clima, janelas: janelasDeDentro(cena), cobertos: cobertos(cena) });   // mundo.js: vento e água sozinhos
+  if (typeof window !== 'undefined') window.__casa = { THREE, cena, x, z, G: C.G };   // lido pelo portão pipeline/casa.mjs (paredes × móveis)
   return { C, lugar, faltando, camera, proprios, atualizar: f => { C.show(); lugar?.show(); anims.forEach(a => a(f)); } };
 }
