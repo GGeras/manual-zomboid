@@ -14,7 +14,7 @@ const verbos = [verbo('PLANTAR', 7, 55.8, 750), verbo('PESCAR', 8, 175.6, 768), 
 const fim = fala(4, 0) - .05;
 verbos.forEach((v, i) => { v.b = i + 1 < verbos.length ? verbos[i + 1].a : fim; });
 const DUR = B[1] - d + .55;
-const D = { fimGancho: A[1], fim, dias: ini(0, 8), anos: ini(1, 11), verbos,
+const D = { c1: ini(0, 3) - .04, fimAbertura: ini(1, 0) - .1, fimGancho: A[1], fim, dias: ini(0, 8), anos: ini(1, 11), verbos,
   legendas: [['Um repolho colhido', ini(0, 4)], ['apodrece em 4 dias.', ini(0, 6)], ['O mesmo repolho,', ini(1, 0)], ['dentro do pote certo,', ini(1, 3)], ['só apodrece', ini(1, 7)], ['depois de 4 anos.', ini(1, 9)]]
     .map(([s, a], i, l) => ({ s, a: i ? a : 0, b: i + 1 < l.length ? l[i + 1][1] : A[1] })) };
 
@@ -31,6 +31,7 @@ try {
   p.on('pageerror', e => erros.push(String(e))); await p.goto(pathToFileURL(path.resolve('capas/longo-comida/story.html')).href); await p.waitForFunction(() => window.__pronto === true);
   const urls = { cor: dado(`${CAM}/g1-cor.png`), alfa: dado(`${CAM}/g1-alfa.png`), bg: dado(`${CAM}/g1-fundo.png`), noite: dado(`${CAM}/g1-noite.png`), item: dado(`${CAM}/g1-item.png`), marca: dado('assets/logo/logo-icone-1x1.png'),
     zumbi: dado(`${CAM}/g1-zumbi.png`), zumbialfa: dado(`${CAM}/g1-zumbialfa.png`) };
+  for (const k of ['cara0', 'fresco', 'podre', 'z0', 'z2', 'z3', 'z4', 'z5']) { const n = k === 'cara0' ? 'cara' : k; urls[n] = dado(`${CAM}/h-${k}.png`); urls[n + '_a'] = dado(`${CAM}/h-${k}-a.png`); }
   ['Item_Potato', 'Item_Fish_BassLargemouth', 'Item_TrapCage', 'Item_MushroomGeneric1', 'Item_Egg', 'Item_Jar_Full'].forEach((n, i) => { urls['v' + i] = dado(`assets/items/${n}.png`); });
   await p.evaluate(u => window.__prepara(u), urls);
   const quadro = async t => {
@@ -45,8 +46,11 @@ try {
   else {
     const n = Math.round(DUR * FPS);
     for (let i = 0; i < n; i++) fs.writeFileSync(`${TMP}/q/${String(i).padStart(4, '0')}.jpg`, await quadro(i / FPS));
-    const f = `[1:a]atrim=${A[0]}:${A[1]},asetpts=PTS-STARTPTS,afade=t=out:st=${A[1] - .06}:d=0.06[a];[1:a]atrim=${B[0]}:${B[1]},asetpts=PTS-STARTPTS,afade=t=in:d=0.06,afade=t=out:st=${B[1] - B[0] - .25}:d=0.25[b];[a][b]concat=n=2:v=0:a=1,apad=whole_dur=${DUR.toFixed(3)}[s]`;
-    ff(['-framerate', String(FPS), '-i', `${TMP}/q/%04d.jpg`, '-i', VIDEO, '-filter_complex', f, '-map', '0:v', '-map', '[s]', '-t', DUR.toFixed(3), '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-maxrate', '12M', '-bufsize', '24M', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', `${SAI}/story.mp4`]);
+    // sons do jogo na abertura: gemido e pancada no quadro 0, golpe no ar no corte, esmagada no "quatro"
+    const SFX = [['Zumbis/PZ_MaleZombie_01.wav', 0, .9], ['Zumbis/zombieImpact.wav', 0, .7], ['Combate/melee_whoosh_axe_heavy_01.ogg', D.c1 - .1, .8], ['Combate/splat1.wav', D.dias, .8], ['Zumbis/zombieImpact.wav', D.dias + .3, .8]];
+    const fx = SFX.map(([, t, v], k) => `[${k + 2}:a]aresample=48000,aformat=channel_layouts=stereo,volume=${v},adelay=${Math.round(t * 1000)}:all=1[x${k}]`).join(';');
+    const f = `[1:a]atrim=${A[0]}:${A[1]},asetpts=PTS-STARTPTS,afade=t=out:st=${A[1] - .06}:d=0.06[a];[1:a]atrim=${B[0]}:${B[1]},asetpts=PTS-STARTPTS,afade=t=in:d=0.06,afade=t=out:st=${B[1] - B[0] - .25}:d=0.25[b];[a][b]concat=n=2:v=0:a=1,apad=whole_dur=${DUR.toFixed(3)},aresample=48000[v];${fx};[v]${SFX.map((_, k) => `[x${k}]`).join('')}amix=inputs=${SFX.length + 1}:duration=first:normalize=0,alimiter=limit=0.82:level=false[s]`;
+    ff(['-framerate', String(FPS), '-i', `${TMP}/q/%04d.jpg`, '-i', VIDEO, ...SFX.flatMap(([n]) => ['-i', `assets/sfx/${n}`]), '-filter_complex', f, '-map', '0:v', '-map', '[s]', '-t', DUR.toFixed(3), '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-maxrate', '12M', '-bufsize', '24M', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', `${SAI}/story.mp4`]);
   }
   if (erros.length) console.log('ERROS', erros.slice(0, 3));
   console.log(`story: ${DUR.toFixed(2)} s`, JSON.stringify({ dias: D.dias, anos: D.anos, verbos: verbos.map(v => +v.a.toFixed(2)), fim: +fim.toFixed(2) }));

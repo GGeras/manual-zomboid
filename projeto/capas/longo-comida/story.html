@@ -66,6 +66,57 @@ function cena(t, cy, larg, zoom = 1) {
 const carimbo = (s, cx, cy, cores, t, quando) => { if (t >= quando) texto(s, cx, cy, 132, cores, { maxW: 480, traco: 28, esc: 1 + (1 - mola((t - quando) / .28)) * .9 }); };
 function legenda(t, linhas, y) { const l = linhas.find(q => t >= q.a && t < q.b); if (l) pilula(l.s, W / 2, y, 48, 'rgba(16,11,8,.86)', '#f3e8cc', sai((t - l.a) / .12)); }
 
+// ---------- abertura (0 → fala 2): zumbi avançando, repolho apodrecendo de DIA 1 a DIA 4 junto com a voz ----------
+let CARA, RF, RP, HORDA = [];
+const MANCHAS = [[.3, .35, 0], [.68, .6, .06], [.55, .22, .12], [.2, .66, .18], [.8, .32, .24], [.42, .8, .3], [.5, .5, .36], [.14, .4, .42], [.72, .82, .46], [.86, .55, .5], [.36, .12, .52], [.62, .4, .55]];
+const justo = (cor, alfa, l) => { const c = recorte(cor, alfa), q = l || limites(c), o = nova(q.w, q.h); o.getContext('2d').drawImage(c, q.x, q.y, q.w, q.h, 0, 0, q.w, q.h); return o; };
+function repolho(p) {
+  const c = nova(RF.width, RF.height), y = c.getContext('2d'); y.drawImage(RF, 0, 0); if (p <= 0) return c;
+  const k = nova(c.width, c.height), q = k.getContext('2d'); q.filter = 'blur(14px)'; for (const [u, v, t0] of MANCHAS) { const r = c.width * .27 * sai((p - t0 * 1.15) / .42); if (r > 0) { q.beginPath(); q.arc(u * c.width, v * c.height, r, 0, 7); q.fill(); } }
+  const m = nova(c.width, c.height), z = m.getContext('2d'); z.drawImage(RP, 0, 0); z.globalCompositeOperation = 'destination-in'; z.drawImage(k, 0, 0); y.drawImage(m, 0, 0); return c;
+}
+const treme = (t, t0, f) => { const u = t - t0; if (u < 0 || u > .5) return [0, 0]; const a = f * (1 - u / .5); return [Math.sin(u * 95) * a, Math.cos(u * 71) * a * .7]; };
+function selo(cy, esc = 1) { x.save(); x.translate(W / 2, cy); x.scale(esc, esc); x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = 28; x.shadowOffsetY = 10; x.fillStyle = 'rgba(14,10,9,.96)'; x.beginPath(); x.roundRect(-450, -78, 900, 156, 14); x.fill(); x.shadowColor = 'transparent';
+  x.fillStyle = '#c1180c'; x.fillRect(-450, -78, 22, 156); x.font = "400 100px Impact"; x.letterSpacing = '3px'; x.textBaseline = 'middle'; x.textAlign = 'left'; x.fillStyle = '#f7f0dc'; x.fillText('PROJECT ZOMBOID', -394, 4, 660);
+  x.fillStyle = '#c1180c'; x.beginPath(); x.roundRect(294, -44, 128, 88, 10); x.fill(); x.fillStyle = '#fff'; x.font = "400 62px Impact"; x.textAlign = 'center'; x.fillText('B42', 358, 3); x.restore(); }
+function mortos(t, sobe, alt) { [[60, 1], [285, .82], [520, .9], [760, .8], [1010, 1.02]].forEach(([X, k], i) => { const z = HORDA[i % HORDA.length], h = alt * k, w = z.width * h / z.height;
+  x.save(); x.shadowColor = 'rgba(255,50,20,.9)'; x.shadowBlur = 22; x.drawImage(z, X - w / 2 + Math.sin(t * 3 + i * 2) * 14, H + 60 - h + (1 - sobe) * h + Math.sin(t * 4 + i) * 10, w, h); x.restore(); }); }
+function moscas(t, n, cx, cy, rx, ry) { for (let i = 0; i < n; i++) { const a = i * 2.4 + t * (2.2 + i % 3); mosca(cx + Math.cos(a) * rx * (1 + .12 * Math.sin(t * 7 + i)), cy + Math.sin(a * 1.3) * ry, 1 + .2 * (i % 3), a + 1.6); } }
+const clarao = (t, t0, cor) => { const u = t - t0; if (u >= 0 && u < .14) { x.fillStyle = `rgba(${cor},${.75 * (1 - u / .14)})`; x.fillRect(0, 0, W, H); } };
+function abertura(t, D) {
+  const s = [treme(t, 0, 30), treme(t, D.c1, 26), treme(t, D.dias, 46)].reduce((a, b) => [a[0] + b[0], a[1] + b[1]], [0, 0]);
+  x.save(); x.translate(s[0], s[1]);
+  if (t < D.c1) {   // "No Project Zomboid": o zumbi vem na cara
+    x.fillStyle = '#120201'; x.fillRect(-60, -60, W + 120, H + 120); brilhoEm(W / 2, 870, 1000, 'rgba(225,28,8,.95)', .72 + .18 * Math.sin(t * 16));
+    const k = 1 + .34 * sai(t / D.c1), h = 1180 * k, w = CARA.width * h / CARA.height;
+    x.save(); x.shadowColor = 'rgba(255,40,10,.95)'; x.shadowBlur = 50; x.filter = 'brightness(1.3) contrast(1.18)'; x.drawImage(CARA, W / 2 - w / 2 + 30, 520 - (k - 1) * 260, w, h); x.restore();
+    grad(1150, H, [[0, 'rgba(12,2,1,0)'], [.55, 'rgba(12,2,1,.92)'], [1, 'rgba(12,2,1,.98)']]);
+    const e = 1 + .05 * (1 - mola(t / .24));
+    texto('SUA COMIDA', W / 2, 1420, 178, BRANCO, { traco: 36, esc: e }); texto('VAI ESTRAGAR!', W / 2, 1590, 150, VERMELHO, { traco: 32, esc: e, maxW: 1010 });
+    selo(340, 1 + .06 * (1 - mola(t / .28)));
+  } else if (t < D.dias) {   // "um repolho colhido apodrece em…": o repolho estraga na frente
+    const p = clamp((t - D.c1 - .5) / (D.dias - D.c1 - .6)), dia = 1 + Math.min(3, Math.floor(p * 3.999));
+    x.fillStyle = '#0c0f05'; x.fillRect(-60, -60, W + 120, H + 120); brilhoEm(W / 2, 1020, 900, 'rgba(120,230,40,.85)', .45 + .3 * p); brilhoEm(W / 2, 1020, 700, 'rgba(255,190,50,.8)', .6 * (1 - p));
+    const quandoDia = D.c1 + .5 + (dia - 1) / 4 * (D.dias - D.c1 - .6);
+    texto('DIA ' + dia, W / 2, 640, 290, dia >= 3 ? VERMELHO : AMARELO, { traco: 50, esc: 1 + .3 * (1 - mola((t - quandoDia) / .2)) });
+    for (let i = 0; i < 4; i++) { x.fillStyle = i < dia ? (dia >= 3 ? '#ff3b14' : '#ffc400') : 'rgba(255,255,255,.18)'; x.beginPath(); x.roundRect(230 + i * 158, 690, 140, 26, 13); x.fill(); }
+    const g = repolho(p), w = 880 * (.35 + .65 * mola((t - D.c1) / .32)) * (1 + .05 * p), h = g.height * w / g.width;
+    x.save(); x.translate(W / 2, 1130); x.rotate(Math.sin(t * 6) * .03 * (1 + p)); x.shadowColor = 'rgba(0,0,0,.75)'; x.shadowBlur = 60; x.shadowOffsetY = 30; x.drawImage(g, -w / 2, -h / 2, w, h); x.restore();
+    if (p > .3) moscas(t, Math.floor(p * 7), W / 2, 1100, 500, 420);
+    selo(340); legenda(t, D.legendas, 1610);
+  } else {   // "quatro dias": PODRE
+    x.fillStyle = '#1a0402'; x.fillRect(-60, -60, W + 120, H + 120); brilhoEm(W / 2, 1050, 950, 'rgba(235,45,10,.9)', .8);
+    const u = t - D.dias, g = repolho(1), w = 860 * (1 + .1 * sai(u / 1.2)), h = g.height * w / g.width;
+    x.save(); x.translate(W / 2, 1070); x.rotate(Math.sin(t * 5) * .025); x.filter = 'brightness(1.2) contrast(1.15)'; x.shadowColor = 'rgba(190,255,60,.8)'; x.shadowBlur = 50; x.drawImage(g, -w / 2, -h / 2, w, h); x.restore();
+    moscas(t, 9, W / 2, 1060, 510, 440); mortos(t, sai(u / .7), 620);
+    texto('4 DIAS', W / 2, 700, 330, VERMELHO, { traco: 60, esc: 1 + 1.1 * (1 - mola(u / .3)) });
+    if (u > .3) { x.save(); x.translate(W / 2, 1310); x.rotate(-.14); const e = 1 + .8 * (1 - mola((u - .3) / .26)); x.scale(e, e); x.fillStyle = 'rgba(190,18,6,.95)'; x.beginPath(); x.roundRect(-330, -105, 660, 210, 18); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 12; x.strokeRect(-310, -85, 620, 170); x.font = '400 170px Impact'; x.letterSpacing = '12px'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.fillText('PODRE!', 6, 8); x.restore(); }
+    selo(340); legenda(t, D.legendas, 1500);
+  }
+  x.restore();
+  clarao(t, D.c1, '255,235,200'); clarao(t, D.dias, '255,255,255'); clarao(t, D.dias + .3, '255,60,20');
+}
+
 const TELAS = {
   gancho(t, D) {
     dividido(t); cena(t, 1040, 1012, 1 + .035 * sai(t / D.fimGancho));
@@ -98,20 +149,18 @@ const TELAS = {
     const u = t - D.fim; dividido(t);
     x.fillStyle = 'rgba(8,6,2,.18)'; x.fillRect(0, 0, W, H);
     cena(t, 985, 1000, 1 + .025 * sai(u / 4));
-    texto('VÍDEO NOVO', W / 2, 520, 162, AMARELO, { esc: mola(u / .3), traco: 32 });
+    selo(312, .8); texto('VÍDEO NOVO', W / 2, 520, 162, AMARELO, { esc: mola(u / .3), traco: 32 });
     texto('NO YOUTUBE', W / 2 + 92, 668, 112, BRANCO, { maxW: 760, a: sai((u - .15) / .2), traco: 24 }); if (u > .15) botaoPlay(W / 2 - 372, 628, 146 * mola((u - .15) / .3));
     texto('O CAMINHO DA COMIDA', W / 2, 1400, 90, ['#ffe27a', '#ff9d14'], { a: sai((u - .35) / .25), traco: 20 });
     pilula('procure: Manual Zomboid', W / 2, 1488, 50, 'rgba(16,11,8,.9)', '#f3e8cc', sai((u - .55) / .25));
-    marca(250);
   },
   // imagem parada: tudo junto, com espaço livre embaixo para a figurinha de link
   imagem() {
     dividido(3); cena(.4, 985, 1012);
-    texto('VÍDEO NOVO', W / 2, 520, 162, AMARELO, { traco: 32 }); texto('NO YOUTUBE', W / 2 + 92, 668, 112, BRANCO, { maxW: 760, traco: 24 }); botaoPlay(W / 2 - 372, 628, 146);
+    selo(312, .8); texto('VÍDEO NOVO', W / 2, 520, 162, AMARELO, { traco: 32 }); texto('NO YOUTUBE', W / 2 + 92, 668, 112, BRANCO, { maxW: 760, traco: 24 }); botaoPlay(W / 2 - 372, 628, 146);
     texto('4 DIAS', 280, 1330, 118, VERMELHO, { maxW: 460, traco: 26 }); texto('4 ANOS', 800, 1330, 118, CREME, { maxW: 460, traco: 26 });
     texto('O CAMINHO DA COMIDA', W / 2, 1440, 90, ['#ffe27a', '#ff9d14'], { traco: 20 });
     pilula('procure: Manual Zomboid', W / 2, 1522, 50, 'rgba(16,11,8,.9)', '#f3e8cc');
-    marca(250);
   },
 };
 function acabamento() { const g = x.createRadialGradient(W / 2, H * .47, H * .34, W / 2, H / 2, H * .66); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.45)'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
@@ -122,18 +171,21 @@ window.__prepara = async urls => {
   const assunto = recorte(IM.cor, IM.alfa); LS = limites(assunto); const fundoBusto = LS.y + LS.h; S = esfuma(adesivo(assunto), fundoBusto - 150, fundoBusto - 4);
   if (IM.zumbi) { const z0 = recorte(IM.zumbi, IM.zumbialfa); LZ = limites(z0); const hz = 1020, wz = LZ.w * hz / LZ.h; Z = nova(1920, 1500); Z.getContext('2d').drawImage(z0, LZ.x, LZ.y, LZ.w, LZ.h, 1192 - wz / 2, 400, wz, hz); esfuma(Z, fundoBusto - 260, fundoBusto - 90); }
   LI = limites(IM.item); BGN = IM.noite; BGQ = IM.bg;
+  CARA = justo(IM.cara, IM.cara_a); const lr = limites(recorte(IM.fresco, IM.fresco_a)); RF = justo(IM.fresco, IM.fresco_a, lr); RP = justo(IM.podre, IM.podre_a, lr);
+  HORDA = ['z0', 'z4', 'z5', 'z3', 'z2'].map(k => silhueta(justo(IM[k], IM[k + '_a']), '#070101'));
 };
 // t em segundos; dados = linha do tempo (story.mjs); url = quadro do trecho do vídeo, quando a tela usa um
 window.__quadro = async (t, D, url) => {
   const quadro = url ? await carrega(url) : null;
   x.filter = 'none'; x.clearRect(0, 0, W, H);
   if (t === -1) TELAS.imagem();
+  else if (t < D.fimAbertura) abertura(t, D);
   else if (t < D.fimGancho) TELAS.gancho(t, D);
   else if (t < D.verbos[0].a) TELAS.titulo(t, D, quadro);
   else if (t < D.fim) TELAS.verbo(t, D, quadro, [...D.verbos].reverse().find(v => t >= v.a));
   else TELAS.fim(t, D);
-  if (t < D.verbos[0].a || t >= D.fim) acabamento();
-  const corte = D.verbos.map(v => v.a).concat(D.fimGancho, D.fim).find(c => t >= c && t < c + .1);   // clarão curto na troca
+  if (t < D.verbos[0].a || t >= D.fim) acabamento();   // vinheta
+  const corte = D.verbos.map(v => v.a).concat(D.fimAbertura, D.fimGancho, D.fim).find(c => t >= c && t < c + .1);   // clarão curto na troca
   if (t >= 0 && corte !== undefined) { x.fillStyle = `rgba(255,240,200,${.45 * (1 - (t - corte) / .1)})`; x.fillRect(0, 0, W, H); }
   return cv.toDataURL('image/jpeg', .95);
 };

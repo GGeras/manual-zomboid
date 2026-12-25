@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-25 · bruno (Claude) · vídeo longo: opções B (horda) e C (zumbi de perto) do teste A/B e abertura nova do story (zumbi, repolho apodrecendo do DIA 1 ao 4, sons do jogo).
 - 2026-12-25 · bruno (Claude) · vídeo longo: story 9:16 de anúncio (20 s, voz do próprio vídeo) e três desenhos de miniatura para o teste do YouTube (caderno, cinema, pop), em `capas/longo-comida/`.
 - 2026-12-25 · bruno (Claude) · vídeo longo "O caminho da comida" FINAL a 60 fps, pedido do Bruno: voz real do ElevenLabs (4.613 créditos) cortada por fala e sincronizada palavra a palavra (`longo-voz-real.py`, `tools/alinhar_voz.py`), quadro fracionário, capa 16:9 com gancho (`capas/longo-comida/`) e textos do post.
 - 2026-12-25 · bruno (Claude) · vídeo longo "O caminho da comida" rascunho 3: mundo 3D com relevo, mata, objetos e cozinha mobiliada (sem sprite isométrico), água nova com reflexo, céu e uma luz única com acabamento (`longo-mundo.js`, `longo-look.js`, `longo-tex.js`), roupa por contexto e ângulos variados sem parede na frente (`longo-dir.js`), modal de posição fixa sincronizada com a voz (`longo-palavras.py`) e páginas como cartão sobre o mundo vivo.

@@ -62,7 +62,7 @@ const extras = [0, 1, 2].map(() => { const l = new THREE.DirectionalLight('#ffff
 const soltos = [];   // itens da foto atual
 // zumbis do fundo (trajes do jogo): aparecem só na foto que os pedir (cfg.zumbis)
 const ZUMBIS = [];
-for (const [traje, sexo, seed] of [['Farmer', 'M', 3], ['Farmer', 'F', 9], ['ConstructionWorker', 'M', 4]]) {
+for (const [traje, sexo, seed] of [['Farmer', 'M', 3], ['Farmer', 'F', 9], ['ConstructionWorker', 'M', 4], ['Police', 'M', 5], ['Nurse', 'F', 2], ['Chef', 'M', 7], ['Fireman', 'M', 1]]) {
   try { const z = await zumbiDoTraje(traje, scene, { sexo, seed }); sombras(z.g); umaLuz(z.g); z.g.visible = false; ZUMBIS.push(z); } catch (e) { console.warn('capa: traje ' + traje + ' ' + e); } }
 const CLARO = new THREE.Color();
 
@@ -73,9 +73,9 @@ window.__foto = async cfg => {
   esconde(); frame(cfg.f || 0); S.g.visible = false; MUNDO.uT.value = cfg.t ?? 3; MUNDO.uVento.value = 1;
   const L = LOOK.luz(cfg.hora ?? 10, cfg.ceu || 'dia-limpo'); LOOK.agua(agua);
   extras.forEach(l => { l.intensity = 0; });
-  (cfg.zumbis || []).forEach((q, i) => { const z = ZUMBIS[i % ZUMBIS.length]; if (!z) return; const p = P(q.pos[0], q.pos[1]);
+  (cfg.zumbis || []).forEach((q, i) => { const z = ZUMBIS[q.i ?? i % ZUMBIS.length]; if (!z) return; const p = P(q.pos[0], q.pos[1]);
     z.g.visible = true; pose(z, { x: p.x, z: p.z, ry: q.ry || 0, clip: [q.clip || 'z_idle', q.quadro || 0, false] }); PZ.apoiar(z, 0); });
-  if (cfg.zumbis) { PZ.syncAll(); cfg.zumbis.forEach((q, i) => { if (q.cabeca && ZUMBIS[i]) cabeca(ZUMBIS[i], q.cabeca); }); }
+  if (cfg.zumbis) { PZ.syncAll(); cfg.zumbis.forEach((q, i) => { const z = ZUMBIS[q.i ?? i]; if (q.cabeca && z) cabeca(z, q.cabeca); }); }
   let h = null;
   if (cfg.ator) {
     const a = cfg.ator; h = ELENCO[a.roupa || 'horta'].h; h.g.visible = true;
