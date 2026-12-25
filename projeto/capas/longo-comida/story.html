@@ -67,7 +67,10 @@ const carimbo = (s, cx, cy, cores, t, quando) => { if (t >= quando) texto(s, cx,
 function legenda(t, linhas, y) { const l = linhas.find(q => t >= q.a && t < q.b); if (l) pilula(l.s, W / 2, y, 48, 'rgba(16,11,8,.86)', '#f3e8cc', sai((t - l.a) / .12)); }
 
 // ---------- abertura (0 → fala 2): zumbi avançando, repolho apodrecendo de DIA 1 a DIA 4 junto com a voz ----------
-let CARA, RF, RP, HORDA = [];
+let RF, RP, HORDA = [], BOTE = null;
+// quadro do bote: recorta o zumbi pelo alfa e pinta os olhos acesos com a máscara deles
+function montaBote(cor, alfa, olhos) { const fig = nova(W, H), y = fig.getContext('2d'); y.drawImage(cor, 0, 0, W, H); y.globalCompositeOperation = 'destination-in'; y.drawImage(alfa, 0, 0, W, H);
+  const b = nova(W, H), z = b.getContext('2d'); z.drawImage(olhos, 0, 0, W, H); z.globalCompositeOperation = 'multiply'; z.fillStyle = '#ffb02e'; z.fillRect(0, 0, W, H); return { fig, brilho: b }; }
 const MANCHAS = [[.3, .35, 0], [.68, .6, .06], [.55, .22, .12], [.2, .66, .18], [.8, .32, .24], [.42, .8, .3], [.5, .5, .36], [.14, .4, .42], [.72, .82, .46], [.86, .55, .5], [.36, .12, .52], [.62, .4, .55]];
 const justo = (cor, alfa, l) => { const c = recorte(cor, alfa), q = l || limites(c), o = nova(q.w, q.h); o.getContext('2d').drawImage(c, q.x, q.y, q.w, q.h, 0, 0, q.w, q.h); return o; };
 function repolho(p) {
@@ -86,24 +89,27 @@ const clarao = (t, t0, cor) => { const u = t - t0; if (u >= 0 && u < .14) { x.fi
 function abertura(t, D) {
   const s = [treme(t, 0, 30), treme(t, D.c1, 26), treme(t, D.dias, 46)].reduce((a, b) => [a[0] + b[0], a[1] + b[1]], [0, 0]);
   x.save(); x.translate(s[0], s[1]);
-  if (t < D.c1) {   // "No Project Zomboid": o zumbi vem na cara
-    x.fillStyle = '#120201'; x.fillRect(-60, -60, W + 120, H + 120); brilhoEm(W / 2, 870, 1000, 'rgba(225,28,8,.95)', .72 + .18 * Math.sin(t * 16));
-    const k = 1 + .34 * sai(t / D.c1), h = 1180 * k, w = CARA.width * h / CARA.height;
-    x.save(); x.shadowColor = 'rgba(255,40,10,.95)'; x.shadowBlur = 50; x.filter = 'brightness(1.3) contrast(1.18)'; x.drawImage(CARA, W / 2 - w / 2 + 30, 520 - (k - 1) * 260, w, h); x.restore();
-    grad(1150, H, [[0, 'rgba(12,2,1,0)'], [.55, 'rgba(12,2,1,.92)'], [1, 'rgba(12,2,1,.98)']]);
+  if (t < D.c1) {   // "No Project Zomboid": o zumbi dá o bote na câmera (sequência do bote.mjs, um quadro por vez)
+    x.fillStyle = '#120201'; x.fillRect(-60, -60, W + 120, H + 120); brilhoEm(W / 2, 860, 1050, 'rgba(225,28,8,.95)', .74 + .1 * sai(t / D.c1));
+    const u = t / D.c1, k = 1.02 + .1 * sai(u);
+    x.save(); x.translate(W / 2, 900); x.scale(k, k); x.translate(-W / 2, -900 - 130);
+    x.shadowColor = 'rgba(255,40,10,.95)'; x.shadowBlur = 46; x.drawImage(BOTE.fig, 0, 0, W, H); x.shadowColor = 'transparent';
+    x.filter = 'brightness(1.22) contrast(1.16) saturate(1.1)'; x.drawImage(BOTE.fig, 0, 0, W, H); x.filter = 'none';
+    x.globalCompositeOperation = 'screen'; x.filter = 'blur(20px)'; x.drawImage(BOTE.brilho, 0, 0, W, H); x.drawImage(BOTE.brilho, 0, 0, W, H); x.filter = 'blur(5px)'; x.globalAlpha = .8; x.drawImage(BOTE.brilho, 0, 0, W, H); x.restore();
+    grad(1130, H, [[0, 'rgba(12,2,1,0)'], [.4, 'rgba(12,2,1,.9)'], [1, 'rgba(12,2,1,.98)']]);
     const e = 1 + .05 * (1 - mola(t / .24));
-    texto('SUA COMIDA', W / 2, 1420, 178, BRANCO, { traco: 36, esc: e }); texto('VAI ESTRAGAR!', W / 2, 1590, 150, VERMELHO, { traco: 32, esc: e, maxW: 1010 });
-    selo(340, 1 + .06 * (1 - mola(t / .28)));
+    texto('SUA COMIDA', W / 2, 1370, 176, BRANCO, { traco: 36, esc: e, maxW: 930 }); texto('VAI ESTRAGAR!', W / 2, 1530, 148, VERMELHO, { traco: 32, esc: e, maxW: 930 });
+    selo(330, 1 + .06 * (1 - mola(t / .28)));
   } else if (t < D.dias) {   // "um repolho colhido apodrece em…": o repolho estraga na frente
     const p = clamp((t - D.c1 - .5) / (D.dias - D.c1 - .6)), dia = 1 + Math.min(3, Math.floor(p * 3.999));
     x.fillStyle = '#0c0f05'; x.fillRect(-60, -60, W + 120, H + 120); brilhoEm(W / 2, 1020, 900, 'rgba(120,230,40,.85)', .45 + .3 * p); brilhoEm(W / 2, 1020, 700, 'rgba(255,190,50,.8)', .6 * (1 - p));
     const quandoDia = D.c1 + .5 + (dia - 1) / 4 * (D.dias - D.c1 - .6);
     texto('DIA ' + dia, W / 2, 640, 290, dia >= 3 ? VERMELHO : AMARELO, { traco: 50, esc: 1 + .3 * (1 - mola((t - quandoDia) / .2)) });
     for (let i = 0; i < 4; i++) { x.fillStyle = i < dia ? (dia >= 3 ? '#ff3b14' : '#ffc400') : 'rgba(255,255,255,.18)'; x.beginPath(); x.roundRect(230 + i * 158, 690, 140, 26, 13); x.fill(); }
-    const g = repolho(p), w = 880 * (.35 + .65 * mola((t - D.c1) / .32)) * (1 + .05 * p), h = g.height * w / g.width;
-    x.save(); x.translate(W / 2, 1130); x.rotate(Math.sin(t * 6) * .03 * (1 + p)); x.shadowColor = 'rgba(0,0,0,.75)'; x.shadowBlur = 60; x.shadowOffsetY = 30; x.drawImage(g, -w / 2, -h / 2, w, h); x.restore();
+    const g = repolho(p), w = 820 * (.35 + .65 * mola((t - D.c1) / .32)) * (1 + .05 * p), h = g.height * w / g.width;
+    x.save(); x.translate(W / 2, 1100); x.rotate(Math.sin(t * 6) * .03 * (1 + p)); x.shadowColor = 'rgba(0,0,0,.75)'; x.shadowBlur = 60; x.shadowOffsetY = 30; x.drawImage(g, -w / 2, -h / 2, w, h); x.restore();
     if (p > .3) moscas(t, Math.floor(p * 7), W / 2, 1100, 500, 420);
-    selo(340); legenda(t, D.legendas, 1610);
+    selo(330); legenda(t, D.legendas, 1530);
   } else {   // "quatro dias": PODRE
     x.fillStyle = '#1a0402'; x.fillRect(-60, -60, W + 120, H + 120); brilhoEm(W / 2, 1050, 950, 'rgba(235,45,10,.9)', .8);
     const u = t - D.dias, g = repolho(1), w = 860 * (1 + .1 * sai(u / 1.2)), h = g.height * w / g.width;
@@ -121,8 +127,8 @@ const TELAS = {
   gancho(t, D) {
     dividido(t); cena(t, 1040, 1012, 1 + .035 * sai(t / D.fimGancho));
     texto('VAI', W / 2, 440, 230, AMARELO, { traco: 40 }); texto('APODRECER!', W / 2, 620, 170, AMARELO, { traco: 36, maxW: 1010 });
-    carimbo('4 DIAS', 280, 1440, VERMELHO, t, D.dias); carimbo('4 ANOS', 800, 1440, CREME, t, D.anos);
-    legenda(t, D.legendas, 1575); marca();
+    carimbo('4 DIAS', 280, 1420, VERMELHO, t, D.dias); carimbo('4 ANOS', 800, 1420, CREME, t, D.anos);
+    legenda(t, D.legendas, 1510); marca();
   },
   titulo(t, D, quadro) {
     x.save(); x.filter = 'brightness(1.18) saturate(1.2)'; x.drawImage(quadro, ...cobre(quadro, W, H, .5, .5, 1.02 + .04 * sai((t - D.fimGancho) / 2.2))); x.restore();
@@ -136,11 +142,11 @@ const TELAS = {
     x.save(); x.filter = 'blur(26px) brightness(.5) saturate(1.2)'; x.drawImage(quadro, ...cobre(quadro, W, H, .5, .5, 1.1)); x.restore();
     const u = t - v.a, z = 1 + .05 * sai(u / (v.b - v.a)), Y = 290, A = 1350;
     x.save(); x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = 50; x.fillStyle = '#000'; x.fillRect(0, Y, W, A); x.shadowColor = 'transparent'; x.beginPath(); x.rect(0, Y, W, A); x.clip();
-    x.drawImage(quadro, (W - W * z) / 2, Y + (A - A * z) / 2, W * z, A * z); grad(1220, Y + A, [[0, 'rgba(8,4,2,0)'], [1, 'rgba(8,4,2,.82)']]); x.restore();
+    x.drawImage(quadro, (W - W * z) / 2, Y + (A - A * z) / 2, W * z, A * z); grad(1130, Y + A, [[0, 'rgba(8,4,2,0)'], [1, 'rgba(8,4,2,.82)']]); x.restore();
     x.fillStyle = '#ffc23d'; x.fillRect(0, Y - 5, W, 5); x.fillRect(0, Y + A, W, 5);
-    texto(v.nome, W / 2, 1410, 172, AMARELO, { esc: .78 + .22 * mola(u / .22), traco: 34, maxW: 980 });
+    texto(v.nome, W / 2, 1320, 172, AMARELO, { esc: .78 + .22 * mola(u / .22), traco: 34, maxW: 980 });
     const L = 132, g = 26, x0 = (W - 6 * L - 5 * g) / 2;
-    D.verbos.forEach((q, i) => { const X = x0 + i * (L + g), Yi = 1462, ativo = q === v, ja = q.a <= v.a, k = ativo ? 1 + .14 * sai(u / .2) : 1;
+    D.verbos.forEach((q, i) => { const X = x0 + i * (L + g), Yi = 1372, ativo = q === v, ja = q.a <= v.a, k = ativo ? 1 + .14 * sai(u / .2) : 1;
       x.save(); x.translate(X + L / 2, Yi + L / 2); x.scale(k, k); x.fillStyle = ativo ? 'rgba(60,40,8,.95)' : 'rgba(24,18,12,.86)'; x.beginPath(); x.roundRect(-L / 2, -L / 2, L, L, 20); x.fill(); x.strokeStyle = ativo ? '#ffc23d' : 'rgba(243,232,204,.4)'; x.lineWidth = ativo ? 7 : 3; x.stroke();
       x.globalAlpha = ja ? 1 : .35; x.imageSmoothingEnabled = false; x.drawImage(IM['v' + i], -48, -48, 96, 96); x.restore(); });
     marca(70);
@@ -171,12 +177,12 @@ window.__prepara = async urls => {
   const assunto = recorte(IM.cor, IM.alfa); LS = limites(assunto); const fundoBusto = LS.y + LS.h; S = esfuma(adesivo(assunto), fundoBusto - 150, fundoBusto - 4);
   if (IM.zumbi) { const z0 = recorte(IM.zumbi, IM.zumbialfa); LZ = limites(z0); const hz = 1020, wz = LZ.w * hz / LZ.h; Z = nova(1920, 1500); Z.getContext('2d').drawImage(z0, LZ.x, LZ.y, LZ.w, LZ.h, 1192 - wz / 2, 400, wz, hz); esfuma(Z, fundoBusto - 260, fundoBusto - 90); }
   LI = limites(IM.item); BGN = IM.noite; BGQ = IM.bg;
-  CARA = justo(IM.cara, IM.cara_a); const lr = limites(recorte(IM.fresco, IM.fresco_a)); RF = justo(IM.fresco, IM.fresco_a, lr); RP = justo(IM.podre, IM.podre_a, lr);
+  const lr = limites(recorte(IM.fresco, IM.fresco_a)); RF = justo(IM.fresco, IM.fresco_a, lr); RP = justo(IM.podre, IM.podre_a, lr);
   HORDA = ['z0', 'z4', 'z5', 'z3', 'z2'].map(k => silhueta(justo(IM[k], IM[k + '_a']), '#070101'));
 };
 // t em segundos; dados = linha do tempo (story.mjs); url = quadro do trecho do vídeo, quando a tela usa um
-window.__quadro = async (t, D, url) => {
-  const quadro = url ? await carrega(url) : null;
+window.__quadro = async (t, D, url, bote) => {
+  const quadro = url ? await carrega(url) : null; if (bote) BOTE = montaBote(...await Promise.all(bote.map(carrega)));
   x.filter = 'none'; x.clearRect(0, 0, W, H);
   if (t === -1) TELAS.imagem();
   else if (t < D.fimAbertura) abertura(t, D);

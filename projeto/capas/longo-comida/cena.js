@@ -13,7 +13,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 [...scene.children].forEach(c => { if (!c.isLight) c.visible = false; });
 const CAT = Object.fromEntries((await ler('./catalogo/catalogo.json')).itens.map(i => [i.id, i]));
-await PZ.addClips('s_idle', 's_lootlow', 's_lootmid', 's_thumbsup', 's_emoteshrug', 's_emoteyes', 's_emoteno', 's_emotewavehi', 's_making', 's_emotewipehead', 's_idlechopfood', 's_idlepour_bowl', 's_dig_trowel', 's_fishingidle', 'z_idle', 'z_walk');
+await PZ.addClips('s_idle', 's_lootlow', 's_lootmid', 's_thumbsup', 's_emoteshrug', 's_emoteyes', 's_emoteno', 's_emotewavehi', 's_making', 's_emotewipehead', 's_idlechopfood', 's_idlepour_bowl', 's_dig_trowel', 's_fishingidle', 'z_idle', 'z_walk', 'z_lunge', 'z_bite', 'z_walk2');
 
 // ---------- itens do jogo (mesma montagem do vídeo) ----------
 const IDX = (await import('../../assets/pz/itens/_index.js')).default, TAM = await ler('./assets/pz/tamanho_jogo.json');
@@ -64,6 +64,33 @@ const soltos = [];   // itens da foto atual
 const ZUMBIS = [];
 for (const [traje, sexo, seed] of [['Farmer', 'M', 3], ['Farmer', 'F', 9], ['ConstructionWorker', 'M', 4], ['Police', 'M', 5], ['Nurse', 'F', 2], ['Chef', 'M', 7], ['Fireman', 'M', 1]]) {
   try { const z = await zumbiDoTraje(traje, scene, { sexo, seed }); sombras(z.g); umaLuz(z.g); z.g.visible = false; ZUMBIS.push(z); } catch (e) { console.warn('capa: traje ' + traje + ' ' + e); } }
+// ZUMBI DA ABERTURA: rosto repintado em 2048 na própria textura do jogo (olhos acesos, boca aberta com dentes, sangue e veias).
+// Acabamento além do jogo (regra 14, expressão): a malha, a roupa e a pele continuam as dele.
+function caraZumbi(z) {
+  if (z.olhosTex) return;
+  const m = z.pz.meshes.body.material, orig = m.map, S = 2048, k = S / 256, c = document.createElement('canvas'); c.width = c.height = S;
+  const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(orig.image, 0, 0, S, S);
+  let sem = 5; const r = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
+  x.save(); x.scale(k, k);
+  for (let i = 0; i < 2600; i++) { const px = 108 + r() * 40, py = 20 + r() * 44; x.fillStyle = r() < .5 ? 'rgba(20,12,4,.22)' : 'rgba(150,170,110,.16)'; x.fillRect(px, py, .25 + r() * .45, .25 + r() * .45); }   // grão: pele podre, sem blocos
+  const rad = (cx, cy, rx, ry, c0) => { x.save(); x.translate(cx, cy); x.scale(rx, ry); const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, c0); g.addColorStop(.6, c0); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, 1, 0, 7); x.fill(); x.restore(); };
+  const risco = (pts, larg, cor) => { x.strokeStyle = cor; x.lineWidth = larg; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.stroke(); };
+  for (const ex of [122.4, 133.7]) rad(ex, 35.2, 6.4, 5, 'rgba(14,2,6,.92)');
+  [[[113, 27], [117, 30], [119, 33.5], [118, 38]], [[143, 26], [139, 31], [141, 36], [138, 41]], [[134, 24], [136, 28], [135, 31]], [[119, 44], [116, 49], [118, 55]]].forEach(v => risco(v, .55, 'rgba(60,18,52,.75)'));   // veias
+  risco([[117.5, 30.6], [121.5, 31.4], [126, 33]], 1.5, 'rgba(12,4,2,.9)'); risco([[138.6, 30.4], [134.4, 31.4], [130.2, 33]], 1.5, 'rgba(12,4,2,.9)');   // sobrancelhas franzidas
+  for (const ex of [122.4, 133.7]) { rad(ex, 35.5, 3.4, 2.7, 'rgba(210,40,10,.85)'); x.fillStyle = '#fff7c8'; x.beginPath(); x.ellipse(ex, 35.5, 2.05, 1.75, 0, 0, 7); x.fill(); x.fillStyle = '#180000'; x.beginPath(); x.arc(ex, 35.6, .5, 0, 7); x.fill(); }
+  rad(137.6, 42.6, 3.6, 2.6, 'rgba(96,8,6,.95)'); risco([[134.8, 40.6], [137.8, 43], [141, 44.4]], .9, '#22020a');   // rasgo na bochecha
+  x.fillStyle = '#4a0808'; x.beginPath(); x.ellipse(128, 49.4, 6, 4.9, 0, 0, 7); x.fill(); x.fillStyle = '#120002'; x.beginPath(); x.ellipse(128, 49.6, 4.8, 3.9, 0, 0, 7); x.fill();   // boca escancarada
+  x.fillStyle = '#e6dcae'; for (let i = 0; i < 6; i++) { const a = 123.8 + i * 1.45, alt = i === 1 || i === 4 ? 2.5 : 1.5; x.beginPath(); x.moveTo(a, 46.1 + Math.abs(i - 2.5) * .28); x.lineTo(a + 1.2, 46.1 + Math.abs(i - 2.5) * .28); x.lineTo(a + .6, 46.1 + alt); x.fill(); }
+  for (let i = 0; i < 5; i++) { const a = 124.5 + i * 1.45, alt = i === 0 || i === 4 ? 2 : 1.3; x.beginPath(); x.moveTo(a, 53.2 - Math.abs(i - 2) * .35); x.lineTo(a + 1.15, 53.2 - Math.abs(i - 2) * .35); x.lineTo(a + .57, 53.2 - alt); x.fill(); }
+  [[[123.4, 50], [122.6, 55], [123, 61]], [[132.6, 51], [133.6, 56.5], [132.8, 66]], [[127.4, 54], [127.8, 58.5]], [[130, 54], [130.6, 61]]].forEach((v, i) => risco(v, i < 2 ? 1.5 : .9, 'rgba(112,4,4,.95)'));   // sangue escorrendo
+  for (let i = 0; i < 90; i++) { x.fillStyle = `rgba(${90 + r() * 50},4,4,${.4 + r() * .55})`; x.beginPath(); x.arc(121 + r() * 15, 52 + r() * 17, .2 + r() * r() * 1.3, 0, 7); x.fill(); }
+  x.restore();
+  const tex = new THREE.CanvasTexture(c); tex.flipY = orig.flipY; tex.colorSpace = orig.colorSpace; tex.wrapS = orig.wrapS; tex.wrapT = orig.wrapT; tex.anisotropy = 16; m.map = m.emissiveMap = tex; m.needsUpdate = true;
+  const o = document.createElement('canvas'); o.width = o.height = 1024; const y = o.getContext('2d'); y.fillStyle = '#000'; y.fillRect(0, 0, 1024, 1024); y.scale(4, 4); y.fillStyle = '#fff'; for (const ex of [122.4, 133.7]) { y.beginPath(); y.ellipse(ex, 35.5, 2.1, 1.8, 0, 0, 7); y.fill(); }
+  const t2 = new THREE.CanvasTexture(o); t2.flipY = orig.flipY; t2.colorSpace = orig.colorSpace; z.olhosTex = t2;
+}
+window.__zumbi = async (traje, sexo, seed) => { const z = await zumbiDoTraje(traje, scene, { sexo, seed }); sombras(z.g); umaLuz(z.g); z.g.visible = false; ZUMBIS.push(z); return ZUMBIS.length - 1; };
 const CLARO = new THREE.Color();
 
 function esconde() { for (const z of ZUMBIS) z.g.visible = false; for (const e of Object.values(ELENCO)) e.h.g.visible = false; soltos.forEach(o => scene.remove(o)); soltos.length = 0; }
@@ -74,7 +101,7 @@ window.__foto = async cfg => {
   const L = LOOK.luz(cfg.hora ?? 10, cfg.ceu || 'dia-limpo'); LOOK.agua(agua);
   extras.forEach(l => { l.intensity = 0; });
   (cfg.zumbis || []).forEach((q, i) => { const z = ZUMBIS[q.i ?? i % ZUMBIS.length]; if (!z) return; const p = P(q.pos[0], q.pos[1]);
-    z.g.visible = true; pose(z, { x: p.x, z: p.z, ry: q.ry || 0, clip: [q.clip || 'z_idle', q.quadro || 0, false] }); PZ.apoiar(z, 0); });
+    z.g.visible = true; if (q.cara) caraZumbi(z); pose(z, { x: p.x, z: p.z, ry: q.ry || 0, clip: [q.clip || 'z_idle', q.quadro || 0, false] }); PZ.apoiar(z, 0); });
   if (cfg.zumbis) { PZ.syncAll(); cfg.zumbis.forEach((q, i) => { const z = ZUMBIS[q.i ?? i]; if (q.cabeca && z) cabeca(z, q.cabeca); }); }
   let h = null;
   if (cfg.ator) {
@@ -133,6 +160,14 @@ window.__foto = async cfg => {
     const D = x.getImageData(0, 0, W, H); for (let i = 0; i < D.data.length; i += 4) { D.data[i + 3] = D.data[i]; D.data[i] = D.data[i + 1] = D.data[i + 2] = 255; }
     x.putImageData(D, 0, 0); out.mascara = c.toDataURL('image/png');
     renderer.setClearColor(CLARO, a0); for (const [o, m] of troca) o.material = m; for (const [o, v] of ver) o.visible = v;
+  }
+  if (cfg.olhos != null) {   // só os olhos acesos (mesma pose): para o brilho na arte
+    const z = ZUMBIS[cfg.olhos], ver = filhos().map(c => [c, c.visible]), troca = [];
+    for (const c of filhos()) if (c !== z.g) c.visible = false;
+    const preto = new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.DoubleSide, fog: false }), aceso = new THREE.MeshBasicMaterial({ map: z.olhosTex, side: THREE.FrontSide, fog: false });
+    z.g.traverse(o => { if (o.isMesh) { troca.push([o, o.material]); o.material = o === z.pz.meshes.body ? aceso : preto; } });
+    renderer.getClearColor(CLARO); const a0 = renderer.getClearAlpha(); renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 1); renderer.clear(); LOOK.original(scene, camP);
+    out.olhos = cv.toDataURL('image/png'); renderer.setClearColor(CLARO, a0); for (const [o, m] of troca) o.material = m; for (const [o, v] of ver) o.visible = v;
   }
   for (const [o, v] of vis) o.visible = v;
   return out;
@@ -198,5 +233,7 @@ function cabeca(h, ang) {
   b.traverse(o => { o.updateMatrix(); o.matrixWorld.multiplyMatrices(o.parent.matrixWorld, o.matrix); });
 }
 function projeta(v) { const p = v.clone().project(camP); return [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; }
+window.__clipesZ = () => Object.fromEntries(Object.entries(PZ.MODELS.clips).filter(([k]) => k.startsWith('z_')).map(([k, v]) => [k, v.n]));
+window.__pele = i => { const im = ZUMBIS[i].pz.meshes.body.material.map.image, c = document.createElement('canvas'); c.width = c.height = 1024; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, 1024, 1024); return c.toDataURL('image/png'); };
 window.__clipes = () => Object.fromEntries(Object.entries(PZ.MODELS.clips).filter(([k]) => k.startsWith('s_')).map(([k, v]) => [k, v.n]));
 window.__pronto = true;
