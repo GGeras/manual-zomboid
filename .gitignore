@@ -49,3 +49,6 @@ plataforma/app/public/regras.json
 
 # gerado pelo build (pipeline/ancoras.py)
 projeto/ep*.voz.js
+
+# live: senhas do OBS e do Streamer.bot
+live/config.local.js

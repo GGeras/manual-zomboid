@@ -2,6 +2,8 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-23 · Claude · Live: estilo padrão `misto` (Manual + HUD, escolha do dono do canal): jogo em tela cheia, webcam em foto, notas de papel e chat na janela do jogo.
+- 2026-12-23 · Claude · Kit de live para o OBS (`live/`): 3 estilos de moldura, 6 cenas e versão vertical, painel que monta o OBS sozinho, comandos de chat pelo Streamer.bot, alertas, enquete e replay para Shorts. Guia em `live/README.md`.
 - 2026-12-23 · Claude · Live "AO VIVO AGORA" para YouTube (capa e post) e TikTok (`gerar.js live`).
 - 2026-12-24 · bruno (Claude) · EP64, final: voz do Tygas (ElevenLabs, uma geração pedida pelo Bruno); neblina com volume e feixes de sol (`projeto/nevoa.js`), objetos na medida real do corpo (`tamanhoReal` em `tomada.js`), manchas de sol no chão e capa v5 (grupo COMIDA).
 - 2026-12-24 · bruno (Claude) · Regra T22: traço citado leva os pontos ao lado (−N vermelho custa, +N verde devolve): `Q.traco`, portão `TRAÇO SEM PONTOS`, fato `cog-tracos-pontos`. EP64: mão encosta no item do chão e item preso nos dedos (`firme.js`).
