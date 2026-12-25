@@ -80,9 +80,14 @@ export function spriteVegetal(VG, nome, s) {
 function pecaDeCodigo(nome, C, i, j, CN, SETS, VG, o = {}) {
   const k = Math.abs(Math.floor(i) * 73856093 ^ Math.floor(j) * 19349663) >>> 0;
   // revisão 14/12 (Bruno: o catálogo é para a Sandbox): árvores e arbustos em 3D (placas cruzadas com os desenhos do jogo), como no catálogo
+  // cena.placas2d (15/12, curta Helicóptero): árvores e arbustos como os desenhos do jogo de frente para a câmera (placas), como antes da revisão 14/12
+  if (o.placas && nome === 'arvore') return CN.arvore(C, i, j, 'verao', k % 2);
+  if (o.placas && nome.startsWith('arvore_')) { const [, esp, tam] = /^arvore_(\w+?)(?:_(muda|normal|jumbo|xl|xxl))?$/.exec(nome); return VG.arvoreEspecie(C, i, j, esp, { k: k % 2, ...(tam || o.anim || o.tam ? { tam: tam || o.anim || o.tam } : {}) }); }
+  if (o.placas && nome === 'ARBUSTO') return C.placa(CN.ARBUSTO[k % CN.ARBUSTO.length], i, j);
+  if (o.placas && nome === 'arbustoFruta') return CN.arbustoFruta(C, i, j, k);
   if (nome === 'arvore') return CN.arvore3d(C, i, j, 'verao', k % 2);
   if (nome.startsWith('arvore_')) { const m = /^arvore_(\w+?)(?:_(muda|normal|jumbo|xl|xxl))?$/.exec(nome), esp = m[1];   // 17/12: 1 item por espécie e tamanho (arvore_<esp>_<tam>)
-    return VG.arvoreEspecie(C, i, j, esp, { k: k % 2, d3: true, tam: m[2] || o.anim || (esp === 'redmaple' || esp === 'americanholly' ? 'xl' : 'normal') }); }   // sem tamanho no nome (cena antiga): o.anim ou o padrão de antes (só essas 2 tinham caixas)
+    return VG.arvoreEspecie(C, i, j, esp, { k: k % 2, d3: true, tam: m[2] || o.anim || o.tam || (esp === 'redmaple' || esp === 'americanholly' ? 'xl' : 'normal') }); }   // sem tamanho no nome (cena antiga): o.anim ou o padrão de antes (só essas 2 tinham caixas)
   if (nome.startsWith('toco_')) { const m = /^toco_(\w+)_(\d)$/.exec(nome); return VG.toco(C, i, j, m[1], { k: +m[2] - 1, d3: true }); }   // toco da árvore grande da espécie
   if (nome.startsWith('plantio_')) { const s = spriteVegetal(VG, nome, o.anim); return o.d3 ? VG.cruzadas(C, i, j, [s]) : C.placa(s, i, j, { fz: .3 }); }   // na câmera do jogo, o desenho inteiro de frente
   if (nome.startsWith('veg_') || nome.startsWith('grupo_')) return VG.doGrupo(C, i, j, nome.slice(nome.indexOf('_') + 1), spriteVegetal(VG, nome, o.anim), o.d3);   // em pé (veg_) ou no chão (grupo_: folhas, rachadura, lixo, feno)
@@ -133,6 +138,41 @@ async function movel3d(sprite) {
   }
   g.rotation.y = item.base * Math.PI / 2;   // o modelo olha para +z; o item pode ser o desenho de outro lado
   return new THREE.Group().add(g);
+}
+
+// TELHADO 3D (13/12, curta Helicóptero): duas águas com as tábuas do jogo (textura.telhado_*: o topo plano roofs_NN_54/55 é um losango;
+// desentortado num quadrado, vira a tábua de 1 ladrilho, repetida pela água) e as empenas com a mesma parede da casa (o sprite da
+// parede W ou N com a UV da parede de perto, como um 2º andar cortado no triângulo). Cumeeira ao longo do lado maior.
+//   cena.telhados = [{ x0, z0, x1, z1 (ladrilhos de dentro da casa), tex: 'roofs_01_54', parede: 'tora', altura: 1.3, beiral: .3 }]
+const imagem = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('telhado: falta ' + src)); i.src = src; });
+async function telhado(C, t, faltando) {
+  const def = PAREDES[t.parede || 'tora'], H = TL.WALL_H, alt = t.altura ?? 1.3, b = t.beiral ?? .3, aoX = t.x1 - t.x0 >= t.z1 - t.z0;
+  if (!def || !META[t.tex || 'roofs_01_54']) { faltando.push('telhado ' + (t.tex || '') + ' ' + (t.parede || '')); return; }
+  const im = await imagem('./assets/tiles/' + (t.tex || 'roofs_01_54') + '.png'), cy = im.height - 32;   // centro do losango (âncora do piso)
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d');
+  g.setTransform(1, 1, -2, 2, 2 * cy, -2 * cy); g.drawImage(im, 0, 0);   // (x, y) do losango → (u, v) do quadrado; as tábuas correm ao longo de v
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.anisotropy = 4;
+  // em coordenadas da casa: c = ao longo da cumeeira, s = de um beiral ao outro
+  const [c0, c1, s0, s1] = aoX ? [t.x0 - .5, t.x1 + .5, t.z0 - .5, t.z1 + .5] : [t.z0 - .5, t.z1 + .5, t.x0 - .5, t.x1 + .5], sm = (s0 + s1) / 2, meia = (s1 - s0) / 2;
+  const ang = Math.atan2(alt, meia), L = c1 - c0 + 2 * b, rampa = (meia + b) / Math.cos(ang), M = new THREE.MeshBasicMaterial({ map: tx, side: THREE.DoubleSide });
+  const poe = (m, c, y, s, rx) => { if (aoX) { m.position.set(c, y, s); m.rotation.x = rx; } else { m.position.set(s, y, c); m.rotation.set(0, Math.PI / 2, 0); m.rotateX(rx); }
+    m.userData.telhado = true; m.castShadow = m.receiveShadow = true; C.G.add(m); return m; };
+  for (const lado of [-1, 1]) {   // cada água: tábua fina, a UV conta 1 ladrilho por metro (tábuas descendo a água)
+    const geo = new THREE.BoxGeometry(L, .07, rampa), uv = geo.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * L, uv.getY(i) * rampa);
+    const sMeio = sm + lado * (meia + b) / 2, yMeio = H + alt - alt * (meia + b) / 2 / meia + .035;   // meio da água (da cumeeira ao beiral)
+    poe(new THREE.Mesh(geo, M), (c0 + c1) / 2, yMeio, sMeio, lado * ang); }
+  poe(new THREE.Mesh(new THREE.BoxGeometry(L, .1, .22), M), (c0 + c1) / 2, H + alt + .06, sm, 0);   // cumeeira
+  // empenas: um pedaço por ladrilho da parede de ponta, com a UV da parede de perto (uvDireto do tiles.js) e subido um andar
+  const sp = await imagem('./assets/tiles/' + (aoX ? def.w : def.n) + '.png'), tp = new THREE.Texture(sp); tp.colorSpace = THREE.SRGBColorSpace; tp.needsUpdate = true;
+  const MP = new THREE.MeshBasicMaterial({ map: tp, alphaTest: .45, side: THREE.DoubleSide }), topo = s => alt * Math.max(0, 1 - Math.abs(s - sm) / meia);
+  for (const cp of [c0, c1]) for (let j = s0 + .5; j < s1; j++) {
+    const cortes = [j - .5, ...(sm > j - .5 && sm < j + .5 ? [sm] : []), j + .5], pos = [], uvs = [];
+    const uvDe = (r, y) => { const u = r + .5, px = aoX ? 66 - u * 64 : 60 + u * 64, py = 195 + u * 32 - (y / H) * 193.5; return [px / sp.width, 1 - py / sp.height]; };
+    for (let k = 0; k < cortes.length - 1; k++) { const a = cortes[k], e = cortes[k + 1], q = [[a, 0], [e, 0], [e, topo(e)], [a, 0], [e, topo(e)], [a, topo(a)]];
+      q.forEach(([s, y]) => { pos.push(...(aoX ? [cp, H + y, s] : [s, H + y, cp])); uvs.push(...uvDe(s - j, y)); }); }
+    const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); ge.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    const m = new THREE.Mesh(ge, MP); m.userData.telhado = true; m.castShadow = m.receiveShadow = true; C.G.add(m); }
 }
 
 export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
@@ -216,7 +256,9 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
     }
     if (p.corte && !take) { if (p.abertura !== 'porta') C.face(lado, def[l], p.x, p.z, { y: o.y, corte: typeof p.corte === 'number' ? p.corte : CORTE }); continue; }   // parede da frente cortada (o vão da porta abre até o chão); com take, inteira
     C.parede(lado, nome, p.x, p.z, o);
+    if (p.barricada) C.parede(lado, 'carpentry_01_' + (6 + 2 * Math.min(4, p.barricada) + (l === 'n' ? 1 : 0)), p.x, p.z, { y: o.y, off: p.off ?? .06 });   // 13/12: janela barricada (1 a 4 tábuas do jogo); p.off = lado das tábuas (+ = ladrilho da parede, - = o vizinho)
   }
+  for (const t of cena.telhados || []) await telhado(C, t, faltando);   // telhado 3D com a tábua do jogo (13/12)
   for (const v of cercas.values()) if (v.poste && (v.sempre || !(v.e && v.o && !v.n && !v.s) && !(v.n && v.s && !v.e && !v.o))) C.mourao(v.poste, v.x, v.z, { y: v.y });   // posteSempre (19/12): cerca cujo desenho do jogo não traz o mourão (arame farpado) ganha um em cada vértice
 
   for (const { o, c, anim } of usaveis) {
@@ -224,7 +266,7 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
     // posição livre (x, z com fração), altura sobre o piso (o.y) e giro livre nos 3 eixos (o.giro, graus; ordem Y, X, Z), como no montador da Sandbox
     const cx = o.x + (girado[0] - 1) / 2, cz = o.z + (girado[1] - 1) / 2, y = o.andar * TL.WALL_H + (o.y || 0);
     const [gx, gy, gz] = (o.giro || [0, 0, 0]).map(v => v * Math.PI / 180);
-    const por = (obj, frente) => { obj.position.set(cx, y, cz); obj.rotation.set(gx, frente + giro(o.rot) + gy, gz, 'YXZ'); obj.userData.uid = o.uid; C.G.add(obj); return obj; };   // uid (13/12): o episódio acha o objeto do mapa
+    const por = (obj, frente) => { obj.userData.item = o.item; if (o.escala) obj.scale.setScalar(o.escala); obj.position.set(cx, y, cz); obj.rotation.set(gx, frente + giro(o.rot) + gy, gz, 'YXZ'); obj.userData.uid = o.uid; C.G.add(obj); return obj; };   // uid (13/12): o episódio acha o objeto do mapa
     const movel = take && c.como === 'sprite' && await movel3d(c.sprite);
     if (movel) por(movel, 0);
     else if (c.como === 'sprite' && c.partes) {   // móvel de vários ladrilhos: cada parte no seu ladrilho, do lado que o giro pede
@@ -237,7 +279,7 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
       const m = C.obj(nome, cx, cz); m.position.y = y; m.userData.uid = o.uid; }   // uid (19/12): o episódio acha também o item desenhado (armadilha armada do EP57)
     else if (c.como === 'malha') { const g = new THREE.Group(); g.add(malha(c)); por(g, FRENTE.malha); }
     else if (c.como === 'iso') { const g = new THREE.Group(); g.add(PZ.objetoIso(c.nome)); por(g, FRENTE.malha); }
-    else if (c.como === 'codigo') { const antes = C.G.children.length; pecaDeCodigo(c.peca, C, cx, cz, CN, SETS, VG, { ...o, anim: o.anim || c.sprite, d3: !!take }); C.G.children.slice(antes).forEach(m => { m.position.y += y; if (o.escala) m.scale.multiplyScalar(o.escala); if (m.isGroup) m.rotation.y += giro(o.rot) + gy; m.userData.uid = o.uid; }); }
+    else if (c.como === 'codigo') { const antes = C.G.children.length; pecaDeCodigo(c.peca, C, cx, cz, CN, SETS, VG, { ...o, anim: o.anim || c.sprite, d3: !!take, placas: !!cena.placas2d }); C.G.children.slice(antes).forEach(m => { m.position.y += y; if (o.escala) m.scale.multiplyScalar(o.escala); if (m.isGroup) m.rotation.y += giro(o.rot) + gy; m.userData.uid = o.uid; }); }
     else if (c.como === 'roupa') { const g = new THREE.Group(), p = PZ.pecaDeRoupa(c.malha, c.tex); g.add(p); g.updateMatrixWorld(true); p.position.y = -new THREE.Box3().setFromObject(g, true).min.y; por(g, FRENTE.pessoa); }
     else if (c.como === 'porta') por(PZ.porta(c.chave), FRENTE.malha);
     else if (c.como === 'veiculo') por(PZ.vehicle(c.tipo, o.cor || 'vermelho', { ferrugem: o.ferrugem, dano1: o.dano1, dano2: o.dano2, semRodas: o.semRodas }), FRENTE.veiculo);   // 13/12: ferrugem, dano e rodas tiradas (pz.js)   // o.cor (13/12): pintura do carro na cena ('#rrggbb' ou faixa da PALETA_VEICULO)
