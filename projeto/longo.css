@@ -1,0 +1,21 @@
+/* vídeo longo 16:9 (1920×1080). Identidade "página do manual": painel à esquerda, número grande embaixo, mapa de capítulos. */
+html, body, #main { margin: 0; padding: 0; width: 1920px; height: 1080px; overflow: hidden; background: #0b0d12; }
+#main { position: relative; font-family: Inter, sans-serif; color: #efe5cf; }
+#gl, #folha { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+#folha { z-index: 20; opacity: 0; }
+#vinheta { position: absolute; inset: 0; z-index: 5; pointer-events: none; background: radial-gradient(70% 70% at 58% 48%, rgba(0,0,0,0) 62%, rgba(0,0,0,.42) 100%); }
+#painel { position: absolute; z-index: 10; left: 44px; top: 44px; width: 468px; box-sizing: border-box; padding: 26px 30px 22px; opacity: 0;
+  background: rgba(17, 15, 11, .82); border: 2px solid rgba(239, 229, 207, .34); border-left: 10px solid #e0263f; box-shadow: 0 18px 50px rgba(0,0,0,.45); }
+#painel .marca { font: 800 17px/1 Inter, sans-serif; letter-spacing: .34em; color: #b9ab8c; }
+#painel .cap { margin-top: 18px; font: 700 20px/1 Inter, sans-serif; letter-spacing: .18em; color: #8fe04a; }
+#painel .titulo { margin-top: 8px; font: 900 46px/1.02 Inter, sans-serif; letter-spacing: -.01em; }
+#painel .regua { margin: 18px 0 8px; height: 2px; background: rgba(239, 229, 207, .28); }
+#painel .linha { display: flex; align-items: center; gap: 18px; padding: 12px 0; border-bottom: 1px solid rgba(239, 229, 207, .12); }
+#painel .linha img { width: 58px; height: 58px; object-fit: contain; image-rendering: pixelated; flex: none; }
+#painel .linha .sem { width: 58px; flex: none; }
+#painel .linha .r { font: 800 17px/1.2 Inter, sans-serif; letter-spacing: .12em; color: #b9ab8c; }
+#painel .linha .v { margin-top: 5px; font: 800 29px/1.12 Inter, sans-serif; }
+#grande { position: absolute; z-index: 11; left: 560px; right: 0; bottom: 74px; text-align: center; opacity: 0; text-shadow: 0 6px 24px rgba(0,0,0,.85), 0 0 4px #000; }
+#grande .g { font: 900 128px/1 Inter, sans-serif; letter-spacing: -.02em; }
+#grande .s { margin-top: 8px; font: 800 34px/1.1 Inter, sans-serif; letter-spacing: .06em; color: #efe5cf; }
+#preto { position: absolute; inset: 0; z-index: 40; background: #000; opacity: 0; pointer-events: none; }

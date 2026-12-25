@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Manual Zomboid — O caminho da comida (vídeo longo 16:9)</title>
+<meta name="viewport" content="width=1920, height=1080">
+<link rel="stylesheet" href="./runtime/fonts.css"><link rel="stylesheet" href="./longo.css"></head>
+<body><div id="main" data-composition-id="main"><canvas id="gl" width="1920" height="1080"></canvas>
+<div id="vinheta"></div>
+<div id="painel"><div class="marca">MANUAL ZOMBOID</div><div class="cap" id="p-cap"></div><div class="titulo" id="p-tit"></div><div class="regua"></div><div id="p-linhas"></div></div>
+<div id="grande"><div class="g" id="g-val"></div><div class="s" id="g-sub"></div></div>
+<canvas id="folha" width="1920" height="1080"></canvas>
+<div id="preto"></div></div>
+<!-- o render espera esta promessa: precisa existir antes do módulo (que só roda depois dos imports com await) -->
+<script>window.__ready = new Promise(r => { window.__liberar = r; });</script>
+<script src="./longo-comida.cfg.js"></script>
+<script type="module" src="./longo-comida.js"></script></body></html>
