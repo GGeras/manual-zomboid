@@ -1,14 +1,15 @@
-// VÍDEO LONGO 16:9 — "O caminho da comida" (25/12, rascunho 2: 10 min, modais no padrão dos Shorts). Roteiro e fontes: roteiros/longo-comida.md.
+// VÍDEO LONGO 16:9 — "O caminho da comida" (25/12, rascunho 3: mundo 3D sem sprite isométrico, uma luz só, figurino por cena, mais ângulos). Roteiro e fontes: roteiros/longo-comida.md.
 // Não é compilação dos Shorts: cena nova, um mundo só (mapas da Sandbox), o mesmo personagem do canal, câmera de cinema (livre, engine.js),
 // painel "página do manual" e folhas 2D (mapa do caminho, distâncias das armadilhas, ciclo). Tudo é função pura do tempo.
-import { THREE, PZ, pose, scene, U, hemi, sun, S, frame, draw, livre, camP, W, H, cv } from './engine.js';
-import { montarSandbox, PISOS } from './cena.js';
-import { modoFP, fpCamera } from './tiles.js';
-import { sombras, umaLuz, luzDoDia, fazenda, patioAbate, borda, VEL } from './cenarios.js';
-import { texturaCeu } from './ceu.js';
+import { THREE, PZ, pose, scene, U, hemi, sun, S, frame, draw, livre, camP, W, H, cv, renderer } from './engine.js';
+import { sombras, umaLuz, fazenda, patioAbate, VEL } from './cenarios.js';
+import * as MUNDO from './longo-mundo.js';
+import { criaLook, criaAgua, criaVida } from './longo-look.js';
+import { vestidoCom } from './extra/zumbis.js';
 import { rain } from './sets.js';
 import { medidor } from './colisao.js';
-import { criaModais, COR } from './longo-modal.js';
+import { criaModais, quandoDito, COR } from './longo-modal.js';
+import { criaElenco, criaDiretor, atuar, roupaDe, viveBichos } from './longo-dir.js';
 
 const { clamp, lerp, face } = U, sm = t => { t = clamp(t); return t * t * (3 - 2 * t); };
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -22,19 +23,10 @@ window.__CUTS = T.map(t => Math.round(t * FPS));
 // ---------- mundo ----------
 [...scene.children].forEach(c => { if (!c.isLight) c.visible = false; });
 const CAT = Object.fromEntries((await ler('./catalogo/catalogo.json')).itens.map(i => [i.id, i]));
-await PZ.addClips('s_lootlow', 's_lootmid', 's_walk', 's_idle', 's_dig_trowel', 's_water_waterincan', 's_thumbsup', 's_emoteno', 's_emoteshrug', 's_emoteyes', 's_emotewavehi', 's_fishidle', 's_making', 's_forage');
+await PZ.addClips('s_lootlow', 's_lootmid', 's_walk', 's_idle', 's_dig_trowel', 's_water_waterincan', 's_thumbsup', 's_emoteno', 's_emoteshrug', 's_emoteyes', 's_emotewavehi', 's_making',
+  's_fishingidle', 's_fishingcast', 's_fishingpull_centre', 's_fishingstrike', 's_idlechopfood', 's_idlepour_cookingpot', 's_idlepour_bowl', 's_idlehammer_surface', 's_idlemaking_surface', 's_emotewipebrow', 's_emotewipehead', 's_petchicken', 's_dig_hoe', 's_idlerake', 's_water_gardenspray', 's_idlecrafttyinglow');
 const X = { horta: 500, lago: 700, floresta: 900, fazenda: 1100, patio: 1300 }, Z0 = 500, L = {};
-for (const nome of ['horta', 'lago', 'floresta', 'fazenda']) {
-  const c = await ler(`./assets/sandbox/${nome}.cena.json`); delete c.clima; c.camera = true;   // camera = montagem em 3D, para câmera livre (cena.js)
-  c.objetos = c.objetos.filter(o => !/^(personagem|zumbi)\./.test(o.item) && !(nome === 'floresta' && /^vegetacao/.test(o.item) && (Math.hypot(o.x - 21.3, o.z - 25) < 2.6 || Math.hypot(o.x - 21.2, o.z - 29.2) < 2.4)));   // mato tampava as iscas e os cogumelos
-  const sb = await montarSandbox(c, CAT, { x: X[nome], z: Z0 }); L[nome] = { sb, C: sb.C, G: sb.C.G, W: c.largura, H: c.profundidade };
-  const w = c.largura, h = c.profundidade;
-  sb.C.chao(PISOS.grama, -26, -26, w + 26, h + 26, { y: .006, encaixe: true, pula: (i, j) => i >= 0 && j >= 0 && i < w && j < h });   // grama até o horizonte
-  borda(sb.C, [-9, -9, w + 9, h + 9], { passo: 2.6, seed: 7 });
-}
-modoFP(true);
-{ const FZ = fazenda(X.patio, Z0), PA = patioAbate(FZ, { estrado: false }); if (FZ.C.show) FZ.C.show(); L.patio = { C: FZ.C, G: FZ.C.G, PA }; }
-const PA = L.patio.PA;
+const PA_FZ = fazenda(X.patio, Z0), PA = patioAbate(PA_FZ, { estrado: false }); PA_FZ.C.G.visible = false;   // só as posições do gancho (o cenário do pátio é o 3D abaixo)
 const P = (l, i, j, y = 0) => V(X[l] + .5 + i, y, Z0 + .5 + j);
 
 // ---------- itens do jogo ----------
@@ -43,7 +35,9 @@ const NOMES = ['potato_ground', 'potato_groundrotten', 'cabbage_ground', 'cabbag
   'gardenbasket_ground', 'bucket_ground', 'compostbag', 'worm_ground', 'hammer', 'plank', 'nails', 'fishingrod_modern', 'fishingline', 'fishingtackle', 'boxoffishinghooks',
   'trapbox', 'trapcage', 'trapsnare', 'trapstick', 'trapmouse', 'bread', 'twine', 'mushroomgeneric1', 'mushroomgeneric4', 'mushroomgeneric5', 'mushroomgeneric7', 'survivalmag1',
   'bowlsalad_ground', 'huntingknife', 'jarglass_ground', 'lidjar', 'vinegar', 'salt', 'waterbottlefull', 'jarfoodcabbage_ground', 'jarfoodcarrots_ground', 'jarfoodtomatoes_ground', 'jarfoodpotatoes_ground', 'jarfoodred_open', 'cabbageseedbag_ground',
-  'fertilizer_ground', 'egg', 'steak', 'steakcooked', 'steakburnt', 'stone', 'mushroomgeneric2', 'mushroomgeneric3', 'mushroomgeneric6', 'berryblue', 'berrygeneric1', 'hollyberries_ground', 'magazine'];
+  'fertilizer_ground', 'egg', 'steak', 'steakcooked', 'steakburnt', 'stone', 'mushroomgeneric2', 'mushroomgeneric3', 'mushroomgeneric6', 'berryblue', 'berrygeneric1', 'hollyberries_ground', 'magazine',
+  'strewberry', 'pumpkin_ground', 'corn_ground', 'greentent', 'bluetent', 'haybale_ground', 'largestone', 'largestone2', 'largestone3',
+  'cuttingboard_wood_ground', 'bones_ground', 'whetstone', 'sharpbone', 'fleshingtool', 'fleshing_tool_bone', 'bowlbraintan', 'bowlground', 'leatherstripsbundle', 'scissorsblunt', 'awl_leather', 'twine', 'rolledhide_large'];
 for (const cat of new Set(NOMES.map(n => IDX[n] && IDX[n].cat).filter(Boolean))) await PZ.addModelos((await import('./assets/pz/itens/' + cat + '.js')).default);
 await PZ.addModelos((await import('./assets/pz/armas_mao.js')).default);
 const TAMANHO = { potato_ground: .2, potato_groundrotten: .2, gardenbasket_ground: .62, cabbage_ground: .3, fishingrod_modern: 1.7, trapbox: .75, trapcage: .8, trapsnare: .6, trapstick: .65, trapmouse: .3, carrots_ground: .26, plank: .9, hammer: .34 };
@@ -60,10 +54,34 @@ function item(n, lado) {
 function poe(chave, n, l, i, j, o = {}) {
   const g = item(n, o.lado); g.position.copy(P(l, i, j, o.y ?? .02)); g.rotation.y = o.ry || 0; sombras(g); umaLuz(g); scene.add(g); g.visible = false; PROPS[chave] = g; return g;
 }
-const alturaDe = (l, sprite, i, j) => { const o = L[l].C.obj(sprite, i, j, { m3d: true }); L[l].G.updateMatrixWorld(true); caixaT.setFromObject(o); return caixaT.max.y; };
-const TOPO = { balcao: alturaDe('horta', 'fixtures_counters_01_13', 10, 4), bancada: alturaDe('horta', 'carpentry_02_54', 21, 26.4) };
-L.horta.C.G.children.slice(-2)[0].visible = false; const BANCADA = L.horta.C.G.children.slice(-1)[0];   // o balcão de medir sai; a bancada fica junto da horta
-const MATO = L.horta.C.placa('d_plants_1_17', 23.05, 26.9, { fz: .34 });
+// ---------- mundo 3D (longo-mundo.js): o desenho dos mapas da Sandbox montado sem nenhum sprite isométrico ----------
+await MUNDO.preparaMundo(THREE, PZ, item);
+const RUIM = { floresta: o => /^vegetacao/.test(o.item) && (Math.hypot(o.x - 21.3, o.z - 25) < 2.6 || Math.hypot(o.x - 21.2, o.z - 29.2) < 2.4) };   // mato tampava as iscas e os cogumelos
+const clareira = (cx, cz, r) => (x, z) => Math.hypot(x - cx, z - cz) < r;
+const SEM_MATA = { horta: () => false, lago: () => false, floresta: (x, z) => Math.hypot(x - 21, z - 26) < 7 || Math.hypot(x - 21, z - 29) < 6 || Math.hypot(x - 19.5, z - 23) < 6, fazenda: () => false };
+const patioCena = (() => {
+  const pisos = []; for (let i = 0; i < 28; i++) for (let j = 0; j < 26; j++) { const terra = i >= 7 && i <= 14 && j >= 8 && j <= 21; pisos.push({ x: i, z: j, andar: 0, tex: terra ? 'terra' : i >= 5 && i <= 17 && j >= 6 && j <= 23 ? 'tx_terra_grama_0' : 'grama' }); }
+  const paredes = []; for (let i = 5; i < 17; i++) paredes.push({ x: i, z: 6, lado: 'n', tex: 'tabua_vermelha', abertura: i === 7 || i === 14 ? 'janela' : undefined });
+  for (let j = 6; j < 22; j++) paredes.push({ x: 17, z: j, lado: 'o', tex: 'cerca_madeira' }); for (let j = 9; j < 22; j++) paredes.push({ x: 4, z: j, lado: 'o', tex: 'cerca_ripada' });
+  const o = (item, x, z, extra = {}) => ({ item, x, z, andar: 0, rot: 0, w: 1, d: 1, uid: item + x + z, ...extra });
+  const objetos = [...[12.3, 14.9, 17.5].map(z => o('movel.furniture_tables_high_01_12', 9.4, z - .5)), o('movel.crafted_05_76', 10.5, 13.1), o('movel.crafted_05_73', 10.5, 15.7), o('movel.crafted_05_74', 10.4, 18.2), o('movel.carpentry_02_116', 7.4, 9.2),
+    o('objeto.lenha_empilhada', 6.2, 7.2), o('vegetacao.vegetation_farm_01_10', 13.6, 7.0), o('vegetacao.vegetation_farm_01_8', 15.0, 7.4), o('movel.crafted_01_24', 7.0, 14.0), o('movel.carpentry_02_52', 15.4, 12.0), o('vegetacao.e_stumps_1', 14.6, 15.4), o('objeto.lantern_hurricane', 9.4, 11.8, { y: .8 }),
+    ...[[2, 4, 'yellowwood_jumbo'], [8, 2, 'americanlinden_xl'], [13, 3, 'virginiapine_jumbo'], [18, 4, 'dogwood_jumbo'], [21, 8, 'riverbirch_jumbo'], [2, 14, 'canadianhemlock_jumbo'], [20, 16, 'easternredbud_xl'], [3, 23, 'carolinasilverbell_jumbo'], [19, 23, 'americanlinden_jumbo']].map(([x, z, a]) => o('vegetacao.arvore_' + a, x, z)),
+    ...[[5.4, 7], [16.2, 7.2], [16.4, 18], [4.6, 21], [13.8, 21.6], [6, 17]].map(([x, z]) => o('vegetacao.f_bushes_1', x, z))];
+  return { largura: 28, profundidade: 26, pisos, paredes, objetos };
+})();
+for (const nome of ['horta', 'lago', 'floresta', 'fazenda', 'patio']) {
+  const c = nome === 'patio' ? patioCena : await ler(`./assets/sandbox/${nome}.cena.json`);
+  if (nome === 'horta') for (const p of c.paredes) if ((p.x === 12 && p.z === 2 && p.lado === 'n') || (p.x === 8 && p.lado === 'o' && (p.z === 4 || p.z === 6))) p.abertura = 'janela';
+  const m = await MUNDO.montaMapa(c, CAT, { fora: RUIM[nome], semMata: SEM_MATA[nome], semente: nome.length * 31 });
+  const O = nome === 'patio' ? { x: X.patio - 14, z: Z0 - 10 } : { x: X[nome], z: Z0 };
+  m.raiz.position.set(O.x, 0, O.z); m.solidos.position.set(O.x, 0, O.z); scene.add(m.raiz); m.solidos.updateMatrixWorld(true);
+  m.raiz.traverse(o => { if (o.isMesh && !o.isInstancedMesh && o !== m.ter.malha && !o.userData.semLuz) { o.castShadow = o.receiveShadow = true; } }); umaLuz(m.raiz);
+  const agua = criaAgua(m.ter, MUNDO.NIVEL_AGUA); if (agua) { m.raiz.add(agua.malha); agua.U.uOrig.value.set(O.x, O.z); }
+  L[nome] = { ...m, G: m.raiz, O, agua, W: c.largura, H: c.profundidade, cena: c };
+}
+// alturas do 3D (o tampo dos móveis de longo-mundo.js)
+const TOPO = { balcao: .955 };
 
 // horta: batata inteira × podre, cesta, composteira, bancada e balcão da cozinha
 poe('boa', 'potato_ground', 'horta', 22.3, 28.2); poe('podre', 'potato_groundrotten', 'horta', 22.95, 28.25, { ry: .8 });
@@ -73,7 +91,7 @@ for (let n = 0; n < 6; n++) poe('r' + n, 'cabbage_ground', 'horta', 21.3 + n * .
 const COMP = [18, 9];
 poe('p1', 'tomato_groundrotten', 'horta', 18.75, 9.7); poe('p2', 'potato_groundrotten', 'horta', 18.5, 9.95, { ry: 1 }); poe('p3', 'cabbage_groundrotten', 'horta', 18.95, 10.05, { ry: 2 });
 poe('obraT', 'plank', 'horta', 18.9, 9.9, { ry: .5 }); poe('obraT2', 'plank', 'horta', 19.0, 10.05, { ry: .7, y: .09 }); poe('obraM', 'hammer', 'horta', 18.45, 10.2, { ry: 2 }); poe('obraP', 'nails', 'horta', 19.3, 9.55);
-const TOPOC = alturaDe('horta', 'carpentry_02_117', COMP[0], COMP[1]); L.horta.C.G.children.slice(-1)[0].visible = false;
+const TOPOC = .53;   // o monte de dentro da composteira
 for (let n = 0; n < 5; n++) poe('w' + n, 'worm_ground', 'horta', 17.75 + n * .14, 9.1 + (n % 2) * .12, { y: TOPOC + .01, ry: n * 1.3, lado: .14 });
 poe('bk1', 'cabbage_ground', 'horta', 8.9, 2.05, { y: TOPO.balcao }); poe('bk2', 'tomato_ground', 'horta', 9.35, 2.1, { y: TOPO.balcao, lado: .16 }); poe('bk3', 'potato_ground', 'horta', 9.75, 2.05, { y: TOPO.balcao });
 poe('rec1', 'jarglass_ground', 'horta', 8.75, 2.1, { y: TOPO.balcao }); poe('rec2', 'lidjar', 'horta', 9.05, 2.15, { y: TOPO.balcao, lado: .11 }); poe('rec3', 'cabbage_ground', 'horta', 9.35, 2.05, { y: TOPO.balcao, lado: .24 });
@@ -83,7 +101,7 @@ poe('faca', 'huntingknife', 'horta', 10.3, 2.35, { y: TOPO.balcao + .01, ry: .9,
 poe('aberto', 'jarfoodred_open', 'horta', 10.25, 2.1, { y: TOPO.balcao, lado: .24 });
 
 // lago: píer — equipamento e boia
-poe('vara', 'fishingrod_modern', 'lago', 24.7, 28.6, { y: .06, ry: .5 }); poe('linha', 'fishingline', 'lago', 25.2, 28.85, { y: .06 }); poe('anzol', 'boxoffishinghooks', 'lago', 24.6, 29.1, { y: .06 }); poe('isca', 'worm_ground', 'lago', 25.05, 29.2, { y: .06, lado: .18 });
+poe('vara', 'fishingrod_modern', 'lago', 24.7, 28.6, { y: .012, ry: .5 }); poe('linha', 'fishingline', 'lago', 25.2, 28.85, { y: .012 }); poe('anzol', 'boxoffishinghooks', 'lago', 24.6, 29.1, { y: .012 }); poe('isca', 'worm_ground', 'lago', 25.05, 29.2, { y: .012, lado: .18 });
 
 // floresta: clareira das armadilhas (perto de 30,34), cogumelos
 const AR = { i: 20.6, j: 24.6 };
@@ -93,14 +111,14 @@ poe('haste', 'twine', 'floresta', AR.i + .55, AR.j + .45, { lado: .2 });
 poe('cen', 'carrots_ground', 'floresta', AR.i + .55, AR.j + .35); poe('rep', 'cabbage_ground', 'floresta', AR.i + .75, AR.j + .5, { lado: .24 }); poe('bat', 'potato_ground', 'floresta', AR.i + .25, AR.j + .55);
 poe('pao', 'bread', 'floresta', AR.i + .5, AR.j + .5, { lado: .26 }); poe('minhoca', 'worm_ground', 'floresta', AR.i + .15, AR.j + .5, { lado: .18 });
 for (const [k, n, di, dj] of [['c1', 'mushroomgeneric1', 0, 0], ['c4', 'mushroomgeneric4', .3, -.18], ['c5', 'mushroomgeneric5', -.25, .16], ['c7', 'mushroomgeneric7', .12, .34]]) poe(k, n, 'floresta', 20.6 + di, 28.6 + dj, { lado: .2 });
-const TMESA = alturaDe('floresta', 'carpentry_01_24', 24.6, 27.4); const MESAF = L.floresta.C.G.children.slice(-1)[0];
+const TMESA = .78;
 poe('rev', 'survivalmag1', 'floresta', 24.45, 27.4, { y: TMESA, lado: .42, ry: .4 }); poe('tig', 'bowlsalad_ground', 'floresta', 24.85, 27.45, { y: TMESA, lado: .34 }); poe('ctig', 'mushroomgeneric1', 'floresta', 24.85, 27.45, { y: TMESA + .05, lado: .16 });
 
 // cenas do rascunho 2
 poe('adubo', 'fertilizer_ground', 'horta', 27.6, 24.1, { lado: .4 });
 poe('saco', 'compostbag', 'horta', 18.75, 10.0, { lado: .45, ry: .6 });
 poe('g2', 'trapstick', 'floresta', AR.i - 1.3, AR.j + .1);
-poe('q1', 'plank', 'floresta', AR.i - .05, AR.j + .05, { ry: .4 }); poe('q2', 'plank', 'floresta', AR.i + .2, AR.j + .2, { ry: 1.9, y: .07 }); poe('q3', 'nails', 'floresta', AR.i + .35, AR.j - .05);
+poe('q1', 'plank', 'floresta', AR.i - .14, AR.j - .04, { ry: .35 }); poe('q2', 'plank', 'floresta', AR.i + .34, AR.j + .12, { ry: .52 }); poe('q3', 'nails', 'floresta', AR.i + .35, AR.j - .05);
 for (const [k, n, di, dj] of [['c2', 'mushroomgeneric2', -.34, -.14], ['c3', 'mushroomgeneric3', -.02, -.36], ['c6', 'mushroomgeneric6', .42, .14]]) poe(k, n, 'floresta', 20.6 + di, 28.6 + dj, { lado: .2 });
 for (const [k, n, di, dj] of [['fr1', 'berryblue', -.3, 0], ['fr2', 'berrygeneric1', -.08, .16], ['fr3', 'berryblue', -.16, -.18], ['az1', 'hollyberries_ground', .22, 0], ['az2', 'hollyberries_ground', .34, .2]]) poe(k, n, 'floresta', 20.6 + di, 28.7 + dj, { lado: .16 });
 poe('ovo1', 'egg', 'fazenda', 39.65, 28.25, { lado: .14 });
@@ -113,37 +131,61 @@ poe('bife', 'steakcooked', 'horta', 10.3, 2.1, { y: TOPO.balcao, lado: .28 }); p
 poe('pk1', 'cabbage_groundrotten', 'horta', 8.9, 2.05, { y: TOPO.balcao, lado: .26 }); poe('pk2', 'tomato_groundrotten', 'horta', 9.35, 2.1, { y: TOPO.balcao, lado: .16 }); poe('pk3', 'potato_groundrotten', 'horta', 9.75, 2.05, { y: TOPO.balcao });
 poe('revK', 'magazine', 'horta', 10.15, 2.15, { y: TOPO.balcao, lado: .36, ry: .5 });
 
-// pátio: vaca no gancho (método de patioAbate) e faca
+// pátio: vaca no gancho (pose e altura do método de patioAbate), gancho 3D e a carcaça no chão
 const VACA_G = PZ.animalPZ('A_cow', 1.94 * .74), VACA_C = PZ.animalPZ('A_cow', 1.94 * .74);
 [VACA_G, VACA_C].forEach(v => { sombras(v); umaLuz(v); scene.add(v); v.visible = false; });
 PA.pendura(VACA_G);
 PA.assenta(VACA_C, { x: PA.ST.gancho.x + 2.2, z: PA.ST.gancho.z + .4 }, .7, 'cow_dead', .03, PA.ESC_VACA);
 PROPS.vacaG = VACA_G; PROPS.vacaC = VACA_C;
+{ const b = new THREE.Box3().setFromObject(VACA_G, true), c = b.getCenter(new THREE.Vector3()), g = MUNDO.gancho(c.x - L.patio.O.x, c.z - L.patio.O.z, b.max.y + .12, Math.max(.95, (b.max.x - b.min.x) / 2 + .42));
+  g.userData.uid = 'gancho'; umaLuz(g); L.patio.raiz.add(g); const k = g.clone(); L.patio.solidos.add(k); L.patio.solidos.updateMatrixWorld(true); }
 
-// bichos ao vivo
-const bicho = (chave, anim, l, i, j, ry, esc = 1) => { const o = PZ.animalPZ(chave, 1.94 * esc); o.position.copy(P(l, i, j)); o.rotation.y = ry; sombras(o); umaLuz(o); scene.add(o); o.visible = false; PROPS['a_' + anim + i] = o; return { o, anim }; };
-const COELHO = bicho('A_rabbit', 'rabbit_idle', 'floresta', AR.i + 1.3, AR.j + 1.1, -2.2);
+// bichos da decupagem (o coelho anda, para e foge)
+const COELHO = (() => { const o = PZ.animalPZ('A_rabbit', 1.94); sombras(o); umaLuz(o); scene.add(o); o.visible = false; PROPS.coelho = o; return o; })();
 
-// ---------- o personagem (o do canal, sempre o mesmo) ----------
-const HOMEM = PZ.humanPZ({ ...PZ.SOBREVIVENTE, bat: false }, scene); sombras(HOMEM.g); HOMEM.g.visible = false;
-const MAO = {};
-const naMao = (k, obj) => { PZ.attach(HOMEM, 'Bip01_Prop1', obj); obj.visible = false; MAO[k] = obj; return obj; };
-naMao('pa', PZ.propMesh('w_trowel')); naMao('regador', PZ.propMesh('w_wateringcan'));
-const naMaoItem = (k, n, lado) => { const g = item(n, lado); g.children[0].position.set(0, 0, 0); const h = new THREE.Group(); h.add(g); g.scale.setScalar(1 / 1.94); return naMao(k, h); };
-naMaoItem('sementes', 'cabbageseedbag_ground', .2); naMaoItem('batata', 'potato_ground', .16); naMaoItem('faca', 'huntingknife', .3); naMaoItem('cogu', 'mushroomgeneric1', .14); naMaoItem('cenoura', 'carrots_ground', .24);
-{ const r = PZ.propMesh('fishingrod_modern'); r.position.set(.0655, -.0649, -.0605); r.quaternion.set(.2025, .1487, .525, .8132); naMao('vara', r); }   // encaixe medido no EP49
-for (const g of Object.values(MAO)) { sombras(g); umaLuz(g); }
-for (const l of Object.values(L)) { sombras(l.G); umaLuz(l.G); }
+// enfeites da cozinha e a mesa do acampamento (a revista e a salada ficam em cima dela)
+MUNDO.decoraCozinha(L.horta.raiz);
+{ const g = MUNDO.mesaRustica(25.15, 27.93); umaLuz(g); L.floresta.raiz.add(g); }
+
+// mato no quadrado plantado (3D)
+const MATO = MUNDO.mato(23.05, 27.0); umaLuz(MATO); L.horta.raiz.add(MATO); MATO.visible = false;
+
+// vegetação rasteira viva nos quatro mapas, com clareira em volta de tudo que a câmera precisa mostrar
+{ const zonas = {}; for (const [k, o] of Object.entries(PROPS)) { if (!o.position.x) continue; const l = Object.keys(X).find(n => Math.abs(o.position.x - L[n].O.x - L[n].W / 2) <= L[n].W / 2 && Math.abs(o.position.x - X[n]) < 100); if (l) (zonas[l] ??= []).push([o.position.x - L[l].O.x, o.position.z - L[l].O.z, /vaca/.test(k) ? 1.6 : .34]); }
+  zonas.floresta?.push([25.15, 27.93, .9], [21.2, 25.2, 1.9], [20.6, 28.6, .9], [19.4, 22.4, 2.2], [20.4, 23.2, 1.3]);
+  zonas.lago?.push([26.3, 29.35, 1.0], [24.9, 28.9, .9], [16, 17.7, .8]);
+  zonas.patio?.push([11.5, 12, 4.2]);
+  for (const [n, m] of Object.entries(L)) { const z = zonas[n] || [], livre = (x, y, r) => m.livre(x, y, r) && !z.some(q => Math.hypot(x - q[0], y - q[1]) < q[2] + r);
+    MUNDO.capinzal(m.ter, m.veg, livre, { semente: n.length * 7 }); MUNDO.floresSoltas(m.ter, m.veg, livre, n === 'patio' ? 260 : 620, n.length); if (m.ter.temAgua) MUNDO.margemViva(m.ter, m.veg, { livre }); } }
+
+// ---------- o personagem (o do canal, sempre o mesmo rosto; a roupa muda com o cenário) ----------
+const monta = h => {
+  const mao = {}, naMao = (k, obj) => { PZ.attach(h, 'Bip01_Prop1', obj); obj.visible = false; mao[k] = obj; return obj; };
+  const naMaoItem = (k, n, lado) => { const g = item(n, lado); g.children[0].position.set(0, 0, 0); const c = new THREE.Group(); c.add(g); g.scale.setScalar(1 / 1.94); return naMao(k, c); };
+  naMao('pa', PZ.propMesh('w_trowel')); naMao('regador', PZ.propMesh('w_wateringcan'));
+  naMaoItem('sementes', 'cabbageseedbag_ground', .2); naMaoItem('batata', 'potato_ground', .16); naMaoItem('faca', 'huntingknife', .3); naMaoItem('cogu', 'mushroomgeneric1', .14); naMaoItem('cenoura', 'carrots_ground', .24); naMaoItem('martelo', 'hammer', .32);
+  { const r = PZ.propMesh('fishingrod_modern'); r.position.set(.0655, -.0649, -.0605); r.quaternion.set(.2025, .1487, .525, .8132); naMao('vara', r); }   // encaixe medido no EP49
+  return mao;
+};
+for (const l of Object.values(L)) sombras(l.G);
 sombras(S.g); S.g.visible = false;
 
-// boia e linha de pesca
+// boia, linha de pesca e anel de destaque do item que a fala cita
 const BOIA = (() => { const g = new THREE.Group(); const c = new THREE.Mesh(new THREE.SphereGeometry(.075, 12, 10), new THREE.MeshLambertMaterial({ color: '#d8362a' })); const b = new THREE.Mesh(new THREE.SphereGeometry(.06, 12, 8), new THREE.MeshLambertMaterial({ color: '#f2eee2' })); b.position.y = .06; g.add(c, b); scene.add(g); g.visible = false; return g; })();
+const LINHA = (() => { const geo = new THREE.BufferGeometry().setFromPoints(Array.from({ length: 16 }, () => new THREE.Vector3())); const l = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: '#e9eef0', transparent: true, opacity: .75 })); l.frustumCulled = false; scene.add(l); l.visible = false; return l; })();
+const ANEL = (() => {   // marcador de item: aro fino, brilho e quatro traços girando (no chão, não um disco chapado)
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256; const x = cv.getContext('2d');
+  const halo = x.createRadialGradient(128, 128, 70, 128, 128, 128); halo.addColorStop(0, 'rgba(255,216,106,0)'); halo.addColorStop(.62, 'rgba(255,216,106,.3)'); halo.addColorStop(1, 'rgba(255,216,106,0)'); x.fillStyle = halo; x.fillRect(0, 0, 256, 256);
+  x.strokeStyle = '#ffe9a8'; x.lineCap = 'round'; x.lineWidth = 4; x.beginPath(); x.arc(128, 128, 96, 0, 7); x.stroke();
+  x.lineWidth = 9; for (let i = 0; i < 4; i++) { x.beginPath(); x.arc(128, 128, 112, i * Math.PI / 2 + .25, i * Math.PI / 2 + 1.05); x.stroke(); }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color(1.35, 1.35, 1.35), transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.userData.semLuz = true; scene.add(m); return m; })();
 
-// ---------- luz e céu ----------
-const LUZ = luzDoDia({ metade: 22 });
-const CEU = Object.fromEntries(['dia-limpo', 'dia-nublado', 'chuva', 'entardecer', 'amanhecer', 'noite-lua'].map(id => [id, texturaCeu(THREE, id, { largura: 2048 })]));
-const NEVOA = { 'dia-limpo': '#a9bcc4', 'dia-nublado': '#9aa3a8', chuva: '#6f7a84', entardecer: '#c08a66', amanhecer: '#c9a58c', 'noite-lua': '#1c2740' };
+// ---------- luz e céu (longo-look.js: uma luz só para tudo) ----------
+const LOOK = criaLook({ THREE, renderer, scene, camera: camP, W, H, hemi, sun });
+const VIDA = criaVida(scene);
 
+let HOMEM = null;
 // ---------- atores: (segundos na tomada, duração) -> posição e clipe ----------
 const PV = (l, a) => P(l, a[0], a[1]);
 const RY = (de, para) => face(de.x, de.z, para.x, para.z);
@@ -242,7 +284,7 @@ const TOM = [
   { l: 'floresta', h: 13.4, c: [[24, 52, 2.1], [48, 44, 1.6]], al: [[24.55, TMESA, 27.4]], p: ['rev'], n: [['Item_Book', 'PROFISSÃO', 'Guarda Florestal', Vd, .1], ['Item_Magazine', 'REVISTA', 'Sobrevivência na Natureza', Vd, .55]] },
   { l: 'floresta', h: 13.8, a: fica([24.85, 28.3], [24.85, 27.45], 's_lootmid'), c: [[112, 40, 2.6], [86, 46, 2.0]], al: [[24.85, TMESA, 27.45]], p: ['tig', 'ctig'], n: [['Item_MushroomDeathCap', 'NO PRATO', 'O veneno passa inteiro', R, .4]] },
   { l: 'floresta', h: 14, a: fica([20.3, 22.3], [19, 22], 's_lootlow', { mao: 'cogu' }), c: [[64, 24, 3.6], [38, 22, 2.8]], al: ['a', .5], n: [['Item_MushroomButton', 'COZINHAR', 'Não tira o veneno', R, .3]] },
-  { l: 'floresta', h: 14.4, c: [[30, 42, 2.4], [54, 36, 1.9]], al: [[20.6, .08, 28.7]], p: ['fr1', 'fr2', 'fr3', 'az1', 'az2'], n: [['Item_BerryBlue', 'SEM HERBALISTA', 'Fruto Desconhecido', B, .2], ['Item_BerryGeneric1', 'AZEVINHO', 'Sempre com veneno', R, .65]] },
+  { l: 'floresta', h: 14.4, c: [[30, 40, 1.55], [54, 34, 1.2]], al: [[20.6, .08, 28.7]], p: ['fr1', 'fr2', 'fr3', 'az1', 'az2'], n: [['Item_BerryBlue', 'SEM HERBALISTA', 'Fruto Desconhecido', B, .2], ['Item_BerryGeneric1', 'AZEVINHO', 'Sempre com veneno', R, .65]] },
   // 6 — o curral
   { l: 'fazenda', h: 9, a: vai([19.6, 24], [18, 26], { clip: 's_idle', olha: [9, 25] }), c: [[36, 36, 30], [50, 24, 14]], al: [[14, 0, 26], [16, .4, 26]] },
   { l: 'fazenda', h: 10, c: [[20, 22, 6], [44, 20, 4.6]], al: [[10.6, .6, 25.5]], g: ['8× MAIS LENTO', 'CRESCIMENTO EM CERCADO PEQUENO', R, .5] },
@@ -251,7 +293,7 @@ const TOM = [
   { l: 'fazenda', h: 8.4, a: fica([8.2, 22.3], [8, 21], 's_lootmid'), c: [[30, 30, 5.6], [8, 26, 4.4]], al: [[7.6, .5, 21.8]], n: [['Item_CabbageRotten', 'COMIDA PODRE', 'O bicho não come', R, .2], ['Item_Bucket_Water', 'SEM COMIDA OU ÁGUA', 'Perde vida até morrer', R, .65]] },
   { l: 'fazenda', h: 7.5, ceu: 'amanhecer', a: fica([10.55, 24.45], [9.4, 23.95], 's_lootmid'), c: [[40, 24, 5], [22, 20, 3.8]], al: [[9.6, .7, 24.2]], n: [['Item_Bucket_Milk', 'LEITE', 'Só vaca e ovelha', B, .4]] },
   { l: 'fazenda', h: 16, c: [[46, 44, 5.4], [24, 38, 4]], al: [[26.2, .2, 40.2]], g: ['5 A 10', 'FILHOTES POR CRIA DA PORCA', Vd, .45] },
-  { l: 'fazenda', h: 10, a: fica([10.6, 22.8], [9.2, 24], 's_emoteshrug'), c: [[70, 20, 6], [96, 22, 4.8]], al: [[10, .8, 23.4]], n: [['Item_Bucket_Milk', 'LEITE', 'Só depois de emprenhar', B, .2], ['Item_Bucket_Milk', 'SEM ORDENHAR', 'A vaca seca', R, .7]] },
+  { l: 'fazenda', h: 10, a: fica([10.6, 22.8], [9.2, 24], 's_emoteshrug'), c: [[70, 24, 6.4], [96, 26, 5.4]], al: [[10.2, .35, 23.4]], n: [['Item_Bucket_Milk', 'LEITE', 'Só depois de emprenhar', B, .2], ['Item_Bucket_Milk', 'SEM ORDENHAR', 'A vaca seca', R, .7]] },
   { l: 'fazenda', h: 11, a: fica([38.8, 28.4], [40.5, 28], 's_lootlow'), c: [[50, 30, 5], [28, 26, 3.8]], al: [[39.6, .3, 28.3]], p: ['ovo1'], n: [['Item_Egg', 'GALINHA', '1 ovo por dia', Vd, .2], ['Item_Egg', 'SEM GALO', 'Bota do mesmo jeito', B, .65]] },
   { l: 'fazenda', h: 11.4, c: [[-30, 22, 6], [-6, 20, 4.6]], al: [[39.6, .3, 30]], g: ['14 DIAS', 'UM CRUZAMENTO FECUNDA OS OVOS', Vd, .5, 'Item_Egg'], n: [['Item_Egg', 'PARA TER PINTINHO', 'Precisa de galo', A, .2]] },
   { l: 'fazenda', h: 12, c: [[70, 34, 4.4], [48, 40, 3.4]], al: [[40.8, .1, 30.1]], g: ['21 DIAS', 'E NASCE O PINTINHO', Vd, .55, 'Item_Egg'], n: [['Item_Egg', 'OVO FECUNDADO', 'Choca sozinho', Vd, .2]] },
@@ -310,20 +352,34 @@ const fimDe = k => k + 1 < T.length ? T[k + 1] : END;
 const durDe = k => fimDe(k) - T[k];
 const icone = n => { if (!ICONES.has(n)) console.error('longo: sem ícone', n); return n; };
 const CAP_IC = ['Item_Cabbage', 'Item_Potato', 'Item_Compost', 'Item_FishingRod', 'Item_TrapBox', 'Item_MushroomButton', 'Item_Egg', 'Item_HuntingKnife', 'Item_Pot', 'Item_GlassJar', 'Item_Cabbage'].map(icone);
-const notas = []; TOM.forEach((t, k) => (t.n || []).forEach(([ic, r, v, cor, m, barra]) => notas.push({ cap: CAPS[k], em: T[k] + m * Math.max(1, durDe(k) - .6), ic: icone(ic), r, v, cor, barra })));
+// a voz medida (longo-palavras.py): a dica entra na palavra que a narração diz e a modal reage ao volume da fala
+const VOZ = await ler('./longo-comida.voz.json');
+const voz = t => (VOZ.env[Math.max(0, Math.round(t * VOZ.fps))] || 0) / 99;
+const QUANDO = [], QUANDO_G = [], notas = [];
+TOM.forEach((t, k) => { const dur = durDe(k), fala = VOZ.palavras[k]; let antes = -1;
+  QUANDO[k] = (t.n || []).map(([ic, r, v, cor, m, barra]) => {
+    const dito = quandoDito(fala, [v, r], antes + .4);
+    let em = dito != null ? Math.max(T[k] + .12, dito - .18) : T[k] + m * Math.max(1, dur - .6);
+    em = Math.min(Math.max(em, antes + .5), T[k] + Math.max(.2, dur - .9)); antes = em;
+    notas.push({ cap: CAPS[k], em, ic: icone(ic), r, v, cor, barra, fala });
+    return em - T[k];
+  });
+  if (t.g) { const dito = quandoDito(fala, [t.g[0], t.g[1]]); QUANDO_G[k] = dito != null && dito - T[k] < dur - 1.2 ? Math.max(.1, dito - T[k] - .2) : t.g[3] * dur; }
+});
 notas.sort((a, b) => a.em - b.em);
+notas.forEach((n, i) => { const p = notas[i + 1]; n.ate = p && p.cap === n.cap ? p.em : fimDe(CAPS.lastIndexOf(n.cap)); });
 const capIni = []; CAPS.forEach((c, k) => { if (capIni[c] === undefined) capIni[c] = k; });
 const temPainel = c => notas.some(n => n.cap === c);
-const MOD = criaModais({ painel: $('painel'), grande: $('grande'), caps: CAP_NOME.map((nome, c) => ({ nome, icone: CAP_IC[c] })), notas });
+const MOD = criaModais({ painel: $('painel'), grande: $('grande'), caps: CAP_NOME.map((nome, c) => ({ nome, icone: CAP_IC[c] })), notas, voz });
 function painel(k, t) {
   const c = CAPS[k], t0 = T[capIni[c]] + 3.2, fim = fimDe(CAPS.lastIndexOf(c)), folha = TOM[k].folha;
   const op = !folha && temPainel(c) && notas.some(n => n.cap === c && t >= n.em) ? sm((t - t0) / .25) * (1 - sm((t - (fim - .4)) / .35)) : 0;
-  MOD.painel({ t, cap: c, op, t0, prog: (t - T[capIni[c]]) / (fim - T[capIni[c]]) });
+  MOD.painel({ t, cap: c, op, t0 });
 }
 function grande(k, s, some) {
   const g = TOM[k].g; if (!g) { MOD.grande({ g: null }); return; }
-  const [v, sub, cor, m, ic] = g, d = s - m * durDe(k), a = sm(d / .18) * (1 - sm((s - durDe(k) + .18) / .18));
-  MOD.grande({ g: [v, sub, cor, icone(ic || CAP_IC[CAPS[k]])], a: some ? 0 : a, d, comPainel: !!CAPS[k] });
+  const [v, sub, cor, , ic] = g, d = s - QUANDO_G[k], a = sm(d / .18) * (1 - sm((s - durDe(k) + .18) / .18));
+  MOD.grande({ g: [v, sub, cor, icone(ic || CAP_IC[CAPS[k]])], a: some ? 0 : a, d, t: T[k] + s, comPainel: !!CAPS[k] });
 }
 
 // ---------- folhas 2D ----------
@@ -388,47 +444,113 @@ function folhas(k, s, t) {
   else if (tm.folha === 'aneis') { aneis(clamp(s / (dur * .9))); op = sm(s / .25) * (1 - sm((s - dur + .25) / .25)); }
   else if (tm.folha === 'ciclo') { ciclo(tm.passo, sm(s / Math.min(1.4, dur * .6))); op = (tm.passo === 0 ? sm(s / .35) : 1) * (TOM[k + 1]?.folha === 'ciclo' ? 1 : 1 - sm((s - dur + .4) / .4)); }
   else if (c >= 1 && c <= NOS.length && k === capIni[c] && s < 3.2) { mapa(c - 1, clamp(s / 2.4), CAP_NOME[c], 'CAPÍTULO ' + c); op = sm(s / .2) * (1 - sm((s - 2.7) / .5)); }
-  folha.style.opacity = op; return op;
+  // a página é um cartão sobre o mundo (que continua vivo em volta), não uma tela parada
+  const chega = tm.folha === 'ciclo' && tm.passo ? 1 : sm(s / .6);
+  folha.style.opacity = op; folha.style.transform = `translateY(${Math.sin((T[k] + s) * 1.1) * 4 + (1 - chega) * 30}px) scale(${.8 + .06 * (1 - chega)}) rotate(${(1 - chega) * -1.4}deg)`; return op;
 }
 
-// ---------- câmera ----------
-const D2R = Math.PI / 180;
-function camera(l, alvo, az, el, dist, desloca) {
-  const a = az * D2R, e = el * D2R, olho = V(alvo.x + dist * Math.cos(e) * Math.sin(a), alvo.y + dist * Math.sin(e), alvo.z + dist * Math.cos(e) * Math.cos(a));
-  if (desloca > 1) camP.setViewOffset(W, H, -desloca, 0, W, H); else camP.clearViewOffset();
-  livre(olho, alvo, 36); fpCamera(camP);
-  sun.target.position.copy(alvo); sun.target.updateMatrixWorld(); LUZ.sol();
+// ---------- direção: figurino, rotina e câmera (longo-dir.js) ----------
+const ELENCO = await criaElenco({ PZ, scene, vestidoCom, sombras, umaLuz, monta, usadas: [...new Set(TOM.filter(t => t.a).map(t => roupaDe(t, CAPS[TOM.indexOf(t)])))] });
+const DIR = criaDiretor({ THREE, L, P, TOM, V, durDe });
+const gancho = (tm, k) => tm.n?.length ? QUANDO[k][0] / durDe(k) : tm.g ? QUANDO_G[k] / durDe(k) : .35;
+
+// quando cada item entra em cena (cai no lugar quando a fala chega nele); só os que não estavam na tomada anterior
+const lista = (tm, u) => (typeof tm.p === 'function' ? tm.p(u) : tm.p) || [];
+const ENTRA = TOM.map((tm, k) => {
+  const r = {}, antes = k && TOM[k - 1].l === tm.l && !TOM[k - 1].folha ? lista(TOM[k - 1], 1) : [], dur = durDe(k);
+  if (typeof tm.p === 'function') { for (let u = 0; u <= 1; u += .02) for (const n of tm.p(u)) if (r[n] === undefined && !antes.includes(n)) r[n] = u * dur; }
+  else { const novos = (tm.p || []).filter(n => !antes.includes(n)), umPorNota = tm.n && tm.n.length === novos.length && novos.length > 1;
+    novos.forEach((n, i) => { r[n] = umPorNota && i ? QUANDO[k][i] - .12 : .03 + i * .09; }); }
+  return r;
+});
+const volta = x => { const c = 1.9; x = clamp(x) - 1; return 1 + (c + 1) * x * x * x + c * x * x; };   // passa um pouco e assenta
+const BASE = new Map(); for (const o of Object.values(PROPS)) BASE.set(o, { y: o.position.y, s: o.scale.x });
+function itens(k, s, u) {
+  const tm = TOM[k], vis = lista(tm, u);
+  ANEL.visible = false;
+  for (const n of vis) { const o = PROPS[n]; if (!o || n === 'vacaG' || n === 'vacaC') { if (o) o.visible = true; continue; }
+    const b = BASE.get(o), e = ENTRA[k][n], d = e === undefined ? 9 : s - e; o.visible = d > 0; if (!o.visible) continue;
+    o.scale.setScalar(b.s * Math.max(.001, volta(d / .42))); o.position.y = b.y + (1 - clamp(d / .34)) ** 2 * .24; }
+  // anel de destaque: um item por linha do painel
+  if (Array.isArray(tm.p) && tm.n) { const alvos = tm.n.length === tm.p.length ? tm.p : tm.p.length === 1 ? [tm.p[0]] : null; if (!alvos) return;
+    let i = -1; tm.n.forEach((n, j) => { if (s >= QUANDO[k][j]) i = j; }); if (i < 0) return;
+    const o = PROPS[alvos[Math.min(i, alvos.length - 1)]]; if (!o || !o.visible || /vaca/.test(alvos[0])) return;
+    const d = s - QUANDO[k][i], r = .19 + .025 * Math.sin(s * 5);
+    ANEL.visible = true; ANEL.position.set(o.position.x, BASE.get(o).y + .006, o.position.z); ANEL.scale.setScalar(r * (1 + (1 - sm(d / .3)) * .9)); ANEL.material.opacity = .95 * sm(d / .2); ANEL.rotation.z = s * 1.5; }
 }
-const alvoDe = (l, q, ator) => q[0] === 'a' ? V(ator.p.x, q[1], ator.p.z) : P(l, q[0], q[2], q[1]);
+
+// vara -> boia
+const PONTA = new Map(), pT = new THREE.Vector3();
+function linhaDe(vara, boia, t) {
+  if (!PONTA.has(vara)) { let melhor = null, d = -1; vara.updateMatrixWorld(true); const inv = vara.matrixWorld.clone().invert();
+    vara.traverse(m => { if (!m.isMesh) return; const p = m.geometry.attributes.position, M2 = inv.clone().multiply(m.matrixWorld); for (let i = 0; i < p.count; i++) { const q = new THREE.Vector3().fromBufferAttribute(p, i).applyMatrix4(M2), l = q.length(); if (l > d) { d = l; melhor = q; } } });
+    PONTA.set(vara, melhor); }
+  pT.copy(PONTA.get(vara)); vara.localToWorld(pT);
+  const P2 = LINHA.geometry.attributes.position; for (let i = 0; i < 16; i++) { const f = i / 15; P2.setXYZ(i, lerp(pT.x, boia.x, f), lerp(pT.y, boia.y + .06, f) - Math.sin(Math.PI * f) * .22, lerp(pT.z, boia.z, f)); }
+  P2.needsUpdate = true; LINHA.visible = true;
+}
+
+// coelho: chega à isca, fica, ou foge de quem está perto
+function coelho(tm, k, s, u, f) {
+  const l = tm.l, dur = durDe(k); COELHO.visible = true;
+  let de = [AR.i + 2.3, AR.j + 1.7], ate = [AR.i + 1.05, AR.j + .72], t0 = 0, t1 = Math.min(2.4, dur * .6), clip = 'rabbit_idle';
+  if (tm.a) { de = [AR.i + .8, AR.j + .9]; ate = [AR.i + 3.6, AR.j + 2.4]; t0 = dur * .45; t1 = t0 + 1.6; }
+  if ((tm.p || []).includes?.('gaiola')) { de = ate = [AR.i + 1.0, AR.j - .1]; }
+  const q = clamp((s - t0) / (t1 - t0)), x = lerp(de[0], ate[0], q), z = lerp(de[1], ate[1], q), anda = q > 0 && q < 1 && de !== ate;
+  COELHO.position.copy(P(l, x, z, 0)); COELHO.rotation.y = de === ate ? -2.2 + Math.sin(s * .9) * .5 : Math.atan2(ate[0] - de[0], ate[1] - de[1]) + (anda ? 0 : (tm.a ? 0 : Math.sin(s * 1.1) * .25));
+  if (anda && PZ.MODELS.clips.rabbit_walk) clip = tm.a && PZ.MODELS.clips.rabbit_run ? 'rabbit_run' : 'rabbit_walk'; else if (PZ.MODELS.clips.rabbit_eat && !tm.a && q >= 1) clip = 'rabbit_eat';
+  PZ.animalClip(COELHO, clip, f * .8, true);
+}
 
 // ---------- quadro ----------
+// o ciclo final: [mapa, i, j, distância, rumo, altura, itens em cena] de cada passo (o fundo vivo da página)
+const VOLTA = [['horta', 25, 25, 15, 30, 32], ['floresta', 21.2, 25.2, 4.6, 36, 28, ['caixa', 'cen']], ['horta', 18.3, 9.4, 4.6, 34, 28, ['p1', 'p2', 'p3']], ['lago', 24, 28, 13, 46, 24], ['horta', 24, 22, 9, 130, 26], ['horta', 9.6, 2.3, 3.1, 4, 22, ['j0', 'j1', 'j2', 'j3']]];
+const alturaCab = c => /lootlow|sit/.test(c) ? .95 : /lootmid|dig|water|making/.test(c) ? 1.3 : 1.52;
+let desloca = 0;
 function cenario(k, s, t) {
-  const tm = TOM[k], dur = durDe(k), u = clamp(s / dur), f = Math.round(t * FPS), l = tm.l;
-  frame(f); S.g.visible = false;
+  const tm = TOM[k], dur = durDe(k), u = clamp(s / dur), f = Math.round(t * FPS);
+  const fundo = tm.folha === 'ciclo' ? VOLTA[tm.passo] : null, l = fundo ? fundo[0] : tm.l, m = L[l];
+  frame(f); S.g.visible = false; MUNDO.uT.value = t; MUNDO.uVento.value = tm.rain ? 2.4 : 1;
   for (const [n, x] of Object.entries(L)) x.G.visible = n === l;
   for (const o of Object.values(PROPS)) o.visible = false;
-  BOIA.visible = false; MATO.visible = !!tm.mato; BANCADA.visible = false;
-  const ps = typeof tm.p === 'function' ? tm.p(u) : tm.p || []; for (const n of ps) if (PROPS[n]) PROPS[n].visible = true;
-  const ceu = tm.ceu || 'dia-limpo';
-  LUZ.hora(tm.h); sun.intensity *= ceu === 'chuva' || ceu === 'dia-nublado' ? .7 : 1.3; hemi.intensity *= 1.34;
-  scene.background = CEU[ceu]; scene.fog.color.set(NEVOA[ceu]); scene.fog.near = 34; scene.fog.far = 92;
-  let ator = null;
-  HOMEM.g.visible = !!tm.a; for (const m of Object.values(MAO)) m.visible = false;
+  for (const e of Object.values(ELENCO)) e.h.g.visible = false;
+  BOIA.visible = false; LINHA.visible = false; MATO.visible = !!tm.mato;
+  itens(k, s, u);
+  if (fundo) { for (const n of fundo[6] || []) PROPS[n].visible = true;
+    if (tm.passo === 1) { COELHO.visible = true; COELHO.position.copy(P(l, AR.i + 1.1, AR.j + .8)); COELHO.rotation.y = -2.2 + Math.sin(s) * .4; PZ.animalClip(COELHO, 'rabbit_idle', f * .8, true); } }
+  const ceu = tm.ceu || 'dia-limpo', hora = ceu === 'entardecer' && tm.h < 17.2 ? 17.6 : tm.h;
+  const luz = LOOK.luz(hora, ceu); LOOK.agua(m.agua);
+  viveBichos(PZ, m, f, t);
+  let ator = null, cab = null, elenco = null;
   if (tm.a) {
-    ator = tm.a(l, s); const n = ator.clip, fr = (ator.t ?? s) * FPS * (n === 's_walk' ? 1 : .85);
-    pose(HOMEM, { x: ator.p.x, z: ator.p.z, ry: ator.ry, clip: [n, fr, !/emote|thumbs/.test(n)] }); PZ.apoiar(HOMEM, 0);
-    if (ator.mao && MAO[ator.mao]) MAO[ator.mao].visible = true;
+    elenco = ELENCO[roupaDe(tm, CAPS[k])]; const h = elenco.h;
+    ator = atuar({ PZ, pose, h, mao: elenco.mao, base: tm.a(l, s), s, k, dur, gancho: gancho(tm, k), t });
+    h.g.updateMatrixWorld(true); cab = h.pz.bones.Bip01_Head.getWorldPosition(new THREE.Vector3()); HOMEM = h;
   }
-  if (tm.coelho) { COELHO.o.visible = true; PZ.animalClip(COELHO.o, COELHO.anim, f * .8, true); }
-  if (tm.boia) { BOIA.position.copy(P(l, tm.boia[0], tm.boia[1], .04 + Math.sin(t * 4.2) * .012)); BOIA.visible = true; }
+  if (tm.coelho) coelho(tm, k, s, u, f);
+  if (tm.boia) {
+    const puxa = ator?.clip === 's_fishingpull_centre', b = P(l, tm.boia[0], tm.boia[1], -.07 + Math.sin(t * 4.2) * .012 - (puxa ? .03 + Math.sin(t * 17) * .025 : 0));
+    if (puxa) { b.x += Math.sin(t * 5) * .14; b.z += Math.cos(t * 3.7) * .1; }
+    BOIA.position.copy(b); BOIA.visible = true; if (m.agua) m.agua.U.uBoia.value.set(b.x, 0, b.z, 1);
+    if (elenco && ator.mao === 'vara') linhaDe(elenco.mao.vara, b, t);
+  } else if (m.agua) m.agua.U.uBoia.value.w = 0;
   rain(ator ? ator.p.x : X[l], ator ? ator.p.z : Z0, f, tm.rain || 0);
+  // câmera
+  let alvo;
   if (tm.c) {
-    const q = sm(u * .92 + .04), [a, b] = tm.c, al0 = tm.al[0], al1 = tm.al[1];
-    const um = Array.isArray(al0) ? alvoDe(l, al0, ator) : alvoDe(l, tm.al, ator), alvo = al1 && Array.isArray(al1) ? um.lerp(alvoDe(l, al1, ator), q) : um;
-    camera(l, alvo, lerp(a[0], b[0], q), lerp(a[1], b[1], q), a[2] * Math.pow(b[2] / a[2], q), desloca);
-  } else camera(l, P(l, 22, 24, 0), 38, 42, 26, 0);
+    const atorEm = tm.a ? uu => { const b = tm.a(l, uu * dur); return { ...b, alturaCab: alturaCab(b.clip) }; } : () => null;
+    const r = DIR.enquadra({ k, u, t, atorEm, ator: ator && { ...ator }, cab });
+    if (desloca > 1) camP.setViewOffset(W, H, -desloca, 0, W, H); else camP.clearViewOffset();
+    livre(r.olho, r.alvo, r.fov); alvo = r.alvo;
+    const perto = ator && Math.hypot(ator.p.x - r.alvo.x, ator.p.z - r.alvo.z) < 2.6;
+    LOOK.camera(camP, r.alvo, { foco: perto ? r.olho.distanceTo(cab) : r.olho.distanceTo(r.alvo), dof: r.dof });
+  } else {   // fundo das páginas: a câmera externa dá a volta no lugar que a página está explicando
+    const [, i, j, dist, az, el] = fundo || ['horta', 24, 24, 19, 26, 34], a = (az + s * 3.4) * Math.PI / 180, e = el * Math.PI / 180, d = dist * (1.04 - .06 * u);
+    DIR.repoe(l); alvo = P(l, i, j, .3); camP.clearViewOffset(); livre(V(alvo.x + d * Math.cos(e) * Math.sin(a), alvo.y + d * Math.sin(e), alvo.z + d * Math.cos(e) * Math.cos(a)), alvo, 40); LOOK.camera(camP, alvo, { dof: .3 }); }
+  // fogueira acesa na cozinha do mato, vapor na panela
+  const cozinha = CAPS[k] === 8 && l === 'floresta', fogos = cozinha ? m.fogos.map(q => ({ x: q.x + m.O.x, y: 0, z: q.z + m.O.z })) : [];
+  VIDA.atualiza({ t, alvo, olho: camP.position, L: luz, chuva: luz.chuva, fogos, vapor: cozinha && tm.n?.[0]?.[0] === 'Item_Pot' || cozinha && /ENSOPADO|INGREDIENTE|IGUAL|TEMPERO/.test(tm.n?.[0]?.[1] || '') ? P(l, 20, 22.9, .42) : null });
 }
-let desloca = 0;
 function quadro(t) {
   t = clamp(t, 0, window.__duration);
   let k = 0; while (k + 1 < T.length && t >= T[k + 1] - .02) k++;
@@ -436,29 +558,32 @@ function quadro(t) {
   painel(k, t); desloca = 310 * (CAPS[k] && temPainel(CAPS[k]) && !TOM[k].folha ? 1 : 0);
   const folhaOp = folhas(k, s, t);
   cenario(k, s, t); draw();
-  grande(k, s, folhaOp > .5); $('ver').style.opacity = folhaOp > .5 ? 0 : .72;
-  $('preto').style.opacity = Math.max(1 - sm(t / .5), sm((t - (window.__duration - 1.0)) / .9));
+  grande(k, s, folhaOp > .5); $('ver').style.opacity = folhaOp > .5 ? 0 : .72; $('vinheta').style.opacity = folhaOp > .5 ? 1 : .55;
+  $('preto').style.opacity = sm((t - (window.__duration - 1.0)) / .9);
 }
 
 // ---------- fotos aéreas (câmera externa) para o mapa ----------
-function tira(nome, l, i, y, j, az, el, dist, h = 11) {
-  frame(0); S.g.visible = false; HOMEM.g.visible = false;
+function tira(nome, l, i, y, j, az, el, dist, hora = 11) {
+  frame(0); S.g.visible = false; MUNDO.uT.value = 3; MUNDO.uVento.value = 1;
   for (const [n, x] of Object.entries(L)) x.G.visible = n === l;
-  for (const o of Object.values(PROPS)) o.visible = false;
-  MATO.visible = false; BOIA.visible = false; rain(0, 0, 0, 0);
+  for (const o of Object.values(PROPS)) { o.visible = false; const b = BASE.get(o); if (b) { o.position.y = b.y; o.scale.setScalar(b.s); } }
+  for (const e of Object.values(ELENCO)) e.h.g.visible = false;
+  MATO.visible = false; BOIA.visible = false; LINHA.visible = false; ANEL.visible = false; VIDA.grupo.visible = false; rain(0, 0, 0, 0); DIR.repoe(l);
   if (nome === 'despensa') ['j0', 'j1', 'j2', 'j3'].forEach(n => { PROPS[n].visible = true; });
   if (nome === 'composta') ['p1', 'p2', 'p3'].forEach(n => { PROPS[n].visible = true; });
-  if (nome === 'armadilha') { ['caixa', 'cen'].forEach(n => { PROPS[n].visible = true; }); COELHO.o.visible = true; PZ.animalClip(COELHO.o, COELHO.anim, 0, true); }
+  if (nome === 'armadilha') { ['caixa', 'cen'].forEach(n => { PROPS[n].visible = true; }); COELHO.visible = true; COELHO.position.copy(P(l, AR.i + 1.1, AR.j + .8)); COELHO.rotation.y = -2.2; PZ.animalClip(COELHO, 'rabbit_idle', 0, true); }
   if (nome === 'mata') ['c1', 'c4', 'c5', 'c7'].forEach(n => { PROPS[n].visible = true; });
   if (nome === 'abate') PROPS.vacaG.visible = true;
   if (nome === 'cozinha') ['i1', 'i2', 'i3', 'carne'].forEach(n => { PROPS[n].visible = true; });
-  LUZ.hora(h); sun.intensity *= 1.3; hemi.intensity *= 1.34; scene.background = CEU['dia-limpo']; scene.fog.color.set(NEVOA['dia-limpo']); scene.fog.near = 60; scene.fog.far = 140;
-  camera(l, P(l, i, j, y), az, el, dist, 0); draw();
+  LOOK.luz(hora, 'dia-limpo'); LOOK.agua(L[l].agua);
+  const alvo = P(l, i, j, y), a = az * Math.PI / 180, e = el * Math.PI / 180;
+  camP.clearViewOffset(); livre(V(alvo.x + dist * Math.cos(e) * Math.sin(a), alvo.y + dist * Math.sin(e), alvo.z + dist * Math.cos(e) * Math.cos(a)), alvo, 38); LOOK.camera(camP, alvo, { dof: .3 }); draw();
   const c = document.createElement('canvas'); c.width = 640; c.height = 360; c.getContext('2d').drawImage(cv, 0, 0, 640, 360); FOTOS[nome] = c;
+  VIDA.grupo.visible = true;
 }
 const fotografa = () => {
-  tira('horta', 'horta', 25, 0, 25, 30, 48, 17); tira('composta', 'horta', 18.3, .5, 9.4, 34, 28, 3.6); tira('lago', 'lago', 24, 0, 28, 46, 40, 14); tira('armadilha', 'floresta', 21.2, .2, 25.2, 36, 30, 3.8);
-  tira('mata', 'floresta', 20.6, .1, 28.65, 30, 34, 2.4); tira('curral', 'fazenda', 9, .3, 25, 40, 34, 12); tira('abate', 'patio', -3, 1.0, 1.1, 66, 18, 5.6); tira('cozinha', 'floresta', 19.6, .2, 22.6, 40, 34, 3.6); tira('despensa', 'horta', 9.4, TOPO.balcao + .1, 2.05, 14, 24, 2.3, 13);
+  tira('horta', 'horta', 25, 0, 25, 30, 34, 17); tira('composta', 'horta', 18.3, .5, 9.4, 34, 28, 3.6); tira('lago', 'lago', 24, 0, 28, 46, 30, 14); tira('armadilha', 'floresta', 21.2, .2, 25.2, 36, 30, 3.8);
+  tira('mata', 'floresta', 20.6, .1, 28.65, 30, 34, 2.4); tira('curral', 'fazenda', 9, .3, 25, 40, 28, 12); tira('abate', 'patio', -3, 1.0, 1.1, 30, 14, 5.6); tira('cozinha', 'floresta', 19.6, .2, 22.6, 40, 34, 3.6); tira('despensa', 'horta', 9.4, TOPO.balcao + .1, 2.05, 14, 24, 2.3, 13);
 };
 
 window.__seek = quadro;
@@ -466,7 +591,7 @@ window.__seek = quadro;
 const medir = medidor(THREE);
 window.__colide = t => { quadro(t); let k = 0; while (k + 1 < T.length && t >= T[k + 1] - .02) k++; const tm = TOM[k];
   if (tm.folha || $('folha').style.opacity > .9) return { k, corpo: {}, camera: [] };
-  return { k, ...medir({ h: HOMEM, raizes: [L[tm.l].G, ...Object.values(PROPS), MATO], camera: camP }) }; };
+  return { k, ...medir({ h: tm.a ? HOMEM : null, raizes: [L[tm.l].solidos, ...Object.values(PROPS), MATO], camera: camP }) }; };
 Promise.all([...(window.__TILES || []), document.fonts.ready]).then(async () => {
   await Promise.all([...document.images].map(i => i.decode().catch(() => {})));
   fotografa(); quadro(0); window.__pronto = true; window.__liberar();

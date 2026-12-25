@@ -1,0 +1,199 @@
+// longo-dir.js — direção do vídeo longo (25/12, rascunho 3): figurino por cena, rotina de ações (o personagem nunca fica no mesmo gesto),
+// planos de câmera variados (o da decupagem + um segundo/terceiro ângulo), parede móvel de cinema e bichos vivos. Tudo função do tempo.
+const clamp = (t, a = 0, b = 1) => Math.max(a, Math.min(b, t)), sm = t => { t = clamp(t); return t * t * (3 - 2 * t); }, lerp = (a, b, t) => a + (b - a) * t;
+const D2R = Math.PI / 180, FPS = 30, VEL_CLIPE = .85;
+
+// ---------- figurino (mesmo rosto e cabelo, sem mochila; roupa por cenário e hora) ----------
+export const ROUPAS = {
+  horta: ['Hat_StrawHat', 'Shirt_Lumberjack_Green', 'Trousers_Denim', 'Shoes_Wellies'],
+  composta: ['Hat_StrawHat', 'Shirt_Lumberjack_Green', 'Trousers_Denim', 'Shoes_Wellies', 'Gloves_LeatherGloves'],
+  chuva: ['PonchoYellow', 'Shirt_Lumberjack_Green', 'Trousers_Denim', 'Shoes_Wellies'],
+  lago: ['Hat_BucketHatFishing', 'Shirt_Denim', 'Vest_Hunting_Khaki', 'Shorts_LongDenim', 'Shoes_Wellies'],
+  armadilhas: ['Hat_BonnieHat_CamoGreen', 'Jacket_HuntingCamo', 'Trousers_CamoGreen', 'Shoes_HikingBoots'],
+  mata: ['Hat_Beany', 'Jumper_PoloNeck', 'Vest_Hunting_Orange', 'Trousers_CamoGreen', 'Shoes_HikingBoots'],
+  curral: ['Hat_Cowboy', 'Shirt_Lumberjack', 'Trousers_Denim', 'Shoes_CowboyBoots'],
+  abate: ['Apron_White', 'Shirt_Workman', 'Trousers_OliveDrab', 'Shoes_Wellies', 'Gloves_LeatherGloves'],
+  fogo: ['Apron_BBQ', 'Shirt_Workman', 'Trousers_Denim', 'Shoes_Brown'],
+  casa: ['Apron_Black', 'Shirt_Denim', 'Trousers_OliveDrab', 'Shoes_Brown'],
+  frio: ['Jacket_SheepSkin', 'Trousers_Denim', 'Shoes_HikingBoots', 'Hat_Beany'],
+};
+// roupa da tomada: capítulo, lugar e clima (tm.r força)
+export function roupaDe(tm, cap) {
+  if (tm.r) return tm.r;
+  if (tm.rain) return 'chuva';
+  const cozinha = tm.l === 'horta' && tm.al && JSON.stringify(tm.al[0]).match(/^\[(9|1[0-3])(\.\d+)?,/) && JSON.stringify(tm.al[0]).match(/,([0-4](\.\d+)?)\]$/);
+  if (cozinha) return cap === 8 ? 'fogo' : 'casa';
+  if (cap === 0) return tm.l === 'lago' ? 'lago' : 'horta';
+  return ['horta', 'horta', 'composta', 'lago', 'armadilhas', 'mata', 'curral', 'abate', 'fogo', 'casa', 'frio'][cap] || 'horta';
+}
+export async function criaElenco({ PZ, scene, vestidoCom, sombras, umaLuz, usadas, monta }) {
+  const pele = { skin: PZ.SOBREVIVENTE.skin, hair: 'short', hairColor: PZ.SOBREVIVENTE.hairColor, bat: false, seed: 1, hd: true, fino: true,
+    tintas: { Shoes_Wellies: '#39482c' }, texturas: { Shirt_Denim: 'zt_clothes_shirt_tshirt_textures_shirt_denimlight' } };
+  const E = {};
+  for (const nome of usadas) { const h = await vestidoCom(ROUPAS[nome], scene, { ...pele }); if (h.bat) h.bat.visible = false; sombras(h.g); h.g.visible = false;
+    const mao = monta(h); for (const o of Object.values(mao)) { sombras(o); umaLuz(o); } umaLuz(h.g); E[nome] = { h, mao }; }
+  return E;
+}
+
+// ---------- rotina de ações ----------
+const C = (clipe, dur, o = {}) => ({ clipe, dur, ...o });
+const CICLOS = {
+  s_idle: [C('s_idle', 1.5), C('s_emotewipebrow', 1.8, { uma: 1 }), C('s_idle', 1.4, { olhar: .3, vira: .55 }), C('s_lootmid', 1.7), C('s_idle', 1.3, { olhar: -.2, vira: -.5 })],
+  s_dig_trowel: [C('s_dig_trowel', 2.7), C('s_emotewipebrow', 1.6, { uma: 1, semMao: 1 }), C('s_dig_trowel', 2.3, { vira: .35 }), C('s_lootlow', 1.6, { semMao: 1 }), C('s_dig_trowel', 2.4, { vira: -.3 })],
+  s_lootlow: [C('s_lootlow', 2.5), C('s_lootmid', 1.4, { olhar: -.3 }), C('s_lootlow', 2.2, { vira: .3 }), C('s_idle', 1.2, { olhar: -.35, vira: -.2 })],
+  s_lootmid: [C('s_lootmid', 2.1), C('s_idlemaking_surface', 2.1), C('s_idle', 1.0, { olhar: -.3 }), C('s_idlechopfood', 2.0, { mao: 'faca' }), C('s_lootmid', 1.6, { vira: .25 })],
+  s_water_waterincan: [C('s_water_waterincan', 2.6), C('s_water_waterincan', 2.2, { vira: .45 }), C('s_idle', 1.0, { olhar: -.3 }), C('s_water_waterincan', 2.4, { vira: -.4 })],
+  s_fishidle: [C('s_fishidle', 1.8), C('s_fishingpull_centre', 1.5), C('s_fishidle', 1.4, { olhar: .16, vira: .2 }), C('s_fishingcast', 2.0, { uma: 1 }), C('s_fishidle', 1.6, { olhar: -.12, vira: -.15 })],
+  s_making: [C('s_making', 2.3), C('s_idlehammer_surface', 2.3, { mao: 'martelo' }), C('s_idle', .9, { olhar: -.3 }), C('s_lootmid', 1.6, { vira: .3 })],
+};
+CICLOS.s_fishingidle = CICLOS.s_fishidle;
+// quadro do personagem na tomada: base = o que a decupagem pediu (tm.a); depois de chegar, a rotina
+export function atuar({ PZ, pose, h, mao, base, s, k, dur, gancho, t }) {
+  for (const o of Object.values(mao)) o.visible = false;
+  let ry = base.ry, olhar = 0, mix = null, clip, fr, loop = true, segMao = base.mao;
+  if (base.clip === 's_walk') { clip = 's_walk'; fr = s * FPS; }
+  else {
+    const tau = base.t ?? s, chegou = base.t != null;
+    let seq, ini = 0;
+    if (/emote|thumbs/.test(base.clip)) {   // gesto: uma vez, na hora da palavra; antes e depois, parado olhando
+      const n = PZ.MODELS.clips[base.clip]?.n || 50, dg = (n - 1) / FPS / VEL_CLIPE, em = Math.max(.25, gancho * dur - .5 - (s - tau));
+      seq = [C('s_idle', em, { olhar: -.15 }), C(base.clip, dg, { uma: 1 }), C('s_idle', 1.2, { olhar: .2, vira: .4 }), C('s_lootmid', 1.6), C('s_idle', 9)];
+    } else {
+      seq = CICLOS[base.clip] || [C(base.clip, 9)];
+      if (base.clip === 's_idle' || base.clip === 's_fishidle') ini = [0, 1, 3, 2, 4][k % 5] % seq.length;
+    }
+    let i = 0, ac = 0; const em = n => seq[(ini + n) % seq.length];
+    while (tau >= ac + em(i).dur && i < 40) { ac += em(i).dur; i++; }
+    const seg = em(i), ant = i > 0 ? em(i - 1) : null, dt = tau - ac, q = sm(dt / .45);
+    clip = seg.clipe; loop = !seg.uma; fr = dt * FPS * VEL_CLIPE;
+    ry = base.ry + lerp(ant?.vira || 0, seg.vira || 0, q); olhar = lerp(ant?.olhar || 0, seg.olhar || 0, q);
+    if (ant && dt < .35) mix = [ant.clipe, (ant.dur + dt) * FPS * VEL_CLIPE, !ant.uma, 1 - sm(dt / .35)];
+    else if (!ant && chegou && dt < .35) mix = ['s_walk', (s) * FPS, true, 1 - sm(dt / .35)];
+    segMao = seg.semMao ? null : seg.mao || base.mao;
+    if (mix && !PZ.MODELS.clips[mix[0]]) mix = null;
+    if (!PZ.MODELS.clips[clip]) clip = 's_idle';
+  }
+  h.olharY = olhar + Math.sin(t * 1.7) * .035;
+  pose(h, { x: base.p.x, z: base.p.z, ry, clip: mix ? [clip, fr, loop, null, mix] : [clip, fr, loop] });
+  PZ.apoiar(h, 0);
+  if (segMao && mao[segMao]) mao[segMao].visible = true;
+  return { ...base, ry, clip, mao: segMao };
+}
+
+// ---------- câmera ----------
+export function criaDiretor({ THREE, L, P, TOM, V, durDe }) {
+  const RC = new THREE.Raycaster(), cache = new Map();
+  const paredes = {};   // lugar -> [{ vis, sol, a: [x, z], b: [x, z] }]
+  for (const [nome, m] of Object.entries(L)) {
+    const vis = m.raiz.children.filter(o => /^parede_(?!cerca)/.test(o.userData.uid || '')), sol = m.solidos.children.filter(o => /^parede_(?!cerca)/.test(o.userData.uid || ''));
+    paredes[nome] = vis.map((o, i) => { const x = o.position.x + m.O.x, z = o.position.z + m.O.z, deLado = Math.abs(o.rotation.y) > .1; return { vis: o, sol: sol[i], a: [x, z], b: deLado ? [x, z + 1] : [x + 1, z] }; });
+    m.solidosRaio = []; m.solidos.updateMatrixWorld(true);
+    m.solidos.children.forEach(o => { if (!/^parede_|mourao/.test(o.userData.uid || '')) o.traverse(x => { if (x.isMesh) m.solidosRaio.push(x); }); });
+  }
+  const tapadoPorArvore = (m, olho, alvo) => { const d = olho.distanceTo(alvo), n = Math.ceil(d / .5); for (const a of m.arvores) { const s = a.s || 1, x = a.x + m.O.x, z = a.z + m.O.z;
+      if (Math.hypot(x - (olho.x + alvo.x) / 2, z - (olho.z + alvo.z) / 2) > d / 2 + 3 * s) continue;
+      for (let i = 0; i <= n; i++) { const f = i / n * Math.max(0, 1 - 1.6 / d), px = lerp(olho.x, alvo.x, f), py = lerp(olho.y, alvo.y, f), pz = lerp(olho.z, alvo.z, f);
+        const h = Math.hypot(px - x, pz - z); if ((h < 1.75 * s && py > 1.15 * s && py < 6.2 * s) || (h < .3 * s && py < 1.6 * s)) return true; } }
+    return false; };
+  const tapadoPorPeca = (m, olho, alvo) => { const dir = alvo.clone().sub(olho), d = dir.length(); RC.set(olho, dir.divideScalar(d)); RC.near = 0; RC.far = Math.max(0, d - .55);
+    if (RC.intersectObjects(m.solidosRaio, false).length) return true;
+    for (const e of [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]]) { RC.set(olho, V(...e)); RC.far = .3; if (RC.intersectObjects(m.solidosRaio, false).length) return true; } return false; };
+
+  const comprime = (el, d) => d > 9 ? Math.min(el, 8 + (el - 8) * .4) : d > 4.5 ? Math.min(el, 8 + (el - 8) * .55) : d > 3 ? el * .82 : el;
+  const esfera = (alvo, az, el, d) => { const a = az * D2R, e = el * D2R; return V(alvo.x + d * Math.cos(e) * Math.sin(a), Math.max(.14, alvo.y + d * Math.sin(e)), alvo.z + d * Math.cos(e) * Math.cos(a)); };
+  const alvoDe = (l, q, ator) => q[0] === 'a' ? V(ator.p.x, q[1], ator.p.z) : P(l, q[0], q[2], q[1]);
+  const alvoTomada = (tm, q, ator) => { const al0 = tm.al[0], al1 = tm.al[1], um = Array.isArray(al0) ? alvoDe(tm.l, al0, ator) : alvoDe(tm.l, tm.al, ator); return al1 && Array.isArray(al1) ? um.lerp(alvoDe(tm.l, al1, ator), q) : um; };
+
+  // tipos de plano: (u da tomada, ul do plano, ator, cabeça) -> { alvo, az, el, dist, fov, dof }
+  const PLANOS = {
+    tomada: (tm, u) => { const q = sm(u * .92 + .04), [a, b] = tm.c, dist = a[2] * Math.pow(b[2] / a[2], q); return { alvo: alvoTomada(tm, q, tm._ator), az: lerp(a[0], b[0], q), el: comprime(lerp(a[1], b[1], q), dist), dist, fov: dist > 4.5 ? 40 : 36 }; },
+    baixa: (tm, u, e, at) => ({ alvo: V(at.p.x, .95, at.p.z), az: tm.c[1][0] + 34 + 16 * e, el: 5, dist: lerp(4.0, 3.2, e), fov: 46, dof: .35 }),
+    rosto: (tm, u, e, at, cab) => ({ alvo: V(at.p.x, 1.45, at.p.z).lerp(cab, .7), az: at.ry / D2R + lerp(42, 20, e), el: 6, dist: lerp(2.05, 1.65, e), fov: 31, dof: 1 }),
+    ombro: (tm, u, e, at, cab) => ({ alvo: V(at.p.x + Math.sin(at.ry) * .9, Math.max(.3, cab.y * .45), at.p.z + Math.cos(at.ry) * .9), az: at.ry / D2R + 180 + lerp(-38, -22, e), el: 24, dist: lerp(2.7, 2.2, e), fov: 40, dof: .55 }),
+    lado: (tm, u, e, at, cab, k) => ({ alvo: V(at.p.x + Math.sin(at.ry) * lerp(-.2, .55, e), Math.max(.55, cab.y * .58), at.p.z + Math.cos(at.ry) * lerp(-.2, .55, e)), az: at.ry / D2R + (k % 2 ? 90 : -90) + lerp(-8, 8, e), el: 4, dist: 3.5, fov: 42, dof: .5 }),
+    perto: (tm, u, e) => ({ alvo: alvoTomada(tm, .9, tm._ator), az: tm.c[1][0] - 34 + 18 * e, el: clamp(tm.c[1][1] + 4, 20, 42), dist: clamp(tm.c[1][2] * .55, .75, 3.2) * lerp(1.1, .94, e), fov: 30, dof: 1 }),
+    rasante: (tm, u, e) => ({ alvo: alvoTomada(tm, .9, tm._ator).add(V(0, .06, 0)), az: tm.c[1][0] + 56 - 20 * e, el: 10, dist: clamp(tm.c[1][2] * .85, 1.1, 4.5), fov: 40, dof: .9 }),
+    orbita: (tm, u, e) => ({ alvo: alvoTomada(tm, .9, tm._ator), az: tm.c[1][0] + 40 - 22 * e, el: clamp(tm.c[1][1] + 5, 14, 34), dist: tm.c[1][2] * lerp(1.08, .94, e), fov: 40, dof: .3 }),
+    alta: (tm, u, e) => ({ alvo: alvoTomada(tm, .9, tm._ator), az: tm.c[1][0] - 10 + 24 * e, el: 60, dist: clamp(tm.c[1][2] * 1.05, 1.9, 9), fov: 36, dof: .25 }),
+  };
+  // corte da tomada em planos (fixo por tomada)
+  const COM = ['baixa', 'ombro', 'rosto', 'lado'], SEM = ['rasante', 'perto', 'alta'];
+  let nc = 0, ns = 0;
+  const planos = TOM.map((tm, k) => {
+    if (tm.folha || !tm.c) return null;
+    const dur = durDe(k), n = tm.umPlano ? 1 : dur >= 8 ? 3 : dur >= 4.3 ? 2 : 1;
+    const cortes = n === 3 ? [0, .38, .69, 1] : n === 2 ? [0, .54, 1] : [0, 1];
+    const grande = !tm.a && (tm.l === 'patio' || (Array.isArray(tm.p) && tm.p.some(x => /vaca/.test(x))));
+    return Array.from({ length: n }, (_, i) => { let tipo = i === 0 ? 'tomada' : tm.a ? COM[nc++ % COM.length] : grande ? 'orbita' : SEM[ns++ % SEM.length];
+      if (tipo === 'rosto' && tm.l === 'lago') tipo = 'lado';   // a vara passa na frente do rosto
+      return { u0: cortes[i], u1: cortes[i + 1], tipo }; });
+  });
+
+  const pede = (tm, pl, ul, u, ator, cab, k, ajuste) => { tm._ator = ator; const e = sm(ul * .9 + .05), r = PLANOS[pl.tipo](tm, u, e, ator, cab, k); r.az += (ul - .5) * 9 * (k % 2 ? 1 : -1) + ajuste.az; r.dist *= 1.05 - .1 * e;   // nenhum plano parado: gira e avança
+    r.el = Math.min(75, r.el + ajuste.el); r.dist *= ajuste.d; r.olho = esfera(r.alvo, r.az, r.el, r.dist); return r; };
+  const AZ = [0, 22, -22, 45, -45, 70, -70, 105, -105, 150, -150, 180], EL = [0, 8, 17, 28];
+  // primeiro ângulo livre (sem peça nem árvore na frente) no começo, meio e fim do plano
+  function ajusta(tm, pl, k, i, amostras) {
+    const chave = k + ':' + i; if (cache.has(chave)) return cache.get(chave);
+    const m = L[tm.l]; let achou = null;
+    busca: for (const d of [1, .78]) for (const el of EL) for (const az of AZ) {
+      const aj = { az, el, d };
+      const ok = amostras.every(a => { const r = pede(tm, pl, a.ul, a.u, a.ator, a.cab, k, aj); return !tapadoPorArvore(m, r.olho, r.alvo) && !tapadoPorPeca(m, r.olho, r.alvo); });
+      if (ok) { achou = aj; break busca; }
+    }
+    if (!achou) { achou = { az: 0, el: 20, d: .8 }; console.warn('longo: sem ângulo livre', chave, pl.tipo); }
+    cache.set(chave, achou); return achou;
+  }
+  // paredes entre o olho e o alvo saem (parede móvel)
+  const cruza = (p, q, a, b) => { const d = (q[0] - p[0]) * (b[1] - a[1]) - (q[1] - p[1]) * (b[0] - a[0]); if (Math.abs(d) < 1e-6) return -1;
+    const t = ((a[0] - p[0]) * (b[1] - a[1]) - (a[1] - p[1]) * (b[0] - a[0])) / d, s = ((a[0] - p[0]) * (q[1] - p[1]) - (a[1] - p[1]) * (q[0] - p[0])) / d;
+    return t >= 0 && t <= 1.02 && s >= -.3 && s <= 1.3 ? t : -1; };
+  function cortaParedes(l, vistas) {
+    for (const w of paredes[l]) {
+      const sai = vistas.some(({ olho, alvo }) => { const dx = alvo.x - olho.x, dz = alvo.z - olho.z, n = Math.hypot(dx, dz) || 1, rx = -dz / n, rz = dx / n;
+        const mx = (w.a[0] + w.b[0]) / 2, mz = (w.a[1] + w.b[1]) / 2; if (Math.hypot(mx - olho.x, mz - olho.z) < .9) return true;
+        return [-1.5, -.75, 0, .75, 1.5].some(o => { const t = cruza([olho.x + rx * o * .4, olho.z + rz * o * .4], [alvo.x + rx * o, alvo.z + rz * o], w.a, w.b); return t >= 0 && lerp(olho.y, alvo.y, t) < 3.1; }); });
+      w.vis.visible = !sai; if (w.sol) w.sol.visible = !sai;
+    }
+  }
+  return {
+    planos,
+    // ator(u) devolve a posição/rumo do personagem numa fração da tomada (para escolher o ângulo)
+    enquadra({ k, u, t, atorEm, ator, cab }) {
+      const tm = TOM[k], lista = planos[k]; let i = 0; while (i + 1 < lista.length && u >= lista[i].u1) i++;
+      const pl = lista[i], ul = clamp((u - pl.u0) / (pl.u1 - pl.u0));
+      const amostras = [0, .5, 1].map(x => { const uu = lerp(pl.u0, pl.u1, x), at = atorEm(uu); return { ul: x, u: uu, ator: at, cab: at ? V(at.p.x, at.alturaCab, at.p.z) : null }; });
+      const aj = ajusta(tm, pl, k, i, amostras);
+      cortaParedes(tm.l, amostras.map(a => pede(tm, pl, a.ul, a.u, a.ator, a.cab, k, aj)));
+      const r = pede(tm, pl, ul, u, ator, cab, k, aj);
+      // câmera na mão: respiro curto (amplitude pela distância)
+      const amp = Math.min(.035, r.dist * .0028);
+      r.olho.x += (Math.sin(t * 1.31) + Math.sin(t * 2.87) * .4) * amp; r.olho.y += Math.sin(t * 1.93 + 1) * amp * .7; r.olho.z += Math.cos(t * 1.07) * amp;
+      // a cabeça não sai do quadro quando ele levanta: a câmera sobe o olhar e abre um pouco (contínuo, some se ele estiver longe do assunto)
+      if (ator && cab && Math.hypot(cab.x - r.alvo.x, cab.z - r.alvo.z) < 1.9) {
+        const f = r.alvo.clone().sub(r.olho).normalize(), dir = new THREE.Vector3().crossVectors(f, V(0, 1, 0)).normalize(), cima = new THREE.Vector3().crossVectors(dir, f);
+        const v = cab.clone().add(V(0, .16, 0)).sub(r.olho), prof = v.dot(f), tg = Math.tan(r.fov * D2R / 2), y = v.dot(cima) / Math.max(.2, prof) / tg;
+        const sobra = clamp(y - .84, 0, .5) * (1 - sm((y - 1.6) / .6));
+        if (sobra > 0 && prof > .2) { r.alvo.y += sobra * tg * prof * .75; r.fov *= 1 + sobra * .32; }
+      }
+      return r;
+    },
+    // todas as paredes de volta (fotos aéreas)
+    repoe(l) { for (const w of paredes[l]) { w.vis.visible = true; if (w.sol) w.sol.visible = true; } },
+  };
+}
+
+// ---------- bichos: comem, olham, andam um pouco (galinhas) ----------
+export function viveBichos(PZ, m, f, t) {
+  const tem = n => !!PZ.MODELS.clips[n];
+  for (const b of m.bichos) {
+    const ave = /hen|rooster|chick|turkey/.test(b.esp), ciclo = ave ? 6.5 : 9, fase = (t + b.fase) % ciclo, volta = Math.floor((t + b.fase) / ciclo);
+    let clip = b.clip;
+    if (ave && tem(b.esp + '_walk')) {
+      const ang = i => b.fase * 7 + i * 2.1, ponto = i => [b.x + Math.cos(ang(i)) * .55, b.z + Math.sin(ang(i)) * .55], A = ponto(volta), B = ponto(volta + 1), dur = 2.2;
+      if (fase < dur) { const q = sm(fase / dur); b.o.position.set(lerp(A[0], B[0], q), 0, lerp(A[1], B[1], q)); b.o.rotation.y = Math.atan2(B[0] - A[0], B[1] - A[1]); clip = b.esp + '_walk'; }
+      else { b.o.position.set(B[0], 0, B[1]); b.o.rotation.y = Math.atan2(B[0] - A[0], B[1] - A[1]) + Math.sin(t * .7 + b.fase) * .4; if (tem(b.esp + '_eat') && fase > 3) clip = b.esp + '_eat'; }
+    } else { const alt = volta % 3; if (alt === 1 && tem(b.esp + '_eat')) clip = b.esp + '_eat'; else if (alt === 2 && tem(b.esp + '_idle2')) clip = b.esp + '_idle2'; }
+    if (tem(clip)) PZ.animalClip(b.o, clip, f * .8 + b.fase * 30, true);
+  }
+}

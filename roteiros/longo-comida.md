@@ -11,17 +11,18 @@ formato: 1920x1080, câmera livre em 3D, painel lateral, mapa de capítulos em 2
 
 # O caminho da comida
 
-Vídeo longo **novo**, não é compilação dos Shorts: reaproveita só fatos, kit, modelos e lugares. Um mundo só, o mesmo personagem e a mesma roupa do começo ao fim.
+Vídeo longo **novo**, não é compilação dos Shorts: reaproveita só fatos, kit, modelos e lugares. Um mundo só e o mesmo personagem; a roupa muda com o cenário, o tempo e a tarefa.
 
 ## Como montar
 ```
 cd projeto
-python longo-voz.py      # voz provisória (Qwen/Tygas, local), um capítulo por vez
+python longo-voz.py      # voz provisória (Qwen/Tygas, local) + longo-comida.voz.json (tempo de cada palavra e volume, sem IA)
 python longo-som.py      # trilha, música e sons do jogo, legenda .srt
 node pipeline/colisoes.mjs longo-comida.html   # portão: personagem, item na mão e câmera sem atravessar nada
-python pipeline/render_par.py longo-comida.html out/longo/video.mp4 --audio out/longo/trilha.wav
+python pipeline/render_par.py longo-comida.html out/longo/video.mp4 --audio out/longo/trilha.wav --tudo   # --tudo se mudou luz ou shader
 ```
-Tomadas (uma por fala) em `projeto/longo-comida.js`; falas em `projeto/audio/ns900.json`. Modais (padrão Q.bloco dos Shorts, em coluna) em `projeto/longo-modal.js`.
+Tomadas (uma por fala) em `projeto/longo-comida.js`; falas em `projeto/audio/ns900.json`. Modais (geometria fixa, palavra acesa quando a voz diz) em `projeto/longo-modal.js`.
+Mundo 3D em `longo-mundo.js` (mapas da Sandbox), luz, água, céu e acabamento em `longo-look.js`, texturas em `longo-tex.js`, roupa, rotina e câmera em `longo-dir.js`.
 
 ## Para publicar no YouTube
 - Pôr na descrição o link do jogo (https://projectzomboid.com), pedido pelos termos de vídeo da The Indie Stone.

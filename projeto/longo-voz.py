@@ -44,3 +44,4 @@ json.dump({'T': T, 'END': END}, open('longo-comida.tempos.json', 'w'))
 cfg = open('longo-comida.cfg.js', encoding='utf-8').read()
 open('longo-comida.cfg.js', 'w', encoding='utf-8').write(re.sub(r'END: [\d.]+', f'END: {round(END + 1.5, 2)}', cfg))
 print('T/END gravados; duração', END)
+subprocess.run([sys.executable, 'longo-palavras.py'], check=True)   # tempo de cada palavra: a modal entra na fala

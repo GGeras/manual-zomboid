@@ -611,4 +611,4 @@ export const U = { R, clamp, lerp, ss, easeOut, face, T };
 export { PZ };
 export { lamps };   // 19/12: a grade de luz (luzmapa.js) desliga estas 3 luzes antigas (só acendiam modelos 3D, nunca sprites)
 export { cv, scene, cam, setCam, light, human, pose, S, Z, zWalk, splat, burst, gotas, shards, houses, frame, draw, desenhaSo, puff, glass, sparks, flashAt, beam, beamSpot, dust, waves, planks, bottles, cans, gen, heli, rotor, cars, sirenMat, alarmLight, winMat, prop, box, mat, strike, shoveAt, stompAt, ACTD, swoosh, hitFx, relogio };
-export { hemi, sun, ground };   // luzmapa.js: ambiente dos modelos 3D (09/12)
+export { hemi, sun, ground, renderer };   // luzmapa.js: ambiente dos modelos 3D (09/12); renderer: acabamento do vídeo longo (longo-look.js, 25/12)
