@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-25 · bruno (Claude) · EP66: dublagem do Tygas (ElevenLabs, SIM do Bruno) sincronizada nas 13 tomadas, pausas reabertas para a leitura das modais e capa v5 (grupo COMIDA).
 - 2026-12-25 · bruno (Claude) · erros do EP66 viram regra e portão: `pipeline/casa.mjs` (objeto na parede, porta tapada, móvel virado, planta de inverno, tomada sem nota) no `revisar.py`; A3, A8, A12, A15, A19, O12, T16; lista "Antes da 1ª prévia com casa".
 - 2026-12-25 · bruno (Claude) · EP66: fogão virado para a cozinha e quintal montado fora da casa (cerca, canteiro, horta, churrasqueira, mesa, casinha).
 - 2026-12-25 · bruno (Claude) · EP66: nota lateral com dicas e dados validados nas 13 tomadas (pedido do Bruno); kit: `Q.notas` em `ep-core.js`; T16 em `canal/regras-de-cena.md`.

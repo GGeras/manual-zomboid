@@ -335,6 +335,10 @@ GRUPOS.append(dict(nome="COMIDA", cor="#C77DFF", fundo=("#0e0616", "#2c1247"), e
     dict(ep="64", l1="4 EM CADA 10", l2="TÊM VENENO", slot=2, ordem=0, area=(30, 600, 1050, 1235), res=[(30, 1370, 1050, 1530)],
          els=[("ic", "Item_MushroomGeneric1", 160, -8, "tl", None), ("ic", "Item_Magazine_Survival1", 160, 10, "tr", None),
               ("chip", "OLHAR NÃO AJUDA", 76, 6, "br", None)]),
+    # EP66 Comida estragando: esquerda. Gancho = 1ª fala (40 carnes); chip = a causa (ene-corte-luz: sem energia, descongela e volta a envelhecer)
+    dict(ep="66", l1="40 CARNES", l2="VÃO APODRECER", slot=0, ordem=2, area=(30, 600, 1050, 1235), res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_BeefLoinRotten", 160, -8, "tl", None), ("ic", "Item_LightBulb", 160, 10, "tr", None),
+              ("chip", "SEM ENERGIA", 76, 6, "br", None)]),
 ]))
 GRUPOS.append(dict(nome="TEASER", cor="#FF8A2A", fundo=("#0d0603", "#2e1407"), marca="DIÁRIO", eps=[
     # Teaser "Diário de sobrevivente" (10/12): capa avulsa, fora dos grupos de 3; no lugar do EP vai NOVO / 3D (anuncia os vídeos em 3D)
