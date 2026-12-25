@@ -1,5 +1,5 @@
 ---
-ep: 71
+ep: 75
 tema: Criação: profissão e pontos (Alfaiate, Mecânico, Soldador)
 responsavel: bruno
 status: validado
@@ -14,7 +14,9 @@ variacoes: objeto.w_blowtorch, objeto.wrench, objeto.needle, veiculo.car_taxi
 tomadas: falas reescritas 22/12 (a revisar)
 ---
 
-# EP71 — A profissão que custa mais pode valer mais · ROTEIRO v1
+# EP75 — A profissão que custa mais pode valer mais · ROTEIRO v1
+
+> **Formato antigo** (25/12): antes de montar, passar pelo agente `roteirista` (sem abertura, gancho próprio, convite). Número novo: `canal/pauta-ep67-76.md`.
 
 **Gancho:** "O Alfaiate te dá dois pontos. O Soldador custa quatro. Os dois começam com habilidade quatro. Qual vale mais?"
 **Virada (capa):** Soldagem nenhum traço dá: na criação, só a profissão.
@@ -336,7 +338,7 @@ Sem `*` = na lista `--aprovados`; `*` = não está.
 - **Ação:** briga no portão, depois três ofícios, um lugar cada.
 - **Objeto-símbolo:** o Maçarico de Solda (`objeto.w_blowtorch`).
 - **Acessório:** a caixa de ferramentas com os três itens.
-- **Diferente do vizinho:** o EP72 é noite de inverno; aqui é manhã no ferro-velho, com o portão aberto.
+- **Diferente do vizinho:** o EP76 é noite de inverno; aqui é manhã no ferro-velho, com o portão aberto.
 
 ## Modais
 | T | palavra | componente | conteúdo | ícone | cor | nível |

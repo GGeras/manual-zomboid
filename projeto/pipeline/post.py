@@ -2,15 +2,48 @@
 """Textos de publicação por rede (instrucoes.txt) e legendas.srt. Uso: python3 pipeline/post.py NN "pasta de saída"
        python3 pipeline/post.py NN --conferir     só confere os textos, sem gravar (o build.py chama antes do render final)
 Lê "post" do epNN.ep.json: titulo, gancho, pontos (lista), pergunta, tags (hashtags do Instagram e do TikTok, sem #) e, do EP64 em diante,
+"redes" (EP67+): {"proximo", "fixado", "instagram": {"abre", "envio", "hashtags": 3}, "tiktok": {"busca", "hashtags": 2}};
 "youtube": {"resumo": 2 ou 3 frases com as palavras da busca, "tags": [termos de busca do vídeo], "hashtags": [1 a 3 do tema, sem #]}.
 O txt leva só o que se cola ou marca ao postar: narração fica no legendas.srt e no roteiro; o texto do ElevenLabs, no ep.json ("roteiro")."""
 import sys, os, json, re
+REDES_DESDE = 67   # Bruno, 25/12: texto próprio por rede (canal/regras-conteudo-redes.md §1), do EP67 em diante
 YT_DESDE = 64   # Bruno, 24/12: descrição nova e tags do YouTube a partir do EP64
 TAGS_CANAL = ['project zomboid', 'project zomboid brasil', 'project zomboid build 42', 'project zomboid dicas', 'projeto zomboid', 'manual zomboid']
 h = lambda l: ' '.join('#' + t for t in l)
 sem_repetir = lambda l: list({t.strip().lower(): t.strip() for t in reversed(l)}.values())[::-1]
 def tam_tags(l):   # conta do YouTube: vírgula entre tags conta, e tag com espaço vale com 2 aspas (limite de 500)
     return sum(len(t) + (2 if ' ' in t else 0) for t in l) + max(0, len(l) - 1)
+
+def por_rede(p, y, pts, desc, titulo, erros):
+    """EP67+: cada rede com o seu texto. Instagram = envio; TikTok = busca e conversa; YouTube = inscrição e próximo vídeo."""
+    r = p.get('redes') or {}; i, t = r.get('instagram') or {}, r.get('tiktok') or {}
+    falta = [k for k, v in (('proximo', r.get('proximo')), ('fixado', r.get('fixado')), ('instagram.abre', i.get('abre')), ('instagram.envio', i.get('envio')), ('tiktok.busca', t.get('busca'))) if not str(v or '').strip()]
+    if falta: erros.append('falta post.redes no ep.json: ' + ', '.join(falta) + ' (modelo em canal/modelo-descricoes.md)')
+    hi, ht = i.get('hashtags', []), t.get('hashtags', []); PROX, FIX = r.get('proximo', ''), r.get('fixado', '')
+    if len(hi) != 3: erros.append(f'instagram.hashtags com {len(hi)} (3 do tema; com as 2 fixas dá 5, o limite da rede)')
+    if len(ht) != 2: erros.append(f'tiktok.hashtags com {len(ht)} (2: tema e assunto; com as 3 fixas dá 5, o limite da rede)')
+    for nome, l in (('instagram', hi), ('tiktok', ht)):
+        if any(not re.fullmatch(r'\w+', x) for x in l): erros.append(f'{nome}.hashtags: só letras e números, sem # nem espaço')
+        if {x.lower() for x in l} & {'gamerbr', 'survivalgame', 'shorts', 'projectzomboid', 'projectzomboidbr'}: erros.append(f'{nome}.hashtags: genérica ou repetida das fixas')
+    if 'project zomboid' not in i.get('abre', '').lower() or len(i.get('abre', '')) > 125: erros.append('instagram.abre: 1ª linha com "Project Zomboid" e o tema, até 125 caracteres')
+    if not t.get('busca', '').lower().startswith('project zomboid:') or len(t.get('busca', '') + p['pergunta']) > 149: erros.append('tiktok.busca: começa com "Project Zomboid: " e, com a pergunta, até 150 caracteres')
+    if not re.match(r'(manda|envia)\b', i.get('envio', ''), re.I) or 'joga com você' in i.get('envio', ''): erros.append('instagram.envio: "Manda pra quem…" com a situação deste vídeo (não o texto padrão)')
+    if len(titulo) > 70: erros.append(f'título do YouTube com {len(titulo)} caracteres (máx. 70, tema primeiro)')
+    if 'project zomboid' not in titulo.lower(): erros.append('título do YouTube sem "Project Zomboid" (é o que as pessoas buscam; tema primeiro, nome do jogo depois)')
+    ig = '\n\n'.join([i.get('abre', ''), '\n'.join('▪ ' + x for x in pts), f"{i.get('envio', '')} 📩\n{p['pergunta']}", f"Segue o @manualzomboid: no próximo, {PROX}.\nGuias e tierlists: link na bio. Canal de fã, não oficial.",
+                       h(['projectzomboid', 'projectzomboidbr'] + hi)]) 
+    tk = f"{t.get('busca', '')} {p['pergunta']}\n{h(['projectzomboid', 'projectzomboidbr', 'dicasdejogos'] + ht)}"
+    desc = desc.replace('Inscreva-se no Manual Zomboid para mais dicas de Project Zomboid.', f"{p['pergunta']}\nInscreva-se no Manual Zomboid: no próximo, {PROX}.")
+    depois = f"""
+==================== DEPOIS DE POSTAR ====================
+COMENTÁRIO PARA FIXAR (nas 3 redes):
+{FIX}
+
+PLAYLIST (YouTube e TikTok): {r.get('playlist', 'a da série')}
+VÍDEO RELACIONADO (YouTube): {r.get('relacionado', 'o vídeo longo do tema; sem ele, o anterior da série')}
+Responder os comentários do primeiro dia; no TikTok, o melhor deles com vídeo.
+"""
+    return ig, tk, desc, depois
 
 def textos(ep, M):
     """(txt, erros, avisos): erro barra o final; aviso só aparece no terminal."""
@@ -43,6 +76,8 @@ Canal de fã, não oficial.
 🧟 Tierlists e Comunidade: manualzomboid.site
 {h(sem_repetir(tags[:3] + ['jogosdesobrevivencia', 'gamerbr']))}"""
 
+    depois = ''
+    if n >= REDES_DESDE: ig, tk, desc, depois = por_rede(p, y, pts, desc, titulo, erros)
     if len(titulo) > 100: (erros if n >= YT_DESDE else avisos).append(f'título do YouTube com {len(titulo)} caracteres (máx. 100)')
     if n >= YT_DESDE and not y: erros.append('falta post.youtube no ep.json (resumo, tags e hashtags; modelo em canal/modelo-descricoes.md)')
     if y:
@@ -76,7 +111,7 @@ LEGENDA:
 ==================== TIKTOK ====================
 LEGENDA:
 {tk}
-""", erros, avisos
+{depois}""", erros, avisos
 
 def legendas(ep, M, out):
     # legendas (.srt) para subir no YouTube/TikTok: acessibilidade e busca, sem poluir a tela

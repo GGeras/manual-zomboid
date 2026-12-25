@@ -137,6 +137,7 @@ await page.evaluate(async () => { const E = await import('./engine.js'), T3 = E.
 const dur = LIMIT || await page.evaluate(() => window.__DUR || 40);
 // abertura fixa (EP.OFF s, "Noite na mata", aprovada em 14/12): igual em todo vídeo, conferida na aprovação dela; personagem e objetos dela não entram aqui
 const ABRE = await page.evaluate(() => (window.EP && +window.EP.OFF) || 0);
+const INICIO = await page.evaluate(() => !!(window.EP && window.EP.semAbertura)) ? 0 : 1.35;   // sem abertura (EP ≥ 67): o gancho é conferido desde o 1º quadro
 
 const warn = []; const add = (t, msg) => warn.push([t, msg]);
 // portões (20/12): mensagem sem número (para juntar as sondagens seguidas) + maior valor medido, anexado no fim
@@ -236,7 +237,7 @@ for (let t = 0; t < dur; t += STEP) { if (fora(t)) continue;
   const nowH = new Set(); H2.forEach(([k, lab]) => new Set(r[k]).forEach(m => { const key = lab + m; nowH.add(key); if (prevH.has(key)) add(t, key); })); prevH = nowH;
   const p = r.p && r.p.S;
   if (p) PROBE.push({ t: +t.toFixed(2), scr: p.scr.map(q => [Math.round(q[0] * 1080), Math.round(q[1] * 1920)]), piso: p.piso, assento: p.assento });   // depuração: posição do personagem na tela
-  if (p && t > Math.max(1.35, ABRE)) { const c = p.scr[1]; if (c[0] < .04 || c[0] > .96 || c[1] < .2 || c[1] > .98) add(t, 'PERSONAGEM FORA DO QUADRO');
+  if (p && t > Math.max(INICIO, ABRE)) { const c = p.scr[1]; if (c[0] < .04 || c[0] > .96 || c[1] < .2 || c[1] > .98) add(t, 'PERSONAGEM FORA DO QUADRO');
     if (p.hid >= 2) add(t, 'PERSONAGEM ESCONDIDO atrás de algo (' + p.hid + '/3 pontos)');
     (p.atravessa || []).forEach(n => add(t, 'PERSONAGEM ATRAVESSANDO MÓVEL: ' + n + ' (regra 4.6)'));
     // regra 4.3: o corpo inteiro fica ACIMA da descrição/@canal do app (pés estimados pelo tamanho do tronco na tela)
@@ -319,7 +320,7 @@ for (const a of acts) { const row = []; for (const d of [-.3, -.13, 0, .1, .23, 
       if (qd && tl > ABRE) { if (qd.vazio > .03) add(tl, `VAZIO PRETO NO QUADRO (${Math.round(qd.vazio * 100)}% dos raios não acertam nada) — ${tag}`);
         if (qd.liso >= .12) add(tl, `CHÃO LISO (${Math.round(qd.liso * 100)}% do quadro é chão sem nada a 1,2 m; R23) — ${tag}`);
       }
-      if (extra && tl > Math.max(1.35, ABRE)) { const x = await page.evaluate(() => { let g = null; try { g = window.__portoes ? window.__portoes() : null; } catch (e) { g = { falha: String(e).slice(0, 120) }; }
+      if (extra && tl > Math.max(INICIO, ABRE)) { const x = await page.evaluate(() => { let g = null; try { g = window.__portoes ? window.__portoes() : null; } catch (e) { g = { falha: String(e).slice(0, 120) }; }
           const vis = el => { let e = el; while (e && e !== document.body) { const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < .08) return false; e = e.parentElement; } return true; };
           const tit = [...document.querySelectorAll('.t1,.t2')].filter(vis).map(e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }).filter(b => b[2] - b[0] > 20);
           const pr = window.__probe(); return { p: pr && pr.S, tit, g }; });

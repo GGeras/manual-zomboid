@@ -575,6 +575,30 @@ def _na_cena(t):   # nomes do que está à vista na tomada, pela ficha
 
 # 22/12 (Bruno): explicação para quem nunca jogou (canal/roteiro.md §6b; regras-de-cena D21)
 EP_CLARA = 62
+com_S = lambda t: not t.get('quem') or 'S' in t.get('quem')
+def acoes_reacoes(TD, TXT, tit_de=lambda i: ''):   # também no decupagem.py (25/12): pega antes de montar
+    """REAÇÃO FALTANDO (P14) e AÇÃO REPETIDA (P15), só com as fichas: [(tomada, mensagem)]"""
+    out = []; E = lambda i, m: out.append((i, m)); N = len(TD)
+    princ = []
+    for i in range(N):
+        t = TD[i]; cl = [c for a in t.get('acoes') or [] if isinstance(a, dict) for c in clipes(a.get('acao'))]
+        nrm = lambda x: re.sub(r'[^a-z0-9 ]', ' ', re.sub(r',', ' vg ', re.sub(r'[.!?;:]', ' ini ', sa(x or ''))))
+        texto = ' ini ' + nrm(TXT[i]) + ' tit ' + nrm(tit_de(i)) + ' '
+        if t and com_S(t):
+            resto = texto
+            for pad, ok, nome in REACOES:
+                if re.search(pad, resto):
+                    if not set(cl) & ok: E(i, f'REAÇÃO FALTANDO: a fala/título pede {nome} e a tomada não tem {" ou ".join(sorted(ok))} em acoes')
+                    resto = re.sub(pad, ' ', resto)
+            if i == N - 1 and not set(cl) & ACENO and not any(c.startswith('s_attack') for c in cl):   # fecho em luta (Bruno 24/12, EP63): quem está lutando não para para acenar
+                E(i, f'REAÇÃO FALTANDO: última fala (chamada final) sem aceno de despedida ({" ou ".join(sorted(ACENO))}) em acoes')
+        p = next((a.get('acao') for a in t.get('acoes') or [] if isinstance(a, dict) and not GESTO_CL.search(' '.join(clipes(a.get('acao'))))), None)
+        princ.append((clipes(p)[0] if p else None) if not t.get('sem_acao') else None)
+    for i in range(2, N):
+        if princ[i] and princ[i] == princ[i - 1] == princ[i - 2]:
+            E(i, f'AÇÃO REPETIDA: {princ[i]} é o clipe principal da T{i - 2}, T{i - 1} e T{i} (máx 2 tomadas seguidas)')
+    return out
+
 def eh_clara(nn): return int(re.sub(r'\D', '', str(nn)) or 0) >= EP_CLARA
 VAGAS = re.compile(r'\b(coisas?|neg[oó]cio|já era|a conta|cobra(?:m)?)\b', re.I)
 
@@ -758,6 +782,12 @@ def main(nn):
         E(0, f'VOZ ANTES DO FIM DA ABERTURA: 1ª palavra em {prim + EP["OFF"]:.2f} s, abertura até {EP["OFF"]:.2f} s '
              f'(mp3 {"?" if iv is None else f"{iv:.2f}"} s, PAL {"?" if pal0 is None else f"{pal0:.2f}"} s; precisa de ≥ {EP["OFF"]:.2f} s: silêncio no começo do mp3 ou OFF maior)')
 
+    # gancho, convite e vídeo sem abertura (Bruno 25/12; EP ≥ 67; ferramentas/gancho.py)
+    import gancho
+    if gancho.vale(nn):
+        ld = lambda x: open(os.path.join(PROJ, f'ep{nn}{x}'), encoding='utf-8').read() if os.path.exists(os.path.join(PROJ, f'ep{nn}{x}')) else ''
+        for i, msg in gancho.conferir(nn, TXT[:N]) + gancho.da_montagem(nn, ld('.js'), ld('.cfg.js'), prim): E(i, msg)
+
     # e: ritmo
     PAL = EP.get('PAL') or []
     for i in range(min(N, len(F))):
@@ -780,8 +810,9 @@ def main(nn):
     # e2: duração da voz 60–75 s (Bruno, 20/12; canal/regras-de-cena.md (c)) e fala longa (> 24 palavras)
     dv, fonte = duracao_audio(vo) if os.path.exists(vo) else None, 'mp3'
     if dv is None and EP.get('END'): dv, fonte = float(EP['END']), 'END do cfg'
-    if dv is not None and not 60 <= dv <= 75:
-        E(None, f'DURAÇÃO FORA DE 60–75 s: voz com {dv:.1f} s ({fonte}; {"falta bloco" if dv < 60 else "cortar uma dica inteira antes da voz"})')
+    dmin = 62 if gancho.vale(nn) else 60   # 25/12: vídeo pronto sempre acima de 1 min (recompensa do TikTok), sem os 2 s da abertura
+    if dv is not None and not dmin <= dv <= 75:
+        E(None, f'DURAÇÃO FORA DE {dmin}–75 s: voz com {dv:.1f} s ({fonte}; {"falta bloco" if dv < dmin else "cortar uma dica inteira antes da voz"})')
     for i in range(N):
         pal = len(re.findall(r'[\wÀ-ÿ]+', TXT[i] or ''))
         if pal > 24: A(i, f'fala longa: {pal} palavras (máx 24: dividir em duas tomadas ou enxugar)')
@@ -863,7 +894,6 @@ def main(nn):
     est = estacao_cab(fm)
     hora0 = lambda t: (t.get('hora') or [None])[0] if isinstance(t.get('hora'), list) else t.get('hora')
     hora1 = lambda t: (t.get('hora') or [None])[-1] if isinstance(t.get('hora'), list) else t.get('hora')
-    com_S = lambda t: not t.get('quem') or 'S' in t.get('quem')
     tit_de = lambda i: ' '.join(v for m in titulos if m['i'] == i for v in m['txt'].values() if isinstance(v, str))
 
     # y, z: explicação com exemplo visual (D17–D20, T19, T20), EP >= 61
@@ -915,24 +945,7 @@ def main(nn):
         if len(g) > 1: E(i, f'NÍVEL A DEMAIS: {len(g)} modais A/B na mesma fala ({", ".join(sorted(x[0] + (":" + x[1] if x[1] else "") for x in g))}); máx 1 por fala')
 
     # l: REAÇÃO FALTANDO (P14) e m: AÇÃO REPETIDA (P15)
-    princ = []
-    for i in range(N):
-        t = TD[i]; cl = [c for a in t.get('acoes') or [] if isinstance(a, dict) for c in clipes(a.get('acao'))]
-        nrm = lambda x: re.sub(r'[^a-z0-9 ]', ' ', re.sub(r',', ' vg ', re.sub(r'[.!?;:]', ' ini ', sa(x or ''))))
-        texto = ' ini ' + nrm(TXT[i]) + ' tit ' + nrm(tit_de(i)) + ' '
-        if t and com_S(t):
-            resto = texto
-            for pad, ok, nome in REACOES:
-                if re.search(pad, resto):
-                    if not set(cl) & ok: E(i, f'REAÇÃO FALTANDO: a fala/título pede {nome} e a tomada não tem {" ou ".join(sorted(ok))} em acoes')
-                    resto = re.sub(pad, ' ', resto)
-            if i == N - 1 and not set(cl) & ACENO and not any(c.startswith('s_attack') for c in cl):   # fecho em luta (Bruno 24/12, EP63): quem está lutando não para para acenar
-                E(i, f'REAÇÃO FALTANDO: última fala (chamada final) sem aceno de despedida ({" ou ".join(sorted(ACENO))}) em acoes')
-        p = next((a.get('acao') for a in t.get('acoes') or [] if isinstance(a, dict) and not GESTO_CL.search(' '.join(clipes(a.get('acao'))))), None)
-        princ.append((clipes(p)[0] if p else None) if not t.get('sem_acao') else None)
-    for i in range(2, N):
-        if princ[i] and princ[i] == princ[i - 1] == princ[i - 2]:
-            E(i, f'AÇÃO REPETIDA: {princ[i]} é o clipe principal da T{i - 2}, T{i - 1} e T{i} (máx 2 tomadas seguidas)')
+    for i, msg in acoes_reacoes(TD, TXT, tit_de): E(i, msg)
 
     # n: JANELA DE HORA (L18) e dia ↔ noite ida e volta
     hs = [(i, hora0(TD[i]), hora1(TD[i])) for i in range(N) if hora0(TD[i]) is not None]; novo_dia = set()

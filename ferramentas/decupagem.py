@@ -17,7 +17,7 @@ import sys, os, re, json, glob
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PROJ = os.path.join(RAIZ, 'projeto')
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from conferir_roteiro import numeros, ler_cfg, sa, didatica, tem_didatica, eh_clara, clareza
+from conferir_roteiro import numeros, ler_cfg, sa, didatica, tem_didatica, eh_clara, clareza, acoes_reacoes
 
 ID = re.compile(r'`((?:animal|animacao|cenario|objeto|movel|veiculo|som|efeito|clima|vegetacao|camera|acao|personagem|modelo|textura|zumbi|jogo)[.:][\w.:-]+)`')
 GESTO = re.compile(r'emote|thumbs|wave|shrug|nod|clap|salute')
@@ -242,6 +242,10 @@ def main(nn, refazer=False, saida=None):
         if f: print(f'T{d["T"]}: falta ' + ', '.join(f))
     if eh_clara(nn):
         for i, msg in clareza([d.get('fala') or '' for d in out]): print('ERRO clareza:', f'T{i} · {msg}')
+    import gancho
+    for i, msg in gancho.conferir(nn, [d.get('fala') or '' for d in out]): print('ERRO gancho:', f'T{i} · {msg}' if i is not None else msg)
+    if gancho.vale(nn):
+        for i, msg in acoes_reacoes(out, [d.get('fala') or '' for d in out]): print('ERRO ação:', f'T{i} · {msg}')
     if tem_didatica(nn):
         for i, msg in didatica(out, [d.get('fala') or '' for d in out]): print('ERRO didática:', f'T{i} · {msg}' if i is not None else msg)
     nb = sum(1 for d in out if d.get('_bloco'))

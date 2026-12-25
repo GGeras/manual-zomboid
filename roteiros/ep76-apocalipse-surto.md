@@ -1,5 +1,5 @@
 ---
-ep: 72
+ep: 76
 tema: Apocalipse ou Surto (predefinições do sandbox)
 responsavel: bruno
 status: validado
@@ -14,7 +14,9 @@ variacoes: objeto.baseballbat, objeto.lantern_hurricane_handleupon, veiculo.car_
 tomadas: falas reescritas 22/12 (a revisar)
 ---
 
-# EP72 — No Surto, o zumbi é o mesmo e o pico chega antes · ROTEIRO v2
+# EP76 — No Surto, o zumbi é o mesmo e o pico chega antes · ROTEIRO v2
+
+> **Formato antigo** (25/12): antes de montar, passar pelo agente `roteirista` (sem abertura, gancho próprio, convite). Número novo: `canal/pauta-ep67-76.md`.
 
 **Gancho:** "Você escolheu o modo Surto esperando um zumbi mais fraco? A diferença de força é zero."
 **Virada (capa):** no Surto, o pico de zumbis chega no dia 20, oito dias antes.
@@ -24,7 +26,7 @@ tomadas: falas reescritas 22/12 (a revisar)
 ## Por que este ângulo
 - O próprio jogo descreve o Surto como "mesma letalidade". O código confirma: o bloco do zumbi é idêntico nos dois arquivos.
 - **Já dito e fora daqui:** golpe múltiplo por arma (EP45), aqui só o taco; bônus inicial de XP (EP60).
-- **EP70** usa a rua de tarde, no verão. **Ponto registrado para o EP72: lado leste do mapa, x 40–49** (rua entre o furgão l185 e a ambulância l186, calçada sul e casa leste). O EP70 usa a praça central, x 14–28.
+- **EP74** usa a rua de tarde, no verão. **Ponto registrado para o EP76: lado leste do mapa, x 40–49** (rua entre o furgão l185 e a ambulância l186, calçada sul e casa leste). O EP74 usa a praça central, x 14–28.
 - **Não dizemos que o Surto é mais fácil.** O golpe do taco pega dois, mas o pico chega antes.
 - **Falas reescritas em 22/12 para quem nunca jogou:** saíram ferida, saque e XP (não cabiam explicados); entraram o que é o pico e como fechar a base.
 
@@ -57,7 +59,7 @@ tomadas: falas reescritas 22/12 (a revisar)
 | campo | decisão | motivo |
 |---|---|---|
 | fala | Você escolheu o modo Surto esperando um zumbi mais fraco? A diferença de força é zero. | a surpresa: quem escolhe o Surto pode esperar zumbi mais fraco |
-| lugar | `cenario.rua`*, ponto 1: rua leste, junto do bueiro (l199), 42.0,23.8 | asfalto aberto, fora do furgão e longe do ponto do EP70 |
+| lugar | `cenario.rua`*, ponto 1: rua leste, junto do bueiro (l199), 42.0,23.8 | asfalto aberto, fora do furgão e longe do ponto do EP74 |
 | luz | 21 h 00; noite fechada de inverno: cinza-escuro neutro da tabela do jogo; `objeto.lantern_hurricane_handleupon` aceso no chão a menos de 2 m dele; postes apagados | noite com fonte do jogo a ≤ 3 m (L9) |
 | roupa | `personagem.sobrevivente` (jaqueta verde, camiseta clara, jeans, bota marrom), sem mochila | personagem fixo do canal |
 | mão | `objeto.baseballbat` na direita | arma do vídeo |
@@ -330,7 +332,7 @@ Sem `*` = na lista `--aprovados`; `*` = não está.
 - **Ação:** lutar, esconder, fugir e fechar a base.
 - **Objeto-símbolo:** o Taco de Beisebol (`objeto.baseballbat`).
 - **Acessório:** o lampião que ele leva de ponto a ponto.
-- **Diferente do vizinho:** o EP70 é tarde de verão, feridas; o EP71 é manhã de outono, sem zumbi.
+- **Diferente do vizinho:** o EP74 é tarde de verão, feridas; o EP75 é manhã de outono, sem zumbi.
 
 ## Modais
 | T | palavra | componente | conteúdo | ícone | cor | nível |
@@ -350,7 +352,7 @@ Sem `*` = na lista `--aprovados`; `*` = não está.
 - **Pose:** `animacao.s_idleaimbat` de perfil, três zumbis variados chegando ao fundo.
 - **Na mão:** Taco de Beisebol (`objeto.baseballbat`).
 - **Ícones:** `Mood_Zombified`, `Item_BaseballBat`. **Chip:** SURTO 20, APOCALIPSE 28.
-- **Grupo:** DESTINO `#FF8FA3` (proposta, aguarda ok do Jose), posição da esquerda (`□□■`), dados de seis lados maiores que no EP71.
+- **Grupo:** DESTINO `#FF8FA3` (proposta, aguarda ok do Jose), posição da esquerda (`□□■`), dados de seis lados maiores que no EP75.
 
 ## Textos por rede
 **Instagram:** Escolheu o modo Surto esperando zumbi mais fraco? A força dele é a mesma do Apocalipse.

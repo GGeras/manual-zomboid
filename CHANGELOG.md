@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-25 · bruno (Claude) · Regras novas do EP67 em diante, pedido do Bruno: vídeo sem abertura (motor, build e portões), gancho próprio testado, um convite para seguir depois da virada (`ferramentas/gancho.py`, com teste), texto próprio por rede (`post.redes`), YouTube e TikTok como principais, rumo de monetização e metas por mil views. Agente `roteirista`. Roteiros completos do EP67 (coelho vivo), EP68 (conserva que nasce podre) e EP69 (ovo que não vira pintinho); pauta dos EP70 a 72 em `canal/pauta-ep67-76.md`; os antigos 69 a 72 viraram 73 a 76. 14 fatos novos conferidos no código do jogo. O `decupagem.py` acusa ação repetida e falta de aceno antes de montar.
 - 2026-12-25 · bruno (Claude) · EP65 final (1080×1920, voz real, capa v5, release `ep65-final` em rascunho) e lições do episódio nas regras: A20, A21, P38, P39, T23, T24; exceções dos portões acompanham a voz nova.
 - 2026-12-25 · bruno (Claude) · EP65, revisão final: dublagem do ElevenLabs (autorizada pelo Bruno) cortada e sincronizada, cenas e modais nos tempos da voz real, roteiro aprovado.
 - 2026-12-25 · bruno (Claude) · EP65, prévia 5, pedido do Bruno: cenário de 0:41 a 0:47 fechado (sem banheiro à mostra), mãos presas às alças da panela ao manusear (`prende` em `firme.js`, `duas` em `itemEmPe`) e uma ficha lateral com dado extra por tomada (`nota` em `Q.ficha`).

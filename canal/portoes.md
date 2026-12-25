@@ -71,7 +71,8 @@ Mensagem sem `*` = já está no código. `*` = portão pendente (lista de trabal
 | água clara à noite (EP60) | L1, V4 | MOTOR + PORTÃO | água do mapa e do lago segue a luz da hora; `NOITE CLARA NO VÍDEO` |
 | som antigo de subir de nível (EP60) | S5 | MOTOR | `som()` troca `levelup` por `player_stinger_level_up` |
 | pausa no meio da fala (10) | S6 | MOTOR + PORTÃO | `voz_pausas.py`; `conferir_voz.py` |
-| voz antes do fim da abertura | S7 | PORTÃO | `VOZ ANTES DO FIM DA ABERTURA` |
+| voz antes do fim da abertura (EP ≤ 66) | S7 | PORTÃO | `VOZ ANTES DO FIM DA ABERTURA` |
+| vídeo sem abertura, gancho próprio e convite (EP ≥ 67) | S7, C5, D23, D24 | PORTÃO | `ferramentas/gancho.py`: `ABERTURA PROIBIDA`, `GANCHO …`, `CONVITE …`, `PEDIDO DEMAIS NA FALA`; `saltos.mjs`: `GANCHO LONGE`; o `decupagem.py` já acusa `AÇÃO REPETIDA` e `REAÇÃO FALTANDO` antes de montar |
 | duração fora de 60–75 s | D15 | PORTÃO | `DURAÇÃO FORA DE 60–75 s` |
 | explicação confusa para quem nunca jogou: fala rápida, buraco sem voz, palavra vaga (EP60) | D21, D22 | PORTÃO + REVISOR | `FRASE LONGA`, `PALAVRA VAGA`, `PAUSA LONGA`, `RITMO FORA DE 1,8–3,2`; ordem e emoção no revisor-roteiro |
 | chão liso, vazio preto, repetição (≥ 9) | A2, A3, A4, C6, V7 | MOTOR + PORTÃO | `espalha()`; `CHÃO LISO`, `VAZIO PRETO NO QUADRO`, `SPRITE REPETIDO`; `SPRITE VIZINHO IGUAL`, `GRAMA DO MOTOR` (Rc) |
