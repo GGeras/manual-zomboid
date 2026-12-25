@@ -616,10 +616,10 @@ O que vai no seu? Manda pra quem só põe milho.
 
 ## Capa
 - **Título (2 linhas):** PARE NO / 3º INGREDIENTE
-- **Pose:** ele no fogão, de 3/4, lata de milho erguida e cara de dúvida, panela à frente.
+- **Pose:** ele de avental ao lado do fogão, lata de milho erguida, panela cheia no tampo.
 - **Item na mão:** `objeto.canopencorn`.
-- **Ícones:** Item_PotFull, Item_CannedCornOpen, Mood_Sad.
-- **Chip:** CULINÁRIA 0. Grupo PRATO, vermelho-tomate `#E5482F` (o roxo é do EP64). Só no render final.
+- **Ícones:** Item_CannedCornOpen, Mood_Sad.
+- **Chip:** CULINÁRIA 0. Grupo COMIDA, roxo `#C77DFF` (o mesmo do EP64). Pronta em `referencias/capas/finais/ep65.jpg`.
 
 ## Textos por rede
 **Instagram**
