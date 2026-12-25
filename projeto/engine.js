@@ -486,7 +486,7 @@ const smokeTex = canvasTex(128, (g, s) => { g.clearRect(0, 0, s, s);
     gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(.6, 'rgba(255,255,255,.2)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, s, s); } });
 smokeTex.wrapS = smokeTex.wrapT = THREE.ClampToEdgeWrapping;
 const smoke = [], _cs = new THREE.Color(), _cb = new THREE.Color();
-for (let i = 0; i < 128; i++) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, color: '#9a958c', transparent: true, opacity: .5, depthWrite: false })); m.visible = false; scene.add(m); smoke.push(m); }
+for (let i = 0; i < 128; i++) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, color: '#9a958c', transparent: true, opacity: .5, depthWrite: false })); m.userData.uid = 'efeito.puff'; m.visible = false; scene.add(m); smoke.push(m); }
 let si = 0;
 // puff: nuvem que sobe, cresce e some. age em frames.
 // revisão 04/12 (2ª, "não fiel / muito simples"): como a fumaça do jogo — cada nuvem nasce num momento (soltura escalonada, não tudo de uma vez),

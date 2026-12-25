@@ -1084,7 +1084,7 @@ def main(nn):
     # s: SOM CRUZA O CORTE e SOM SEM VARIANTE (S4)
     SC = [int(x) for x in re.findall(r'\{ at: (\d+)', open(os.path.join(PROJ, f'ep{nn}.cfg.js'), encoding='utf-8').read())][1:]
     cortes_cena = sorted(C(k) / FPS for k in SC if k < len(F))   # trava do build.py: corta o sfx na troca de CENA (scenes), não de tomada
-    sons = []
+    sons = []; velho = False
     for e in man.get('sfx', []):
         o = e[3] if len(e) > 3 and isinstance(e[3], dict) else {}
         if 'ate' in o or str(e[0]).lower().startswith('ambient') or o.get('ambiente'): continue
@@ -1111,8 +1111,9 @@ def main(nn):
         nxt = min([c for c in cortes_cena if c > t + .05] or [DUR])
         fim_s = min(fim_s, nxt + .12)
         k = tom_de(t); ft = fim(k) / FPS
-        if fim_s > ft + .1: E(k, f'SOM CRUZA O CORTE: {nome} em {t:.2f} s soa até {fim_s:.2f} s, {fim_s - ft:.2f} s depois do fim da T{k} ({ft:.2f} s); '
-                                  f'tirar, adiantar, "trim" ou "livre": true com motivo')
+        # lista de sons mais velha que o cfg (voz trocada): o tempo é da voz antiga, só avisa (EP65: 7 erros falsos)
+        if fim_s > ft + .1: (A if CENA and velho else E)(k, f'SOM CRUZA O CORTE: {nome} em {t:.2f} s soa até {fim_s:.2f} s, {fim_s - ft:.2f} s depois do fim da T{k} ({ft:.2f} s); '
+                                  f'tirar, adiantar, "trim" ou "livre": true com motivo' + (f' (lista velha: node pipeline/sons_cena.mjs {nn})' if CENA and velho else ''))
     NOMES = nomes_de_som(); fam = {}
     for t, nome, o in sons: fam.setdefault(familia(nome), []).append((t, nome))
     for f, ev in fam.items():
