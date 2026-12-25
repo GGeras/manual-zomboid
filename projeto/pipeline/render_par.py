@@ -135,7 +135,8 @@ def limpa(guarda, teto=6e9):   # fora do git; apaga os mais antigos acima de 6 G
 def meio(x):   # Math.round do navegador (24/12, EP64): o round do Python leva 1110,5 a 1110 e a impressão contava 1111 = nada reaproveitado
     return math.floor(x + .5)
 def duration(html):   # igual ao ep-core.js: DUR = (round((END+OFF)*30)+24)/30
-    m = re.search(r'ep(\w+)\.html', html); base = f'ep{m.group(1)}' if m else os.path.splitext(os.path.basename(html))[0]   # longo-*.html (16:9): cfg de mesmo nome
+    nome = os.path.splitext(os.path.basename(html))[0]; m = None if nome.startswith('longo-') else re.search(r'ep(\w+)\.html', html)
+    base = f'ep{m.group(1)}' if m else nome   # longo-*.html (16:9): cfg de mesmo nome, mesmo com "ep" no id (ex.: longo-repolho)
     cfg = open(os.path.join(ROOT, f'{base}.cfg.js'), encoding='utf-8').read()
     m = re.search(r"carregarPlano\('([^']+)'\)", cfg)   # vídeo de cinema (skill cinema-3d): END vem do plano
     END = json.load(open(os.path.join(ROOT, m.group(1)), encoding='utf-8'))['fim'] if m else float(re.search(r'END: ([\d.]+)', cfg).group(1))

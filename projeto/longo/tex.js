@@ -1,4 +1,4 @@
-// longo-tex.js — texturas do mundo 3D do vídeo longo (25/12, rascunho 3). Chão: os desenhos de piso do próprio jogo
+// longo/tex.js (kit) — texturas do mundo 3D do vídeo longo (25/12, rascunho 3). Chão: os desenhos de piso do próprio jogo
 // (blends_natural, tilesandwood) "desisometrizados" num quadrado repetível, com grão fino por cima. Madeira, casca, folha,
 // reboco, metal e pedra: pintadas em canvas (o jogo só tem esses móveis como sprite isométrico). Tudo determinístico.
 let THREE;

@@ -344,3 +344,20 @@ Origem: **P** = pedido, **A** = autoanálise.
 | 66 | O | fogão com a porta virada para a meia parede do quarto (Bruno, 25/12, na prévia) | corrigido | costas na parede do fundo, porta para a cozinha. Móvel encostado: as costas ficam na parede, virou portão: `MÓVEL VIRADO`. |
 | 66 | A | fora da casa só gramado vazio (Bruno, 25/12, na prévia) | corrigido | quintal montado com peças do jogo: cerca branca com portão, caminho, canteiro, horta de batata, churrasqueira, mesa, casinha do cachorro, escorregador, calçada e rua. Todo trecho de fora que a câmera mostra precisa ter uso. |
 | 66 | T | voz real 8 s mais curta que a provisória: 9 modais perderam tempo de leitura (portão, 25/12) | corrigido | abrir `pausas` só nas tomadas que o portão citou (até 1,2 s), rodar `voz_pausas.py` + `aplicar_tempos.py` e depois `sons_cena.mjs`, senão o portão de som lê a lista velha. |
+
+## 25/12/2026 — vídeo longo "O caminho da comida" (Bruno)
+
+Primeiro 16:9. Bruno: "o melhor conteúdo criado no projeto inteiro". As regras estão em `canal/longo/`.
+
+| ep | origem | ajuste | decisão | motivo |
+|---|---|---|---|---|
+| longo-comida | Bruno | "evite de apenas colocar um vídeo no outro" | regra LH1 | compilação conta como conteúdo repetitivo no YouTube |
+| longo-comida | Bruno | "evite personagem atravessando elementos"; 10 min | regra LH2, LP6 | varredura de colisões virou portão |
+| longo-comida | Bruno | "está muito simples" (modais) | regra LM | modal no padrão do Q.bloco: ícone, texto, sombra, luz |
+| longo-comida | Bruno | mundo liso e plano, sprite isométrico, água fraca, luz diferente em cada take, pouca vegetação | regra LA | mundo 3D com relevo e uma luz só |
+| longo-comida | Bruno | "falta dimensão", retenção: mais ângulos, personagem nunca parado, vídeo vivo | regra LR, LC, LP | plano novo a cada poucos segundos e rotina de ações |
+| longo-comida | Bruno | modal harmônica, padronizada e reativa o tempo todo | regra LM | geometria fixa e peças presas à palavra da voz |
+| longo-comida | Bruno | capa: gancho e expressão do personagem; "capa.jpg inicial fica" | regra LT | rosto assustado; capa aprovada não muda |
+| longo-comida | Bruno | teste A/B: outras 2 "totalmente profissional, remete a Zomboid e gancho" | regra LB | 3 promessas diferentes, não só cor |
+| longo-comida | Bruno | story: início mais chamativo, zumbi melhor, som estável | regra LD9 a LD14 | zumbi no 1º quadro, uma música só, -16 LUFS |
+| longo-comida | Bruno | hashtags de público pequeno e de nicho | regra LG | medidas em 25/12; palavra do mundo real traz outro público |

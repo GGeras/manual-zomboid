@@ -14,16 +14,13 @@ formato: 1920x1080, câmera livre em 3D, painel lateral, mapa de capítulos em 2
 Vídeo longo **novo**, não é compilação dos Shorts: reaproveita só fatos, kit, modelos e lugares. Um mundo só e o mesmo personagem; a roupa muda com o cenário, o tempo e a tarefa.
 
 ## Como montar
+Um comando (guia do kit: `projeto/longo/README.md`):
 ```
-cd projeto
-python longo-voz.py      # voz PROVISÓRIA (Qwen/Tygas, local); só para rascunho: não rodar depois do final (sobrescreve a voz real)
-python longo-voz-real.py # voz FINAL: corta audio/longo/capNN.mp3 nas falas, grava n900.mp3, tempos e palavras (sem crédito)
-python longo-som.py      # trilha, música e sons do jogo, legenda .srt
-node pipeline/colisoes.mjs longo-comida.html   # portão: personagem, item na mão e câmera sem atravessar nada
-PZ_NVENC=1 python pipeline/render_par.py longo-comida.html out/longo/video.mp4 --audio out/longo/trilha.wav --fps 60 --crf 24   # final a 60 fps; --tudo se mudou luz ou shader
+ferramentas\longo.bat comida            # rascunho 480p
+ferramentas\longo.bat comida final      # 1080p, 60 fps; o final anterior vai para out\longo\versoes\
 ```
-Tomadas (uma por fala) em `projeto/longo-comida.js`; falas em `projeto/audio/ns900.json`. Modais (geometria fixa, palavra acesa quando a voz diz) em `projeto/longo-modal.js`.
-Mundo 3D em `longo-mundo.js` (mapas da Sandbox), luz, água, céu e acabamento em `longo-look.js`, texturas em `longo-tex.js`, roupa, rotina e câmera em `longo-dir.js`.
+A voz real é a de `projeto/audio/longo/capNN.mp3` (o comando só corta e monta, sem crédito).
+Episódio: tomadas (uma por fala) e mapas em `projeto/longo-comida.js`; falas em `projeto/audio/ns900.json`; manifesto `projeto/longo-comida.json`; sons em `projeto/longo-comida.som.json`. Motor (modais, mundo, luz, direção): `projeto/longo/`.
 
 ## Para publicar no YouTube
 - Pôr na descrição o link do jogo (https://projectzomboid.com), pedido pelos termos de vídeo da The Indie Stone.

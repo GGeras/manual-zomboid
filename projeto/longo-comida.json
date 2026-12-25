@@ -1,0 +1,9 @@
+{
+  "titulo": "O caminho da comida",
+  "falas": "audio/ns900.json",
+  "narracao": "audio/n900.mp3",
+  "voz_real": "audio/longo",
+  "saida": "out/longo",
+  "nome_saida": "o-caminho-da-comida",
+  "alvo_s": 601
+}

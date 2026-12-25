@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Voz REAL do vídeo longo (ElevenLabs, um arquivo por capítulo em audio/longo/capNN.mp3 + audio/longo/palavras.json com o tempo
-de cada palavra). Corta cada fala no silêncio, remonta com o mesmo respiro da provisória, grava audio/n900.mp3,
-longo-comida.tempos.json, o END do cfg e longo-comida.voz.json (palavras e volume). Sem rede e sem crédito. Uso: python longo-voz-real.py"""
+"""Voz REAL do vídeo longo (ElevenLabs, um arquivo por capítulo em <voz_real>/capNN.mp3 + <voz_real>/palavras.json com o tempo de cada
+palavra; quem gera os mp3 é uma pessoa, com o SIM do dono). Corta cada fala no silêncio, remonta com o mesmo respiro da provisória, grava a
+narração, os tempos, o END do cfg e o voz.json (palavras e volume). Sem rede e sem crédito. Uso: python longo/voz_real.py <id>"""
 import json, os, re, subprocess, unicodedata, wave
 import numpy as np
-os.chdir(os.path.dirname(os.path.abspath(__file__)))
-SR, FPS, ALVO = 44100, 30, 601.0          # ALVO: o vídeo tem de passar de 10 min
+from comum import video, falas_e_caps, gravar_tempos, ler_json, pasta
+
+c_ = video()
+SR, FPS, ALVO = 44100, 30, c_['alvo_s']          # alvo_s (manifesto): duração mínima pretendida; sem ele o respiro é o curto (0,45 s)
 MASTER = 'highpass=f=70,equalizer=f=200:t=q:w=1:g=-2,equalizer=f=3500:t=q:w=1.2:g=2.5,acompressor=threshold=-20dB:ratio=3:attack=8:release=120,loudnorm=I=-16:TP=-1.5'
-falas = json.load(open('audio/ns900.json', encoding='utf-8')); caps = json.load(open('longo-comida.caps.json'))
-dadas = json.load(open('audio/longo/palavras.json', encoding='utf-8'))
+falas, caps = falas_e_caps(c_)
+dadas = ler_json(c_['voz_real'] + '/palavras.json')
 
 def limpa(w):
     return re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFD', w.lower()).encode('ascii', 'ignore').decode())
@@ -19,7 +21,7 @@ def ler(arq):
 
 pecas, locais, vaos = [None] * len(falas), [None] * len(falas), []
 for c in sorted(set(caps)):
-    x_ = x = ler(f'audio/longo/cap{c:02d}.mp3'); hop = SR // 200                  # 5 ms
+    x_ = x = ler(f"{c_['voz_real']}/cap{c:02d}.mp3"); hop = SR // 200                  # 5 ms
     e = np.sqrt((x[:len(x) // hop * hop].reshape(-1, hop) ** 2).mean(1)); voz = e > max(.006, e.max() * .025)
     ws = [w for w in dadas[str(c)] if not w[0].startswith('[') and limpa(w[0])]
     ks = [k for k, cc in enumerate(caps) if cc == c]; i, grupos = 0, []
@@ -54,7 +56,7 @@ def respiro(i, curto):
     return 2.0 if i + 1 == len(caps) else 1.8 if caps[i + 1] != caps[i] else curto
 fala = sum(len(y) / SR for y in pecas); dentro = sum(1 for i in range(len(caps) - 1) if caps[i + 1] == caps[i])
 fixo = sum(respiro(i, 0) for i in range(len(caps)))
-curto = round(min(.8, max(.45, (ALVO - 1.5 - fala - fixo) / dentro)), 3)
+curto = round(min(.8, max(.45, (ALVO - 1.5 - fala - fixo) / dentro)), 3) if ALVO and dentro else .45
 T, t, partes, palavras = [], 0.0, [], []
 for k, y in enumerate(pecas):
     T.append(round(t, 3))
@@ -62,18 +64,16 @@ for k, y in enumerate(pecas):
     s = np.zeros(int(round(respiro(k, curto) * SR)), np.float32)
     partes += [y, s]; t += (len(y) + len(s)) / SR
 END = round(t, 2)
-os.makedirs('out/longo/voz_el', exist_ok=True)
-with wave.open('out/longo/voz_el/tudo.wav', 'wb') as w:
+tudo = pasta(c_['saida'] + '/voz_el/tudo.wav')
+with wave.open(tudo, 'wb') as w:
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
     w.writeframes((np.clip(np.concatenate(partes), -1, 1) * 32767).astype(np.int16).tobytes())
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'out/longo/voz_el/tudo.wav', '-af', MASTER, '-ar', '44100', '-b:a', '192k', 'audio/n900.mp3'], check=True)
-json.dump({'T': T, 'END': END}, open('longo-comida.tempos.json', 'w'))
-cfg = open('longo-comida.cfg.js', encoding='utf-8').read()
-open('longo-comida.cfg.js', 'w', encoding='utf-8').write(re.sub(r'END: [\d.]+', f'END: {round(END + 1.5, 2)}', cfg))
-x = ler('audio/n900.mp3'); n = SR // FPS
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tudo, '-af', MASTER, '-ar', '44100', '-b:a', '192k', pasta(c_['narracao'])], check=True)
+gravar_tempos(c_, T, END)
+x = ler(c_['narracao']); n = SR // FPS
 rms = np.sqrt((x[:len(x) // n * n].reshape(-1, n) ** 2).mean(1)); rms = np.clip(rms / np.percentile(rms, 97), 0, 1)
 env = [int(round(v * 99)) for v in np.convolve(rms, [.25, .5, .25], 'same')]
-json.dump({'fps': FPS, 'env': env, 'palavras': palavras}, open('longo-comida.voz.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+json.dump({'fps': FPS, 'env': env, 'palavras': palavras}, open(pasta(c_['voz']), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 vaos.sort()
 print('menores silêncios entre falas:', [(round(v, 2), c, w) for v, c, w, _ in vaos[:6]])
 print(f'{len(falas)} falas; fala {fala:.1f}s; respiro {curto}s; vídeo {END + 1.5:.1f}s')

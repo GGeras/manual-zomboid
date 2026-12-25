@@ -63,6 +63,11 @@ Ler este arquivo, `README.md` e `COLABORACAO.md` antes de trabalhar.
 17. **Vídeo 3D: qualidade e custo** (Jose, 10/12): regras e lições do teaser (causa antes do efeito, cenário contínuo, personagem integrado, som no mesmo quadro, objeto no sentido real, atraso de 0,2 s do áudio, medir a malha antes de animar, conferir quadros antes de renderizar, final uma vez no fim; resolução máxima = Reels, 1080×1920, nunca 4K) em `canal/processo/16-video-3d-qualidade-e-custo.md`.
    - **Vídeo 3D é cinema** (Bruno, 13/12): filtro, cor de cinema e efeitos liberados; fps livre (24, 30 ou 60); regra é só a resolução (rascunho 480p, final 1080×1920) e os limites de brilho e volume (`canal/video3d-pontos.json`, conferir com `python ferramentas/medir_video.py`). Pontos da aba Câmeras valem para todo vídeo 3D. Montar com a skill **`cinema-3d`** (`.claude/skills/cinema-3d/SKILL.md`: plano de tomadas em JSON, câmeras e looks com nome, legenda medida no áudio, `python projeto/cinema/pos.py`). Ler junto com `canal/qualidade-de-take.md` antes de montar ou ajustar vídeo 3D.
 
+18. **Vídeo longo 16:9** (Bruno, 25/12: monetizar no YouTube; "o melhor conteúdo do projeto"): padrão em `canal/longo/` (índice no `README.md` de lá) e skill **`video-longo`**. É cena nova, nunca Shorts emendados. **Prioridade: retenção com modal dinâmica** (`retencao-e-modal.md`, portão `ferramentas/retencao_longo.py`).
+    - Render só pelo `ferramentas/longo.bat <id> [rascunho|final]`; final em 1920×1080 a 60 fps (a regra 17 de resolução é do 9:16). Vídeo novo: `python longo/novo.py`, em `projeto/`; o motor é o kit `projeto/longo/`, o episódio é só dados.
+    - Sem sprite isométrico em cena (vale sobre a "caixa 3D com o sprite" da regra 14). Acabamento de cinema liberado.
+    - As regras de cena 9:16 e o `revisar.py` não leem o longo: os portões dele estão em `canal/longo/README.md`.
+
 ### Economia de tokens e voz
 - **Só refazer o que mudou** (Bruno, 22/12; `canal/portoes.md` §8): voz, revisão e render reaproveitam o que não mudou (impressão digital por quadro). Ajuste = corrigir tudo de uma vez → `previa.bat NN` uma vez. Não rodar revisão completa, folha inteira nem os 5 revisores a cada ajuste: o final também reaproveita (regra 0); revisores só na 1ª prévia e antes do final, nas tomadas que mudaram.
 - Arquivo grande de código (`cenarios.js`, `tomada.js`, `pz.js`, `engine.js`): índice com `python ferramentas/mapa.py <arquivo>` e só o bloco com `mapa.py <arquivo> <nome>`; não ler inteiro.
@@ -87,6 +92,7 @@ Ler este arquivo, `README.md` e `COLABORACAO.md` antes de trabalhar.
 | `referencias/` | prints de telas, marca, fichas de modelos, capas |
 | `projeto/` | pipeline (Three.js + render) e assets do jogo. Guia: `projeto/README.md` |
 | `ferramentas/` | `instalar.bat`, `rodar.bat`, `env.sh`, `validar.py`, skill `motionmaxxing` |
+| `canal/longo/`, `projeto/longo/` | vídeo longo 16:9: regras e kit (regra 18) |
 | `live/` | live no OBS: cenas, painel, comandos (`live/README.md`; teste: `node live/teste.mjs`) |
 | `videos/` | só a tabela de status; vídeo nunca entra no repo |
 

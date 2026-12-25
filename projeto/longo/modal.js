@@ -113,7 +113,8 @@ export function criaModais({ painel, grande, caps, notas, voz }) {
         mexePalco(n.palco, t, d, (t - n.em) / Math.max(.8, n.ate - n.em), voz);
         n.spans.forEach((w, i) => { const ent = mola((d - .06 - i * .055) / .36), dt = w.dito == null ? -1 : t - w.dito, aceso = dt > -.05 && dt < .6 ? Math.sin(clamp((dt + .05) / .65) * Math.PI) : 0;
           w.s.textContent = w.texto; w.s.style.opacity = clamp((d - .06 - i * .055) / .12);
-          w.s.style.transform = `translateY(${(1 - ent) * 18 - aceso * 4}px) scale(${(1 + aceso * .1) * salto(w.texto, d - .1)})`; w.s.style.textShadow = aceso > .05 ? `0 0 ${24 * aceso}px ${n.cor}, 0 3px 10px rgba(0,0,0,.65)` : ''; });
+          // o salto cresce no máximo 2 px de cada lado: sem encavalar na palavra vizinha (LM17)
+          w.s.style.transform = `translateY(${(1 - ent) * 18 - aceso * 4}px) scale(${Math.min((1 + aceso * .1) * salto(w.texto, d - .1), 1 + 4 / Math.max(1, w.s.offsetWidth))})`; w.s.style.textShadow = aceso > .05 ? `0 0 ${24 * aceso}px ${n.cor}, 0 3px 10px rgba(0,0,0,.65)` : ''; });
         n.det.anima(n.detEl, d, t, voz);
       }
       vagas.forEach((x, i) => { x.style.display = i >= antes.length ? 'flex' : 'none'; x.style.top = `${i * 76}px`; x.querySelectorAll('i').forEach((p, j) => { p.style.opacity = .1 + .16 * Math.max(0, Math.sin(t * 3 - j * .8 - i * .5)); }); });
@@ -129,7 +130,8 @@ export function criaModais({ painel, grande, caps, notas, voz }) {
       grande.style.left = comPainel ? '690px' : '0';
       const e = mola(d / .5), cartao = grande.firstChild, v0 = voz(t); cartao.style.transform = `translateY(${(1 - e) * 46}px) scale(${1 + (1 - e) * .16 + v0 * .012})`;
       cartao.style.boxShadow = `0 26px 60px rgba(0,0,0,.65), 0 0 ${50 + v0 * 46}px ${cor}${v0 > .5 ? '44' : '2c'}, inset 0 1px 0 rgba(255,255,255,.09)`;
-      const gv = cartao.querySelector('.g-val'); gv.textContent = v; gv.style.display = 'inline-block'; gv.style.transformOrigin = 'left center'; gv.style.transform = `scale(${salto(v, d - .12)})`;
+      // o salto não passa da borda do cartão (LM17)
+      const gv = cartao.querySelector('.g-val'); gv.textContent = v; gv.style.display = 'inline-block'; gv.style.transformOrigin = 'left center'; gv.style.transform = `scale(${Math.min(salto(v, d - .12), 1 + 12 / Math.max(1, gv.offsetWidth))})`;
       mexeVoz(cartao, voz, t, '#14110d'); mexePalco(cartao.querySelector('.palco3d'), t, d, d / 2.6, voz);
       cartao.querySelector('.g-barra i').style.transform = `scaleX(${clamp(d / 2.6)})`;
       const s = cartao.querySelector('.varre'), k = clamp((d - .1) / .8); s.style.opacity = d < 1 ? .9 : 0; s.style.transform = `translateX(${-300 + k * 1500}px) skewX(-18deg)`;

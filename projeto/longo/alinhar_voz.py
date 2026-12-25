@@ -1,20 +1,22 @@
 #!/usr/bin/env python3
 """Tempo de cada palavra dos capítulos de voz real sem marcação do ElevenLabs (Whisper local já baixado; sem rede, sem crédito).
-Uso (venv .venv-qwen): python tools/alinhar_voz.py  -> completa audio/longo/palavras.json com as palavras do ROTEIRO."""
+Uso (python do .venv-qwen): python longo/alinhar_voz.py <id>   -> completa <voz_real>/palavras.json com as palavras do ROTEIRO."""
 import difflib, json, os, re, subprocess, unicodedata
 import numpy as np
 os.environ['HF_HUB_OFFLINE'] = '1'
-os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from comum import video, falas_e_caps, ler_json
 from faster_whisper import WhisperModel
 
-falas = json.load(open('audio/ns900.json', encoding='utf-8')); caps = json.load(open('longo-comida.caps.json'))
-arq = 'audio/longo/palavras.json'; dadas = json.load(open(arq, encoding='utf-8'))
+c_ = video()
+falas, caps = falas_e_caps(c_)
+DIR = c_['voz_real']
+arq = DIR + '/palavras.json'; dadas = ler_json(arq) if os.path.exists(arq) else {}
 limpa = lambda w: re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFD', w.lower()).encode('ascii', 'ignore').decode())
 m = WhisperModel('large-v3-turbo', device='cpu', compute_type='int8', cpu_threads=8)
 
 def alinhar(c):
     texto = [t for k, f in enumerate(falas) if caps[k] == c for t in f.split() if limpa(t)]
-    som = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f'audio/longo/cap{c:02d}.mp3', '-ac', '1', '-ar', '16000', '-f', 's16le', '-'],
+    som = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{DIR}/cap{c:02d}.mp3', '-ac', '1', '-ar', '16000', '-f', 's16le', '-'],
                                         capture_output=True, check=True).stdout, np.int16).astype(np.float32) / 32768
     segs, _ = m.transcribe(som, language='pt', word_timestamps=True, beam_size=5, condition_on_previous_text=False)
     ouvido = [(limpa(w.word), w.start, w.end) for s in segs for w in s.words if limpa(w.word)]
@@ -42,7 +44,7 @@ def alinhar(c):
 
 conf = []
 for c in sorted(set(caps)):
-    if not os.path.exists(f'audio/longo/cap{c:02d}.mp3'):
+    if not os.path.exists(f'{DIR}/cap{c:02d}.mp3'):
         continue
     if str(c) not in dadas:
         dadas[str(c)] = alinhar(c)

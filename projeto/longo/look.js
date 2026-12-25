@@ -1,10 +1,10 @@
-// longo-look.js — uma luz só para tudo e o acabamento de cinema do vídeo longo (25/12, rascunho 3; Bruno: "parece que cada take/elemento
+// longo/look.js (kit) — uma luz só para tudo e o acabamento de cinema do vídeo longo (25/12, rascunho 3; Bruno: "parece que cada take/elemento
 // está reagindo com a iluminação de uma forma", "mais shaders/bonito", "falta dimensão"). Céu em shader (sol no mesmo lugar da luz),
 // tabela de luz por hora e clima, água com reflexo, e o pós: sombra de contato, neblina de distância, brilho, desfoque de lente, cor.
 // Tudo é função do tempo (nada acumula de um quadro para o outro).
-import { uT, uVento } from './longo-mundo.js';
-import { R, ponto, fumaca, chama } from './longo-tex.js';
-import { THREE } from './engine.js';
+import { uT, uVento } from './mundo.js';
+import { R, ponto, fumaca, chama } from './tex.js';
+import { THREE } from '../engine.js';
 const clamp = (t, a = 0, b = 1) => Math.max(a, Math.min(b, t)), sm = t => { t = clamp(t); return t * t * (3 - 2 * t); };
 
 // ---------- tabela de luz ----------

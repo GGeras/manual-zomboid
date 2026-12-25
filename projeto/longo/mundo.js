@@ -1,8 +1,8 @@
-// longo-mundo.js — o mundo do vídeo longo em 3D de verdade (25/12, rascunho 3; Bruno: "remova o aspecto de mundo liso/super plano",
+// longo/mundo.js (kit) — o mundo do vídeo longo em 3D de verdade (25/12, rascunho 3; Bruno: "remova o aspecto de mundo liso/super plano",
 // "elementos 2D com textura isométrica DEVEM ser TOTALMENTE removidos"). Lê só o DESENHO DO MAPA da Sandbox (posição de cada coisa) e
 // monta: terreno com relevo e lago cavado, chão misturado, capim e mato que balançam, árvores, lavoura em canteiros com as malhas de
 // comida do jogo, paredes, cercas, móveis, barracas, galinheiro, cochos. Nenhum sprite isométrico na cena.
-import { R, piso, graoCapim, graoTerra, graoAreia, madeira, casca, topoToco, folhas, ruido, reboco, metal, tecido, alambrado, textura, mistura } from './longo-tex.js';
+import { R, piso, graoCapim, graoTerra, graoAreia, madeira, casca, topoToco, folhas, ruido, reboco, metal, tecido, alambrado, textura, mistura } from './tex.js';
 
 let THREE, PZ, itemJogo;
 const clamp = (t, a = 0, b = 1) => Math.max(a, Math.min(b, t)), sm = t => { t = clamp(t); return t * t * (3 - 2 * t); };
@@ -522,9 +522,9 @@ export function fogueiraBase() {
 
 // ---------- montador do mapa (só o desenho da Sandbox; tudo 3D) ----------
 const lotesItem = new Map();
-async function carregaItem(c) { if (PZ.hasMesh(c.malha) || c.arq === 'models') return; if (!lotesItem.has(c.arq)) lotesItem.set(c.arq, import('./assets/pz/' + c.arq + '.js').then(m => PZ.addModelos(m.default))); await lotesItem.get(c.arq); }
+async function carregaItem(c) { if (PZ.hasMesh(c.malha) || c.arq === 'models') return; if (!lotesItem.has(c.arq)) lotesItem.set(c.arq, import('../assets/pz/' + c.arq + '.js').then(m => PZ.addModelos(m.default))); await lotesItem.get(c.arq); }
 let TAMANHOS = null;
-export async function preparaMundo(three, pz, itemDoJogo) { THREE = three; PZ = pz; itemJogo = itemDoJogo; const { usaThree } = await import('./longo-tex.js'); usaThree(three); await preparaMateriais();
+export async function preparaMundo(three, pz, itemDoJogo) { THREE = three; PZ = pz; itemJogo = itemDoJogo; const { usaThree } = await import('./tex.js'); usaThree(three); await preparaMateriais();
   TAMANHOS = await (await fetch('../plataforma/app/src/sandbox/tamanhos.json')).json(); }
 export const ESCALA_ARVORE = { muda: .36, normal: .78, xl: 1.0, jumbo: 1.18 };
 // devolve { raiz (no lugar do mapa no mundo), solidos, ter, fogos:[{x,z}], lanternas:[{x,y,z}], bichos:[obj], livre(x,z,r) }

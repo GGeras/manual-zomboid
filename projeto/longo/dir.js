@@ -1,4 +1,4 @@
-// longo-dir.js — direção do vídeo longo (25/12, rascunho 3): figurino por cena, rotina de ações (o personagem nunca fica no mesmo gesto),
+// longo/dir.js (kit) — direção do vídeo longo (25/12, rascunho 3): figurino por cena, rotina de ações (o personagem nunca fica no mesmo gesto),
 // planos de câmera variados (o da decupagem + um segundo/terceiro ângulo), parede móvel de cinema e bichos vivos. Tudo função do tempo.
 const clamp = (t, a = 0, b = 1) => Math.max(a, Math.min(b, t)), sm = t => { t = clamp(t); return t * t * (3 - 2 * t); }, lerp = (a, b, t) => a + (b - a) * t;
 const D2R = Math.PI / 180, FPS = 30, VEL_CLIPE = .85;
@@ -17,15 +17,6 @@ export const ROUPAS = {
   casa: ['Apron_Black', 'Shirt_Denim', 'Trousers_OliveDrab', 'Shoes_Brown'],
   frio: ['Jacket_SheepSkin', 'Trousers_Denim', 'Shoes_HikingBoots', 'Hat_Beany'],
 };
-// roupa da tomada: capítulo, lugar e clima (tm.r força)
-export function roupaDe(tm, cap) {
-  if (tm.r) return tm.r;
-  if (tm.rain) return 'chuva';
-  const cozinha = tm.l === 'horta' && tm.al && JSON.stringify(tm.al[0]).match(/^\[(9|1[0-3])(\.\d+)?,/) && JSON.stringify(tm.al[0]).match(/,([0-4](\.\d+)?)\]$/);
-  if (cozinha) return cap === 8 ? 'fogo' : 'casa';
-  if (cap === 0) return tm.l === 'lago' ? 'lago' : 'horta';
-  return ['horta', 'horta', 'composta', 'lago', 'armadilhas', 'mata', 'curral', 'abate', 'fogo', 'casa', 'frio'][cap] || 'horta';
-}
 export async function criaElenco({ PZ, scene, vestidoCom, sombras, umaLuz, usadas, monta }) {
   const pele = { skin: PZ.SOBREVIVENTE.skin, hair: 'short', hairColor: PZ.SOBREVIVENTE.hairColor, bat: false, seed: 1, hd: true, fino: true,
     tintas: { Shoes_Wellies: '#39482c' }, texturas: { Shirt_Denim: 'zt_clothes_shirt_tshirt_textures_shirt_denimlight' } };
@@ -81,7 +72,8 @@ export function atuar({ PZ, pose, h, mao, base, s, k, dur, gancho, t }) {
 }
 
 // ---------- câmera ----------
-export function criaDiretor({ THREE, L, P, TOM, V, durDe }) {
+// ampla(tm): tomada sem ator que pede plano em órbita (bicho grande) · semRosto(tm): o plano de rosto vira plano de lado (objeto passa na frente)
+export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, semRosto = tm => !!tm.boia }) {
   const RC = new THREE.Raycaster(), cache = new Map();
   const paredes = {};   // lugar -> [{ vis, sol, a: [x, z], b: [x, z] }]
   for (const [nome, m] of Object.entries(L)) {
@@ -123,9 +115,9 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe }) {
     if (tm.folha || !tm.c) return null;
     const dur = durDe(k), n = tm.umPlano ? 1 : dur >= 8 ? 3 : dur >= 4.3 ? 2 : 1;
     const cortes = n === 3 ? [0, .38, .69, 1] : n === 2 ? [0, .54, 1] : [0, 1];
-    const grande = !tm.a && (tm.l === 'patio' || (Array.isArray(tm.p) && tm.p.some(x => /vaca/.test(x))));
+    const grande = !tm.a && ampla(tm);
     return Array.from({ length: n }, (_, i) => { let tipo = i === 0 ? 'tomada' : tm.a ? COM[nc++ % COM.length] : grande ? 'orbita' : SEM[ns++ % SEM.length];
-      if (tipo === 'rosto' && tm.l === 'lago') tipo = 'lado';   // a vara passa na frente do rosto
+      if (tipo === 'rosto' && semRosto(tm)) tipo = 'lado';   // ex.: a vara passa na frente do rosto
       return { u0: cortes[i], u1: cortes[i + 1], tipo }; });
   });
 

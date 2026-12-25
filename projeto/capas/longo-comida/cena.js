@@ -1,11 +1,11 @@
-// Cena 3D da capa do vídeo longo "O caminho da comida": o mesmo mundo (longo-mundo.js), a mesma luz (longo-look.js), o mesmo
+// Cena 3D da capa do vídeo longo "O caminho da comida": o mesmo mundo (longo/mundo.js), a mesma luz (longo/look.js), o mesmo
 // personagem e as malhas do jogo. Não toca nos arquivos do vídeo: só importa. window.__foto(cfg) devolve as camadas em PNG.
 import { THREE, PZ, pose, scene, hemi, sun, S, frame, livre, camP, W, H, cv, renderer } from '../../engine.js';
 import { sombras, umaLuz } from '../../cenarios.js';
-import * as MUNDO from '../../longo-mundo.js';
-import { criaLook, criaAgua } from '../../longo-look.js';
+import * as MUNDO from '../../longo/mundo.js';
+import { criaLook, criaAgua } from '../../longo/look.js';
 import { vestidoCom, zumbiDoTraje } from '../../extra/zumbis.js';
-import { criaElenco } from '../../longo-dir.js';
+import { criaElenco } from '../../longo/dir.js';
 import { rosto } from '../../expressoes.js';
 
 const ler = u => fetch(u).then(r => r.json());
