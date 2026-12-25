@@ -45,8 +45,19 @@ Acha a instalação Steam sozinho (ou passe o caminho da pasta `media`). Nada aq
 | `acoes.md` | ações de tempo (animação/som de cada ação) | `timedactions.txt` |
 | `onde-encontrar.json` | item → listas de spawn (móvel/cômodo) com peso | `ProceduralDistributions.lua` |
 | `sons.json` | 3.595 eventos de som: categoria e arquivo | `scripts/generated/sounds` |
+| `acao-clipe.json` | ação do jogo → clipe do projeto (`s_*`), variante por altura/tamanho, item de cada mão, som (seção abaixo) | `AnimSets/player` + `timedactions.txt` + Lua `TimedActions` |
 
 ## Visual
 - Ícone do item: coluna `ícone` (`Item_*`). "(falta)" = ainda não está em `projeto/assets/items` (327 itens): extrair com `pipeline/pz/unpack.py`.
 - Moodles: `pz:Mood_*` / `pz:Status_*` com os nomes de `moodles.md`.
 - Sons: nome do evento em `sons.json` → arquivo em `media/sound`.
+
+## Ação → clipe → item → som (`acao-clipe.json`, 20/12)
+Para o motor escolher sozinho a animação certa, o item de cada mão e o som de cada ação. Regerar: `python ferramentas/dados_jogo/acao_clipe.py` (não editar o json).
+- Chaves: `Loot`, `Loot:low`, `Build`, `BuildLow`, `Eat:can`, `Read:book` (nós de `AnimSets/player/actions` pelo `PerformingAction` + condição); `PetAnimal:<bicho>[_small|_large]`, `Milk:cow_l[_in|_out]`, `Milk:cow`, `Shear`, `Fishing:<estágio>[_sit]`, `Emote:<gesto>`; `TA:<id>` (`timedactions.txt`); `Lua:<Classe>` (ações em Lua).
+- Campos: `clipes` (nomes do projeto; lote = `PZ.addClips` antes), `anims` (`Bob_*` do jogo), `variante_por_altura` (LootPosition), `variante_por_tamanho` (AnimalSizeY do bicho), `prop1` = mão direita, `prop2` = mão esquerda, `som`, `som_fim`, `fonte` (arquivo:linha do jogo). `expr:` = item que vem do código (ex.: o item usado), não literal.
+- `faltam`: animação do jogo sem clipe no projeto, com o nome para `pipeline/pz/add_clips_lote.py --so`. `sem_clipe`: chave sem clipe resolvido (animação por expressão).
+- Quadro de contato da mão por clipe: `projeto/assets/pz/contato.json` (`cd projeto && node pipeline/medir_contato.mjs [clipe ...]`).
+
+## Passagem entre animações (`projeto/assets/pz/transicoes.json`, 22/12)
+Regerar: `python ferramentas/dados_jogo/transicoes.py` (não editar o json). Dos `AnimSets` do jogador e do zumbi: `mistura` (segundos por clipe), `pontes` (`de>para` → clipe de passagem), `vel`, `laco` e `gestos` de quem está parado, por arma. Postura e movimento medidos de cada clipe: `fluidez.json` (`cd projeto && node pipeline/medir_fluidez.mjs`).

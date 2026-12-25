@@ -91,9 +91,34 @@ export class CDP {
   on(method, fn, sid) { const h = { method, fn, sid }; this.handlers.push(h); return () => { this.handlers = this.handlers.filter((x) => x !== h); }; }
 }
 
+const PERFIL = 'md-chrome-';
+
+// O Windows solta os arquivos do perfil um pouco depois de o Chrome sair: insiste e avisa se não der.
+function apagarPerfil(dir) {
+  try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); }
+  catch (e) { console.error(`warn: perfil temporário do Chrome não apagado: ${dir} (${e.code || e.message})`); }
+}
+
+// Sobras de renders fechados à força (a janela ou o processo morre antes de limpar). Só no Windows:
+// o 'lockfile' não sai enquanto o Chrome daquele perfil estiver aberto, e aí a pasta fica.
+function apagarSobras(horas = 24) {
+  if (process.platform !== 'win32') return;
+  const base = os.tmpdir(), limite = Date.now() - horas * 3600e3;
+  for (const nome of fs.readdirSync(base)) {
+    if (!nome.startsWith(PERFIL)) continue;
+    const d = path.join(base, nome);
+    try {
+      if (fs.statSync(d).mtimeMs > limite) continue;
+      fs.rmSync(path.join(d, 'lockfile'), { force: true });
+    } catch { continue; }
+    apagarPerfil(d);
+  }
+}
+
 export async function launchChrome({ args = [], width = 1920, height = 1080, headless = true } = {}) {
   const exe = findChrome();
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'md-chrome-'));
+  apagarSobras();
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), PERFIL));
   const flags = [
     headless ? '--headless=new' : '', '--remote-debugging-port=0', `--user-data-dir=${dir}`,
     `--window-size=${width},${height}`, '--no-first-run', '--no-default-browser-check', '--disable-extensions',
@@ -105,6 +130,14 @@ export async function launchChrome({ args = [], width = 1920, height = 1080, hea
   const proc = spawn(exe, flags, { stdio: ['ignore', 'ignore', 'pipe'] });
   let dead = false, errTail = '';
   proc.on('exit', () => { dead = true; });
+  // registrado já aqui: se o Chrome não subir, o perfil também é apagado
+  process.on('exit', () => { try { proc.kill('SIGKILL'); } catch {} apagarPerfil(dir); });
+  // espera o Chrome sair, no máximo ms
+  const saiu = (ms) => new Promise((r) => {
+    if (dead) return r();
+    const t = setTimeout(r, ms);
+    proc.once('exit', () => { clearTimeout(t); r(); });
+  });
   const wsUrl = await new Promise((res, rej) => {
     const t = setTimeout(() => rej(new Error('Chrome did not report a DevTools URL in 25s\n' + errTail.slice(-600))), 25000);
     proc.stderr.on('data', (d) => {
@@ -119,10 +152,11 @@ export async function launchChrome({ args = [], width = 1920, height = 1080, hea
     if (closed) return; closed = true;
     try { await cdp.send('Browser.close', {}, undefined, 3000); } catch {}
     try { cdp.ws.close(); } catch {}
-    if (!dead) { proc.kill('SIGTERM'); await new Promise((r) => { proc.once('exit', r); setTimeout(() => { try { proc.kill('SIGKILL'); } catch {} r(); }, 2000); }); }
-    try { fs.rmSync(dir, { recursive: true, force: true }); } catch {}
+    // deixa o Chrome sair sozinho: matar logo deixa os subprocessos segurando o perfil
+    await saiu(5000);
+    if (!dead) { try { proc.kill('SIGKILL'); } catch {} await saiu(2000); }
+    apagarPerfil(dir);
   };
-  process.on('exit', () => { try { proc.kill('SIGKILL'); } catch {} try { fs.rmSync(dir, { recursive: true, force: true }); } catch {} });
   for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { close().finally(() => process.exit(130)); });
   const version = (await cdp.send('Browser.getVersion')).product;
 

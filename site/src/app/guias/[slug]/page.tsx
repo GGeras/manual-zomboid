@@ -9,6 +9,7 @@ import { LiteYoutube } from '@/componentes/lite-youtube'
 import { capaDe } from '@/lib/externos'
 import { SITE_URL } from '@/config/publico'
 import { Markdown } from '@/componentes/markdown'
+import { LeituraGuia } from '@/componentes/guia-leitura'
 import { blocosDoGuia, episodio, FATOS, guia, guias } from '@/lib/conteudo'
 import { dataCurta } from '@/lib/util'
 
@@ -43,6 +44,9 @@ export default async function GuiaPagina({ params }: { params: Promise<{ slug: s
   const g = guia((await params).slug)
   if (!g) notFound()
   const ep = episodio(g.episodio)
+  const blocos = blocosDoGuia(g.corpo)
+  const ancora = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  const secoes = blocos.flatMap((b) => (b.tipo === 'titulo' ? [{ id: ancora(b.texto), texto: b.texto }] : []))
   const outros = guias().filter((x) => x.slug !== g.slug).slice(0, 2)
   const jsonLd = {
     '@context': 'https://schema.org', '@type': 'BlogPosting', headline: g.titulo, description: g.resumo, datePublished: g.data, inLanguage: 'pt-BR',
@@ -52,14 +56,14 @@ export default async function GuiaPagina({ params }: { params: Promise<{ slug: s
     <article className="relative">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonParaScript(jsonLd) }} />
       <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[28rem] bg-[radial-gradient(60%_100%_at_50%_0%,#1b2431,transparent)]" />
-      <header className="mx-auto max-w-3xl px-4 pt-10 sm:px-6 sm:pt-16">
-        <nav aria-label="Trilha" className="text-sm text-apagado"><Link href="/guias" className="hover:text-osso">Guias</Link> <span aria-hidden>/</span></nav>
-        <div className="mt-6 flex items-center gap-3">
+      <header className="mx-auto max-w-3xl px-4 pt-4 sm:px-6 sm:pt-16">
+        <nav aria-label="Trilha"><Link href="/guias" className="-ml-1 inline-flex min-h-10 items-center gap-1.5 rounded-full px-2 text-sm font-semibold text-osso-2 hover:text-osso active:bg-white/[.06]"><span aria-hidden className="text-lg leading-none">‹</span> Guias</Link></nav>
+        <div className="mt-4 flex items-center gap-3 sm:mt-6">
           {g.moodle && <span className="moodle size-14"><Jogo nome={`moodles/${g.moodle}`} tamanho={48} className="size-11" /></span>}
           {g.icone && <span className="moodle size-14"><Jogo nome={`itens/${g.icone}`} tamanho={32} className="size-9" /></span>}
         </div>
-        <h1 className="titulo mt-6 text-[clamp(2.3rem,7vw,4.4rem)]">{g.titulo}</h1>
-        <p className="mt-5 text-lg leading-relaxed text-osso-2 sm:text-xl">{g.resumo}</p>
+        <h1 className="titulo mt-4 text-[clamp(2.1rem,7vw,4.4rem)] sm:mt-6">{g.titulo}</h1>
+        <p className="mt-4 text-[1.05rem] leading-relaxed text-osso-2 sm:mt-5 sm:text-xl">{g.resumo}</p>
         <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-y border-white/[.07] py-4 text-sm text-apagado">
           <span className="chip border-vivo/40 text-vivo">{g.build}</span>
           <span>{g.fatos.length} fatos conferidos</span>
@@ -68,10 +72,11 @@ export default async function GuiaPagina({ params }: { params: Promise<{ slug: s
         </div>
         {ep?.youtube && <LiteYoutube id={ep.youtube} titulo={ep.titulo ?? ep.tema} vertical capa={capaDe(ep.nn, ep.youtube)} className="mx-auto mt-8 max-w-[18rem]" prioridade sizes="(min-width: 20rem) 18rem, calc(100vw - 2rem)" />}
       </header>
+      <LeituraGuia secoes={secoes} />
 
-      <div className="prosa mx-auto max-w-3xl px-4 pb-6 pt-8 sm:px-6">
-        {blocosDoGuia(g.corpo).map((b, i) =>
-          b.tipo === 'fato' ? <Fato key={i} id={b.id} /> : b.tipo === 'titulo' ? <h2 key={i}>{b.texto}</h2> : <Markdown key={i} texto={b.md} className="!text-[1.0625rem] !leading-[1.7]" />)}
+      <div className="prosa mx-auto max-w-3xl px-4 pb-6 pt-6 sm:px-6 sm:pt-8">
+        {blocos.map((b, i) =>
+          b.tipo === 'fato' ? <Fato key={i} id={b.id} /> : b.tipo === 'titulo' ? <h2 key={i} id={ancora(b.texto)} className="scroll-mt-[calc(var(--cabecalho)+4.5rem)]">{b.texto}</h2> : <Markdown key={i} texto={b.md} className="!text-[1.0625rem] !leading-[1.7]" />)}
       </div>
 
       <footer className="mx-auto max-w-3xl px-4 pb-24 sm:px-6">

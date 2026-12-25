@@ -37,8 +37,16 @@ export async function criarContaSenha(usuario: string, email: string, senha: str
   if (error) throw new Error(erroLogin(error.message))
   if (!data.session) throw new Error('Conta criada, mas não deu para entrar agora. Tente entrar com o usuário e a senha.')
 }
-export async function entrarSenha(usuario: string, senha: string, captchaToken?: string) {
-  const { error } = await supabase().auth.signInWithPassword({ email: emailInterno(usuario), password: senha, options: { captchaToken } })
+/** login: nome de usuário ou o e-mail do cadastro (migração 20261223120000_login_por_email.sql) */
+export async function entrarSenha(login: string, senha: string, captchaToken?: string) {
+  let email = emailInterno(login)
+  if (login.includes('@')) {
+    const r = await supabase().rpc('email_de_login', { p_email: login.trim(), p_senha: senha })
+    if (r.error) throw new Error(erroLogin(r.error.message))
+    if (!r.data) throw new Error('E-mail ou senha errados.')
+    email = r.data as string
+  }
+  const { error } = await supabase().auth.signInWithPassword({ email, password: senha, options: { captchaToken } })
   if (error) throw new Error(erroLogin(error.message))
 }
 function erroLogin(m: string) {
@@ -47,8 +55,22 @@ function erroLogin(m: string) {
   if (x.includes('captcha')) return 'A verificação anti-robô falhou. Tente de novo.'
   if (x.includes('already registered') || x.includes('usuario_em_uso') || x.includes('database error saving')) return 'Esse nome já tem dono. Tente outro.'
   if (x.includes('password') && (x.includes('least') || x.includes('weak') || x.includes('short'))) return `A senha precisa de pelo menos ${SENHA_MIN} caracteres.`
-  if (x.includes('rate limit') || x.includes('too many')) return 'Muitas tentativas seguidas. Espere uns minutos e tente de novo.'
+  if (x.includes('rate limit') || x.includes('too many') || x.includes('muitas_tentativas')) return 'Muitas tentativas seguidas. Espere uns minutos e tente de novo.'
   return 'A conexão caiu como a energia no dia 7. Tente de novo.'
+}
+
+/** e-mail da própria conta; revisado = false nas contas antigas até salvar de novo (pede o aviso no perfil) */
+export async function meuEmail() {
+  const uid = (await supabase().auth.getSession()).data.session?.user.id
+  if (!uid) return null
+  const { data, error } = await supabase().from('contatos').select('email,revisado_em').eq('id', uid).maybeSingle()
+  if (error) return null
+  return { email: (data?.email as string | undefined) ?? '', revisado: Boolean(data?.revisado_em) }
+}
+export async function salvarEmail(email: string, senha: string) {
+  const { data, error } = await supabase().rpc('salvar_email', { p_email: email.trim(), p_senha: senha })
+  if (error) throw new Error(error.message.includes('email_invalido') ? 'Confira o e-mail.' : erroLogin(error.message))
+  if (data !== true) throw new Error('Senha errada.')
 }
 
 export async function definirUsuario(usuario: string) {
@@ -62,6 +84,12 @@ export async function criarTopico(t: NovoTopico) {
   if (error) throw new Error(traduzir(error.message))
   return data as string
 }
+/** true quando o filtro de palavras segurou o post (estado 'revisao'): o autor lê a própria linha pela RLS. */
+export async function emRevisao(tabela: 'topicos' | 'comentarios' | 'tierlist_comentarios', id: string) {
+  const { data } = await supabase().from(tabela).select('estado').eq('id', id).maybeSingle()
+  return data?.estado === 'revisao'
+}
+export const AVISO_REVISAO = 'Seu post foi para a revisão da equipe antes de aparecer (tem uma palavra que o filtro segura).'
 export async function comentar(topico: string, corpo: string, pai: string | null, imagens: Imagem[] = []) {
   const { data, error } = await supabase().rpc('comentar', { p_topico: topico, p_corpo: corpo, p_pai: pai, p_imagens: imagens })
   if (error) throw new Error(traduzir(error.message))
@@ -75,7 +103,7 @@ export async function marcarMelhor(comentario: string) {
   const { error } = await supabase().rpc('marcar_melhor', { p_comentario: comentario })
   if (error) throw new Error(traduzir(error.message))
 }
-/** alvo: 't:<id>' tópico, 'c:<id>' resposta, 'm:<id>' chat, 'tl:<slug>' sugestão de tierlist, 'tc:<id>' comentário de tierlist */
+/** alvo: 't:<id>' tópico, 'c:<id>' resposta, 'm:<id>' chat, 'tl:<slug>' sugestão de tierlist, 'tc:<id>' comentário de tierlist, 'r:<id>' recado */
 export async function denunciar(alvo: string, motivo: string) {
   const { error } = await supabase().rpc('denunciar', { p_alvo: alvo, p_motivo: motivo })
   if (error) throw new Error(traduzir(error.message))
@@ -122,7 +150,7 @@ export async function apagarConta() {
 }
 
 // ---------- sino ----------
-export interface Notificacao { id: number; tipo: 'resposta' | 'melhor' | 'mencao' | 'moderacao'; lida: boolean; criado_em: string; topico: string | null; titulo: string | null; comentario: string | null; de: string | null; texto: string | null; tierlist?: string | null }
+export interface Notificacao { id: number; tipo: 'resposta' | 'melhor' | 'mencao' | 'moderacao' | 'reacao' | 'recado' | 'jogar' | 'email'; lida: boolean; criado_em: string; topico: string | null; titulo: string | null; comentario: string | null; de: string | null; texto: string | null; tierlist?: string | null; /** sala do chat (reação numa mensagem do chat) */ sala?: string | null }
 export async function notificacoes(): Promise<Notificacao[]> {
   const { data } = await supabase().rpc('minhas_notificacoes', { p_limite: 30 })
   return (data ?? []) as Notificacao[]
@@ -231,6 +259,28 @@ export function traduzir(m: string) {
   if (m.includes('chat_repetido')) return 'Você já mandou essa mensagem agora há pouco.'
   if (m.includes('chat_fechado')) return 'O chat está fechado no momento.'
   if (m.includes('sala_invalida')) return 'Sala inválida.'
+  if (m.includes('reagir_si')) return 'Você não pode reagir ao próprio comentário.'
+  if (m.includes('reacao_invalida')) return 'Reação inválida.'
+  if (m.includes('limite_reacoes')) return 'Muitas reações em pouco tempo. Tente daqui a pouco.'
+  if (m.includes('recado_si')) return 'Você não pode deixar recado no próprio perfil.'
+  if (m.includes('recado_invalido')) return 'Recado curto ou longo demais (2 a 500 caracteres).'
+  if (m.includes('recado_devagar')) return 'Devagar, sobrevivente: espere uns segundos antes do próximo recado.'
+  if (m.includes('tags_demais')) return 'Escolha no máximo 3 tags.'
+  if (m.includes('chamado_invalido')) return 'Confira as opções do chamado.'
+  if (m.includes('limite_chamados')) return 'Você chegou no limite de 6 chamados por dia.'
+  if (m.includes('chamado_encerrado')) return 'Esse chamado já acabou.'
+  if (m.includes('chamado_seu')) return 'Esse chamado é seu.'
+  if (m.includes('chamado_cheio')) return 'As vagas desse chamado já encheram.'
+  if (m.includes('anuncio_sem_dia')) return 'Escolha pelo menos um dia.'
+  if (m.includes('anuncio_data')) return 'Escolha uma data de hoje até 90 dias para frente.'
+  if (m.includes('anuncio_invalido')) return 'Confira o dia e o horário do cadastro.'
+  if (m.includes('anuncio_devagar')) return 'Espere alguns segundos antes de salvar de novo.'
+  if (m.includes('anuncio_encerrado')) return 'Esse cadastro não está mais na lista.'
+  if (m.includes('anuncio_seu')) return 'Esse cadastro é seu.'
+  if (m.includes('ja_chamou')) return 'Você já chamou essa pessoa hoje. Ela recebeu o aviso.'
+  if (m.includes('limite_chamadas')) return 'Você chegou no limite de 15 chamadas por dia.'
+  if (m.includes('mural_fechado')) return 'O dono fechou o mural para recados novos.'
+  if (m.includes('limite_recados')) return 'Você chegou no limite de recados por hoje (20 no total, 3 por perfil).'
   return 'A conexão caiu como a energia no dia 7. Tente de novo.'
 }
 
@@ -240,10 +290,10 @@ export async function sincronizarConta(): Promise<import('./tipos').Perfil | nul
   if (e1) throw e1 // sem rede não é "sem conta"
   const uid = data.session?.user.id
   if (!uid) return null
-  const { data: p, error } = await supabase().from('perfis').select('usuario,nome,avatar_url,bio,papel,criado_em').eq('id', uid).maybeSingle()
+  const { data: p, error } = await supabase().from('perfis').select('usuario,nome,avatar_url,bio,papel,criado_em,pioneiro_n').eq('id', uid).maybeSingle()
   if (error) throw error
   if (!p) return null
-  return { usuario: p.usuario ?? '', nome: p.nome ?? '', avatar: p.avatar_url, bio: p.bio ?? '', papel: p.papel, criadoEm: p.criado_em }
+  return { usuario: p.usuario ?? '', nome: p.nome ?? '', avatar: p.avatar_url, bio: p.bio ?? '', papel: p.papel, criadoEm: p.criado_em, pioneiro: p.pioneiro_n ?? null }
 }
 /** como os votos da pessoa aparecem. Antes da migração 20261215160000 a função não existe: lê a coluna. */
 export async function minhaVisibilidade(): Promise<import('../tierlist/tipos').Visibilidade> {
@@ -321,5 +371,62 @@ export async function avaliar(usuario: string, nota: number, marcas: Marca[]) {
 }
 export async function tirarAvaliacao(usuario: string) {
   const { error } = await supabase().rpc('tirar_avaliacao', { p_usuario: usuario })
+  if (error) throw new Error(traduzir(error.message))
+}
+
+// ---------- reações e recados (migração 20261217200000_reacoes_recados.sql) ----------
+export type Reacao = 'curti' | 'valeu' | 'kkk' | 'aprendi' | 'sinistro'
+export interface ReacoesDe { total: Record<string, Partial<Record<Reacao, number>>>; minhas: Record<string, Reacao> }
+/** alvos 'c:<id>' (resposta) ou 'tc:<id>' (comentário de tierlist); com sessão, traz também a reação da pessoa */
+export async function reacoesDe(alvos: string[]): Promise<ReacoesDe> {
+  const { data, error } = await supabase().rpc('reacoes_de', { p_alvos: alvos })
+  if (error) throw new Error(traduzir(error.message))
+  return data as ReacoesDe
+}
+/** reacao null tira */
+export async function reagir(alvo: string, reacao: Reacao | null) {
+  const { error } = await supabase().rpc('reagir', { p_alvo: alvo, p_reacao: reacao })
+  if (error) throw new Error(traduzir(error.message))
+}
+export interface Recado { id: number; texto: string; estado: 'publicado' | 'revisao'; criado_em: string; autor: Pick<Perfil, 'usuario' | 'avatar' | 'papel' | 'pioneiro'>; pode_apagar: boolean }
+export interface Mural { total: number; mais: boolean; lista: Recado[]; /** dono fechou para recados novos (migração 20261217210000) */ fechado?: boolean }
+export async function recadosDe(usuario: string, antes?: number): Promise<Mural> {
+  const { data, error } = await supabase().rpc('recados_de', { p_usuario: usuario, p_antes: antes ?? null })
+  if (error) throw new Error(traduzir(error.message))
+  return data as Mural
+}
+export async function deixarRecado(usuario: string, texto: string) {
+  const { data, error } = await supabase().rpc('deixar_recado', { p_usuario: usuario, p_texto: texto })
+  if (error) throw new Error(traduzir(error.message))
+  return data as { id: number; estado: 'publicado' | 'revisao' }
+}
+/** dono abre (false) ou fecha (true) o próprio mural para recados novos */
+export async function fecharMural(fechar: boolean) {
+  const { error } = await supabase().rpc('fechar_mural', { p_fechar: fechar })
+  if (error) throw new Error(traduzir(error.message))
+}
+
+// ---- tags nas mensagens (migração 20261217220000_chat_reacoes_tags_visitas.sql) ----
+export type TagMsg = 'pioneiro' | 'ativo' | 'bem_avaliado' | 'respeitoso' | 'inteligente' | 'prestativo'
+export async function minhasTagsMsg(): Promise<{ escolhidas: TagMsg[]; ganhas: TagMsg[] }> {
+  const { data, error } = await supabase().rpc('minhas_tags_msg')
+  if (error) throw new Error(traduzir(error.message))
+  return data ?? { escolhidas: [], ganhas: [] }
+}
+export async function escolherTagsMsg(tags: TagMsg[]) {
+  const { error } = await supabase().rpc('escolher_tags_msg', { p_tags: tags })
+  if (error) throw new Error(traduzir(error.message))
+}
+
+// ---- quem viu seu perfil: só conta visita de quem está logado; só o dono lê ----
+export async function registrarVisita(usuario: string) { await supabase().rpc('registrar_visita', { p_usuario: usuario }) }
+export interface Visitas { semana: number; total: number; mais: boolean; lista: (Pick<Perfil, 'usuario' | 'avatar' | 'papel' | 'pioneiro'> & { visto_em: string })[] }
+export async function quemViuPerfil(antes?: string): Promise<Visitas> {
+  const { data, error } = await supabase().rpc('quem_viu_perfil', { p_antes: antes ?? null })
+  if (error) throw new Error(traduzir(error.message))
+  return data ?? { semana: 0, total: 0, mais: false, lista: [] }
+}
+export async function apagarRecado(id: number) {
+  const { error } = await supabase().rpc('apagar_recado', { p_id: id })
   if (error) throw new Error(traduzir(error.message))
 }

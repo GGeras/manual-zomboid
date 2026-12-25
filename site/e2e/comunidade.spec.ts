@@ -2,9 +2,9 @@
 // Contas e posts de teste não existem mais (nada de dado fictício no site); o fluxo logado depende do login configurado.
 import { expect, test, type Page } from '@playwright/test'
 
-/** primeiro tópico real do feed (os Shorts abrem tópico sozinhos) */
+/** primeiro tópico real da aba Shorts (cada Short abre um sozinho) */
 async function primeiroTopico(page: Page) {
-  await page.goto('/comunidade')
+  await page.goto('/comunidade/c/videos')
   const link = page.locator('a[href^="/comunidade/t/"]').first()
   await expect(link).toBeVisible()
   return (await link.getAttribute('href'))!
@@ -17,6 +17,30 @@ test('feed real, sem dados de exemplo', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 })
 
+test('tópicos dos Shorts ficam só na aba Shorts', async ({ page }) => {
+  for (const url of ['/comunidade', '/comunidade?ordem=novos', '/comunidade?ordem=sem-resposta']) {
+    await page.goto(url)
+    await expect(page.getByRole('heading', { level: 1, name: 'Comunidade' })).toBeVisible()
+    await expect(page.locator('main article').filter({ hasText: 'Discussão:' })).toHaveCount(0)
+  }
+  await page.goto('/comunidade/c/videos')
+  await expect(page.locator('main article').filter({ hasText: 'Discussão:' }).first()).toBeVisible()
+})
+
+test('tierlist grande: escolhe o tipo, acha pela busca e abre o voto', async ({ page }) => {
+  await page.goto('/comunidade/tierlists/armas-corpo-a-corpo')
+  const linha = page.locator('main button[aria-haspopup="dialog"]')
+  await expect(page.getByRole('heading', { name: 'Escolha o tipo' })).toBeVisible()
+  await expect(linha).toHaveCount(0)
+  await expect(async () => {
+    await page.locator('main button').filter({ hasText: 'Machados' }).first().click()
+    await expect(linha.first()).toBeVisible({ timeout: 2000 })
+  }).toPass({ timeout: 30_000 })
+  await page.getByRole('searchbox', { name: 'Buscar item' }).fill('machado de bombeiro')
+  await linha.filter({ hasText: 'Machado de Bombeiro' }).first().click()
+  await expect(page.locator('dialog[open]').getByRole('button', { name: /^S\+/ })).toBeVisible()
+})
+
 test('entrar: usuário e senha; o que não está configurado fica interditado', async ({ page }) => {
   await page.goto('/comunidade')
   await expect(async () => {
@@ -25,7 +49,7 @@ test('entrar: usuário e senha; o que não está configurado fica interditado', 
   }).toPass({ timeout: 30_000 })
   const modal = page.locator('dialog[open]')
   await expect(modal.getByText('Conta de teste')).toHaveCount(0)
-  await expect(modal.getByLabel('Nome de usuário')).toBeVisible()
+  await expect(modal.getByLabel('Usuário ou e-mail')).toBeVisible()
   await expect(modal.getByRole('tab', { name: 'Criar conta' })).toBeVisible()
   await expect(modal.getByText(/em desenvolvimento/i).first()).toBeAttached()
 })

@@ -2,7 +2,7 @@
 
 Os PRs #297 e #301 estão na main e o site está no ar com eles. Falta o que está abaixo; a revisão geral também passa para o Bruno (pedido do Jose).
 
-## 1. Aplicar a migração (primeiro)
+## 1. Aplicar a migração (primeiro) — **aplicada em 17/12** (Claude do Jose, depois de conferir no banco cada trecho que ela troca)
 `site/supabase/migrations/20261215160000_seguranca_denuncia_tierlist.sql`, no projeto **manual-zomboid-comunidade** (`uzwfsaclfisywijoqppq`, conta do Bruno). **Nunca no projeto da Central.**
 
 - O site já está publicado na versão que ela espera: pode aplicar agora.
@@ -16,8 +16,8 @@ Conferir depois de aplicar:
 - [ ] Responder um comentário de tierlist com outra conta: o aviso chega no sino e abre a tierlist.
 - [ ] Enviar foto de perfil e imagem em tópico continua funcionando.
 - [ ] Apagar uma conta de teste que enviou imagem: os arquivos dela somem do Storage.
-- [ ] Pôr nos termos que apagar a conta apaga também as imagens.
-- [ ] Tirar a linha da migração de `plataforma/site.md` ("Interditado ou faltando").
+- [x] Pôr nos termos que apagar a conta apaga também as imagens (17/12).
+- [x] Tirar a linha da migração de `plataforma/site.md` ("Interditado ou faltando") (17/12: marcada como aplicada).
 
 ## 2. Anti-robô (Turnstile)
 O código está pronto no Entrar e no Criar conta. Faltam as chaves. **A ordem importa:**
@@ -36,9 +36,9 @@ Em 15/12 ele falhou no passo de sair e entrar de novo. A causa provável (a cont
 Só leitura no site publicado. Entregar um resumo por bloco, dizendo o que foi testado e o que não foi.
 
 **Confirmar primeiro** (vistos no código, ainda não testados no site):
-- [ ] Comentário em tierlist pode levar até 2 minutos para aparecer: a página fica 120 s em cache e a tela só recarrega (`tierlists/[slug]/page.tsx`, `tierlist/conversa.tsx`). Apagar tem o mesmo efeito.
-- [ ] Tópico, resposta ou comentário retido pelo filtro de palavras não avisa a pessoa; só o chat avisa.
-- [ ] Preferência de voto mostra "Salvo" mesmo se falhar (`tierlist/preferencia.tsx`). Marcar a melhor resposta também falha calado (`comunidade/conversa.tsx`).
+- [x] (17/12: página lida na hora) Comentário em tierlist pode levar até 2 minutos para aparecer: a página fica 120 s em cache e a tela só recarrega (`tierlists/[slug]/page.tsx`, `tierlist/conversa.tsx`). Apagar tem o mesmo efeito.
+- [x] (17/12: agora avisa; o tópico retido não leva mais a um 404) Tópico, resposta ou comentário retido pelo filtro de palavras não avisa a pessoa; só o chat avisa.
+- [x] (17/12: corrigido; marcar melhor já avisava) Preferência de voto mostra "Salvo" mesmo se falhar (`tierlist/preferencia.tsx`). Marcar a melhor resposta também falha calado (`comunidade/conversa.tsx`).
 
 **Varrer:**
 - [ ] **Segurança:** o que o visitante lê pela API pública, cabeçalhos, nada bloqueado pela CSP (home com 3D, vídeo do YouTube, chat, imagens).

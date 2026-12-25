@@ -3,7 +3,7 @@
   "M": "Skinned/MaleBody.x",
   "F": "Skinned/FemaleBody.x"
  },
- "mesh": {
+ "mesh": {"M_huntingvest": "Skinned/Clothes/Bob_HuntingVest.x", "baseballcap": ["static/clothes/m_baseballcap.x"], "cowboyhat": ["static/clothes/m_cowboyhat.x"], "bonniehat": ["static/clothes/m_bonniehat.x"], "rainhat": ["Static/Clothes/M_FishingRainHat.x"], "buckethatfishing": ["Static/Clothes/M_BucketHat.X"], "woolyhat": ["static/clothes/m_woolyhat.x"], 
   "M_body": "Skinned/MaleBody.x",
   "F_body": "Skinned/FemaleBody.x",
   "M_jacket": "Skinned/Clothes/Bob_Jacket.x",
@@ -166,7 +166,7 @@
    "weapons/1handed/Wrench.x"
   ]
  },
- "tex": {
+ "tex": {"buckethatfishing": "textures/clothes/hat/buckethatfishing.png", "woolyhat_white": "textures/clothes/hat/woolyhat_white.png", "huntingvest_khaki": "textures/clothes/bulletvest/huntingvest_khaki.png", "baseballcapgreen": "textures/clothes/hat/baseballcapgreen.png", "baseballcapred": "textures/clothes/hat/baseballcapred.png", "cowboyhat_brown": "textures/clothes/hat/cowboyhat_brown.png", "bonniehat_camoolivedrab": "textures/clothes/hat/bonniehat_camoolivedrab.png", "fishermanrainhat": "textures/clothes/hat/fishermanrainhat.png", 
   "w_crowbar": "textures/weapons/1handed/Crowbar.png",
   "w_dumbbell": "textures/weapons/1handed/DumbBell.png",
   "w_barbell": "textures/weapons/2handed/BarBell.png",
@@ -411,6 +411,7 @@
   "s_tying": "Bob/Bob_IdleCraftTyingMid.x",
   "s_takerack": "Bob/Bob_IdleTakeOffRack_Mid.x",
   "s_eatbowl": "Bob/Bob_IdleEatingFromBowl.x",
+  "s_eat1hand": "Bob/Bob_IdleEating1Hand.x",
   "s_eatcan": "Bob/Bob_IdleEatingFromCan.x",
   "s_fillpot": "Bob/Bob_IdleFill_CookingPot.x",
   "s_seatedext": "Bob/Bob_IdleSeatedExt01.x",
@@ -512,7 +513,13 @@
   "s_deadfront": "Bob/Bob_Deadbody_OnFront.x",
   "s_wavehi": "Bob/Bob_EmoteWaveHi.x",
   "s_wavehi2": "Bob/Bob_EmoteWaveHi02.x",
-  "s_lookup": "Bob/Bob_LookUp.x"
+  "s_lookup": "Bob/Bob_LookUp.x",
+  "s_fishidle": "Bob/Bob_FishingIdle.x",
+  "s_fishcast": "Bob/Bob_FishingCast.x",
+  "s_fishstrike": "Bob/Bob_FishingStrike.x",
+  "s_fishpull": "Bob/Bob_FishingPull_Centre.x",
+  "s_fishbait": "Bob/Bob_FishingChangeBait.x",
+  "s_fishpickup": "Bob/Bob_FishingPickup.x"
  },
  "fbxbin": {
   "bag_school": [

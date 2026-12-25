@@ -19,7 +19,7 @@ Tipos suportados:
   som.*                        -> .mp3 do som do jogo (ffmpeg, sem render)
   tela.<print>                 -> .jpg do print de referencias/telas-do-jogo (sem render)
   clima.* / acao.* / efeito.*  -> .mp4 montado em catalogo-prev.js (lista IDS de lá)
-  vegetacao.*                  -> .mp4 montado em vegetacao.js (plantio, árvores, páginas do tileset)
+  vegetacao.*                  -> .mp4 montado em vegetacao.js (1 por item: árvore por tamanho, toco, estágio do plantio, desenho do tileset)
   tela.criacao/saude/busca     -> .jpg da tela montada no próprio episódio (render.mjs --still no momento em TELAS)
 """
 import os, re, sys, json, subprocess
@@ -64,26 +64,36 @@ def trecho(i):
 
 def modo(i):
     """Como fazer a prévia do item (None = ainda não suportado)."""
+    if i['categoria'].startswith('mv_'):   # Multiverso: prévia fixa em assets/multiverso/previas (pipeline/multiverso.py)
+        return 'mvsom' if i['previa'] == 'audio' else 'mvimg'
     if i['arquivo'].startswith('animacoes.js#'):
         return 'trecho'
     if (re.match(r'^animacao\.([sz]|cow|sheep|hen|rooster|pig|deer)_', i['id']) or (i['id'].startswith('animacao.') and i['arquivo'] == 'assets/animais.js')):
         return 'video'
+    if i['id'].startswith('animacao.') and i['arquivo'].startswith('assets/pz/clips/a_'):   # 15/12: clipes de animal em lote
+        return 'video'
+    if i['arquivo'].startswith('assets/ui-jogo/_index.json#'):   # 15/12: família de peças da interface (folha sem navegador)
+        return 'ui'
+    if i['arquivo'].startswith('extra/') and i['categoria'] in ('efeito', 'modelo'):   # 15/12: marcas, cabelos, clarão e traçante (catalogo-prev.js frentes15)
+        return 'video'
     if i['categoria'] in ('objeto', 'veiculo', 'modelo') and ('models.js#' in i['arquivo'] or 'itens/' in i['arquivo'] or 'veiculos/' in i['arquivo']):
         return 'video'
-    if i['categoria'] in ('movel', 'vegetacao'):   # vegetacao.*: montado em vegetacao.js (plantio, árvores, páginas do tileset)
+    if i['categoria'] in ('movel', 'vegetacao') or i['id'].startswith('vegetacao.'):   # vegetacao.*: montado em vegetacao.js (1 elemento por item)
         return 'video'
     if i['categoria'] == 'animal':
         return 'video'
+    if i['id'].startswith('acao.rosto_'):   # 22/12: expressão facial (expressoes.js)
+        return 'video'
     if i['categoria'] in ('personagem', 'zumbi'):
         return 'foto'
+    if i['arquivo'].startswith('assets/tiles/paletas.js#'):   # folha de desenhos (cenario.base_*, categoria textura): antes da regra de textura
+        return 'folha'
     if i['categoria'] == 'textura':   # ladrilho de cenário do jogo (texturas.js): foto no plano, câmera dos vídeos (catalogo-prev.js)
         return 'foto'
     if i['categoria'] == 'cenario' and (i['nome'] in LUGARES or i['arquivo'].startswith('assets/sandbox/')):
         return 'mapa'
     if i['categoria'] == 'som':
         return 'som'
-    if i['arquivo'].startswith('assets/tiles/paletas.js#'):
-        return 'folha'
     if i['categoria'] == 'tela' and i['arquivo'].startswith('referencias/'):
         return 'print'
     if i['id'] in TELAS:
@@ -94,7 +104,7 @@ def modo(i):
     return None
 
 
-EXT = {'trecho': '.mp4', 'video': '.mp4', 'foto': '.jpg', 'som': '.mp3', 'print': '.jpg', 'mapa': '.jpg', 'tela': '.jpg', 'folha': '.jpg'}
+EXT = {'trecho': '.mp4', 'video': '.mp4', 'foto': '.jpg', 'som': '.mp3', 'print': '.jpg', 'mapa': '.jpg', 'tela': '.jpg', 'folha': '.jpg', 'ui': '.jpg', 'mvimg': '.jpg', 'mvsom': '.mp3'}
 
 
 def main():
@@ -150,6 +160,10 @@ def main():
                 tmp.rmdir()
         elif m == 'folha':  # chãos/paredes-base: folha de amostra com os nomes (sem navegador)
             r = roda([sys.executable, str(PROJ / 'pipeline' / 'pz' / 'tiles_bases.py'), '--previa', i['arquivo'].split('#')[1], str(dst)])
+        elif m == 'ui':     # interface do jogo: folha das peças da família (pipeline/pz/ui_folha.py)
+            r = roda([sys.executable, str(PROJ / 'pipeline' / 'pz' / 'ui_folha.py'), i['arquivo'].split('#')[1], str(dst)])
+        elif m in ('mvimg', 'mvsom'):   # Multiverso: copia a prévia fixa do repo
+            r = roda(['ffmpeg', '-v', 'error', '-y', '-i', str(PROJ / 'assets' / 'multiverso' / 'previas' / (i['id'] + EXT[m])), '-c', 'copy', str(dst)])
         elif m == 'som':    # wav/ogg do jogo -> mp3 (o bucket aceita mp3/ogg; mp3 toca em qualquer navegador)
             r = roda(['ffmpeg', '-v', 'error', '-y', '-i', str(PROJ / i['arquivo']), '-codec:a', 'libmp3lame', '-q:a', '4', str(dst)])
         else:               # print de referência -> jpg (largura máx. 1080)

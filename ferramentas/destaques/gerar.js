@@ -2,6 +2,7 @@
 // Uso (raiz do repo): node ferramentas/destaques/gerar.js [nome-do-destaque] [--pacote N]
 //   sem nome = todos + folha-revisao.png; --pacote N = também monta projeto/out/Destaques-Instagram-vN/ (JPG + LEIA-ME) e o .zip
 // Saída: projeto/out/destaques/ (fora do git). Estrutura e textos: canal/destaques-instagram.md
+// v4 (15/12): site novo (chat ao vivo, comunidade, tierlists) com prints reais do site em tela de celular (site.mjs); DISCORD vira só o link.
 // v3 (07/12): cada destaque num lugar do jogo diferente (quadro 3D de episódio aprovado, ver fundos.mjs); painéis no estilo da interface.
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -12,14 +13,15 @@ const RAIZ = path.resolve(__dirname, '..', '..');
 const OUT = path.join(RAIZ, 'projeto', 'out', 'destaques');
 const FUNDOS = path.join(OUT, '_fundos');
 const url = (p) => 'file://' + path.join(RAIZ, p);
-const IT = (n) => url(`projeto/assets/items/Item_${n}.png`);
+const IT = (n) => url(`projeto/assets/items/${n.startsWith('profession_') ? n : 'Item_' + n}.png`);
 const LOGO = url('referencias/marca/logo-icone-1x1.png');
 const LOGO_H = url('referencias/marca/logo-horizontal-3x1.png');
 const CAPA = (n) => url(`referencias/capas/finais/ep${n}.jpg`);
 const FUNDO = (k) => 'file://' + path.join(FUNDOS, `ep${k.split(':')[0]}_${k.split(':')[1].padStart(3, '0')}.png`);
 
 const C = { preto: '#111111', vermelho: '#FF3D55', sangue: '#C8102E', bege: '#EFE5CF', verde: '#8FE04A', amarelo: '#FFB020', fogo: '#FF8A3D', anil: '#7A86FF', azul: '#4FC3F7', ciano: '#2FE3C4' };
-const SITE = 'manual-zomboid-site.mundomix.workers.dev';
+const SITE = 'manualzomboid.site';
+const TELA = (n) => 'file://' + path.join(OUT, '_site', `${n}.png`);
 const DISCORD = 'discord.gg/gxsn9SYPFu';
 
 // --- conteúdo (texto do canal; nenhum dado do jogo) ---
@@ -27,45 +29,52 @@ const DISCORD = 'discord.gg/gxsn9SYPFu';
 // Um lugar do jogo por destaque, nenhum quadro repetido.
 const DESTAQUES = [
   { id: '1-central', nome: 'CENTRAL', lugar: 'bairro (EP31)', cor: C.vermelho, icone: LOGO, logo: true, stories: [
-    { fundo: ['31:49', 500, 1140, 1.3], t1: 'NOVO NO', t2: 'MANUAL ZOMBOID?', corpo: 'Começa aqui: tudo o que o canal tem fora do Instagram, num lugar só.' },
-    { fundo: ['31:53', 600, 1200, 1.15, 700], t1: 'O QUE TEM', t2: 'NO SITE', lista: [['Map', 'Guias', 'o vídeo explicado em texto'], ['Pencil', 'Tierlists', 'vote no melhor do jogo'], ['Clipboard', 'Comunidade', 'poste sua base, tire dúvida'], ['WalkieTalkieMilitary', 'Discord', 'ache gente para jogar']] },
+    { fundo: ['31:49', 500, 1140, 1.3], t1: 'NOVO NO', t2: 'MANUAL ZOMBOID?', corpo: 'Tem um site inteiro para quem joga Project Zomboid. De graça.', print: ['home-caminhos', 0, 900] },
+    { fundo: ['31:53', 600, 1200, 1.15, 700], t1: 'O QUE TEM', t2: 'NO SITE', lista: [['HamRadioMilitary', 'Chat ao vivo', 'ache gente para jogar agora'], ['Clipboard', 'Comunidade', 'poste sua base, tire dúvida'], ['Pencil', 'Tierlists', 'vote do S+ ao D'], ['Map', 'Guias', 'o vídeo explicado em texto']] },
     { fundo: ['31:3', 420, 1100, 1.3], t1: 'UM LINK,', t2: 'TUDO DENTRO', corpo: 'Toque e salve nos favoritos.', link: SITE, ligar: 'SITE' },
   ]},
-  { id: '2-discord', nome: 'DISCORD', lugar: 'casa barricada (EP17)', cor: C.anil, icone: IT('WalkieTalkieMilitary'), stories: [
-    { fundo: ['17:33', 620, 1000, 1.25], t1: 'O PONTO DE', t2: 'ENCONTRO', corpo: 'O servidor do Manual Zomboid: quem joga Project Zomboid em português.', item: 'WalkieTalkieMilitary' },
-    { fundo: ['17:21', 560, 1100, 1.3], t1: 'O QUE TEM', t2: 'LÁ DENTRO', canais: [['Jogar junto', 'ache grupo'], ['Dicas e truques', 'pergunte e ensine'], ['Bases', 'mostre a sua'], ['Regras', 'leia antes de postar']] },
-    { fundo: ['17:39', 420, 1500, 1.15], t1: 'ENTRA,', t2: 'É DE GRAÇA', corpo: 'Toque no link e entre no servidor.', link: DISCORD, ligar: 'DISCORD' },
+  { id: '2-chat', nome: 'CHAT', rotulo: 'CHAT AO VIVO', lugar: 'cozinha e fogueira (EP14)', cor: C.fogo, icone: IT('HamRadioMilitary'), stories: [
+    { fundo: ['14:9', 520, 1380, 1.2], t1: 'CANSOU DE', t2: 'JOGAR SOZINHO?', corpo: 'Tem chat ao vivo no site. Entra e acha parceiro.', print: ['chat', 0, 600] },
+    { fundo: ['14:25', 560, 1560, 1.3], t1: 'TRÊS SALAS,', t2: 'GENTE DE VERDADE', canais: [['Geral', 'papo livre sobre Zomboid'], ['Ajuda', 'travou? alguém responde'], ['Jogar junto', 'procure grupo e servidor']] },
+    { fundo: ['14:3', 560, 1480, 1.2, 820], t1: 'COMO', t2: 'MARCAR A RUN', passos: ['Entre na sala Jogar junto', 'Diga modo, horário e servidor', 'Combine e bora jogar'] },
+    { fundo: ['14:63', 450, 1350, 1.2], t1: 'BORA', t2: 'JOGAR JUNTO', corpo: 'Ler é livre. Para falar, crie sua conta.', link: SITE + '/comunidade/chat', ligar: 'SITE /comunidade/chat' },
   ]},
-  { id: '3-jogar-junto', nome: 'JOGAR JUNTO', lugar: 'cozinha e fogueira (EP14)', cor: C.fogo, icone: IT('HamRadioMilitary'), stories: [
-    { fundo: ['14:9', 520, 1380, 1.2], t1: 'CANSOU DE', t2: 'MORRER SOZINHO?' },
-    { fundo: ['14:25', 560, 1560, 1.3], t1: 'ACHE SEU', t2: 'GRUPO', corpo: 'No canal Jogar junto do Discord você posta e acha parceiro para o próximo mundo.', item: 'HamRadioMilitary' },
-    { fundo: ['14:3', 560, 1480, 1.2, 820], t1: 'COMO', t2: 'POSTAR', passos: ['Modo de jogo', 'Horário que você joga', 'Servidor e mods'] },
-    { fundo: ['14:63', 450, 1350, 1.2], t1: 'BORA', t2: 'JOGAR JUNTO', corpo: 'Toque no link e se apresente no canal.', link: DISCORD, ligar: 'DISCORD' },
+  { id: '3-comunidade', nome: 'COMUNIDADE', lugar: 'horta (EP28)', cor: C.amarelo, icone: IT('Clipboard'), stories: [
+    { fundo: ['28:21', 460, 860, 1.3], t1: 'MOSTRA SUA', t2: 'BASE', corpo: 'A rede social do Zomboid: pergunte, mostre, conte como morreu.', print: ['comunidade', 0, 900] },
+    { fundo: ['28:49', 400, 960, 1.25, 700], t1: 'O QUE DÁ', t2: 'PRA FAZER', lista: [['Book_Photography', 'Postar com print', 'cola o print e pronto'], ['Hammer', 'Dar 👊 Brabo', 'o melhor post sobe'], ['profession_parkranger2', 'Perfil com foto', 'avatar de profissão do jogo'], ['Radio', 'Sino de aviso', 'avisa quando te respondem']] },
+    { fundo: ['28:11', 440, 1000, 1.3], t1: 'FAÇA', t2: 'AMIGOS', corpo: 'Avalie outros sobreviventes: respeitoso, inteligente, prestativo.', item: 'profession_doctor2' },
+    { fundo: ['28:49', 700, 700, 1.15], t1: 'CRIA SUA', t2: 'CONTA', corpo: 'Só um @ e uma senha. Ler é livre.', link: SITE + '/comunidade', ligar: 'SITE /comunidade' },
   ]},
-  { id: '4-comunidade', nome: 'COMUNIDADE', lugar: 'horta (EP28)', cor: C.amarelo, icone: IT('Clipboard'), stories: [
-    { fundo: ['28:21', 460, 860, 1.3], t1: 'MOSTRA SUA', t2: 'BASE', corpo: 'A Comunidade é o fórum do Manual Zomboid, no site.', item: 'Clipboard' },
-    { fundo: ['28:49', 400, 960, 1.25], t1: 'O QUE DÁ', t2: 'PRA FAZER', lista: [['Book_Photography', 'Postar com print', 'sua base, sua morte, seu achado'], ['Hammer', 'Votar 👊 Brabo', 'o melhor post sobe'], ['Television', 'Discutir os vídeos', 'um tópico por episódio']] },
-    { fundo: ['28:11', 440, 1000, 1.3], t1: 'ENTRA COM', t2: 'DISCORD', corpo: 'Ou com Google. Sem senha.', link: SITE + '/comunidade', ligar: 'SITE /comunidade' },
-  ]},
-  { id: '5-tierlists', nome: 'TIERLISTS', lugar: 'quintal dos cadáveres (EP33)', cor: C.ciano, icone: IT('Pencil'), stories: [
+  { id: '4-tierlists', nome: 'TIERLISTS', lugar: 'quintal dos cadáveres (EP33)', cor: C.ciano, icone: IT('Pencil'), stories: [
     { fundo: ['33:3', 420, 1150, 1.2, 800], t1: 'QUAL A MELHOR', t2: 'ARMA?', corpo: 'Quem decide é a comunidade.', tiers: true },
-    { fundo: ['33:61', 405, 880, 1.0], t1: 'VOTE NAS', t2: 'TIERLISTS', passos: ['Melhor arma corpo a corpo', 'Melhor mochila', 'Sugira a sua'] },
-    { fundo: ['33:47', 450, 1000, 1.1], t1: 'DÁ SEU', t2: 'VOTO', corpo: 'Toque no link e vote.', link: SITE + '/comunidade/tierlists', ligar: 'SITE /comunidade/tierlists' },
+    { fundo: ['33:61', 405, 880, 1.0], t1: 'TIERLISTS', t2: 'DO CANAL', lista: [['Axe', 'Arma corpo a corpo', 'todas as do jogo'], ['HuntingRifle', 'Arma de fogo', 'com munição e pente'], ['Backpack', 'Mochila ou bolsa', 'capacidade e peso'], ['profession_securityguard2', 'Profissões e traços', 'a build que vale']] },
+    { fundo: ['33:47', 450, 1000, 1.1], t1: 'VOTE DO', t2: 'S+ AO D', corpo: 'Com nome ou anônimo. A média decide a linha.', print: ['tierlist-armas', 0, 900] },
+    { fundo: ['33:35', 420, 1150, 1.15], t1: 'SUGIRA', t2: 'A SUA', corpo: 'Crie uma tierlist. As mais apoiadas viram oficiais.', link: SITE + '/comunidade/tierlists', ligar: 'SITE /comunidade/tierlists' },
+  ]},
+  { id: '5-discord', nome: 'DISCORD', lugar: 'casa barricada (EP17)', cor: C.anil, icone: IT('WalkieTalkieMilitary'), stories: [
+    { fundo: ['17:33', 620, 1000, 1.25], t1: 'TAMBÉM NO', t2: 'DISCORD', corpo: 'Toque no link e entre no servidor.', link: DISCORD, ligar: 'DISCORD' },
   ]},
   { id: '6-guias', nome: 'GUIAS', lugar: 'floresta (EP36)', cor: C.verde, icone: IT('Map'), stories: [
-    { fundo: ['36:25', 600, 1100, 1.25], t1: 'TODOS OS VÍDEOS', t2: 'POR TEMA', corpo: 'Horta, animais, cozinha, medicina e muito mais.', item: 'Map' },
+    { fundo: ['36:25', 600, 1100, 1.25], t1: 'O VÍDEO,', t2: 'POR INTEIRO', corpo: 'Cada guia junta o que o canal conferiu sobre um tema, com a fonte.', print: ['guias', 0, 900] },
     { fundo: ['36:5', 540, 1150, 1.2], t1: 'ÚLTIMOS', t2: 'EPISÓDIOS', capas: ['38', '36', '34'] },
-    { fundo: ['36:37', 500, 800, 1.25], t1: 'GUIAS', t2: 'NO SITE', corpo: 'O vídeo explicado em texto, para consultar quando precisar.', link: SITE + '/guias', ligar: 'SITE /guias' },
+    { fundo: ['36:37', 500, 800, 1.25], t1: 'GUIAS', t2: 'NO SITE', corpo: 'Para consultar quando precisar.', link: SITE + '/guias', ligar: 'SITE /guias' },
   ]},
   { id: '7-novidades', nome: 'NOVIDADES', lugar: 'fazenda (EP29)', cor: C.azul, icone: IT('Radio'), stories: [
     { fundo: ['29:49', 560, 1350, 1.2], t1: 'O JOGO', t2: 'MUDOU?', corpo: 'Aqui ficam as atualizações do Project Zomboid, sempre com o número da build.', item: 'Radio' },
   ]},
   { id: '8-sobre', nome: 'SOBRE', lugar: 'abertura (zumbi no vermelho), casa (EP26), lago (EP30)', cor: C.vermelho, icone: IT('Flier'), stories: [
-    { fundo: ['30:1', 480, 1100, 1.15], t1: 'O QUE É O', t2: 'MANUAL ZOMBOID', corpo: 'Project Zomboid explicado em vídeos curtos, em português.' },
+    { fundo: ['30:1', 480, 1100, 1.15], t1: 'O QUE É O', t2: 'MANUAL ZOMBOID', corpo: 'Project Zomboid explicado em vídeos curtos, em português. Da comunidade, para a comunidade.' },
     { fundo: ['26:29', 440, 1100, 1.3], t1: 'VÍDEO NOVO', t2: '12H E 18H30', corpo: 'Horário de Brasília.', item: 'Television' },
     { fundo: ['30:57', 520, 1150, 1.1, 910], t1: 'CANAL', t2: 'DE FÃ', corpo: 'Sem ligação oficial com a The Indie Stone. Jogue o original:', link: 'projectzomboid.com', ligar: 'https://projectzomboid.com' },
   ]},
 ];
+
+// --- avulsos: fora dos destaques; só saem quando pedidos pelo nome (ex.: gerar.js live) ---
+const TWITCH = 'twitch.tv/klistrowtgeras';
+const AVULSOS = [['agora', 'AO VIVO', 'AGORA'], ['hoje', 'LIVE', 'HOJE']].map(([k, t1, t2]) => ({
+  id: `live-${k}`, rotulo: '● PROJECT ZOMBOID', cor: '#A970FF', avulso: true, stories: [
+    { fundo: ['61:1.6', 340, 880, 1.1, 840], t1, t2, seta: '↓ ASSISTA NA TWITCH', link: TWITCH, ligar: 'https://www.' + TWITCH },
+  ] }));
 
 // --- estilo ---
 const tint = (cor, a) => cor + Math.round(a * 255).toString(16).padStart(2, '0');
@@ -113,7 +122,8 @@ function storyHTML(d, s, i, n) {
   if (s.canais && s.corpo) bloco = '';
   const canalUnico = s.item === 'HamRadioMilitary' ? `<div class="chip"><span class="h">#</span> Jogar junto</div>` : '';
   const corpo = s.corpo ? `<div class="painel corpo">${s.item ? slot(s.item, 132) : ''}<p>${s.corpo}</p></div>` : '';
-  const link = s.link ? `<div class="seta">↓ TOQUE NO LINK</div><div class="sticker"></div><div class="url">${s.link}</div>` : '';
+  const link = s.link ? `<div class="seta">${s.seta || '↓ TOQUE NO LINK'}</div><div class="sticker"></div><div class="url">${s.link}</div>` : '';
+  const k = 600 / 780, fone = s.print ? `<div class="fone" style="height:${Math.round(s.print[2] * k)}px"><img src="${TELA(s.print[0])}" style="margin-top:${-Math.round(s.print[1] * k)}px"></div>` : '';
   const dots = Array.from({ length: n }, (_, k) => (k === i ? '■' : '□')).join('');
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${BASE_CSS}
   .cena{position:absolute;${fundoCSS(s.fundo)};filter:saturate(.92) contrast(1.04)}
@@ -151,13 +161,16 @@ function storyHTML(d, s, i, n) {
   .seta{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:40px;letter-spacing:6px;color:${cor};text-shadow:0 2px 10px #000}
   .sticker{height:200px}
   .url{font-family:'JetBrains Mono',monospace;font-size:30px;color:#a89f90;white-space:nowrap;display:inline-block}
+  ${d.avulso ? `.l1{font-size:110px}.l2{font-size:170px}.url{font-size:48px;font-weight:800;color:${C.bege}}` : ''}
+  .fone{position:absolute;left:240px;top:670px;width:600px;overflow:hidden;border-radius:46px;border:12px solid #0c0c0c;outline:3px solid ${tint(cor, .7)};box-shadow:0 40px 90px #000e,0 0 60px ${tint(cor, .25)};transform:rotate(-2.5deg)}
+  .fone img{display:block;width:600px}
   .base{position:absolute;left:0;right:0;top:1610px;display:flex;justify-content:center}.base img{width:300px}
   </style></head><body>
   <img class="cena" src="${FUNDO(s.fundo[0])}"><div class="tom"></div><div class="vin"></div><div class="topo-g"></div><div class="base-g"></div><div class="grao"></div>
-  <div class="topo"><img src="${LOGO}"><div class="rot">${d.nome}</div></div>
+  <div class="topo"><img src="${LOGO}"><div class="rot">${d.rotulo || d.nome}</div></div>
   ${n > 1 ? `<div class="pos">${dots}</div>` : ''}
   <div class="tit"><div class="l1">${s.t1}</div><div class="l2">${s.t2}</div></div>
-  <div class="baixo">${canalUnico}${bloco}${corpo}${link}</div>
+  ${fone}<div class="baixo">${canalUnico}${bloco}${corpo}${link}</div>
   <div class="base"><img src="${LOGO_H}"></div>
   <script>window.pronto=document.fonts.ready.then(()=>{for(const el of document.querySelectorAll('.l1,.l2,.url')){let f=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>940&&f>16){f-=1;el.style.fontSize=f+'px'}}})</script></body></html>`;
 }
@@ -194,7 +207,6 @@ function pacote(v) {
     });
     L.push('');
   });
-  L.push('Antes de postar: COMUNIDADE e TIERLISTS só quando o site sair do modo prévia.');
   fs.writeFileSync(path.join(dir, 'LEIA-ME.txt'), L.join('\r\n'));
   execFileSync('python3', ['-c', `from PIL import Image;Image.open(${JSON.stringify(path.join(OUT, 'folha-revisao.png'))}).convert('RGB').save(${JSON.stringify(path.join(dir, 'folha-revisao.jpg'))},quality=90)`]);
   const zip = dir + '.zip'; fs.rmSync(zip, { force: true });
@@ -204,15 +216,17 @@ function pacote(v) {
 
 (async () => {
   const args = process.argv.slice(2), pi = args.indexOf('--pacote'), versao = pi >= 0 ? args.splice(pi, 2)[1] : null, so = args[0];
-  const lista = DESTAQUES.filter((d) => !so || d.id.includes(so));
+  const lista = so ? [...DESTAQUES, ...AVULSOS].filter((d) => d.id.includes(so)) : DESTAQUES;
   // fundos que faltam: captura dos episódios (fundos.mjs)
   const falta = [...new Set(lista.flatMap((d) => d.stories.map((s) => s.fundo[0])))].filter((k) => !fs.existsSync(FUNDO(k).slice(7)));
   if (falta.length) execFileSync('node', [path.join(__dirname, 'fundos.mjs'), ...falta], { stdio: 'inherit' });
+  const telas = [...new Set(lista.flatMap((d) => d.stories.filter((s) => s.print).map((s) => s.print[0])))].filter((n) => !fs.existsSync(TELA(n).slice(7)));
+  if (telas.length) execFileSync('node', [path.join(__dirname, 'site.mjs'), ...telas], { stdio: 'inherit' });
   // confere se as imagens são PNG/JPG de verdade (não ponteiro do LFS)
   const usados = new Set([LOGO, LOGO_H]);
-  lista.forEach((d) => { if (!d.logo) usados.add(d.icone); d.stories.forEach((s) => {
+  lista.forEach((d) => { if (!d.logo && !d.avulso) usados.add(d.icone); d.stories.forEach((s) => {
     usados.add(FUNDO(s.fundo[0])); if (s.item) usados.add(IT(s.item));
-    (s.lista || []).forEach(([ic]) => usados.add(IT(ic))); (s.capas || []).forEach((e) => usados.add(CAPA(e))); }); });
+    (s.lista || []).forEach(([ic]) => usados.add(IT(ic))); if (s.print) usados.add(TELA(s.print[0])); (s.capas || []).forEach((e) => usados.add(CAPA(e))); }); });
   const ruins = [...usados].filter((u) => { try { const b = fs.readFileSync(u.slice(7)).subarray(0, 4).toString('hex'); return b !== '89504e47' && !b.startsWith('ffd8'); } catch { return true; } });
   if (ruins.length) { console.error('Arquivo sem imagem (rode git lfs pull):\n' + ruins.join('\n')); process.exit(1); }
 
@@ -222,7 +236,7 @@ function pacote(v) {
   for (const d of lista) {
     const pasta = path.join(OUT, d.id);
     fs.rmSync(pasta, { recursive: true, force: true }); fs.mkdirSync(pasta, { recursive: true });
-    const jobs = [['0-capa.png', capaHTML(d)], ...d.stories.map((s, i) => [`${i + 1}.png`, storyHTML(d, s, i, d.stories.length)])];
+    const jobs = [...(d.avulso ? [] : [['0-capa.png', capaHTML(d)]]), ...d.stories.map((s, i) => [`${i + 1}.png`, storyHTML(d, s, i, d.stories.length)])];
     for (const [nome, html] of jobs) {
       const tmp = path.join(pasta, '_tmp.html');
       fs.writeFileSync(tmp, html);

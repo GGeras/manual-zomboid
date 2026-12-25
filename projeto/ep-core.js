@@ -3,10 +3,15 @@
 if (!window.PZ_ITENS) document.write('<script src="./assets/items/itens.js"><\/script>');
 (function () {
 const EP = window.EP, FPS = 30, OFF = EP.OFF ?? 0.3, L = 3;
+const EP_N = +(/ep(\d+)\.html/.exec(location.pathname) || [])[1];
+{ const n = EP_N; EP.fps ??= n >= 62 && n < 90 ? 60 : 30; }   // 60 quadros no final é o padrão desde o EP62 (Bruno 22/12; canal/padrao-de-qualidade.md)
 window.__INTRO = EP.OFF ? Math.round(EP.OFF * 30) - 3 : 0;
 const F = EP.T.map(t => Math.round((t + OFF) * FPS)), C = i => F[i] - L;
 const VO_END = Math.round((EP.END + OFF) * FPS), DUR = (VO_END + (EP.cauda ?? 24)) / FPS;   // cauda (25/11): quadros depois da última fala (padrão 24)
 window.__F = F; window.__VO_END = VO_END; window.__DUR = DUR;
+// fim da transição da abertura (21/12, portão pipeline/tela.mjs; EP54–59: a queima do manual comia o título, "SE BICHO", "ÔNUS ZERO"):
+// a capa queima por cima até __INTRO + 15 quadros (AB_ABRE em animacoes.js). Título e modais só entram depois disso.
+const TRANS = EP.OFF ? window.__INTRO + (EP.transicao ?? 15) : 0; window.__TRANS_END = TRANS;
 const main = document.getElementById('main');
 const el = (tag, cls, html, parent, style) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (style) e.style.cssText = style; (parent || main).appendChild(e); return e; };
 let uid = 0; const nid = p => (p || 'x') + (uid++);
@@ -64,19 +69,57 @@ const titles = EP.titles.map(t => { const s = sceneOf(t.i); const a = el('div', 
   a.id = nid('ta'); b.id = nid('tb'); if (t.col === 'bone') b.style.color = 'var(--bone)'; if (t.col === 'yellow') b.style.color = '#ffb020'; if (t.size) b.style.fontSize = t.size + 'px'; if (t.aSize) a.style.fontSize = t.aSize + 'px'; return Object.assign({}, t, { a, b, s }); });
 const M = Motion.film({ fps: FPS, duration: DUR, width: 1080, height: 1920, clock: 'smooth' });
 window.__M = M;
+// portão da transição (21/12): nada da tela (dentro de uma cena) entra antes de TRANS (entrada adiada para TRANS), e a cena que começa
+// antes disso fica com opacidade 0 até lá (garantia para o que não usa entrada: texto solto, barra, contador)
+if (TRANS) { const naCena = s => { const e = typeof s === 'string' ? document.querySelector(s) : s && s.nodeType ? s : null; return !!(e && e.closest && e.closest('section.scene')); };
+  const en = M.enter, wd = M.words, adia = (s, o) => ((o || {}).at ?? 0) < TRANS && naCena(s) ? Object.assign({}, o, { at: TRANS }) : o;
+  M.enter = (s, o) => en(s, adia(s, o)); M.words = (s, o) => wd(s, adia(s, o));
+  SC.forEach(s => { if (s.f0 < TRANS) M.kf('#' + s.sec.id, 'opacity', [[0, 0], [TRANS - 1, 0], [TRANS, 1]]); }); }
 SC.forEach((s, k) => { if (k > 0) M.cut(s.f0, { hide: ['#sc' + (k - 1)], show: ['#sc' + k] }); });
 // flash curto em cada corte (impacto de montagem)
 const fl = el('div', null, null, main, 'position:absolute;inset:0;background:#fff;pointer-events:none;mix-blend-mode:overlay'); fl.id = 'cutflash';
-M.kf('#cutflash', 'opacity', [[0, 0]].concat(...SC.slice(1).map(s => [[s.f0 - 1, 0], [s.f0, s.red ? .0 : .55], [s.f0 + 5, 0, 'softLand']])));
+// 21/12 (kit: sfxDaCena no cfg, o ep-core roda antes do tomada.js): no kit o clarão do corte é sutil (.15): o de .55 lia como luz pulando no corte do mesmo lugar (revisor de luz, EP60 T9|T10)
+M.kf('#cutflash', 'opacity', [[0, 0]].concat(...SC.slice(1).map(s => [[s.f0 - 1, 0], [s.f0, s.red ? .0 : ((window.__JOGO || (window.EP && window.EP.sfxDaCena)) ? .15 : .55)], [s.f0 + 5, 0, 'softLand']])));
 // vinheta de cor (perigo / infecção) controlada pelo episódio
 const vg = el('div', null, null, main, 'position:absolute;inset:0;pointer-events:none;opacity:0'); vg.id = 'vig';
 if (window.EP && window.EP.versao) el('div', 'ver', window.EP.versao, main);   // class versao: selo discreto da build do jogo
 if (EP.OFF) { const sc = el('div', null, null, main, 'position:absolute;inset:0;pointer-events:none;background:radial-gradient(110% 80% at 50% 50%,rgba(255,30,50,.0) 20%,rgba(200,0,20,.85) 100%)'); sc.id = 'scarefx';
   M.kf('#scarefx', 'opacity', [[0, 0], [8, 0], [9, 1], [24, .25, 'softLand'], [window.__INTRO, 0]]); const ifl = el('div', null, null, main, 'position:absolute;inset:0;background:#fff;pointer-events:none;mix-blend-mode:overlay;opacity:0'); ifl.id = 'introflash'; M.kf('#introflash', 'opacity', [[0, 0], [window.__INTRO - 1, 0], [window.__INTRO, .6], [window.__INTRO + 5, 0, 'softLand']]); }
 SC.forEach((s, k) => { if (s.red) { M.hide('#shade', s.f0); if (k + 1 < SC.length) M.show('#shade', s.f1); } });
-const T1 = (a, b, at, o = {}) => { M.words('#' + a.id, { at, mech: 'pop', gaps: 3, dist: .6, frames: 9, ease: 'snapSettle', fixedSlots: false });
-  if (b.textContent) M.words('#' + b.id, { at: at + (o.d || 6), mech: 'pop', gaps: 3, dist: 1.8, frames: 10, ease: 'crashIn', fixedSlots: false }); };
-titles.forEach((t, n) => { const at = (n === 0 || titles[n - 1].s !== t.s) ? Math.max(t.s.f0, C(t.i)) + (t.delay || 0) : C(t.i);
+// ---- entrada do título (21/12, portão pipeline/tela.mjs; EP54–59: "BICHOS" saindo da tela, "NÃO" gigante sobre "LEITE DE", buraco duplo,
+// palavra pulando de linha). O layout final sai UMA vez, com a frase inteira: cada palavra nasce no lugar dela (fixedSlots, sem re-centralizar);
+// a linha que não cabe em x 40–1040 (já com a escala de entrada) reduz a fonte até 85% e depois quebra no espaço mais equilibrado (a 1ª linha
+// quebrada empurra a 2ª para baixo); a 1ª linha cresce de 0,6 a 1 (nunca passa de 1); a 2ª desce de escala ≤ 1,15, menor quando o vão até a
+// vizinha ou a borda não deixa (nenhuma palavra encosta em outra durante a entrada). Mede com a fonte carregada (antes do 1º quadro).
+const TMARG = 40, TESC = 1.15, TQ = [];
+const T1 = (a, b, at, o = {}) => { TQ.push({ a, b, at: Math.max(at, TRANS), o }); };
+const tMede = (h, t, fs) => { const c = h.cloneNode(false); c.removeAttribute('id'); c.style.fontSize = fs + 'px'; c.style.visibility = 'hidden';
+  t.split(/(\s+)/).filter(s => s.length).forEach(tk => { if (/^\s+$/.test(tk)) { c.appendChild(document.createTextNode(tk)); return; }
+    const s = document.createElement('span'); s.textContent = tk; s.style.cssText = 'display:inline-block;white-space:pre'; c.appendChild(s); });
+  h.parentElement.appendChild(c); const m = [...c.children].map(s => { const b = s.getBoundingClientRect(); return { l: b.left, r: b.right, w: b.width, top: Math.round(b.top) }; }); c.remove(); return m; };
+const tLinhas = m => { const L = {}; m.forEach(w => { (L[w.top] = L[w.top] || []).push(w); }); return Object.values(L); };
+const tCabe = (m, esc) => m.every(w => w.l - (esc - 1) * w.w / 2 >= TMARG - .5 && w.r + (esc - 1) * w.w / 2 <= 1080 - TMARG + .5);
+const tEncaixa = (h, esc) => { let t = h.textContent.replace(/\s+/g, ' ').trim(); if (!t) return { extra: 0, m: [] };
+  const fs0 = parseFloat(getComputedStyle(h).fontSize); let fs = fs0, m = tMede(h, t, fs), extra = 0;
+  const encolhe = () => { while (!tCabe(m, esc) && fs > fs0 * .85 + .01) { fs = Math.max(fs0 * .85, fs - fs0 * .025); m = tMede(h, t, fs); } };
+  encolhe();
+  if (!tCabe(m, esc) && t.includes(' ')) { let best = null; fs = fs0;
+    for (const x of t.matchAll(/ /g)) { const c = t.slice(0, x.index) + '\n' + t.slice(x.index + 1), w = Math.max(...tLinhas(tMede(h, c, fs)).map(l => l[l.length - 1].r - l[0].l)); if (!best || w < best.w) best = { c, w }; }
+    t = best.c; m = tMede(h, t, fs); encolhe(); extra = fs; }
+  h.style.fontSize = fs + 'px'; h.textContent = t; return { extra, m }; };
+// escala de entrada por palavra: cresce (s − 1)·largura/2 de cada lado, no máximo metade do vão até a vizinha (que pode estar entrando junto) e o vão até a margem
+const tEsc = (m, esc) => m.map(w => { const lin = tLinhas(m).find(l => l.includes(w)), j = lin.indexOf(w);
+  const gl = j > 0 ? w.l - lin[j - 1].r : (w.l - TMARG) * 2, gr = j < lin.length - 1 ? lin[j + 1].l - w.r : (1080 - TMARG - w.r) * 2;
+  return Math.max(1, Math.min(esc, Math.floor((1 + Math.min(gl, gr) / w.w) * 1000) / 1000)); });
+let tPronto = false;
+const montaTitulos = () => { if (tPronto) return; tPronto = true;
+  TQ.forEach(q => { const A = tEncaixa(q.a, 1); if (A.extra) q.b.style.setProperty('top', (parseFloat(getComputedStyle(q.b).top) + A.extra) + 'px', 'important');
+    M.words('#' + q.a.id, { at: q.at, mech: 'pop', gaps: 3, dist: .6, frames: 9, ease: 'snapSettle' });
+    if (q.b.textContent.trim()) { const B = tEncaixa(q.b, TESC); M.words('#' + q.b.id, { at: q.at + (q.o.d || 6), mech: 'pop', gaps: 3, dist: tEsc(B.m, TESC), frames: 10, ease: 'crashIn' }); } }); };
+const tFontes = (document.fonts ? Promise.all([document.fonts.load('900 100px "Inter"').catch(() => 0), document.fonts.ready]) : Promise.resolve()).then(montaTitulos);
+{ const s0 = window.__seek; if (s0) window.__seek = t => { montaTitulos(); return s0(t); }; }
+// h.cresce: linha ainda escondida (data-cresce) sai do fluxo em runtime/motion.js: visibility guardava o lugar dela e a caixa abria no tamanho final, com vazio preto (EP63, 23/12)
+titles.forEach((t, n) => { const at = Math.max(TRANS, (n === 0 || titles[n - 1].s !== t.s) ? Math.max(t.s.f0, C(t.i)) + (t.delay || 0) : C(t.i));
   const nxt = titles.slice(n + 1).find(u => u.s === t.s); const end = nxt ? C(nxt.i) : null;
   if (n > 0 && titles[n - 1].s === t.s) { M.show('#' + t.a.id, at); M.show('#' + t.b.id, at); }
   T1(t.a, t.b, at, t);
@@ -139,32 +182,70 @@ const H = {
 Object.defineProperty(H, 'modal', { configurable: true, get() {
   const V = '#8fe04a', A = '#ffb020', R = '#e0263f', B = '#efe5cf', ICO = 80, TOPO = 1295, FUNDO = 1545;
   const fr = (i, k = 0) => Math.round(F[i] + (F[i + 1] !== undefined ? (F[i + 1] - F[i]) : 200) * k);
-  const ico = n => { if (/^Item_/.test(n)) return n; const r = (window.PZ_ITENS || {})[n]; if (!r) throw new Error('item sem ícone: ' + n); return r[0]; };
-  const img = (n, sz = ICO) => `<img src="./assets/items/${ico(n)}.png" style="width:${sz}px;height:${sz}px;image-rendering:pixelated;display:block;margin:0 auto;filter:drop-shadow(0 4px 3px rgba(0,0,0,.6))">`;
+  const ico = n => { if (/^(Item_|trait_|profession_)/.test(n)) return n; const r = (window.PZ_ITENS || {})[n]; if (!r) throw new Error('item sem ícone: ' + n); return r[0]; };
+  // n = item do jogo ('Base.X' / 'Item_X' / 'trait_X'), moodle do jogo ('Status_X' / 'Mood_X', assets/moodles; EP49) ou textura do jogo com
+  // pasta ('weather/fog_0' = assets/weather/fog_0.png, recortada em círculo; EP49: a neblina não tem ícone no jogo)
+  const src = n => n.includes('/') ? './assets/' + n : /^(Status|Mood)_/.test(n) ? './assets/moodles/' + n : './assets/items/' + ico(n);
+  const img = (n, sz = ICO) => `<img src="${src(n)}.png" style="width:${sz}px;height:${sz}px;image-rendering:pixelated;display:block;margin:0 auto;filter:drop-shadow(0 4px 3px rgba(0,0,0,.6))${n.includes('/') ? ';border-radius:50%;border:2px solid rgba(239,229,207,.45);box-sizing:border-box' : ''}">`;
   const QUADRO = 'position:absolute;box-sizing:border-box;background:rgba(13,11,11,.88);border:3px solid rgba(239,229,207,.45);border-radius:10px;box-shadow:0 10px 26px rgba(0,0,0,.55);color:' + B + ';font:800 28px/1.1 var(--mono);letter-spacing:1px;text-align:center;white-space:nowrap;';
-  const caixa = (k, html, at, st, from = { y: 30, scale: 1.15 }) => { const id = nid('mq');
-    el('div', null, html, SC[k].sec, QUADRO + st).id = id; M.enter('#' + id, { at, frames: 9, ease: 'snapSettle', from }); return id; };
+  // AGENDA DE ENTRADAS (21/12, portão pipeline/tela.mjs; EP54–59: modal só com o cabeçalho, última linha < 2 s ou entrando no fade, seta apontando
+  // para o vazio). A entrada de cada peça do kit só vira tween depois do extras(H) (flushModal), quando a saída já é conhecida (Q.esconde ou o
+  // corte da cena). Regras: nada antes do fim da transição (TRANS) nem do começo da cena; o corpo entra junto ou até 0,5 s depois do cabeçalho
+  // (o cabeçalho espera o 1º item); toda peça fica ≥ 2 s na tela antes da saída (se a fala não dá, entra antes da palavra); sinal (→ × + = ✕)
+  // entra junto do elemento da direita (até 2 quadros depois). Chamada depois do flush (episódio que monta modal fora do extras) entra na hora.
+  const AG = [], SAI = {}, QMIN = 60, QVAZ = 15; let agora = false;
+  const agenda = e => { e.pedido = e.at; if (agora) e.fn(Math.max(e.at ?? 0, TRANS)); else AG.push(e); return e; };
+  flushModal = () => { if (agora) return; agora = true;
+    const fimCena = k => (SC[k].f1 < 1e8 ? SC[k].f1 : Math.round(DUR * FPS)), saida = e => Math.min(SAI[e.grupo] ?? 1e9, fimCena(e.k)), lo = e => Math.max(SC[e.k].f0, TRANS);
+    const segura = e => { e.at = Math.max(e.at ?? 0, lo(e)); const s = saida(e); if (s - e.at < QMIN) e.at = Math.max(lo(e), s - QMIN); };
+    AG.filter(e => e.tipo === 'item' || e.tipo === 'caixa').forEach(segura);
+    AG.filter(e => e.tipo === 'cab').forEach(h => { segura(h); const corpo = AG.filter(e => e.grupo === h.grupo && e.tipo === 'item'); if (!corpo.length) return;
+      const c0 = Math.min(...corpo.map(e => e.at)); h.at = Math.min(Math.max(h.at, c0 - QVAZ), c0); });
+    AG.filter(e => e.tipo === 'sinal').forEach(s => { s.at = Math.max(s.at ?? 0, lo(s)); if (s.dir) s.at = Math.min(Math.max(s.at, s.dir.at), s.dir.at + 2); });
+    const aj = window.__TELA_AJUSTES = [];   // o que a agenda mexeu (o portão tela.mjs lista como INFO): [id, tipo, quadro pedido, quadro usado]
+    AG.forEach(e => { if (Math.abs((e.pedido ?? e.at) - e.at) > 2) aj.push([e.id, e.tipo, e.pedido, e.at]); e.fn(e.at); }); };
+  if (extrasFeito) flushModal();   // kit aberto depois do extras: entra na hora
+  // caixa: quadro solto do kit (cartão, linha, barra de dias, ficha, receita). depois(a): o que anda junto da entrada (contador, barra)
+  const caixa = (k, html, at, st, from = { y: 30, scale: 1.15 }, depois = null) => { const id = nid('mq');
+    const e = el('div', null, html, SC[k].sec, QUADRO + st); e.id = id; e.dataset.tela = 'modal';
+    caixa.ult = agenda({ id, k, at, grupo: id, tipo: 'caixa', fn: a => { M.enter('#' + id, { at: a, frames: 9, ease: 'snapSettle', from }); if (depois) depois(a); } }); return id; };
   const conta = (sel, at, de, ate, fmt, n = 22) => M.count(sel, { at, from: de, to: ate, frames: n, format: fmt });
-  // texto que não cabe na largura do cartão encolhe só na horizontal (a altura da letra fica, ≥ 28 px; nunca quebra nem vaza)
+  // texto que não cabe na largura do cartão encolhe só na horizontal até o corpo efetivo de 28 px (e no máximo 20%); passou disso, quebra a
+  // linha dentro da caixa (21/12: "MANTEIGA DE AMENDOIM" chegou a ~18 px no EP57). Nunca vaza (portão tela.mjs: TEXTO PEQUENO, TEXTO FORA DA CAIXA)
   const cabe = (html, id) => `<span${id ? ` id="${id}"` : ''} data-cabe style="display:inline-block;transform-origin:center">${html}</span>`;
-  const ajusta = () => document.querySelectorAll('[data-cabe]').forEach(e => { const w = e.parentElement.clientWidth, n = e.scrollWidth;
-    e.style.transform = n > w && w > 0 ? `scaleX(${(w / n).toFixed(3)})` : ''; });
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(ajusta);
+  // mede também o que ainda está escondido (19/12, EP57: a ficha da cena final nascia escondida, ficava sem ajuste e o texto vazava da caixa)
+  const ajusta = () => document.querySelectorAll('[data-cabe]').forEach(e => { const abre = [];
+    for (let p = e; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).display === 'none') { abre.push([p, p.style.display]); p.style.display = 'block'; }
+    e.style.transform = ''; e.style.whiteSpace = ''; e.style.width = '';
+    const w = e.parentElement.clientWidth, lim = Math.max(.8, Math.min(1, 28 / (parseFloat(getComputedStyle(e).fontSize) || 28))); let n = e.scrollWidth;
+    if (n > w && w > 0 && w / n < lim) { e.style.whiteSpace = 'normal'; e.style.width = w + 'px'; n = e.scrollWidth; }
+    abre.forEach(([p, d]) => { p.style.display = d; });
+    e.style.transform = n > w && w > 0 ? `translateX(${((w - n) / 2).toFixed(1)}px) scaleX(${(w / n).toFixed(3)})` : ''; });   // translate: o texto largo começa na borda esquerda; volta ao centro da caixa
+  // ficha/receita lateral na zona fixa (x 40–300, y 560–960): alta demais, tira o opcional ('+' entre ingredientes, depois o ícone do resultado)
+  const ajustaFicha = () => document.querySelectorAll('[data-tela="ficha"]').forEach(f => { f.querySelectorAll('[data-opc]').forEach(o => { o.style.display = ''; });
+    for (const n of ['1', '2']) if (f.offsetHeight > 400) f.querySelectorAll(`[data-opc="${n}"]`).forEach(o => { o.style.display = 'none'; });
+    if (f.offsetHeight > 400) console.warn(`TELA: ficha/receita ${f.id} com ${f.offsetHeight} px de altura (zona 400): cortar ingrediente ou requisito`); });
+  // bloco com linha didática (lados, muda, conta, lista) cabe na faixa y 1285–1545
+  const altoDid = () => document.querySelectorAll('[data-did]').forEach(b => { if (b.offsetHeight > 262) console.warn(`TELA: modal ${b.id} com ${b.offsetHeight} px de altura (faixa y 1285–1545): encurtar lab/val da linha didática`); });
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { ajusta(); ajustaFicha(); altoDid(); });
+  { const s0 = window.__seek; let ok = 0; if (s0) window.__seek = t => { if (!ok) { ok = 1; ajusta(); ajustaFicha(); } return s0(t); }; }   // de novo no 1º quadro: modais criados depois das fontes (ficha do EP57) também cabem
   // cartão: { n: id do item ('Base.X') ou ícone ('Item_X'), lab, val (número ou texto; ou Q.SIM/Q.NAO), cor, lcor, borda, img, at, de/ate/fmt/fr (contador) }
   const card = (k, c, left, top, w) => { const vid = nid('mv'), txt = typeof c.val === 'string' && !/^[\d.,–]+( DIAS?| H| XP)?$/.test(c.val);
-    const id = caixa(k, (c.n ? img(c.n, c.img) : '') + `<div style="margin-top:6px;color:${c.lcor || B}">${cabe(c.lab)}</div>` + (c.val != null ? `<div style="font:900 ${txt ? 34 : 44}px/1 Inter,sans-serif;margin-top:8px;color:${c.cor || B}">${cabe(c.val, vid)}</div>` : ''),
-      c.at, `left:${left}px;top:${top}px;width:${w}px;padding:10px 8px 12px` + (c.borda ? `;border-color:${c.borda}` : ''), { scale: 2, y: 30 });
-    if (c.de != null) conta('#' + vid, c.at + 8, c.de, c.ate, c.fmt, c.fr || 24); return id; };
+    const id = caixa(k, (c.n ? img(c.n, c.img) : '') + (c.lab ? `<div style="margin-top:6px;color:${c.lcor || B}">${cabe(c.lab)}</div>` : '') +   // sem rótulo: sem a linha vazia (Bruno 15/12)
+      (c.val != null ? `<div style="font:900 ${txt ? 34 : 44}px/1 Inter,sans-serif;margin-top:8px;color:${c.cor || B}">${cabe(c.val, vid)}</div>` : ''),
+      c.at, `left:${left}px;top:${top}px;width:${w}px;padding:10px 8px 12px` + (c.borda ? `;border-color:${c.borda}` : ''), { scale: 1.15, y: 30 },
+      a => { if (c.de != null) conta('#' + vid, a + 8, c.de, c.ate, c.fmt, c.fr || 24); }); return id; };
   const sinal = (k, txt, at, cx, top, cor = B) => { const id = nid('ms');
     el('div', null, txt, SC[k].sec, `position:absolute;left:${cx - 40}px;top:${top}px;width:80px;text-align:center;font:900 56px/1 Inter,sans-serif;color:${cor};text-shadow:0 4px 14px #000`).id = id;
-    M.enter('#' + id, { at, frames: 8, ease: 'crashIn', from: { scale: 2.4 } }); return id; };
+    sinal.ult = agenda({ id, k, at, tipo: 'sinal', fn: a => M.enter('#' + id, { at: a, frames: 8, ease: 'crashIn', from: { scale: 1.15 } }) }); return id; };
   // fileira: cartões e sinais ({ s: '→', at }) na ordem, centrada em x 140–940 (largura útil 800: à direita ficam os botões do app,
   // x > 940; o EP46 usava 960 e encostava neles nas fileiras de 3+); devolve os ids
   const fila = (k, itens, top = TOPO, max = 400) => { const nc = itens.filter(c => !c.s).length, vaos = itens.filter(c => c.s).length, cola = Math.max(0, nc - 1 - vaos);
     const w = Math.min(max, Math.floor((800 - vaos * 76 - cola * 20) / nc)), tot = nc * w + vaos * 76 + cola * 20; let x = 540 - tot / 2, ant = null; const ids = [];
     const alto = itens.some(c => c.val != null) ? 186 : 136;
-    itens.forEach(c => { if (c.s) { ids.push(sinal(k, c.s, c.at, x + 38, top + alto / 2 - 30, c.cor)); x += 76; ant = 's'; return; }
-      if (ant === 'c') x += 20; ids.push(card(k, c, Math.round(x), top, w)); x += w; ant = 'c'; });
+    let pend = null;
+    itens.forEach(c => { if (c.s) { ids.push(sinal(k, c.s, c.at, x + 38, top + alto / 2 - 30, c.cor)); pend = sinal.ult; x += 76; ant = 's'; return; }
+      if (ant === 'c') x += 20; ids.push(card(k, c, Math.round(x), top, w)); if (pend) { pend.dir = caixa.ult; pend = null; } x += w; ant = 'c'; });
     return ids; };
   // linha de conclusão centrada
   const linha = (k, html, at, top, cor = B) => caixa(k, html, at, `left:0;right:0;margin:0 auto;width:max-content;top:${top}px;padding:14px 24px;font-size:32px;color:${cor}`);
@@ -172,20 +253,122 @@ Object.defineProperty(H, 'modal', { configurable: true, get() {
   const dias = (k, rot, segs, at, top, n) => { const w = 600, tot = segs.reduce((a, s) => a + s[0], 0), b = nid('mb');
     const id = caixa(k, `<div style="display:flex;align-items:center;gap:16px">${n ? img(n) : ''}<div><div style="margin-bottom:8px;text-align:left">${rot}</div><div style="display:flex;height:38px;width:${w}px;border-radius:6px;overflow:hidden;background:#0d0b0b">` +
       segs.map(([d, cor, t], i) => `<i id="${b}s${i}" style="display:block;flex:none;width:${Math.max(4, Math.round(w * d / tot))}px;background:${cor};transform-origin:left center;font:800 28px/38px Inter,sans-serif;color:#0d0b0b;text-align:center;font-style:normal;overflow:hidden">${t || ''}</i>`).join('') + '</div></div></div>',
-      at, `left:0;right:0;margin:0 auto;width:max-content;top:${top}px;padding:10px 22px 12px`, { y: 30, scale: 1.1 });
-    segs.forEach((s, i) => M.kf(`#${b}s${i}`, 'scaleX', [[at + 4 + i * 8, 0], [at + 16 + i * 8, 1, 'softLand']])); return id; };
+      at, `left:0;right:0;margin:0 auto;width:max-content;top:${top}px;padding:10px 22px 12px`, { y: 30, scale: 1.1 },
+      a => segs.forEach((s, i) => M.kf(`#${b}s${i}`, 'scaleX', [[a + 4 + i * 8, 0], [a + 16 + i * 8, 1, 'softLand']]))); return id; };
+  // BLOCO (Bruno 15/12, EP49: "modais com títulos e estruturas padronizadas e harmônicas em posição, margem, padding e fontes"): o mesmo quadro
+  // em toda fala: largura 800 (x 140–940), topo 1285 (começo da faixa; até ~1540); CABEÇALHO = ícone do jogo 40 px + TÍTULO (mono 28 px, osso) + selo opcional à direita
+  // (tag, fundo na cor do bloco); filete na cor do bloco; CORPO em linhas, 12 px entre elas:
+  //   { cel: [células e sinais] } célula = ícone 56 · rótulo mono 28 · valor Inter 40 (número) ou 30 (texto), fundo e borda finos, mesma
+  //     largura na linha (borda colorida = a célula que importa); sinal { s: '→', at } 56 px no vão
+  //   { barra: [[valor, cor, texto], ...], rot, n, at } rótulo (ícone 36 opcional) à esquerda + barra de 500 px; comparar = mesmo total
+  //   { frase: html, cor, at } uma linha de conclusão, Inter 34
+  // LINHAS DIDÁTICAS (22/12, regras-de-cena D17, T19, T20: o exemplo da fala à vista na palavra). Uma por bloco (a altura da faixa não dá duas):
+  //   { lados: [{ certo: false, n, lab, val, at }, { certo: true, n, lab, val, at }] } certo × errado: dois cartões iguais, faixa "✕ ERRADO" vermelha e
+  //     "✓ CERTO" verde, cada lado na sua palavra (faixa: 'SEM ISCA' troca o texto da faixa)
+  //   { muda: [{ n, lab, val, at }, { n, lab, val, at, cor }] } antes × depois: faixas "ANTES" e "DEPOIS"; a seta entra com o 2º cartão e o 1º apaga
+  //     para 55% nessa hora (o olho fica no resultado)
+  //   { conta: [{ n, lab, de, ate, un, cor, at }] } número grande que anda de "de" (0 ou o valor já dito) até "ate" (o número da voz) em meio
+  //     segundo a partir da palavra e pulsa ao chegar; 1 ou 2 por linha; caixa do tamanho do número final (não reflui)
+  //   { lista: [{ n, txt, ok, at }] } recapitulação: 2 ou 3 linhas, cada uma na sua palavra, com ✓ (ok: false = ✕)
+  // Padding 12/22/14, cantos 12 (quadro) e 10 (célula); nenhum texto abaixo de 28 px. Tudo entra na palavra: o quadro e o cabeçalho em h.at, cada célula/barra/frase no seu at
+  // (snapSettle 9 quadros). Devolve o id do quadro (Q.esconde tira tudo junto).
+  // peça do corpo do bloco: entra com a mesma mola das células; depois(a) = o que anda junto (contador, apagar o "antes")
+  const peca = (pid, k, at, grupo, depois) => ({ id: pid, k, at, grupo, tipo: 'item', fn: a => { M.enter('#' + pid, { at: a, frames: 9, ease: 'snapSettle', from: { y: 20, scale: 1.1 } }); if (depois) depois(a); } });
+  const par = (k, L, grupo, h, ent) => { const cs = L.lados || L.muda, muda = !!L.muda, w = muda ? 347 : 369, dentro = cs.map(() => nid('mw'));
+    if (cs.length !== 2) throw new Error(`Q.bloco ${muda ? 'muda' : 'lados'}: precisa de 2 lados, veio ${cs.length}`);
+    let html = '<div style="display:flex;justify-content:center;align-items:stretch">', seta = null;
+    cs.forEach((c, i) => { const cid = nid('mkc'), certo = c.certo ?? i === 1, cor = c.cor || (muda ? (i ? A : B) : certo ? V : R), faixa = c.faixa || (muda ? (i ? 'DEPOIS' : 'ANTES') : certo ? 'CERTO' : 'ERRADO');
+      const marca = muda ? '' : `<div style="flex:none;width:30px">${MARCA(certo ? 'M8 24L19 35L38 11' : 'M11 11L35 35M35 11L11 35', '#0d0b0b').replace(/width="38" height="38"/, 'width="30" height="30"')}</div>`;
+      if (i && muda) { const sid = nid('mks'); html += `<div id="${sid}" style="flex:none;align-self:center;width:56px;text-align:center;font:900 48px/1 Inter,sans-serif;color:${cor};text-shadow:0 4px 14px #000">→</div>`;
+        seta = { id: sid, k, at: c.at ?? h.at, grupo, tipo: 'sinal', fn: a => M.enter('#' + sid, { at: a, frames: 8, ease: 'crashIn', from: { scale: 1.15 } }) }; ent.push(seta); }
+      else if (i) html += '<div style="flex:none;width:12px"></div>';
+      html += `<div id="${cid}" style="flex:none;box-sizing:border-box;width:${w}px;border:2px solid ${cor};border-radius:10px;background:rgba(239,229,207,.05);overflow:hidden"><div id="${dentro[i]}">` +
+        `<div style="display:flex;align-items:center;justify-content:center;gap:10px;height:38px;padding:0 8px;background:${cor};color:#0d0b0b;font:900 28px/1 Inter,sans-serif">${marca}<div style="min-width:0">${cabe(faixa)}</div></div>` +
+        `<div style="display:flex;align-items:center;gap:12px;min-height:92px;padding:8px 10px">${c.n ? `<div style="flex:none">${img(c.n, 64)}</div>` : ''}<div style="flex:1;min-width:0;text-align:${c.n ? 'left' : 'center'}">` +
+        (c.lab ? `<div style="font:800 28px/1 var(--mono);color:${c.lcor || B}">${cabe(c.lab)}</div>` : '') +
+        (c.val != null ? `<div style="margin-top:${c.lab ? 6 : 0}px;font:900 ${EP_N >= 63 && muda && String(c.val).length < 4 ? 76 : 36}px/1 Inter,sans-serif;color:${cor}">${cabe(c.val)}</div>` : '') + '</div></div></div></div>';
+      const e = peca(cid, k, c.at ?? h.at, grupo, i && muda ? a => M.kf('#' + dentro[0], 'opacity', [[a, 1], [a + 9, .55, 'softLand']]) : null);
+      ent.push(e); if (seta && i) seta.dir = e; });
+    return html + '</div>'; };
+  const contador = (k, L, grupo, h, ent) => { const cs = L.conta, w = Math.floor((750 - 12 * (cs.length - 1)) / cs.length), fs = cs.length > 1 ? 56 : 76;
+    return '<div style="display:flex;justify-content:center;gap:12px">' + cs.map(c => { const cid = nid('mkc'), vid = nid('mv'), cor = c.cor || B, dec = (String(c.ate).split('.')[1] || '').length, fmt = c.fmt || (v => v.toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec })), fr = c.fr || 15;
+      const larg = Math.max(String(fmt(c.ate)).length, String(fmt(c.de || 0)).length);
+      ent.push(peca(cid, k, c.at ?? h.at, grupo, a => { conta('#' + vid, a, c.de || 0, c.ate, fmt, fr); M.kf('#' + vid, 'scale', [[a + fr, 1], [a + fr + 4, 1.12, 'softLand'], [a + fr + 11, 1, 'softLand']]); }));
+      return `<div id="${cid}" style="flex:none;box-sizing:border-box;width:${w}px;min-height:112px;display:flex;align-items:center;justify-content:center;gap:16px;padding:10px 14px;border:2px solid ${cor};border-radius:10px;background:rgba(239,229,207,.05)">` +
+        `${c.n ? `<div style="flex:none">${img(c.n, 64)}</div>` : ''}${c.lab ? `<div style="flex:0 1 auto;min-width:0;text-align:left;white-space:normal;font:800 28px/1.1 var(--mono);color:${c.lcor || B}">${c.lab}</div>` : ''}` +
+        `<div style="flex:none;display:flex;align-items:baseline;gap:10px;font:900 ${fs}px/1 Inter,sans-serif;font-variant-numeric:tabular-nums;color:${cor}"><span id="${vid}" style="display:inline-block;min-width:${(larg * .62).toFixed(2)}em;text-align:right">${fmt(c.de || 0)}</span>${c.un ? `<span style="font-size:36px">${c.un}</span>` : ''}</div></div>`; }).join('') + '</div>'; };
+  const lista = (k, L, grupo, h, ent) => { if (L.lista.length > 3) throw new Error(`Q.bloco lista: no máximo 3 linhas, veio ${L.lista.length}`);
+    return L.lista.map((c, i) => { const fid = nid('mkf'); ent.push(peca(fid, k, c.at ?? h.at, grupo));
+      return `<div id="${fid}" style="display:flex;align-items:center;gap:14px;height:46px${i ? ';margin-top:8px' : ''}">${c.n ? `<div style="flex:none">${img(c.n, 44)}</div>` : ''}` +
+        `<div style="flex:1;min-width:0;text-align:left;font:900 32px/1 Inter,sans-serif;color:${c.cor || B}">${cabe(c.txt)}</div><div style="flex:none;width:38px">${c.ok === false ? MARCA('M11 11L35 35M35 11L11 35', R) : MARCA('M8 24L19 35L38 11', V)}</div></div>`; }).join(''); };
+  const bloco = (k, h, linhas, top = TOPO - 10) => { const id = nid('mk'), cor = h.cor || B, IN = 750, ent = [];
+    let html = `<div style="display:flex;align-items:center;gap:14px;height:42px">${h.n ? `<div style="flex:none">${img(h.n, 40)}</div>` : ''}` +
+      `<div style="flex:1;min-width:0;text-align:left;font:800 28px/1 var(--mono);letter-spacing:2px;color:${B}">${cabe(h.titulo)}</div>` +
+      (h.tag ? `<div style="flex:none;font:900 28px/1 Inter,sans-serif;color:#0d0b0b;background:${cor};border-radius:8px;padding:7px 12px">${h.tag}</div>` : '') +
+      `</div><div style="height:3px;margin:8px 0 10px;background:${cor};opacity:.6;border-radius:2px"></div>`;
+    const LIN = [];   // h.cresce (EP62, Bruno 23/12: "refinamento das modais"): cada linha depois da 1ª só ocupa espaço na sua palavra, sem caixa preta vazia
+    const cresce = () => { while (LIN.length) { const [wid, de, ate] = LIN.shift(); ent.slice(de, ate ?? ent.length).forEach(e => { const f = e.fn; e.fn = a => { M.hide('#' + wid, 0); M.show('#' + wid, a); f(a); }; }); } };
+    linhas.forEach((L, li) => { if (h.cresce && li) { const wid = nid('mkl'); if (LIN.length) LIN[LIN.length - 1][2] = ent.length; else if (html.endsWith('<!--l-->')) html += '</div>'; html += `${li > 1 ? '</div>' : ''}<div id="${wid}" data-cresce="1">`; LIN.push([wid, ent.length]); }
+      if (li) html += '<div style="height:12px"></div>';
+      if (L.barra) { const rid = nid('mkb'), tot = L.barra.reduce((a, s) => a + s[0], 0), BW = 500;
+        html += `<div id="${rid}" style="display:flex;align-items:center;gap:14px"><div style="flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;font:800 28px/1.1 var(--mono);white-space:normal">` +
+          `${L.n ? `<div style="flex:none">${img(L.n, 36)}</div>` : ''}<div>${L.rot}</div></div><div style="flex:none;display:flex;height:${L.alt || 42}px;width:${BW}px;border-radius:6px;overflow:hidden;background:#0d0b0b;border:2px solid rgba(239,229,207,.2);box-sizing:border-box">` +
+          L.barra.map(([d, c, t], i) => `<i id="${rid}s${i}" style="display:block;flex:none;width:${Math.max(4, Math.round((BW - 4) * d / tot))}px;background:${c};transform-origin:left center;font:800 ${L.alt > 50 ? 34 : 28}px/${(L.alt || 42) - 4}px Inter,sans-serif;color:#0d0b0b;text-align:center;font-style:normal;overflow:hidden">${t || ''}</i>`).join('') + '</div></div>';
+        ent.push({ id: rid, k, at: L.at ?? h.at, grupo: id, tipo: 'item', fn: a => { M.enter('#' + rid, { at: a, frames: 9, ease: 'snapSettle', from: { y: 20, scale: 1.08 } });
+          L.barra.forEach((_, i) => M.kf(`#${rid}s${i}`, 'scaleX', [[a + 4 + i * 8, 0], [a + 16 + i * 8, 1, 'softLand']])); } }); return; }
+      if (L.frase != null) { const fid = nid('mkf'); html += `<div id="${fid}" style="font:900 ${L.fs || 34}px/1.1 Inter,sans-serif;color:${L.cor || B}">${cabe(L.frase)}</div>`;
+        ent.push({ id: fid, k, at: L.at ?? h.at, grupo: id, tipo: 'item', fn: a => M.enter('#' + fid, { at: a, frames: 9, ease: 'snapSettle', from: { y: 20, scale: 1.1 } }) }); return; }
+      if (L.lados || L.muda) { html += par(k, L, id, h, ent); return; }
+      if (L.conta) { html += contador(k, L, id, h, ent); return; }
+      if (L.lista) { html += lista(k, L, id, h, ent); return; }
+      const cs = L.cel, nc = cs.filter(c => !c.s).length, vs = cs.filter(c => c.s).length; let cola = 0, a = null;
+      cs.forEach(c => { if (!c.s && a === 'c') cola++; a = c.s ? 's' : 'c'; });
+      const w = Math.min(L.max || 250, Math.floor((IN - vs * 56 - cola * 12) / nc)); a = null; let pend = null; html += '<div style="display:flex;justify-content:center;align-items:center">';
+      cs.forEach(c => { if (c.s) { const sid = nid('mks'); html += `<div id="${sid}" style="flex:none;width:56px;text-align:center;font:900 48px/1 Inter,sans-serif;color:${c.cor || B};text-shadow:0 4px 14px #000">${c.s}</div>`;
+          pend = { id: sid, k, at: c.at ?? h.at, grupo: id, tipo: 'sinal', fn: a => M.enter('#' + sid, { at: a, frames: 8, ease: 'crashIn', from: { scale: 1.15 } }) }; ent.push(pend); a = 's'; return; }
+        const cid = nid('mkc'), vid = nid('mv'), txt = typeof c.val === 'string' && !/^[\d.,–×÷%+−-]+( DIAS?| H| XP| °C)?$/.test(c.val);
+        html += (a === 'c' ? '<div style="flex:none;width:12px"></div>' : '') + `<div id="${cid}" style="flex:none;box-sizing:border-box;width:${w}px;padding:8px 6px 10px;border:2px solid ${c.borda || 'rgba(239,229,207,.18)'};border-radius:10px;background:rgba(239,229,207,.05)">` +
+          `<div style="height:56px;display:flex;align-items:center;justify-content:center">${c.icone || (c.n ? img(c.n, 56) : '')}</div>` +
+          (c.lab ? `<div style="margin-top:6px;font:800 28px/1 var(--mono);color:${c.lcor || B}">${cabe(c.lab)}</div>` : '') +
+          (c.val != null ? `<div style="margin-top:6px;font:900 ${txt ? 30 : 40}px/1 Inter,sans-serif;color:${c.cor || B}">${cabe(c.val, vid)}</div>` : '') + '</div>';
+        const ce = { id: cid, k, at: c.at ?? h.at, grupo: id, tipo: 'item', fn: a => { M.enter('#' + cid, { at: a, frames: 9, ease: 'snapSettle', from: { y: 20, scale: 1.1 } }); if (c.de != null) conta('#' + vid, a + 6, c.de, c.ate, c.fmt, c.fr || 24); } };
+        ent.push(ce); if (pend) { pend.dir = ce; pend = null; } a = 'c'; });
+      html += '</div>'; });
+    if (h.cresce && linhas.length > 1) html += '</div>'; cresce();
+    el('div', null, html, SC[k].sec, QUADRO + `left:140px;top:${top}px;width:800px;padding:12px 22px 14px;border-radius:12px;border-color:${h.cor ? cor + '99' : 'rgba(239,229,207,.45)'}`).id = id;
+    document.getElementById(id).dataset.tela = 'modal'; if (linhas.some(L => L.lados || L.muda || L.conta || L.lista)) document.getElementById(id).dataset.did = '1';
+    agenda({ id, k, at: h.at, grupo: id, tipo: 'cab', fn: a => M.enter('#' + id, { at: a, frames: 9, ease: 'snapSettle', from: { y: 30, scale: 1.1 } }) }); ent.forEach(agenda); return id; };
   // número que conta dentro de um texto: Q.num(id) no html + Q.conta('#'+id, at, de, ate)
   const num = (id, cor) => `<b id="${id}"${cor ? ` style="color:${cor}"` : ''}>0</b>`;
   const selo = (k, txt, at, top) => { const id = H.stamp(k, txt, at, top, false); document.getElementById(id).style.cssText += ';font-size:52px;white-space:nowrap;width:max-content;left:0;right:0;margin:0 auto;padding:14px 30px'; return id; };
   // saída padrão (Bruno, 15/12): fade de 6 quadros terminando em at; canal/qualidade-de-take.md §4
-  const esconde = (ids, at, q = 6) => [].concat(ids).forEach(id => { M.kf('#' + id, 'opacity', [[at - q, 1], [at, 0, 'softLand']]); M.hide('#' + id, at); });
+  const esconde = (ids, at, q = 6) => [].concat(ids).forEach(id => { SAI[id] = Math.min(SAI[id] ?? 1e9, at - q); M.kf('#' + id, 'opacity', [[at - q, 1], [at, 0, 'softLand']]); M.hide('#' + id, at); });
   const MARCA = (d, cor) => `<svg width="38" height="38" viewBox="0 0 46 46" style="position:static;display:block;margin:0 auto"><path d="${d}" fill="none" stroke="${cor}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   // título 45 px mais alto (mais vão para a cena 3D quando a câmera chega perto); opcional, como no EP46
   const tituloAlto = () => el('style', null, '.lab{top:141px!important}.t1{top:205px!important}.t2{top:317px!important}', document.head);
-  const Q = { V, A, R, B, ICO, TOPO, FUNDO, fr, img, caixa, conta, card, sinal, fila, linha, dias, num, selo, esconde, tituloAlto,
+  // RECEITA LATERAL (EP52, ok do Bruno 16/12): craft na coluna da esquerda — ingredientes somados, seta e o item feito embaixo, com os requisitos.
+  //   receita(k, { ing: [[ícone, quantidade, NOME]], res: ícone, nome: 'ARMADILHA<br>DE CAIXA', req: ['SERRA + MARTELO', 'ARMADILHAS 2'], at, ate })
+  // 21/12 (portão tela.mjs, FICHA FORA DA ZONA): zona fixa x 40–300, y 560–960; ingrediente numa linha (ícone ×N NOME); alta demais, some o '+'
+  // e depois o ícone do resultado (ajustaFicha); ainda alta = aviso TELA no console e erro no portão (cortar ingrediente ou requisito no cfg)
+  const receita = (k, r) => { const quando = [], em = (at, h) => { if (at == null) return h; const i = nid('mr'); quando.push([i, at]); return `<div id="${i}">${h}</div>`; };   // cada peça pode ter a palavra dela: [ícone, n, NOME, at] e resAt
+    const um = ([ic, q, n]) => `<div style="display:grid;grid-template-columns:46px 1fr;column-gap:10px;align-items:center;height:50px;padding:0 4px">${img(ic, 44)}<div style="min-width:0;text-align:left;font:800 28px/1 var(--mono)">${cabe(`<b style="font:900 34px/1 Inter,sans-serif">×${q}</b> ${n}`)}</div></div>`;
+    const req = (r.req || []).map(t => `<div style="margin-top:6px;font:800 28px/1 var(--mono)">${cabe(t)}</div>`).join('');
+    const id = caixa(k, `<div style="margin-bottom:6px;font:800 28px/1 var(--mono);color:${A}">RECEITA</div>` + r.ing.map((g, i) => em(g[3], (i ? '<div data-opc="1" style="font:900 28px/24px Inter,sans-serif">+</div>' : '') + um(g))).join('') +
+      em(r.resAt, `<div style="margin:0 0 2px;font:900 30px/1 Inter,sans-serif;color:${V}">↓</div><div style="margin:0 6px;padding:6px 4px 8px;border:3px solid ${V};border-radius:10px"><div data-opc="2">${img(r.res, 48)}</div><div style="margin-top:4px;font:900 28px/1.1 Inter,sans-serif;color:${V}">${cabe(r.nome)}</div></div>`) + req,
+      r.at, `left:40px;top:560px;width:260px;padding:10px 6px;border-color:${V}`); document.getElementById(id).dataset.tela = 'ficha'; quando.forEach(([i, at]) => M.kf('#' + i, 'opacity', [[at, 0], [at + 7, 1, 'softLand']])); if (r.ate != null) esconde(id, r.ate); return id; };
+  // FICHA LATERAL (EP51/52): ícone + rótulo + valor. No máximo 1 ficha na tela junto da modal: a ficha nova tira a anterior do mesmo take.
+  const fichas = {};
+  const ficha = (k, f) => { const ic = /^(Mood|Status)_/.test(f.n) ? `<div style="width:74px;margin:0 auto;padding:6px 0;background:url(./assets/moodles/_Moodles_BGsolid.png) center/contain no-repeat">${img(f.n, 62)}</div>` : img(f.n, 62);
+    const id = caixa(k, `${ic}<div style="margin-top:6px">${cabe(f.lab)}</div><div style="margin-top:6px;font:900 30px/1 Inter,sans-serif;color:${f.cor}">${cabe(f.val)}</div>`,
+      f.at, `left:40px;top:560px;width:260px;padding:10px 6px 12px;border-color:${f.cor}`); document.getElementById(id).dataset.tela = 'ficha'; if (fichas[k]) esconde(fichas[k], f.at); fichas[k] = id; if (f.ate != null) esconde(id, f.ate); return id; };
+  // traço do personagem com os pontos ao lado (Bruno 24/12, T22): −N vermelho = custa, +N verde = devolve. Uso: { frase: Q.traco('trait_herbalist', 'HERBALISTA', -4), at }
+  const traco = (n, nome, pts, un = 'PONTOS') => `<div style="display:flex;align-items:center;gap:14px">${n ? img(n, 50) : ''}<div style="color:${B}">${nome}</div><div style="color:${pts < 0 ? R : V}">${pts < 0 ? '−' : '+'}${Math.abs(pts)}${un ? ' ' + un : ''}</div></div>`;
+  const Q = { traco, V, A, R, B, ICO, receita, ficha, TOPO, FUNDO, fr, img, caixa, conta, card, sinal, fila, linha, dias, bloco, num, selo, esconde, tituloAlto,
     NAO: MARCA('M11 11L35 35M35 11L11 35', R), SIM: MARCA('M8 24L19 35L38 11', V), nid: () => nid('mn') };
   Object.defineProperty(H, 'modal', { value: Q }); return Q; } });
+let flushModal = null, extrasFeito = false;   // H.modal (21/12): as entradas do kit viram tween depois do extras, quando a saída de cada peça já é conhecida
 if (EP.extras) EP.extras(H);
+extrasFeito = true; if (flushModal) flushModal();
 window.__worldReady = new Promise(r => window.__resolveWorld = r);
-window.__ready = Promise.all([Motion.loaded(), window.__worldReady, document.fonts ? document.fonts.ready : 0]);   // fontes: H.modal mede o texto
+window.__ready = Promise.all([Motion.loaded(), window.__worldReady, document.fonts ? document.fonts.ready : 0, tFontes]);   // fontes: H.modal mede o texto; tFontes: título montado com a fonte certa
 })();

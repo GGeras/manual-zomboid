@@ -5,3 +5,6 @@ rem Depois do merge do PR, APAGUE a linha do episodio (a branch some e o .bat vo
 42=claude/ep42-armadura
 43=plano/tema-equipamento
 44=bruno/ep44-roupa
+48=claude/optimistic-saha-cb0685
+55=bruno/ep53-55-revisao
+63=claude/tender-brahmagupta-tbphpx

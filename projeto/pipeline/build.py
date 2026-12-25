@@ -10,7 +10,7 @@ Etapas (padrão = todas, nesta ordem):
   final   logo (abertura, canto, cartão final) + áudio                     -> out/Video NN - Nome/video.mp4
   check   confere duração, áudio e quadros                                 (look.py)
   capa    quadro limpo da cena + título + gancho + logo                    -> capa.jpg
-  post    título e descrições para YouTube, Reels e TikTok + roteiro       -> instrucoes.txt
+  post    título, descrição e tags do YouTube, legendas do Reels e TikTok  -> instrucoes.txt, legendas.srt
 
 Entrada: epNN.ep.json (manifesto), epNN.cfg.js, epNN.js, narração em audio/.
 """
@@ -22,11 +22,14 @@ SKILL = os.environ.get('SKILL', os.path.expanduser('~/.cache/motionmaxxing'))
 SR, FPS, OFF, TAIL = 48000, 30, 1.3, 2.2
 # PADRÃO DE VOLUME (Jose, 04/12) — tabela em canal/padrao-audio.md. LUFS; pico em dBTP.
 VOL = dict(final=-16.0, final_min=-17.0, final_max=-15.0, pico_max=-1.5, curto_max=-12.0, voz=-20.0, abertura=-24.0, musica=-33.0, musica_min=-36.0, musica_max=-33.0)
-ep = sys.argv[1]; stages = sys.argv[2:] or ['fatos', 'audio', 'render', 'final', 'check', 'capa', 'catalogo', 'post']
+ep = sys.argv[1]; stages = sys.argv[2:] or ['fatos', 'audio', 'revisar', 'render', 'final', 'video', 'check', 'capa', 'catalogo', 'post']
 MAN = json.load(open(f'ep{ep}.ep.json', encoding='utf-8'))
 cfg = open(f'ep{ep}.cfg.js', encoding='utf-8').read()
+_off = re.search(r'\bOFF:\s*([\d.]+)', cfg); OFF = float(_off.group(1)) if _off else OFF   # a página usa EP.OFF: a voz tem de entrar no mesmo instante
 T = json.loads(re.search(r'T: (\[[^\]]*\])', cfg).group(1)); END = float(re.search(r'END: ([\d.]+)', cfg).group(1))
 SC = re.findall(r'\{ at: (\d+)(, red: true)?', cfg)
+if f'ep{ep}.voz.js' in open(f'ep{ep}.html', encoding='utf-8').read():   # sincronia palavra x voz (modais e cortes)
+    subprocess.run([sys.executable, 'pipeline/ancoras.py', ep], check=True)
 F = [round((t + OFF) * FPS) for t in T]; C = lambda i: F[i] - 3
 _cd = re.search(r'cauda: (\d+)', cfg); CAUDA = int(_cd.group(1)) if _cd else 24   # quadros depois da última fala (EP.cauda no cfg)
 DUR = (round((END + OFF) * FPS) + CAUDA) / FPS; TOTAL = DUR + TAIL
@@ -60,6 +63,26 @@ def medir(f=None, x=None):
     S = [float(v) for v in re.findall(r' S:\s*(-?[\d.]+)', r[:corte])]
     return dict(I=num(r'I:\s+(-?[\d.]+) LUFS'), S=max(S, default=-70.0), pico=num(r'Peak:\s+(-?[\d.]+) dBFS'))
 
+def da_cena():   # 20/12 (linha K): com EP.sfxDaCena (cfg/js) ou "sfxDaCena": true no ep.json, os sons de ação saem da cena (som() do kit)
+    js = ''.join(open(f, encoding='utf-8').read() for f in (f'ep{ep}.cfg.js', f'ep{ep}.js') if os.path.exists(f))
+    return MAN.get('sfxDaCena') is True or bool(re.search(r'sfxDaCena\s*[:=]\s*true', js))
+def ambiente(e):   # o que fica no ep.json com o som pela cena: cama de ambiente (loop "ate", nome ambient*, ou {"ambiente": true})
+    o = e[3] if len(e) > 3 else {}
+    return 'ate' in o or bool(o.get('ambiente')) or e[0].lower().startswith('ambient')
+def lista_sfx():   # mesmo formato do ep.json: ["nome", tempo, dB, {opções}]; tempo em número = segundos no vídeo
+    base = MAN.get('sfx', [])
+    if not da_cena(): return base, False
+    print('sons pela cena: node pipeline/sons_cena.mjs', ep, flush=True)
+    r = subprocess.run(['node', 'pipeline/sons_cena.mjs', ep]); f = f'{OUT}/sons.json'
+    sons = json.load(open(f, encoding='utf-8')) if r.returncode == 0 and os.path.exists(f) else []
+    if not sons:
+        print(f'AVISO: sfxDaCena ligado mas a cena não deu sons ({"sons_cena.mjs falhou" if r.returncode else "sons.json vazio"}): usando os sfx do ep.json (tempo fixo, podem escorregar com a voz)')
+        return base, False
+    amb = [e for e in base if ambiente(e)]
+    acao = [[s['id'], float(s['t']), s.get('db', -18), dict(s.get('o') or {}, causa=s.get('causa'), T=s.get('T'))] for s in sons]
+    print(f'sons pela cena: {len(acao)} da cena (sons.json) + {len(amb)} de ambiente do ep.json; {len(base) - len(amb)} sfx de ação do ep.json ignorados')
+    return amb + acao, True
+
 def st_audio():
     N = int(TOTAL * SR); z = lambda: np.zeros((N, 2), np.float32)
     def put(buf, x, t, g=1.0):
@@ -80,7 +103,8 @@ def st_audio():
     put(base, B, DUR, .32)                                    # batida do cartão final
     CUTS_S = [C(int(at)) / FPS for k, (at, red) in enumerate(SC) if k]
     REL = []; ns = MAN['vo'].replace('audio/n', 'audio/ns').rsplit('.', 1)[0] + '.json'; FRASES = json.load(open(ns, encoding='utf-8')) if os.path.exists(ns) else []
-    for e in MAN.get('sfx', []):                               # ["nome", tempo, dB, {opções}]
+    SFX, CENA_SONS = lista_sfx()
+    for e in SFX:                                              # ["nome", tempo, dB, {opções}]
         fp = find('sfx', e[0])
         if fp is None: continue
         x = load(fp); x /= (np.abs(x).max() + 1e-9); t = when(e[1]); o = e[3] if len(e) > 3 else {}
@@ -95,7 +119,7 @@ def st_audio():
         if fo and fo < len(x): x[-fo:] *= np.linspace(1, 0, fo)[:, None]
         put(sfx, x, t, db(e[2]))
         k = max([i for i, (at, red) in enumerate(SC) if C(int(at)) / FPS <= t] or [0]); fr = max([i for i in range(len(T)) if F[i] / FPS <= t + .05] or [0])
-        REL.append(f'{t:6.2f}s  cena {k:<2} frase {fr:<2}  {e[0]:<26} {e[2]:>4} dB  {len(x) / SR:4.1f}s   "{FRASES[fr][:44] if fr < len(FRASES) else ""}"')
+        REL.append(f'{t:6.2f}s  cena {k:<2} frase {fr:<2}  {e[0]:<26} {e[2]:>4} dB  {len(x) / SR:4.1f}s   "{FRASES[fr][:44] if fr < len(FRASES) else ""}"' + (f'  causa: {o["causa"]}' if o.get('causa') else ''))
     open(f'{OUT}/sons.txt', 'w', encoding='utf-8').write('SONS DO JOGO — quando toca, em qual cena e frase\n\n' + '\n'.join(REL) + '\n')
     apr = json.load(open('assets/music/aprovadas.json', encoding='utf-8')) if os.path.exists('assets/music/aprovadas.json') else {}
     if MAN.get('musica') and apr.get(MAN['musica'], {}).get('status') != 'aprovada': print(f'AVISO: música "{MAN["musica"]}" ainda não foi ouvida/aprovada pelo Jose (assets/music/aprovadas.json)')
@@ -122,13 +146,19 @@ def st_audio():
     g = VOL['final'] - medir(tmp)['I']; m = nivelar(g)
     if abs(m['I'] - VOL['final']) > .3: g += VOL['final'] - m['I']; m = nivelar(g)    # o limitador come um pouco: corrige uma vez
     os.remove(tmp)
-    print(f'audio: {TOTAL:.2f}s  volume final {m["I"]:.1f} LUFS (ganho {g:+.1f} dB)  trecho mais alto {m["S"]:.1f}  pico {m["pico"]:.1f} dBTP  música={MAN.get("musica") or "drone"}  sons={len(MAN.get("sfx", []))}')
+    print(f'audio: {TOTAL:.2f}s  volume final {m["I"]:.1f} LUFS (ganho {g:+.1f} dB)  trecho mais alto {m["S"]:.1f}  pico {m["pico"]:.1f} dBTP  música={MAN.get("musica") or "drone"}  sons={len(SFX)}{" (da cena)" if CENA_SONS else ""}')
     if not VOL['final_min'] <= m['I'] <= VOL['final_max']: print(f'AVISO: volume final fora do padrão ({VOL["final_min"]} a {VOL["final_max"]} LUFS)')
     if m['S'] > VOL['curto_max']: print(f'AVISO: trecho de 3 s acima do padrão (máximo {VOL["curto_max"]} LUFS)')
     if m['pico'] > VOL['pico_max']: print(f'AVISO: pico acima do padrão (máximo {VOL["pico_max"]} dBTP)')
 
+def _fps_final():   # 60 fps: padrão do EP 62 em diante (Bruno 22/12) ou 'fps: 60' no epNN.cfg.js; episódio antigo fica em 30
+    import re
+    f = f'ep{ep}.cfg.js'; m = re.search(r'^\s*fps:\s*(\d+)', open(f, encoding='utf-8').read(), re.M) if os.path.exists(f) else None
+    return int(m.group(1)) if m else 60 if ep.isdigit() and 62 <= int(ep) < 90 else 30
+FPS_FINAL = _fps_final()
+
 def st_render():
-    run(sys.executable, 'pipeline/render_par.py', f'ep{ep}.html', f'raw{ep}.mp4', '--preset', 'medium', '--crf', '17', '--grain', '0.025',
+    run(sys.executable, 'pipeline/render_par.py', f'ep{ep}.html', f'raw{ep}.mp4', '--preset', 'medium', '--crf', '17', '--grain', '0.025', *(['--fps', str(FPS_FINAL)] if FPS_FINAL != 30 else []),
         stdout=open(f'log{ep}.txt', 'w'), stderr=subprocess.STDOUT)
     print('render: ok')
 
@@ -139,6 +169,13 @@ def st_previa():   # rascunho rápido (360p = 1/3 da resolução, 15 fps) para a
 
 def st_inspecao():
     run('node', 'pipeline/inspect.mjs', ep)
+
+def st_revisar():   # portões (Bruno, 20/12): voz, quadro, saltos e roteiro; ERRO reprova e o build para aqui (canal/portoes.md)
+    run(sys.executable, '../ferramentas/revisar.py', ep)
+
+def st_video():   # 21/12: portão do VÍDEO renderizado (luz, pulo, brilho, kicker medidos no mp4, não na página); ERRO para o build aqui
+    v = f'{OUT}/video.mp4' if 'final' in stages else f'{OUT}/previa.mp4'
+    run(sys.executable, '../ferramentas/revisar.py', ep, '--video', v)
 
 def st_fatos():   # todo episódio novo precisa dizer quais fatos do jogo usa (pipeline/fatos.json) e de onde vieram
     base = json.load(open('pipeline/fatos.json', encoding='utf-8')); ids = MAN.get('fatos', [])
@@ -173,12 +210,16 @@ def st_final():
     run('ffmpeg', '-loglevel', 'error', '-y', '-i', f'raw{ep}.mp4', '-i', 'assets/logo/icone-132.png',
         '-framerate', '30', '-itsoffset', str(D), '-i', 'assets/logo/outro/%03d.png',
         '-framerate', '30', '-itsoffset', '0.78', '-i', 'assets/logo/intro/%03d.png', '-i', f'audio/final{ep}.wav',
-        '-filter_complex', fc, '-map', '[v]', '-map', '4:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-maxrate', '8M', '-bufsize', '16M', '-profile:v', 'high', '-r', '30',   # entrega: limite útil de Shorts/Reels/TikTok (1080x1920, 30 fps, ~8 Mbps); acima disso as redes recomprimem
+        '-filter_complex', fc, '-map', '[v]', '-map', '4:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-maxrate', '12M' if FPS_FINAL == 60 else '8M', '-bufsize', '24M' if FPS_FINAL == 60 else '16M', '-profile:v', 'high', '-r', str(FPS_FINAL),   # entrega: limite útil de Shorts/Reels/TikTok (1080x1920, 30 fps, ~8 Mbps); acima disso as redes recomprimem
         '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', f'{OUT}/video.mp4')
     print('final:', f'{OUT}/video.mp4')
 
 def st_check():
-    r = subprocess.run([sys.executable, f'{SKILL}/scripts/look.py', f'{OUT}/video.mp4', '--expect', f'{TOTAL:.2f}', '--expect-audio'], capture_output=True, text=True)
+    # G3 (20/12): o look.py genérico reprova "end hold" > 1,4 s, mas o cartão final do canal (logo_frames.py: outro de 66 quadros,
+    # animação nos 12 primeiros) fica parado de propósito TAIL − 12/30 = 1,8 s. Limite = esse parado + 0,2 s: o G3 só reprova se o
+    # fim ficar parado mais que o cartão (ex.: cena congelada antes do logo ou cartão maior que o TAIL).
+    hold = TAIL - 12 / FPS + 0.2
+    r = subprocess.run([sys.executable, f'{SKILL}/scripts/look.py', f'{OUT}/video.mp4', '--expect', f'{TOTAL:.2f}', '--expect-audio', '--hold-warn', f'{hold:.2f}'], capture_output=True, text=True)
     print('\n'.join((r.stdout + r.stderr).strip().splitlines()[-9:]))
 
 def st_capa():
@@ -196,6 +237,7 @@ def st_catalogo():
 def st_post():
     run(sys.executable, 'pipeline/post.py', ep, OUT)
 
-ST = {'catalogo': st_catalogo, 'fatos': st_fatos, 'audio': st_audio, 'previa': st_previa, 'inspecao': st_inspecao, 'render': st_render, 'final': st_final, 'check': st_check, 'capa': st_capa, 'post': st_post}
-if stages == ['rascunho']: stages = ['fatos', 'audio', 'inspecao', 'previa']   # passo 1: conferir antes de gastar 25 min de render
+ST = {'catalogo': st_catalogo, 'fatos': st_fatos, 'audio': st_audio, 'previa': st_previa, 'inspecao': st_inspecao, 'revisar': st_revisar, 'video': st_video, 'render': st_render, 'final': st_final, 'check': st_check, 'capa': st_capa, 'post': st_post}
+if stages == ['rascunho']: stages = ['fatos', 'audio', 'revisar', 'previa', 'video']   # 20/12: o portão (revisar) inclui a inspeção   # passo 1: conferir antes de gastar 25 min de render
+if 'post' in stages: run(sys.executable, 'pipeline/post.py', ep, '--conferir')   # 24/12: texto de publicação errado barra antes do render, não depois
 for s in stages: ST[s]()

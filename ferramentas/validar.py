@@ -5,6 +5,7 @@ Uso (na raiz do repo):
   python ferramentas/validar.py           confere tudo (erro se o fatos.json estiver desatualizado)
   python ferramentas/validar.py --gerar   regera o fatos.json a partir das tabelas de info-validada/ e confere
   python ferramentas/validar.py --ep NN   mostra item por item do catálogo não aprovado no EPNN (sem --ep: resumo por episódio)
+  Com --gerar (previa.bat/final.bat) os avisos de roteiro e catálogo saem só como contagem por episódio; -v ou --ep NN mostram tudo.
 """
 import os, re, sys, json, unicodedata, subprocess
 
@@ -71,8 +72,46 @@ if '--gerar' in sys.argv:
     json.dump(novo, open(JSON, 'w', encoding='utf-8'), ensure_ascii=False, indent=1); print(f'gerado: {JSON} ({len(fatos)} fatos, {len(nao)} proibidos)')
 elif atual != novo: erros.append(f'{JSON} desatualizado: rode  python ferramentas/validar.py --gerar')
 
+# decupagem (canal/modelo-roteiro.md): EP53 em diante, roteiro ainda não finalizado. Só aviso, nunca erro
+CAB_DECUPAGEM = ['luz', 'acao', 'destaque', 'variacoes', 'tomadas']
+CAMPOS = ['fala', 'lugar', 'luz', 'roupa', 'mão', 'animação', 'animais', 'objetos', 'chão', 'câmera', 'transição', 'duração', 'som', 'modal', 'fato']
+ID_CATALOGO = re.compile(r'`((?:animal|animacao|cenario|objeto|movel|veiculo|som|efeito|clima|vegetacao|camera|acao|personagem|modelo|textura|zumbi)\.[a-z0-9_]+)`')
+
+def ids_catalogo():
+    try:
+        j = json.load(open('projeto/catalogo/catalogo.json', encoding='utf-8'))
+    except (OSError, ValueError): return None
+    itens = j.get('itens', j) if isinstance(j, dict) else j
+    return set(itens) if isinstance(itens, dict) else {i['id'] for i in itens if isinstance(i, dict) and 'id' in i}
+
+def decupagem(f, fm, n, catalogo):
+    p = f'roteiros/{f}'
+    t = open(p, encoding='utf-8').read()
+    falta = [c for c in CAB_DECUPAGEM if not fm.get(c)]
+    if falta: avisos.append(f'{p}: cabeçalho sem {", ".join(falta)} (canal/modelo-roteiro.md)')
+    blocos = re.findall(r'^### (T\d+)\b[^\n]*\n(.*?)(?=^##|\Z)', t, re.M | re.S)
+    if not blocos: avisos.append(f'{p}: sem decupagem (uma ficha "### T<n>" por fala, canal/modelo-roteiro.md)')
+    for nome, corpo in blocos:
+        linhas = {}
+        for ln in corpo.split('\n'):
+            c = [x.strip() for x in ln.strip().split('|')[1:-1]]
+            if len(c) >= 2: linhas[c[0].lower()] = c[1:]
+        vazios = [k for k in CAMPOS if len(linhas.get(k, [])) < 2 or any(v in ('', '-', '—') for v in linhas[k][:2])]
+        if vazios: avisos.append(f'{p}: {nome} sem decisão ou motivo em {", ".join(vazios)}')
+    ep = f'projeto/ep{n}.ep.json'
+    if blocos and os.path.exists(ep):
+        falas = [x for x in str(json.load(open(ep, encoding='utf-8')).get('roteiro', '')).split('\n') if x.strip()]
+        if falas and len(falas) != len(blocos): avisos.append(f'{p}: {len(blocos)} tomada(s) para {len(falas)} fala(s) de {ep}')
+    if catalogo:
+        fora = sorted(set(ID_CATALOGO.findall(t)) - catalogo)
+        if fora: avisos.append(f'{p}: ID fora do catálogo: {", ".join(fora)} (no jogo = "jogo:<nome>"; falta no jogo = "perguntar:")')
+    if any('perguntar:' in c for _, c in blocos): avisos.append(f'{p}: tomada com "perguntar:" sem resposta')
+    if os.path.exists(f'projeto/ep{n}.js') and not fm.get('tomadas', '').startswith('aprovadas'):
+        avisos.append(f'{p}: cena montada (projeto/ep{n}.js) sem as tomadas aprovadas (tomadas: aprovadas DD/MM (quem))')
+
 # roteiros
 sys.path.insert(0, os.path.join(RAIZ, 'ferramentas'))
+CATALOGO = ids_catalogo()
 for f in sorted(os.listdir('roteiros')):
     if not f.endswith('.md'): continue
     fm = frontmatter(f'roteiros/{f}')
@@ -80,7 +119,7 @@ for f in sorted(os.listdir('roteiros')):
     st = fm.get('status', '')
     if st not in STATUS: erros.append(f'roteiros/{f}: status "{st}" inválido ({", ".join(STATUS)})')
     if not fm.get('responsavel'): erros.append(f'roteiros/{f}: falta "responsavel"')
-    # nicho/uso do vídeo × cenário adaptado (CLAUDE.md 12): só aviso. Sem cenário para o nicho = perguntar ao Jose antes dos rascunhos
+    # nicho/uso do vídeo × cenário adaptado (CLAUDE.md 12): só aviso. Sem cenário para o nicho = lugar mais próximo ou novo, registrado (não para)
     try:
         import cenario_para
         nichos_ep = [x.strip() for x in fm.get('nicho', '').strip('[]').split(',') if x.strip()]
@@ -89,9 +128,11 @@ for f in sorted(os.listdir('roteiros')):
             avisos.append(f'roteiros/{f}: falta "nicho:" no cabeçalho (ex.: nicho: Forja e metal) — define o cenário do vídeo (canal/cenarios-nichos.md)')
         for n in nichos_ep:
             if not cenario_para.cenarios_do_nicho(n):
-                avisos.append(f'roteiros/{f}: SEM CENÁRIO ADAPTADO ao nicho "{n}" — perguntar ao Jose antes de criar rascunhos (CLAUDE.md 12; ele marca na Central > Mapas)')
+                avisos.append(f'roteiros/{f}: SEM CENÁRIO ADAPTADO ao nicho "{n}" — usar o lugar mais próximo ou montar com malha do jogo e registrar (CLAUDE.md 12; ele marca na Central > Mapas)')
     except Exception as ex:
         avisos.append(f'nicho do roteiro indisponível ({ex.__class__.__name__})')
+    m_n = re.match(r'\d+', str(fm.get('ep', '')))
+    if m_n and int(m_n.group()) >= 53 and st in ('rascunho', 'validado', 'aprovado'): decupagem(f, fm, int(m_n.group()), CATALOGO)
     ids = [x.strip() for x in fm.get('fatos', '').strip('[]').split(',') if x.strip()]
     falta = [x for x in ids if x not in fatos]
     if falta and st in ('validado', 'aprovado'): erros.append(f'roteiros/{f} ({st}): fatos fora de info-validada: {falta}')
@@ -109,7 +150,8 @@ try:   # o que o .gitignore deixa de fora (renders, logs) não vai para o repo: 
     IGNORADOS = set(subprocess.run(['git', 'ls-files', '-oi', '--exclude-standard', '-z'], capture_output=True, check=True).stdout.decode('utf-8', 'replace').split('\0'))
 except (OSError, subprocess.CalledProcessError): IGNORADOS = set()
 for d, dirs, files in os.walk('.'):
-    dirs[:] = [x for x in dirs if x not in ('.git', 'node_modules', '__pycache__', '.next', '.open-next', '.wrangler')]
+    # .claude/worktrees: cópias de trabalho de outras sessões (não são deste checkout; os renders delas travavam o commit na pasta principal)
+    dirs[:] = [x for x in dirs if x not in ('.git', 'node_modules', '__pycache__', '.next', '.open-next', '.wrangler') and not (x == 'worktrees' and os.path.basename(d) == '.claude')]
     for n in files:
         p = os.path.join(d, n)
         if os.path.relpath(p).replace(os.sep, '/') in IGNORADOS: continue
@@ -125,7 +167,18 @@ try:
 except Exception as ex:
     avisos.append(f'status do catálogo indisponível ({ex.__class__.__name__})')
 
-for a in avisos: print('AVISO:', a)
+def _ep_do_aviso(a):   # 'roteiros/ep57-…' → EP57, 'catálogo EP60:' → EP60, curta/teaser → o nome do roteiro; geral → None
+    m = re.match(r'roteiros/(?:ep(\d+)-|([\w-]+)\.md)', a) or re.match(r'catálogo EP(\w+):', a)
+    return None if not m else ('EP' + m.group(1)) if m.group(1) else m.group(m.lastindex)
+if '--gerar' in sys.argv and '--ep' not in sys.argv and '-v' not in sys.argv:   # 20/12: o .bat mostrava ~60 avisos de outros episódios
+    from collections import Counter
+    cont = Counter(k for k in map(_ep_do_aviso, avisos) if k)
+    for a in avisos:
+        if not _ep_do_aviso(a): print('AVISO:', a)
+    if cont: print(f'AVISO: {sum(cont.values())} aviso(s) de roteiro/catálogo por episódio (detalhe: validar.py --ep NN ou -v): '
+                   + ' · '.join(f'{k} {v}' for k, v in sorted(cont.items(), key=lambda kv: (not kv[0][2:].isdigit(), kv[0][2:].zfill(4) if kv[0][2:].isdigit() else kv[0]))))
+else:
+    for a in avisos: print('AVISO:', a)
 for e in erros: print('ERRO:', e)
 print(f'{len(fatos)} fatos validados · {len(rasc)} em rascunho · {len(erros)} erro(s) · {len(avisos)} aviso(s)')
 sys.exit(1 if erros else 0)

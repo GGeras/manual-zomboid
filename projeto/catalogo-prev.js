@@ -289,7 +289,124 @@ function tela(nome) {
     let y = 300; MOODLES_PREV.forEach(([, , , ent], k) => { const m = el[k], a = f - ent; m.style.opacity = a >= 0 ? 1 : 0; if (a < 0) return;
       m.style.left = (1080 - 10 * 2.2 - TAM + moodleBalanco(a) * 2.2).toFixed(1) + 'px'; m.style.top = y + 'px'; y += TAM + GAP * 2.2; }); } };   // 2,2 = escala do HUD do jogo (1080 px de largura)
 }
+// ---------- frentes de 15/12 (módulos extra/*.js; dados do jogo gerados pelos add_*.py, conferidos pelo Jose) ----------
+//   efeito.marca_<grupo>_<parte> -> marca do jogo (extra/marcas.js) no corpo sem roupa (zeddmg: no zumbi), girando 360°
+//   modelo.cabelo_<malha>        -> cabelo/barba do jogo (extra/cabelos.js) num personagem, girando 360° (busto)
+//   efeito.clarao_<chave>        -> arma do jogo na mão atirando 3 vezes à noite; câmera na boca do cano (extra/fx.js)
+//   efeito.tracante_<calibre>    -> a mesma arma atirando com o traçante do calibre, quadro aberto
+//   zumbi.traje_<traje>          -> foto do zumbi com o traje padrão do jogo (extra/zumbis.js)
+// Pedaços de sangue (FX.gibs) ficam fora: não aparecem na cena (Jose, 15/12).
+export async function frentes15(cat, nome) {
+  const PALCO = [...scene.children], CH = new THREE.Mesh(new THREE.CircleGeometry(8, 64), new THREE.MeshLambertMaterial({ color: '#68794d' }));
+  CH.rotation.x = -Math.PI / 2; CH.position.y = -.001; CH.receiveShadow = true; scene.add(CH);
+  const limpa = () => { for (const c of PALCO) if (!c.isLight) c.visible = false; S.g.visible = false; Z.forEach(z => z.g.visible = false); CH.visible = true; };
+  const clip = async c => { if (!PZ.CLIPS.includes(c)) await PZ.addClips(c).catch(() => {}); };
+  const NU = { layers: [], masks: [], wear: [], blood: 0 };
+  if (cat === 'efeito' && nome.startsWith('marca_')) {
+    const M = await import('./extra/marcas.js'), [g, ...r] = nome.slice(6).split('_'), id = g + '.' + r.join('_'), z = g === 'zeddmg';
+    await clip(z ? 'z_idle' : 's_idle');
+    const h = z ? PZ.zumbiPZ(0, scene, NU) : PZ.humanPZ({ ...PZ.SOBREVIVENTE, bat: false, ...NU }, scene);
+    await M.aplicarMarca(h, id, g === 'sangue' || g === 'sujeira' ? { nivel: 1 } : {});
+    return { FR: 120, render: f => { light('day'); limpa(); pose(h, { x: 0, z: 0, ry: RY + f / 120 * Math.PI * 2, clip: [z ? 'z_idle' : 's_idle', f, true] }); setCam(0, 0, 2.4 * 1.75, 1.0, { still: true }); } };
+  }
+  if (cat === 'modelo' && nome.startsWith('cabelo_')) {
+    const C = await import('./extra/cabelos.js'); await C.prepararCabelos(); await clip('s_idle');
+    const malha = nome.slice(7), cor = '#4a2e1a';
+    let sx = null, est = null, bar = null;
+    for (const s of ['M', 'F']) for (const [e, v] of Object.entries(C.CABELOS[s] || {})) if (!est && v.malha === malha) { sx = s; est = e; }
+    if (!est) for (const [e, v] of Object.entries(C.BARBAS)) if (v.malha === malha) { bar = e; sx = 'M'; }
+    if (!est && !bar) return null;
+    const h = C.tingir(PZ.humanPZ({ sex: sx, skin: sx === 'M' ? 'malebody02' : 'femalebody01', layers: [['tshirt_white', '#d9d4c5'], ['clothingjeanstint', '#3d5f96'], 'brownshoes'],
+      ...(est ? C.cabelo(sx, est, cor) : C.cabelo('M', 'CrewCut', cor)), ...(bar ? C.barba(bar, cor) : {}), seed: 3, hd: true }, scene));
+    return { FR: 120, render: f => { light('day'); limpa(); pose(h, { x: 0, z: 0, ry: RY + f / 120 * Math.PI * 2, clip: ['s_idle', 0, true] }); setCam(0, 0, 1.4, 1.35, { still: true }); } };
+  }
+  if (cat === 'efeito' && (nome.startsWith('clarao_') || nome.startsWith('tracante_'))) {
+    const FX = await import('./extra/fx.js'); await PZ.ready; await FX.pronto();
+    const tr = nome.startsWith('tracante_'), chave = tr ? nome.slice(9) : 'muzzle_flash_' + nome.slice(7);
+    const armas = Object.keys(FX.DADOS.armas).filter(a => FX.DADOS.armas[a][tr ? 'tracante' : 'clarao'] === chave).sort();
+    if (!armas.length) return null;
+    const item = armas[0], curta = /pistol|revolver|handgun/i.test(item + ' ' + FX.DADOS.armas[item].malhaArma), cl = curta ? 's_shoothg' : 's_idlesneak_shotgun';
+    await clip(cl);
+    const arma = FX.armaNaMao(S, item), c = arma.userData.fx.clarao, T = 20; let t = null;
+    return { FR: 3 * T, render: f => { const l = f % T; light('dark'); limpa(); S.g.visible = true;
+      pose(S, { x: 0, z: 0, ry: RY, clip: [cl, curta ? l : 0, false] }); soS(); arma.visible = true; PZ.apoiar(S, 0); PZ.sync(S);
+      FX.disparo(arma, l, { tiro: Math.floor(f / T), luz: 1 });
+      const v = FX.bocaNoMundo(c);
+      if (tr) { if (!t) { t = FX.tracante(chave, v, v.clone().addScaledVector(FX.direcaoNoMundo(c), 8)); scene.add(t.g); } t.atualizar(l); setCam(.6, .6, 4.2, 1.0, { still: true }); }
+      else setCam(v.x, v.z, 1.6, v.y, { still: true }); } };
+  }
+  if (cat === 'zumbi' && nome.startsWith('traje_')) {
+    const ZT = await import('./extra/zumbis.js'), k = ZT.TRAJES.find(x => x.toLowerCase() === nome.slice(6));
+    if (!k) return null;
+    const h = await ZT.zumbiDoTraje(k, scene);
+    return { FR: 1, render: () => { light('day'); limpa(); pose(h, { x: 0, z: 0, ry: RY }); setCam(0, 0, 3.2, 1.0, { still: true }); } };
+  }
+  return null;
+}
+
+// ---------- efeitos de arma (17/12): fora do frentes15 para não mudar a versão dos outros itens dele (o bloco inteiro entra no hash) ----------
+//   efeito.clarao_<chave> / efeito.tracante_<calibre> -> arma do jogo na mão (malhas de mão: assets/pz/armas_mao.js, FX.carregarArmasMao), atirando à noite
+//     sem arma da B42 que use o efeito (muzzle_flash_m14, _sniper_rifle, bullets_223): só o efeito, sem inventar a arma
+//   efeito.marca_sangue_arma -> BloodOverlayWeapon pintado na arma (marcas.marcarArma, como o EquippedTextureCreator do jogo), não no corpo
+export async function efeitoArma(cat, nome) {
+  const PALCO = [...scene.children], CH = new THREE.Mesh(new THREE.CircleGeometry(8, 64), new THREE.MeshLambertMaterial({ color: '#68794d' }));
+  CH.rotation.x = -Math.PI / 2; CH.position.y = -.001; CH.receiveShadow = true; scene.add(CH);
+  const limpa = () => { for (const c of PALCO) if (!c.isLight) c.visible = false; S.g.visible = false; Z.forEach(z => z.g.visible = false); CH.visible = true; };
+  if (nome === 'marca_sangue_arma') {   // Pé de Cabra (metal azul do jogo: o sangue aparece) girando
+    const M = await import('./extra/marcas.js'); await M.carregarMarcas('sangue');
+    const me = M.marcarArma(PZ.propMesh('w_crowbar', 'w_crowbar'), 'sangue.arma', { nivel: 1 }), a = new THREE.Group(); a.add(me); scene.add(a);
+    a.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(a); a.position.y = 1 - (bb.min.y + bb.max.y) / 2;
+    return { FR: 120, render: f => { light('day'); limpa(); a.rotation.y = RY + f / 120 * Math.PI * 2; setCam(0, 0, .9, 1.0, { still: true }); } };
+  }
+  const FX = await import('./extra/fx.js'); await PZ.ready; await FX.pronto(); await FX.carregarArmasMao();
+  const tr = nome.startsWith('tracante_'), chave = tr ? nome.slice(9) : 'muzzle_flash_' + nome.slice(7), T = 20;
+  // a arma que dá nome ao efeito vem primeiro (clarao_revolver -> Revolver, não L92_Carbine); empate: ordem alfabética
+  const sem = x => x.toLowerCase().replace(/_/g, ''), dona = a => sem(chave).includes(sem(a));
+  const armas = Object.keys(FX.DADOS.armas).filter(a => FX.DADOS.armas[a][tr ? 'tracante' : 'clarao'] === chave).sort((a, b) => dona(b) - dona(a) || a.localeCompare(b));
+  if (!armas.length) {
+    if (!(tr ? FX.DADOS.tracantes[chave] : FX.DADOS.clarao[chave])) return null;
+    const de = new THREE.Vector3(-2, 1.2, 0);
+    if (!tr) { const c = FX.claraoDoJogo(chave); c.position.copy(de); scene.add(c);
+      return { FR: 3 * T, render: f => { light('dark'); limpa(); FX.disparo(c, f % T, { tiro: Math.floor(f / T), luz: 1 }); const v = FX.bocaNoMundo(c); setCam(v.x, v.z, 1.6, v.y, { still: true }); } }; }
+    // sem a arma o traçante (15 ladrilhos por quadro: 1 quadro na tela) some sem deixar nada à vista: aqui em câmera lenta (1/8)
+    const t = FX.tracante(chave, de, de.clone().add(new THREE.Vector3(8, 0, 0))); scene.add(t.g);
+    return { FR: 3 * T, render: f => { light('dark'); limpa(); t.atualizar((f % T) / 8); setCam(1, 0, 4.2, 1.2, { still: true }); } };
+  }
+  const item = armas[0], curta = /pistol|revolver|handgun/i.test(item + ' ' + FX.DADOS.armas[item].malhaArma), cl = curta ? 's_shoothg' : 's_idlesneak_shotgun';
+  if (!PZ.CLIPS.includes(cl)) await PZ.addClips(cl).catch(() => {});
+  const arma = FX.armaNaMao(S, item), c = arma.userData.fx.clarao; let t = null;
+  return { FR: 3 * T, render: f => { const l = f % T; light('dark'); limpa(); S.g.visible = true;
+    pose(S, { x: 0, z: 0, ry: RY, clip: [cl, curta ? l : 0, false] }); soS(); arma.visible = true; PZ.apoiar(S, 0); PZ.sync(S);
+    FX.disparo(arma, l, { tiro: Math.floor(f / T), luz: 1 });
+    const v = FX.bocaNoMundo(c);
+    if (tr) { if (!t) { t = FX.tracante(chave, v, v.clone().addScaledVector(FX.direcaoNoMundo(c), 8)); scene.add(t.g); } t.atualizar(l); setCam(.6, .6, 4.2, 1.0, { still: true }); }
+    else setCam(v.x, v.z, 1.6, v.y, { still: true }); } };
+}
+
+export async function efeitoTracante(nome) {
+  // traçante de lado e em câmera lenta (1/40): de frente para a câmera e com 1 quadro na tela, a prévia parecia vazia (Jose; 23/12). Fora do efeitoArma: o bloco dele entra no hash dos clarões
+  const FX = await import('./extra/fx.js'); await PZ.ready; await FX.pronto(); await FX.carregarArmasMao();
+  const k = nome.slice(9), T = 20, item = Object.keys(FX.DADOS.armas).filter(a => FX.DADOS.armas[a].tracante === k).sort((a, b) => a.localeCompare(b))[0];
+  const PALCO = [...scene.children], CH = new THREE.Mesh(new THREE.CircleGeometry(8, 64), new THREE.MeshLambertMaterial({ color: '#68794d' }));
+  CH.rotation.x = -Math.PI / 2; CH.position.y = -.001; CH.receiveShadow = true; scene.add(CH);
+  if (!item) {   // nenhuma arma do jogo usa este calibre: só o risco
+    if (!FX.DADOS.tracantes[k]) return null;
+    const de = new THREE.Vector3(-.4, 1.2, .4), t = FX.tracante(k, de, de.clone().add(new THREE.Vector3(5.6, 0, -5.6))); scene.add(t.g);
+    return { FR: 3 * T, render: f => { light('dark'); PALCO.forEach(o => { if (!o.isLight) o.visible = false; }); soS(); S.g.visible = false; CH.visible = true; t.atualizar((f % T) / 40); setCam(.62, -.62, 5.2, 1.0, { still: true }); } }; }
+  const curta = /pistol|revolver|handgun/i.test(item + ' ' + FX.DADOS.armas[item].malhaArma), cl = curta ? 's_shoothg' : 's_idlesneak_shotgun';
+  if (!PZ.CLIPS.includes(cl)) await PZ.addClips(cl).catch(() => {});
+  const arma = FX.armaNaMao(S, item), c = arma.userData.fx.clarao; let t = null;
+  return { FR: 3 * T, render: f => { const l = f % T; light('dark'); PALCO.forEach(o => { if (!o.isLight) o.visible = false; }); soS(); S.g.visible = CH.visible = true;
+    pose(S, { x: 0, z: 0, ry: Math.PI * .75, clip: [cl, curta ? l : 0, false] }); arma.visible = true; PZ.apoiar(S, 0); PZ.sync(S);
+    FX.disparo(arma, l, { tiro: Math.floor(f / T), luz: 1 }); const v = FX.bocaNoMundo(c);
+    if (!t) { t = FX.tracante(k, v, v.clone().addScaledVector(FX.direcaoNoMundo(c), 8)); scene.add(t.g); }
+    t.atualizar(l / 40); setCam(.62, -.62, 5.2, 1.0, { still: true }); } };
+}
+
 export function montar(cat, nome) {
+  if (cat === 'efeito' && nome.startsWith('tracante_')) return efeitoTracante(nome);
+  if (cat === 'efeito' && (/^(clarao|tracante)_/.test(nome) || nome === 'marca_sangue_arma')) return efeitoArma(cat, nome);
+  if ((cat === 'efeito' && /^(marca|clarao|tracante)_/.test(nome)) || (cat === 'modelo' && nome.startsWith('cabelo_')) || (cat === 'zumbi' && nome.startsWith('traje_'))) return frentes15(cat, nome);
   if (cat === 'modelo' && nome === 'tacklebox') return caixaPesca();
   if (cat === 'animacao' && nome === 'cow_onhook') return ganchoVaca();
   if (cat === 'cenario' && nome.startsWith('sprites_')) return familia(nome.slice(8));
@@ -297,6 +414,7 @@ export function montar(cat, nome) {
   if (cat === 'animacao' && /_onhook$/.test(nome)) return ganchoBicho(nome);
   if (cat === 'cenario') return cenario(nome);
   if (cat === 'objeto') return LUGAR_NOVO.test(nome) || CEN.PECAS_JOGO[nome] ? pecaDeLugar(nome) : objeto(nome);
+  if (cat === 'clima' && CLIMA2.includes(nome)) return clima2(nome);   // vento, tempestade, incêndio do jogo (extra/clima2.js)
   if (cat === 'clima') return clima(nome);
   if (cat === 'acao') return acao(nome);
   if (cat === 'efeito') return efeito(nome);
@@ -443,7 +561,7 @@ function movelJogo(nome, x0 = LX, z0 = LZ, raio = 4) {   // x0/z0/raio: centro e
       if (bb) {   // peça de parede: na borda do desenho, com a parede do jogo atrás (cortina: com a janela do jogo)
         if (bb === 'W' || bb === 'N') { const cort = /curtain/.test(n);
           C.parede(bb, PAREDE_JOGO[bb][cort ? 2 : 0], x, y); if (cort) C.parede(bb, bb === 'W' ? 'fixtures_windows_01_16' : 'fixtures_windows_01_17', x, y, { off: .02 });
-          C.parede(bb, n, x, y, { off: cort ? .035 : .02 }); h = Math.max(h, 4.4); }
+          if (NO_PISO.test(n)) C.obj(n, x, y); else C.parede(bb, n, x, y, { off: cort ? .035 : .02 }); h = Math.max(h, 4.4); }
         else C.parede(bb === 'E' ? 'W' : 'N', n, x, y, { off: .98 });
       } else if (o.cama && !cabeceira(p)) continue;
       else if (o.senta && (dir === 'S' || dir === 'E') && (!o.cama || cabeceira(p)))
@@ -454,11 +572,18 @@ function movelJogo(nome, x0 = LX, z0 = LZ, raio = 4) {   // x0/z0/raio: centro e
   const p = C.at(ci, cj);
   return { FR, C, p, h, anima, render: f => { soZ(); CEN.tileLuz('#ffffff'); C.show(); anima(f); CEN.camOn(CAM, p.x, p.z, h, .5); } };
 }
+// móvel que encosta na parede mas fica no chão (vaso, pia de coluna, armário): colado no plano da parede saía cortado ao meio (Jose, 'peça pela metade'; 23/12)
+const NO_PISO = /^(fixtures_bathroom_01_[0-7]|fixtures_sinks_01_(12|13|28|29)|furniture_storage_02_(3[2-9]|4[0-7])|location_restaurant_spiffos_03_(3[2-9]|4[0-5])|location_restaurant_pileocrepe_01_[45])$/;
 // os itens do orient.js (já revisados) mantêm a prévia deles; os objetos de moveis.js usam movelJogo
-const movel = nome => (!MOVEIS[nome] || ORIENT0[nome]) ? movelManual(nome) : movelJogo(nome);
+// mesa de piquenique (Jose: "junção de texturas com listra"; 23/12): peça única em 3D, girando
+function mesaInteira(nome) {
+  const C = cena(LX, LZ), p = C.at(0, 0); C.chao(CEN.PISO.grama, -4, -4, 4, 4, { seed: 7 }); const g = C.peca3d(nome, 0, 0), r = g.children[0]; if (r) r.position.set(0, 0, 0);
+  return { FR: 90, render: f => { soZ(); light('day'); CEN.tileLuz('#ffffff'); C.show(); g.rotation.y = f / 90 * Math.PI * 2; CEN.camOn(CAM, p.x, p.z, 4.6, .5); } };
+}
+const movel = nome => nome === 'camping_01_9' ? mesaInteira(nome) : (!MOVEIS[nome] || ORIENT0[nome]) ? movelManual(nome) : movelJogo(nome);
 // ids que têm prévia aqui (o previas_catalogo.py usa a mesma lista: manter em dia)
 export const IDS = {
-  clima: ['neve', 'nevada', 'manchasNeve', 'pocas', 'chuvaChao', 'rain', 'calor', 'calorOff', 'clarao', 'clima', 'coneLuz', 'luzInterior', 'neblina'],
+  clima: ['neve', 'nevada', 'manchasNeve', 'pocas', 'chuvaChao', 'rain', 'calor', 'calorOff', 'clarao', 'clima', 'coneLuz', 'luzInterior', 'neblina', 'vento', 'tempestade', 'incendio'],
   acao: ['swing', 'shove', 'stomp', 'guard', 'sit', 'slump', 'crouch', 'lean', 'hold', 'flinch', 'jolt', 'attack', 'bite', 'zdead1', 'zdead2',
     'machadoNaMao', 'inHand', 'inHandL'],
   efeito: ['hitFx', 'burst', 'puff', 'flashAt', 'swoosh', 'shake', 'fire', 'luz_fogueira', 'luz_lareira', 'luz_lanterna', 'luz_lampiao', 'luz_vela', 'luz_isqueiro', 'luzDinamica'],
@@ -467,19 +592,35 @@ export const IDS = {
     'porta_cerca_0', 'porta_cerca_1', 'porta_cerca_4', 'porta_cerca_5', 'porta_cerca_8', 'porta_cerca_9', 'porta_cerca_12', 'porta_cerca_13', 'porta_cerca_16', 'porta_cerca_17', 'porta_cerca_20', 'porta_cerca_21', 'porta_cerca_24', 'porta_cerca_25', 'porta_cerca_28', 'porta_cerca_29', 'porta_cerca_33', 'porta_cerca_34', 'porta_cerca_40', 'porta_cerca_43', 'porta_cerca_49', 'porta_cerca_50', 'porta_cerca_56', 'porta_cerca_59', 'porta_cerca_65', 'porta_cerca_66', 'porta_cerca_72', 'porta_cerca_75', 'porta_cerca_81', 'porta_cerca_82', 'porta_cerca_88', 'porta_cerca_91', 'porta_cerca_97', 'porta_cerca_98', 'porta_cerca_104', 'porta_cerca_107', 'porta_cerca_128', 'porta_cerca_129'],   // portas e portões 3D do jogo (add_portas.py; manter = PZ.PORTAS_3D + cerca_*)   // 09/12: sprites do jogo por família (assets/tiles/familias.js)   // revisão 07/12: casaFora, cercado, house, stream, river e tiles saíram do catálogo (ruído)
   tela: ['moodle', 'item'],   // 09/12: moodles do HUD (moodle.js)
   objeto: ['collector', 'pot', 'bottle', 'tubWater', 'itPlanks', 'itBags', 'arvore', 'ARBUSTO', 'arbustoFruta', 'COLCHAO',
-    'cocho_comida', 'cocho_agua', 'porteira_ferro', 'galinheiro', 'abrigo_animal', 'fogueira', 'lenha_empilhada', 'placa_pare', 'placa_curva', 'poste_rua', 'caixa_correio', 'caixa_correio_azul', 'hidrante', 'cone_transito', 'barril_transito', 'barreira_concreto', 'bueiro', 'faixa_rua'],
+    'cocho_comida', 'cocho_agua', 'porteira_ferro', 'galinheiro', 'abrigo_animal', 'fogueira', 'lenha_empilhada', 'placa_pare', 'placa_curva', 'poste_rua', 'caixa_correio', 'caixa_correio_azul', 'hidrante', 'cone_transito', 'barril_transito', 'barreira_concreto', 'bueiro', 'faixa_rua_1', 'faixa_rua_2', 'faixa_rua_3', 'faixa_rua_4', 'faixa_rua_5', 'faixa_rua_6', 'faixa_rua_7'],
 };
 
 // peças dos lugares novos (15/12): a mesma função que monta o cenário, 1 ou 2 ladrilhos, câmera do jogo.
 // No fim do arquivo de propósito: o código de objeto() entra no hash de outros itens.
 const LUGAR_NOVO = /^cocho_|^porteira_ferro$/;
-function pecaDeLugar(nome) {
-  const C = cena(LX, LZ), p = C.at(0, 0), rua = nome === 'faixa_rua' || nome === 'bueiro';
+async function pecaDeLugar(nome) {
+  const C = cena(LX, LZ), p = C.at(0, 0), rua = nome.startsWith('faixa_rua') || nome === 'bueiro';
   C.chao(rua ? CEN.PISO.asfalto : CEN.PISO.grama, -4, -4, 4, 4, { seed: 7 });
-  if (nome === 'porteira_ferro') CEN.porteiraFerro(C, 0, 0, true);
-  else if (nome.startsWith('cocho_')) CEN.cochoCheio(C, 0, 0, nome === 'cocho_agua', true);
-  else CEN.pecaDoJogo(C, nome, 0, 0);
-  const alto = { poste_rua: [8.5, .72], galinheiro: [5.6, .5], porteira_ferro: [4.2, .5], abrigo_animal: [4.6, .5], placa_pare: [4.6, .62], placa_curva: [4.6, .62] }[nome] || [3.6, .5];
-  const dx = /^cocho_|^porteira_|^galinheiro$/.test(nome) ? .5 : 0, dz = nome === 'galinheiro' ? .5 : nome === 'porteira_ferro' ? -.5 : 0;   // porteira: na borda norte
-  return { FR: 60, render: () => { soZ(); CEN.tileLuz('#ffffff'); C.show(); CEN.camOn(CAM, p.x + dx, p.z + dz, alto[0], alto[1]); } };
+  const m3 = CEN.PECAS_3D[nome] && CEN.peca3d(C, nome, nome.startsWith('cocho_') || nome === 'galinheiro' ? .5 : 0, nome === 'galinheiro' ? .5 : 0);   // peça em 3D: gira para mostrar os lados
+  if (nome === 'porteira_ferro') m3.children[0].position.x = -2;   // a porteira inteira do jogo (4 ladrilhos): gira pelo meio
+  else if (!m3 && nome.startsWith('cocho_')) CEN.cochoCheio(C, 0, 0, nome === 'cocho_agua', true);
+  else if (!m3) CEN.pecaDoJogo(C, nome, 0, 0);
+  const fogo = nome === 'fogueira' ? (await import('./extra/clima2.js')).chama(0) : null; if (fogo) { C.G.add(fogo.m); fogo.em(0, .4, 0); }   // a chama do jogo por cima da brasa
+  const alto = { poste_rua: [8.5, .72], galinheiro: [5.6, .5], porteira_ferro: [7.8, .5], cocho_comida: [4.6, .5], cocho_agua: [4.6, .5], abrigo_animal: [4.6, .5], placa_pare: [4.6, .62], placa_curva: [4.6, .62] }[nome] || [3.6, .5];
+  const dx = /^cocho_|^galinheiro$/.test(nome) ? .5 : 0, dz = nome === 'galinheiro' ? .5 : 0;
+  return { FR: 60, render: f => { soZ(); CEN.tileLuz('#ffffff'); C.show(); if (fogo) fogo.set(f); if (m3) m3.rotation.y = f / 60 * Math.PI * 2; CEN.camOn(CAM, p.x + dx, p.z + dz, alto[0], alto[1]); } };
+}
+
+// vento, tempestade e incêndio do jogo (extra/clima2.js, add_clima.py; 18/12): o mesmo lugar das prévias de clima, 5 s.
+// No fim do arquivo de propósito: código só destes 3 itens (entra no hash deles).
+const CLIMA2 = ['vento', 'tempestade', 'incendio'];
+async function clima2(nome) {
+  const CL2 = await import('./extra/clima2.js'), R = lugar(nome === 'tempestade' ? 'chuva' : 'verao');
+  // incêndio: começa no arbusto ao lado da calçada e toma o gramado e a cerca da frente da casa (ladrilhos da rua), à noite
+  const fogo = nome === 'incendio' ? CL2.incendio({ C: R.L.C, i: 3, j: -4 }, { raio: 2, passo: 14, estagio: 26 }) : null;
+  return { FR: 150, render: f => { light(fogo ? 'dark' : 'day'); R.show(f);
+    if (nome === 'vento') CL2.vento(f, 1, { C: R.L.C });
+    else if (nome === 'tempestade') CL2.tempestade(f, { C: R.L.C, at: [R.p.x, R.p.z] });
+    else { CEN.tileLuz('#8a8fa6'); CEN.camOn(CAM, R.p.x + 2.5, R.p.z - 3.2, 11, .5); fogo.update(f);
+      const c = fogo.centro(f); if (c) flashAt(c.x, .9, c.z, '#ff9a40', Math.min(2.4, 1.2 + .15 * c.n), 9); } } };
 }

@@ -7,7 +7,7 @@ import { supabase, traduzir } from './cliente-real'
 import type { Sala } from './chat-salas'
 export type { Sala } from './chat-salas'
 
-export interface MensagemChat { id: number; sala: Sala; usuario: string; papel: 'usuario' | 'moderador' | 'admin'; texto: string; criado_em: string; avatar?: string | null }
+export interface MensagemChat { id: number; sala: Sala; usuario: string; papel: 'usuario' | 'moderador' | 'admin'; texto: string; criado_em: string; avatar?: string | null; /** selo Dia 1 */ pioneiro?: number | null; /** chegou pelo tempo real (ainda sem reação) */ aoVivo?: boolean }
 
 const COLUNAS = 'id,sala,usuario,papel,texto,criado_em'
 
@@ -20,16 +20,16 @@ export async function mensagens(sala: Sala, antes?: number, limite = 60): Promis
   return comAvatar(((data ?? []) as MensagemChat[]).reverse())
 }
 
-// foto de perfil: busca uma vez por usuário e guarda
-const avatares = new Map<string, string | null>()
+// foto de perfil e selo Dia 1: busca uma vez por usuário e guarda
+const avatares = new Map<string, { avatar: string | null; pioneiro: number | null }>()
 export async function comAvatar(lista: MensagemChat[]): Promise<MensagemChat[]> {
   const faltam = [...new Set(lista.map((m) => m.usuario))].filter((u) => !avatares.has(u))
   if (faltam.length) {
-    const { data } = await supabase().from('perfis').select('usuario,avatar_url').in('usuario', faltam)
-    for (const u of faltam) avatares.set(u, null)
-    for (const p of data ?? []) avatares.set(p.usuario, p.avatar_url)
+    const { data } = await supabase().from('perfis').select('usuario,avatar_url,pioneiro_n').in('usuario', faltam)
+    for (const u of faltam) avatares.set(u, { avatar: null, pioneiro: null })
+    for (const p of data ?? []) avatares.set(p.usuario, { avatar: p.avatar_url, pioneiro: p.pioneiro_n ?? null })
   }
-  return lista.map((m) => ({ ...m, avatar: avatares.get(m.usuario) ?? null }))
+  return lista.map((m) => ({ ...m, avatar: avatares.get(m.usuario)?.avatar ?? null, pioneiro: avatares.get(m.usuario)?.pioneiro ?? null }))
 }
 
 export async function enviar(sala: Sala, texto: string): Promise<{ id: number; estado: string }> {
@@ -45,7 +45,7 @@ export function ouvir(sala: Sala, eventos: { nova: (m: MensagemChat) => void; re
   const chave = eu ?? `anon-${Math.random().toString(36).slice(2, 10)}`
   const canal = sb.channel(`chat-${sala}-${Date.now().toString(36)}${++n}`, { config: { presence: { key: chave } } })
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_mensagens', filter: `sala=eq.${sala}` }, (p) => {
-      comAvatar([p.new as MensagemChat]).then(([m]) => eventos.nova(m))
+      comAvatar([p.new as MensagemChat]).then(([m]) => eventos.nova({ ...m, aoVivo: true }))
     })
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_remocoes' }, (p) => eventos.removida(Number((p.new as { mensagem: number }).mensagem)))
     .on('presence', { event: 'sync' }, () => eventos.presentes(Object.keys(canal.presenceState()).length))

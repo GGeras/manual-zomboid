@@ -169,7 +169,9 @@ function memo(chave: string, f: () => Promise<THREE.Object3D | null>): Promise<T
 type Meta = Record<string, [number, number, number, number, number, number]>
 /** [largura, altura, fundo, x, y, z, [u0, v0, u1, v1] de cada face na ordem do BoxGeometry] */
 type CaixaMovel = [number, number, number, number, number, number, [number, number, number, number][]]
-type ModeloMovel = { caixas: CaixaMovel[]; tex: string; pe?: [number, number] }
+/** malha lisa (projeto/pipeline/pz/malhas3d.py): p = posições em milésimos, u = UV em 1/10000, i = triângulos; vence as caixas */
+type MalhaLisa = { p: number[]; u: number[]; i: number[]; tex: string }
+type ModeloMovel = { caixas: CaixaMovel[]; malha?: MalhaLisa; tex: string; pe?: [number, number] }
 /** Índice (tiles/moveis3d.json): sprite → modelo, lado da frente no desenho (0..3 = S, E, N, W) e pacote da família. */
 type Moveis = {
   itens: Record<string, { m: string; base: number; c?: [number, number]; p?: string }>
@@ -179,8 +181,20 @@ type Moveis = {
 
 function modeloMovel(nome: string, m: ModeloMovel) {
   return memo(`movel3d#${nome}`, async () => {
-    const mat = materialIluminado({ map: textura(m.tex, true), alphaTest: 0.5, side: THREE.DoubleSide })
+    const mat = materialIluminado({ map: textura((m.malha ?? m).tex, true), alphaTest: 0.5, side: THREE.DoubleSide })
     const raiz = new THREE.Group()
+    if (m.malha) {
+      const g = new THREE.BufferGeometry()
+      g.setAttribute('position', new THREE.Float32BufferAttribute(m.malha.p.map((v) => v / 1000), 3))
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(m.malha.u.map((v) => v / 10000), 2))
+      g.setIndex(m.malha.i)
+      g.computeVertexNormals()
+      g.userData.compartilhado = true
+      const me = new THREE.Mesh(g, mat)
+      me.castShadow = me.receiveShadow = true
+      raiz.add(me)
+      return raiz
+    }
     for (const [w, h, d, x, y, z, faces] of m.caixas) {
       const g = new THREE.BoxGeometry(w, h, d).translate(x, y, z)
       const uv = g.attributes.uv as THREE.BufferAttribute
@@ -346,6 +360,8 @@ type Parada = { texs: string[]; partes: ParteParada[] }
 /** d: base64 int16 [quadros][ossos][12] (3x3 ×16000 e posição ×4000); periodo e passo em quadros de 30 por segundo */
 type Clipe = { periodo: number; passo: number; ossos: string[]; d: string }
 const FIGURAS = new Set(['animal', 'zumbi', 'personagem'])
+/** Efeito numa pessoa, 18/12: marca do jogo no corpo (sobrevivente ou zumbi com a marca) e clarão/traçante (sobrevivente atirando; o clarão fica só no vídeo). Vão como figura. */
+export const efeitoNaPessoa = (arquivo?: string) => /^extra\/(marcas\.js#(?!sangue\.arma$)|fx\.js#(clarao|tracante):)/.test(arquivo ?? '')
 const fichas = new Map<string, Promise<(Figura & Partial<Parada>) | null>>()
 const ficha = (id: string) => {
   let p = fichas.get(id)
@@ -507,7 +523,8 @@ function figura(id: string, anim?: string) {
 // ---------- vegetação: plantio da horta e folhas em pé, o desenho do jogo em placas cruzadas (projeto/vegetacao.js cruzadas, cenarios.js arbusto3d) ----------
 type Vegetacao = { plantio: Record<string, { nome: string; estados: Record<string, string[]> }>; grupos: Record<string, { sprites: [string, string][] }> }
 // grupos em pé = VEG3D de projeto/vegetacao.js (o resto é chão, parede, varal, lixo: não se coloca)
-const RE_VEG = /^assets\/tiles\/vegetacao\.js#(plantio|grupos)\.(\w+)$/
+// 17/12 (1 elemento por item): plantio.<cultura>.<estágio> e grupos.<grupo>.<sprite>; sem o 3º pedaço = item antigo (cultura ou tileset inteiro)
+const RE_VEG = /^assets\/tiles\/vegetacao\.js#(plantio|grupos)\.(\w+)(?:\.([\w&]+))?$/
 const VEG3D = new Set(['f_bushes_1', 'f_bushes_2', 'f_flowerbed_1', 'jardinagem', 'plantio_outros', 'vegetation_foliage_01', 'vegetation_ornamental_01', 'd_plants_1', 'tocos'])
 const ESTADO: Record<string, string> = { saudavel: 'saudável', doente: 'doente', morrendo: 'morrendo', morto: 'morta', pisoteado: 'pisoteada' }
 // tiles.js: 1 px do sprite = K de largura e PX_Y de altura; âncora (w/2, h-32) no chão
@@ -522,16 +539,23 @@ export async function variantesVegetal(arquivo?: string): Promise<[string, strin
   if (m[1] === 'plantio') {
     const P = V.plantio[m[2]]
     if (!P) return []
+    if (m[3]) {   // um estágio: o estado (saudável, doente, morrendo, morta, pisoteada) é a opção do objeto
+      const k = Number(m[3]) - 1
+      return Object.entries(P.estados).flatMap(([e, ss]): [string, string][] => (ss[k] ? [[ss[k], ESTADO[e] ?? e]] : []))
+    }
     const l = Object.entries(P.estados).flatMap(([e, ss]) => ss.map((s, k): [string, string] => [s, `${ESTADO[e] ?? e} · estágio ${k + 1}`]))
     const pad = P.estados.saudavel?.length ? P.estados.saudavel.length - 1 : 0
     return [l[pad], ...l.filter((_, k) => k !== pad)]
   }
+  if (m[3]) return [[m[3], m[3]]]   // um desenho do tileset: sem opção
   return (V.grupos[m[2]]?.sprites ?? []).map(([s], k) => [s, `desenho ${k + 1}`])
 }
 function cruzadaVegetal(arquivo: string, anim?: string) {
   return memo(`veg#${arquivo}#${anim ?? ''}`, async () => {
     const vs = await variantesVegetal(arquivo)
     const nome = (anim && vs.find(([s]) => s === anim)?.[0]) || vs[0]?.[0]
+    const m3 = nome ? await moveis(nome) : null   // 16/12: arbustos grandes e tocos têm modelo 3D (moveis3d.py, família veg3d)
+    if (m3) return m3
     const meta = nome ? await baixarJSON<Meta>('tiles/meta.json') : null
     const md = nome && meta?.[nome]
     const im = md ? await imagem(`tiles/${nome}.png`) : null
@@ -559,12 +583,12 @@ function cruzadaVegetal(arquivo: string, anim?: string) {
 
 /** Portas, objetos parados, roupa/cabelo solto e peças montadas por código (árvores do jogo incluídas): vão assados, sem esqueleto. */
 export const pecaParada = (arquivo?: string) =>
-  /^(assets\/pz\/(portas\.js#porta_|isoobjetos\.js#|models\.js#[MF]_(?!body$))|cenarios\.js#(arvore|ARBUSTO|arbustoFruta|cochoCheio|cocho_\w+|porteira\w+|galinheiro|abrigo_animal|fogueira|lenha_empilhada|placa_pare|placa_curva|poste_rua|caixa_correio|caixa_correio_azul|hidrante|cone_transito|barril_transito|barreira_concreto|bueiro|faixa_rua)$|assets\/tiles\/vegetacao\.js#(arvores\.\w+|grupos\.(d_generic_1|d_floorleaves_1|d_streetcracks_1|d_trash_1|trash_01|vegetation_farm_01|overlay_grime_floor_01|blood_floor))$|sets\.js#(collector|bottle|itPlanks|itBags)$)/.test(arquivo ?? '')
+  /^(assets\/pz\/(portas\.js#porta_|isoobjetos\.js#|models\.js#[MF]_(?!body$))|extra\/cabelos\.js#|cenarios\.js#(arvore|ARBUSTO|arbustoFruta|cochoCheio|cocho_\w+|porteira\w+|galinheiro|abrigo_animal|fogueira|lenha_empilhada|placa_pare|placa_curva|poste_rua|caixa_correio|caixa_correio_azul|hidrante|cone_transito|barril_transito|barreira_concreto|bueiro|faixa_rua(_\d)?)$|assets\/tiles\/vegetacao\.js#(arvores\.\w+|grupos\.(d_generic_1|d_floorleaves_1|d_streetcracks_1|d_trash_1|trash_01|vegetation_farm_01|overlay_grime_floor_01|blood_floor|vegetation_drying_0[12]|crafted_skins_drying_01|f_wallvines_1|d_wallcracks_1|overlay_grime_wall_01|overlay_messages_wall_01|trash_walls_01|trash_junk_01)(\.[\w&]+)?)$|sets\.js#(collector|bottle|itPlanks|itBags)$)/.test(arquivo ?? '')
 
 /** Malha do jogo para um item do catálogo; null = marcador. */
 export function modeloDoItem(i: { id: string; categoria: string; arquivo?: string }, anim?: string): Promise<THREE.Object3D | null> {
   if (vegetal(i.arquivo)) return cruzadaVegetal(i.arquivo!, anim)
-  // anim numa peça parada = variação (tamanho da árvore, desenho no chão); sem o arquivo dela, a padrão
+  // anim numa peça parada = variação (cena antiga: tamanho da árvore, desenho no chão); sem o arquivo dela, a padrão. 17/12: cada tamanho e desenho é um item
   if (pecaParada(i.arquivo)) return anim ? figura(`${i.id}@${anim}`).then((m) => m ?? figura(i.id)) : figura(i.id)
   if (i.categoria === 'movel') {
     const s = i.arquivo?.split('#')[1]
@@ -574,7 +598,7 @@ export function modeloDoItem(i: { id: string; categoria: string; arquivo?: strin
     const m = /^veiculo\.(car_[^-]+)(?:-(.+))?$/.exec(i.id)
     return m ? veiculo(m[1], m[2] ?? null) : Promise.resolve(null)
   }
-  if (FIGURAS.has(i.categoria)) return figura(i.id, anim)
+  if (FIGURAS.has(i.categoria) || efeitoNaPessoa(i.arquivo)) return figura(i.id, anim)
   return carregarModelo(i.arquivo)
 }
 

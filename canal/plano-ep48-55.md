@@ -5,7 +5,7 @@ Formato: `canal/processo/17-roteiro-profissional.md`. Todo fato citado abaixo ex
 Catálogo conferido em 14/12 com `catalogo_aviso.py --aprovados`; conferir de novo no dia de montar cada um (regra 16).
 
 ## 1. Molde que sai do EP46/EP47 (vale para os 8)
-- **Quadro único:** personagem inteiro no meio da tela, cabeça abaixo do título (y ≥ 520) e pés acima de y 1280. Câmera `camOn(..., .45 a .49)`, altura 4,4 a 6,5.
+- **Quadro único:** personagem inteiro no meio da tela, cabeça abaixo do título (y ≥ 520) e pés acima de y 1280. Câmera `camOn(..., .45 a .49)`, altura 4,4 a 6,5, nos planos médios; desde o EP49 a câmera muda a cada fala (`17-…` seção 2a).
 - **Faixa das modais:** y 1285 a 1545, centralizadas, largura até 700 px. Nada na área dos botões nem da descrição do app. Montar com o kit `H.modal` (`projeto/ep-core.js`) e `pesAcimaModais()` (`projeto/animacoes.js`), o padrão do EP46.
 - **Ritmo:** um elemento novo na tela a cada 3 s no máximo (título no corte, 1 ou 2 modais por frase).
 - **Mão:** o item da ação é a malha do jogo presa ao osso da mão. Nada solto no chão.

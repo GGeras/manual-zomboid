@@ -1377,10 +1377,11 @@ def main():
     usados = {i['m'] for i in itens.values()}
     modelos = {m: v for m, v in modelos.items() if m in usados}
     saida = os.path.join(TILES, 'moveis3d.json')
+    pecas_rua(itens, modelos)
     if '--atualizar' in sys.argv:   # refaz só as famílias pedidas; o resto do arquivo fica como está
         velho = json.load(open(saida, encoding='utf-8'))
-        fica = {m: v for m, v in velho['modelos'].items() if v.get('f') not in pedidas}
-        novos = {m: v for m, v in modelos.items() if v.get('f') in pedidas}
+        fica = {m: v for m, v in velho['modelos'].items() if v.get('f') not in pedidas + ['rua', 'veg3d']}
+        novos = {m: v for m, v in modelos.items() if v.get('f') in pedidas + ['rua', 'veg3d']}
         itens = {**{t: i for t, i in velho['itens'].items() if i['m'] in fica}, **{t: i for t, i in itens.items() if i['m'] in novos}}
         modelos = {**fica, **novos}
     with open(saida, 'w', encoding='utf-8', newline='\n') as f:
@@ -1393,5 +1394,359 @@ def main():
         json.dump({t: faixa[i['m']] for t, i in sorted(itens.items())}, f, separators=(',', ':'))
 
 
+# ---------- peças de rua e de fazenda que entram na Sandbox como objeto.* (Jose, 16/12: "criar em 3D usando as texturas do jogo") ----------
+# Não há malha no jogo (são só desenho): caixas no formato da peça com o desenho de cada lado, como os móveis (família 'rua').
+def _redondo(cx, cz, r, y0, y1):
+    '''Seção redonda em 3 caixas cruzadas.'''
+    return [[cx - r, cx + r, y0, y1, cz - .42 * r, cz + .42 * r], [cx - .42 * r, cx + .42 * r, y0, y1, cz - r, cz + r],
+            [cx - .76 * r, cx + .76 * r, y0, y1, cz - .76 * r, cz + .76 * r]]
+
+def rua_cone(p):
+    '''Cone de trânsito: placa quadrada e 6 fatias cada vez mais finas.'''
+    b, h, r0, r1, cx, cz = p['b'], p['h'], p['r0'], p['r1'], p['cx'], p['cz']
+    n, y0 = 6, .045
+    c = [[cx - b, cx + b, 0, y0, cz - b, cz + b]]
+    for i in range(n):
+        c += _redondo(cx, cz, r0 + (r1 - r0) * i / (n - 1), y0 + (h - y0) * i / n, y0 + (h - y0) * (i + 1) / n)
+    return c
+
+def rua_barril(p):
+    '''Balizador listrado: placa quadrada, corpo redondo e aro em cima.'''
+    b, h, r, cx, cz = p['b'], p['h'], p['r0'], p['cx'], p['cz']
+    return [[cx - b, cx + b, 0, .05, cz - b, cz + b]] + _redondo(cx, cz, r, .05, h - .05) + _redondo(cx, cz, r * 1.12, h - .05, h)
+
+def rua_barreira(p):
+    '''Barreira de concreto: pé largo, chanfro e parede fina.'''
+    c, f, h, cz, cx = p['c'], p['f'], p['h'], p['cz'], p['cx']
+    return [[cx - c / 2, cx + c / 2, y0, y1, cz - d / 2, cz + d / 2] for y0, y1, d in ((0, .13 * h, f), (.13 * h, .27 * h, .68 * f), (.27 * h, h, .36 * f))]
+
+def rua_bueiro(p):
+    '''Tampa de bueiro: placa rente ao chão; o recorte do desenho dá o círculo.'''
+    r, cx, cz = p['r0'], p['cx'], p['cz']
+    return [[cx - r, cx + r, 0, .012, cz - r, cz + r]]
+
+def _correio(p, lado):
+    '''Caixa de correio de poste: mourão, corpo, topo abaulado e bandeirinha num dos lados.'''
+    a, c, y, h, cx, cz = p['a'], p['c'], p['y'], p['h'], p['cx'], p['cz']
+    fx = cx + lado * (a / 2 + .012)
+    return [[cx - .022, cx + .022, 0, y, cz - .022, cz + .022],
+            [cx - a / 2, cx + a / 2, y, y + .7 * h, cz - c / 2, cz + c / 2], [cx - .38 * a, cx + .38 * a, y + .7 * h, y + h, cz - c / 2, cz + c / 2],
+            [fx - .012, fx + .012, y + .45 * h, y + 1.25 * h, cz - .1 * c, cz + .12 * c]]
+
+def rua_correio_e(p): return _correio(p, -1)
+def rua_correio_d(p): return _correio(p, 1)
+
+def rua_correio_azul(p):
+    '''Caixa de coleta: 4 pés, corpo e tampa em arco (de lado).'''
+    a, c, hp, h, cx, cz = p['a'], p['c'], p['hp'], p['h'], p['cx'], p['cz']
+    x0, x1, z0, z1, l = cx - a / 2, cx + a / 2, cz - c / 2, cz + c / 2, .05
+    pes = [[x, x + l, 0, hp, z, z + l] for x in (x0, x1 - l) for z in (z0, z1 - l)]
+    y = h - .16
+    topo = [[x0, x1, y + .05 * i, y + .05 * (i + 1), cz - c / 2 * f, cz + c / 2 * f] for i, f in enumerate((.94, .78))]
+    return pes + [[x0, x1, hp, y, z0, z1]] + topo + [[x0, x1, y + .1, h, cz - c * .24, cz + c * .24]]
+
+def rua_cocho(p):
+    '''Cocho cheio (2 ladrilhos): 4 pés, fundo, 4 tábuas e o conteúdo do jogo por dentro.'''
+    c, d, y, h, cx, cz = p['c'], p['f'], p['y'], p['h'], p['cx'], p['cz']
+    x0, x1, z0, z1, l, t = cx - c / 2, cx + c / 2, cz - d / 2, cz + d / 2, .08, .045
+    pes = [[x, x + l, 0, y, z, z + l] for x in (x0 + .06, x1 - l - .06) for z in (z0 + .01, z1 - l - .01)]
+    return pes + [[x0, x1, y, y + t, z0, z1], [x0, x1, y + t, h, z0, z0 + t], [x0, x1, y + t, h, z1 - t, z1],
+                  [x0, x0 + t, y + t, h, z0 + t, z1 - t], [x1 - t, x1, y + t, h, z0 + t, z1 - t],
+                  [x0 + t, x1 - t, y + t, h - .035, z0 + t, z1 - t]]
+
+_C = {'cx': (0, -.35, .35), 'cz': (0, -.35, .35)}
+TIPOS_RUA = {
+    'rua_cone': (rua_cone, {'b': (.18, .12, .25), 'h': (.55, .35, .8), 'r0': (.1, .06, .18), 'r1': (.04, .02, .07), **_C}),
+    'rua_barril': (rua_barril, {'b': (.22, .15, .3), 'h': (.9, .6, 1.2), 'r0': (.11, .07, .18), **_C}),
+    'rua_barreira': (rua_barreira, {'c': (.95, .7, 1.05), 'f': (.34, .2, .55), 'h': (.6, .4, .9), **_C}),
+    'rua_bueiro': (rua_bueiro, {'r0': (.46, .46, .46), **_C}),
+    'rua_correio_e': (rua_correio_e, {'a': (.17, .1, .3), 'c': (.32, .2, .5), 'y': (.65, .45, .9), 'h': (.2, .12, .3), **_C}),
+    'rua_correio_d': (rua_correio_d, {'a': (.17, .1, .3), 'c': (.32, .2, .5), 'y': (.65, .45, .9), 'h': (.2, .12, .3), **_C}),
+    'rua_correio_azul': (rua_correio_azul, {'a': (.42, .3, .65), 'c': (.4, .3, .65), 'hp': (.13, .06, .25), 'h': (.95, .7, 1.3), **_C}),
+    'rua_cocho': (rua_cocho, {'c': (1.5, 1.1, 1.95), 'f': (.5, .3, .75), 'y': (.16, .08, .3), 'h': (.36, .25, .55), **_C}),
+}
+TIPOS.update(TIPOS_RUA)
+
+def _cocho(agua):
+    A, F = 'location_farm_accesories_01_', lambda n: f'farm_01_{n + (32 if agua else 0)}'
+    s = f'{A}6@0@0+{F(30)}@0@0+{A}7@1@0+{F(31)}@1@0'
+    e = f'{A}5@0@0+{F(29)}@0@0+{A}4@0@1+{F(28)}@0@1'
+    return [s, e, s, e]
+
+_D = lambda n: f'street_decoration_01_{n}'
+# modelo -> (formatos, lados [S, E, N, W], nomes em itens na ordem dos lados; None = o próprio sprite)
+PECAS_RUA = {
+    'rua_cone': (['rua_cone'], [_D(26)] * 4, None),
+    'rua_barril': (['rua_barril'], [_D(27)] * 4, None),
+    'rua_bueiro': (['rua_bueiro'], [_D(15)] * 4, None),
+    'rua_barreira': (['rua_barreira'], [_D(28), _D(29), _D(28), _D(29)], None),
+    'rua_correio': (['rua_correio_e', 'rua_correio_d'], [_D(19), _D(18), _D(21), _D(20)], None),
+    'rua_correio_azul': (['rua_correio_azul'], [_D(8), _D(9), _D(10), _D(11)], None),
+    'rua_cocho_comida': (['rua_cocho'], _cocho(False), ['cocho_comida']),
+    'rua_cocho_agua': (['rua_cocho'], _cocho(True), ['cocho_agua']),
+}
+
+
+# ---------- arbustos grandes e tocos do jogo em 3D (Jose, 16/12: "criar um modelo base e aplicar a textura"; família 'veg3d') ----------
+def veg_sebe(p):
+    '''Cerca viva: base quadrada, corpo reto e topo levemente recuado.'''
+    w, d, h, cx, cz = p['w'], p['d'], p['h'], p['cx'], p['cz']
+    return [[cx - w / 2, cx + w / 2, 0, h - .06, cz - d / 2, cz + d / 2], [cx - w / 2 + .04, cx + w / 2 - .04, h - .06, h, cz - d / 2 + .04, cz + d / 2 - .04]]
+
+def veg_copa(p):
+    '''Arbusto podado (cone ou redondo): 7 fatias com o raio indo da base (r0) ao meio (rm) e ao topo (r1).'''
+    h, r0, rm, r1, cx, cz = p['h'], p['r0'], p['rm'], p['r1'], p['cx'], p['cz']
+    c, n = [], 7
+    for i in range(n):
+        a = i / (n - 1)
+        r = r0 + (rm - r0) * a * 2 if a < .5 else rm + (r1 - rm) * (a - .5) * 2
+        c += _redondo(cx, cz, r, h * i / n, h * (i + 1) / n)
+    return c
+
+def veg_toco(p):
+    '''Toco: raízes abertas no pé, tronco e o corte em cima.'''
+    h, r0, r1, cx, cz = p['h'], p['r0'], p['r1'], p['cx'], p['cz']
+    return (_redondo(cx, cz, r0, 0, .14 * h) + _redondo(cx, cz, (r0 + r1) / 2, .14 * h, .34 * h)
+            + _redondo(cx, cz, r1 * 1.08, .34 * h, .62 * h) + _redondo(cx, cz, r1, .62 * h, h))
+
+TIPOS_VEG = {
+    'veg_sebe': (veg_sebe, {'w': (.85, .6, 1.05), 'd': (.85, .6, 1.05), 'h': (1.0, .4, 1.8), **_C}),
+    'veg_copa': (veg_copa, {'h': (.9, .35, 1.7), 'r0': (.22, .1, .45), 'rm': (.24, .1, .45), 'r1': (.06, .02, .3), **_C}),
+    'veg_toco': (veg_toco, {'h': (.4, .1, .9), 'r0': (.3, .04, .55), 'r1': (.15, .025, .3), **_C}),
+}
+TIPOS.update(TIPOS_VEG)
+
+def pecas_veg():
+    '''sprite -> molde. Arbustos grandes de f_bushes_2 e vegetation_ornamental_01 e todos os tocos do grupo "tocos" do vegetacao.js.'''
+    B, O = 'f_bushes_2_', 'vegetation_ornamental_01_'
+    saida = {B + str(n): 'veg_sebe' for n in (*range(0, 8), *range(10, 18), *range(20, 24))}
+    saida.update({B + str(n): 'veg_copa' for n in (8, 9, 18, 19)})
+    saida.update({O + str(n): 'veg_sebe' for n in (*range(0, 8), *range(10, 14))})
+    saida.update({O + str(n): 'veg_copa' for n in (8, 9)})
+    txt = open(os.path.join(TILES, 'vegetacao.js'), encoding='utf-8').read()
+    tocos = json.loads(txt[txt.index('{'):txt.rindex('}') + 1])['grupos']['tocos']['sprites']
+    saida.update({n: 'veg_toco' for n, _ in tocos})
+    cheio = lambda n: os.path.exists(os.path.join(TILES, n + '.png')) and (np.array(Image.open(os.path.join(TILES, n + '.png')).convert('RGBA'))[..., 3] >= 200).sum() > 100
+    return {n: f for n, f in saida.items() if cheio(n)}   # desenho vazio no jogo fica de fora
+
+def _com_neve(caixas, vistas):
+    '''Toco na neve: o monte de neve do desenho vira uma placa no chão (só os pixels claros).'''
+    a = np.array(vistas[0])
+    claro = (a[..., 3] >= 200) & (a[..., :3].astype(int).sum(-1) > 540)
+    if claro.sum() < 300:
+        return None
+    neve = a.copy(); neve[~claro] = 0
+    placa = [[-.5, .5, 0, .008, -.5, .5]]
+    faces = []
+    for i in range(6):
+        origem, eu, ev, _ = face(placa[0], i)
+        larg, alt = (max(3, round(float(np.linalg.norm(e)) * DENS)) for e in (eu, ev))
+        if i != 2:
+            faces.append(Image.new('RGBA', (larg, alt), (0, 0, 0, 0))); continue
+        u, v = (np.arange(larg) + .5) / larg, 1 - (np.arange(alt) + .5) / alt
+        q = tela(np.array(origem) + u[None, :, None] * eu + v[:, None, None] * ev)
+        faces.append(Image.fromarray(neve[np.clip(q[..., 1].astype(int), 0, a.shape[0] - 1), np.clip(q[..., 0].astype(int), 0, a.shape[1] - 1)], 'RGBA'))
+    return placa, faces
+
+def _alinhar(caixas, vistas):
+    '''Os lados de trás vêm deslocados no ladrilho (barreira na borda, mourão do correio): encaixa cada desenho no modelo antes de pintar.'''
+    saida = {}
+    for lado, im in vistas.items():
+        s, a = contorno(caixas, lado), np.array(im)
+        o = a[..., 3] >= 200
+        nota = lambda d: (s & np.roll(o, d, (1, 0))).sum() / max(1, (s | np.roll(o, d, (1, 0))).sum())
+        dx, dy = max(((x, y) for x in range(-48, 49, 3) for y in range(-32, 33, 3)), key=nota) if lado else (0, 0)
+        if lado:
+            dx, dy = max(((dx + x, dy + y) for x in range(-2, 3) for y in range(-2, 3)), key=nota)
+        saida[lado] = Image.fromarray(np.roll(a, (dy, dx), (0, 1)), 'RGBA')
+    return saida
+
+def _chato(caixas, vistas):
+    '''Peça de chão (bueiro): só o tampo, com o recorte do próprio desenho (sem fechar borda nem pintar os lados).'''
+    a = np.array(vistas[0])
+    def pintada(i):
+        origem, eu, ev, _ = face(caixas[0], i)
+        larg, alt = (max(3, round(float(np.linalg.norm(e)) * DENS)) for e in (eu, ev))
+        if i != 2:
+            return Image.new('RGBA', (larg, alt), (0, 0, 0, 0))
+        u, v = (np.arange(larg) + .5) / larg, 1 - (np.arange(alt) + .5) / alt
+        t = tela(np.array(origem) + u[None, :, None] * eu + v[:, None, None] * ev)
+        cor = a[np.clip(t[..., 1].astype(int), 0, a.shape[0] - 1), np.clip(t[..., 0].astype(int), 0, a.shape[1] - 1)]
+        cor[cor[..., 3] < 200] = 0
+        return Image.fromarray(cor, 'RGBA')
+    return empacotar(caixas, [[pintada(i) for i in range(6)]])
+
+# ---------- peças de rua redondas, placas e fogueira (23/12, anotações do Jose: "adapte o objeto para 3D") ----------
+def rua_hidrante(p):
+    '''Hidrante: base larga, corpo redondo, colar, cúpula e as 3 saídas.'''
+    h, r, cx, cz = p['h'], p['r0'], p['cx'], p['cz']
+    c = _redondo(cx, cz, r * 1.5, 0, .05 * h) + _redondo(cx, cz, r, .05 * h, .62 * h) + _redondo(cx, cz, r * 1.25, .62 * h, .68 * h) + _redondo(cx, cz, r * .95, .68 * h, .84 * h) + _redondo(cx, cz, r * .4, .84 * h, h)
+    b, y0, y1 = r * 1.45, .38 * h, .56 * h
+    return c + [[cx - b, cx + b, y0, y1, cz - .35 * r, cz + .35 * r], [cx - .35 * r, cx + .35 * r, y0, y1, cz, cz + b]]
+
+def rua_poste(p):
+    '''Poste de rua: pé largo, fuste fino, colar e globo (fatias redondas).'''
+    h, r, rg, cx, cz = p['h'], p['r0'], p['r1'], p['cx'], p['cz']
+    y = h - 2 * rg
+    c = _redondo(cx, cz, r * 2.2, 0, .05) + _redondo(cx, cz, r * 1.5, .05, .3) + _redondo(cx, cz, r, .3, y - .16) + _redondo(cx, cz, r * 1.3, y - .16, y)
+    for i in range(6):
+        a, b = y + 2 * rg * i / 6, y + 2 * rg * (i + 1) / 6
+        c += _redondo(cx, cz, max(.02, (rg * rg - ((a + b) / 2 - y - rg) ** 2) ** .5), a, b)
+    return c
+
+def rua_placa(p):
+    '''Placa de trânsito: haste e chapa fina virada para o sul; o recorte do desenho dá o octógono ou o losango.'''
+    y, l, h, cx, cz = p['y'], p['l'], p['h'], p['cx'], p['cz']
+    return [[cx - .02, cx + .02, 0, y + h * .5, cz - .045, cz - .012], [cx - l / 2, cx + l / 2, y, y + h, cz - .012, cz + .012]]
+
+def rua_fogueira(p):
+    '''Fogueira: 12 pedras em roda e a lenha baixa no meio (a chama é a do fogo do jogo, por cima).'''
+    r, h, d, cx, cz = p['r0'], p['h'], p['d'], p['cx'], p['cz']
+    c = [[cx - r * .8, cx + r * .8, 0, .02, cz - r * .8, cz + r * .8]]
+    for i in range(12):
+        x, z, k = cx + r * math.cos(math.pi * i / 6), cz + r * math.sin(math.pi * i / 6), .9 + .2 * (i * 7 % 5) / 4
+        c.append([x - d * k, x + d * k, 0, h * k, z - d * k, z + d * k])
+    q = r * .5
+    return c + [[cx - q, cx + q, .02, h * .75, cz - .05, cz + .05], [cx - .05, cx + .05, .02, h * .95, cz - q, cz + q]]
+
+TIPOS_RUA2 = {
+    'rua_hidrante': (rua_hidrante, {'h': (.7, .45, 1), 'r0': (.12, .07, .2), **_C}),
+    'rua_poste': (rua_poste, {'h': (2.4, 1.9, 2.8), 'r0': (.05, .03, .09), 'r1': (.13, .08, .2), **_C}),
+    'rua_placa': (rua_placa, {'y': (1.15, .8, 1.6), 'l': (.5, .3, .9), 'h': (.5, .3, .9), **_C}),
+    'rua_fogueira': (rua_fogueira, {'r0': (.33, .22, .42), 'h': (.12, .07, .2), 'd': (.08, .05, .12), **_C}),
+}
+TIPOS.update(TIPOS_RUA2)
+PECAS_RUA.update({
+    # 23/12: um desenho só no jogo de cada peça; redonda = o mesmo lado em volta
+    'rua_hidrante': (['rua_hidrante'], [_D(12)] * 4, None),
+    'rua_poste': (['rua_poste'], ['lighting_outdoor_01_1'] * 4, None),
+    'rua_placa_pare': (['rua_placa'], [_D(0)] * 4, None),
+    'rua_placa_curva': (['rua_placa'], ['street_roadsigns_01_9'] * 4, None),
+    'rua_fogueira': (['rua_fogueira'], ['camping_01_5'] * 4, None),
+    'rua_fogueira_apagada': (['rua_fogueira'], ['camping_01_6'] * 4, None),
+})
+
+def _placa(caixas, vistas):
+    '''Placa de trânsito: haste com o cinza do desenho e chapa recortada pelo próprio desenho (frente pintada, verso liso de metal).'''
+    a = np.array(vistas[0])
+    haste, c = caixas
+    c = [c[0] - .1, c[1] + .1, c[2] - .1, c[3] + .1, c[4], c[5]]   # folga: quem dá a forma é o recorte
+    caixas = [haste, c]
+    x0, y0 = tela(np.array([[(haste[0] + haste[1]) / 2, .2, (haste[4] + haste[5]) / 2]]))[0][:2]
+    perto = a[int(y0) - 30:int(y0) + 10, int(x0) - 5:int(x0) + 6].reshape(-1, 4)
+    metal = np.array([*np.median(perto[perto[:, 3] >= 200][:, :3], axis=0), 255], np.uint8)
+    def pintada(k, i):
+        origem, eu, ev, normal = face(caixas[k], i)
+        larg, alt = (max(3, round(float(np.linalg.norm(e)) * DENS)) for e in (eu, ev))
+        liso = np.tile(metal, (alt, larg, 1))
+        if k == 0:
+            return Image.fromarray(liso, 'RGBA')
+        if abs(normal[2]) < .5:
+            return Image.new('RGBA', (larg, alt), (0, 0, 0, 0))
+        u, v = (np.arange(larg) + .5) / larg, 1 - (np.arange(alt) + .5) / alt
+        p = np.array(origem) + u[None, :, None] * eu + v[:, None, None] * ev
+        p[..., 2] = caixas[k][5]   # o verso usa o mesmo recorte da frente
+        t = tela(p)
+        cor = a[np.clip(t[..., 1].astype(int), 0, a.shape[0] - 1), np.clip(t[..., 0].astype(int), 0, a.shape[1] - 1)]
+        fora = cor[..., 3] < 200
+        cor = liso if normal[2] < 0 else cor
+        cor[fora] = 0
+        return Image.fromarray(cor, 'RGBA')
+    return empacotar(caixas, [[pintada(k, i) for i in range(6)] for k in range(len(caixas))])
+
+# ---------- galinheiro (23/12): 2 x 2 ladrilhos, o desenho do jogo só tem a frente com a porta; as costas saem dele sem a porta ----------
+def rua_galinheiro(p):
+    '''Galinheiro: 4 pés, corpo de tábua e telhado de duas águas em degraus finos (cumeeira ao longo de z).'''
+    a, c, y0, y1, h, o, cx, cz = (p[k] for k in ('a', 'c', 'y0', 'y1', 'h', 'o', 'cx', 'cz'))
+    x0, x1, z0, z1, l, n = cx - a / 2, cx + a / 2, cz - c / 2, cz + c / 2, .14, 14
+    pes = [[x, x + l, 0, y0, z, z + l] for x in (x0, x1 - l) for z in (z0, z1 - l)]
+    empena, telha = [], []
+    for i in range(n):
+        ya, yb, k = y1 + (h - y1) * i / n, y1 + (h - y1) * (i + 1) / n, 1 - i / n
+        empena.append([cx - a / 2 * k, cx + a / 2 * k, ya, yb, z0, z1])
+        e, d = (a / 2 + o) * k, max(.05, (a / 2 + o) / n * 1.6)
+        telha += [[cx + e - d, cx + e, ya, yb + .035, z0 - o, z1 + o], [cx - e, cx - e + d, ya, yb + .035, z0 - o, z1 + o]]
+    return pes + [[x0, x1, y0, y1, z0, z1]] + empena + telha
+TIPOS['rua_galinheiro'] = (rua_galinheiro, {'a': (1.7, 1.2, 1.95), 'c': (1.8, 1.3, 2), 'y0': (.12, .05, .25), 'y1': (.85, .5, 1.3), 'h': (1.5, 1, 2.1), 'o': (.08, 0, .2), 'cx': (0, -.35, .35), 'cz': (0, -.35, .35)})
+_G = '+'.join(f'location_farm_accesories_01_{n}@{x}@{y}' for n, x, y in ((41, 0, 0), (43, 1, 0), (50, 0, 1), (42, 1, 1), (46, 0, 1), (47, 1, 1)))
+PECAS_RUA['rua_galinheiro'] = (['rua_galinheiro'], [_G, None, _G, None], ['galinheiro'])
+
+def _sem_porta(im):
+    '''Tapa a porta com as tábuas da ponta da mesma parede (as costas do galinheiro).'''
+    a = np.array(im); b = a.copy()
+    for x in range(108, 169):
+        s = 85 + (x - 85) % 22
+        for y in range(round(212 + (x - 115) * .5), round(303 + (x - 83) * .5)):
+            q = round(y - (x - s) * .5)
+            if a[q, s, 3] >= 200:
+                b[y, x] = a[q, s]
+    return Image.fromarray(b, 'RGBA')
+
+def _galinheiro(caixas, vistas):
+    '''A água oeste do telhado quase não aparece no desenho: é a leste espelhada.'''
+    faces = [[juntas(pintar(caixas, k, i, vistas), caixas[k], i, PE) for i in range(6)] for k in range(len(caixas))]
+    vira = lambda f: f.transpose(Image.FLIP_LEFT_RIGHT)
+    for k in range(19, len(caixas), 2):   # depois dos 4 pés, do corpo e das 14 fatias da empena: pares (leste, oeste)
+        e = faces[k]
+        faces[k + 1] = [vira(e[1]), vira(e[0]), vira(e[2]), vira(e[3]), vira(e[4]), vira(e[5])]
+    return empacotar(caixas, faces)
+
+def pecas_rua(itens, modelos, so=None):
+    for m, (formatos, lados, nomes) in PECAS_RUA.items():
+        if so and m not in so:
+            continue
+        vistas = vistas_de(lados)
+        if m == 'rua_galinheiro':
+            vistas[2] = _sem_porta(vistas[2])
+        tipo, (caixas, _) = max(((t_, ajustar(t_, {0: vistas[0]})) for t_ in formatos), key=lambda r: r[1][1])   # forma pelo lado S
+        for _ in range(2):   # alinha os outros lados e mede de novo com os 4
+            certas = _alinhar(caixas, vistas)
+            tipo, (caixas, nota) = max(((t_, ajustar(t_, certas)) for t_ in formatos), key=lambda r: r[1][1])
+        vistas = _alinhar(caixas, vistas)
+        c, tex = _chato(caixas, vistas) if m == 'rua_bueiro' else _placa(caixas, vistas) if m.startswith('rua_placa') else _galinheiro(caixas, vistas) if m == 'rua_galinheiro' else montar(caixas, vistas)
+        modelos[m] = {'caixas': c, 'tex': tex, 'f': 'rua', 'n': round(float(nota), 2)}
+        if PE != (1, 1):
+            modelos[m]['pe'] = PE
+        for base, n in enumerate(nomes or lados):
+            itens.setdefault(n, {'m': m, 'base': base})
+        print(f'{m:36} {tipo:16} contorno={nota:.2f}')
+    if so:
+        return
+    notas = []
+    for sprite, tipo in pecas_veg().items():   # um desenho só: vale para os 4 lados (base quadrada / redonda)
+        vistas = vistas_de([sprite] * 4)
+        global OX, OY, TAM   # desenho JUMBO (toco grande): tela maior, âncora no meio e a 32 px de baixo, como o tiles.js
+        TAM = vistas[0].size
+        OX, OY = TAM[0] // 2, TAM[1] - 32
+        caixas, _ = ajustar(tipo, {0: vistas[0]})
+        notas.append(_)
+        faces = [[juntas(pintar(caixas, k, i, vistas), caixas[k], i, PE) for i in range(6)] for k in range(len(caixas))]
+        neve = _com_neve(caixas, vistas) if tipo == 'veg_toco' else None
+        if neve:
+            caixas, faces = caixas + neve[0], faces + [neve[1]]
+        c, tex = empacotar(caixas, faces)
+        modelos['veg_' + sprite] = {'caixas': c, 'tex': tex, 'f': 'veg3d', 'n': round(float(_), 2)}
+        itens.setdefault(sprite, {'m': 'veg_' + sprite, 'base': 0})
+    print(f'{len(notas)} arbustos e tocos, contorno médio {np.mean(notas):.2f} (menor {min(notas):.2f})')
+
+def pecas():
+    '''--pecas: refaz só as peças de rua no moveis3d.json que já existe. --so nome,nome: só esses modelos (segundos), o resto fica igual.'''
+    f = os.path.join(TILES, 'moveis3d.json')
+    d = json.load(open(f, encoding='utf-8'))
+    if '--so' in sys.argv:
+        so = sys.argv[sys.argv.index('--so') + 1].split(',')
+        d['itens'] = {k: v for k, v in d['itens'].items() if v['m'] not in so}
+        pecas_rua(d['itens'], d['modelos'], so)
+        with open(f, 'w', encoding='utf-8', newline='\n') as fh:
+            json.dump(d, fh, separators=(',', ':'))
+        return
+    d['itens'] = {k: v for k, v in d['itens'].items() if d['modelos'][v['m']].get('f') not in ('rua', 'veg3d')}
+    d['modelos'] = {k: v for k, v in d['modelos'].items() if v.get('f') not in ('rua', 'veg3d')}
+    pecas_rua(d['itens'], d['modelos'])
+    with open(f, 'w', encoding='utf-8', newline='\n') as fh:
+        json.dump(d, fh, separators=(',', ':'))
+    print(f"{len(d['itens'])} itens, {len(d['modelos'])} modelos, {os.path.getsize(f) // 1024} KB")
+
+
 if __name__ == '__main__':
-    reacabar() if '--reacabar' in sys.argv else main()
+    reacabar() if '--reacabar' in sys.argv else pecas() if '--pecas' in sys.argv else main()

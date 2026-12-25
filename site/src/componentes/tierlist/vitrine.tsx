@@ -2,29 +2,25 @@ import Link from 'next/link'
 import { placar } from '@/lib/tierlist/placar'
 import { tierlists } from '@/lib/tierlist/dados'
 import type { Tierlist } from '@/lib/tierlist/tipos'
-import { CabecalhoSecao } from '../landing/secoes'
-import { Mais, Seta } from '../icones'
+import { FAIXA, Modulo, NA_FAIXA } from '../landing/secoes'
+import { Mais } from '../icones'
 import { CartaoTierlist } from './cartao'
 
-/** Landing: as tierlists oficiais com o placar ao vivo, logo depois da abertura. É o "motivo pra ficar" de quem veio das redes. */
+/** Tela inicial: as tierlists oficiais com o placar ao vivo, em prateleira de app (de lado no celular, grade na tela larga). */
 export async function TierlistsVitrine({ listas }: { listas: Tierlist[] }) {
   const votos = await tierlists.votosDe(listas.map((t) => t.slug))
+  const total = listas.reduce((n, l) => n + l.votos, 0)
   return (
-    <section id="tierlists" aria-labelledby="tierlists-titulo" className="relative scroll-mt-16 overflow-hidden py-20 sm:py-24">
-      <div aria-hidden className="absolute -left-40 top-0 -z-10 size-[34rem] rounded-full bg-alerta/[.05] blur-3xl" />
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <CabecalhoSecao id="tierlists-titulo" n="01" rotulo="Tierlists da comunidade" titulo="Qual é" destaque="S+?">
-          <Link href="/comunidade/tierlists" className="botao botao-contorno">Todas as tierlists <Seta /></Link>
-        </CabecalhoSecao>
-        <p data-revelar className="mt-4 max-w-2xl text-lg leading-relaxed text-osso-2">Sem data pra acabar: cada voto muda o placar na hora. Vote anônimo ou com seu nome, veja quem votou em quê e brigue nos comentários.</p>
-        <ul className="mt-10 grid gap-4 md:grid-cols-3">
-          {listas.map((t, i) => <li key={t.slug} data-revelar style={{ ['--atraso' as string]: `${i * 80}ms` }}><CartaoTierlist t={t} linhas={placar(t.itens, votos.get(t.slug) ?? [])} destaque={i === 0} /></li>)}
-        </ul>
-        <p data-revelar className="mt-6 flex flex-wrap items-center gap-3 text-sm text-osso-2">
-          <Link href="/comunidade/tierlists/sugerir" className="botao botao-fantasma !min-h-11 text-sm"><Mais /> Sugerir uma tierlist</Link>
-          <span className="text-apagado">As mais apoiadas viram oficiais.</span>
-        </p>
-      </div>
-    </section>
+    <Modulo objeto="tierlists" id="tierlists-titulo" titulo="Tierlists" linha={`Qual é S+? ${total.toLocaleString('pt-BR')} votos, placar ao vivo`} href="/comunidade/tierlists">
+      <ul className={`${FAIXA} md:grid-cols-3`}>
+        {listas.map((t, i) => <li key={t.slug} className={NA_FAIXA}><CartaoTierlist t={t} linhas={placar(t.itens, votos.get(t.slug) ?? [])} destaque={i === 0} /></li>)}
+        <li className={NA_FAIXA}>
+          <Link href="/comunidade/tierlists/sugerir" className="toque flex h-full min-h-40 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-white/15 p-5 text-center text-sm font-bold text-osso-2 hover:border-white/30 hover:text-osso">
+            <span className="grid size-11 place-items-center rounded-full bg-white/[.06]"><Mais className="size-5" /></span>
+            Sugerir uma tierlist<span className="text-xs font-normal text-apagado">As mais apoiadas viram oficiais.</span>
+          </Link>
+        </li>
+      </ul>
+    </Modulo>
   )
 }

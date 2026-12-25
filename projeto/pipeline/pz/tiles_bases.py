@@ -154,6 +154,13 @@ def aplicar():
     extra = texturas_aprovadas(D, out)
     for tipo in ('pisos', 'paredes'):
         out[tipo].update(extra[tipo])
+    # 18/12: o que já está na paleta nunca sai (cena gravada na Sandbox usa a chave); regra nova só barra o que entraria agora
+    f = os.path.join(PROJ, 'assets', 'tiles', 'paletas.js')
+    if os.path.exists(f):
+        velha = open(f, encoding='utf-8').read(); velha = json.loads(velha[velha.index('{'):velha.rindex('}') + 1])
+        for tipo in ('pisos', 'paredes'):
+            v0 = velha.get(tipo, {})   # mesma ordem de antes (lista da Sandbox), os novos no fim
+            out[tipo] = {**{k: out[tipo].get(k, v) for k, v in v0.items()}, **{k: v for k, v in out[tipo].items() if k not in v0}}
     print(len(extra['pisos']), 'chãos e', len(extra['paredes']), 'paredes vindos das texturas aprovadas do catálogo')
     quer = [n for v in out['pisos'].values() for n in v['sprites']]
     quer += [v[c] for v in out['paredes'].values() for c in ('w', 'n', 'jw', 'jn', 'pw', 'pn', 'poste') if v.get(c)]
@@ -229,6 +236,8 @@ def texturas_aprovadas(D, ja):
             continue
         g = GRUPO_TX[grupo]
         if tipo == 'chao':
+            if 'rugs' in pre:   # 18/12: tapete do jogo tem borda em cada peça: repetido vira grade (linha na emenda, regra 16); o tx_tapetes_0 antigo fica
+                continue
             nomes = [pre + i.strip() for i in ids.split(',') if pre + i.strip() not in usados]
             imgs = sprites(nomes)
             for j, b in enumerate(bases([[n] for n in nomes], 'piso', imgs)):
@@ -256,7 +265,14 @@ def previa(chave, destino):
     w, h = (240, 240) if tipo == 'pisos' else (240, 320)
     tela = Image.new('RGB', (col * w, 70 + -(-len(sel) // col) * h), (32, 30, 28))
     d = ImageDraw.Draw(tela)
-    grande, fonte = ImageFont.load_default(size=30), ImageFont.load_default(size=18)
+    def letra(s):   # a fonte padrão do PIL não tem acento (saía um quadrado no nome)
+        for f in ('arial.ttf', 'DejaVuSans.ttf'):
+            try:
+                return ImageFont.truetype(f, s)
+            except OSError:
+                pass
+        return ImageFont.load_default(size=s)
+    grande, fonte = letra(30), letra(18)
     d.text((16, 18), f"{'Chãos' if tipo == 'pisos' else 'Paredes'}: {sel[0]['grupo']}", fill=(240, 232, 210), font=grande)
     tiles = os.path.join(PROJ, 'assets', 'tiles')
     for k, v in enumerate(sel):

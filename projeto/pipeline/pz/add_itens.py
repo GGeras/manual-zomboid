@@ -6,7 +6,8 @@ Frente objetos (15/12): entram também literature.txt (sementes, recordações e
 clothing.txt só nas categorias Memento e WaterContainer (o resto é da frente de roupas), Appearance (maquiagem), a malha da MÃO de cada item
 (StaticModel / StaticModelOn / WeaponSprite / *ByIndex, nome com " (na mão)") e as variantes que o jogo monta pelo sufixo do model script
 (Rotten, Cooked, Burnt, _Fluid: ItemModelRenderer / ModelKey). A malha da mão usa, dos fatores do jogo, o que mais aproxima do tamanho do item no chão.
-Uso (de projeto/): python pipeline/pz/add_itens.py "<...>/ProjectZomboid/media" [--listar] [--so modelo ... [--refazer]]   (padrão: só acrescenta o que falta; --listar não grava)"""
+Uso (de projeto/): python pipeline/pz/add_itens.py "<...>/ProjectZomboid/media" [--listar] [--so modelo ... [--refazer]]   (padrão: só acrescenta o que falta; --listar não grava)
+Depois de acrescentar item: rodar pipeline/pz/pose_jogo.py (a pose de chão e de mão do jogo; o "deitar pelo eixo mais fino" daqui é só a base)."""
 import sys, os, re, json, base64, csv, hashlib, math
 sys.path.insert(0, os.path.dirname(__file__)); import convert
 from fbxbin import fbx_bin
@@ -20,6 +21,8 @@ ROUPA = {}   # modelo -> ClothingItem do item (textura de quem não tem texture 
 ARMA = set()   # modelos que vieram do WeaponSprite (malha da mão)
 MAO = {}   # malha da mão (StaticModel/WeaponSprite de item que também tem malha de chão) -> WorldStaticModel do mesmo item (referência de tamanho)
 SUFIXOS = (('Rotten', ' (Podre)'), ('Cooked', ' (Cozido)'), ('Burnt', ' (Queimado)'), ('_Fluid', ' (com líquido)'))   # variantes que o jogo monta pelo nome do model script
+# livro e revista liberados pelo Bruno (22/12, EP63/64/72): só os modelos desta lista entram; episódio que precisar de outro acrescenta aqui (nome None = o do item)
+LIBERADOS = {'Magazine': 'Revista', 'MagazineGround': 'Revista', 'SurvivalMag1': None, 'BookBrown': 'Livro de Habilidade Marrom (Carpintaria, Manutenção)', 'BookBrown_Ground': 'Livro de Habilidade Marrom (Carpintaria, Manutenção), aberto', 'BookClosedBrown_Ground': 'Livro de Habilidade Marrom (Carpintaria, Manutenção), fechado'}
 FORA_MODELO = re.compile(r'^(Magazine|SeedPacket|BookClosed|BookHand|BookOpen|Book$|DeadRat)', re.I)
 
 
@@ -51,6 +54,9 @@ def itens(media):
             if wm and ci: ROUPA.setdefault(wm.group(1), ci.group(1))
             if f in SO_CAT and cat not in SO_CAT[f]: continue
             if wm and cat not in FORA and not FORA_MODELO.match(wm.group(1)): out.setdefault(wm.group(1), (n, cat, nomes.get(n, n)))
+            for v, chao in ((wm.group(1) if wm else None, 1), *((x, 0) for x in lista(b, 'StaticModel'))):
+                if v in LIBERADOS and chao: out.setdefault(v, (n, cat, LIBERADOS[v] or nomes.get(n, n)))
+                elif v in LIBERADOS: mao.append((v, n, cat, wm.group(1) if wm else None, False, None))
             if cat in FORA: continue
             for v in lista(b, 'WorldStaticModelsByIndex'):   # variações do mesmo item no chão (carteiras, chaveiros, cereais)
                 if not FORA_MODELO.match(v): out.setdefault(v, (n, cat, nomes.get(n, n)))
@@ -65,7 +71,7 @@ def itens(media):
                 pi, pm = p.split()[:2]; out.setdefault(pm, (pi, 'WeaponPart', nomes.get(pi, pi) + ' (na arma)'))
     for v, n, cat, wm, arma, ci in mao:   # depois dos de chão: malha que já é o chão de algum item fica com o nome dele
         if v in out: continue
-        out[v] = (n, cat, nomes.get(n, n) + ' (na mão)')
+        out[v] = (n, cat, (LIBERADOS.get(v) or nomes.get(n, n)) + ' (na mão)')
         if wm: MAO[v] = wm
         if arma: ARMA.add(v)
         if ci: ROUPA.setdefault(v, ci)
@@ -104,6 +110,9 @@ def textura(media, tx, mesh, roupa=None):
             for c in re.findall(r'<(?:textureChoices|m_BaseTextures)>([^<]+)<', open(x, encoding='utf-8-sig', errors='ignore').read()):
                 p = os.path.join(media, 'textures', c.strip().replace(chr(92), '/') + '.png')
                 if os.path.exists(p): return p
+    # revisão 17/12 (Jose: tigela "textura errada"): model sem texture com malha fora de WorldItems/ (a da mão) usa o desenho da própria malha antes do do chão
+    proprio = os.path.join(media, 'textures', mesh + '.png')
+    if not tx and not mesh.lower().startswith('worlditems') and os.path.exists(proprio): return proprio
     for c in ([tx] if tx else []) + ['WorldItems/' + os.path.basename(mesh), os.path.basename(mesh), mesh]:
         for d in ('', 'WorldItems/'):
             p = os.path.join(media, 'textures', d, c + '.png') if d == '' else os.path.join(media, 'textures', c + '.png')

@@ -2,7 +2,7 @@
 
 Lições do teaser "Diário de sobrevivente" (v7 → final, 6 rodadas de ajuste). Ler antes de montar ou ajustar qualquer vídeo em 3D (câmera livre, 1ª pessoa, cinemático).
 **REGRA** = pedido do Jose. **POSSÍVEL REGRA** = aprendido nos ajustes; seguir, salvo pedido contrário.
-**Valem aqui também** (Bruno, 15/12), de `canal/qualidade-de-take.md`: luz que dirige o olhar (1), objeto apoiado pela base (2), ação com sentido lógico (3), **transição fluida entre ações (3a)** e os portões antes da prévia (6). No curta sem modal, a seção 4 vale para a legenda e os textos de tela.
+**Valem aqui também** (Bruno, 15/12): as regras de cena de `canal/regras-de-cena.md` (luz L, objetos O, personagem e transição P, continuidade N, corte G) e os portões de `canal/portoes.md`. No curta sem modal, a área T vale para a legenda e os textos de tela.
 
 ## 1. Imagem — REGRA (Jose)
 1. **Causa antes do efeito.** Sangue, detrito ou dano só depois do que o causou. Nada surge do nada.
@@ -35,7 +35,7 @@ Lições do teaser "Diário de sobrevivente" (v7 → final, 6 rodadas de ajuste)
 - **Conferir antes de renderizar:** quadros-chave no navegador (`window.__seek(t)`, `document.body.style.zoom=.3`). Render só da prévia; o final (1080×1920) uma única vez, no fim.
 - **Ação presa à palavra, medida na voz real.** A voz real (ElevenLabs) sai bem mais rápida que a provisória (Piper; ~20% mais curta), então tudo marcado em quadros fixos sai do lugar. Golpes, sons e gestos são marcados na palavra (`tools/palavras_tempo.py`, fala por fala); ao chegar a voz real, medir de novo e refazer as marcas antes do final. Modal em fração da fala (`at(k, f)`) se ajusta sozinho, mas conferir onde o ritmo muda.
 - **Quadro exato da cena no navegador:** início da cena k = `window.__CUTS[k] / 30` (a conta `OFF + T[k]` erra alguns quadros, o bastante para julgar errado um golpe). O navegador guarda o JS antigo: recarregar com `?v=N` e confirmar o código novo.
-- **Roteiro de dicas enxuto:** ~13 falas, 70–90 s, um fato forte por fala; fato secundário sai.
+- **Roteiro de dicas:** estrutura e duração em `canal/roteiro.md` (um fato forte por fala; fato secundário sai).
 - **Um lote de ajustes por rodada.** Jose manda todos os pontos juntos, com tempo (ex.: "00:06").
 - **Erro repetido = referência exata:** print ou tempo com o lado certo ("vira da direita para a esquerda").
 - **Branch nova sempre da `main`**, nunca de branch de episódio (sair da `bruno/ep38` gerou 13 conflitos fora do tema).

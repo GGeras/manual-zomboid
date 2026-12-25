@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation'
 import { comunidadeAtiva } from '@/config/publico'
 import { mudar, sairLocal, useConta } from '@/lib/comunidade/local'
 import { EscolherFoto } from './perfil-social'
+import { EscolherTags } from './escolher-tags'
+import { SeloDia1 } from './selo-dia1'
 
 const real = () => import('@/lib/comunidade/cliente-real')
 const CHAVE_PREVIA = 'mz-comunidade-v1'
@@ -43,7 +45,7 @@ export function MinhaConta({ usuario }: { usuario: string }) {
   }
 
   return (
-    <section aria-labelledby="conta-titulo" className="mt-6 rounded-2xl border border-borda bg-chao p-5">
+    <section id="conta" aria-labelledby="conta-titulo" className="mt-8 rounded-2xl border border-borda bg-chao p-5">
       <h2 id="conta-titulo" className="text-lg font-extrabold">Sua conta</h2>
       <div className="mt-4"><EscolherFoto /></div>
       <form onSubmit={salvar} className="mt-4 grid gap-3">
@@ -60,6 +62,7 @@ export function MinhaConta({ usuario }: { usuario: string }) {
           <p aria-live="polite" className="text-sm text-vivo">{msg}</p>
         </div>
       </form>
+      <EscolherTags usuario={usuario} />
       <details className="mt-6 rounded-xl border border-sangue/25 bg-sangue/[.03] p-4" open={apagando} onToggle={(e) => setApagando((e.target as HTMLDetailsElement).open)}>
         <summary className="cursor-pointer text-sm font-bold text-sangue">Apagar minha conta</summary>
         <p className="mt-2 text-sm text-osso-2">Apaga seu login, perfil, votos e avisos. Seus tópicos e respostas ficam, mas sem seu nome (“[conta apagada]”). Não tem volta.</p>
@@ -73,12 +76,12 @@ export function MinhaConta({ usuario }: { usuario: string }) {
 }
 
 /** Selos do perfil (site.md §4 v2) */
-export function Selos({ selos }: { selos: { id: string; nome: string; dica: string }[] }) {
+export function Selos({ selos }: { selos: { id: string; nome: string; dica: string; n?: number }[] }) {
   if (!selos.length) return null
   const COR: Record<string, string> = { sobrevivente: '#8FE04A', veterano: '#FFB020', resolveu: '#6FB7FF' }
   return (
     <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Selos">
-      {selos.map((s) => (
+      {selos.map((s) => s.id === 'dia1' ? <li key={s.id} className="flex"><SeloDia1 n={s.n} grande /></li> : (
         <li key={s.id} title={s.dica} className="rounded-md px-2 py-0.5 font-mono text-[.7rem] font-extrabold uppercase tracking-wide" style={{ color: COR[s.id], background: `${COR[s.id]}14`, boxShadow: `inset 0 0 0 1px ${COR[s.id]}40` }}>{s.nome}</li>
       ))}
     </ul>

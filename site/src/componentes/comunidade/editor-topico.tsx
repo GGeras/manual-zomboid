@@ -23,6 +23,7 @@ export function EditorTopico({ categoriaInicial, episodioInicial, episodios }: {
   const conta = useConta()
   const jaPostou = useLocal((e) => e.topicos.length > 0, false)
   const [categoria, setCategoria] = useState(CATEGORIAS.some((c) => c.slug === categoriaInicial) ? categoriaInicial! : '')
+  const escolhida = CATEGORIAS.find((c) => c.slug === categoria)
   const [titulo, setTitulo] = useState('')
   const [corpo, setCorpo] = useState('')
   const [imagens, setImagens] = useState<ImagemPronta[]>([])
@@ -31,6 +32,7 @@ export function EditorTopico({ categoriaInicial, episodioInicial, episodios }: {
   const [episodio, setEpisodio] = useState(episodioInicial ?? '')
   const [erro, setErro] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
+  const [retido, setRetido] = useState(false) // foi para a revisão: não deixa publicar de novo (duplicaria)
   const [entrar, setEntrar] = useState(false)
   const [usuario, setUsuario] = useState('')
   const precisaUsuario = Boolean(conta && !conta.usuario) // modo real: o nome é pedido uma vez, no 1º post
@@ -92,6 +94,12 @@ export function EditorTopico({ categoriaInicial, episodioInicial, episodios }: {
         }
         setProgresso('Publicando…')
         id = await real.criarTopico({ ...campos, imagens: subidas })
+        // retido pelo filtro: a página do tópico ainda não existe para ninguém (dava 404); avisa e fica aqui
+        if (await real.emRevisao('topicos', id).catch(() => false)) {
+          apagarRascunho(RASCUNHO)
+          setEnviando(false); setProgresso(null); setRetido(true); setErro(real.AVISO_REVISAO)
+          return
+        }
       } else {
         id = novoId()
         const t: Topico = { id, autor: conta, ...campos, imagens: imagens.map((i) => ({ url: i.previa, alt: i.alt.trim(), w: i.w, h: i.h })), votos: 1, comentarios: 0, fixado: false, travado: false, resolvido: false, criadoEm: new Date().toISOString(), editadoEm: null }
@@ -109,15 +117,18 @@ export function EditorTopico({ categoriaInicial, episodioInicial, episodios }: {
     <form ref={formRef} onSubmit={publicar} noValidate className="grid gap-6">
       <fieldset aria-invalid={invalido === 'categoria' || undefined} aria-describedby={invalido === 'categoria' ? 'editor-erro' : undefined}>
         <legend className="mb-3 text-sm font-bold">Categoria <span className="text-sangue">*</span></legend>
-        <div className="flex flex-wrap gap-2">
+        {/* celular: grade de 2 colunas com nome curto (alvo grande, sem 5 linhas de pílulas); tela larga: pílulas */}
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           {CATEGORIAS.map((c) => (
-            <label key={c.slug} className={cx('flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-3 py-2 text-sm font-semibold sm:min-h-0 transition-all has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-alerta', categoria === c.slug ? 'text-noite' : 'border-white/12 text-osso-2 hover:border-white/30')}
+            <label key={c.slug} className={cx('flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border px-2.5 py-2 text-sm font-semibold transition-all active:scale-[.97] sm:min-h-0 sm:rounded-full sm:px-3 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-alerta', categoria === c.slug ? 'text-noite' : 'border-white/12 bg-white/[.02] text-osso-2 hover:border-white/30')}
               style={categoria === c.slug ? { background: c.cor, borderColor: c.cor } : undefined}>
               <input type="radio" name="categoria" value={c.slug} checked={categoria === c.slug} onChange={() => { setCategoria(c.slug); if (invalido === 'categoria') setInvalido(null) }} className="sr-only" />
-              <Jogo nome={c.icone} tamanho={16} className="size-4" />{c.nome}
+              <span className="grid size-7 shrink-0 place-items-center rounded-lg sm:size-auto sm:bg-transparent" style={categoria === c.slug ? undefined : { background: `${c.cor}1f` }}><Jogo nome={c.icone} tamanho={16} className="size-4" /></span>
+              <span className="min-w-0 truncate sm:hidden">{c.curto}</span><span className="hidden sm:inline">{c.nome}</span>
             </label>
           ))}
         </div>
+        {escolhida && <p className="mt-2.5 text-sm text-osso-2"><span className="font-semibold" style={{ color: escolhida.cor }}>{escolhida.nome}:</span> {escolhida.descricao}</p>}
       </fieldset>
 
       <div>
@@ -165,13 +176,17 @@ export function EditorTopico({ categoriaInicial, episodioInicial, episodios }: {
         </label>
       )}
       <div role="alert">{erro && <p id="editor-erro" className="rounded-lg border border-sangue/30 bg-sangue/[.07] p-3 text-sm text-sangue">{erro}</p>}</div>
-      <div className="flex flex-wrap items-center gap-3 border-t border-white/[.07] pt-5">
-        <button className="botao botao-sangue !min-h-12 !px-7 text-base" disabled={enviando}>{enviando ? (progresso ?? 'Publicando…') : 'Publicar'}</button>
-        <span className="text-sm text-apagado">{conta ? <>Postando como <strong className="text-osso-2">{conta.usuario}</strong></> : 'Você entra ou cria sua conta na hora de publicar.'}</span>
+      {/* celular: barra de publicar presa embaixo (acima da barra de navegação; com o teclado aberto ela some e esta desce) */}
+      <div style={{ bottom: 'calc(var(--nav-inferior, 0px) + env(safe-area-inset-bottom))' }}
+        className="sticky z-30 -mx-4 -mb-8 flex items-center gap-3 border-t border-white/[.07] bg-[#0e0e10]/92 px-4 py-3 backdrop-blur-md sm:static sm:mx-0 sm:mb-0 sm:bg-transparent sm:px-0 sm:pb-0 sm:pt-5 sm:backdrop-blur-none">
+        <div className="min-w-0 flex-1 text-xs text-apagado sm:order-last sm:flex sm:flex-wrap sm:items-center sm:gap-x-3 sm:text-sm">
+          <p className="truncate">{conta ? <>Postando como <strong className="text-osso-2">{conta.usuario}</strong></> : <><span className="sm:hidden">Você entra ao publicar.</span><span className="hidden sm:inline">Você entra ou cria sua conta na hora de publicar.</span></>}</p>
+          <p aria-live="polite" className="mt-0.5 truncate sm:ml-auto sm:mt-0 sm:text-xs">
+            {voltou ? <>Seu rascunho voltou. <button type="button" onClick={descartar} className="underline hover:text-osso">Descartar</button></> : salvoEm ? <>Rascunho salvo<span className="hidden sm:inline"> neste navegador</span>{imagens.length ? ' (sem as imagens)' : ''}</> : ''}
+          </p>
+        </div>
+        <button className="botao botao-sangue !min-h-12 shrink-0 !px-6 text-base sm:!px-7" disabled={enviando || retido}>{enviando ? (progresso ?? 'Publicando…') : retido ? 'Em revisão' : 'Publicar'}</button>
         <span className="sr-only" aria-live="polite">{progresso ?? ''}</span>
-        <span aria-live="polite" className="ml-auto text-xs text-apagado">
-          {voltou ? <>Seu rascunho voltou. <button type="button" onClick={descartar} className="underline hover:text-osso">Descartar</button></> : salvoEm ? `Rascunho salvo neste navegador${imagens.length ? ' (sem as imagens)' : ''}` : ''}
-        </span>
       </div>
       {entrar && <EntrarModal fechar={() => setEntrar(false)} aoEntrar={() => setPublicarDepois(true)} motivo="Seu texto fica guardado. Entre ou crie sua conta para publicar." />}
     </form>

@@ -252,6 +252,89 @@ GRUPOS.append(dict(nome="DESPENSA", cor="#E8C547", fundo=("#120e03", "#3a300c"),
     dict(ep="47", l1="ABATE 0", l2="SÓ CORTE RUIM", slot=1, ordem=1, res=[(30, 1370, 1050, 1530)],
          els=[("ic", "Item_CowBlack_Dead", 170, -8, "tl", None), ("ic", "Item_Chicken_HenBrown_Dead", 150, 10, "tr", None),
               ("chip", "25 × 7 XP", 96, 6, "br", None)]),
+    # EP48 Sementes (esquerda, 3º publicado). Gancho = 1ª fala (sem-pacote): bem usado, o pacote nunca acaba; chip = a conta que fecha o ciclo (sem-paga)
+    dict(ep="48", l1="1 PACOTE", l2="NUNCA ACABA", slot=0, ordem=2, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_Seeds_Lettuce", 170, -6, "tl", None), ("ic", "Item_Cabbage", 150, 10, "tr", None),
+              ("chip", "5 → 5", 96, 6, "br", None)]),
+]))
+# EP49–51: DETALHE, as regras escondidas (pesca na chuva, couro no frio, curativo sujo; proposta do Bruno 15/12, aguarda ok do Jose). EP49 Pesca na chuva: direita (1º publicado)
+GRUPOS.append(dict(nome="DETALHE", cor="#5CC6E8", fundo=("#03101a", "#0b3048"), eps=[
+    # Gancho = 1ª fala (pesca-chance): chuva + anzol de verdade = morde sempre; chip = os dois multiplicadores (×1,2 ×1,2)
+    dict(ep="49", l1="CHUVA + ANZOL", l2="MORDE SEMPRE", fx="chuva", slot=2, ordem=0, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_FishHook", 150, -8, "tl", None), ("ic", "Item_bobber", 140, 10, "tr", None),
+              ("chip", "×1,2 ×1,2", 96, 6, "br", None)]),
+    # EP50 Couro no frio (centro, 2º publicado). Gancho = 1ª fala (cou-secar-prazo): a 0 °C não seca; suporte com couro (sprite do jogo) e chip = o cômodo aquecido
+    dict(ep="50", l1="COURO NA NEVE", l2="NUNCA SECA", slot=1, ordem=1, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Suporte_M", 290, -8, "tl", None), ("ic", "Status_TemperatureLow", 140, 10, "tr", None),
+              ("chip", "CASA 22 °C", 96, 6, "br", None)]),
+    # EP51 (esquerda, 3º): virada do roteiro (não arranque) + selo da regra esterilizado = risco zero
+    dict(ep="51", l1="NÃO ARRANQUE", l2="CURATIVO SUJO", fx="chuva", slot=0, ordem=2, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_BandageDirty", 160, -8, "tl", None), ("ic", "Item_Pot", 140, 10, "tr", None),
+              ("chip", "RISCO 0", 96, 6, "br", None)]),
+]))
+# EP52–54: CAÇA (proposta do Bruno 16/12, aguarda ok do Jose). EP52 Armadilha: direita (1º publicado). Gancho = 1ª fala (arm-longe); chip = arm-distancia
+GRUPOS.append(dict(nome="CAÇA", cor="#FF6F61", fundo=("#160806", "#3c140e"), eps=[
+    dict(ep="52", l1="PERTO DE CASA", l2="NÃO PEGA", slot=2, ordem=0, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_TrapBox", 170, -8, "tl", None), ("ic", "Item_Carrots", 150, 10, "tr", None),
+              ("chip", "80 QUADRADOS", 76, 6, "br", None)]),
+    # EP53 Batata: centro. Gancho = 1ª fala (bat-colheita); chip = o melhor mês (bat-meses)
+    dict(ep="53", l1="UMA BATATA", l2="VIRA ATÉ 9", slot=1, ordem=1, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_Potato", 170, -8, "tl", None), ("ic", "Item_HandShovel", 150, 10, "tr", None),
+              ("chip", "\u00a0MARÇO\u00a0", 76, 6, "br", None)]),
+    # EP54 (esquerda, 3º): virada do roteiro (barr-tabuas-soma × barr-resistencia); chip = os dois valores
+    dict(ep="54", l1="4 TÁBUAS", l2="MAIS QUE BARRA", slot=0, ordem=2, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_Plank", 170, -8, "tl", None), ("ic", "Item_MetalBar", 150, 10, "tr", None),
+              ("chip", "4.000", 90, -6, "bl", None)]),
+]))
+# EP55–57: PRAZO (proposta 17/12, aguarda ok). EP55 Abate: direita (1º publicado). Gancho = 1ª fala (aba-tempo-metade); chip = as 26 horas
+GRUPOS.append(dict(nome="PRAZO", cor="#E86BB5", fundo=("#160611", "#3b1030"), eps=[
+    dict(ep="55", l1="DEIXOU PRA AMANHÃ?", l2="METADE SUMIU", slot=2, ordem=0, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_Pocketwatch", 160, -8, "tl", None), ("ic", "Item_DeerMale_Dead", 160, 10, "tr", None),
+              ("chip", "26 HORAS", 96, 6, "br", None)]),
+    dict(ep="56", l1="PODRE VIRA", l2="MINHOCA", slot=1, ordem=1, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_TomatoRotten", 160, -8, "tl", None), ("ic", "Item_Worm", 160, 10, "tr", None),
+              ("chip", "2 MINHOCAS", 90, 6, "br", None)]),
+    dict(ep="57", l1="A ISCA SOME", l2="SEM BICHO NENHUM", slot=0, ordem=2, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_TrapSnare", 160, -8, "tl", None), ("ic", "Item_Carrots", 160, 10, "tr", None),
+              ("chip", "7 EM 10", 96, 6, "br", None)]),
+]))
+# EP58–60: PACIÊNCIA (proposta do Bruno; aguarda ok do Jose): ler, criar e pescar = esperar. Motivo: barra de progresso de ação do jogo
+# enchendo da direita (EP58, 1º publicado) para a esquerda. EP58 Livro: direita; EP59 Cercado: centro; EP60 Peixe: esquerda
+GRUPOS.append(dict(nome="PACIÊNCIA", cor="#8EC5FF", fundo=("#060d18", "#12294a"), eps=[
+    dict(ep="58", l1="30% LIDO", l2="BÔNUS ZERO", slot=2, ordem=0, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_Book8", 160, -8, "tl", None), ("ic", "Item_Hammer", 160, 10, "tr", None),
+              ("chip", "LIGA EM 40%", 90, 6, "br", None)]),
+    # EP59 Cercado: centro. Gancho = 1ª fala (anim-cercado-lento); chip = o mínimo da vaca (anim-vaca-vida); fita métrica = medir o cercado
+    dict(ep="59", l1="CERCADO PEQUENO", l2="8× MAIS DEVAGAR", slot=1, ordem=1, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_MeasuringTape", 150, -8, "tl", None), ("ic", "Item_CowSpotted_Calf", 160, 10, "tr", None),
+              ("chip", "VACA 80", 96, 6, "br", None)]),
+    # EP60 Peixe: esquerda. Gancho = 1ª fala (xp-pesca: robalo de 30 cm = 60 de XP; xp-bonus-inicial: sem bônus ×0,25 = 15); chip = o selo da
+    # virada do roteiro (sem bônus de Pesca, a XP vale ¼); robalo e vara do jogo nos ícones; herói e chip inteiros acima da barra da linha-base (area/res), como na EP59
+    dict(ep="60", l1="VALIA 60 DE XP", l2="GANHOU SÓ 15", slot=0, ordem=2, area=(30, 600, 1050, 1268), res=[(30, 1370, 1050, 1530), (0, 1270, 1080, 1370)],
+         els=[("ic", "Item_FishBass", 160, -8, "tl", None), ("ic", "Item_FishingRod", 150, 10, "tr", None),
+              ("chip", "SEM BÔNUS ×¼", 84, 6, "br", None)]),
+]))
+# EP61–63: EVOLUÇÃO (proposta do Bruno; aguarda ok do Jose). Motivo: degraus de nível cada vez mais altos, da direita (EP61, 1º publicado) para a esquerda
+GRUPOS.append(dict(nome="EVOLUÇÃO", cor="#FFD166", fundo=("#141003", "#3d2f08"), eps=[
+    # EP61 Nível: direita. Gancho = virada do roteiro (perso-forca-aptidao-inicial, xp-fisico-ponto-partida); chip = o preço do nível seis (hab-xp-nivel)
+    dict(ep="61", l1="NÍVEL 5 NÃO", l2="É METADE", slot=2, ordem=0, area=(30, 600, 1050, 1235), res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_Axe", 160, -8, "tl", None), ("ic", "Item_DuffelBag_Green", 160, 10, "tr", None),
+              ("chip", "30.000 XP", 90, 6, "br", None)]),
+    # EP62 Exercício: centro. Gancho = virada do roteiro (exe-forca-por-folego); chip = a condição dela (mesmo fôlego gasto); ícones Haltere e fôlego (moodle do jogo)
+    dict(ep="62", l1="FLEXÃO GANHA", l2="DO HALTERE", slot=1, ordem=1, area=(30, 600, 1050, 1235), res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_Dumbbell", 160, -8, "tl", None), ("ic", "Status_DifficultyBreathing", 160, 10, "tr", None),
+              ("chip", "\u00a0MESMO FÔLEGO\u00a0", 76, 6, "br", None)]),
+    # EP63 Revista: esquerda. Gancho = virada do roteiro (rec-revista-mao: com a revista no inventário, a receita aprendida pede 1 nível a menos); chip = Ferraria 0 e já saem 10 pregos (rec-pregos)
+    dict(ep="63", l1="REVISTA VALE", l2="1 NÍVEL", slot=0, ordem=2, area=(30, 600, 1050, 1235), res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_MagazineBlacksmith1", 160, -8, "tl", None), ("ic", "Item_Nails", 160, 10, "tr", None),
+              ("chip", "0 → 10 PREGOS", 80, 6, "br", None)]),
+]))
+# EP64–66: COMIDA (proposta do Bruno; aguarda ok do Jose). Cogumelo, prato montado e comida estragando. Motivo: bolhas de panela subindo, mais cheias da direita (EP64) para a esquerda
+GRUPOS.append(dict(nome="COMIDA", cor="#C77DFF", fundo=("#0e0616", "#2c1247"), eps=[
+    # EP64 Cogumelo: direita. Gancho = 1ª fala (cog-veneno-chance: 4 em 10 no começo); chip = a virada (cog-tipos-iguais, cog-veneno-sorteio: o tipo não diz nada)
+    dict(ep="64", l1="4 EM CADA 10", l2="TÊM VENENO", slot=2, ordem=0, area=(30, 600, 1050, 1235), res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_MushroomGeneric1", 160, -8, "tl", None), ("ic", "Item_Magazine_Survival1", 160, 10, "tr", None),
+              ("chip", "OLHAR NÃO AJUDA", 76, 6, "br", None)]),
 ]))
 GRUPOS.append(dict(nome="TEASER", cor="#FF8A2A", fundo=("#0d0603", "#2e1407"), marca="DIÁRIO", eps=[
     # Teaser "Diário de sobrevivente" (10/12): capa avulsa, fora dos grupos de 3; no lugar do EP vai NOVO / 3D (anuncia os vídeos em 3D)
@@ -297,7 +380,7 @@ def layout(e, shrink=1.0):
     heads = dict(re.findall(r"(\w+):(\d+,\d+)", open(f"{D}/meta/{e['ep']}.txt").read()))
     heads = {k: tuple(map(int, v.split(","))) for k, v in heads.items()}
     # escala máxima do herói dentro da área livre, sem tocar EP/selo
-    x0, y0, x1, y1 = SAFE; hw0, hh0 = hero.size
+    x0, y0, x1, y1 = e.get("area", SAFE); hw0, hh0 = hero.size   # "area": herói inteiro dentro dela (ex.: acima da barra da linha-base)
     solid = np.asarray(hero.getchannel("A")) > 128
     best = None
     for sc in np.linspace(min((x1 - x0) / hw0, (y1 - y0) / hh0) * shrink, .1, 60):
@@ -512,6 +595,40 @@ def motivo(nome, cor):
                 P.append(f'<rect x="{x - q / 2:.0f}" y="{y:.0f}" width="{q}" height="{q}" rx="6" fill="{cor}" fill-opacity="{o * .3:.2f}" stroke="{cor}" stroke-width="3" opacity="{o:.2f}"/>')
                 if (k * 7 + r * 3) % 10 < 2 + 6 * t:
                     L(x - 20, y + 20, x + 20, y + q - 20, 5, o + .1); L(x + 20, y + 20, x - 20, y + q - 20, 5, o + .1)
+    elif nome == "DETALHE":        # gotas na água: anéis de onda na linha-base, mais e maiores da direita (EP49) para a esquerda (EP51)
+        L(0, 1337, W3, 1337, 5, .45)
+        for k in range(26):
+            t = k / 25; cx = W3 - 60 - k * (W3 - 120) / 25; cy = 1240 + 70 * ((k * .618) % 1)
+            for r in range(1 + int(3 * t) if t > .05 else 1):
+                rx = 40 + 34 * r + 30 * t; o = (.4 - .1 * r) * (.5 + .5 * t)
+                P.append(f'<ellipse cx="{cx:.0f}" cy="{cy:.0f}" rx="{rx:.0f}" ry="{rx * .28:.0f}" fill="none" stroke="{cor}" stroke-width="3" opacity="{max(.08, o):.2f}"/>')
+    elif nome == "CAÇA":           # rastro de pegadas na linha-base, atravessando a fileira; mais fortes da direita (EP52) para a esquerda
+        L(0, 1337, W3, 1337, 5, .45)
+        for k in range(34):
+            t = k / 33; cx = W3 - 50 - k * (W3 - 100) / 33; cy = 1180 + (45 if k % 2 else -45); o = .22 + .28 * t
+            for dx, dy, rx, ry in ((0, 14, 22, 18), (-24, -14, 8, 11), (-8, -26, 8, 11), (10, -26, 8, 11), (26, -14, 8, 11)):
+                P.append(f'<ellipse cx="{cx + dx:.0f}" cy="{cy + dy:.0f}" rx="{rx}" ry="{ry}" fill="{cor}" opacity="{o:.2f}" transform="rotate(-90 {cx:.0f} {cy:.0f})"/>')
+    elif nome == "PACIÊNCIA":      # barra de progresso de ação do jogo na linha-base: blocos acesos da direita (EP58) para a esquerda
+        L(0, 1337, W3, 1337, 5, .45)
+        for k in range(54):
+            x = W3 - 40 - k * (W3 - 80) / 53; o = .7 if k <= 20 else .3 if k <= 36 else .14
+            P.append(f'<rect x="{x - 22:.0f}" y="1286" width="44" height="34" rx="4" fill="{cor}" opacity="{o:.2f}"/>')
+    elif nome == "EVOLUÇÃO":       # degraus de nível: 10 por capa, cada vez mais altos da direita (EP61) para a esquerda
+        L(0, 1337, W3, 1337, 5, .45)
+        for k in range(30):
+            x = W3 - (k + 1) * (W3 / 30); h = 30 + 17 * k; o = .55 if k < 10 else .3 if k < 20 else .16
+            P.append(f'<rect x="{x + 6:.0f}" y="{1337 - h:.0f}" width="{W3 / 30 - 12:.0f}" height="{h:.0f}" fill="{cor}" opacity="{o:.2f}"/>')
+    elif nome == "COMIDA":         # bolhas de panela fervendo: sobem da linha-base, mais altas e cheias da direita (EP64) para a esquerda
+        L(0, 1337, W3, 1337, 5, .45)
+        for k in range(66):
+            t = k / 65; x = W3 - 40 - k * (W3 - 80) / 65; h = 60 + (k * 137 % 100) / 100 * (260 + 420 * t); rr = 10 + (k * 61 % 34); o = .16 + .26 * t if k > 21 else .3
+            P.append(f'<circle cx="{x:.0f}" cy="{1337 - h:.0f}" r="{rr}" fill="none" stroke="{cor}" stroke-width="6" opacity="{o:.2f}"/>')
+            P.append(f'<circle cx="{x - rr * .35:.0f}" cy="{1337 - h - rr * .35:.0f}" r="{rr * .22:.0f}" fill="{cor}" opacity="{o:.2f}"/>')
+    elif nome == "PRAZO":          # relógio: marcas de hora na linha-base, acendendo da direita (EP55) para a esquerda
+        L(0, 1337, W3, 1337, 5, .45)
+        for k in range(73):
+            x = W3 - 30 - k * (W3 - 60) / 72; grande = k % 6 == 0; o = .75 if k <= 26 else .28
+            L(x, 1337 - (90 if grande else 44), x, 1337, 9 if grande else 5, o)
     elif nome == "BASES":          # planta baixa: paredes de cômodos (linhas grossas), portas com arco e a escada, atravessando a capa
         for x1, y1, x2, y2 in ((40, 640, 1040, 640), (40, 640, 40, 1600), (1040, 640, 1040, 1600), (40, 1600, 1040, 1600),
                                (40, 1050, 420, 1050), (560, 1050, 1040, 1050), (420, 640, 420, 900), (700, 1050, 700, 1600)):
@@ -593,7 +710,7 @@ def row(g, gi, rep):
         rep += L["rel"]; slot = e.get("slot", len(g["eps"]) - 1 - i); x0 = slot * 1080
         left, top, w, hh = L["hero"]
         occ = np.zeros((H, W), bool); occ[top - 30:top + hh + 30, left:left + w] = True
-        for b in RES.values(): occ[b[1]:b[3], b[0]:b[2]] = True
+        for b in list(RES.values()) + e.get("res", []): occ[b[1]:b[3], b[0]:b[2]] = True   # quadradinhos também fora das caixas do episódio (barra)
         els = ""
         for el in L["els"]:
             st = f"left:{el['x']:.0f}px;top:{el['y']:.0f}px;width:{el['w']:.0f}px;height:{el['h']:.0f}px;transform:rotate({el['deg']}deg)"
@@ -609,7 +726,7 @@ def row(g, gi, rep):
             else: els += f'<div class="ab q" style="{st};font-size:{el["h"]:.0f}px">{el["name"]}</div>'
             rep.append(f"EP{e['ep']}: {el['name'] or el['kind']} ok (desvio {el['dist']} px da posição ideal)")
         occs[slot] = occ
-        s1 = fit_font(e["l1"], 960, 104, -.04); s2 = fit_font(e["l2"], 1000, 156, -.04)
+        s1 = fit_font(e["l1"], 960, 104, -.04); s2 = fit_font(e["l2"], 1000, 156, -.04); ac = 22 if re.search("[ÁÀÂÃÉÊÍÓÔÕÚ]", e["l2"]) and str(e["ep"]).isdigit() and int(e["ep"]) >= 63 else 0   # acento da linha 2 não encosta na linha 1 (EP63)
         body += f'''<div class="c" style="left:{x0}px;--c:{cor}">
   <div class="ab" style="left:90px;top:{top+hh/2-450:.0f}px;width:900px;height:900px;border-radius:50%;background:radial-gradient({cor}55,{cor}00 68%)"></div>
   {'<div class="ab chuva"></div>' if e.get('fx') == 'chuva' else ''}
@@ -617,7 +734,7 @@ def row(g, gi, rep):
   {els}
   <img class="ab" src="{URI(ICONE)}" style="left:56px;top:70px;width:130px">
   <div class="ab tt" style="left:0;right:0;top:300px;text-align:center;color:{BEGE};font-size:{s1}px;letter-spacing:-.04em;line-height:1;text-shadow:0 8px 0 #000">{e['l1']}</div>
-  <div class="ab tt" style="left:0;right:0;top:{300+s1+4}px;text-align:center;color:{cor};font-size:{s2}px;letter-spacing:-.04em;line-height:1;text-shadow:0 10px 0 #000">{e['l2']}</div>
+  <div class="ab tt" style="left:0;right:0;top:{300+s1+4+ac}px;text-align:center;color:{cor};font-size:{s2}px;letter-spacing:-.04em;line-height:1;text-shadow:0 10px 0 #000">{e['l2']}</div>
   <div class="ab" style="right:60px;top:1415px;text-align:right;line-height:.9">
      <div class="mono" style="color:{BEGE};font-size:34px;opacity:.85">{e.get('rotulo', 'EP')}</div>
      <div style="position:relative;font-size:150px;letter-spacing:-6px"><span style="position:absolute;right:-8px;top:8px;color:{cor};opacity:.55">{e.get('num', e['ep'])}</span><span style="position:relative;color:#111;paint-order:stroke fill;-webkit-text-stroke:10px {BEGE}">{e.get('num', e['ep'])}</span></div></div>

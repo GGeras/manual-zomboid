@@ -72,7 +72,7 @@ Ficam de fora: livros, revistas, tintas e maquiagem. Móveis do jogo (329 itens 
 | **Telas e ícones de interface** | 1539 arquivos em `media/ui` | 9 telas | réplica de tela sem print (regra 4) |
 | **Coleta** | `textures/Foraging` (55: ícones de busca, guia) | 0 | tela do modo de busca |
 | **Pedaços de sangue** | `media/gibs` (6) | 0 | efeito de golpe do jogo |
-| **Clima do jogo** | vento, tempestade, incêndio | 12 (sem os 3) | cena de clima e de fogo |
+| **Clima do jogo** | vento, tempestade, incêndio | 15 (os 3 entraram em 18/12) | cena de clima e de fogo |
 | **Vídeos das cidades** | 115 `.bik` em `media/videos` | 0 | só referência de lugar; conferir se dá para usar |
 | **Rádio e TV** | `media/radio/RadioData.xml` | 0 | é fato, não elemento: vai por `info-validada/`, não pelo catálogo |
 
@@ -91,6 +91,12 @@ Script e arquivos prontos, **sem conferência e sem ligação** (não aparecem n
 | Objetos avulsos, mapa dobrado, maquiagem | `add_avulsos.py`, `add_itens.py` (mudado) | `itens/Avulso.js`, `Appearance.js`, `Cartography.js` + lotes mexidos | conferir tamanho/eixo (`checar_itens.py`); armas na mão, IsoObject e veículos não confirmados |
 | Interface | `add_ui.py` | `assets/ui-jogo/<tela>` | inventário escrito; itens `tela.*` |
 | Música e sons | `add_musica.py`, `add_sons_lote.py`, `fsbbank.py` | `assets/musica-jogo`, `assets/sfx` | conferir duplicados; `som.*`/`musica.*` |
-| Clima: vento, tempestade, incêndio | `add_clima.py` | `assets/clima`, `extra/clima2.js` | conferir; ligar em `cenarios.js`, `IDS`, `catalogo.py` |
+| Clima: vento, tempestade, incêndio | `add_clima.py` | `assets/clima`, `extra/clima2.js` | ligado em 18/12 (catálogo, prévia, Sandbox, `cena.js`) |
+
+**18/12 (Bruno): ligadas à cena e à Sandbox** (campo `cena`, `cena.js`, figuras da Sandbox): zumbis por traje (409), marcas no corpo (192; o sangue na arma fica na arma) e cabelos e barbas do lote Cabelo (87). Falta só gerar e subir as figuras (`node pipeline/figuras.mjs --sem-clipes <ids>` e `python ../plataforma/scripts/sandbox_modelos.py`) e o Jose aprovar.
+
+**18/12 (Bruno): frentes 4-6** ligadas: varais de secagem (328), marcas de parede (240) e clarão/traçante (23, sobrevivente atirando). Ficam fora: 3 efeitos de tiro sem arma no jogo.
+
+**18/12 (Bruno): frentes 7-9.** Clima: `clima.vento`, `clima.tempestade` e `clima.incendio` (extra/clima2.js) no catálogo, na prévia e no clima da cena (Sandbox e `cena.js`). Texturas: a paleta da Sandbox relida das aprovadas (+14 chãos e +51 paredes do jogo; 46 texturas ganham `cena` piso/parede); telhados, molduras de janela, meio-fio, faixas e tapetes não fecham o ladrilho e ficam só como textura; as 13 folhas `cenario.sprites_*` são referência, não peça. Árvores em caixas nas 11 espécies (XL/XXL, `arvores3d.py`).
 
 Também falta: tirar as páginas `teste_*.html/js` depois de ligar cada frente; marcar as etapas em `buscar_todos.py`; mapas (pausado pelo Bruno).

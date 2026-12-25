@@ -4,7 +4,7 @@ import { quadro } from '@/lib/tierlist/placar'
 import type { Tierlist } from '@/lib/tierlist/tipos'
 import { cx } from '@/lib/util'
 import { Balao, Seta, Soco } from '../icones'
-import { IconeItem } from './quadro'
+import { IconeItem } from './item'
 
 /** Cartão de uma tierlist com o topo do placar ao vivo (S+, S, A): o que chama a pessoa para votar. */
 export function CartaoTierlist({ t, linhas, destaque = false }: { t: Tierlist; linhas: LinhaPlacar[]; destaque?: boolean }) {
@@ -26,7 +26,14 @@ export function CartaoTierlist({ t, linhas, destaque = false }: { t: Tierlist; l
             </span>
           </li>
         ))}
-        {topo.length === 0 && <li className="rounded-lg bg-black/25 p-4 text-center text-sm text-apagado">Ninguém votou ainda. Abra a votação.</li>}
+        {topo.length === 0 && (
+          <li className="rounded-lg bg-black/25 p-2.5">
+            <span className="flex flex-wrap gap-1">
+              {t.itens.filter((i) => i.icone).slice(0, 7).map((i) => <span key={i.id} title={i.nome} className="grid size-9 place-items-center rounded-md bg-chao-2"><IconeItem item={i} tamanho={34} /></span>)}
+            </span>
+            <span className="mt-2 block text-xs text-apagado">{t.itens.length} itens · ninguém votou ainda. Seja o primeiro.</span>
+          </li>
+        )}
       </ol>
       <div className="mt-auto flex items-center gap-3 pt-5 text-xs font-semibold text-apagado">
         <span className="tabular-nums">{t.votos.toLocaleString('pt-BR')} votos</span>

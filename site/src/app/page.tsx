@@ -1,25 +1,25 @@
 import { Abertura } from '@/componentes/landing/abertura'
 import { jsonParaScript } from '@/lib/seguranca'
-import { Olhos } from '@/componentes/landing/olhos'
 import { Atualizacoes, DiscordSecao, EmAlta, Guias, Shorts, Temas } from '@/componentes/landing/secoes'
 import type { ShortCartao, TemaCartao } from '@/componentes/landing/shorts-temas'
 import { TierlistsVitrine } from '@/componentes/tierlist/vitrine'
-import { Revelar } from '@/componentes/revelar'
+import { Palco3D } from '@/componentes/objetos3d/palco3d'
 import { SITE_URL, youtube } from '@/config/publico'
 import { comunidade } from '@/lib/comunidade/dados'
 import { tierlists } from '@/lib/tierlist/dados'
 import { dicasDosEpisodios, EPISODIOS, FATOS, guias, TEMAS } from '@/lib/conteudo'
 import { discordWidget, noticiasAprovadas, shortsRecentes } from '@/lib/externos'
 
-// Landing estática, refeita a cada build (e a cada hora quando houver cache de revalidação).
-export const revalidate = 3600
+// Lida na hora: o cache do OpenNext (static-assets, sem R2) é só leitura, então revalidate deixava Shorts, Em alta,
+// números e votos presos no último deploy. Com R2 ligado (configuracao.md §8) dá para voltar a revalidate.
+export const dynamic = 'force-dynamic'
 
 // os textos das dicas vêm só quando o modal abre (/dicas); aqui vai só o pedido e a contagem do selo "✓ n"
 const refDicas = (eps: string[], limite: number) => ({ eps, limite, total: dicasDosEpisodios(eps, limite).length })
 
 export default async function Inicio() {
   const [shorts, emAlta, numeros, widget, noticias, listas] = await Promise.all([
-    shortsRecentes(), comunidade.topicos({ ordem: 'quente', limite: 5 }), comunidade.contagem(), discordWidget(), noticiasAprovadas(), tierlists.oficiais(),
+    shortsRecentes(), comunidade.topicos({ ordem: 'quente', limite: 5, semShorts: true }), comunidade.contagem(), discordWidget(), noticiasAprovadas(), tierlists.oficiais(),
   ])
   const lista = guias()
   const temaDo = (nn: string | null) => (nn ? TEMAS.find((t) => t.eps.includes(nn)) : undefined)
@@ -53,8 +53,7 @@ export default async function Inicio() {
       <Guias guias={lista} />
       <DiscordSecao widget={widget} />
       <Atualizacoes noticias={noticias} />
-      <Revelar />
-      <Olhos />
+      <Palco3D />
     </>
   )
 }

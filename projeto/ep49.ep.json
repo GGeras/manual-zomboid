@@ -4,6 +4,22 @@
  "nome": "Pesca na chuva",
  "vo": "audio/n49.mp3",
  "vo_db": 1.5,
+ "pausas": [
+  1.0,
+  0.75,
+  1.15,
+  0.75,
+  0.75,
+  0.75,
+  1.15,
+  0.75,
+  1.15,
+  0.75,
+  1.15,
+  0.9,
+  0.6
+ ],
+ "_pausas": "segundos de silêncio depois de cada fala na voz provisória (tts_rascunho.py); 1,15 s = fim de um bloco (chance · espera · o que apaga · distância), 0,75 s dentro do bloco. Voz real: o roteiro tem um parágrafo por bloco (pausa maior no ElevenLabs)",
  "musica": "what_was_lost",
  "musica_lufs": -33,
  "_musicas": "calmo: where_is_everyone, what_was_lost, they_were_once_here, alone, low, long_ambient | tenso: the_zombie_threat, wwl_tense, the_inevitable | acao: chase, run, the_horde | trabalho: barricading, work_fast | triste: saying_goodbye, piano",
@@ -17,11 +33,11 @@
    -22,
    {
     "ate": {
-     "f": 5,
-     "dt": 2.7
+     "f": 12,
+     "dt": 2.6
     },
     "fin": 0.3,
-    "fout": 0.6
+    "fout": 0.8
    }
   ],
   [
@@ -30,15 +46,103 @@
     "f": 0,
     "dt": 0
    },
+   -25,
+   {
+    "ate": {
+     "f": 12,
+     "dt": 2.6
+    },
+    "fin": 0.3,
+    "fout": 0.8
+   }
+  ],
+  [
+   "ambientOutsideWindyDay",
+   {
+    "f": 7,
+    "dt": 0.2
+   },
    -24,
    {
     "ate": {
-     "f": 5,
-     "dt": 2.7
+     "f": 9,
+     "dt": 0.3
     },
-    "fin": 0.3,
-    "fout": 0.6
+    "fin": 0.8,
+    "fout": 0.8
    }
+  ],
+  [
+   "waterSplash",
+   {
+    "f": 0,
+    "dt": 3.83
+   },
+   -17
+  ],
+  [
+   "waterSplash",
+   {
+    "f": 1,
+    "dt": 2.41
+   },
+   -19
+  ],
+  [
+   "waterSplash",
+   {
+    "f": 3,
+    "dt": 3.61
+   },
+   -17
+  ],
+  [
+   "waterSplash",
+   {
+    "f": 4,
+    "dt": 4.17
+   },
+   -17
+  ],
+  [
+   "waterSplash",
+   {
+    "f": 6,
+    "dt": 4.64
+   },
+   -17
+  ],
+  [
+   "fishingline",
+   {
+    "f": 9,
+    "dt": 5.09
+   },
+   -16
+  ],
+  [
+   "waterSplash",
+   {
+    "f": 9,
+    "dt": 5.69
+   },
+   -18
+  ],
+  [
+   "waterSplash",
+   {
+    "f": 11,
+    "dt": 3.98
+   },
+   -16
+  ],
+  [
+   "getFish",
+   {
+    "f": 11,
+    "dt": 4.48
+   },
+   -18
   ]
  ],
  "_sfx": "[\"nome do arquivo sem extensao\", tempo, volume em dB, {trim:[ini,fim], ate: tempo (loop), fin, fout}] - nomes no indice de sons",
@@ -49,46 +153,54 @@
   "tint": "rgba(0,0,0,.15)",
   "linhas": [
    [
-    "CHUVA SALVA",
+    "CHUVA + ANZOL",
     "osso"
    ],
    [
-    "O DIA",
+    "MORDE",
     "osso"
    ],
    [
-    "FRESCO",
+    "SEMPRE",
     "verde"
    ]
   ],
   "gancho": {
    "tipo": "selo",
-   "texto": "DIA BOM: NADA",
+   "texto": "NEBLINA APAGA",
    "cor": "#e0263f"
   }
  },
  "_capa": "gancho.tipo: selo {texto, cor} | pcts {itens:[[texto,cor]], legenda} | seq {itens:[[texto,cor]]} ; ondas: true desenha ondas de som ; cores: vermelho verde amarelo osso",
  "post": {
-  "titulo": "Pescar na chuva vale a pena? (Project Zomboid B42)",
-  "gancho": "Pescar na chuva num dia bom não adianta nada.",
+  "titulo": "Chuva + anzol = o peixe morde sempre (Project Zomboid B42)",
+  "gancho": "Num dia bom de chuva, com anzol de verdade, toda tentativa vira mordida. Mas um clima apaga esse bônus.",
   "pontos": [
-   "A espera até o peixe morder tem um piso",
-   "No dia bom a espera já está no piso: a chuva não muda nada",
-   "De 0 a 14 °C a espera aumenta, e a chuva traz de volta ao piso",
-   "Abaixo de zero, a chuva sozinha não muda nada"
+   "A cada tentativa o jogo sorteia a mordida: 80% de base",
+   "Anzol de verdade ×1,2 e chuva ×1,2: passa de 100%, morde sempre",
+   "A espera tem mínimo; de 0 a 14 °C ela aumenta e a chuva (ou o amanhecer/fim de tarde) traz de volta",
+   "Neblina ou vento forte: a chuva não conta e a chance cai",
+   "A janela de pesca só mostra neblina com Pesca 6 e vento com Pesca 8",
+   "Boia a menos de 3 quadrados: espera ×3; perto da margem: ×2 e peixe menor"
   ],
-  "pergunta": "Você pesca na chuva?",
+  "pergunta": "Você pesca na chuva ou fica em casa?",
   "tags": [
    "pzdicas",
    "projectzomboidbr",
    "dicasdejogos",
    "survivalgame"
-  ]
+  ],
+  "sem_sufixo": true
  },
- "roteiro": "Pescar na chuva num dia bom não adianta nada. A espera até o peixe morder tem um piso, e o dia bom já está nele. Mas de zero a catorze graus a espera aumenta, e a chuva traz de volta ao piso. Abaixo de zero, a chuva sozinha não muda nada. Dia fresco e chovendo? Vai pescar. Manda pra quem guarda a vara quando chove.",
+ "roteiro": "Num dia bom de chuva, com anzol de verdade, toda tentativa vira mordida. Mas um clima apaga esse bônus.\n\nCom a boia na água, o jogo espera um tempo e sorteia a mordida. A chance começa em oitenta por cento. Anzol de verdade multiplica por um vírgula dois. A chuva, por mais um vírgula dois. Passou de cem: morde sempre.\n\nE a espera tem um mínimo. De quinze a vinte e nove graus, você já está nele. Mas de zero a catorze graus a espera aumenta, e a chuva traz ela de volta ao mínimo. Amanhecer e fim de tarde valem o mesmo que a chuva: das quatro às sete, e das dezoito às vinte e uma. E os dois somam. Entre zero e menos dez graus, só a chuva não encurta a espera. Chuva no amanhecer, sim.\n\nAgora o que apaga tudo: com neblina ou vento forte, a chuva não conta, e a chance de morder cai. E a janela de pesca só mostra a neblina a partir de Pesca seis. O vento, só com Pesca oito.\n\nPor fim, distância. Boia a menos de três quadrados de você deixa cada nova espera três vezes maior. E perto da margem, a espera dobra e vem mais peixe pequeno. Pesca longe da beira.\n\nResumindo: chuva sem neblina nem vento, anzol de verdade e boia longe. Vai pescar.\n\nManda pra quem guarda a vara quando chove.",
  "fatos": [
+  "pesca-chance",
+  "pesca-anzol",
   "pesca-espera",
   "pesca-temperatura",
-  "pesca-hora-clima"
+  "pesca-hora-clima",
+  "pesca-janela",
+  "pesca-perto",
+  "pesca-margem"
  ]
 }

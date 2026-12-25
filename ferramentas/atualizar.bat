@@ -33,5 +33,5 @@ echo [git] Branch do EP%NN%: !BR!
 git switch "!BR!" || (echo ERRO ao trocar para !BR!.& exit /b 1)
 git pull --ff-only || (echo ERRO no git pull ^(a branch local divergiu da remota^). Chame o Claude com a saida acima.& exit /b 1)
 git lfs pull || (echo ERRO no git lfs pull.& exit /b 1)
-for /f "delims=" %%C in ('git log -1 --format^=%%h %%s') do echo [git] Versao: %%C
+for /f "delims=" %%C in ('git log -1 "--format=%%h %%s"') do echo [git] Versao: %%C
 exit /b 0

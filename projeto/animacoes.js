@@ -6,7 +6,14 @@ import { pose, light, Z, S, PZ, U, THREE, prop, hemi, sun, scene, livre, camP, c
 const { clamp, lerp, easeOut } = U;
 
 // nome, onde ver (ep, cena, trecho em fração da cena; cena -1 = a abertura antes da 1ª frase) e quando usar
+// ---------- apoio no chão (EP52): o ponto mais baixo da malha animada encosta no piso, a cada quadro ----------
+//   const apoia = apoiaNoChao([g1, g2]);  ... a cada quadro, depois de animar: apoia()
+export function apoiaNoChao(grupos) { const L = grupos.filter(Boolean), p = new THREE.Vector3();
+  return () => L.forEach(g => { g.updateMatrixWorld(true); let y = Infinity;
+    g.traverse(m => { if (!m.isMesh) return; const P = m.geometry.attributes.position; for (let i = 0; i < P.count; i++) { p.fromBufferAttribute(P, i); if (m.isSkinnedMesh) m.applyBoneTransform(i, p); y = Math.min(y, p.applyMatrix4(m.matrixWorld).y); } });
+    if (y < Infinity) g.position.y -= y; }); }
 export const ANIMACOES = {
+  apoiaNoChao: { nome: 'Bicho apoiado no chão: o ponto mais baixo da malha animada encosta no piso (rato não afunda)', ep: '52', cena: 7, uso: 'animais com clipe de repouso em qualquer cenário' },
   aberturaZumbi: { nome: 'Abertura antiga do canal (até o EP45), fluida: zumbi no vermelho avança na câmera', ep: '33', cena: -1, uso: 'primeiro segundo de todo vídeo (mesmo take, nunca com o cenário do episódio)' },
   aberturaFogueira: { nome: 'Abertura padrão do canal desde 14/12 (v14, decisão do Bruno) "Noite na mata": 2 s de ambientação no acampamento vivo (geral com mata, lago e lua + fogo; bichos do jogo, vento, faíscas, fumaça, vaga-lumes, zumbis na neblina) e o manual que fecha e abre no episódio', ep: '46', cena: -1, uso: 'abertura dos vídeos de dicas, sem som de susto: await prepararAbertura(); window.EP.abertura = aberturaFogueira; OFF: 2.0 no cfg' },
   moscas: { nome: 'Moscas em volta de cadáveres', ep: '33', cena: 4, uso: 'perigo de cadáveres (cad-moscas)' },
@@ -47,6 +54,8 @@ export function aberturaZumbi(f, dur, ctx) {
 // (a duração vem do OFF; o som assets/base/abertura-fogueira.wav, de pipeline/abertura_som.py, é montado para 2,0 s).
 let _AB = null;
 const AB0 = 900, AB_CORTE = .54, AB_FECHA = 10, AB_ABRE = 15;   // canto do mundo do acampamento; cortes (fração); quadros do manual fechando / abrindo
+// AB_ABRE = fim da transição: o ep-core.js segura título e modais até __INTRO + 15 quadros (window.__TRANS_END); mudou aqui, muda lá (EP.transicao)
+// e o portão pipeline/tela.mjs reprova título/modal visível com a capa (#abManual) na tela.
 const _R = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };   // sorteio fixo por índice: cada partícula tem o seu ritmo
 export async function prepararAbertura() {
   if (_AB) return; const [CE, TL, ST, CN, CEU] = await Promise.all([import('./cena.js'), import('./tiles.js'), import('./sets.js'), import('./cenarios.js'), import('./ceu.js')]);
@@ -81,9 +90,9 @@ export async function prepararAbertura() {
     ['objeto.huntingrifle', 21.5, 12.9, { giro: [0, 90, 0] }], ['objeto.deerstag_skull', 23.9, 12.9],
     // a mata fecha em volta e a estrada abandonada passa ao fundo
     ['veiculo.car_pickupburnt', 10.4, 26.2, { w: 2, d: 5, rot: 1, giro: [0, 14, 0] }], ['veiculo.car_smallcar_burnt', 26.8, 26.4, { w: 2, d: 5, giro: [0, -20, 0] }],
-    ['vegetacao.arvore_virginiapine', 15.2, 25.6], ['vegetacao.arvore_canadianhemlock', 17.6, 28.2], ['vegetacao.arvore_americanholly', 11.6, 23.4],
-    ['vegetacao.arvore_riverbirch', 25.2, 19.4], ['vegetacao.arvore_virginiapine', 19.4, 11.2], ['vegetacao.arvore_canadianhemlock', 11.6, 12.6], ['vegetacao.arvore_dogwood', 25.0, 12.0],
-    ['vegetacao.arvore_virginiapine', 20.6, 13.0], ['vegetacao.arvore_canadianhemlock', 23.9, 8.6], ['vegetacao.arvore_virginiapine', 17.4, 9.4], ['vegetacao.arvore_redmaple', 21.6, 7.4],
+    ['vegetacao.arvore_virginiapine_normal', 15.2, 25.6], ['vegetacao.arvore_canadianhemlock_normal', 17.6, 28.2], ['vegetacao.arvore_americanholly_xl', 11.6, 23.4],
+    ['vegetacao.arvore_riverbirch_normal', 25.2, 19.4], ['vegetacao.arvore_virginiapine_normal', 19.4, 11.2], ['vegetacao.arvore_canadianhemlock_normal', 11.6, 12.6], ['vegetacao.arvore_dogwood_normal', 25.0, 12.0],
+    ['vegetacao.arvore_virginiapine_normal', 20.6, 13.0], ['vegetacao.arvore_canadianhemlock_normal', 23.9, 8.6], ['vegetacao.arvore_virginiapine_normal', 17.4, 9.4], ['vegetacao.arvore_redmaple_xl', 21.6, 7.4],
     ['objeto.ARBUSTO', 16.6, 24.4], ['objeto.ARBUSTO', 23.4, 24.8], ['objeto.ARBUSTO', 11.8, 17.4], ['objeto.ARBUSTO', 24.6, 13.4], ['objeto.ARBUSTO', 18.2, 11.6], ['objeto.ARBUSTO', 25.2, 22.6]].forEach(a => obj(...a));
   for (let i = 0; i < 34; i++) { const lado = i % 4, t = _R(i + 60), e = _R(i + 61) * 1.1;   // capim solto nas bordas da clareira (x 11–24, z 12–23), não no meio
     const [x, z] = lado === 0 ? [11 + t * 13, 23.2 + e] : lado === 1 ? [24 + e, 13 + t * 10] : lado === 2 ? [19 + t * 5.5, 11.4 + e] : [19.5 + t * 4.5, 23.2 + e * 1.6];
@@ -94,7 +103,7 @@ export async function prepararAbertura() {
   const CHAO = ['stone', 'flatstone', 'mushroomgeneric1', 'mushroomgeneric3', 'mushroomgeneric5', 'mushroomsbutton', 'largebranch', 'largebranch_broken', 'twigs', 'woodenstick_broken', 'pinecone', 'stone', 'twigs', 'acorn_ground'];
   for (let i = 0; i < 70; i++) { const x = 9 + _R(i + 200) * 18, z = 8 + _R(i + 201) * 21, miolo = x > 13 && x < 22.5 && z > 13.5 && z < 22.2, perto = Math.hypot(x - 19.6, z - 20.6) < 1.6 || Math.hypot(x - 19.6, z - 22.6) < 1.1;
     if (perto || (miolo && _R(i + 202) < .8)) continue; obj('objeto.' + CHAO[i % CHAO.length], x, z, { giro: [0, Math.round(_R(i + 203) * 360), 0] }); }
-  const mapa = await CE.montarSandbox(cena, cat, { x: AB0, z: AB0 }), C = mapa.C;
+  const mapa = await CE.montarSandbox(cena, cat, { x: AB0, z: AB0 }), C = mapa.C; C.semConferir = true; C.abertura = true;   // abertura aprovada (14/12): a direção dos sprites dela não volta em cada inspeção
   // capim baixo, médio e alto, plantas rasteiras, pedras e folhas caídas (sprites do jogo, cenarios.js enfeita) e a mata fechando em volta (borda)
   const clareira = (i, j) => i > 11.5 && i < 23.8 && j > 12.3 && j < 23.2, abrigo = (i, j) => i > 12 && i < 18.6 && j > 13.2 && j < 18.4;
   CN.enfeita(C, [6, 5.5, 31, 32], { n: 300, seed: 11, folhas: 70, livre: (i, j) => clareira(i, j) || j < 5 || (i > 20.9 && i < 22.5 && j > 23 && j < 27) });
@@ -114,7 +123,7 @@ export async function prepararAbertura() {
   // camada de cinema (só na abertura): vinheta + a capa do MANUAL (couro com o emblema do canal), desenhada num canvas que queima
   const main = document.getElementById('main'), div = (css, pai = main) => { const d = document.createElement('div'); d.style.cssText = css; pai.appendChild(d); return d; };
   const vin = div('position:absolute;inset:0;pointer-events:none;z-index:30;display:none;background:radial-gradient(82% 64% at 50% 50%,rgba(0,0,0,0) 58%,rgba(0,0,0,.5) 100%)');
-  const man = div('position:absolute;inset:0;pointer-events:none;z-index:60;display:none;perspective:2600px;overflow:hidden');
+  const man = div('position:absolute;inset:0;pointer-events:none;z-index:60;display:none;perspective:2600px;overflow:hidden'); man.id = 'abManual';
 
 
   // v10 (Bruno: "transição simples/genérica, cara de ferramenta pronta"): a página do manual QUEIMA. Uma frente de brasa sai da fogueira e toma a
@@ -340,7 +349,7 @@ export function sentarNaBeirada(f, alvo, ry, altura) {
 
 // ---------- armadilhas do jogo (05/12, EP36): sprites constructedobjects_01, pares aberta/fechada de TrapDefinition.lua ----------
 export function armadilhaJogo(C, tipo, i, j) {
-  const [aberta, fechada] = { caixote: [2, 3], caixa: [4, 5], gaiola: [8, 9], gravetos: [13, 12], laco: [16, 17] }[tipo];
+  const [aberta, fechada] = { caixote: [3, 2], caixa: [4, 5], gaiola: [8, 9], gravetos: [13, 12], laco: [16, 17], ratoeira: [18, 19] }[tipo];
   const a = C.placa('constructedobjects_01_' + aberta, i, j), b = C.placa('constructedobjects_01_' + fechada, i, j), x = b.position.x;
   const t = { i, j, p: C.at(i, j), set(f = false) { a.visible = !f; b.visible = f; return t; }, off() { a.visible = b.visible = false; }, treme(k) { b.position.x = x + k; } };
   return t;
@@ -354,9 +363,9 @@ export function noChao(m, C, i, j, y = .3, k = 1) { const p = C.at(i, j); m.visi
 // ---------- bicho chegando aos pulinhos de (i0, j0) até (i1, j1) entre os momentos a e b (0..1 da cena); true = chegou ----------
 export const pulinho = (t, h = .22) => Math.abs(Math.sin(t * Math.PI)) * h;
 export function bichoVem(m, C, k, a, b, i0, j0, i1, j1) { if (k < a) { m.visible = false; return false; } const u = clamp((k - a) / (b - a)); noChao(m, C, lerp(i0, i1, u), lerp(j0, j1, u), .3 + (u < 1 ? pulinho(u * 4) : 0)); return u >= 1; }
-// sombra redonda sob o bicho; chamar o retorno no fim de cada quadro
+// sombra redonda sob o bicho: DESLIGADA (Bruno 15/12, só sombra 3D); fica a função para os episódios antigos não quebrarem
 export function sombraBicho(m) {
-  const s = prop(new THREE.Mesh(new THREE.CircleGeometry(.2, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: .32, depthWrite: false }))); s.renderOrder = 1;
+  const s = prop(new THREE.Mesh(new THREE.CircleGeometry(.2, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: .32, depthWrite: false, visible: false }))); s.renderOrder = 1;   // Bruno 15/12: sombra redonda desligada
   return () => { s.visible = m.visible && m.position.y < .9; if (s.visible) { s.position.copy(m.position).sub(PARA_CAM); s.position.y = .04; } };
 }
 
@@ -375,6 +384,8 @@ function manchaGeo() { const g = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI 
 function manchaTex(n) { const t = new THREE.Texture(); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter;
   const pr = new Promise(res => { const im = new Image(); im.onload = () => { t.image = im; t.needsUpdate = true; res(); }; im.onerror = () => { console.warn('tile ausente: ' + n); res(); }; im.src = './assets/tiles/' + n + '.png'; });
   if (window.__TILES) window.__TILES.push(pr); return t; }
+/** Uma mancha solta do jogo (blood_floor_<nome>), do tamanho de um ladrilho: pingo de quem anda sangrando (rastro, passante.js). */
+export function manchaSangue(nome) { const m = new THREE.Mesh(manchaGeo(), new THREE.MeshBasicMaterial({ map: manchaTex('blood_floor_' + nome), color: '#b8b8b8', transparent: true, alphaTest: .05, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); m.renderOrder = 3; return m; }
 export function pocaSangue(x, z, k = 1) {
   const g = new THREE.Group(), geo = manchaGeo();
   SANGUE.forEach(([n, dx, dz], i) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: manchaTex(n), color: '#b8b8b8', transparent: true, alphaTest: .05, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 - i * .1 }));

@@ -179,6 +179,8 @@ class Cena:
         if nome not in ('faixa_rua', 'bueiro', 'porteira_ferro'):
             ww, dd = (d, w) if rot % 2 else (w, d)
             s._ocupa(nome, [(int(x) + a, int(z) + b) for a in range(ww) for b in range(dd)])
+        if nome == 'faixa_rua':   # 17/12: 1 item por pintura (faixa_rua_1..7)
+            nome, v = 'faixa_rua_%d' % ((v or 0) % 7 + 1), None
         s._add('objeto.' + nome, x, z, anim=None if v is None else str(v), rot=rot, w=w, d=d)
 
     def carro(s, tipo, x, z, rot=0, cor=None, gira=0, **k):
@@ -191,16 +193,16 @@ class Cena:
 
     def arvore(s, esp, x, z, tam=None):
         s.ocupado.setdefault((int(x), int(z)), esp)
-        s._add('vegetacao.arvore_' + esp, x, z, anim=tam)
+        s._add('vegetacao.arvore_%s_%s' % (esp, tam or ('xl' if esp in ('redmaple', 'americanholly') else 'normal')), x, z)   # 17/12: 1 item por tamanho
 
     def veg(s, grupo, n, x, z):
         l = VEG['grupos'][grupo]['sprites']
-        s._add('vegetacao.' + grupo, x, z, anim=l[n % len(l)][0])
+        s._add('vegetacao.' + re.sub(r'\W', '_', l[n % len(l)][0]), x, z)   # 17/12: 1 item por desenho (vegetacao.js idDesenho)
 
     def planta(s, cultura, x, z, estagio=None):
         s.ocupado.setdefault((x, z), cultura)
         e = VEG['plantio'][cultura]['estados']['saudavel']   # sem estágio = maduro, antes de dar semente
-        s._add('vegetacao.plantio_' + cultura, x, z, anim=e[min(len(e) - 1, len(e) - 3 if estagio is None else estagio)])
+        s._add('vegetacao.plantio_%s_%d' % (cultura, min(len(e) - 1, len(e) - 3 if estagio is None else estagio) + 1), x, z)   # 17/12: 1 item por estágio (saudável)
 
     # ---------- espalhar (sem repetir desenho vizinho, sem cair em cima de nada) ----------
     def espalha(s, n, dist, onde, usa, em=('grama', 'grama_seca'), ocupa=False, tenta=60):
@@ -255,7 +257,7 @@ class Cena:
             print('\n'.join(f'ERRO {fn}: {e}' for e in dict.fromkeys(s.erros)))
             return False
         ch = {'versao': 1, 'nome': s.nome, 'nicho': s.nicho, 'largura': s.w, 'profundidade': s.d, 'andares': max([k[0] for k in s.pisos]) + 1, 'hora': s.hora,
-              'luz': 'noite' if s.hora < 6 or s.hora > 19.5 else 'entardecer' if s.hora > 17 else 'dia', 'rumo': 0, 'encaixe': True}
+              'luz': 'noite' if s.hora < 6 or s.hora > 19.5 else 'entardecer' if s.hora > 17 else 'dia', 'rumo': 0, 'encaixe': True, 'tamanhoReal': True}
         lin = lambda l: '[\n' + ',\n'.join('  ' + json.dumps(x, ensure_ascii=False, separators=(',', ':')) for x in l) + '\n ]'
         pis = [{'x': x, 'z': z, 'andar': a, 'tex': t} for (a, x, z), t in sorted(s.pisos.items())]
         txt = '{\n' + ''.join(' %s: %s,\n' % (json.dumps(k), json.dumps(v, ensure_ascii=False)) for k, v in ch.items()) + \

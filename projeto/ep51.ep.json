@@ -1,0 +1,98 @@
+{
+ "_ajuda": "Preencha e rode: python3 pipeline/build.py 50   | tempos: numero = segundos no video final, {\"c\": i, \"dt\": s} = corte da frase i, {\"f\": i} = inicio da frase i",
+ "num": "51",
+ "nome": "Curativo Sujo",
+ "vo": "audio/n51.mp3",
+ "vo_db": 1.5,
+ "musica": "alone",
+ "musica_lufs": -33,
+ "_musicas": "calmo: where_is_everyone, what_was_lost, they_were_once_here, alone, low, long_ambient | tenso: the_zombie_threat, wwl_tense, the_inevitable | acao: chase, run, the_horde | trabalho: barricading, work_fast | triste: saying_goodbye, piano",
+ "sfx": [
+  [
+   "ambientOutsideCricketsNight",
+   {
+    "f": 0
+   },
+   -30,
+   {
+    "ate": {
+     "c": 1,
+     "dt": 4.0
+    },
+    "fin": 0.5,
+    "fout": 1.0
+   }
+  ]
+ ],
+ "_sfx": "[\"nome do arquivo sem extensao\", tempo, volume em dB, {trim:[ini,fim], ate: tempo (loop), fin, fout}] - nomes no indice de sons",
+ "capa": {
+  "t": 10.0,
+  "zoom": 1.15,
+  "pos": "50% 50%",
+  "tint": "rgba(0,0,0,.15)",
+  "linhas": [
+   [
+    "NÃO ARRANQUE",
+    "osso"
+   ],
+   [
+    "O CURATIVO",
+    "osso"
+   ],
+   [
+    "SUJO",
+    "vermelho"
+   ]
+  ],
+  "gancho": {
+   "tipo": "selo",
+   "texto": "ÁGUA QUENTE = RISCO 0",
+   "cor": "#8fe04a"
+  }
+ },
+ "_capa": "gancho.tipo: selo {texto, cor} | pcts {itens:[[texto,cor]], legenda} | seq {itens:[[texto,cor]]} ; ondas: true desenha ondas de som ; cores: vermelho verde amarelo osso",
+ "post": {
+  "titulo": "Curativo sujo no Project Zomboid (B42): não arranque",
+  "gancho": "Curativo sujo infecciona mais. Mas arrancar e ficar sem nada é pior.",
+  "pontos": [
+   "Arranhão: com curativo fecha 15× mais rápido; corte, 50×",
+   "Sujo: risco de infecção 4× maior; sem nada, 15× mais tempo aberto",
+   "Pano limpo + 0,5 L de água quente = pano esterilizado, risco zero",
+   "Só tire o sujo para trocar por um esterilizado"
+  ],
+  "pergunta": "Você já arrancou um curativo sujo?",
+  "tags": [
+   "projectzomboid",
+   "b42",
+   "curativo",
+   "sobrevivencia"
+  ]
+ },
+ "roteiro": "Curativo sujo infecciona mais. Mas arrancar e ficar sem nada é pior.\n\nToda ferida aberta tira a sua vida aos poucos. No arranhão e no corte, o curativo para essa perda. E a ferida fecha muito mais rápido: o arranhão, quinze vezes. O corte, cinquenta.\n\nSó que o curativo suja com o tempo. E sujo, o risco de infecção no arranhão fica quatro vezes maior que com um limpo. Calma: essa é a infecção da ferida, não a do zumbi. Essa tem tratamento. Agora o erro: arrancar o sujo e não pôr outro. O arranhão volta a tirar vida e fica aberto quinze vezes mais tempo. Então, se você não tem outro limpo, deixa o sujo. Ele ainda protege e ainda cura.\n\nE tem um curativo que não deixa infeccionar: o esterilizado. Enquanto ele não suja, o risco é zero. Você faz em casa: um pano limpo e meio litro de água quente. Álcool isopropílico, vodka ou uísque também servem. Pano sujo não serve direto. Lave com água primeiro, e só depois esterilize.\n\nE um pano só costuma não bastar: no começo do jogo, ele suja antes de o arranhão fechar. A bandagem dura mais. No painel de saúde apareceu curativo sujo? Troque por um esterilizado. Resumindo: deixe panos esterilizados prontos, e só tire o sujo pra trocar. Manda pra quem arranca o curativo e sai andando.",
+ "fatos": [
+  "med-dano-ferida",
+  "med-curativo-cura",
+  "med-curativo-sujo-pior",
+  "med-sujo-ou-nada",
+  "med-antibiotico",
+  "med-esterilizar",
+  "med-pano-dura",
+  "med-vida-curativo"
+ ],
+ "pausas": [
+  1.1,
+  0.75,
+  0.75,
+  1.1,
+  0.75,
+  0.75,
+  0.75,
+  1.1,
+  0.75,
+  0.75,
+  1.1,
+  0.75,
+  0.75,
+  0.6
+ ]
+}

@@ -17,7 +17,9 @@ man = {
  "_capa": "gancho.tipo: selo {texto, cor} | pcts {itens:[[texto,cor]], legenda} | seq {itens:[[texto,cor]]} ; ondas: true desenha ondas de som ; cores: vermelho verde amarelo osso",
  "post": {"titulo": "Titulo buscavel (ate ~75 caracteres)", "gancho": "Frase de gancho (ate 125 caracteres).",
           "pontos": ["ponto 1", "ponto 2", "ponto 3", "ponto 4", "ponto 5"], "pergunta": "Pergunta para comentarios?",
-          "tags": ["pzdicas", "projectzomboidbr", "dicasdejogos", "survivalgame"]},
+          "tags": ["pzdicas", "projectzomboidbr", "dicasdejogos", "survivalgame"],
+          "youtube": {"resumo": "2 ou 3 frases com as palavras que a pessoa busca (80 a 400 caracteres).",
+                      "tags": ["5 a 15 termos de busca deste video"], "hashtags": ["1 a 3 do tema, sem #"]}},
  "roteiro": "[sério] Texto da narração com as tags de emoção do ElevenLabs..."
 }
 f = f'ep{ep}.ep.json'

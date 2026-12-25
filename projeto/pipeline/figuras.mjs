@@ -1,5 +1,6 @@
 // Gera out/figuras/<id>.json (animais, zumbis e personagem com pele) e out/figuras/anim/<esqueleto>/<clipe>.json para a Sandbox. Rodar em projeto/:
-//   node pipeline/figuras.mjs [id ...]      depois: python ../plataforma/scripts/sandbox_modelos.py (sobe)
+//   node pipeline/figuras.mjs [--sem-clipes] [id ...]      (--sem-clipes: só as figuras; as animações do esqueleto já estão na Sandbox)   depois: python ../plataforma/scripts/sandbox_modelos.py (sobe)
+//   usa o Chrome do PC: set PZ_CHROME=C:\Program Files\Google\Chrome\Application\chrome.exe (o .bat já define; o Chromium do Playwright não abre em todo Windows)
 import { createRequire } from 'node:module'; const { chromium } = (() => { const r = createRequire(import.meta.url); try { return r('playwright'); } catch { return r('playwright-core'); } })();
 import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
 // variações usadas nos lugares prontos (anim de peça parada): id@variação
@@ -9,14 +10,15 @@ const b = await chromium.launch({ ...(process.env.PZ_CHROME ? { executablePath: 
 const p = await b.newPage(); const erros = []; p.on('pageerror', e => erros.push(String(e))); p.on('console', m => { if (m.type() === 'error') erros.push(m.text()); });
 await p.goto(pathToFileURL(path.resolve('figuras.html')).href);
 try { await p.waitForFunction(() => window.__done === true, null, { timeout: 90000 }); } catch { console.log(erros.join('\n') || 'timeout'); await b.close(); process.exit(1); }
-const ids = process.argv.length > 2 ? process.argv.slice(2) : [...await p.evaluate(() => window.__ids), ...variacoes()];
+const args = process.argv.slice(2).filter(a => a !== '--sem-clipes'), semClipes = args.length < process.argv.length - 2;
+const ids = args.length ? args : [...await p.evaluate(() => window.__ids), ...variacoes()];
 fs.mkdirSync('out/figuras', { recursive: true });
 let ok = 0, clipes = 0, falhas = 0;
 const feitos = new Set();
 for (const id of ids) {
   try {
     const f = await p.evaluate(i => window.__figura(i), id); fs.writeFileSync(`out/figuras/${id}.json`, JSON.stringify(f)); ok++;
-    for (const clip of f.anim ? [f.anim, ...f.anims] : []) {
+    for (const clip of f.anim && !semClipes ? [f.anim, ...f.anims] : []) {
       const chave = `out/figuras/anim/${f.esq}/${clip}.json`;
       if (feitos.has(chave)) continue;
       feitos.add(chave);
@@ -25,7 +27,7 @@ for (const id of ids) {
     }
   } catch (e) { console.log(id + ': ' + String(e.message).split('\n')[0]); }
 }
-if (process.argv.length <= 2) {
+if (!args.length) {
   fs.mkdirSync('out/figuras/lugar', { recursive: true });
   for (const nome of await p.evaluate(() => window.__lugares)) {
     try { fs.writeFileSync(`out/figuras/lugar/${nome}.json`, JSON.stringify(await p.evaluate(n => window.__lugar(n), nome))); }

@@ -12,6 +12,7 @@
 //   tinta = OutfitRNG.randomImmutableColor do jar (matiz 0..1, saturação 0..0,6, brilho 0,1..0,9); cabelo = um dos que o models.js tem;
 //   sob chapéu vale a alternativa do hairStyles.xml (categoria do m_HatCategory). Cor do cabelo e pele: as mesmas já usadas em PZ.ZUMBIS.
 import * as PZ from '../pz.js';
+const { THREE } = PZ;
 import TRAJES_JOGO, { ITENS, CABELOS, FALTAM } from '../assets/pz/zumbis/_trajes.js';
 
 export { ITENS, FALTAM };
@@ -45,7 +46,7 @@ export function fichaDoTraje(nome, { sexo, seed, todas = false } = {}) { const k
     const malha = I.tipo === 'malha' ? I[sx === 'M' ? 'mM' : 'mF'] : null, lista = I.tipo === 'malha' ? I.tex : (I.base.length ? I.base : I.tex);
     if ((I.tipo === 'malha' && !malha) || !lista.length) continue;   // peça que falta (FALTAM): fica de fora sem quebrar o traje
     const peca = { item, loc: I.loc, ordem: I.ordem, tipo: I.tipo, malha, textura: lista[sorteio ? Math.floor(R() * lista.length) : 0], mascaras: I.masc || [],
-      parada: !!I.est || !!(malha && I.semPele?.includes(malha)), osso: I.osso || 'Bip01_Head', chapeu: I.chapeu || null, tinta: I.tint ? hsb(R(), R() * .6, .1 + R() * .8) : null };
+      parada: !!malha && (!!I.est || !!I.semPele?.includes(malha)), osso: I.osso || 'Bip01_Head', chapeu: I.chapeu || null, tinta: I.tint ? hsb(R(), R() * .6, .1 + R() * .8) : null };
     porLocal.set(I.loc || item, peca); }   // um item por BodyLocation: o último da lista fica (o jogo desequipa o anterior)
   const pecas = [...porLocal.values()].sort((a, b) => a.ordem - b.ordem);
   // cabelo: o traje não define (o jogo sorteia); sob chapéu vale a alternativa do hairStyles.xml
@@ -67,20 +68,23 @@ function carregar(ficha) { const ps = [];
 // textura do corpo: pele + roupas pintadas (m_BaseTextures) na ordem do BodyLocations.lua. A máscara (m_Masks) de cada peça esconde o que está POR BAIXO dela:
 // peça de malha apaga pele e roupas pintadas de baixo (o corpo não atravessa a malha); peça pintada apaga só as roupas pintadas de baixo e depois é desenhada.
 // (PZ.texture aplica as máscaras no fim, por cima de tudo: a calça pintada com máscara de perna apagaria a si mesma.)
-function corpo(ficha, S = 256) { const T = PZ.texture([], { size: S }), pele = T.image, xp = pele.getContext('2d'), roupa = document.createElement('canvas'); roupa.width = roupa.height = S;
-  const xr = roupa.getContext('2d'); xp.imageSmoothingEnabled = xr.imageSmoothingEnabled = false; xp.drawImage(PZ.img(ficha.pele), 0, 0, S, S);
+// gasto (EP61): rasgo fura a peça de malha e a máscara dela não apaga o que aparece pelo furo; rasgoPintura fura a roupa pintada (pele à mostra). fino: trama do tecido do pz.js
+function corpo(ficha, S = 256, liso = false, { gasto = null, fino = false } = {}) { const T = PZ.texture([], { size: S }), pele = T.image, xp = pele.getContext('2d'), roupa = document.createElement('canvas'); roupa.width = roupa.height = S;
+  const xr = roupa.getContext('2d'); xp.imageSmoothingEnabled = xr.imageSmoothingEnabled = liso; xp.imageSmoothingQuality = xr.imageSmoothingQuality = 'high'; xp.drawImage(fino ? PZ.texture([ficha.pele], { size: S, hd: true }).image : PZ.img(ficha.pele), 0, 0, S, S);
+  const furada = im => { const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'); x.drawImage(im, 0, 0, S, S); PZ.rasga(x, S, gasto.rasgo, 4); return c; };
   for (const p of ficha.pecas) {
-    for (const m of p.mascaras) { const im = PZ.img(m); if (!im) continue;
+    for (const m of p.mascaras) { const im0 = PZ.img(m); if (!im0) continue; const im = gasto?.rasgo && p.tipo === 'malha' ? furada(im0) : im0;
       for (const x of p.tipo === 'malha' ? [xp, xr] : [xr]) { x.globalCompositeOperation = 'destination-out'; x.drawImage(im, 0, 0, S, S); x.globalCompositeOperation = 'source-over'; } }
-    if (p.tipo === 'pintura' && PZ.img(p.textura)) xr.drawImage(p.tinta ? PZ.texture([[p.textura, p.tinta]], { size: S }).image : PZ.img(p.textura), 0, 0, S, S); }
-  xp.drawImage(roupa, 0, 0); T.needsUpdate = true; return T; }
+    if (p.tipo === 'pintura' && PZ.img(p.textura)) xr.drawImage(p.tinta || fino ? PZ.texture([[p.textura, p.tinta]], { size: S, hd: fino }).image : PZ.img(p.textura), 0, 0, S, S); }
+  if (gasto?.rasgoPintura) PZ.rasga(xr, S, gasto.rasgoPintura);
+  xp.drawImage(roupa, 0, 0); T.needsUpdate = true; return gasto ? PZ.gasta(T, S, gasto) : T; }
 
 // monta o zumbi de uma ficha já carregada (síncrono). extra = campos do humanPZ por cima (ex.: { hd: true }); faca cravada: PZ.attach como no zumbiPZ
 export function montarZumbi(ficha, scene, extra = {}) { const sx = ficha.sexo;
   const pele = ficha.pecas.filter(p => p.tipo === 'malha' && !p.parada), parada = ficha.pecas.filter(p => p.parada);
   const o = Object.assign({ sex: sx, skin: ficha.pele, layers: [], masks: [], hair: ficha.cabelo && PZ.hasMesh(sx + '_hair_' + ficha.cabelo) ? ficha.cabelo : null, hairColor: ficha.corCabelo,
     wear: pele.map(p => [p.malha, p.textura, p.tinta || undefined]), zombie: true, blood: 0, seed: ficha.seed }, extra);
-  const h = PZ.humanPZ(o, scene), tc = corpo(ficha), mb = h.pz.meshes.body.material; mb.map = tc; mb.emissiveMap = tc; mb.needsUpdate = true; h.traje = ficha;
+  const h = PZ.humanPZ(o, scene), tc = corpo(ficha, 256, false, { gasto: o.gasto }), mb = h.pz.meshes.body.material; mb.map = tc; mb.emissiveMap = tc; mb.needsUpdate = true; h.traje = ficha;
   parada.forEach((p, i) => { const me = PZ.propMesh(p.malha, p.textura);   // peça parada (chapéu, óculos, brinco...): presa no osso do m_AttachBone, como o o.hat do humanPZ
     if (p.tinta) { const t = PZ.tex(p.textura, p.tinta); me.material.map = t; me.material.emissiveMap = t; }
     PZ.attach(h, h.pz.bones[p.osso] ? p.osso : 'Bip01_Head', me); h.pz.meshes['parada' + i] = me; });
@@ -90,3 +94,46 @@ export function montarZumbi(ficha, scene, extra = {}) { const sx = ficha.sexo;
 export async function zumbiDoTraje(nome, scene, o = {}) { const ficha = fichaDoTraje(nome, o); await carregar(ficha); return montarZumbi(ficha, scene, o.extra); }
 // pré-carrega vários trajes (ex.: antes do 1º quadro de um episódio) para usar montarZumbi(fichaDoTraje(...)) sem esperar
 export const prepararTrajes = (nomes, o = {}) => Promise.all(nomes.map(n => carregar(fichaDoTraje(n, o))));
+
+// PERSONAGEM VIVO VESTIDO COM PEÇAS DO JOGO (EP55): itens = nomes do clothing do jogo ('Jacket_HuntingCamo'...). extra = campos do humanPZ (skin, hair...).
+// Textura em 1024 (16/12, Bruno: "baixa resolução"): a do jogo (256) ampliada com suavização + o próprio desenho repetido em escala menor como detalhe + contorno.
+// MANGAS (mesma data, "aplicada errado"): na malha do jogo a manga usa uma faixa estreita da textura em volta do braço e o desenho sai esticado;
+// aqui a faixa da manga (colunas fora do tronco) recebe o desenho repetido 2x na largura.
+const MANGAS = { Jacket_HuntingCamo: [[0, .19], [.80, 1]] };
+const DETALHE = { Jacket_HuntingCamo: [.22, .40], Trousers_HuntingCamo: [.27, .72] };
+function contorno(x, S, a = .4) { const D = x.getImageData(0, 0, S, S), d = D.data, o = new Uint8ClampedArray(d);
+  for (let y = 1; y < S - 1; y++) for (let i = 1; i < S - 1; i++) { const p = (y * S + i) * 4; if (!o[p + 3]) continue;
+    for (let c = 0; c < 3; c++) d[p + c] = o[p + c] * (1 + 4 * a) - a * (o[p + c - 4] + o[p + c + 4] + o[p + c - S * 4] + o[p + c + S * 4]); }
+  x.putImageData(D, 0, 0); }
+function texturaHD(nome, item, S = 1024) { const im = PZ.img(nome), tela = () => { const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; return [c, x]; };
+  const [base, b] = tela(); b.drawImage(im, 0, 0, S, S);
+  for (const [u0, u1] of MANGAS[item] || []) { const sx = u0 * im.width, sw = (u1 - u0) * im.width, dx = u0 * S, dw = (u1 - u0) * S;
+    b.save(); b.beginPath(); b.rect(dx, 0, dw, S); b.clip(); b.clearRect(dx, 0, dw, S); for (let k = 0; k < 2; k++) b.drawImage(im, sx, 0, sw, im.height, dx + k * dw / 2, 0, dw / 2, S); b.restore(); }
+  const [c, x] = tela(); x.drawImage(base, 0, 0);
+  // detalhe: um pedaço só de camuflagem (sem costura) da própria textura, repetido com o dobro da densidade
+  const D = DETALHE[item]; if (D) { const [u, v] = D, lado = .14, T = S * lado / 2; x.globalCompositeOperation = 'soft-light'; x.globalAlpha = .9;
+    for (let i = 0; i < S; i += T) for (let j = 0; j < S; j += T) x.drawImage(im, u * im.width, v * im.height, lado * im.width, lado * im.height, i, j, T, T);
+    x.globalAlpha = 1; x.globalCompositeOperation = 'destination-in'; x.drawImage(base, 0, 0); x.globalCompositeOperation = 'source-over'; }
+  contorno(x, S, .5);
+  const t = new THREE.CanvasTexture(c); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 16; return t; }
+const veste = (mesh, t) => mesh.traverse(m => { if (m.material) { m.material.map = t; m.material.emissiveMap = t; m.material.needsUpdate = true; } });
+export async function vestidoCom(itens, scene, extra = {}) {
+  const pecas = itens.map(item => { const I = ITENS[item]; if (!I) throw new Error('roupa do jogo desconhecida: ' + item);
+    const malha = I.tipo === 'malha' ? I.mM : null, lista = I.tipo === 'malha' ? I.tex : (I.base.length ? I.base : I.tex);
+    return { item, loc: I.loc, ordem: I.ordem, tipo: I.tipo, malha, textura: extra.texturas?.[item] || lista[0], mascaras: I.masc || [],
+      parada: !!malha && (!!I.est || !!I.semPele?.includes(malha)), osso: I.osso || 'Bip01_Head', chapeu: I.chapeu || null, tinta: extra.tintas?.[item] || null }; }).sort((a, b) => a.ordem - b.ordem);
+  // sob boné/chapéu vale o cabelo "de chapéu" do hairStyles.xml (short -> Hat = malha shorthat): senão o boné atravessa o cabelo
+  let cabelo = extra.hair || 'short'; const ch = pecas.find(p => p.chapeu)?.chapeu;
+  if (ch) { const est = Object.entries(CABELOS.M).find(([n]) => n.toLowerCase() === cabelo), alt = est && est[1].alt?.[ch];
+    if (alt && alt.toLowerCase() !== cabelo) cabelo = PZ.hasMesh('M_hair_' + alt.toLowerCase()) ? alt.toLowerCase() : PZ.hasMesh('M_hair_shorthat') ? 'shorthat' : null; }
+  const { hair, tintas, texturas, gasto, fino, ...resto } = extra; extra = resto;
+  const ficha = { sexo: 'M', pecas, pele: extra.skin || 'malebody02', cabelo, corCabelo: extra.hairColor || '#4a2e1a', seed: 1 };
+  await carregar(ficha); const h = montarZumbi(ficha, scene, { zombie: false, hd: true, ...extra });
+  // fino (EP61, "roupas de alta resolução"): 1024 com a trama do tecido em toda peça; gasto: sangue, rasgo e sujeira do jogo (peça presa no osso só suja: o UV dela não é o do corpo)
+  const pano = p => { if (!fino && !gasto) return texturaHD(p.textura, p.item); const t = fino ? PZ.texture([[p.textura, p.tinta]], { size: 1024, hd: true }) : texturaHD(p.textura, p.item); t.anisotropy = 16;
+    return gasto ? PZ.gasta(t, 1024, p.parada ? { sujeira: gasto.sujeira } : gasto, !p.parada) : t; };
+  const tc = corpo(ficha, 1024, true, { gasto, fino }), mb = h.pz.meshes.body.material; tc.anisotropy = 16; mb.map = tc; mb.emissiveMap = tc; mb.needsUpdate = true;
+  ficha.pecas.filter(p => p.tipo === 'malha' && !p.parada).forEach((p, i) => { if (h.pz.meshes['wear' + i]) veste(h.pz.meshes['wear' + i], pano(p)); });
+  ficha.pecas.filter(p => p.parada).forEach((p, i) => { if (h.pz.meshes['parada' + i]) veste(h.pz.meshes['parada' + i], pano(p)); });
+  return h;
+}

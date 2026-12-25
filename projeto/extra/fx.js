@@ -4,6 +4,7 @@
 //
 // Uso:
 //   import * as FX from './extra/fx.js';  await FX.pronto();
+//   await FX.carregarArmasMao();                            // malhas de mão das armas de fogo do jogo (assets/pz/armas_mao.js), uma vez
 //   const arma = FX.armaNaMao(S, 'Pistol');                 // malha da arma do jogo na mão (Bip01_Prop1), já com o clarão preso na boca do cano
 //   FX.disparo(arma, idadeEmQuadros, { tiro: n });          // mostra o clarão só enquanto o jogo mostra (0,04 s) e sorteia 1 das 6 texturas por tiro
 //   const c = FX.claraoDoJogo('Shotgun'); malhaDaArma.add(c) // só o clarão, para prender em qualquer malha de arma em coordenadas do jogo (PZ.propMesh)
@@ -76,13 +77,18 @@ export function direcaoNoMundo(clarao, v = new THREE.Vector3()) { const e = clar
 export function luzDoTiro(clarao, idade, forca = 1, fps = FPS) { const L = DADOS.regras.clarao.luz, v = bocaNoMundo(clarao);
   flashAt(v.x, v.y, v.z, new THREE.Color(L.rgb[0], L.rgb[1], L.rgb[2]), claraoVisivel(idade, fps) ? 2.5 * Math.max(.2, Math.min(1, forca)) : 0, L.raio); }
 
-// malha de mão que o projeto já tem para o modelo da arma (arquivo do jogo -> [malha, textura] do models.js). As outras entram pela frente "armas na mão".
+// malha de mão que o projeto já tem no models.js para o modelo da arma (arquivo do jogo -> [malha, textura]); as outras vêm do armas_mao.js (maoDoJogo).
 export const NA_MAO = { 'weapons/firearm/M9_Pistol': ['w_m9', 'm9_pistol'], 'weapons/firearm/PumpAction_Shotgun': ['w_pump', 'pumpaction_shotgun'] };
-export const temNaMao = arma => { const A = ARMAS[arma], p = A && NA_MAO[A.malhaArma]; return !!(p && PZ.hasMesh(p[0])); };
+// as outras armas de fogo: malha de mão do jogo em assets/pz/armas_mao.js (pipeline/pz/add_armas_mao.py), chave w_<arquivo>; carregar com await carregarArmasMao()
+export const maoDoJogo = arq => arq.endsWith('/MSR788_Rifle') ? 'w_msr788' : 'w_' + arq.split('/').pop().toLowerCase().replace(/[^a-z0-9]/g, '_');
+let _mao = null;
+export function carregarArmasMao() { return _mao || (_mao = import('../assets/pz/armas_mao.js').then(m => PZ.addModelos(m.default))); }
+const malhaDaMao = A => { const p = NA_MAO[A.malhaArma]; if (p && PZ.hasMesh(p[0])) return p; const k = maoDoJogo(A.malhaArma); return PZ.hasMesh(k) ? [k, k] : null; };
+export const temNaMao = arma => { const A = ARMAS[arma]; return !!(A && malhaDaMao(A)); };
 // prende a arma do jogo na mão direita (osso Bip01_Prop1, como o jogo) com o clarão dela na boca do cano. o.malha/o.textura: outra malha de mão já carregada.
 export function armaNaMao(h, arma, o = {}) { exige(); const A = ARMAS[arma]; if (!A) throw new Error('fx: arma desconhecida: ' + arma);
-  const p = o.malha ? [o.malha, o.textura || o.malha] : NA_MAO[A.malhaArma];
-  if (!p || !PZ.hasMesh(p[0])) throw new Error('fx: sem malha de mão para ' + arma + ' (' + A.malhaArma + '): passar { malha, textura } ou carregar pela frente "armas na mão"');
+  const p = o.malha ? [o.malha, o.textura || o.malha] : malhaDaMao(A);
+  if (!p || !PZ.hasMesh(p[0])) throw new Error('fx: sem malha de mão para ' + arma + ' (' + A.malhaArma + '): passar { malha, textura } ou await FX.carregarArmasMao()');
   const me = PZ.attach(h, o.osso || 'Bip01_Prop1', PZ.propMesh(p[0], p[1])), c = claraoDoJogo(arma, o); c.visible = false; me.add(c);
   me.userData.fx = { arma, clarao: c }; return me; }
 // um quadro do tiro: idade = quadros desde o disparo (negativo ou grande = sem clarão). o.tiro = nº do tiro (troca a textura como o jogo), o.luz = força 0..1 (0 = sem luz)

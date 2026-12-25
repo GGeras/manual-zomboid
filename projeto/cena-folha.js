@@ -46,7 +46,7 @@ const RT = new THREE.Vector3(1, 0, -1).normalize(), DIR = new THREE.Vector3(1, .
 const UP = new THREE.Vector3(0, 1, 0).addScaledVector(DIR, -DIR.y).normalize();
 function caixa(objs) {
   const bb = new THREE.Box3();
-  for (const o of objs) { o.updateMatrixWorld(true); o.traverse(m => { if (!m.isMesh || !m.visible) return; if (m.isSkinnedMesh) { m.skeleton.update(); const v = new THREE.Vector3(); for (let i = 0; i < m.geometry.attributes.position.count; i++) bb.expandByPoint(m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld)); } else bb.union(new THREE.Box3().setFromObject(m)); }); }
+  for (const o of objs) { o.updateMatrixWorld(true); o.traverse(m => { if (!m.isMesh || !m.visible || m.userData.soVideo) return; if (m.isSkinnedMesh) { m.skeleton.update(); const v = new THREE.Vector3(); for (let i = 0; i < m.geometry.attributes.position.count; i++) bb.expandByPoint(m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld)); } else bb.union(new THREE.Box3().setFromObject(m)); }); }
   return bb;
 }
 
@@ -59,7 +59,7 @@ for (let k = 0; k < casos.length; k++) {
     if (r.faltando.length) throw new Error('sem suporte: ' + r.faltando.join(', '));
     r.atualizar(caso.clip ? Math.floor(PZ.clipLen(caso.clip) * .4) : 0);
     scene.updateMatrixWorld(true);
-    const pessoas = [S, ...Z].filter(h => h.g.visible).map(h => h.g);
+    const pessoas = [S, ...Z].filter(h => h.g.visible).map(h => h.g).concat(r.proprios.map(h => h.g));   // traje e marca: humanPZ próprio (cena.js)
     const pecas = r.C.G.children.filter(c => caso.tudo || !c.isInstancedMesh);
     const bb = caixa([...pecas, ...pessoas]), c = bb.getCenter(new THREE.Vector3());
     let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
@@ -69,7 +69,7 @@ for (let k = 0; k < casos.length; k++) {
     setCam(c.x, c.z, largura * H / W / .86, c.y, { still: true });
     draw();
     g.drawImage(cv, 0, (H - W) / 2, W, W, x, y, CEL, CEL);
-    r.C.G.removeFromParent();
+    r.C.G.removeFromParent(); r.proprios.forEach(h => h.g.removeFromParent());
   } catch (e) { erro = e.message; console.error(caso.nome + ': ' + e.message); }
   g.strokeStyle = '#333'; g.strokeRect(x + .5, y + .5, CEL - 1, CEL + RODAPE - 1);
   g.fillStyle = erro ? '#ff6b6b' : '#efe5cf'; g.font = '17px sans-serif';

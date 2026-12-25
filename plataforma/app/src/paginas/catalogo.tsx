@@ -9,7 +9,9 @@ import { baixarTxt, gerarTxt, nomeDoTxt } from '../catalogo-txt'
 import { ERROS, MARCAS, MOTIVOS_RUIDO, TAGS, comParte, comTag, lerParte, partesDa, errosDa, lerErro, lerMarca, lerTag, notaDeMarca, tagDoErro, tagsDa, type Erro as ErroComum, type Tag } from '../catalogo-tags'
 import { idsComRascunho, temConteudo, useRascunho, useVersaoRascunhos, type ModoNota, type Rascunho } from '../rascunho'
 import { PlayerPrevia } from '../componentes/player-previa'
+import { MiniaturaItem } from '../sandbox/miniatura'
 import { COM_PAINEL, PainelTipo, PreviaViva, VIVOS } from './catalogo-tipos'
+import { FAMILIAS, perfilDe, porFamilia, type Perfil } from '../catalogo-perfis'
 import { ETAPAS, type Etapa, type EstadoNota, type ItemCatalogo, type Membro, type NotaCatalogo, type SessaoRevisao } from '../tipos'
 
 // Catálogo de elementos e animações. Fluxo de cada anotação:
@@ -29,11 +31,10 @@ export const ESTADO: Record<EstadoNota, { nome: string; cor: string }> = {
   'para conferir': { nome: 'Para conferir', cor: ETAPA['para conferir'].cor },
   resolvida: { nome: 'Resolvida', cor: 'var(--color-apagado)' },
 }
-const CATEGORIAS: Record<string, string> = {
-  personagem: 'Personagem', zumbi: 'Zumbis', animal: 'Animais', animacao: 'Animações', acao: 'Ações v3', efeito: 'Efeitos',
-  cenario: 'Cenários', textura: 'Texturas', clima: 'Clima', objeto: 'Objetos', movel: 'Móveis', vegetacao: 'Vegetação', veiculo: 'Veículos', modelo: 'Modelos', tela: 'Telas', som: 'Sons',
-  voz: 'Vozes', ceu: 'Céus 360°', filtro: 'Filtros de cinema',
-}
+/** Nome do tipo (perfil em catalogo-perfis.ts: nome, símbolo, o que olhar, layout). */
+const nomeCat = (c: string) => perfilDe(c).nome
+/** Catálogo do Zomboid × Multiverso: categorias mv_* ficam num catálogo à parte. */
+export const ehMultiverso = (categoria: string) => categoria.startsWith('mv_')
 const sem = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 const seg = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`
 export const data = (s: string) => new Date(s).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
@@ -204,12 +205,13 @@ const tipoPor = (caminho: string | null | undefined, padrao: ItemCatalogo['previ
   return ext === 'mp4' || ext === 'webm' ? 'video' : ext === 'mp3' || ext === 'ogg' ? 'audio' : ext === 'jpg' || ext === 'jpeg' || ext === 'png' ? 'imagem' : padrao
 }
 type ModoPrevia = 'atual' | 'anterior' | 'lado'
-const Previa = memo(function Previa({ item, video, notas, todas, grande }: {
-  item: ItemCatalogo; video: RefObject<HTMLVideoElement | null>; notas: NotaCatalogo[]; todas: NotaCatalogo[]; grande: boolean
+const Previa = memo(function Previa({ item, video, notas, todas, grande, perfil, onAspecto }: {
+  item: ItemCatalogo; video: RefObject<HTMLMediaElement | null>; notas: NotaCatalogo[]; todas: NotaCatalogo[]; grande: boolean
+  perfil: Perfil; onAspecto: (r: number) => void
 }) {
   const { data: url, isLoading, error } = usePrevia(item.previa_path)
   const { data: ant } = usePreviaAnterior(item.previa_path ? item.id : null)
-  const videoAnt = useRef<HTMLVideoElement>(null)
+  const videoAnt = useRef<HTMLMediaElement>(null)
   const [modo, setModo] = useState<ModoPrevia>('atual')
   const [juntos, setJuntos] = useState(true)
   const lado = modo === 'lado' && !!ant
@@ -231,10 +233,12 @@ const Previa = memo(function Previa({ item, video, notas, todas, grande }: {
     return () => evs.forEach((e) => a.removeEventListener(e, seguir))
   }, [lado, juntos, url, ant?.url, video])
 
-  const caixa = `mx-auto aspect-[9/16] w-full rounded-md border border-borda bg-chao ${grande ? 'max-h-[calc(var(--area)-20rem)]' : 'max-h-[56vh]'}`
-  if (!item.previa_path) return <div className={`${caixa} grid place-items-center p-4 text-center text-sm text-apagado`}>Sem prévia ainda<br />(catalogo.bat e subir)</div>
-  if (isLoading) return <div className={`${caixa} grid place-items-center`}><Carregando /></div>
-  if (error || !url) return <div className={`${caixa} grid place-items-center p-4 text-sm text-sangue`}>Prévia indisponível</div>
+  const som = perfil.aspecto === 'audio' || tipoPor(item.previa_path, item.previa) === 'audio'
+  const caixa = `mx-auto w-full rounded-md border border-borda bg-chao ${som ? 'h-20' : grande ? 'max-h-[calc(var(--area)-20rem)]' : 'max-h-[56vh]'}`
+  const prop = som ? undefined : { aspectRatio: String(perfil.aspecto === 'audio' ? 9 / 16 : perfil.aspecto) }
+  if (!item.previa_path) return <div className={`${caixa} grid place-items-center p-4 text-center text-sm text-apagado`} style={prop}>Sem prévia ainda<br />(catalogo.bat e subir)</div>
+  if (isLoading) return <div className={`${caixa} grid place-items-center`} style={prop}><Carregando /></div>
+  if (error || !url) return <div className={`${caixa} grid place-items-center p-4 text-sm text-sangue`} style={prop} role="alert">Prévia indisponível</div>
   const marcasDe = (ns: NotaCatalogo[]) => ns.filter((n) => n.tempo != null).map((n) => ({ tempo: n.tempo!, cor: ESTADO[n.estado].cor, titulo: n.nota }))
   const vAnt = ant?.versao ? `v${ant.versao}` : 'anterior'
   const notasAnt = ant?.versao ? todas.filter((n) => n.versao === ant.versao) : []
@@ -261,22 +265,22 @@ const Previa = memo(function Previa({ item, video, notas, todas, grande }: {
       {lado ? (
         <div className="grid grid-cols-2 gap-2">
           <div className="relative min-w-0">{rotulo(`Atual · v${item.versao}`)}{velha}
-            <PlayerPrevia key={url} url={url} tipo={tipoPor(item.previa_path, item.previa)} nome={item.nome} video={video} marcas={marcasDe(notas)} grande={grande} />
+            <PlayerPrevia key={url} url={url} tipo={tipoPor(item.previa_path, item.previa)} nome={item.nome} video={video} marcas={marcasDe(notas)} grande={grande} aspecto={perfil.aspecto === 'audio' ? undefined : perfil.aspecto} simbolo={perfil.simbolo} onAspecto={onAspecto} />
           </div>
           <div className="min-w-0">{rotulo(`Anterior · ${vAnt}`)}
-            <PlayerPrevia key={ant.url} url={ant.url} tipo={tipoPor(ant.caminho, item.previa)} nome={item.nome} video={videoAnt} marcas={marcasDe(notasAnt)} grande={grande}
+            <PlayerPrevia key={ant.url} url={ant.url} tipo={tipoPor(ant.caminho, item.previa)} nome={item.nome} video={videoAnt} marcas={marcasDe(notasAnt)} grande={grande} aspecto={perfil.aspecto === 'audio' ? undefined : perfil.aspecto} simbolo={perfil.simbolo}
               atalhos={false} controles={!juntos} />
           </div>
         </div>
       ) : modo === 'anterior' && ant ? (
         <div className="relative">
           <span className="hud absolute left-2 top-2 z-10 rounded bg-osso-2 px-1.5 py-0.5 text-[0.625rem] text-noite">versão anterior · {vAnt}</span>
-          <PlayerPrevia key={ant.url} url={ant.url} tipo={tipoPor(ant.caminho, item.previa)} nome={item.nome} video={videoAnt} marcas={marcasDe(notasAnt)} grande={grande} />
+          <PlayerPrevia key={ant.url} url={ant.url} tipo={tipoPor(ant.caminho, item.previa)} nome={item.nome} video={videoAnt} marcas={marcasDe(notasAnt)} grande={grande} aspecto={perfil.aspecto === 'audio' ? undefined : perfil.aspecto} simbolo={perfil.simbolo} />
         </div>
       ) : (
         <div className="relative">
           {velha}
-          <PlayerPrevia key={url} url={url} tipo={tipoPor(item.previa_path, item.previa)} nome={item.nome} video={video} marcas={marcasDe(notas)} grande={grande} />
+          <PlayerPrevia key={url} url={url} tipo={tipoPor(item.previa_path, item.previa)} nome={item.nome} video={video} marcas={marcasDe(notas)} grande={grande} aspecto={perfil.aspecto === 'audio' ? undefined : perfil.aspecto} simbolo={perfil.simbolo} onAspecto={onAspecto} />
         </div>
       )}
     </div>
@@ -384,7 +388,7 @@ const guardarUltima = (u: Ultima) => { try { sessionStorage.setItem(K_ULTIMA, JS
 
 function Anotar({ item, itens, r, mudar, campo, video, tempoOk, sessao, salvando, onSalvar, abrir, marcar }: {
   item: ItemCatalogo; itens: ItemCatalogo[]; r: Rascunho; mudar: (m: Partial<Rascunho>) => void
-  campo: RefObject<HTMLTextAreaElement | null>; video: RefObject<HTMLVideoElement | null>; tempoOk: boolean; sessao: string | null
+  campo: RefObject<HTMLTextAreaElement | null>; video: RefObject<HTMLMediaElement | null>; tempoOk: boolean; sessao: string | null
   salvando: boolean; onSalvar: (nota: string, tempo: number | null, modo: ModoNota, proximo: boolean) => void; abrir: (id: string) => void; marcar: () => void
 }) {
   const erros = errosDa(item.categoria), tags = tagsDa(item.categoria), partes = partesDa(item.categoria)
@@ -484,7 +488,7 @@ function Anotar({ item, itens, r, mudar, campo, video, tempoOk, sessao, salvando
               <kbd className="shrink-0 font-mono opacity-70">R</kbd>
             </button>
           )}
-          <p className="hud mb-1 text-apagado">Erros comuns · {CATEGORIAS[item.categoria] ?? item.categoria} <span className="normal-case opacity-70">· número aplica · Shift+número anota e segue</span></p>
+          <p className="hud mb-1 text-apagado">Erros comuns · {nomeCat(item.categoria)} <span className="normal-case opacity-70">· número aplica · Shift+número anota e segue</span></p>
           <div className="flex flex-wrap gap-1" role="group" aria-label="Erros comuns">
             {erros.map((x, k) => {
               const ativo = lerErro(r.texto)?.id === x.id
@@ -505,7 +509,7 @@ function Anotar({ item, itens, r, mudar, campo, video, tempoOk, sessao, salvando
           </div>
           {partes.length > 0 && (
             <>
-              <p className="hud mb-1 mt-2 text-apagado">Parte · {CATEGORIAS[item.categoria] ?? item.categoria}</p>
+              <p className="hud mb-1 mt-2 text-apagado">Parte · {nomeCat(item.categoria)}</p>
               <div className="flex flex-wrap gap-1" role="group" aria-label="Parte do elemento">
                 {partes.map((x) => {
                   const ativo = lerParte(r.texto) === x
@@ -584,6 +588,25 @@ function Anotar({ item, itens, r, mudar, campo, video, tempoOk, sessao, salvando
   )
 }
 
+/* ---------- o que olhar no tipo: lista curta do perfil, abre/fecha e o navegador lembra ---------- */
+const K_OLHAR = 'mz:catalogo-olhar'
+function OQueOlhar({ perfil }: { perfil: Perfil }) {
+  const [aberto, setAberto] = useState(() => { try { return localStorage.getItem(K_OLHAR) !== '0' } catch { return true } })
+  if (!perfil.revisar.length) return null
+  return (
+    <details open={aberto} onToggle={(e) => { const v = e.currentTarget.open; setAberto(v); try { localStorage.setItem(K_OLHAR, v ? '1' : '0') } catch { /* sem espaço */ } }}
+      className="rounded-md border border-borda bg-chao/40 px-3 py-2 text-xs">
+      <summary className="cursor-default select-none font-semibold text-osso-2 hover:text-osso">O que olhar · {perfil.nome}</summary>
+      <ul className="mt-1.5 space-y-1 text-osso-2">
+        {perfil.revisar.map((x) => <li key={x} className="flex gap-1.5"><span aria-hidden className="text-apagado">☐</span>{x}</li>)}
+      </ul>
+    </details>
+  )
+}
+
+/** Última proporção medida de cada tipo: o próximo item do mesmo tipo já abre no layout certo (sem pular). */
+const aspectoVisto = new Map<string, number>()
+
 /* ---------- painel do item: cabeçalho + prévia + decidir (aprovar / anotar) + anotações ---------- */
 const Detalhe = memo(function Detalhe({ item, itens, fora, membroId, membroNome, posicao, pendentes, sessao, foco, ir, irPendente, abrir }: {
   item: ItemCatalogo; itens: ItemCatalogo[]; fora: boolean; membroId: number; membroNome: string; posicao: string; pendentes: number; sessao: string | null; foco: boolean
@@ -591,13 +614,20 @@ const Detalhe = memo(function Detalhe({ item, itens, fora, membroId, membroNome,
 }) {
   const acoes = useAcoesCatalogo(membroId, sessao)
   const { data: notas = [], isLoading } = useNotas(item.id)
-  const video = useRef<HTMLVideoElement>(null)
+  const video = useRef<HTMLMediaElement>(null)
   const campo = useRef<HTMLTextAreaElement>(null)
+  const perfil = perfilDe(item.categoria)
+  // layout pelo formato: som e prévia deitada (tela, céu, cenário largo) = prévia em cima, largura toda; em pé ou quadrada = prévia ao lado
+  const [aspecto, setAspecto] = useState<number | 'audio'>(() => (perfil.aspecto === 'audio' ? 'audio' : aspectoVisto.get(item.categoria) ?? perfil.aspecto))
+  const mediu = useCallback((r: number) => { aspectoVisto.set(item.categoria, r); setAspecto((a) => (a === 'audio' ? a : r)) }, [item.categoria])
+  const largo = aspecto === 'audio' || aspecto >= 1.2 || item.categoria === 'ceu'
+  const colunas = largo ? '' : foco ? 'xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]' : aspecto > 0.8 ? 'xl:grid-cols-[minmax(0,360px)_1fr]' : 'xl:grid-cols-[minmax(0,320px)_1fr]'
   const [r, mudar] = useRascunho(item.id)
   const rascunho = temConteudo(r)
   const abertas = useMemo(() => notas.filter((n) => !n.resolvida), [notas])
   const marcas = abertas.flatMap((n) => { const m = lerMarca(n.nota); return m ? [{ n, m }] : [] })
-  const tempoOk = tipoPor(item.previa_path, item.previa) === 'video' && !!item.previa_path
+  const tipoPrevia = tipoPor(item.previa_path, item.previa)
+  const tempoOk = (tipoPrevia === 'video' || tipoPrevia === 'audio') && !!item.previa_path
   const irPara = (t: number) => { const v = video.current; if (v) { v.pause(); v.currentTime = t } }
   const marcar = () => { const v = video.current; if (v) { v.pause(); mudar({ modo: 'ajuste', tempo: Math.round(v.currentTime * 10) / 10 }) } }
   const aprovado = item.etapa === 'aprovado'
@@ -635,9 +665,12 @@ const Detalhe = memo(function Detalhe({ item, itens, fora, membroId, membroNome,
     <aside className="rounded-lg border border-borda p-4 lg:h-full lg:overflow-y-auto" aria-label={`Item ${item.nome}`}>
       <header className="mb-3 flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <p className="hud flex items-center gap-1.5 text-osso-2" title={ETAPA[item.etapa].dica}>
-            <Ponto cor={ETAPA[item.etapa].cor} />{ETAPA[item.etapa].nome}
-            <span className="text-apagado">· {CATEGORIAS[item.categoria] ?? item.categoria} · v{item.versao}</span>
+          <p className="hud flex flex-wrap items-center gap-1.5 text-osso-2">
+            <span className="inline-flex items-center gap-1 rounded bg-borda px-1.5 py-0.5 text-osso" title={perfil.resumo}>
+              <span aria-hidden>{perfil.simbolo}</span>{perfil.nome}
+            </span>
+            <span className="inline-flex items-center gap-1.5" title={ETAPA[item.etapa].dica}><Ponto cor={ETAPA[item.etapa].cor} />{ETAPA[item.etapa].nome}</span>
+            <span className="text-apagado">· v{item.versao}</span>
             <Nota3D id={item.id} />
           </p>
           <h2 className="mt-0.5 truncate text-lg font-semibold">{item.nome}</h2>
@@ -657,9 +690,13 @@ const Detalhe = memo(function Detalhe({ item, itens, fora, membroId, membroNome,
         </p>
       ))}
 
-      <div className={`grid gap-4 ${foco ? 'xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]' : 'xl:grid-cols-[minmax(0,320px)_1fr]'}`}>
-        {VIVOS.has(item.categoria) ? <PreviaViva item={item} itens={itens} /> : <Previa item={item} video={video} notas={abertas} todas={notas} grande={foco} />}
+      <div className={`grid gap-4 ${colunas}`}>
+        <div className={`min-w-0 ${largo && aspecto !== 'audio' ? 'mx-auto w-full max-w-3xl' : ''}`}>
+          {VIVOS.has(item.categoria) ? <PreviaViva item={item} itens={itens} />
+            : <Previa item={item} video={video} notas={abertas} todas={notas} grande={foco} perfil={perfil} onAspecto={mediu} />}
+        </div>
         <div className="min-w-0 space-y-3">
+          <OQueOlhar perfil={perfil} />
           {(item.aprovado_por || fora) && (
             <div>
               {item.aprovado_por && <p className="text-[0.6875rem] text-apagado">aprovado por {item.aprovado_por} · {data(item.aprovado_em!)}</p>}
@@ -717,6 +754,42 @@ const Detalhe = memo(function Detalhe({ item, itens, fora, membroId, membroNome,
 
 /* ---------- uma linha da lista (memorizada: só redesenha a que mudou) ---------- */
 let antes = 0
+/** O que o leitor de tela fala do item: nome, tipo, etapa e o que pede atenção (cor e sigla não bastam). */
+const rotuloItem = (i: ItemCatalogo, marcas: string, rascunho: boolean) => [
+  i.id.split('.').slice(1).join('.'), nomeCat(i.categoria), ETAPA[i.etapa].nome,
+  i.previa_path ? '' : 'sem prévia',
+  i.notas_abertas ? `${i.notas_abertas} anotaç${i.notas_abertas === 1 ? 'ão aberta' : 'ões abertas'}` : '',
+  marcas ? `marcado como ${marcas.replace('ruido', 'ruído').replace(',', ' e ')}` : '',
+  rascunho ? 'anotação escrita não salva' : '',
+].filter(Boolean).join(', ')
+
+/* ---------- um quadro da grade: miniatura + nome (tipos que se reconhecem pela imagem) ---------- */
+const QuadroItem = memo(function QuadroItem({ i, atual, marcado, rascunho, comCat, marcas, alterna, abrir, antecipar }: {
+  i: ItemCatalogo; atual: boolean; marcado: boolean; rascunho: boolean; comCat: boolean; marcas: string
+  alterna: (id: string) => void; abrir: (id: string) => void; antecipar: (i: ItemCatalogo) => void
+}) {
+  return (
+    <li data-id={i.id} className="relative [contain-intrinsic-size:auto_132px] [content-visibility:auto]">
+      <button onClick={() => abrir(i.id)} aria-current={atual} aria-label={rotuloItem(i, marcas, rascunho)} title={i.nome}
+        onPointerEnter={() => { clearTimeout(antes); antes = window.setTimeout(() => antecipar(i), 120) }} onPointerLeave={() => clearTimeout(antes)}
+        className={`flex w-full flex-col gap-1 rounded-md border p-1 text-left ${atual ? 'border-osso bg-chao' : 'border-borda hover:border-osso-2'}`}>
+        <MiniaturaItem item={i} className="aspect-square w-full" />
+        <span className="flex min-w-0 items-center gap-1">
+          <Ponto cor={ETAPA[i.etapa].cor} />
+          <span className="truncate font-mono text-[0.6875rem] font-semibold">{i.id.split('.').slice(1).join('.')}</span>
+        </span>
+        {comCat && <span className="truncate text-[0.625rem] text-apagado">{nomeCat(i.categoria)}</span>}
+      </button>
+      <input type="checkbox" checked={marcado} onChange={() => alterna(i.id)} aria-label={`Selecionar ${i.id}`} title="Selecionar (X)"
+        className={`absolute left-1.5 top-1.5 accent-[var(--color-vivo)] ${marcado ? '' : 'opacity-40 hover:opacity-100 focus:opacity-100'}`} />
+      <span className="pointer-events-none absolute right-1.5 top-1.5 flex gap-0.5">
+        {marcas && marcas.split(',').map((m) => <span key={m} className="rounded bg-alerta px-1 text-[0.625rem] font-bold text-noite">{m === 'duplicado' ? 'DUP' : 'RUÍDO'}</span>)}
+        {rascunho && <span className="rounded bg-noite/80 px-1 text-alerta">✎</span>}
+        {i.notas_abertas > 0 && <span className="rounded-full px-1.5 font-mono text-[0.6875rem] font-bold text-noite" style={{ background: ETAPA[i.etapa].cor }}>{i.notas_abertas}</span>}
+      </span>
+    </li>
+  )
+})
 const LinhaItem = memo(function LinhaItem({ i, atual, marcado, rascunho, comCat, marcas, alterna, abrir, antecipar }: {
   i: ItemCatalogo; atual: boolean; marcado: boolean; rascunho: boolean; comCat: boolean; marcas: string
   alterna: (id: string) => void; abrir: (id: string) => void; antecipar: (i: ItemCatalogo) => void
@@ -727,14 +800,14 @@ const LinhaItem = memo(function LinhaItem({ i, atual, marcado, rascunho, comCat,
     <li data-id={i.id} className="flex items-center [contain-intrinsic-size:auto_44px] [content-visibility:auto]">
       <input type="checkbox" checked={marcado} onChange={() => alterna(i.id)} aria-label={`Selecionar ${i.id}`} title="Selecionar (X)"
         className="ml-3 shrink-0 accent-[var(--color-vivo)]" />
-      <button onClick={() => abrir(i.id)} aria-current={atual}
+      <button onClick={() => abrir(i.id)} aria-current={atual} aria-label={rotuloItem(i, marcas, rascunho)}
         onPointerEnter={() => { clearTimeout(antes); antes = window.setTimeout(() => antecipar(i), 120) }} onPointerLeave={() => clearTimeout(antes)}
         className={`flex min-w-0 flex-1 items-center gap-2.5 px-3 py-2 text-left ${atual ? 'bg-chao shadow-[inset_3px_0_0_var(--color-osso)]' : 'hover:bg-chao'}`}>
         <Ponto cor={ETAPA[i.etapa].cor} />
         <span className="min-w-0 flex-1">
           <span className="block truncate font-mono text-sm font-semibold">{i.id.split('.').slice(1).join('.')}</span>
           <span className="flex items-center gap-1.5 truncate text-[0.6875rem] text-apagado">
-            {comCat && <span className="rounded bg-borda px-1 text-osso-2">{CATEGORIAS[i.categoria] ?? i.categoria}</span>}
+            {comCat && <span className="rounded bg-borda px-1 text-osso-2">{nomeCat(i.categoria)}</span>}
             <span className="truncate">{ETAPA[i.etapa].nome}{i.previa_path ? '' : ' · sem prévia'}{i.episodios.length ? ` · ${i.episodios.length} eps` : ''}</span>
           </span>
         </span>
@@ -759,7 +832,8 @@ export function Catalogo() {
   const { data: bruto, isLoading, error } = useCatalogo()
   const [params, setParams] = useSearchParams()
   const veioDoMapa = params.has('id') && !params.has('cat')   // vindo da aba Mapas: abre direto o item, com ou sem prévia
-  const cat = params.has('cat') ? (params.get('cat') === 'todas' ? null : params.get('cat')) : (params.get('id')?.split('.')[0] ?? 'animacao')
+  const cat = params.has('cat') ? (params.get('cat') === 'todas' ? null : params.get('cat')) : (params.get('id')?.split('.')[0] ?? (params.get('mundo') === 'multiverso' ? null : 'animacao'))
+  const mv = params.has('mundo') ? params.get('mundo') === 'multiverso' : ehMultiverso(cat ?? params.get('id') ?? '')   // catálogo aberto: Zomboid ou Multiverso
   const soPrevia = params.has('prev') ? params.get('prev') !== '0' : !veioDoMapa
   const etapa = (ETAPAS as readonly string[]).includes(params.get('etapa') ?? '') ? params.get('etapa') as Etapa : null
   const busca = params.get('q') ?? ''
@@ -769,13 +843,15 @@ export function Catalogo() {
   const foco = params.get('foco') === '1'           // modo foco: tela inteira, prévia grande
   const soRascunho = params.get('rasc') === '1'     // filtro: só itens com anotação escrita e não salva
   const rever3d = params.get('m3d') === 'rever'     // filtro: móveis 3D cujo contorno não bate com o desenho do jogo
+  const perfilCat = cat ? perfilDe(cat) : null
+  const vista = (params.get('vista') ?? perfilCat?.vista ?? 'lista') as 'lista' | 'grade'   // grade = miniaturas (padrão do tipo; o botão troca)
   const url = (m: Record<string, string | null>) => setParams((p) => {
     const n = new URLSearchParams(p)
-    n.set('cat', cat ?? 'todas'); n.set('prev', soPrevia ? '1' : '0')
+    n.set('cat', cat ?? 'todas'); n.set('prev', soPrevia ? '1' : '0'); n.set('mundo', mv ? 'multiverso' : 'zomboid')
     for (const [k, v] of Object.entries(m)) { if (v == null || v === '') n.delete(k); else n.set(k, v) }
     return n
   }, { replace: true })
-  const setCat = (c: string | null) => url({ cat: c ?? 'todas', erro: null })
+  const setCat = (c: string | null) => url({ cat: c ?? 'todas', erro: null, vista: null })
   const setEtapa = useEstavel((e: Etapa | null) => url({ etapa: e }))
   const setAbertoId = useEstavel((id: string) => url({ id }))
   const setFoco = (v: boolean) => url({ foco: v ? '1' : null })
@@ -794,7 +870,9 @@ export function Catalogo() {
   const comRascunho = useMemo(() => idsComRascunho(), [versaoRascunhos])
 
   // com prévia primeiro, depois por id
-  const itens = useMemo(() => (bruto ?? []).filter((i) => i.categoria !== 'camera').sort((a, b) => Number(!a.previa_path) - Number(!b.previa_path) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)), [bruto])
+  const contaMundo = useMemo(() => (bruto ?? []).reduce((c, i) => { if (i.categoria !== 'camera') c[ehMultiverso(i.categoria) ? 1 : 0]++; return c }, [0, 0]), [bruto])
+  const setMundo = (m: boolean) => { setSel(new Set()); url({ mundo: m ? 'multiverso' : 'zomboid', cat: m ? 'todas' : 'animacao', id: null, ep: null, erro: null, etapa: null, q: null }) }
+  const itens = useMemo(() => (bruto ?? []).filter((i) => i.categoria !== 'camera' && ehMultiverso(i.categoria) === mv).sort((a, b) => Number(!a.previa_path) - Number(!b.previa_path) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)), [bruto, mv])
   const daCat = useMemo(() => itens.filter((i) => (!cat || i.categoria === cat) && (!ep || i.episodios.includes(ep))), [itens, cat, ep])
   const eps = useMemo(() => [...new Set(itens.flatMap((i) => i.episodios))].sort(), [itens])
   // contas dos filtros: uma passada só quando a lista muda (antes era a cada tecla)
@@ -937,7 +1015,7 @@ ${nota}`)) return
 
   if (isLoading) return <Carregando />
   if (error) return <Erro erro={error} />
-  if (!itens.length) return <Vazio>O catálogo ainda não foi sincronizado. Ele chega com o sync do repo (projeto/catalogo/catalogo.json).</Vazio>
+  if (!(bruto ?? []).length) return <Vazio>O catálogo ainda não foi sincronizado. Ele chega com o sync do repo (projeto/catalogo/catalogo.json).</Vazio>
 
   const ATALHOS = [['J / K  ↓ / ↑', 'item seguinte / anterior'], ['Espaço', 'play / pausa'], ['← →', 'um quadro'], ['[ ]', 'velocidade'],
     ['I / O / L', 'início / fim / tira o trecho em loop'], ['Z  ·  B', 'zoom (duplo clique) · fundo'], ['M', 'marcar momento'], ['N', 'escrever anotação'],
@@ -948,16 +1026,47 @@ ${nota}`)) return
   const filtrando = !!(etapa || ep || ajuste || busca || soRascunho || rever3d)
   const rascunhosNaLista = visiveis.filter((i) => comRascunho.has(i.id)).length
 
+  const mundos = (
+    <div className="mb-3 grid grid-cols-2 gap-2" role="tablist" aria-label="Catálogo">
+      {([[false, 'Catálogo Zomboid', 'Do jogo: malha, textura, som e clipe originais. Vídeos de dicas.'],
+        [true, 'Multiverso', 'Fora do jogo: personagens, memes, desenho animado, dublagem. Outra estética de vídeo.']] as const).map(([m, nome, sub]) => (
+        <button key={nome} role="tab" aria-selected={mv === m} onClick={() => mv !== m && setMundo(m)}
+          className={`rounded-lg border-2 px-3 py-2 text-left transition ${mv === m
+            ? (m ? 'border-fuchsia-400 bg-fuchsia-500/15 text-osso' : 'border-osso bg-osso/10 text-osso')
+            : 'border-borda text-osso-2 opacity-70 hover:opacity-100'}`}>
+          <span className="block text-sm font-bold">{nome} <span className="font-mono text-xs font-normal">{contaMundo[m ? 1 : 0]}</span></span>
+          <span className="block text-[11px] leading-tight text-apagado">{sub}</span>
+        </button>
+      ))}
+    </div>
+  )
   const filtros = (
     <div className="mb-2 space-y-1.5">
-      <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 [scrollbar-width:thin]" role="group" aria-label="Categoria">
-        <button className={`${chip(!cat)} shrink-0`} aria-pressed={!cat} onClick={() => setCat(null)}>Todas <span className="font-mono font-normal">{itens.length}</span></button>
-        {cats.map((c) => (
-          <button key={c} className={`${chip(cat === c)} shrink-0 whitespace-nowrap`} aria-pressed={cat === c} onClick={() => setCat(cat === c ? null : c)}>
-            {CATEGORIAS[c] ?? c} <span className="font-mono font-normal">{porCat.get(c) ?? 0}</span>
-          </button>
+      {mundos}
+      {mv && <p className="rounded-md border border-fuchsia-400/40 bg-fuchsia-500/10 px-2 py-1 text-xs text-osso-2">Multiverso: nada daqui é do jogo — <b>não entra nos vídeos de dicas</b> (regras 2 e 14). Item novo: <code>projeto/pipeline/multiverso.py</code>.</p>}
+      {/* tipos agrupados por família (o nome da família vem antes, pequeno); passar o mouse diz o que é o tipo */}
+      <nav className="-mx-1 flex items-center gap-1 overflow-x-auto px-1 pb-1 [scrollbar-width:thin]" aria-label="Tipo do item">
+        <button className={`${chip(!cat)} shrink-0`} aria-pressed={!cat} onClick={() => setCat(null)}>Todos <span className="font-mono font-normal">{itens.length}</span></button>
+        {porFamilia(cats).map((g) => (
+          <div key={g.familia} role="group" aria-label={g.nome} className="flex shrink-0 items-center gap-1 border-l border-borda pl-2">
+            {!mv && <span className="hud mr-0.5 whitespace-nowrap text-[0.625rem] uppercase text-apagado" aria-hidden>{FAMILIAS[g.familia]}</span>}
+            {g.cats.map((c) => {
+              const pf = perfilDe(c)
+              return (
+                <button key={c} className={`${chip(cat === c)} shrink-0 whitespace-nowrap`} aria-pressed={cat === c} onClick={() => setCat(cat === c ? null : c)} title={pf.resumo}>
+                  <span aria-hidden className="mr-1 opacity-70">{pf.simbolo}</span>{pf.nome} <span className="font-mono font-normal">{porCat.get(c) ?? 0}</span>
+                </button>
+              )
+            })}
+          </div>
         ))}
-      </div>
+      </nav>
+      {perfilCat && (
+        <p className="flex flex-wrap items-baseline gap-x-2 text-xs text-osso-2">
+          <b className="text-osso"><span aria-hidden className="mr-1">{perfilCat.simbolo}</span>{perfilCat.nome}</b>
+          <span>{perfilCat.resumo}</span>
+        </p>
+      )}
       <div className="flex flex-wrap items-center gap-3">
         <label className="block w-full sm:w-56">
           <span className="sr-only">Buscar item</span>
@@ -1007,7 +1116,7 @@ ${nota}`)) return
 
   const barraLote = sel.size > 0 && (
     <div className="mb-3 flex flex-wrap items-center gap-2 rounded-md border border-vivo/50 bg-vivo/10 px-3 py-2 text-sm">
-      <b className="font-mono">{sel.size}</b> selecionado{sel.size === 1 ? '' : 's'}
+      <span role="status" aria-live="polite"><b className="font-mono">{sel.size}</b> selecionado{sel.size === 1 ? '' : 's'}{lote ? ` · ${lote.feito} de ${lote.total} feitos` : ''}</span>
       <button onClick={aprovarLote} disabled={!!lote} className="rounded-md bg-vivo px-3 py-1 text-xs font-bold text-noite disabled:opacity-50">
         {lote ? `Aprovando ${lote.feito}/${lote.total}…` : 'Aprovar selecionados'}
       </button>
@@ -1060,19 +1169,38 @@ ${nota}`)) return
     <div className={`flex min-h-0 flex-col overflow-hidden rounded-md border border-borda ${foco ? 'h-full' : 'max-h-[60vh] lg:h-full lg:max-h-none'}`}>
       <p className="hud flex items-center justify-between border-b border-borda bg-chao px-3 py-1.5 text-apagado">
         <span>{visiveis.length} ite{visiveis.length === 1 ? 'm' : 'ns'}{pendentes ? <> · <span className="text-osso-2" title="A revisar ou para conferir (Shift+J pula para o próximo)">{pendentes} pendente{pendentes === 1 ? '' : 's'}</span></> : ' · nada pendente'}</span>
+        <span className="flex items-center gap-2">
         {(rascunhosNaLista > 0 || soRascunho) && (
           <button onClick={() => url({ rasc: soRascunho ? null : '1' })} aria-pressed={soRascunho} className={`text-alerta underline-offset-4 hover:underline ${soRascunho ? 'underline' : ''}`}
             title={soRascunho ? 'Mostrar todos' : 'Mostrar só os itens com anotação escrita e não salva'}>
             ✎ {rascunhosNaLista} rascunho{rascunhosNaLista === 1 ? '' : 's'}{soRascunho ? ' · ver todos' : ''}
           </button>
         )}
+          <span className="flex overflow-hidden rounded border border-borda" role="group" aria-label="Vista da lista">
+            {(['lista', 'grade'] as const).map((v) => (
+              <button key={v} onClick={() => url({ vista: v === (perfilCat?.vista ?? 'lista') ? null : v })} aria-pressed={vista === v}
+                title={v === 'lista' ? 'Lista de nomes' : 'Grade de miniaturas'} className={`px-1.5 py-0.5 ${vista === v ? 'bg-osso text-noite' : 'text-osso-2 hover:text-osso'}`}>
+                {v === 'lista' ? '☰' : '▦'}<span className="sr-only">{v === 'lista' ? 'Lista' : 'Grade'}</span>
+              </button>
+            ))}
+          </span>
+        </span>
       </p>
-      <ul ref={lista} className="min-h-0 flex-1 divide-y divide-borda overflow-y-auto" aria-label="Itens">
-        {visiveis.map((i) => (
-          <LinhaItem key={i.id} i={i} atual={i.id === aberto?.id} marcado={sel.has(i.id)} rascunho={comRascunho.has(i.id)} comCat={!cat}
-            marcas={marcasPorItem.get(i.id) ?? ''} alterna={alterna} abrir={setAbertoId} antecipar={antecipar} />
-        ))}
-      </ul>
+      {vista === 'grade' ? (
+        <ul ref={lista} className="grid min-h-0 flex-1 auto-rows-max grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-1.5 overflow-y-auto p-1.5" aria-label="Itens">
+          {visiveis.map((i) => (
+            <QuadroItem key={i.id} i={i} atual={i.id === aberto?.id} marcado={sel.has(i.id)} rascunho={comRascunho.has(i.id)} comCat={!cat}
+              marcas={marcasPorItem.get(i.id) ?? ''} alterna={alterna} abrir={setAbertoId} antecipar={antecipar} />
+          ))}
+        </ul>
+      ) : (
+        <ul ref={lista} className="min-h-0 flex-1 divide-y divide-borda overflow-y-auto" aria-label="Itens">
+          {visiveis.map((i) => (
+            <LinhaItem key={i.id} i={i} atual={i.id === aberto?.id} marcado={sel.has(i.id)} rascunho={comRascunho.has(i.id)} comCat={!cat}
+              marcas={marcasPorItem.get(i.id) ?? ''} alterna={alterna} abrir={setAbertoId} antecipar={antecipar} />
+          ))}
+        </ul>
+      )}
     </div>
   )
 
@@ -1100,7 +1228,7 @@ ${nota}`)) return
       {filtros}
       {ajudaEl}
       {barraLote}
-      <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[minmax(220px,280px)_1fr]">
+      <div className={`grid min-h-0 flex-1 gap-3 ${vista === 'grade' ? 'lg:grid-cols-[minmax(260px,360px)_1fr]' : 'lg:grid-cols-[minmax(220px,280px)_1fr]'}`}>
         {listaEl}
         <div className="min-h-0 overflow-hidden [&>aside]:h-full">{detalhe}</div>
       </div>
@@ -1121,7 +1249,7 @@ ${nota}`)) return
       {ajudaEl}
       {barraLote}
 
-      <div className="grid items-start gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(240px,300px)_1fr] lg:items-stretch">
+      <div className={`grid items-start gap-4 lg:min-h-0 lg:flex-1 lg:items-stretch ${vista === 'grade' ? 'lg:grid-cols-[minmax(280px,400px)_1fr]' : 'lg:grid-cols-[minmax(240px,300px)_1fr]'}`}>
         {listaEl}
         <div className="min-w-0 lg:min-h-0">{detalhe}</div>
       </div>

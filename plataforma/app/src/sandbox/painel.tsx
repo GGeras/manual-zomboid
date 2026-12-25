@@ -5,7 +5,7 @@ import { grupoDoItem, nomeCurto, semAcento } from './catalogo'
 import { arvore, lugarDoItem, procura, type Ramo } from './grupos'
 import { Miniatura, MiniaturaItem } from './miniatura'
 import { MARCADOR } from './montador'
-import { pecaParada, vegetal } from './modelos'
+import { efeitoNaPessoa, pecaParada, vegetal } from './modelos'
 import ICONES from './icones.json'
 
 // ---------- ícones padronizados (do jogo) e cor de cada grupo: pipeline/sandbox_icones.py ----------
@@ -128,7 +128,7 @@ export function PainelCatalogo({ itens, item, recentes, onEscolher }: { itens: I
   const [previa, apontar] = usePrevia()
   const lista = useRef<HTMLDivElement>(null)
 
-  const visiveis = useMemo(() => itens.filter((i) => MARCADOR[i.categoria] && !CORPO_NU.test(i.arquivo ?? '') && (i.categoria !== 'cenario' || pecaParada(i.arquivo)) && (i.categoria !== 'vegetacao' || pecaParada(i.arquivo) || vegetal(i.arquivo)) && (!soAprovados || i.etapa === 'aprovado')), [itens, soAprovados])
+  const visiveis = useMemo(() => itens.filter((i) => MARCADOR[i.categoria] && !CORPO_NU.test(i.arquivo ?? '') && (i.categoria !== 'cenario' || pecaParada(i.arquivo)) && (i.categoria !== 'vegetacao' || pecaParada(i.arquivo) || vegetal(i.arquivo)) && (i.categoria !== 'efeito' || efeitoNaPessoa(i.arquivo)) && (!soAprovados || i.etapa === 'aprovado')), [itens, soAprovados])
   const todos = useMemo(() => arvore(visiveis), [visiveis])
   const achados = useMemo(() => (busca.trim() ? arvore(visiveis.filter((i) => procura(i, busca))) : null), [visiveis, busca])
   const atual = todos.find((g) => g.grupo === grupo) ?? null

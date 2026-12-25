@@ -1,8 +1,11 @@
 // Capas v3: cena 3D isolada (sem chão), fundo preto/branco para recorte por diferença (?c=07&bg=0|1)
+import './capas/roupa63.js';   // antes do engine: roupa do EP63
+import './capas/roupa64.js';   // e a do EP64
 import { THREE, PZ, scene, cam, setCam, frame, draw, pose, S, Z, light, puff, sparks, burst, hitFx, waves, gen, dust, strike, swoosh, flashAt, prop, box, U } from './engine.js';
 import { cena } from './tiles.js';
 import { fire, potAt, pot, FIRE as FIRE_, inHand, rain } from './sets.js';
 import { moscas, cheiro } from './animacoes.js';
+import { ik, gira } from './empunhar.js';
 const { R, clamp, lerp } = U;
 const q = new URLSearchParams(location.search), SW = +(q.get('sw') || .15), C = q.get('c') || '08', BG = q.get('bg') === '1' ? '#ffffff' : '#000000';
 const LX = -150, LZ = 150;                              // longe de tudo: nada do mundo aparece
@@ -57,9 +60,241 @@ const FRIDGE = prop(new THREE.Group());
 const CAN = prop(PZ.itemModel('gascan')); scene.add(CAN);
 const CAPA43_RY = +(new URLSearchParams(location.search).get('ry') ?? 3.0);
 const SC = {
+  // 64 Quatro em dez com veneno (B42.22): prestes a morder o cogumelo (Eat do jogo, o mesmo da T3), no toco com os outros tipos colhidos; roupa do vídeo
+  // (capas/roupa64.js); cogumelos do jogo na medida real do corpo, como no EP64 (tamanhoReal)
+  '64': async () => { const [x, z] = A(0, 0), N = (k, v) => +(q.get(k) ?? v), ry = N('ry', .785); await PZ.addClips('s_idleeating1hand'); window.__JOGO = true;
+    await PZ.addModelos((await import('./assets/pz/itens/Food.js')).default);
+    const { montarSandbox } = await import('./cena.js'), { umaLuz, sombras } = await import('./cenarios.js');
+    const cat = Object.fromEntries((await (await fetch('./catalogo/catalogo.json')).json()).itens.map(i => [i.id, i])), W = THREE.Vector3;
+    const obj = (uid, item, ox = 0, oz = 0, rot = 0) => ({ uid, item, categoria: item.split('.')[0], x: ox, z: oz, andar: 0, rot, w: 1, d: 1 });
+    const bx = x + N('tx', .72), bz = z + N('tz', -.1), COG = [['mushroomgeneric1', -.16, .12, .17], ['mushroomgeneric4', .17, .1, .15], ['mushroomgeneric5', .02, -.16, .18], ['mushroomgeneric7', .0, .24, .15]];
+    const M = await montarSandbox({ pisos: [], paredes: [], objetos: [obj('toco', 'vegetacao.e_stumps_JUMBOXXL_11'), ...COG.map(([m], i) => obj('g' + i, 'objeto.' + m, 0, 0, i * 70))] }, cat, { x: bx - .5, z: bz - .5 });
+    const O = u => M.C.G.children.find(o => o.userData.uid === u), caixa = o => { o.updateMatrixWorld(true); return new THREE.Box3().setFromObject(o, true); }, ESC = PZ.fatorJogo(), toco = O('toco');
+    toco.scale.multiplyScalar(ESC * N('te', .8)); toco.position.y -= caixa(toco).min.y; const topo = caixa(toco).max.y - N('tq', .03), k = 1.47 / 1.78 * ESC;   // metros reais → mundo da capa
+    COG.forEach(([, dx, dz, m], i) => { const o = O('g' + i), s = caixa(o).getSize(new W()); o.scale.multiplyScalar(m * k * N('cg', 1) / Math.max(s.x, s.y, s.z)); const b = caixa(o), c = b.getCenter(new W()); o.position.add(new W(bx + dx - c.x, topo - b.min.y, bz + dz - c.z)); });
+    pose(S, { x, z, ry, clip: ['s_idleeating1hand', N('fr', 112), true] }); S.g.scale.setScalar(ESC); S.bat.visible = false; S.hammer.visible = false; if (S.pz.meshes.pack) S.pz.meshes.pack.visible = false; if (S.shadow) S.shadow.visible = false; PZ.apoiar(S, 0); PZ.sync(S);
+    // cogumelo entre os dedos, chapéu para cima e à frente da boca; gira o item, nunca o punho
+    const me = PZ.propMesh('mushroomgeneric1_hand'), g = new THREE.Group(); g.add(me); me.visible = true; me.material.side = THREE.DoubleSide; scene.add(g); { const s = caixa(g).getSize(new W()); me.scale.multiplyScalar(.18 * k * N('cm', 1) / Math.max(s.x, s.y, s.z)); }
+    S.g.updateMatrixWorld(true); const B = S.pz.bones, d = ['Bip01_L_Finger0', 'Bip01_L_Finger1'].filter(n => B[n]), m = d.reduce((p, n) => p.add(B[n].getWorldPosition(new W())), new W()).divideScalar(d.length || 1); if (!d.length) B.Bip01_L_Hand.getWorldPosition(m);
+    g.rotation.set(N('gx', 0), N('gy', 0), N('gz', 0)); const c = caixa(g).getCenter(new W()); g.position.add(m.sub(c)).add(new W(N('mx', 0), N('my', .05), N('mz', 0)));
+    umaLuz(M.C.G); sombras(M.C.G); sombras(S.g); umaLuz(S.g); sombras(g);
+    fit([toco, S], N('fill', .95)); },
+  // 63 A revista vale um nível (B42.22): roupa de ferreiro do vídeo (capas/roupa63.js), Martelo de Ferreiro do jogo erguido no clipe de forja do
+  // jogo (s_idlehammer_surface), Revista do jogo na mão esquerda na pega da leitura (s_read), bigorna no toco com a Sucata de Ferro, como no EP63
+  '63': async () => { const [x, z] = A(0, 0), cl = q.get('clip') || 's_idlehammer_surface'; await PZ.addClips(cl, 's_read'); window.__JOGO = true;   // pega do jogo no osso da mão (pose_jogo.json)
+    for (const c of ['ToolWeapon', 'RecipeResource']) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
+    const { montarSandbox } = await import('./cena.js'), { umaLuz, sombras } = await import('./cenarios.js');
+    const cat = Object.fromEntries((await (await fetch('./catalogo/catalogo.json')).json()).itens.map(i => [i.id, i]));
+    const N = (k, v) => +(q.get(k) ?? v), ry = N('ry', 1.57), d = N('d', .62), l = N('l', .08), bx = x + Math.sin(ry) * d + Math.cos(ry) * l, bz = z + Math.cos(ry) * d - Math.sin(ry) * l;
+    const obj = (uid, item, o = {}) => ({ uid, item, categoria: item.split('.')[0], x: 0, z: 0, andar: 0, rot: 0, w: 1, d: 1, ...o });
+    const M = await montarSandbox({ pisos: [], paredes: [], objetos: [obj('toco', 'vegetacao.e_stumps_JUMBOXXL_11'), obj('big', 'objeto.blacksmithanvil', { y: .465 }), obj('suc', 'objeto.ironscrap', { y: .94 })] }, cat, { x: bx - .5, z: bz - .5 });
+    const O = u => M.C.G.children.find(o => o.userData.uid === u), toco = O('toco'), big = O('big'), suc = O('suc'); // escala do jogo (1,5): objeto do mapa × ESC, como o personagem; base de cada um no topo do outro
+    const ESC = PZ.fatorJogo(), topo = o => { o.updateMatrixWorld(true); return new THREE.Box3().setFromObject(o).max.y; }, poeEm = (o, y) => { o.updateMatrixWorld(true); o.position.y += y - new THREE.Box3().setFromObject(o).min.y; };
+    toco.scale.multiply(new THREE.Vector3(.74, N('ty', .4), .8)).multiplyScalar(ESC); [big, suc].forEach(o => o.scale.multiplyScalar(ESC)); big.rotation.y += N('br', 0); poeEm(toco, 0); poeEm(big, topo(toco)); poeEm(suc, topo(big) - .003);
+    const W = THREE.Vector3, Qt = THREE.Quaternion, ESQ = ['Bip01_L_Clavicle', 'Bip01_L_UpperArm', 'Bip01_L_Forearm', 'Bip01_L_Hand', 'Bip01_Prop2', ...S.pz.order.filter ? S.pz.order.filter(n => /L_Finger/.test(n)) : []];
+    // malha dos lotes na referência 1,94: na mão (osso na escala 1,5 do jogo) entra ÷ 1,94, como o malhaMao do kit (martelo 0,38 m, revista aberta 0,34 m)
+    const mao = (n, osso) => { const me = PZ.propMesh(n), g = new THREE.Group(); g.add(me); me.material.side = THREE.DoubleSide; me.scale.multiplyScalar(1 / 1.94); PZ.attach(S, osso, g); g.visible = me.visible = true; return g; };
+    const mt = mao('smithinghammer', 'Bip01_Prop1'), rv = mao('magazine', 'Bip01_Prop2');
+    // braço esquerdo da leitura do jogo por cima do clipe de forja; só o pescoço e a cabeça viram para a câmera
+    const B = S.pz.bones; pose(S, { x, z, ry, clip: ['s_read', N('fr', 40), true] }); PZ.sync(S); const G = Object.fromEntries(ESQ.filter(n => B[n]).map(n => [n, [B[n].quaternion.clone(), B[n].position.clone()]]));
+    S.posClip = h => { if (q.get('esq') !== '0') for (const n in G) { B[n].quaternion.copy(G[n][0]); B[n].position.copy(G[n][1]); }
+      const vira = (o, k) => { h.g.updateMatrixWorld(true); const fr = new W(0, 0, 1).applyQuaternion(B.Bip01_Head.getWorldQuaternion(new Qt())), al = cam.getWorldDirection(new W()).negate(); al.y = N('ay', .1); al.normalize();
+        const g = new Qt().slerp(new Qt().setFromUnitVectors(fr.normalize(), al), k), w = o.getWorldQuaternion(new Qt()), pw = o.parent.getWorldQuaternion(new Qt()); o.quaternion.copy(pw.invert().multiply(g).multiply(w)); h.g.updateMatrixWorld(true); };
+      vira(B.Bip01_Neck, N('kn', .4)); vira(B.Bip01_Head, N('kh', .7)); };
+    fit([toco, big], .8);
+    pose(S, { x, z, ry, clip: [cl, N('f', 6), true] }); S.g.scale.setScalar(PZ.fatorJogo()); S.bat.visible = false; S.hammer.visible = false; if (S.pz.meshes.pack) S.pz.meshes.pack.visible = false; if (S.shadow) S.shadow.visible = false; PZ.apoiar(S, 0);
+    // revista pousada na palma: o centro dela vai para cima dos dedos e a página inclina para quem vê (gira o item, nunca o punho)
+    { PZ.sync(S); S.g.updateMatrixWorld(true); const pai = rv.parent, me = rv.children[0], wq = me.getWorldQuaternion(new Qt()), t = new Qt().setFromAxisAngle(new W(1, 0, 0).applyQuaternion(cam.quaternion), N('mi', .45));
+      const pq = me.parent.getWorldQuaternion(new Qt()); me.quaternion.copy(pq.invert().multiply(t).multiply(wq)); rv.updateMatrixWorld(true);
+      const c = new THREE.Box3().setFromObject(rv, true).getCenter(new W()), m = B.Bip01_L_Hand.getWorldPosition(new W()), alvo = m.add(new W(N('mx', .02), N('my', .14), N('mz', -.02)));
+      const p = rv.getWorldPosition(new W()).add(alvo.sub(c)); rv.position.copy(pai.worldToLocal(p)); rv.updateMatrixWorld(true); }
+    umaLuz(M.C.G); sombras(M.C.G); sombras(S.g); umaLuz(S.g);
+    fit([toco, big, S], N('fill', .95)); },
+  // 62 Flexão não dá fôlego (B42.22): flexão do jogo (s_pushup_loop) no Colchonete de Ginástica do jogo, rosto para a câmera, Haltere do jogo no
+  // chão à frente; roupa de treino do vídeo (EP.visual no capa3d.html). Mão e colchonete como no EP62: corpo na escala do jogo, colchonete rente ao chão
+  '62': async () => { const cl = 's_pushup_loop'; await PZ.addClips(cl);
+    const { montarSandbox } = await import('./cena.js'), { umaLuz, sombras } = await import('./cenarios.js');
+    const cat = Object.fromEntries((await (await fetch('./catalogo/catalogo.json')).json()).itens.map(i => [i.id, i]));
+    const X0 = -173, Z0 = 136, x = X0 + 23, z = Z0 + 13.5;   // MAT do ep62.js
+    const obj = (uid, item, ox, oz, o = {}) => ({ uid, item, categoria: item.split('.')[0], x: ox, z: oz, andar: 0, rot: 0, w: 1, d: 1, ...o });
+    const M = await montarSandbox({ pisos: [], paredes: [], objetos: [obj('cmat', 'movel.recreational_sports_01_35', 22.5, 12.35, { d: 2 }),
+      obj('cdb', 'objeto.dumbbell', +(q.get('hx') ?? 23.9), +(q.get('hz') ?? 13.65))] }, cat, { x: X0, z: Z0 });
+    const mat = M.C.G.children.find(o => o.userData.uid === 'cmat'), db = M.C.G.children.find(o => o.userData.uid === 'cdb');
+    // o colchonete é desenho de piso no jogo: vai inteiro, sem achatar, e sempre por baixo do corpo (não grava profundidade)
+    mat.traverse(o => { if (o.isMesh) { o.renderOrder = -2; o.material.depthWrite = false; o.material.depthTest = false; o.castShadow = false; } });
+    // haltere deitado no chão (a malha nasce em pé), de flanco para a câmera
+    db.rotation.order = 'YXZ'; db.rotation.set(0, +(q.get('hr') ?? .785), Math.PI / 2); db.updateMatrixWorld(true); db.position.y -= new THREE.Box3().setFromObject(db, true).min.y - .008;
+    // rosto para a câmera: só o pescoço e a cabeça giram, por cima do clipe (eixo do rosto = z local do Bip01_Head)
+    const V = THREE.Vector3, Q = THREE.Quaternion, kn = +(q.get('kn') ?? .45), kh = +(q.get('kh') ?? .8);
+    S.posClip = h => { const B = h.pz.bones; const vira = (osso, k) => { h.g.updateMatrixWorld(true); const fr = new V(0, 0, 1).applyQuaternion(B.Bip01_Head.getWorldQuaternion(new Q()));
+        const alvo = cam.getWorldDirection(new V()).negate(); alvo.y = +(q.get('ay') ?? .1); alvo.normalize();
+        const d = new Q().slerp(new Q().setFromUnitVectors(fr.normalize(), alvo), k), w = osso.getWorldQuaternion(new Q()), pw = osso.parent.getWorldQuaternion(new Q());
+        osso.quaternion.copy(pw.invert().multiply(d).multiply(w)); h.g.updateMatrixWorld(true); };
+      if (B.Bip01_Neck) vira(B.Bip01_Neck, kn); vira(B.Bip01_Head, kh); };
+    fit([mat, db], .8);   // primeiro enquadro: a câmera define para onde o rosto vira
+    pose(S, { x, z, ry: +(q.get('ry') ?? 0), clip: [cl, +(q.get('f') || 8), true] }); S.g.scale.setScalar(PZ.fatorJogo()); S.bat.visible = false; S.hammer.visible = false;
+    if (S.pz.meshes.pack) S.pz.meshes.pack.visible = false; if (S.shadow) S.shadow.visible = false; PZ.apoiar(S, +(q.get('base') ?? .012));
+    umaLuz(M.C.G); sombras(db); sombras(S.g); umaLuz(S.g);
+    fit([mat, db, S], +(q.get('fill') ?? 1.12)); },
+  // 61 O nível que vale dez (B42.22): roupa do vídeo (EP.visual no capa3d.html), Machado de Bombeiro do jogo no clipe de golpe do jogo, o zumbi chegando
+  '61': async () => { const [x, z] = A(0, 0), cl = q.get('clip') || 's_attackbat'; await PZ.addClips(cl); const ax = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_axe', 'fireaxe')); ax.visible = true;
+    pose(S, { x, z, ry: +(q.get('ry') ?? .1), clip: [cl, +(q.get('f') || 4), false] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    const zb = Z[+(q.get('zi') || 3)], zx = x + +(q.get('zx') ?? -.7), zz = z + +(q.get('zz') ?? .6); zb.g.visible = q.get('zb') !== '0';
+    pose(zb, { x: zx, z: zz, ry: face(zx, zz, x, z), clip: ['z_walk', +(q.get('zf') || 12), true] }); PZ.apoiar(zb, 0);
+    fit(zb.g.visible ? [S, zb] : [S], .76); },
   // Bases 01 Quartel de Bombeiros de Rosewood (vídeo gravado, B42) — Machado de Bombeiro do jogo (malha w_axe, textura fireaxe) na mão, em guarda
   'bases01': () => { const [x, z] = A(0, 0); const ax = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_axe', 'fireaxe')); ax.visible = true;
     pose(S, { x, z, ry: +(q.get('ry') ?? .75), clip: ['s_idlebat', +(q.get('f') || 10), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    fit([S], .82); },
+  // 55 Abate: o relógio do corpo (B42.22) — faca de caça na mão, o cervo morto do jogo no chão ao lado, olhando para ele
+  '55': () => { const [x, z] = A(0, 0);
+    const fk = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_knife', 'huntingknife')); fk.visible = true;
+    pose(S, { x, z, ry: +(q.get('ry') ?? .75), clip: ['s_idle', +(q.get('f') || 10), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    const cv = PZ.animalPZ('A_deer', 1.94 * .65); scene.add(cv); cv.position.set(x + 1.75, 0, z - .7); cv.rotation.y = +(q.get('dy') ?? -.8);
+    PZ.animalClip(cv, 'deer_dead', 1, false); cv.updateMatrixWorld(true); cv.traverse(o => { if (o.isSkinnedMesh) o.skeleton.update(); });
+    cv.position.y -= new THREE.Box3().setFromObject(cv, true).min.y;
+    fit([S, cv], .9); },
+  // 54 Barricada (B42.22) — de frente, Tábua numa mão e Martelo na outra (malhas do jogo, roupa de obra do vídeo)
+  '54': async () => { const [x, z] = A(0, 0);
+    for (const c of ['ToolWeapon', 'MaterialWeapon']) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
+    const mt = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_hammer', 'hammer')); mt.visible = true;
+    pose(S, { x, z, ry: +(q.get('ry') ?? .75), clip: ['s_idle', +(q.get('f') || 10), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    // tábua em pé no chão, encostada ao lado dele
+    const tb = new THREE.Group(), me = PZ.propMesh('plank', 'plank'); me.visible = true; tb.add(me); scene.add(tb);
+    const tam = new THREE.Box3().setFromObject(me).getSize(new THREE.Vector3()); tb.scale.setScalar(1.55 / Math.max(tam.x, tam.y, tam.z));
+    tb.rotation.set(Math.PI / 2, +(q.get('tr') ?? .75), 0, 'YXZ'); tb.position.set(x + .36, 0, z - .34); tb.updateMatrixWorld(true); tb.position.y -= new THREE.Box3().setFromObject(tb, true).min.y;
+    fit([S, tb], .84); },
+  // 53 Batata (B42.22) — de pé com uma batata na mão e o cesto de jardim cheio ao lado, no tamanho do jogo (assets/pz/tamanho_jogo.json)
+  '53': async () => { const [x, z] = A(0, 0), TAM = await (await fetch('./assets/pz/tamanho_jogo.json')).json();
+    for (const c of ['Food', 'Bag']) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
+    const lado = o => { o.updateMatrixWorld(true); const v = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()); return Math.max(v.x, v.y, v.z); };
+    const me = PZ.propMesh('potato_ground'), mao = new THREE.Group(); mao.add(me); mao.scale.setScalar(TAM.potato_ground / 1.94 / lado(me)); PZ.attach(S, 'Bip01_Prop1', mao).visible = true;
+    pose(S, { x, z, ry: +(q.get('ry') ?? .55), clip: ['s_idle', +(q.get('f') || 10), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    const item = (n, px, py, pz, ry, deitado) => { const it = PZ.itemModel(n, (PZ.MODELS.mesh[n] || {}).tex || n), g = new THREE.Group(); g.add(it); if (deitado) it.rotation.z = Math.PI / 2;
+      it.scale.multiplyScalar(TAM[n] / lado(it)); g.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(it), m = b.getCenter(new THREE.Vector3()); it.position.x -= m.x; it.position.z -= m.z; it.position.y -= b.min.y;
+      g.position.set(px, py, pz); g.rotation.y = ry; g.traverse(o => { o.castShadow = true; }); scene.add(g); return g; };
+    const cx = x + .7, cz = z - .15, cesta = item('gardenbasket_ground', cx, 0, cz, .4);
+    const bs = []; for (let n = 0; n < 9; n++) { const a = n * 2.4, r = n < 6 ? .12 : .06; bs.push(item('potato_ground', cx + Math.cos(a) * r, n < 6 ? .07 : .15, cz + Math.sin(a) * r, a, true)); }
+    fit([S, cesta], .84); },
+  // 58 30% lido é nada (B42.22): de pé lendo o livro do jogo (malha w_bookhand na mão esquerda, como no EP58), martelo do jogo no chão ao lado
+  '58': async () => { const [x, z] = A(0, 0);
+    for (const c of ['ToolWeapon', 'Literature']) { try { await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default); } catch (e) {} }
+    const G = new THREE.Group(), me = PZ.propMesh('w_bookhand', PZ.hasTex?.('bookbrown') ? 'bookbrown' : 'bookred'); me.material.side = THREE.DoubleSide;
+    me.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(.0177, .0107, .0062), new THREE.Quaternion().setFromEuler(new THREE.Euler(...[-11.7984, 87.0744, -81.8605].map(d => d * Math.PI / 180), 'XYZ')), new THREE.Vector3(1, 1, 1)));
+    G.add(me); PZ.attach(S, 'Bip01_Prop2', G); G.visible = me.visible = true;
+    pose(S, { x, z, ry: +(q.get('ry') ?? .75), clip: ['s_read', +(q.get('f') || 20), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    const mt = PZ.propMesh('w_hammer', 'hammer'), g = new THREE.Group(); g.add(mt); mt.visible = true; scene.add(g); const v = new THREE.Vector3();
+    new THREE.Box3().setFromObject(mt).getSize(v); g.scale.setScalar(.34 / Math.max(v.x, v.y, v.z, .001)); g.rotation.set(Math.PI / 2, 0, .6); g.position.set(x + .9, 0, z + .1);
+    g.updateMatrixWorld(true); g.position.y -= new THREE.Box3().setFromObject(g, true).min.y;
+    fit([S, g], .88); },
+  // 59 A vaca pede o dobro (B42.22): de pé fazendo carinho na vaca Holstein do jogo (s_petcow, como na T5), o bezerro do jogo do outro lado dela
+  '59': async () => { await PZ.addClips('s_petcow'); const [x, z] = A(0, 0), chao = o => { o.updateMatrixWorld(true); o.traverse(m => { if (m.isSkinnedMesh) m.skeleton.update(); }); o.position.y -= new THREE.Box3().setFromObject(o, true).min.y; };
+    // vaca de perfil (cabeça para a esquerda da tela), ele na cabeça dela, de 3/4 para a câmera, o corpo inteiro à vista; o bezerro atrás, olhando a câmera
+    const vc = PZ.animalPZ('A_cow', 1.94 * .74, 'holstein'); scene.add(vc); vc.position.set(x + 1.28, 0, z - .92); vc.rotation.y = +(q.get('dy') ?? -.785); PZ.animalClip(vc, 'cow_pet', 20); chao(vc);
+    const bz = PZ.animalPZ('A_calf', 1.94 * .74, 'holstein'); scene.add(bz); bz.position.set(x + 2.5, 0, z - 2.1); bz.rotation.y = +(q.get('by') ?? .6); PZ.animalClip(bz, 'calf_idle', 10); chao(bz);
+    pose(S, { x, z, ry: +(q.get('ry') ?? face(x, z, x + .57, z - .21)), clip: ['s_petcow', +(q.get('f') || 40), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    fit([S, vc, bz], .86); },
+  // 60 O peixe que valia 60 (B42.22): parado de pesca do jogo (s_fishidle, como o EP49) com a Vara de Pesca do jogo FECHADA na mão direita (o
+  // cabo logo acima do molinete na palma) e o robalo do jogo (largemouthbass_hand_medium, tamanho de mão do kit) seguro pela boca na esquerda,
+  // pendurado de flanco para a câmera, braço afastado do lado oposto ao da vara (o mostra do kit tomada.js, por cima do clipe; Prop1/Prop2 seguem a mão)
+  '60': async () => { const [x, z] = A(0, 0), cl = q.get('clip') || 's_fishidle'; await PZ.addClips(cl);
+    for (const c of ['FishingWeapon', 'Fishing', 'Avulso']) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
+    const V = THREE.Vector3, wp = (B, n) => new V().setFromMatrixPosition(B[n].matrixWorld), UP = new V(0, 1, 0);
+    const naMao = (nome, t, osso, p, qt) => { const me = PZ.propMesh(nome); me.geometry.computeBoundingBox(); const v = me.geometry.boundingBox.getSize(new V());
+      me.scale.multiplyScalar(t / Math.max(v.x, v.y, v.z) / 1.94); const g = new THREE.Group(); g.add(me); if (p) { g.position.fromArray(p); g.quaternion.fromArray(qt); }
+      PZ.attach(S, osso, g); g.visible = me.visible = true; return [g, me]; };
+    const ROD_P = [.0655, -.0649, -.0605], ROD_Q = [.2025, .1487, .525, .8132];
+    const [rod, vara] = naMao('fishingrod_modern', 1.354, 'Bip01_Prop1', ROD_P, ROD_Q);
+    const [bass, peixe] = naMao('largemouthbass_hand_medium', .539, 'Bip01_Prop2');
+    // eixo longo da malha (k) e o resto; a pega da vara: no eixo, logo acima do molinete (a malha vai do pé, x 0, ao molinete em x 0,06–0,23)
+    const eixoK = (me, maior) => { const s = me.geometry.boundingBox.getSize(new V()); return maior ? (s.x >= s.y && s.x >= s.z ? 'x' : s.y >= s.z ? 'y' : 'z') : (s.x <= s.y && s.x <= s.z ? 'x' : s.y <= s.z ? 'y' : 'z'); };
+    const PEGA = new V(+(q.get('pega') ?? .27), 0, 0);
+    // peixe pela boca: a ponta do eixo longo mais longe da origem (a malha nasce no rabo) vai para a mão, 6% para dentro, no meio da espessura
+    { const bb = peixe.geometry.boundingBox, k = eixoK(peixe, true), ln = bb.max[k] - bb.min[k], cm = bb.getCenter(new V()), boca = Math.abs(bb.max[k]) > Math.abs(bb.min[k]) ? bb.max[k] - ln * .06 : bb.min[k] + ln * .06;
+      cm[k] = boca; peixe.updateMatrix(); peixe.position.sub(cm.applyMatrix4(peixe.matrix)); }
+    const RT = new V(1, 0, -1).normalize(), FR = new V(1, 0, 1).normalize(), CD = new V(-1, -.8, -1).normalize();
+    const eixo = maior => { const v = new V(); v[eixoK(peixe, maior)] = 1; return v.transformDirection(peixe.matrixWorld); };
+    const lado = +(q.get('lado') ?? .42), frente = +(q.get('fr') ?? .18), alt = +(q.get('alt') ?? .22), desce = +(q.get('desce') ?? 78) * Math.PI / 180;
+    S.posClip = h => { const B = h.pz.bones, hb = B.Bip01_L_Hand, pr = B.Bip01_Prop2; if (!hb || !pr) return;
+      // 22/12 (Bruno: "os personagens está com os braços bugados"): o PUNHO fica como no clipe (P29): os braços só dobram o cotovelo,
+      // como quem mostra o que pescou, e quem gira é o ITEM (vara e peixe), nunca a mão
+      const braco = (L, fora, sobe, frente) => { const omb = wp(B, `Bip01_${L}_UpperArm`), ombO = wp(B, `Bip01_${L === 'L' ? 'R' : 'L'}_UpperArm`), cot = wp(B, `Bip01_${L}_Forearm`), mao = wp(B, `Bip01_${L}_Hand`);
+        const lat = omb.clone().sub(ombO).setY(0).normalize(), U = cot.distanceTo(omb), F = mao.distanceTo(cot), fw = new V(Math.sin(h.g.rotation.y), 0, Math.cos(h.g.rotation.y));
+        const c1 = omb.clone().addScaledVector(lat, U * .35).addScaledVector(fw, U * .15); c1.y -= U * .9;
+        const alvo = c1.clone().addScaledVector(fw, F * frente).addScaledVector(lat, F * fora); alvo.y += F * sobe;
+        ik(B, L, alvo, c1.sub(omb)); };
+      const seg = (L, m0, p0) => { const hh = B[`Bip01_${L}_Hand`], pp = B[L === 'L' ? 'Bip01_Prop2' : 'Bip01_Prop1'], mw = hh.matrixWorld.clone().multiply(m0.clone().invert()).multiply(p0);
+        pp.matrix.copy(pp.parent.matrixWorld.clone().invert()).multiply(mw); pp.matrix.decompose(pp.position, pp.quaternion, pp.scale); pp.matrixWorld.copy(mw); pp.children.forEach(c => c.updateMatrixWorld(true)); };
+      const mL = hb.matrixWorld.clone(), pL = pr.matrixWorld.clone(), mR = B.Bip01_R_Hand.matrixWorld.clone(), pR = B.Bip01_Prop1.matrixWorld.clone();
+      braco('L', +(q.get('foraL') ?? .5), +(q.get('sobeL') ?? .55), +(q.get('frL') ?? .7)); seg('L', mL, pL);
+      braco('R', +(q.get('foraR') ?? .3), +(q.get('sobeR') ?? .15), +(q.get('frR') ?? .9)); seg('R', mR, pR);
+      // vara: ponta para cima e para fora do lado da mão direita; a pega (logo acima do molinete) na palma
+      rod.position.fromArray(ROD_P); rod.quaternion.fromArray(ROD_Q); rod.updateMatrixWorld(true);
+      const DR = RT.clone().multiplyScalar(-+(q.get('vl') ?? -.5)).addScaledVector(UP, +(q.get('vu') ?? .85)).addScaledVector(FR, +(q.get('vf') ?? .3)).normalize();
+      const rh = wp(B, 'Bip01_R_Hand'), palma = B.Bip01_R_Finger1 ? rh.clone().lerp(wp(B, 'Bip01_R_Finger1'), +(q.get('pm') ?? 1.1)) : rh;
+      const dW = new V(1, 0, 0).transformDirection(vara.matrixWorld);
+      const qw = new THREE.Quaternion().setFromUnitVectors(dW, DR).multiply(rod.getWorldQuaternion(new THREE.Quaternion()));
+      rod.quaternion.copy(rod.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(qw)); rod.updateMatrixWorld(true);
+      const gW = vara.localToWorld(PEGA.clone()), alvoR = rod.getWorldPosition(new V()).add(palma.clone().sub(gW)); rod.position.copy(rod.parent.worldToLocal(alvoR)); rod.updateMatrixWorld(true);
+      // peixe: da boca (na mão) ao rabo para baixo, flanco para a câmera
+      const lh = wp(B, 'Bip01_L_Hand'), boca = B.Bip01_L_Finger1 ? lh.clone().lerp(wp(B, 'Bip01_L_Finger1'), .9) : lh;
+      const roda = qd => { const w = qd.multiply(bass.getWorldQuaternion(new THREE.Quaternion())); bass.quaternion.copy(bass.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(w)); bass.updateMatrixWorld(true); };
+      const poeBoca = () => { bass.position.copy(bass.parent.worldToLocal(boca.clone())); bass.updateMatrixWorld(true); };
+      poeBoca(); const D = RT.clone().multiplyScalar(Math.cos(desce)).addScaledVector(UP, -Math.sin(desce)).normalize();
+      const c = new THREE.Box3().setFromObject(peixe).getCenter(new V()), a = eixo(true); if (a.dot(c.sub(boca)) < 0) a.negate(); roda(new THREE.Quaternion().setFromUnitVectors(a.normalize(), D)); poeBoca();
+      const n = eixo(false), nP = n.addScaledVector(D, -n.dot(D)).normalize(), tc = CD.clone().negate(), cP = tc.addScaledVector(D, -tc.dot(D)).normalize();
+      if (nP.dot(cP) < 0) cP.negate(); roda(new THREE.Quaternion().setFromAxisAngle(D, Math.atan2(new V().crossVectors(nP, cP).dot(D), nP.dot(cP)))); poeBoca(); };
+    pose(S, { x, z, ry: +(q.get('ry') ?? .55), clip: [cl, +(q.get('f') || 10), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    fit([S, rod, bass], .86); },
+  // 57 A isca some (B42.22): de pé com a cenoura do jogo na mão, olhando a Armadilha de Gaiola do jogo (malha do item) vazia no chão
+  '57': async () => { const [x, z] = A(0, 0);
+    for (const c of ['Food', 'Avulso']) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
+    const chao = o => { o.updateMatrixWorld(true); o.position.y -= new THREE.Box3().setFromObject(o, true).min.y; }, v = new THREE.Vector3();
+    const cn = PZ.propMesh('carrots_hand', (PZ.MODELS.mesh.carrots_hand || {}).tex || 'carrots_hand'), gc = new THREE.Group(); gc.add(cn); gc.updateMatrixWorld(true);
+    new THREE.Box3().setFromObject(cn).getSize(v); gc.scale.setScalar(.34 / 1.94 / Math.max(v.x, v.y, v.z, .001)); PZ.attach(S, 'Bip01_Prop1', gc); gc.visible = cn.visible = true;
+    pose(S, { x, z, ry: +(q.get('ry') ?? .75), clip: ['s_idle', +(q.get('f') || 10), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    const me = PZ.propMesh('trapcage', (PZ.MODELS.mesh.trapcage || {}).tex || 'trapcage'), g = new THREE.Group(); g.add(me); me.visible = true; scene.add(g);
+    new THREE.Box3().setFromObject(me).getSize(v); g.scale.setScalar(.62 / Math.max(v.x, v.y, v.z, .001)); g.position.set(x + 1.1, 0, z - .7); g.rotation.y = +(q.get('gy') ?? .5); chao(g);
+    fit([S, g], .88); },
+  // 56 Podre vira minhoca (B42.22): de pé com o tomate podre do jogo na mão, olhando para duas minhocas do jogo (ampliadas) no chão
+  '56': async () => { const [x, z] = A(0, 0);
+    await PZ.addModelos((await import('./assets/pz/itens/Food.js')).default);
+    const chao = o => { o.updateMatrixWorld(true); o.position.y -= new THREE.Box3().setFromObject(o, true).min.y; };
+    const tm = PZ.propMesh('tomato_groundrotten', (PZ.MODELS.mesh.tomato_groundrotten || {}).tex || 'tomato_groundrotten'), gt = new THREE.Group(), v = new THREE.Vector3(); gt.add(tm); gt.updateMatrixWorld(true);
+    new THREE.Box3().setFromObject(tm).getSize(v); gt.scale.setScalar(.126 / 1.94 / Math.max(v.x, v.y, v.z, .001)); PZ.attach(S, 'Bip01_Prop1', gt); gt.visible = tm.visible = true;
+    pose(S, { x, z, ry: +(q.get('ry') ?? .75), clip: ['s_idle', +(q.get('f') || 10), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    const minhoca = (dx, dz, ry) => { const me = PZ.propMesh('worm_ground', (PZ.MODELS.mesh.worm_ground || {}).tex || 'worm_ground'), g = new THREE.Group(); g.add(me); me.visible = true; scene.add(g);
+      const t = new THREE.Box3().setFromObject(me).getSize(new THREE.Vector3()); g.scale.setScalar(.62 / Math.max(t.x, t.y, t.z)); g.position.set(x + dx, 0, z + dz); g.rotation.y = ry; chao(g); return g; };
+    const m1 = minhoca(1.0, -.15, .5), m2 = minhoca(1.35, .55, -.35);
+    fit([S, m1, m2], .88); },
+  // 52 Armadilha (B42.22) — agachado pondo a isca na Armadilha de Caixa (malha do jogo), o coelho do jogo ao lado esperando ele sair
+  '52': async () => { const [x, z] = A(0, 0);
+    const IDX = (await import('./assets/pz/itens/_index.js')).default; await PZ.addModelos((await import('./assets/pz/itens/' + IDX.trapbox.cat + '.js')).default);
+    pose(S, { x, z, ry: +(q.get('ry') ?? 1.25), clip: ['s_lootlow', +(q.get('f') || 14), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    const chao = o => { o.updateMatrixWorld(true); o.position.y -= new THREE.Box3().setFromObject(o, true).min.y; };
+    const me = PZ.propMesh('trapbox', (PZ.MODELS.mesh.trapbox || {}).tex || 'trapbox'), cx = new THREE.Group(); cx.add(me); me.visible = true; scene.add(cx);
+    const tam = new THREE.Box3().setFromObject(me).getSize(new THREE.Vector3()); cx.scale.setScalar(.8 / Math.max(tam.x, tam.y, tam.z));
+    cx.position.set(x + .62, 0, z + .2); cx.rotation.y = .5; chao(cx);
+    const co = PZ.animalPZ('A_rabbit', 1.94 * .74 * 1.25); scene.add(co); co.position.set(x + .5, 0, z - .75); co.rotation.y = -.5; PZ.animalClip(co, 'rabbit_idle', 6); chao(co);
+    fit([S, cx, co], .84); },
+  // 51 Curativo sujo (B42.22) — de frente, segurando o braço ferido (s_painarm do jogo); curativo sujo, panela e chip na arte
+  '51': async () => { const [x, z] = A(0, 0); await PZ.addClips('s_painarm');
+    pose(S, { x, z, ry: +(q.get('ry') ?? .75), clip: ['s_painarm', +(q.get('f') || 20), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    fit([S], .82); },
+  // 49 Pesca na chuva (B42.22) — Vara de Pesca do jogo (fishingrod_modern) no encaixe do jogo (Prop2 rotate 0 −85,274 0, medido no Prop1 como no ep49.js), parado de pesca do jogo (s_fishidle)
+  // 50 Couro no Frio (B42.22) — de frente, tremendo de frio (s_shiver, clipe do jogo, o mesmo do vídeo); suporte com couro, moodle de frio e chip na arte
+  '50': () => { const [x, z] = A(0, 0);
+    pose(S, { x, z, ry: +(q.get('ry') ?? .55), clip: ['s_shiver', +(q.get('f') || 12), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    fit([S], .82); },
+  '49': async () => { const [x, z] = A(0, 0);
+    for (const c of ['FishingWeapon', 'Fishing']) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
+    const rod = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('fishingrod_modern')); rod.visible = true;
+    rod.position.set(.0655, -.0649, -.0605); rod.quaternion.set(.2025, .1487, .525, .8132);
+    pose(S, { x, z, ry: +(q.get('ry') ?? .55), clip: ['s_fishidle', +(q.get('f') || 10), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    fit([S, rod], .86); },
+  // 48 Sementes (B42.22) — de pé, de frente (s_idle; o s_read sem o livro na mão ficou curvado e de mãos vazias); pacote, repolho e chip na arte
+  '48': () => { const [x, z] = A(0, 0);
+    pose(S, { x, z, ry: +(q.get('ry') ?? .55), clip: ['s_idle', +(q.get('f') || 10), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
     fit([S], .82); },
   // 47 Corte Ruim (B42.22) — Faca de Caça do jogo na mão, de frente (como no vídeo); os ícones dos animais e o chip ficam na arte
   '47': () => { const [x, z] = A(0, 0); const fc = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_knife', 'huntingknife')); fc.visible = true;

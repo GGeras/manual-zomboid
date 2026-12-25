@@ -15,6 +15,7 @@ import { Episodios } from './paginas/episodios'
 import { Ficha } from './paginas/ficha'
 import { Catalogo } from './paginas/catalogo'
 import { Mapas } from './paginas/mapas'
+import { Hub } from './paginas/hub'
 import { Instalar } from './paginas/instalar'
 import { Regras } from './paginas/regras'
 import { iniciarPWA } from './pwa'
@@ -57,7 +58,7 @@ function AreaDoMembro() {
   return (
     <Moldura>
       <Routes>
-        <Route path="/" element={<Navigate to="/catalogo" replace />} />
+        <Route path="/" element={<Hub />} />
         <Route path="/episodios" element={<Episodios />} />
         <Route path="/episodios/:slug" element={<Ficha />} />
         <Route path="/catalogo" element={<Catalogo />} />

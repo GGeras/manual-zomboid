@@ -11,6 +11,8 @@ import { cx } from '@/lib/util'
 import { Avatar } from '../avatar'
 import { Soco } from '../icones'
 import { Denunciar, Tempo } from '../comunidade/pecas'
+import { TagsAutor } from '../comunidade/tags-autor'
+import { Reacoes } from '../comunidade/reacoes'
 
 const EntrarModal = dynamic(() => import('../entrar-modal').then((m) => m.EntrarModal), { ssr: false })
 const VAZIO: ComentarioTier[] = []
@@ -107,6 +109,7 @@ function Comentario({ c, slug, nivel2 = false }: { c: ComentarioTier; slug: stri
         <div className="rounded-2xl rounded-tl-md bg-chao px-3.5 py-2.5">
           <p className="flex flex-wrap items-center gap-x-2 text-[.8rem]">
             <Link href={`/comunidade/u/${c.autor.usuario}`} className="font-bold text-osso hover:underline">{c.autor.usuario}</Link>
+            <TagsAutor usuario={c.autor.usuario} n={c.autor.pioneiro} />
             {c.autor.papel !== 'usuario' && <span className="rounded bg-vivo/15 px-1 font-mono text-[.7rem] font-extrabold uppercase text-vivo">{c.autor.papel === 'admin' ? 'canal' : 'mod'}</span>}
           </p>
           <p className="mt-0.5 whitespace-pre-line break-words text-[.95rem] leading-relaxed text-osso-2">{c.corpo}</p>
@@ -114,6 +117,7 @@ function Comentario({ c, slug, nivel2 = false }: { c: ComentarioTier; slug: stri
         <div className="mt-1 flex items-center gap-1 pl-1 text-xs text-apagado">
           <Tempo iso={c.criadoEm} className="mr-1" />
           <Apoio alvo={`tc:${c.id}`} apoios={c.apoios} />
+          {!c.id.startsWith('local-') && <Reacoes alvo={`tc:${c.id}`} autor={c.autor.usuario} />}
           {!nivel2 && <button type="button" onClick={() => setRespondendo((r) => !r)} aria-expanded={respondendo} className="inline-flex h-10 items-center rounded-full px-3 font-bold text-osso-2 hover:bg-white/[.06] hover:text-osso">Responder</button>}
           {podeApagar && <button type="button" onClick={apagar} className="inline-flex h-10 items-center rounded-full px-3 font-bold text-apagado hover:bg-white/[.06] hover:text-sangue">Apagar</button>}
           {conta?.usuario !== c.autor.usuario && <span className="ml-auto flex items-center"><Denunciar alvo={`tc:${c.id}`} /></span>}
@@ -136,7 +140,13 @@ function Escrever({ slug, pai, aoEnviar, autoFoco }: { slug: string; pai: string
     if (!conta) return setEntrar(true)
     setEnviando(true); setErro(null)
     try {
-      const id = comunidadeAtiva ? await (await import('@/lib/comunidade/cliente-real')).comentarTierlist(slug, corpo, pai) : novoId()
+      let id: string
+      if (comunidadeAtiva) {
+        const real = await import('@/lib/comunidade/cliente-real')
+        id = await real.comentarTierlist(slug, corpo, pai)
+        // retido pelo filtro: não aparece para ninguém ainda; avisa em vez de mostrar como publicado
+        if (await real.emRevisao('tierlist_comentarios', id).catch(() => false)) { setTexto(''); setErro(real.AVISO_REVISAO); return }
+      } else id = novoId()
       guardar({ id, tierlist: slug, pai, autor: conta, corpo, apoios: 0, criadoEm: new Date().toISOString() })
       setTexto(''); aoEnviar?.()
     } catch (x) { setErro((x as Error).message) } finally { setEnviando(false) }

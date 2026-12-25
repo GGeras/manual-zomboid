@@ -80,8 +80,8 @@ export function Tempo({ iso, className }: { iso: string; className?: string }) {
 }
 
 const MOTIVOS = ['Spam ou propaganda', 'Ofensa ou assédio', 'Conteúdo impróprio ou ilegal', 'Informação errada de propósito', 'Outro']
-/** alvo: t:, c:, m:, tl: ou tc:. Só marca "Denunciado" depois que o banco aceitou. */
-export function Denunciar({ alvo }: { alvo: string }) {
+/** alvo: t:, c:, m:, tl:, tc:, r: (recado) ou j: (cadastro do Jogar junto). Só marca "Denunciado" depois que o banco aceitou. */
+export function Denunciar({ alvo, classeBotao }: { alvo: string; /** botão em linha (folha de ações do chat): rótulo sempre à vista */ classeBotao?: string }) {
   const conta = useConta()
   const ja = useLocal((e) => Boolean(e.denuncias[alvo]), false)
   const [entrar, setEntrar] = useState(false)
@@ -94,12 +94,12 @@ export function Denunciar({ alvo }: { alvo: string }) {
       mudar((e) => ({ ...e, denuncias: { ...e.denuncias, [alvo]: true } }))
     } catch (x) { setErro((x as Error).message) }
   }
-  if (ja) return <span role="status" className="inline-flex h-11 items-center sm:h-8 gap-1.5 px-2 text-xs font-semibold text-apagado"><Bandeira className="size-4" /> Denunciado</span>
+  if (ja) return <span role="status" className={classeBotao ? `${classeBotao} !text-apagado` : 'inline-flex h-11 items-center sm:h-8 gap-1.5 px-2 text-xs font-semibold text-apagado'}><Bandeira className="size-4" /> Denunciado</span>
   return (
     <>
       <MenuAcoes titulo="Qual o problema? Um moderador vai ver." largura="w-64" itens={MOTIVOS.map((m) => ({ texto: m, acao: () => enviar(m) }))}
-        classeBotao="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-2 sm:h-8 sm:min-w-8 text-xs font-semibold text-apagado hover:bg-white/[.06] hover:text-osso">
-        <Bandeira className="size-4" /> <span className="sr-only sm:not-sr-only">Denunciar</span>
+        classeBotao={classeBotao ?? 'inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-2 sm:h-8 sm:min-w-8 text-xs font-semibold text-apagado hover:bg-white/[.06] hover:text-osso'}>
+        <Bandeira className="size-4" /> <span className={classeBotao ? undefined : 'sr-only sm:not-sr-only'}>Denunciar</span>
       </MenuAcoes>
       {erro && <span role="alert" className="text-xs text-sangue">{erro}</span>}
       {entrar && <EntrarModal fechar={() => setEntrar(false)} motivo="Para denunciar, entre ou crie sua conta." />}

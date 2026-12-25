@@ -5,7 +5,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 import matter from 'gray-matter'
-import { gerarZumbis } from './gerar-zumbis.mjs'
+import { gerarObjetos } from './gerar-objetos.mjs'
 
 const SITE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const RAIZ = path.resolve(SITE, '..')
@@ -80,13 +80,10 @@ if (faltando.length) {
   if (process.env.CI) process.exit(1)
 }
 
-// ---- zumbis da abertura 3D (modelos e animações originais do jogo, recortados de projeto/assets/pz) ----
-const z = await gerarZumbis(RAIZ, SAIDA)
-console.log(z.ok ? `zumbis: ${z.kb} KB${z.cache ? ' (já estava em dia)' : ''}` : `::warning::zumbis da abertura não gerados (${z.motivo}): a abertura fica na imagem estática`)
-if (!z.ok && process.env.CI) process.exit(1) // no deploy a abertura 3D não pode sumir calada
-// tamanho exato do pacote (o preloader mede o download contra ele: com gzip/brotli o navegador não sabe o tamanho descomprimido)
-const pacote = path.join(SAIDA, 'zumbis.json')
-fs.writeFileSync(path.join(GERADO, 'abertura.json'), JSON.stringify({ bytes: fs.existsSync(pacote) ? fs.statSync(pacote).size : 0 }) + '\n')
+// ---- objetos 3D da tela inicial (malhas e texturas originais do jogo, recortadas do catálogo em projeto/assets/pz) ----
+const o = await gerarObjetos(RAIZ, SAIDA)
+console.log(o.ok ? `objetos 3D: ${o.kb} KB${o.cache ? ' (já estava em dia)' : ''}` : `::warning::objetos 3D da tela inicial não gerados (${o.motivo}): ficam os ícones 2D`)
+if (!o.ok && process.env.CI) process.exit(1) // no deploy os objetos 3D não podem sumir calados
 
 // ---- imagem de compartilhamento (1200x630) e favicon ----
 const PUB = path.join(SITE, 'public')

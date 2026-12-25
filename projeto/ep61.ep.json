@@ -1,0 +1,480 @@
+{
+ "_ajuda": "EP61 (rascunho). Prévia: ferramentas/previa.bat 61",
+ "num": "61",
+ "nome": "O nível que vale dez",
+ "vo": "audio/n61.mp3",
+ "vo_db": 1.5,
+ "musica": "where_is_everyone",
+ "musica_lufs": -33,
+ "sfx": [
+  [
+   "ambientOutsideDayBirds",
+   {
+    "f": 0,
+    "dt": 0
+   },
+   -28,
+   {
+    "ate": {
+     "c": 10,
+     "k": 1
+    },
+    "fin": 0.8,
+    "fout": 1
+   }
+  ],
+  [
+   "ambientOutsideWindyDay",
+   {
+    "f": 0,
+    "dt": 0
+   },
+   -34,
+   {
+    "ate": {
+     "c": 10,
+     "k": 1
+    },
+    "fin": 0.8,
+    "fout": 1
+   }
+  ]
+ ],
+ "pausas": [
+  0.6,
+  1.8,
+  2.6,
+  1.5,
+  1.9,
+  2.15,
+  1.8,
+  0.9,
+  2.2,
+  1.3,
+  1.2
+ ],
+ "fatos": [
+  "hab-xp-nivel",
+  "perso-forca-aptidao-inicial",
+  "armcc-nivel-arma",
+  "perk-textos",
+  "xp-barra-nivel",
+  "xp-fisico-ponto-partida",
+  "xp-corpo-a-corpo",
+  "xp-movimento"
+ ],
+ "roteiro": "[curioso] O primeiro nível de Força que você sobe custa quase o mesmo que levar Machados do zero ao dez.\n\n[calmo] Primeiro, o básico: Força é bater e carregar mais; Machados é lutar com machado.\nXP é a experiência que você ganha fazendo. Encheu a barra, sobe um nível.\nA cada nível, a barra recomeça. Em Machados, o nível um pede setenta e cinco.\n\n[sério] Agora, Força e Aptidão Física, o seu fôlego, são mais caras: o nível um pede mil e quinhentos.\nA boa notícia: se você não mexer nisso ao criar o personagem, começa no nível cinco.\n\n[animado] Mas o detalhe: cinco de dez parece metade, e não é nem um décimo da XP.\nSó o nível seis pede trinta mil. É a conta do começo.\n\n[confiante] E de onde vem XP? Acertar um zumbi dá só um de Força.\nAndar carregado, com mais da metade do peso máximo, também dá Força, às vezes.\n\n[animado] Resumindo: lute e carregue peso. Em que nível está sua Força? Manda pra quem só treina machado.",
+ "capa": {
+  "t": 3.5,
+  "zoom": 1.15,
+  "pos": "50% 55%",
+  "tint": "rgba(0,0,0,.15)",
+  "linhas": [
+   [
+    "NÍVEL 5 NÃO",
+    "osso"
+   ],
+   [
+    "É METADE",
+    "amarelo"
+   ]
+  ],
+  "gancho": {
+   "tipo": "selo",
+   "texto": "30.000 XP",
+   "cor": "#FFD166"
+  }
+ },
+ "post": {
+  "titulo": "Project Zomboid: quanto XP cada nível pede (B42)",
+  "gancho": "O primeiro nível de Força que você sobe custa quase o mesmo que levar Machados do zero ao dez.",
+  "pontos": [
+   "Habilidade comum: 75 de XP no nível 1, e cada nível é mais caro",
+   "Força e Aptidão Física: mais caras, 1.500 já no nível 1",
+   "Você começa no 5, mas isso é menos de um décimo da XP",
+   "Lute e ande carregado: os dois dão Força"
+  ],
+  "pergunta": "Em que nível está a sua Força?",
+  "tags": [
+   "pzdicas",
+   "projectzomboidbr",
+   "dicasdejogos",
+   "survivalgame"
+  ],
+  "sem_sufixo": true
+ },
+ "aceitos": [
+  [
+   null,
+   null,
+   "SPRITE PIXELADO: l180",
+   "textura original do jogo (512 px no carro, 256 px no zumbi e no lixo), de fundo; aumentar seria inventar textura"
+  ],
+  [
+   null,
+   null,
+   "SPRITE PIXELADO: l184",
+   "textura original do jogo (512 px no carro, 256 px no zumbi e no lixo), de fundo; aumentar seria inventar textura"
+  ],
+  [
+   null,
+   null,
+   "SPRITE PIXELADO: l189",
+   "textura original do jogo (512 px no carro, 256 px no zumbi e no lixo), de fundo; aumentar seria inventar textura"
+  ],
+  [
+   null,
+   null,
+   "SPRITE PIXELADO: zumbi",
+   "textura original do jogo (512 px no carro, 256 px no zumbi e no lixo), de fundo; aumentar seria inventar textura"
+  ],
+  [
+   null,
+   null,
+   "REAÇÃO FALTANDO: última fala",
+   "pedido do Bruno (22/12): nunca parado ao lado do zumbi; a chamada final é falada no meio da luta, sem parar para acenar"
+  ],
+  [
+   null,
+   null,
+   "SPRITE PIXELADO: l182",
+   "textura original do jogo (512 px no carro, 256 px no zumbi e no lixo), de fundo; aumentar seria inventar textura"
+  ],
+  [
+   null,
+   null,
+   "SPRITE PIXELADO: l186",
+   "textura original do jogo (512 px no carro, 256 px no zumbi e no lixo), de fundo; aumentar seria inventar textura"
+  ],
+  [
+   null,
+   null,
+   "SPRITE PIXELADO: blood_floor",
+   "textura original do jogo (512 px no carro, 256 px no zumbi e no lixo), de fundo; aumentar seria inventar textura"
+  ],
+  [
+   null,
+   null,
+   "SPRITE PIXELADO: street_decoration_01_28",
+   "textura original do jogo (512 px no carro, 256 px no zumbi e no lixo), de fundo; aumentar seria inventar textura"
+  ],
+  [
+   0,
+   60.9,
+   "MÃO NO ROSTO",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   0,
+   60.9,
+   "TRANCO: mão",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   0,
+   60.9,
+   "TRANCO: pelve",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   0,
+   60.9,
+   "GIRO SEM PASSO",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   66.8,
+   75,
+   "MÃO NO ROSTO",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   66.8,
+   75,
+   "TRANCO: mão",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   66.8,
+   75,
+   "TRANCO: pelve",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   66.8,
+   75,
+   "GIRO SEM PASSO",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   0,
+   49.1,
+   "TESTE 0,8: MÃO NO ROSTO",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   0,
+   49.1,
+   "TESTE 0,8: TRANCO: mão",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   0,
+   49.1,
+   "TESTE 0,8: TRANCO: pelve",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   0,
+   49.1,
+   "TESTE 0,8: GIRO SEM PASSO",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   53,
+   62,
+   "TESTE 0,8: MÃO NO ROSTO",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   53,
+   62,
+   "TESTE 0,8: TRANCO: mão",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   53,
+   62,
+   "TESTE 0,8: TRANCO: pelve",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   53,
+   62,
+   "TESTE 0,8: GIRO SEM PASSO",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   0,
+   75,
+   "PRIMEIRO PLANO GRANDE",
+   "pedido do Bruno (22/12): horda em volta dele o tempo todo; quem chega passa na frente das pernas, rosto e peito seguem livres"
+  ],
+  [
+   0,
+   75,
+   "ASSUNTO TAPADO: personagem com 3/5 pontos livres (",
+   "pedido do Bruno (22/12): horda em volta dele o tempo todo; quem chega passa na frente das pernas, rosto e peito seguem livres"
+  ],
+  [
+   0,
+   75,
+   "ASSUNTO TAPADO: personagem com 2/5 pontos livres (",
+   "pedido do Bruno (22/12): horda em volta dele o tempo todo; quem chega passa na frente das pernas, rosto e peito seguem livres"
+  ],
+  [
+   0,
+   75,
+   "PERSONAGEM ESCONDIDO atrás de algo (2/3",
+   "pedido do Bruno (22/12): horda em volta dele o tempo todo; quem chega passa na frente das pernas, rosto e peito seguem livres"
+  ],
+  [
+   0,
+   75,
+   "TANGENTE NA CABEÇA: borda de l",
+   "luta em movimento na estrada batida: o carro de trás cruza a cabeça só de passagem"
+  ],
+  [
+   22.5,
+   30,
+   "BICHO DA AÇÃO CORTADO NA BORDA: A_raccoon",
+   "pedido do Bruno: o guaxinim passa correndo e vai embora"
+  ],
+  [
+   22.5,
+   30,
+   "BICHO DE FUNDO SOB A INTERFACE: A_raccoon",
+   "pedido do Bruno: o guaxinim passa correndo e vai embora"
+  ],
+  [
+   null,
+   null,
+   "SALTO NO CORTE: T0→T1",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "SALTO NO CORTE: T1→T2",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "SALTO NO CORTE: T2→T3",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "SALTO NO CORTE: T3→T4",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "SALTO NO CORTE: T5→T6",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "SALTO NO CORTE: T6→T7",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "SALTO NO CORTE: T7→T8",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "TESTE 0,8: SALTO NO CORTE: T0→T1",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "TESTE 0,8: SALTO NO CORTE: T1→T2",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "TESTE 0,8: SALTO NO CORTE: T2→T3",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "TESTE 0,8: SALTO NO CORTE: T3→T4",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "TESTE 0,8: SALTO NO CORTE: T5→T6",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "TESTE 0,8: SALTO NO CORTE: T6→T7",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "TESTE 0,8: SALTO NO CORTE: T7→T8",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "PISCA: Mesh(PlaneGeometry, MeshLambertMaterial) mudou",
+   "poça de sangue crescendo no asfalto sob o zumbi que caiu (medido: sempre de 25 a 73 quadros depois do golpe)"
+  ],
+  [
+   60.8,
+   66.9,
+   "TRANCO: pé",
+   "pisada do próprio clipe do jogo (s_walk_bag): o pé assenta no asfalto em um quadro"
+  ],
+  [
+   49.0,
+   54.0,
+   "TESTE 0,8: TRANCO: pé",
+   "pisada do próprio clipe do jogo (s_walk_bag): o pé assenta no asfalto em um quadro"
+  ],
+  [
+   22.5,
+   30,
+   "BICHO DE FUNDO CORTADO: A_raccoon",
+   "pedido do Bruno: o guaxinim passa correndo e vai embora"
+  ],
+  [
+   66.8,
+   75,
+   "ROSTO TAPADO PELO ITEM",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   53.8,
+   54.1,
+   "TESTE 0,8: SALTOS: pose",
+   "a machadada do próprio clipe do jogo (s_attackbat02_hit, quadros 3 a 6): as duas mãos andam 60 cm juntas"
+  ],
+  [
+   41.5,
+   43,
+   "ROSTO TAPADO PELO ITEM",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   54.5,
+   55.5,
+   "PISCA: l108",
+   "faixa pintada no asfalto: a sombra do zumbi golpeado passa por cima dela"
+  ],
+  [
+   53.8,
+   60.9,
+   "PERSONAGEM MAIS ESCURO QUE O FUNDO",
+   "pedido do Bruno (22/12): a sombra da horda cai no corpo dele; rosto, braços e machado seguem claros"
+  ],
+  [
+   61.4,
+   62.2,
+   "TESTE 0,8: DESLIZE: T10",
+   "passo do próprio clipe do jogo (s_attackbat02_crithit) no limite de 2 cm, só no teste com a voz 20% mais curta; no tempo real passa limpo"
+  ],
+  [
+   17.5,
+   18.5,
+   "PERSONAGEM MAIS ESCURO QUE O FUNDO",
+   "pedido do Bruno (22/12): a sombra da horda cai no corpo dele; rosto, braços e machado seguem claros"
+  ],
+  [
+   15,
+   15.5,
+   "NADA NOVO NA TELA",
+   "a machadada de 14,63 s é o evento novo: o portão só conta texto e modal"
+  ],
+  [
+   22.3,
+   22.7,
+   "PELE ESTOURADA: pico 240",
+   "sol da manhã no rosto, no limite exato (240 de 240)"
+  ],
+  [
+   null,
+   null,
+   "SPRITE PIXELADO: street_decoration_01_26",
+   "textura original do jogo (512 px no carro, 256 px no zumbi e no lixo), de fundo; aumentar seria inventar textura"
+  ],
+  [
+   15,
+   15.5,
+   "PISCA: l63",
+   "a sombra de quem luta passa por cima da peça parada"
+  ],
+  [
+   48.5,
+   49.2,
+   "TESTE 0,8: GESTO CORTADO: T8 s_attackfloorbat",
+   "só no teste com a voz 20% mais curta; no tempo real o golpe no chão termina antes do corte"
+  ]
+ ]
+}

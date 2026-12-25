@@ -33,7 +33,14 @@ const TEX = {
 };
 // revisão 14/12 (Jose: "Render erro"): peças vestidas do EP42/EP43 sem par de textura saíam transparentes; par = o mesmo dos episódios (PZ.vestir)
 const TEX_VESTIR = { greave_l: 'greaves_left', greave_r: 'greaves_right', M_alicepack: 'alicepack_green', M_chestrig: 'chestrig', M_codpiece: 'codpiece_metal', M_cuirass: 'cuirass_metal', M_cuirassfull: 'cuirass_coatofplates', M_framepack3: 'craftedframepack_lrg3', M_garbagehand: 'garbagebag_hand', M_gorget: 'gorget_metal', M_necklace_crucifix: 'necklacecrucifix', M_satchel: 'satchel_leather', shoulderpad_l: 'metalshoulderpads', shoulderpad_r: 'metalshoulderpads', vambrace_l: 'vambrace', vambrace_r: 'vambrace', vambracefull_l: 'vambracefullmetal', vambracefull_r: 'vambracefullmetal' };
-const texDe = n => TEX_VESTIR[n] || TEX[n] || (/^[mf]_hair/i.test(n) ? (n.startsWith('F_') ? 'f_hair_brown' : 'hairshort') : n);
+// revisão 17/12 (Jose: "render erro"): as demais peças do EP44 e a jaqueta acolchoada (textureChoices do clothingItem do jogo)
+const TEX_VESTIR2 = { M_bulletvest: 'vest_bulletcamogreen', M_catchervest: 'vest_catchervest_blue', M_icehockeygloves: 'icehockeygloves_black', M_jacketleather: 'jacketlong_brownleather', M_jacketpadded: 'paddedjacket', M_suittrousers: 'suittrousersmesh_sheepskin' };
+// chapéus do jogo (23/12: a prévia saía vazia por falta do par de textura)
+const TEX_CHAPEU = { baseballcap: 'baseballcapgreen', bonniehat: 'bonniehat_camoolivedrab', rainhat: 'fishermanrainhat', woolyhat: 'woolyhat_white', cowboyhat: 'cowboyhat_brown' };
+const texDe = n => TEX_CHAPEU[n] || TEX_VESTIR2[n] || TEX_VESTIR[n] || TEX[n] || (/^[mf]_hair/i.test(n) ? (n.startsWith('F_') ? 'f_hair_brown' : 'hairshort') : n);
+
+// ângulo do 1º quadro (rad a mais) de quem começava mostrando o verso em branco (revisão 17/12, Jose: cartão "textura faltando"; no jogo o verso é branco)
+const GIRO_INI = { card_birthday: Math.PI };
 
 // malha girando: monta o objeto, centraliza no chão e enquadra pela caixa
 function giro(n, cat) {
@@ -48,11 +55,12 @@ function giro(n, cat) {
   if (cat === 'veiculo') o = PZ.vehicle(n.replace('car_', ''));
   else if (/^a_/.test(n)) o = PZ.animal(n);
   else o = PZ.itemModel(n, texDe(n));
+  if (TEX_CHAPEU[n]) o.rotation.z -= Math.PI / 2;   // a malha vem deitada (osso da cabeça): copa para cima
   const g = new THREE.Group(); g.add(o); scene.add(g);
   const bb = new THREE.Box3().setFromObject(g), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
   o.position.x -= c.x; o.position.z -= c.z; o.position.y -= bb.min.y;
   const alto = Math.max(sz.y, Math.hypot(sz.x, sz.z) * 1.6, cat === "veiculo" ? .25 : .1);   /* revisão 09/12 (pillbottle): quadro 9:16, objeto deitado/comprido cabe pela largura */   // revisão 09/12: chaveiro, agulha, anzol e lâmina sumiam num quadro de 25 cm ("prévia vazia")
-  return { g, alto, cy: sz.y / 2 };
+  return { g, alto, cy: sz.y / 2, ini: GIRO_INI[n] || 0 };
 }
 
 const id = new URLSearchParams(location.search).get('id') || 'animacao.s_idle';
@@ -82,6 +90,7 @@ const [nomeBase, raca] = nome.split('-');   // 'cow-holstein' = vaca da raça ho
 const bichoDe = n => BICHO[n] ? { key: BICHO[n][0], k: BICHO[n][1], alto: BICHO[n][2], cy: BICHO[n][3], pref: CLIPDE[n] || n } : NOVOS[n] ? { key: NOVOS[n][0], k: .74, auto: true, pref: NOVOS[n][1] } : mortoDe(n);
 const novoBicho = (n, gira) => { const d = bichoDe(n); return { g: PZ.animalPZ(d.key, 1.94 * d.k, raca), alto: d.alto, cy: d.cy, auto: d.auto, gira }; };
 if (cat === 'animacao' && /^[sz]_/.test(nome) && !PZ.CLIPS.includes(nome)) await PZ.addClips(nome);   // clipe em lote (assets/pz/clips)
+if (cat === 'animacao' && !/^[sz]_/.test(nome)) { const CA = await import('./extra/clips_animais.js'); if (CA.CLIPS_ANIMAIS[nome]) await CA.addClipsAnimais(nome); }   // 15/12: clipes de animal em lote (a_<pasta>.js)
 if (cat === 'animacao' && /^[sz]_/.test(nome)) { clip = nome; zumbi = nome.startsWith('z_'); h = zumbi ? Z[0] : S; FR = Math.min(Math.max(PZ.clipLen(nome) - 1, 30), 180); }
 else if (cat === 'animacao' && /_onhook$/.test(nome)) { extra = montar(cat, nome); FR = extra.FR; }   // pendurado no gancho do jogo (catalogo-prev.js)
 else if (cat === 'animacao' && bichoDe(nome.split('_')[0])) {
@@ -105,6 +114,13 @@ else if (cat === 'cenario' && typeof CEN[nome] === 'function' && !IDS.cenario.in
 }
 else if (cat === 'personagem' && nome === 'sobrevivente') { clip = 's_idle'; zumbi = false; h = S; FR = 1; }
 else if (cat === 'personagem' && PZ.PERSONAGENS[nome]) { clip = 's_idle'; zumbi = false; S.g.visible = false; h = PZ.humanPZ(PZ.PERSONAGENS[nome], scene); FR = 1; }   // personagens dos curtas (pz.js PERSONAGENS)
+else if (cat === 'acao' && nome.startsWith('rosto_')) {   // expressão facial (expressoes.js): rosto neutro → expressão → neutro, de frente, com piscada
+  const X = await import('./expressoes.js'), n = nome.slice(6); if (!X.EXPRESSOES[n]) throw new Error('catalogo: expressão ausente: ' + n);
+  const hp = new THREE.Vector3(), fw = new THREE.Vector3(), sua = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }; h = null; FR = 90;
+  extra = { FR, render(f) { S.bat.visible = false; if (S.hammer) S.hammer.visible = false; pose(S, { x: 0, z: 0, ry: .6, clip: ['s_idle', f, true] });
+    const pk = f > 40 && f < 45 ? [.45, .05, .3, .75][f - 41] : 1, e = X.rosto(S, { de: 'neutro', para: n, k: sua((f - 14) / 8) * (1 - sua((f - 74) / 10)) }); if (pk < 1 && e.olho > .3) X.rosto(S, { ...e, olho: e.olho * pk });
+    setCam(0, 0, 4.2, 1.0, { still: true }); PZ.sync(S); S.g.updateMatrixWorld(true); S.pz.bones.Bip01_Head.getWorldPosition(hp); S.g.getWorldDirection(fw);
+    cam.position.copy(hp).addScaledVector(fw, 12).add(new THREE.Vector3(0, 3.1, 0)); cam.up.set(0, 1, 0); cam.lookAt(hp.x, hp.y + .06, hp.z); const a = .72; cam.top = a / 2; cam.bottom = -a / 2; cam.right = a / 2 * 9 / 16; cam.left = -cam.right; cam.zoom = 1; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); } }; }
 else if (cat === 'zumbi' && /^\d+$/.test(nome) && Z[+nome]) { clip = 'z_idle'; zumbi = true; h = Z[+nome]; FR = 1; }
 else if (id === 'modelo.tacklebox') { extra = montar(cat, nome); FR = extra.FR; }   // no chão ao lado do personagem (catalogo-prev.js)
 else if (['objeto', 'veiculo', 'modelo'].includes(cat) && (PZ.hasMesh(nome) || (cat === 'veiculo' && PZ.veiculos()[nomeBase]))) { obj = giro(nome, cat); FR = 120; }   // veiculo.car_<chave>[-<skin>]
@@ -146,7 +162,7 @@ function render(t) {
     setCam(0, 0, bicho.alto, bicho.cy, { still: true }); fim(); return;
   }
   if (obj) {   // 360° em FR quadros, câmera enquadrando a altura do objeto
-    soChao(); S.g.visible = false; const ry = .6 + f / FR * Math.PI * 2;
+    soChao(); S.g.visible = false; const ry = .6 + (obj.ini || 0) + f / FR * Math.PI * 2;
     if (obj.h) pose(obj.h, { x: 0, z: 0, ry, clip: ['s_idle', 0, true] }); else obj.g.rotation.y = ry;
     setCam(0, 0, obj.alto * 1.9, obj.cy, { still: true }); fim(); return;
   }

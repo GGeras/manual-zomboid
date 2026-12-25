@@ -15,10 +15,10 @@ export interface FonteComunidade {
 }
 
 type Linha = Record<string, unknown>
-const SELECT_TOPICO = 'id,categoria,titulo,corpo,imagens,build,dia,episodio,votos,comentarios,fixado,travado,resolvido,criado_em,editado_em,canal,video,autor:perfis(usuario,nome,avatar_url,bio,papel,criado_em)'
+const SELECT_TOPICO = 'id,categoria,titulo,corpo,imagens,build,dia,episodio,votos,comentarios,fixado,travado,resolvido,criado_em,editado_em,canal,video,autor:perfis(usuario,nome,avatar_url,bio,papel,criado_em,pioneiro_n)'
 /** autor dos tópicos automáticos de cada Short */
 export const PERFIL_CANAL: Perfil = { usuario: USUARIO_CANAL, nome: 'Manual Zomboid', avatar: null, bio: 'O canal. Cada Short novo abre a discussão aqui sozinho.', papel: 'admin', criadoEm: '2026-11-23T12:00:00Z' }
-const perfilDe = (p: Linha): Perfil => ({ usuario: String(p.usuario), nome: String(p.nome ?? p.usuario), avatar: (p.avatar_url as string) ?? null, bio: String(p.bio ?? ''), papel: p.papel as Perfil['papel'], criadoEm: String(p.criado_em) })
+const perfilDe = (p: Linha): Perfil => ({ usuario: String(p.usuario), nome: String(p.nome ?? p.usuario), avatar: (p.avatar_url as string) ?? null, bio: String(p.bio ?? ''), papel: p.papel as Perfil['papel'], criadoEm: String(p.criado_em), pioneiro: (p.pioneiro_n as number | null) ?? null })
 const autorOu = (p: unknown): Perfil => (p ? perfilDe(p as Linha) : { usuario: 'conta-apagada', nome: '[conta apagada]', avatar: null, bio: '', papel: 'usuario', criadoEm: '' })
 const topicoDe = (r: Linha): Topico => ({
   id: String(r.id), autor: r.canal ? PERFIL_CANAL : autorOu(r.autor), categoria: String(r.categoria), titulo: String(r.titulo), corpo: String(r.corpo),
@@ -47,6 +47,7 @@ const real: FonteComunidade = {
     const limite = f.limite ?? 50, pular = Math.max(0, f.pular ?? 0)
     let q = sb.from('topicos').select(SELECT_TOPICO).eq('estado', 'publicado').range(pular, pular + limite - 1)
     if (f.categoria) q = q.eq('categoria', f.categoria)
+    if (f.semShorts) q = q.neq('categoria', 'videos')
     if (f.build) q = q.eq('build', f.build)
     if (f.episodio) {
       // tópico do Short do canal guarda o id do vídeo; os das pessoas, o NN
@@ -72,7 +73,7 @@ const real: FonteComunidade = {
   },
   async comentarios(topico) {
     const sb = await cliente()
-    const { data, error } = await sb.from('comentarios').select('id,topico,pai,corpo,imagens,votos,melhor,criado_em,editado_em,autor:perfis(usuario,nome,avatar_url,bio,papel,criado_em)').eq('topico', topico).eq('estado', 'publicado')
+    const { data, error } = await sb.from('comentarios').select('id,topico,pai,corpo,imagens,votos,melhor,criado_em,editado_em,autor:perfis(usuario,nome,avatar_url,bio,papel,criado_em,pioneiro_n)').eq('topico', topico).eq('estado', 'publicado')
     if (error) throw error
     return arvore((data as Linha[]).map((r): Comentario => ({
       id: String(r.id), topico: String(r.topico), pai: (r.pai as string) ?? null, autor: autorOu(r.autor), corpo: String(r.corpo),
@@ -82,7 +83,7 @@ const real: FonteComunidade = {
   async perfil(usuario) {
     if (usuario.toLowerCase() === USUARIO_CANAL) return PERFIL_CANAL
     const sb = await cliente()
-    const { data } = await sb.from('perfis').select('usuario,nome,avatar_url,bio,papel,criado_em').ilike('usuario', usuario.replace(/_/g, '\\_')).maybeSingle()
+    const { data } = await sb.from('perfis').select('usuario,nome,avatar_url,bio,papel,criado_em,pioneiro_n').ilike('usuario', usuario.replace(/_/g, '\\_')).maybeSingle()
     return data ? perfilDe(data as Linha) : null
   },
   contagem() {

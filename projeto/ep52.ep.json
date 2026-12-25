@@ -1,0 +1,264 @@
+{
+ "_ajuda": "Preencha e rode: python3 pipeline/build.py 52   | tempos: numero = segundos no video final, {\"c\": i, \"dt\": s} = corte da frase i, {\"f\": i} = inicio da frase i",
+ "num": "52",
+ "nome": "Armadilha de Longe e Bicho Vivo",
+ "vo": "audio/n52.mp3",
+ "vo_db": 1.5,
+ "musica": "where_is_everyone",
+ "musica_lufs": -33,
+ "_musicas": "calmo: where_is_everyone, what_was_lost, they_were_once_here, alone, low, long_ambient | tenso: the_zombie_threat, wwl_tense, the_inevitable | acao: chase, run, the_horde | trabalho: barricading, work_fast | triste: saying_goodbye, piano",
+ "sfx": [
+  [
+   "ambientOutsideDayBirds",
+   0,
+   -27,
+   {
+    "ate": {
+     "f": 12,
+     "dt": 4.0
+    },
+    "fin": 1,
+    "fout": 1
+   }
+  ],
+  [
+   "player_rope_animal_attach_01",
+   {
+    "f": 1,
+    "dt": 0.5
+   },
+   -18
+  ],
+  [
+   "bushes1",
+   {
+    "f": 1,
+    "dt": 2.6
+   },
+   -20
+  ],
+  [
+   "bushes2",
+   {
+    "f": 3,
+    "dt": 0.2
+   },
+   -20
+  ],
+  [
+   "bushes1",
+   {
+    "f": 5,
+    "dt": 0.3
+   },
+   -21
+  ],
+  [
+   "bushes2",
+   {
+    "f": 7,
+    "dt": 0.1
+   },
+   -19
+  ],
+  [
+   "bushes1",
+   {
+    "f": 8,
+    "dt": 0.4
+   },
+   -22
+  ],
+  [
+   "bushes2",
+   {
+    "f": 9,
+    "dt": 0.3
+   },
+   -22
+  ],
+  [
+   "player_rope_animal_attach_01",
+   {
+    "f": 10,
+    "dt": 0.5
+   },
+   -18
+  ],
+  [
+   "bushes1",
+   {
+    "f": 10,
+    "dt": 2.0
+   },
+   -21
+  ],
+  [
+   "PZ_grassFoot_01",
+   {
+    "f": 2,
+    "dt": 0.6
+   },
+   -19
+  ],
+  [
+   "PZ_grassFoot_01",
+   {
+    "f": 2,
+    "dt": 1.25
+   },
+   -19
+  ],
+  [
+   "PZ_grassFoot_01",
+   {
+    "f": 2,
+    "dt": 1.9
+   },
+   -19
+  ],
+  [
+   "PZ_grassFoot_01",
+   {
+    "f": 2,
+    "dt": 2.55
+   },
+   -19
+  ],
+  [
+   "PZ_grassFoot_01",
+   {
+    "f": 2,
+    "dt": 3.2
+   },
+   -19
+  ],
+  [
+   "PZ_grassFoot_01",
+   {
+    "f": 2,
+    "dt": 3.85
+   },
+   -19
+  ],
+  [
+   "PZ_grassFoot_01",
+   {
+    "f": 4,
+    "dt": 0.3
+   },
+   -19
+  ],
+  [
+   "PZ_grassFoot_01",
+   {
+    "f": 4,
+    "dt": 0.95
+   },
+   -19
+  ],
+  [
+   "PZ_grassFoot_01",
+   {
+    "f": 4,
+    "dt": 1.6
+   },
+   -19
+  ],
+  [
+   "PZ_grassFoot_01",
+   {
+    "f": 11,
+    "dt": 0.4
+   },
+   -19
+  ],
+  [
+   "PZ_grassFoot_01",
+   {
+    "f": 11,
+    "dt": 1.05
+   },
+   -19
+  ],
+  [
+   "PZ_grassFoot_01",
+   {
+    "f": 11,
+    "dt": 1.7
+   },
+   -19
+  ],
+  [
+   "PZ_grassFoot_01",
+   {
+    "f": 11,
+    "dt": 2.35
+   },
+   -19
+  ]
+ ],
+ "_sfx": "[\"nome do arquivo sem extensao\", tempo, volume em dB, {trim:[ini,fim], ate: tempo (loop), fin, fout}] - nomes no indice de sons",
+ "capa": {
+  "t": 10.0,
+  "zoom": 1.15,
+  "pos": "50% 55%",
+  "tint": "rgba(0,0,0,.15)",
+  "linhas": [
+   [
+    "80 QUADRADOS",
+    "vermelho"
+   ],
+   [
+    "MAIS PERTO",
+    "osso"
+   ],
+   [
+    "NÃO PEGA",
+    "vermelho"
+   ]
+  ],
+  "gancho": {
+   "tipo": "selo",
+   "texto": "E PERDE A ISCA",
+   "cor": "#e0263f"
+  }
+ },
+ "_capa": "gancho.tipo: selo {texto, cor} | pcts {itens:[[texto,cor]], legenda} | seq {itens:[[texto,cor]]} ; ondas: true desenha ondas de som ; cores: vermelho verde amarelo osso",
+ "post": {
+  "titulo": "Armadilha perto de casa não pega: 80 quadrados e a isca some",
+  "gancho": "Armadilha do lado de casa não pega coelho com você ali. E ainda perde a isca.",
+  "pontos": [
+   "Caixa, Gaiola e Laço: 80 quadrados de você",
+   "Gravetos 30, Ratoeira 15",
+   "Mais perto, ela nem sorteia",
+   "A isca pode sumir a cada hora",
+   "Coelho, guaxinim e rato podem vir vivos"
+  ],
+  "pergunta": "Já perdeu isca por montar armadilha perto da base?",
+  "tags": [
+   "pzdicas",
+   "projectzomboidbr",
+   "dicasdejogos",
+   "survivalgame"
+  ]
+ },
+ "roteiro": "Armadilha do lado de casa não pega coelho com você ali. E ainda perde a isca.\n\nFunciona assim: você põe a isca e vai embora. A cada hora do jogo, ela sorteia se pegou um bicho. Mas longe quanto? Caixa, gaiola e laço, as que pegam coelho: oitenta quadrados de você. Um quadrado é um pedaço do piso do jogo. A de gravetos, que só pega pássaro, pede trinta. E a ratoeira, quinze. Chegou mais perto que isso, ela nem sorteia. E jogando online, vale qualquer jogador por perto.\n\nEnquanto isso, a isca corre risco. A cada hora sem pegar nada, ela pode sumir, com você perto ou longe. Na caixa, em um dia inteiro, a chance de perder a isca passa de sessenta por cento.\n\nE quando pega? Coelho, guaxinim e rato podem vir vivos. Esquilo e pássaro, sempre mortos. Vivo, ele sente fome e sede a cada hora preso. Você demorou? Ele pode morrer lá dentro. E vivo ele vale mais: uma coelha dá de três a sete filhotes por cria.\n\nPegou um? A isca foi embora junto. Coloque outra antes de sair. Resumindo: caixa, gaiola e laço a oitenta quadrados da base, isca nova e ronda todo dia. Manda pra quem montou armadilha no quintal.",
+ "pausas": [0.9, 0.6, 0.6, 0.6, 0.9, 0.6, 0.9, 0.6, 0.6, 0.9, 0.6, 0.6, 0.5],
+ "fatos": [
+  "arm-longe",
+  "arm-distancia",
+  "arm-presas",
+  "arm-isca-some",
+  "arm-isca-dia",
+  "arm-vivo",
+  "arm-vivo-horas",
+  "arm-recolocar",
+  "anim-coelho-cria",
+  "arm-receitas",
+  "arm-colocar",
+  "arm-quebra",
+  "arm-isca-fresca",
+  "arm-aprender", "arm-comeca"
+ ]
+}

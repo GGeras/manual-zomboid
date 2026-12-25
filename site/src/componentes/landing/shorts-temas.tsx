@@ -50,29 +50,29 @@ export function ShortsTrilho({ lista, canalUrl }: { lista: ShortCartao[]; canalU
   const [aberto, setAberto] = useState<ShortCartao | null>(null)
   return (
     <>
-      <ul className="trilho mt-10 flex gap-4 overflow-x-auto px-4 pb-4 sm:px-6 lg:px-[max(1.5rem,calc((100vw_-_80rem)/2_+_1.5rem))]">
+      <ul className="faixa mt-3 flex gap-3 overflow-x-auto px-4 pb-1 sm:px-6 lg:px-[max(1.5rem,calc((100%_-_80rem)/2_+_1.5rem))]">
         {lista.map((s, i) => (
-          <li key={s.chave} data-revelar style={{ ['--atraso' as string]: `${Math.min(i, 5) * 70}ms` }} className="w-[13.5rem] shrink-0 sm:w-[15rem]">
-            <button type="button" onClick={() => setAberto(s)} onPointerEnter={() => antecipar(s.dicas)} onFocus={() => antecipar(s.dicas)} className="group block w-full text-left" aria-haspopup="dialog" aria-label={`${s.titulo}: ver resumo`}>
-              <span className="relative block aspect-[9/16] overflow-hidden rounded-xl border border-white/10 bg-[#0c0d10] transition-transform duration-300 group-hover:-translate-y-1">
+          <li key={s.chave} className="w-[9.5rem] shrink-0 sm:w-[11.5rem]">
+            <button type="button" onClick={() => setAberto(s)} onPointerEnter={() => antecipar(s.dicas)} onFocus={() => antecipar(s.dicas)} className="toque group block w-full text-left" aria-haspopup="dialog" aria-label={`${s.titulo}: ver resumo`}>
+              <span className="relative block aspect-[9/16] overflow-hidden rounded-2xl border border-white/10 bg-[#0c0d10]">
                 {s.capa ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={s.capa.src} srcSet={s.capa.srcSet ?? undefined} sizes="(min-width: 640px) 15rem, 13.5rem" alt="" loading="lazy" decoding="async" width={720} height={1280}
+                  <img src={s.capa.src} srcSet={s.capa.srcSet ?? undefined} sizes="(min-width: 640px) 11.5rem, 9.5rem" alt="" loading="lazy" decoding="async" width={720} height={1280}
                     className={cx('absolute inset-0 size-full object-cover transition-transform duration-500', s.capa.oficial ? 'group-hover:scale-105' : 'scale-[1.02] group-hover:scale-110')} />
                 ) : (
                   <span aria-hidden className="absolute inset-0" style={{ background: `radial-gradient(120% 70% at 50% 100%, ${COR[i % 4]}38, transparent 65%), radial-gradient(90% 50% at 50% 0%, #1b2430, transparent)` }}>
-                    <span className="titulo absolute inset-x-3 top-14 text-[1.45rem] leading-[.95] text-osso">{s.titulo}</span>
-                    {s.tema && <span className="moodle absolute bottom-16 left-1/2 size-20 -translate-x-1/2"><Jogo nome={s.tema.moodle} tamanho={64} className="size-16" /></span>}
+                    <span className="titulo absolute inset-x-2.5 top-10 text-[1.1rem] leading-[.95] text-osso">{s.titulo}</span>
+                    {s.tema && <span className="moodle absolute bottom-12 left-1/2 size-14 -translate-x-1/2"><Jogo nome={s.tema.moodle} tamanho={48} className="size-11" /></span>}
                   </span>
                 )}
                 <span aria-hidden className={cx('absolute inset-0 bg-gradient-to-t to-transparent', s.capa?.oficial ? 'from-black/90 via-transparent via-25%' : 'from-black/85 via-black/10')} />
                 {s.nn && !s.capa?.oficial && <span className="chip absolute left-2.5 top-2.5 border-osso/60 bg-black/50 text-osso">EP {s.nn}</span>}
                 {s.dicas && s.dicas.total > 0 && <span className="chip absolute right-2.5 top-2.5 border-vivo/50 bg-black/60 text-vivo">✓ {s.dicas.total}</span>}
-                <span className="absolute inset-x-3 bottom-3 flex items-center justify-between font-mono text-[.66rem] font-extrabold uppercase tracking-widest text-osso">
-                  Ver resumo <Seta className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                <span className="absolute inset-x-2.5 bottom-2.5 flex items-center justify-between font-mono text-[.6rem] font-extrabold uppercase tracking-widest text-osso">
+                  Resumo <Seta className="size-3" />
                 </span>
               </span>
-              <span className="mt-3 line-clamp-2 block text-sm font-semibold leading-snug text-osso-2 group-hover:text-osso">{s.titulo}</span>
+              <span className="mt-2 line-clamp-2 block text-[.8rem] font-semibold leading-snug text-osso-2 group-hover:text-osso">{s.titulo}</span>
             </button>
           </li>
         ))}
@@ -108,21 +108,20 @@ export function TemasGrade({ temas }: { temas: TemaCartao[] }) {
   const [aberto, setAberto] = useState<TemaCartao | null>(null)
   return (
     <>
-      <ul className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {temas.map((t, i) => (
-          <li key={t.nome} data-revelar style={{ ['--atraso' as string]: `${(i % 4) * 60}ms` }}>
-            <button type="button" onClick={() => setAberto(t)} onPointerEnter={() => antecipar(t.dicas)} onFocus={() => antecipar(t.dicas)} aria-haspopup="dialog" className="group flex h-full w-full flex-col rounded-xl border border-borda bg-chao p-5 text-left transition-colors hover:border-alerta/40 hover:bg-chao-2">
-              <span className="flex w-full items-start justify-between gap-3">
-                <span className="moodle size-14 transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105"><Jogo nome={t.moodle} tamanho={48} className="size-11" /></span>
-                <span className="font-mono text-[.68rem] font-extrabold tabular-nums text-apagado">{String(i + 1).padStart(2, '0')}/{String(temas.length).padStart(2, '0')}</span>
+      <ul className="faixa mt-3 grid grid-flow-col grid-rows-2 auto-cols-[78%] gap-2.5 overflow-x-auto px-4 pb-1 sm:auto-cols-[19rem] sm:px-6 md:mx-auto md:max-w-7xl md:grid-flow-row md:grid-rows-none md:grid-cols-4 md:overflow-visible">
+        {temas.map((t) => (
+          <li key={t.nome}>
+            <button type="button" onClick={() => setAberto(t)} onPointerEnter={() => antecipar(t.dicas)} onFocus={() => antecipar(t.dicas)} aria-haspopup="dialog" className="toque group flex h-full w-full items-center gap-3 rounded-2xl border border-borda bg-chao p-3 text-left transition-colors hover:border-alerta/40 hover:bg-chao-2">
+              <span className="moodle size-12 shrink-0"><Jogo nome={t.moodle} tamanho={48} className="size-10" /></span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[.95rem] font-extrabold leading-tight tracking-tight">{t.nome}</span>
+                <span className="mt-1 flex items-center gap-1.5 text-[.72rem] text-apagado">
+                  {t.dicas.total > 0 && <span className="font-bold text-vivo">✓ {t.dicas.total} dicas</span>}
+                  {t.dicas.total > 0 && <span aria-hidden>·</span>}
+                  <span>{t.videos} {t.videos === 1 ? 'vídeo' : 'vídeos'}</span>
+                </span>
               </span>
-              <span className="mt-5 block text-lg font-extrabold leading-tight tracking-tight">{t.nome}</span>
-              <span className="mt-1.5 block text-sm leading-relaxed text-osso-2">{t.texto}</span>
-              <span className="mt-auto flex w-full items-center gap-2 pt-5">
-                {t.dicas.total > 0 && <span className="chip h-5 border-vivo/40 text-[.6rem] text-vivo">✓ {t.dicas.total} dicas</span>}
-                <span className="chip h-5 border-white/15 text-[.6rem] text-osso-2">{t.videos} {t.videos === 1 ? 'vídeo' : 'vídeos'}</span>
-                <span className="ml-auto inline-flex items-center gap-1 text-xs font-bold text-alerta">Abrir <Seta className="size-3.5 transition-transform group-hover:translate-x-0.5" /></span>
-              </span>
+              <Seta className="size-4 shrink-0 text-apagado" />
             </button>
           </li>
         ))}

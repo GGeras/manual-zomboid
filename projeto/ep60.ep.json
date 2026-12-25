@@ -1,0 +1,174 @@
+{
+ "_ajuda": "EP60 (rascunho). Prévia: ferramentas/previa.bat 60",
+ "num": "60",
+ "nome": "O peixe que valia 60",
+ "vo": "audio/n60.mp3",
+ "vo_db": 1.5,
+ "musica": "where_is_everyone",
+ "musica_lufs": -33,
+ "sfx": [
+  [
+   "ambientOutsideDayBirds",
+   {
+    "f": 0,
+    "dt": 0
+   },
+   -28,
+   {
+    "ate": {
+     "c": 6
+    },
+    "fin": 0.8,
+    "fout": 0.8
+   }
+  ],
+  [
+   "ambientOutsideCricketsNight",
+   {
+    "c": 6
+   },
+   -25,
+   {
+    "ate": {
+     "c": 10,
+     "k": 1
+    },
+    "fin": 1.2,
+    "fout": 1
+   }
+  ],
+  [
+   "waterSplash",
+   {
+    "c": 0,
+    "k": 0.34
+   },
+   -17
+  ],
+  [
+   "getFish",
+   {
+    "c": 0,
+    "k": 0.56
+   },
+   -16
+  ],
+  [
+   "waterSplash",
+   {
+    "c": 2,
+    "k": 0.12
+   },
+   -18
+  ],
+  [
+   "fishingline",
+   {
+    "c": 3,
+    "k": 0.16
+   },
+   -16
+  ],
+  [
+   "getFish",
+   {
+    "c": 4,
+    "k": 0.62
+   },
+   -17
+  ],
+  [
+   "PZ_grassFoot_01",
+   {
+    "c": 6,
+    "k": 0.08
+   },
+   -20
+  ],
+  [
+   "PZ_grassFoot_01",
+   {
+    "c": 6,
+    "k": 0.18
+   },
+   -20
+  ],
+  [
+   "fishingline",
+   {
+    "c": 9,
+    "k": 0.18
+   },
+   -16
+  ]
+ ],
+ "pausas": [
+  0.5,
+  0.6,
+  0.5,
+  0.5,
+  0.5,
+  0.6,
+  2.0,
+  1.4,
+  1.6,
+  0.6,
+  0.5
+ ],
+ "_pausas": "silêncio depois de cada fala: 0,4 s dentro do bloco, 0,7 s entre blocos (corte para ≤65 s, 18/12). Sem som de TV no catálogo (T9 fica sem). 20/12: a T9 (atalho da TV/VHS) saiu inteira (voz 83 s > teto de 75 s, decisão do Bruno); a pausa depois da fala 8 vira 1,2 s (fim do bloco).",
+ "fatos": [
+  "xp-pesca",
+  "pesca-nivel-peso",
+  "pesca-margem",
+  "xp-bonus-inicial",
+  "xp-life-and-living"
+ ],
+ "roteiro": "[curioso] Esse peixe valia sessenta de XP em Pesca. Seu personagem ganhou quinze. Cadê o resto da XP?\n\n[calmo] Primeiro, o básico: na Pesca, são dois de XP por centímetro de peixe.\nPescou lixo? Um só de XP: quase nada.\n\nAgora, o peso: no nível zero, um quilo e quatrocentos é o máximo que morde.\nCom a boia perto da margem, metade dos peixes médios e grandes vira peixe pequeno. Vale onde a boia cai, esteja você onde estiver.\n\n[sério] Mas o que corta os sessenta para quinze é outra coisa, e quase ninguém sabe.\nÉ o bônus inicial, que vem da profissão e dos traços. Sem bônus de Pesca, toda XP de Pesca vale só um quarto.\nO nível três pede quinhentos e vinte e cinco de XP: sem bônus, são dezenas de peixes.\nCom um ponto de bônus, o mesmo peixe dá os sessenta: quatro vezes mais.\n\n[confiante] Resumindo: lance a boia longe da margem e ponha bônus em Pesca no personagem novo.\nTem bônus em Pesca? Manda pra quem só pesca na beira.",
+ "capa": {
+  "t": 3.5,
+  "zoom": 1.15,
+  "pos": "50% 55%",
+  "tint": "rgba(0,0,0,.15)",
+  "linhas": [
+   [
+    "60 XP",
+    "osso"
+   ],
+   [
+    "VIROU",
+    "osso"
+   ],
+   [
+    "15",
+    "vermelho"
+   ]
+  ],
+  "gancho": {
+   "tipo": "selo",
+   "texto": "SEM BÔNUS DE PESCA",
+   "cor": "#e0263f"
+  }
+ },
+ "post": {
+  "titulo": "Seu peixe de 60 XP deu 15 (Project Zomboid B42)",
+  "gancho": "Esse peixe valia sessenta de XP em Pesca. Seu personagem ganhou quinze. Cadê o resto da XP?",
+  "pontos": [
+   "A XP da Pesca vem do tamanho: 2 por centímetro (peixe de 30 cm = 60)",
+   "Lixo pescado dá 1",
+   "No nível 0, o maior peixe que morde pesa até 1,4 kg",
+   "Sem bônus de Pesca na criação, toda XP de Pesca vale ¼",
+   "O nível 3 pede 525 de XP no total",
+   "Boia perto da margem: metade dos peixes médios e grandes vira pequeno",
+   "TV Life and Living: 17 falas de Pesca, 50 XP cada até o nível 3"
+  ],
+  "pergunta": "Seu personagem tem bônus em Pesca?",
+  "tags": [
+   "pzdicas",
+   "projectzomboidbr",
+   "dicasdejogos",
+   "survivalgame"
+  ],
+  "sem_sufixo": true
+ },
+ "aceitos": [[31.4, 39.2, "ASSUNTO PEQUENO NA MÃO", "bluegill de 19 cm do jogo: no zoom máximo (H_MIN, fim da T4) dá 66 px, no médio da T5 ~60 px; mais perto = ZOOM ALÉM DO JOGO, maior = tamanho fora do jogo; a fala é justamente que o peixe vira pequeno. 3ª revisão 21/12: tempos novos da voz (T4 25,6–34,4; T5 34,4–39,2)"], [22.5, 22.9, "COSTURA NA ÁGUA", "não é emenda: é a linha da vara (da ponta até a boia) esticada sobre a água depois do arremesso da T3 (conferido no quadro 22,7 s)"]]
+}

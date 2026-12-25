@@ -10,7 +10,7 @@ import json, os, re, unicodedata
 PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAIZ = os.path.dirname(PROJ)
 SAIDA = os.path.join(RAIZ, 'plataforma', 'app', 'src', 'sandbox', 'grupos.json')
-COLOCAVEIS = ('movel', 'objeto', 'veiculo', 'animal', 'personagem', 'zumbi', 'modelo', 'cenario', 'vegetacao')
+COLOCAVEIS = ('movel', 'objeto', 'veiculo', 'animal', 'personagem', 'zumbi', 'modelo', 'cenario', 'vegetacao', 'efeito')
 
 MOVEIS = (('furniture_seating', 'Assentos'), ('furniture_tables', 'Mesas'), ('furniture_storage', 'Armários e prateleiras'),
           ('furniture_shelving', 'Armários e prateleiras'), ('appliances_cooking', 'Cozinha e banheiro'),
@@ -62,6 +62,15 @@ ANIMAIS = (('cow|bull|calf', 'Gado'), ('pig|boar', 'Porcos'), ('sheep|ram|lamb|s
            ('deer|doe|fawn', 'Cervos'), ('', 'Pequenos'))
 
 
+# peças do cenário (objeto.*, cenarios.js): grupo pelo lugar onde o jogo as usa (Jose, 16/12: estavam em 'Casa e pessoal > Outros objetos')
+PECAS = {n: g for g, ns in (
+    (['Rua', 'Trânsito'], 'cone_transito barril_transito barreira_concreto placa_pare placa_curva ' + ' '.join('faixa_rua_%d' % k for k in range(1, 8))),
+    (['Rua', 'Calçada'], 'poste_rua caixa_correio caixa_correio_azul hidrante bueiro'),
+    (['Animais', 'Fazenda'], 'galinheiro abrigo_animal cocho_comida cocho_agua'),
+    ([TRAB, 'Acampamento e luz'], 'fogueira lenha_empilhada'),
+    (['Construção', 'Cercas e portões'], 'porteira_ferro')) for n in ns.split()}
+
+
 def sem_acento(t):
     return unicodedata.normalize('NFD', t).encode('ascii', 'ignore').decode().lower()
 
@@ -76,6 +85,18 @@ def grupo(i, jogo):
         return ['Veículos', next(s for p, s in VEICULOS if p in chave.split('-')[0])]
     if cat == 'animal':
         return ['Animais', next(s for p, s in ANIMAIS if re.match(r'^(%s)' % p, chave))]
+    if cat == 'efeito':   # 18/12: só as marcas do jogo no corpo (pessoa com a marca); o resto dos efeitos não é peça de colocar
+        ce = i.get('cena') or {}
+        if ce.get('arma'):   # clarão e traçante: sobrevivente atirando
+            return [ARMAS, 'Tiro (clarão e traçante)']
+        if not ce.get('marca'):
+            return None
+        g = chave.split('_')[1]
+        return ['Pessoas', {'ferimento': 'Ferimentos', 'curativo': 'Curativos', 'zeddmg': 'Dano de zumbi'}.get(g, 'Sangue e sujeira')]
+    if cat == 'zumbi' and chave.startswith('traje_'):
+        return ['Pessoas', 'Zumbis por traje']
+    if cat == 'modelo' and chave.startswith('cabelo_'):   # lote Cabelo (add_cabelos.py)
+        return ['Pessoas', 'Cabelos']
     if cat in ('personagem', 'zumbi'):
         return ['Pessoas', 'Sobrevivente e zumbis']
     if cat == 'cenario':
@@ -88,14 +109,22 @@ def grupo(i, jogo):
         if re.search(r'bag|pack', chave):
             return ['Pessoas', 'Mochilas']
         return ['Pessoas', 'Corpo' if chave.endswith('_body') else 'Roupas']
+    if i['id'] == 'objeto.' + chave and chave in PECAS:
+        return list(PECAS[chave])
+    if chave.startswith('crafted_skins_drying'):   # 23/12 (Jose: não é vegetação): varal de couro junto dos materiais
+        return [TRAB, 'Materiais']
     if chave in ('arvore', 'ARBUSTO', 'arbustoFruta'):
         return ['Natureza', 'Árvores e arbustos']
-    if cat == 'vegetacao':   # só o que tem cena (catalogo.py): árvore por espécie, cultura da horta, folhas em pé; o resto é chão/parede
+    if cat == 'vegetacao' or i['id'].startswith('vegetacao.'):   # só o que tem cena (catalogo.py): árvore por espécie, cultura da horta, folhas em pé; o resto é chão/parede
         peca = (i.get('cena') or {}).get('peca', '')
-        if peca.startswith('arvore_'):
+        if peca.startswith(('arvore_', 'toco_')):   # 17/12: 1 item por tamanho de árvore e por toco
             return ['Natureza', 'Árvores e arbustos']
         if peca.startswith('plantio_'):
             return ['Natureza', 'Horta']
+        if re.match(r'grupo_(vegetation_drying_0[12]|crafted_skins_drying_01)$', peca):   # varais de secagem (18/12)
+            return ['Natureza', 'Secagem']
+        if re.match(r'grupo_(f_wallvines_1|d_wallcracks_1|overlay_grime_wall_01|overlay_messages_wall_01|trash_walls_01|trash_junk_01)$', peca):   # marcas de parede do jogo (18/12)
+            return ['Construção', 'Na parede']
         if peca.startswith('grupo_'):   # folhas, pedras, rachadura, lixo, feno (15/12)
             return ['Natureza', 'Chão e detalhes']
         return ['Natureza', 'Arbustos e plantas'] if peca.startswith('veg_') else None

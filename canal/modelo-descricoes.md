@@ -11,21 +11,74 @@ gancho de surpresa ou perda concreta, nunca "5 regras". Ver canal/regras-conteud
 
 YOUTUBE SHORTS  — objetivo: ser achado na busca
   Título: [assunto como a pessoa pesquisa, com "como"/"iniciante"/"começar"] (B42)   (até 100 caracteres; palavra-chave no começo; sem "Project Zomboid", ver sem_sufixo)
-  Descrição: gancho + os 5 pontos numerados + chamada para se inscrever + link do jogo + aviso de canal de fã
+  Descrição (EP64+): gancho + resumo com as palavras da busca + pontos numerados + inscrever, site, link do jogo e aviso de canal de fã
   Obrigatório: https://projectzomboid.com  (a The Indie Stone pede o link do jogo nos vídeos)
-  Hashtags: 3 a 5, terminando em #shorts.   Ex.: #projectzomboid #zomboid #pzdicas #shorts
+  Hashtags: 3 a 5, no fim da descrição: #projectzomboid + 1 a 3 do tema + #shorts.   Ex.: #projectzomboid #cogumelo #coleta #shorts
+  Tags (EP64+): campo próprio do YouTube Studio, nunca na descrição (lista de tags na descrição é spam para o YouTube).
 
 INSTAGRAM REELS — objetivo: salvar e compartilhar
   Legenda: gancho nas primeiras 125 letras (o resto fica escondido) + os 5 pontos com marcador
            + pergunta para comentar + "Salva e manda pra quem joga com você"
+           + lembrete do site: "Tierlists e Comunidade no nosso site: link na bio."
   Hashtags: 5 a 8 no final.   Capa: capa.jpg
 
 TIKTOK — objetivo: comentário e tempo de tela
   Legenda curta (até 150 letras), voltada a iniciante: gancho + pergunta.   Hashtags: 4 a 5.
+  Linha própria depois da legenda: "Tierlists e Comunidade: manualzomboid.site".
   Responder os primeiros comentários no mesmo dia.
 
 SEMPRE
   - "Canal de fã, sem ligação com a The Indie Stone."
   - Nada de promessa que o vídeo não cumpre. O número citado na legenda é o mesmo do vídeo.
   - Pergunta de comentário ligada ao tema: "Você já morreu por ___?"
+```
+
+## Descrição e tags do YouTube, do EP64 em diante (Bruno, 24/12)
+Em `projeto/epNN.ep.json`, dentro de `post`. Escrever junto com o roteiro; o final não renderiza sem isso (`python pipeline/post.py NN --conferir`, em `projeto/`).
+```json
+"youtube": {
+  "resumo": "2 ou 3 frases, 80 a 400 caracteres",
+  "tags": ["5 a 15 termos deste vídeo"],
+  "hashtags": ["1 a 3 do tema, sem #"]
+}
+```
+- **resumo**: diz o que a pessoa aprende, com o termo principal da busca na 1ª frase. Só fato dito no vídeo; não repetir o gancho nem a lista de pontos.
+- **tags**: como a pessoa digita ("cogumelo venenoso project zomboid"), do mais específico ao mais geral: assunto, item, habilidade, dúvida e grafia errada comum. Nada fora do tema.
+- O `post.py` soma sozinho as tags do canal (`TAGS_CANAL`), `#projectzomboid` e `#shorts`, tira repetidas e barra acima de 500 caracteres.
+- Peso real: para o YouTube, título, capa e descrição contam mais; a tag ajuda pouco, principalmente com grafia errada (support.google.com/youtube/answer/146402).
+
+`instrucoes.txt` = só o que se cola ou marca ao postar. Narração: `legendas.srt` e roteiro. Texto do ElevenLabs: só no `ep.json` (`roteiro`), nunca no txt.
+
+## Bio dos perfis (16/12)
+Textos para colar no app. O post.py já põe o lembrete do site em toda descrição.
+
+**Instagram** (até 150 caracteres). Link: `https://manualzomboid.site/links`
+```text
+🧟 Project Zomboid B42 em PT-BR
+Dicas com as regras reais do jogo
+🏆 Tierlists · 💬 Comunidade e chat
+👇 Tudo no nosso site
+```
+
+**TikTok** (até 80 caracteres). Link (se o perfil liberar): `https://manualzomboid.site/links`
+```text
+Dicas de Project Zomboid B42 🧟
+Tierlists e comunidade:
+manualzomboid.site
+```
+
+**YouTube** (descrição do canal). Links do canal: site, Discord, Instagram, TikTok.
+```text
+Dicas curtas de Project Zomboid (Build 42) em português, com as regras reais do jogo: horta, animais, cozinha, medicina, sobrevivência e mais.
+
+No nosso site: https://manualzomboid.site
+🏆 Vote nas tierlists
+💬 Poste sua base e tire dúvidas na Comunidade
+🗨️ Converse no chat ao vivo
+📖 Leia os guias dos vídeos
+
+Discord para jogar junto: https://discord.gg/gxsn9SYPFu
+
+Vídeo novo às 12h e às 18h30.
+Canal de fã, sem ligação com a The Indie Stone. Jogo: https://projectzomboid.com
 ```

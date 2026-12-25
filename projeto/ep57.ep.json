@@ -1,0 +1,181 @@
+{
+ "_ajuda": "EP57 (rascunho). Prévia: ferramentas/previa.bat 57 · v3 curta (≤65 s, 18/12)",
+ "num": "57",
+ "nome": "A Isca Some",
+ "vo": "audio/n57.mp3",
+ "vo_db": 1.5,
+ "musica": "where_is_everyone",
+ "musica_lufs": -33,
+ "_musicas": "calmo: where_is_everyone, what_was_lost, they_were_once_here, alone, low, long_ambient | tenso: the_zombie_threat, wwl_tense, the_inevitable | acao: chase, run, the_horde | trabalho: barricading, work_fast | triste: saying_goodbye, piano",
+ "sfx": [
+  [
+   "ambientOutsideCricketsNight",
+   {
+    "f": 0
+   },
+   -24,
+   {
+    "ate": {
+     "f": 5
+    },
+    "fin": 0.5,
+    "fout": 0.4
+   }
+  ],
+  [
+   "PZ_Owl_01",
+   {
+    "f": 0,
+    "dt": 1.2
+   },
+   -22
+  ],
+  [
+   "campfire",
+   {
+    "f": 3
+   },
+   -24,
+   {
+    "ate": {
+     "f": 4
+    },
+    "fin": 0.2,
+    "fout": 0.2
+   }
+  ],
+  [
+   "PZ_grassFoot_01",
+   {
+    "f": 2,
+    "dt": 0.4
+   },
+   -20
+  ],
+  [
+   "PZ_grassFoot_01",
+   {
+    "f": 4,
+    "dt": 0.3
+   },
+   -20
+  ],
+  [
+   "ambientOutsideDayBirds",
+   {
+    "f": 5
+   },
+   -27,
+   {
+    "ate": {
+     "f": 12
+    },
+    "fin": 1,
+    "fout": 0.6
+   }
+  ],
+  [
+   "PZ_grassFoot_01",
+   {
+    "f": 8,
+    "dt": 0.3
+   },
+   -20
+  ],
+  [
+   "PZ_grassFoot_01",
+   {
+    "f": 10,
+    "dt": 0.3
+   },
+   -20
+  ],
+  [
+   "PZ_grassFoot_01",
+   {
+    "f": 11,
+    "dt": 3.6
+   },
+   -20
+  ],
+  [
+   "campfire",
+   {
+    "f": 12
+   },
+   -22,
+   {
+    "fin": 0.2,
+    "fout": 0.4
+   }
+  ],
+  [
+   "ambientOutsideCricketsNight",
+   {
+    "f": 12
+   },
+   -26,
+   {
+    "fin": 0.3,
+    "fout": 0.4
+   }
+  ]
+ ],
+ "_sfx": "[\"nome do arquivo sem extensao\", tempo, volume em dB, {trim:[ini,fim], ate: tempo (loop), fin, fout}] - nomes no indice de sons",
+ "capa": {
+  "t": 31.0,
+  "zoom": 1.15,
+  "pos": "50% 55%",
+  "tint": "rgba(0,0,0,.15)",
+  "linhas": [
+   [
+    "A ISCA QUE",
+    "osso"
+   ],
+   [
+    "NUNCA ESTRAGA,",
+    "osso"
+   ],
+   [
+    "O COELHO RECUSA",
+    "vermelho"
+   ]
+  ],
+  "gancho": {
+   "tipo": "selo",
+   "texto": "LAÇO: 7 EM 10 DIAS",
+   "cor": "#e0263f"
+  }
+ },
+ "_capa": "gancho.tipo: selo {texto, cor} | pcts {itens:[[texto,cor]], legenda} | seq {itens:[[texto,cor]]} ; ondas: true desenha ondas de som ; cores: vermelho verde amarelo osso",
+ "post": {
+  "titulo": "Sua isca some sem bicho nenhum? Qual armadilha guarda a isca",
+  "gancho": "No Laço, a isca some em 7 de cada 10 dias, sem bicho nenhum. A Ratoeira é a campeã, mas só pega rato.",
+  "pontos": [
+   "Por hora: Laço 1 em 20, Caixa e Gravetos 1 em 25, Gaiola 1 em 30",
+   "Ratoeira perde em só 1 de cada 3 dias, mas só pega rato e camundongo",
+   "Isca velha não pega nada; alface e pão duram 3 dias",
+   "Coelho e guaxinim recusam cereal, amendoim e manteiga de amendoim",
+   "Batata dura 28 dias; as que não estragam são a isca do esquilo"
+  ],
+  "pergunta": "Que isca você usava?",
+  "tags": [
+   "pzdicas",
+   "projectzomboidbr",
+   "dicasdejogos",
+   "survivalgame"
+  ]
+ },
+ "roteiro": "[tenso] Sua isca some da armadilha mesmo sem bicho nenhum: no Laço, isso acontece em sete de cada dez dias.\n\nPrimeiro, o básico: a cada hora sem bicho, o jogo sorteia se a isca some. Então, qual armadilha guarda a isca?\n[sério] A Caixa e a de Gravetos perdem um pouco menos que o Laço.\nA campeã é a Ratoeira: perde em só um de cada três dias, mas só pega rato e camundongo.\nPro coelho, a melhor é a Gaiola, mas ainda perde a isca em mais da metade dos dias.\n\n[curioso] Agora, o segundo problema: a isca só funciona fresca, e ela envelhece lá dentro. Isca velha não pega nada.\nAlface e pão duram só três dias. Já Cereal, amendoim e manteiga de amendoim não estragam nunca.\n\n[surpreso] Agora, o detalhe que pega muita gente: coelho e guaxinim recusam essas três.\nPra eles, a isca que mais dura é a batata: vinte e oito dias.\nPega um pouco menos bicho que a cenoura, mas dura muito mais.\nE as três que nunca estragam? São a isca do esquilo.\n\n[confiante] Resumindo: Gaiola com batata pro coelho, e manteiga de amendoim pro esquilo.\nQue isca você usava? Manda pra quem arma Laço com cenoura.",
+ "pausas": [1.0, 0.8, 0.8, 0.8, 1.2, 0.8, 1.2, 0.8, 0.8, 0.8, 1.2, 0.8, 0.5],
+ "fatos": [
+  "arm-isca-dia",
+  "arm-isca-some",
+  "arm-presas",
+  "arm-isca-fresca",
+  "arm-isca-dura",
+  "arm-isca-certa",
+  "arm-vivo",
+  "arm-receitas"
+ ]
+}

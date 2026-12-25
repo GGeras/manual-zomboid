@@ -84,7 +84,7 @@ function parado(raizes) {
     for (const i of idx) r.idx.push(base + i);
   };
   for (const raiz of raizes) { raiz.updateMatrixWorld(true); raiz.traverse(m => {
-    if (!m.isMesh || !aparece(m)) return;
+    if (!m.isMesh || !aparece(m) || m.userData.soVideo) return;   // clarão e traçante: só no vídeo (a figura é parada)
     if (m.isSkinnedMesh) { m.normalizeSkinWeights(); m.skeleton.update(); }
     const pivo = m.userData.base ? arred([m.getWorldPosition(v).x - centro.x, v.y - centro.y, v.z - centro.z]) : undefined;
     if (m.isInstancedMesh) for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, n); juntar(m, m4.multiplyMatrices(m.matrixWorld, n), pivo); }
@@ -100,8 +100,8 @@ const itens = Object.values(catalogo);
 window.__ids = itens.filter(i => FIG.includes(i.cena?.como)).map(i => i.id);
 
 // esqueleto = quem pode usar o mesmo arquivo de animação: homens, mulheres e cada bicho
-const esqueleto = c => c.como === 'animal' ? c.malha : (c.como === 'zumbi' ? Z[c.n].pz.sex : S.pz.sex);
-const padrao = c => c.como === 'animal' ? c.parado || c.clips + '_idle' : c.como === 'zumbi' ? 'z_idle' : 's_idle';
+const esqueleto = (c, h) => c.como === 'animal' ? c.malha : h.pz.sex;
+const padrao = c => c.como === 'animal' ? c.parado || c.clips + '_idle' : c.clip || (c.como === 'zumbi' ? 'z_idle' : 's_idle');   // c.clip: pose própria (atirador do clarão/traçante)
 const anims = c => itens.filter(i => i.cena?.como === 'pose' && (c.como === 'animal'
   ? i.cena.de === 'animal' && i.cena.clip.startsWith(c.clips + '_')
   : i.cena.de === c.como)).map(i => i.cena.clip);
@@ -114,8 +114,9 @@ async function montar(id, anim, extra = {}) {
   const r = await montarSandbox({ pisos: [], paredes: [], objetos: id ? [{ item: id, anim, x: 0, z: 0, andar: 0, rot: 0, w: (OCUPA[id] || [1])[0], d: (OCUPA[id] || [1, 1])[1] }] : [], ...extra }, catalogo);
   if (r.faltando.length) throw new Error('sem suporte: ' + r.faltando.join(', '));
   const quadro = f => { r.atualizar(f); draw(); scene.updateMatrixWorld(true); };
-  const raizes = () => [...r.C.G.children, ...[S, ...Z].filter(h => h.g.visible).map(h => h.g)];
-  return { r, quadro, raizes };
+  const raizes = () => [...r.C.G.children, ...[S, ...Z].filter(h => h.g.visible).map(h => h.g), ...r.proprios.map(h => h.g)];
+  const tirar = () => { r.C.G.removeFromParent(); r.proprios.forEach(h => h.g.removeFromParent()); };   // traje e marca: humanPZ próprio, sai junto
+  return { r, quadro, raizes, tirar };
 }
 
 window.__lugares = ['rua', 'fazenda', 'casaDentro', 'floresta', 'horta', 'academia', 'estrada', 'lago', 'oficinaMetal'];
@@ -132,7 +133,7 @@ window.__figura = async chave => {
   const [id, variacao] = chave.split('@');   // id@variação: tamanho da árvore, estágio do plantio, desenho do grupo
   const c = catalogo[id].cena;
   const vivo = FIG.slice(0, 3).includes(c.como);
-  const { r, quadro, raizes } = await montar(id, variacao, vivo ? {} : { camera: OLHANDO });
+  const { r, quadro, raizes, tirar } = await montar(id, variacao, vivo ? {} : { camera: OLHANDO });
   quadro(0);
   if (!vivo) {
     const [w, d] = OCUPA[id] || [1, 1]; r.C.G.position.x -= (w - 1) / 2; r.C.G.position.z -= (d - 1) / 2; r.C.G.updateMatrixWorld(true);
@@ -141,24 +142,24 @@ window.__figura = async chave => {
     if (!f.partes.length) throw new Error('nenhuma malha');
     return f;
   }
-  const h = c.como === 'animal' ? null : c.como === 'zumbi' ? Z[c.n] : S;
+  const h = c.como === 'animal' ? null : r.proprios[0] || (c.como === 'zumbi' ? Z[c.n] : S);
   const partes = [];
   for (const o of raizes()) o.traverse(m => {
-    if (!m.isMesh || !aparece(m)) return;
+    if (!m.isMesh || !aparece(m) || m.userData.soVideo) return;   // clarão e traçante: só no vídeo (a figura é parada)
     const mat = Array.isArray(m.material) ? m.material[0] : m.material;
     if (mat.transparent && !mat.map) return;   // sombra desenhada no chão: a Sandbox faz a própria
     partes.push(parte(m, h?.pz.bones.Bip01_R_Hand, h?.grip));
   });
-  r.C.G.removeFromParent();
+  tirar();
   if (!partes.length) throw new Error('nenhuma malha');
-  return { esq: esqueleto(c), anim: padrao(c), anims: anims(c), partes };
+  return { esq: esqueleto(c, h), anim: padrao(c), anims: anims(c), partes };
 };
 
 // um clipe nos ossos da figura `id`: a cada 2 quadros (15 por segundo; a Sandbox interpola)
 window.__clipe = async (id, clip) => {
   const c = catalogo[id].cena, humano = c.como !== 'animal';
   const idle = clip === padrao(c) && !itens.some(i => i.cena?.como === 'pose' && i.cena.clip === clip);
-  const { r, quadro, raizes } = await montar(id, idle ? undefined : 'animacao.' + clip);
+  const { r, quadro, raizes, tirar } = await montar(id, idle ? undefined : 'animacao.' + clip);
   quadro(0);   // a figura só fica visível depois do primeiro quadro
   const ossos = [];
   for (const o of raizes()) o.traverse(m => { if (m.isBone && !ossos.includes(m)) ossos.push(m); });
@@ -175,7 +176,7 @@ window.__clipe = async (id, clip) => {
       for (const i of [12, 13, 14]) d[k++] = Math.max(-32767, Math.min(32767, Math.round(e[i] * 4000)));
     }
   }
-  r.C.G.removeFromParent();
+  tirar();
   if (!ossos.length) throw new Error('figura sem ossos');
   const bytes = new Uint8Array(d.buffer);
   let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));

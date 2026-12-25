@@ -1,6 +1,7 @@
 'use client'
-// Barra de navegação de baixo, só no celular (como um app): os 5 caminhos principais sempre ao alcance do polegar.
-// Altura em --nav-inferior (globals.css), que também reserva o espaço no fim da página. Some a partir de md (768px).
+// Barra de navegação do app: embaixo no celular (ao alcance do polegar), na lateral esquerda a partir de md (768px), como a
+// barra lateral de um app de desktop. Altura em --nav-inferior e largura em --lateral (globals.css), que reservam o espaço.
+// Some enquanto o teclado está aberto (componentes/teclado.tsx). A aba ativa ganha a pílula atrás do ícone.
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
@@ -25,14 +26,14 @@ const ITENS: Item[] = [
 export function NavInferior() {
   const caminho = usePathname() ?? '/'
   return (
-    <nav aria-label="Navegação rápida" className="nav-inferior">
+    <nav aria-label="Navegação" className="nav-inferior">
       <ul>
         {ITENS.map((i) => {
           const ativo = i.ativo(caminho)
           return (
             <li key={i.href}>
               <Link href={i.href} aria-current={ativo ? 'page' : undefined}>
-                {i.icone}
+                <span className="nav-pilula">{i.icone}</span>
                 <span className="max-w-full truncate px-0.5">{i.rotulo}</span>
               </Link>
             </li>

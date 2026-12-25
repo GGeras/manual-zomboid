@@ -1,71 +1,68 @@
 import Link from 'next/link'
 import { discord } from '@/config/publico'
-import { Discord, Seta } from '../icones'
-import { Horda, type TopicoHorda } from './horda/horda'
-import { Preloader } from './preloader'
+import { Seta } from '../icones'
+import { Objeto3D } from '../objetos3d/objeto3d'
+import { IDENTIDADE, type Caminho } from '../objetos3d/identidade'
 
-/** Caminhos da abertura: cada zumbi do jogo carrega a placa de um tópico (o visitante já veio das redes, então o site
- *  mostra o que só existe aqui: tierlists, Comunidade, Discord, guias). casa = ladrilho (x, z) da rua onde o zumbi fica:
- *  a rua corre ao longo de x (z 0 a 1), casas ao fundo (z < -4), acampamento na frente (z 4 a 7). Ver horda/cena.ts. */
-function caminhos(): TopicoHorda[] {
+/** Caminhos da abertura: cada um é um objeto 3D do catálogo (malha e textura do jogo) que gira, acende com a lanterna (o ponteiro)
+ *  e vira de frente quando você mira; arrastar gira. O mesmo objeto marca a seção do caminho mais abaixo (objetos3d/identidade.ts). */
+function caminhos(): { id: Caminho; titulo: string; linha: string; href: string; externo?: boolean }[] {
   return [
-    { id: 'tierlists', titulo: 'Tierlists', linha: 'Vote no que é S+', href: '/comunidade/tierlists', icone: 'itens/Item_Axe', cor: '#ffb020', modelo: 2, casa: [-9.2, 1], casaRetrato: [-3, 0.8] },
-    { id: 'comunidade', titulo: 'Comunidade', linha: 'Conte como você morreu', href: '/comunidade', icone: 'moodles/Mood_Dead', cor: '#ff3d55', modelo: 1, casa: [-3.8, -2.9], casaRetrato: [-2.5, -3] },
-    { id: 'discord', titulo: 'Discord', linha: 'Ache grupo pro multiplayer', href: discord.convite ?? '#discord', externo: Boolean(discord.convite), icone: null, cor: '#8b95ff', modelo: 4, casa: [2.6, 0.5], casaRetrato: [1.5, -0.3] },
-    { id: 'guias', titulo: 'Guias', linha: 'Cada dica, por inteiro', href: '/guias', icone: 'itens/Item_Book', cor: '#8fe04a', modelo: 3, casa: [5.6, -2.7], casaRetrato: [-1, -4] },
-    { id: 'shorts', titulo: 'Shorts', linha: '60 segundos, uma lição', href: '#shorts', icone: null, cor: '#efe5cf', modelo: 5, casa: [-1, 3.8], casaRetrato: [0, 3] },
+    { id: 'tierlists', titulo: 'Tierlists', linha: 'Vote no que é S+', href: '/comunidade/tierlists' },
+    { id: 'comunidade', titulo: 'Comunidade', linha: 'Conte como você morreu', href: '/comunidade' },
+    { id: 'guias', titulo: 'Guias', linha: 'Cada dica, por inteiro', href: '/guias' },
+    { id: 'shorts', titulo: 'Shorts', linha: '60 segundos, uma lição', href: '#shorts' },
+    { id: 'discord', titulo: 'Discord', linha: 'Ache grupo pro multiplayer', href: discord.convite ?? '#discord', externo: Boolean(discord.convite) },
   ]
 }
 
-/** 1. Abertura: a rua de Knox County com a horda do jogo, sozinha na tela (sem texto por cima: espaço para os zumbis e o lugar).
- *  Logo abaixo, o recado do site (título, botões, números). Fallback sem 3D: a noite estática e os cartões dos caminhos. */
+/** Topo da tela inicial, como a tela de entrada de um app: o recado em duas linhas, os números em chips e os caminhos,
+ *  cada um com seu objeto do jogo em 3D (gira, acende com a lanterna e vira de frente ao mirar; arrastar gira).
+ *  Leve: o 3D liga depois que a página aparece (objetos3d/palco3d.tsx) e, sem ele, ficam os ícones. */
 export function Abertura({ fatos, guias, votos }: { fatos: number; guias: number; votos: number }) {
   return (
-    <>
-      <Preloader />
-      <section id="abertura" aria-label="Knox County, à noite: escolha seu caminho" className="grao relative isolate overflow-hidden bg-breu">
-        {/* sem 3D: a noite fria e a cena do canal ao fundo (somem quando a rua 3D aparece por cima) */}
-        <div aria-hidden className="cena-fundo absolute inset-0 -z-10 transition-opacity duration-1000">
-          <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_0%,#1a2533_0%,#0d1117_45%,#08090b_80%)]" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/jogo/cena-fogueira-540.webp" srcSet="/jogo/cena-fogueira-540.webp 540w, /jogo/cena-fogueira-1080.webp 1080w" sizes="100vw" alt="" width={1080} height={1920} decoding="async" className="cena-noite absolute inset-x-0 bottom-0 mx-auto w-full max-w-3xl opacity-25" />
-          <div className="neblina" />
-        </div>
-        <div className="abertura-altura relative min-h-[34rem] max-h-[64rem]">
-          <Horda topicos={caminhos()} />
-        </div>
-        {/* convite para rolar: só um ícone, nada de texto em cima da rua */}
-        <a href="#recado" aria-label="Rolar para baixo" className="seta-rolar absolute bottom-5 left-1/2 z-20 grid size-10 pointer-coarse:size-11 -translate-x-1/2 place-items-center rounded-full border border-white/15 bg-black/40 text-osso-2 backdrop-blur transition-colors hover:text-osso">
-          <Seta className="size-4 rotate-90" />
-        </a>
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-16 bg-gradient-to-t from-noite to-transparent" />
-      </section>
+    <section id="abertura" aria-labelledby="abertura-titulo" className="relative isolate overflow-hidden">
+      <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[30rem] bg-[radial-gradient(90%_100%_at_50%_0%,#18212d_0%,transparent_75%)]" />
+      <div className="mx-auto max-w-7xl px-4 pb-2 pt-5 sm:px-6 sm:pt-8">
+        <p className="hud text-[.66rem] text-apagado"><span className="text-sangue">Build 42</span> · Knox County</p>
+        <h1 id="abertura-titulo" className="mt-1.5 text-[1.7rem] font-black leading-[1.05] tracking-tight text-balance sm:text-4xl">
+          Você vai morrer. <span className="text-sangue">Só que mais tarde.</span>
+        </h1>
+        <ul className="faixa -mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0" aria-label="Números">
+          {[[votos, 'votos'], [fatos, 'fatos conferidos'], [guias, 'guias']].map(([n, r]) => (
+            <li key={r} className="shrink-0 rounded-full border border-white/[.08] bg-white/[.03] px-3 py-1.5 text-[.78rem] text-osso-2"><b className="font-mono tabular-nums text-osso">{Number(n).toLocaleString('pt-BR')}</b> {r}</li>
+          ))}
+        </ul>
 
-      <section id="recado" aria-labelledby="abertura-titulo" className="relative bg-noite">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:py-20">
-          <div className="max-w-[40rem]">
-            <p className="hud flex flex-wrap items-center gap-x-3 gap-y-1 text-osso-2">
-              <span className="text-sangue">Project Zomboid</span><span aria-hidden className="text-white/20">/</span><span>Build 42</span><span aria-hidden className="text-white/20">/</span><span className="cursor">Knox County</span>
-            </p>
-            <h1 id="abertura-titulo" className="titulo mt-5 text-[clamp(2.6rem,9vw,5.2rem)]">
-              <span className="text-osso">Você vai morrer. </span>
-              <span className="text-sangue [text-shadow:0_0_40px_rgba(255,61,85,.35)]">Só que mais tarde.</span>
-            </h1>
-            <p className="mt-5 max-w-[34rem] text-[1.02rem] leading-relaxed text-osso-2 sm:text-lg">
-              Vote nas tierlists da comunidade, ache grupo no Discord e aprenda com dicas conferidas no arquivo do jogo.
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/comunidade/tierlists" className="botao botao-sangue !min-h-[3.2rem] !px-6 text-base">Votar nas tierlists <Seta /></Link>
-              {discord.convite && <a href={discord.convite} target="_blank" rel="noopener" className="botao botao-contorno !min-h-[3.2rem] !px-6 text-base"><Discord /> Entrar no Discord</a>}
-            </div>
-          </div>
-          <dl className="grid grid-cols-3 gap-6 border-t border-white/[.08] pt-5 md:border-l md:border-t-0 md:pl-8 md:pt-0">
-            {[[votos, 'votos nas tierlists'], [fatos, 'fatos conferidos'], [guias, 'guias']].map(([n, r]) => (
-              <div key={r}><dt className="sr-only">{r}</dt><dd><span className="block font-mono text-3xl font-extrabold tabular-nums text-osso">{n}</span><span className="mt-1 block text-xs font-semibold text-apagado">{r}</span></dd></div>
-            ))}
-          </dl>
-        </div>
-      </section>
-    </>
+        <nav aria-labelledby="caminhos-titulo" className="mt-5">
+          <h2 id="caminhos-titulo" className="sr-only">Caminhos</h2>
+          <ul className="grid grid-cols-2 gap-2.5 md:grid-cols-5 md:gap-3">
+            {caminhos().map((c, i) => {
+              const id = IDENTIDADE[c.id]
+              const corpo = (
+                <>
+                  <Objeto3D nome={id.obj} cor={id.cor} icone={id.icone} className={i === 0 ? 'h-32 w-full md:h-36' : 'h-24 w-full sm:h-28 md:h-36'} />
+                  <span className="flex items-end justify-between gap-2 px-3 pb-3">
+                    <span className="min-w-0">
+                      <span className="caminho-titulo block">{c.titulo}</span>
+                      <span className="mt-0.5 line-clamp-2 block text-[.78rem] font-semibold leading-snug text-osso-2">{c.linha}</span>
+                    </span>
+                    <Seta className="mb-0.5 size-4 shrink-0 text-[var(--cor)] opacity-70" />
+                  </span>
+                </>
+              )
+              const cls = 'caminho toque h-full'
+              return (
+                <li key={c.id} style={{ ['--cor' as string]: id.cor }} className={i === 0 ? 'col-span-2 md:col-span-1' : undefined}>
+                  {c.externo ? <a href={c.href} target="_blank" rel="noopener" className={cls}>{corpo}</a>
+                    : c.href.startsWith('#') ? <a href={c.href} className={cls}>{corpo}</a>
+                    : <Link href={c.href} className={cls}>{corpo}</Link>}
+                </li>
+              )
+            })}
+          </ul>
+        </nav>
+      </div>
+    </section>
   )
 }

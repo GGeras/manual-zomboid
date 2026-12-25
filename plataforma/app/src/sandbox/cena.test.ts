@@ -3,7 +3,7 @@ import {
   abrirParede, avisos, bordasDaLinha, colocar, conflito, definirAndares, desfazer, duplicar, iniciarHistorico,
   lerCena, linhaParede, mover, novaCena, objetoNoTile, paraJSON, pintarPiso, redimensionarTerreno, refazer, registrar,
   tilesDoObjeto, elevar, girarEixo, faixaDoObjeto, encaixes, sobrepostos, inserirModelo, alternarLuz,
-  escalar, prenderAoTile,
+  escalar, prenderAoTile, migrarItem,
 } from './cena'
 import { dadosDaFonte, fonteDeLuz, mapaCeu, PASSA, QUEDA_CEU } from './luzes'
 
@@ -209,5 +209,26 @@ describe('tamanho e encaixe', () => {
     let c = colocar(novaCena(), { ...movel('fogao', 2.37, 4.62) }).cena
     c = prenderAoTile(c, c.objetos[0].uid).cena
     expect(c.objetos[0]).toMatchObject({ x: 2, z: 5 })
+  })
+})
+
+describe('migrarItem (17/12: 1 elemento por item)', () => {
+  it('árvore antiga: o tamanho do anim vira o item; sem anim, o padrão (XL nas árvores em caixas)', () => {
+    expect(migrarItem('vegetacao.arvore_canadianhemlock', 'xxl')).toEqual({ item: 'vegetacao.arvore_canadianhemlock_xxl' })
+    expect(migrarItem('vegetacao.arvore_canadianhemlock')).toEqual({ item: 'vegetacao.arvore_canadianhemlock_normal' })
+    expect(migrarItem('vegetacao.arvore_redmaple')).toEqual({ item: 'vegetacao.arvore_redmaple_xl' })
+  })
+  it('tileset antigo: o desenho do anim vira o item (sem símbolo no id)', () => {
+    expect(migrarItem('vegetacao.f_bushes_1', 'f_bushes_1_5')).toEqual({ item: 'vegetacao.f_bushes_1_5' })
+    expect(migrarItem('vegetacao.trash_junk_01', 'trash&junk_01_8')).toEqual({ item: 'vegetacao.trash_junk_01_8' })
+  })
+  it('plantio antigo: o estágio vira o item e o estado fica no anim', () => {
+    expect(migrarItem('vegetacao.plantio_Cabbages', 'vegetation_farming_01_21').item).toMatch(/^vegetacao\.plantio_Cabbages_\d$/)
+    expect(migrarItem('vegetacao.plantio_Cabbages')).toEqual({ item: 'vegetacao.plantio_Cabbages_8' })
+  })
+  it('faixa e itens novos', () => {
+    expect(migrarItem('objeto.faixa_rua', '3')).toEqual({ item: 'objeto.faixa_rua_4' })
+    expect(migrarItem('vegetacao.arvore_dogwood_muda')).toEqual({ item: 'vegetacao.arvore_dogwood_muda' })
+    expect(migrarItem('animal.cow', 'animacao.cow_walk')).toEqual({ item: 'animal.cow', anim: 'animacao.cow_walk' })
   })
 })
