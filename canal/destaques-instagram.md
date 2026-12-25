@@ -66,6 +66,7 @@ Texto curto, 1 ideia por story. Print real do site (celular) onde ajuda a entend
 - Fundos: `node ferramentas/destaques/fundos.mjs 31:49 …` (ep:segundo) grava o quadro 3D em `projeto/out/destaques/_fundos/` (fora do git); o `gerar.js` chama sozinho o que faltar. Precisa de `git lfs pull` (assets do jogo).
 - v3 (07/12): um lugar do jogo por destaque, cor por destaque, textos revistos; personagem sempre acima do painel (quadro sobe e some em degradê).
 - Story de live (avulso, fora dos destaques): `node ferramentas/destaques/gerar.js live` → `projeto/out/destaques/live-agora/1.png` e `live-hoje/1.png`; figurinha de link para https://www.twitch.tv/klistrowtgeras no espaço vazio acima da URL.
+- O mesmo `gerar.js live` também gera `live-yt-capa` (capa da live, 1280×720), `live-yt-post` (Comunidade do YouTube, 1080×1080) e `live-tiktok` (9:16, sem figurinha de link: mostra o @manualzomboid, fora da área dos botões).
 - Pacote: `node ferramentas/destaques/gerar.js --pacote N` → `projeto/out/Destaques-Instagram-vN/` + `.zip`.
 - v2 (07/12): área segura do Instagram (topo a partir de 210 px, logo da base em 1610 px), título encolhe até caber numa linha, stories de link com o ícone do destaque, quadradinhos só nas bordas, URL sempre numa linha, confere se as imagens existem (ponteiro do LFS = erro).
 - Entrega para postar: pasta `Destaques-Instagram-vN/` (um destaque por pasta, `00-capa.jpg` + `01.jpg…`, JPG 95) com `LEIA-ME.txt` (ordem e qual story leva figurinha de link).
