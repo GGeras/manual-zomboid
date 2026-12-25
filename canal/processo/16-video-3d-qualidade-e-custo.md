@@ -18,6 +18,10 @@ Lições do teaser "Diário de sobrevivente" (v7 → final, 6 rodadas de ajuste)
 - **Objeto no chão** deitado e apoiado (girar até a maior face ficar para baixo). Luz/chama sempre sai de um objeto visível (isqueiro no chão), nunca solta no ar.
 - **Sangue no escuro:** material que reage à luz (Lambert). Material "Basic" parece aceso.
 - **Peça pequena presa à mão** (folha, isqueiro) não projeta sombra: a sombra dela mancha a peça de laranja.
+- **1ª pessoa no quadro em pé (9:16):** o campo lateral é estreito; mão só aparece com o braço esticado. Olhar que sobe ou varre: câmera **por cima do ombro** (cabeça, chapéu e ombro na borda), `ombro` nas câmeras `olhos`/`andando` (Helicóptero v16).
+- **Fumaça e vapor perto da lente** viram véu branco no cenário: somem a menos de ~2 m da câmera.
+- **Personagem colado numa luz forte** (fogueira) estoura e parece aceso: escurecer a cor dele conforme a distância da luz.
+- **Porta que fecha para dentro no escuro** leva ~0,3 s (9 quadros a 30 fps); mais rápido, a folha não aparece no vão e a porta parece piscar.
 - **Item fora do pacote do jogo** (ex.: `w_lighter`): converter a malha original (`fbxbin`) e anotar em `pipeline/pz/lista.json` (`_obs`).
 
 ## 3. Áudio — POSSÍVEL REGRA
@@ -25,7 +29,7 @@ Lições do teaser "Diário de sobrevivente" (v7 → final, 6 rodadas de ajuste)
 - **Medir o ataque** de cada som (onde ele "bate") e alinhar o ataque ao quadro, não o início do arquivo.
 - **Corte de cena corta o ambiente anterior**; exceção: som de passagem (trovão).
 - **Som de golpe no quadro:** balanço 0,2 s antes do impacto, pancada no quadro do impacto, reação do zumbi 0,03 s depois.
-- **Voz em falas separadas,** cada uma no seu plano; efeitos abaixam sob a voz (sidechain); música -33 LUFS; total -16 LUFS em 2 passadas. Modelo pronto: `projeto/epdiario.sfx.py`.
+- **Voz em falas separadas,** cada uma no seu plano; efeitos abaixam sob a voz (sidechain); música -33 LUFS **no vídeo pronto** (medir depois do ganho final: no Helicóptero v16 ela entrava em -33 e saía em -27,6); total -16 LUFS em 2 passadas. Modelo pronto: `projeto/epdiario.sfx.py`.
 
 ## 4. Processo — menos retrabalho e menos tokens
 - **Conferir antes de renderizar:** quadros-chave no navegador (`window.__seek(t)`, `document.body.style.zoom=.3`). Render só da prévia; o final (1080×1920) uma única vez, no fim.
@@ -69,7 +73,7 @@ Lições dos ajustes do curta (`roteiros/curta-ferro-velho.md`, `projeto/epferro
 - A ação continua durante o pensamento narrado. A cabeça olha o que importa, nunca a câmera.
 
 **Câmera**
-- Cabeça nunca cortada; nada do cenário corta o quadro.
+- Cabeça nunca cortada (exceção: 1ª pessoa por cima do ombro, onde cabeça, chapéu e ombro ficam de propósito na borda); nada do cenário corta o quadro.
 - 1ª pessoa: sem pescoço, braço e ferramenta visíveis, alvo inteiro.
 - Corte só depois da ação terminar com o personagem em quadro, ou corte no movimento.
 - Duelo: os dois inteiros no quadro; plano por cima do ombro mostra o rosto.

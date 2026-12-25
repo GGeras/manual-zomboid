@@ -408,11 +408,13 @@ function hideAllZ() { Z.forEach(z => z.g.visible = false); }
 function zWalk(z, i, f, x, zz, ry, sp = 1, extra = {}) { const o = Object.assign({ x, z: zz, ry, ph: T(f) * 5 * sp + i * 1.7, amp: .55 }, extra);
   if (PZ && o.clip === undefined && !(o.dead >= 0) && !o.fall && !o.attack && !o.bite && !(o.flinch >= 0)) o.clip = [i % 2 ? 'z_walk2' : 'z_walk', f * sp + i * 7];
   pose(z, o); }
+// céu 360° (ceu.js) no fundo: a luz não troca a textura por cor (15/12)
+const fundo = c => scene.background?.isColor && scene.background.set(c);
 function light(kind) {
-  if (kind === 'red') { hemi.color.set('#b07a80'); hemi.groundColor.set('#2a1414'); hemi.intensity = 1.7; sun.color.set('#ff9a8a'); sun.intensity = 1.4; scene.background.set('#120708'); scene.fog.color.set('#120708'); }
-  else if (kind === 'dark') { hemi.color.set('#6a7898'); hemi.groundColor.set('#1a1612'); hemi.intensity = 1.2; sun.color.set('#9ab0ff'); sun.intensity = .9; scene.background.set('#07080b'); scene.fog.color.set('#07080b'); }
-  else if (kind === 'dawn') { hemi.color.set('#ffd9b8'); hemi.groundColor.set('#4a3a2a'); hemi.intensity = 2.0; sun.color.set('#ffb070'); sun.intensity = 2.8; scene.background.set('#120c0a'); scene.fog.color.set('#120c0a'); }
-  else { hemi.color.set('#c4d2ee'); hemi.groundColor.set('#4a4030'); hemi.intensity = 2.3; sun.color.set('#ffe0b8'); sun.intensity = 2.4; scene.background.set('#0b0d12'); scene.fog.color.set('#0b0d12'); }
+  if (kind === 'red') { hemi.color.set('#b07a80'); hemi.groundColor.set('#2a1414'); hemi.intensity = 1.7; sun.color.set('#ff9a8a'); sun.intensity = 1.4; fundo('#120708'); scene.fog.color.set('#120708'); }
+  else if (kind === 'dark') { hemi.color.set('#6a7898'); hemi.groundColor.set('#1a1612'); hemi.intensity = 1.2; sun.color.set('#9ab0ff'); sun.intensity = .9; fundo('#07080b'); scene.fog.color.set('#07080b'); }
+  else if (kind === 'dawn') { hemi.color.set('#ffd9b8'); hemi.groundColor.set('#4a3a2a'); hemi.intensity = 2.0; sun.color.set('#ffb070'); sun.intensity = 2.8; fundo('#120c0a'); scene.fog.color.set('#120c0a'); }
+  else { hemi.color.set('#c4d2ee'); hemi.groundColor.set('#4a4030'); hemi.intensity = 2.3; sun.color.set('#ffe0b8'); sun.intensity = 2.4; fundo('#0b0d12'); scene.fog.color.set('#0b0d12'); }
 }
 
 

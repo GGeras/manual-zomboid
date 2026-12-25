@@ -157,6 +157,11 @@
   "baseballcapreverse": [
    "Static/Clothes/M_BaseballCapReverse.x"
   ],
+  "M_beard_goatee": "Skinned/Beards/Bob_Beard_Goatee.x",
+  "M_huntingvest": "Skinned/Clothes/Bob_HuntingVest.x",
+  "m_bonniehat": [
+   "Static/Clothes/M_BonnieHat.x"
+  ],
   "w_wrench": [
    "weapons/1handed/Wrench.x"
   ]
@@ -345,6 +350,11 @@
   "boilersuit_grey": "textures/Clothes/BolierSuit/Boilersuit_Grey.png",
   "baseballcapwhitetint": "textures/Clothes/Hat/BaseballCapWhiteTINT.png",
   "leathergloves_brown": "textures/Clothes/Gloves/LeatherGloves_Brown.png",
+  "huntingvest_orange": "textures/Clothes/BulletVest/HuntingVest_Orange.png",
+  "bonniehat_camogreen": "textures/Clothes/Hat/BonnieHat_CamoGreen.png",
+  "tshirt_longsleeve_camotree": "textures/Clothes/Shirt_Tshirt_Textures/TShirt_Longsleeve_CamoTree.png",
+  "armyboots_desert": "textures/Clothes/Shoes_Socks_Textres/ArmyBoots_Desert.png",
+  "trousers_camotree": "textures/Clothes/Trousers_Mesh/Trousers_CamoTree.png",
   "w_wrench": "textures/weapons/1handed/Wrench.png"
  },
  "fbx": {},
@@ -501,6 +511,9 @@
   "s_vomit": "Bob/Bob_EmoteVomit.x",
   "s_death": "Bob/Bob_HitDeath_Walking.x",
   "s_deadfront": "Bob/Bob_Deadbody_OnFront.x",
+  "s_wavehi": "Bob/Bob_EmoteWaveHi.x",
+  "s_wavehi2": "Bob/Bob_EmoteWaveHi02.x",
+  "s_lookup": "Bob/Bob_LookUp.x",
   "s_fishidle": "Bob/Bob_FishingIdle.x",
   "s_fishcast": "Bob/Bob_FishingCast.x",
   "s_fishstrike": "Bob/Bob_FishingStrike.x",
