@@ -47,7 +47,14 @@
   "prato-variedade",
   "prato-limite-nivel",
   "prato-xp",
-  "tri-acoes-lentas"
+  "tri-acoes-lentas",
+  "prato-cozido-fome",
+  "prato-maximos",
+  "cozinha-fogo-sem-luz",
+  "prato-tempero",
+  "leit-humor-ranking",
+  "cozinha-nivel-nutricao",
+  "prato-queimado-humor"
  ],
  "roteiro": "[curioso] Seis latas de milho no ensopado. Você comeu tudo e ficou mais triste. Por quê?\n\n[calmo] Primeiro, o básico: o ensopado você monta na panela, com até seis ingredientes.\nEncha uma panela com água, clique nela com o botão direito e escolha Criar Ensopado. Depois, leve ao fogo.\n\n[sério] E o humor? No começo, cada ingrediente diferente tira cinco de tristeza.\nSó que repetir estraga. O segundo milho não muda nada. Do terceiro em diante, cada um põe tristeza.\nPor isso, seis milhos dão vinte e cinco de tristeza. Acima de vinte, você fica Triste, e suas ações passam a demorar mais.\nEntão é só variar até seis? Não, se a sua Culinária for zero. Ela é a habilidade de cozinhar.\nCom zero, o quarto ingrediente diferente não ajuda. O quinto já devolve tristeza.\n\n[confiante] Então, com Culinária zero, ponha três diferentes e pare: isso tira quinze de tristeza.\nCada ingrediente posto treina a Culinária. No nível três, seis diferentes tiram trinta de tristeza.\n\n[animado] Resumindo: varie o ensopado e, com Culinária zero, pare no terceiro ingrediente.\nO que vai no seu? Manda pra quem só põe milho.",
  "post": {
