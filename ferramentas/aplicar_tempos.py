@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Escreve T e END do epNN.cfg.js a partir da saida do tts_rascunho.py (linha "T: [...] END: x"). Uso: aplicar_tempos.py NN arquivo_saida_tts.txt"""
 import re, sys, os
+from tempos_aceitos import aceitos_seguem
 n = int(sys.argv[1]); saida = open(sys.argv[2], encoding='utf-8').read()
 m = re.search(r'T:\s*(\[[^\]]*\])\s*END:\s*([0-9.]+)', saida)
 if not m: sys.exit('ERRO: nao achei "T: [...] END: x" na saida da voz')
 cfg = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'projeto', f'ep{n}.cfg.js')
-s = open(cfg, encoding='utf-8').read()
+s = open(cfg, encoding='utf-8').read(); s_velho = s
 # cfg com a linha "PAL: [...]" (EP51): mede no audio o segundo em que cada palavra e dita e corta o take 0,25 s antes da fala
 PAL = None
 if re.search(r'\bPAL: \[.*\],', s):
@@ -31,7 +32,10 @@ if re.search(r'\bPAL: \[.*\],', s):
     m = re.search(r'T:\s*(\[[^\]]*\])\s*END:\s*([0-9.]+)', f'T: {json.dumps(novo)} END: {m.group(2)}')
 s2, k = re.subn(r'T:\s*\[[^\]]*\],\s*END:\s*[0-9.]+', f'T: {m.group(1)}, END: {m.group(2)}', s, count=1)
 if not k: sys.exit('ERRO: nao achei "T: [...], END: x" em ' + cfg)
-open(cfg, 'w', encoding='utf-8').write(s2); print('tempos aplicados em', cfg, '->', m.group(1), 'END', m.group(2))
+open(cfg, 'w', encoding='utf-8').write(s2)
+k = aceitos_seguem(cfg.replace('.cfg.js', '.ep.json'), s_velho, s2)
+if k: print(f'{k} exceção(ões) de "aceitos" acompanharam os tempos novos (conferir o relatório dos portões)')
+print('tempos aplicados em', cfg, '->', m.group(1), 'END', m.group(2))
 if PAL:   # a estimativa por oração erra até 0,7 s dentro de uma fala longa (EP60): o Whisper (.venv-qwen, se houver) mede palavra a palavra
     import subprocess
     proj = os.path.dirname(cfg); d = proj; qw = os.environ.get('PZ_QWEN_PY', '')

@@ -30,3 +30,10 @@ Vale para todo episódio de dicas a partir do **EP62**. É o mínimo, não o tet
 - A voz real muda o ritmo: gesto preso a segundo fixo sai do lugar; preso à palavra, quase sempre acompanha.
 - Objeto do cenário também é obstáculo: conferir o caminho inteiro do personagem, não só onde ele para.
 - Imagem boa parada não prova movimento: `saltos.mjs` nas partes que mudaram, sempre.
+
+## O que o EP65 ensinou
+- O Bruno precisou pedir quatro coisas que agora entram já na 1ª prévia: categoria com variedade (T24), cenário cheio com surpresa (A20), panela pelas alças e ação completa (P38, P39), ficha lateral em toda tomada (T23).
+- Conferir o quadro mais aberto de cada tomada: foi onde o banheiro vizinho apareceu por cima da parede (A21).
+- Duração: roteiro com 60 a 70 s na voz provisória. A voz real veio 4% mais longa e o vídeo quase passou do limite de 75 s.
+- Com a voz real, a sobra de tempo da modal some primeiro: planejar ≥ 2,8 s depois da última peça na provisória (o portão pede 2,5 s).
+- Tomada em que a única modal só entra no meio da fala fica 3 s sem novidade: pôr uma peça na primeira palavra que ela responde.

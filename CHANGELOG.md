@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-25 · bruno (Claude) · EP65 final (1080×1920, voz real, capa v5, release `ep65-final` em rascunho) e lições do episódio nas regras: A20, A21, P38, P39, T23, T24; exceções dos portões acompanham a voz nova.
 - 2026-12-25 · bruno (Claude) · EP65, revisão final: dublagem do ElevenLabs (autorizada pelo Bruno) cortada e sincronizada, cenas e modais nos tempos da voz real, roteiro aprovado.
 - 2026-12-25 · bruno (Claude) · EP65, prévia 5, pedido do Bruno: cenário de 0:41 a 0:47 fechado (sem banheiro à mostra), mãos presas às alças da panela ao manusear (`prende` em `firme.js`, `duas` em `itemEmPe`) e uma ficha lateral com dado extra por tomada (`nota` em `Q.ficha`).
 - 2026-12-24 · bruno (Claude) · EP65, prévia 4, pedido do Bruno: quatro restos leves corrigidos (punho longe da boca, camundongo vivo quando parado, rumo dele no corte T5/T6, revista mais para dentro). Portão `saltos.mjs`: medição parcial não acusa mais PLANO CURTO no meio da abertura.

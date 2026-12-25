@@ -37,6 +37,7 @@ Não invente critério fora da linha. Item sem como julgar no quadro: "não dá 
 `| T | tempo | item | achado (o que se vê) | regra | sugestão objetiva |`
 - `item` = id da regra (ex.: `C7`, `L4`); `regra` = a frase curta da linha.
 - Uma linha por achado. Depois: `sem achado: T0, T2, ...`.
+- EP65 (sempre): **A20** cenário sem parede, chão ou bancada lisos, com 2 a 4 surpresas fora do assunto; **A21** nenhum cômodo vizinho à mostra por cima da parede, conferido no quadro mais aberto de cada tomada.
 - Achado que dá para medir (posição, brilho, fração do quadro, ângulo): diga como medir. Ele vira portão (`canal/portoes.md` §7).
 - Não elogie e não resuma o vídeo.
 

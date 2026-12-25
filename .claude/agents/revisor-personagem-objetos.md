@@ -44,6 +44,7 @@ Não invente critério fora da linha.
 ## Saída (só isto)
 `| T | tempo | item | achado (o que se vê) | regra | sugestão objetiva |`
 - `item` = id da regra (ex.: `P3`, `O6`).
+- EP65 (sempre): **P38** panela, balde e caixa com cada mão na alça, sem dedo na água nem objeto no ar; **P39** ação com começo, meio e fim, item carregado seguro até o corte, item despejado que não volta cheio, mão de gesto que não parece pegar algo.
 - Depois: `sem achado: T...`.
 - Achado que dá para medir (distância da mão, ângulo, tamanho): diga como medir, para virar portão (`canal/portoes.md` §7).
 
