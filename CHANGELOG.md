@@ -2,7 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
-- 2026-12-25 · bruno (Claude) · EP65, prévia 5, pedido do Bruno: cenário de 0:41 a 0:47 fechado (sem banheiro à mostra), panela segura pelas duas alças em toda tomada (`prende` em `firme.js`, `duas` em `itemEmPe`) e uma ficha lateral com dado extra por tomada (`nota` em `Q.ficha`).
+- 2026-12-25 · bruno (Claude) · EP65, prévia 5, pedido do Bruno: cenário de 0:41 a 0:47 fechado (sem banheiro à mostra), mãos presas às alças da panela ao manusear (`prende` em `firme.js`, `duas` em `itemEmPe`) e uma ficha lateral com dado extra por tomada (`nota` em `Q.ficha`).
 - 2026-12-24 · bruno (Claude) · EP65, prévia 4, pedido do Bruno: quatro restos leves corrigidos (punho longe da boca, camundongo vivo quando parado, rumo dele no corte T5/T6, revista mais para dentro). Portão `saltos.mjs`: medição parcial não acusa mais PLANO CURTO no meio da abertura.
 - 2026-12-24 · bruno (Claude) · EP65, prévia 3, pedido do Bruno: os seis avisos leves corrigidos (lâmina à vista, boca, troca de lata, rota e pose do camundongo, revista no chão).
 - 2026-12-24 · bruno (Claude) · EP65, prévia 2, pedido do Bruno: modais e bancada mostram carne, peixe, legume, ovo e lata; estante cheia com surpresas sem citar (camundongo morto, veneno, cérebro em vidro); parede, chão, quintal e um camundongo vivo. Fato novo `cozinha-ensopado-aceita`.

@@ -104,18 +104,18 @@ window.EP = {
     // anotação lateral: um dado a mais por tomada, que a voz não diz (Bruno, 25/12: "mais dicas/dados de cada take"); fatos no cabeçalho do roteiro
     [
       [0, { n: 'Item_PotFull', lab: 'COMIDA COZIDA', val: 'MATA +30%', nota: ['DE FOME'], cor: V }],
-      [1, { n: 'Item_Soup', lab: 'QUANTOS CABEM', nota: ['SOPA: 6', 'SALADA: 6', 'SANDUÍCHE: 4', 'OMELETE: 3'], cor: A }],
+      [1, { n: 'Item_Soup', lab: 'QUANTOS CABEM', nota: ['SOPA: 6', 'SALADA: 6', 'SANDUÍCHE: 4'], cor: A }],
       [2, { n: 'Item_Firewood_Log', lab: 'SEM ENERGIA?', val: 'USE FOGO', nota: ['FOGUEIRA', 'LAREIRA', 'CHURRASQUEIRA'], cor: A }],
       [3, { n: 'Item_Salt', lab: 'TEMPERO', val: 'NÃO OCUPA', nota: ['LUGAR NOS SEIS', '1 DE CADA TIPO'], cor: V }],
       [4, { n: 'Item_Corn', lab: 'MILHO FRESCO', val: 'É OUTRO', nota: ['CONTA COMO', 'DIFERENTE', 'DA LATA'], cor: V }],
       [5, { n: 'Item_Book', lab: 'TRISTE? LEIA', val: '−40', nota: ['DE TRISTEZA', 'AO TERMINAR', 'UM LIVRO'], cor: V }],
-      [6, { n: 'Item_PotFull', lab: 'CADA NÍVEL', val: '3% MENOS', nota: ['INGREDIENTE', 'PELA MESMA', 'FOME'], cor: V }],
-      [7, { n: 'Mood_Sad', lab: 'CULINÁRIA 0', nota: ['COM 3: −15', 'COM 4: −15', 'COM 5: −10', 'COM 6: 0'], cor: X }],
-      [8, { n: 'Item_SausageBurnt', lab: 'NÃO QUEIME', val: '+20', nota: ['DE TRISTEZA', 'E MATA 1/3', 'DA FOME'], cor: R }],
-      [9, { n: 'Item_PotFull', lab: 'EXPERIÊNCIA', val: '+3', nota: ['DE BASE, POR', 'INGREDIENTE'], cor: V }],
+      [6, { n: 'Item_PotFull', lab: 'NÍVEL MAIOR', val: 'GASTA MENOS', nota: ['3% POR NÍVEL', 'DO INGREDIENTE'], cor: V, at: na(6, 'Ela') }],
+      [7, { n: 'Mood_Sad', lab: 'TRISTEZA', nota: ['COM 3: −15', 'COM 4: −15', 'COM 5: −10', 'COM 6: 0'], cor: X, at: na(7, 'O quinto') }],
+      [8, { n: 'Item_Bread_fresh_burnt', lab: 'NÃO QUEIME', val: '+20', nota: ['DE TRISTEZA', 'E SÓ MATA', '1/3 DA FOME'], cor: R }],
+      [9, { n: 'Item_BouillionCube', lab: 'CUBO DE CALDO', val: '−6', nota: ['DE TRISTEZA', 'NO ENSOPADO'], cor: V }],
       [10, { n: 'Item_Sandwich', lab: 'A REGRA VALE', nota: ['NA SOPA', 'NA SALADA', 'NO SANDUÍCHE'], cor: V }],
       [11, { n: 'Item_Potato', lab: 'TAMBÉM ENTRA', nota: ['LINGUIÇA', 'BATATA', 'REPOLHO'], cor: A }],
-    ].forEach(([k, f]) => Q.ficha(k, { ...f, at: fr(k, 0) + Math.round(.28 * dur(k)), ate: k + 1 < NF ? fr(k + 1, 0) : null }));
+    ].forEach(([k, f]) => Q.ficha(k, { ...f, at: f.at ?? fr(k, 0) + Math.round(.28 * dur(k)), ate: k + 1 < NF ? fr(k + 1, 0) : null }));
     // T11 (C): a pergunta
     // camundongo morto entre os ícones: entra no ensopado do jogo (Stew) e ninguém comenta
     b(11, { n: PF, titulo: 'O QUE VAI NO SEU?', cor: A, at: na(11, 'vai') }, [{ cel: ['Item_Steak', 'Item_Broccoli', 'Item_MushroomButton', 'Item_MouseDead', 'Item_Cheese'].map((n, i) => ({ n, at: na(11, 'vai') + i * 4 })) }]);
