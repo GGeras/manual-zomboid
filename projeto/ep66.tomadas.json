@@ -1,0 +1,2169 @@
+{
+ "_ajuda": "Gerado de roteiros\\ep66-comida-estragando.md por ferramentas/decupagem.py 66; o bloco ```tomada de cada ficha manda, a tabela completa o que ele não traz; à mão no json só o que o bloco não diz (o gerador não apaga). Lido pelo kit (tomada.js) e pelo ferramentas/conferir_roteiro.py (portão).",
+ "estacao": "verão",
+ "tomadas": [
+  {
+   "T": 0,
+   "titulo": "gancho · quarenta carnes para perder",
+   "fala": "Seu freezer tem quarenta carnes. Se a energia cair, todas apodrecem em pouco mais de quatro dias.",
+   "lugar": "cenario.sb_casaSuburbio:geladeira@8.45,17.66",
+   "hora": [
+    14,
+    14.05
+   ],
+   "luz": "14 h 00 → 14 h 03; sol de tarde de verão entra pela janela oeste; luminária da bancada acesa",
+   "acoes": [
+    {
+     "acao": "Loot:high",
+     "palavra": "carnes",
+     "alvo": "freezer@8.95,17.2",
+     "larga": {
+      "item": "Base.Beef",
+      "mao": "L",
+      "onde": "freezer@8.95,17.1"
+     }
+    },
+    {
+     "acao": "animacao.s_emotespooked",
+     "palavra": "todas",
+     "alvo": "camera"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": "Base.Beef"
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "alto-desce",
+    "excecao": "vista do alto 1,5 s (C5)",
+    "texto": "abre do alto na cozinha inteira e desce até ele no freezer aberto"
+   },
+   "objetos": [
+    {
+     "id": "movel.appliances_refrigeration_01_0",
+     "onde": "parede@9,17",
+     "estado": "freezer em cima, ligada"
+    },
+    {
+     "id": "objeto.lamp",
+     "onde": "bancada@6,16.85",
+     "estado": "acesa"
+    },
+    {
+     "id": "movel.furniture_tables_high_01_8",
+     "onde": "cozinha@8,19.8"
+    },
+    {
+     "id": "objeto.beef",
+     "onde": "freezer@9,17",
+     "estado": "pilha à vista; entra mais uma"
+    },
+    {
+     "id": "zumbi.traje_bathrobe_f",
+     "onde": "fora@5.08,18",
+     "estado": "passa andando pelo quintal, atrás da janela oeste"
+    },
+    {
+     "id": "objeto.producebox_large",
+     "onde": "chão@10.75,17.02",
+     "estado": "com batatas"
+    },
+    {
+     "id": "objeto.potato_ground",
+     "onde": "caixote@10.75,17.02",
+     "estado": "no caixote"
+    },
+    {
+     "id": "objeto.beef",
+     "onde": "mesa@7.42,19.95",
+     "estado": "fresca"
+    },
+    {
+     "id": "objeto.beef",
+     "onde": "mesa@7.74,19.8",
+     "estado": "não fresca (o jogo usa o mesmo desenho; o estado está na modal)"
+    },
+    {
+     "id": "objeto.beefrotten",
+     "onde": "mesa@8.06,19.7",
+     "estado": "podre"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "quarenta",
+     "numeros": [
+      "40",
+      "4"
+     ],
+     "nivel": "A"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_object_container_fridge_transfer_items_01_ogg",
+     "causa": "a carne entra no freezer"
+    },
+    {
+     "id": "som.casa_e_construcao_fridgehum_ogg",
+     "causa": "a geladeira ligada zumbe",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "abertura",
+   "fato": {
+    "ids": [
+     "movel-appliances-refrigeration-01-0",
+     "comida-carne-bovina",
+     "est-descongela"
+    ],
+    "conta": "20 de capacidade ÷ 0,5 por carne = 40; 1 h 30 para descongelar + 4 dias"
+   },
+   "derivados": [
+    {
+     "numero": "40",
+     "motivo": "capacidade 20 do freezer ÷ 0,5 de cada carne"
+    }
+   ],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "da abertura para a cozinha"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "objeto.lamp",
+     "acesa": true
+    }
+   ],
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "quarenta",
+      "onde": "modal",
+      "ve": "contador de 0 a 40 carnes"
+     },
+     {
+      "palavra": "carnes",
+      "onde": "cena",
+      "ve": "o freezer aberto, cheio de carne",
+      "id": "objeto.beef"
+     },
+     {
+      "palavra": "apodrecem",
+      "onde": "modal",
+      "ve": "a carne podre"
+     }
+    ]
+   },
+   "reacoes": [
+    {
+     "tipo": "decepcao",
+     "palavra": "apodrecem"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "reacoes",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 1,
+   "titulo": "fácil · a carne envelhece",
+   "fala": "Primeiro: a carne envelhece. Vai de Fresco a Não Fresco e termina Podre, conforme os dias passam.",
+   "lugar": "cenario.sb_casaSuburbio:mesa@6.88,19.75",
+   "hora": [
+    14.1,
+    14.15
+   ],
+   "luz": "14 h 06 → 14 h 09; sol de tarde de verão entra pela janela oeste; luminária da bancada acesa",
+   "acoes": [
+    {
+     "acao": "Loot",
+     "palavra": "envelhece",
+     "alvo": "mesa@7.42,19.95"
+    },
+    {
+     "acao": "animacao.s_emotesmellbad",
+     "palavra": "Podre",
+     "alvo": "mesa@8.06,19.7"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "médio, de 3/4: ele e as três carnes na mesa"
+   },
+   "objetos": [
+    {
+     "id": "movel.appliances_refrigeration_01_0",
+     "onde": "parede@9,17",
+     "estado": "freezer em cima, ligada"
+    },
+    {
+     "id": "objeto.lamp",
+     "onde": "bancada@6,16.85",
+     "estado": "acesa"
+    },
+    {
+     "id": "movel.furniture_tables_high_01_8",
+     "onde": "cozinha@8,19.8"
+    },
+    {
+     "id": "objeto.beef",
+     "onde": "mesa@7.42,19.95",
+     "estado": "fresca"
+    },
+    {
+     "id": "objeto.beef",
+     "onde": "mesa@7.74,19.8",
+     "estado": "não fresca (o jogo usa o mesmo desenho; o estado está na modal)"
+    },
+    {
+     "id": "objeto.beefrotten",
+     "onde": "mesa@8.06,19.7",
+     "estado": "podre"
+    },
+    {
+     "id": "movel.furniture_tables_high_01_8",
+     "onde": "cozinha@8,19.8"
+    },
+    {
+     "id": "objeto.producebox_large",
+     "onde": "chão@10.75,17.02",
+     "estado": "com batatas"
+    },
+    {
+     "id": "objeto.potato_ground",
+     "onde": "caixote@10.75,17.02",
+     "estado": "no caixote"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "envelhece",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.casa_e_construcao_fridgehum_ogg",
+     "causa": "a geladeira ligada zumbe",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "corte: ele chega a outro ponto",
+   "fato": {
+    "ids": [
+     "est-estados"
+    ],
+    "conta": "sem conta"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "fechou o freezer e muda de lugar: da geladeira para a mesa"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "objeto.lamp",
+     "acesa": true
+    }
+   ],
+   "exemplo": {
+    "tipo": "termo",
+    "partes": [
+     {
+      "palavra": "envelhece",
+      "onde": "cena",
+      "ve": "a carne fresca na mesa",
+      "id": "objeto.beef"
+     },
+     {
+      "palavra": "Não",
+      "onde": "modal",
+      "ve": "a etiqueta NÃO FRESCO"
+     },
+     {
+      "palavra": "Podre",
+      "onde": "cena",
+      "ve": "a carne podre na mesa",
+      "id": "objeto.beefrotten"
+     }
+    ]
+   },
+   "reacoes": [
+    {
+     "tipo": "nojo",
+     "palavra": "Podre"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "reacoes",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 2,
+   "titulo": "fácil · dois dias e quatro dias",
+   "fala": "Fora da geladeira, a Carne Bovina fica fresca por dois dias. Com quatro, está podre.",
+   "lugar": "cenario.sb_casaSuburbio:mesa@6.88,19.75",
+   "hora": [
+    14.2,
+    14.25
+   ],
+   "luz": "14 h 12 → 14 h 15; sol de tarde de verão entra pela janela oeste; luminária da bancada acesa",
+   "acoes": [
+    {
+     "acao": "Loot",
+     "palavra": "Bovina",
+     "alvo": "mesa@7.42,19.95",
+     "pega": {
+      "item": "Base.Beef",
+      "mao": "L"
+     }
+    },
+    {
+     "acao": "Emote:no",
+     "palavra": "quatro",
+     "alvo": "camera"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto: a mão, a carne fresca e a podre"
+   },
+   "objetos": [
+    {
+     "id": "movel.appliances_refrigeration_01_0",
+     "onde": "parede@9,17",
+     "estado": "freezer em cima, ligada"
+    },
+    {
+     "id": "objeto.lamp",
+     "onde": "bancada@6,16.85",
+     "estado": "acesa"
+    },
+    {
+     "id": "movel.furniture_tables_high_01_8",
+     "onde": "cozinha@8,19.8"
+    },
+    {
+     "id": "objeto.beef",
+     "onde": "mesa@7.42,19.95",
+     "estado": "fresca"
+    },
+    {
+     "id": "objeto.beef",
+     "onde": "mesa@7.74,19.8",
+     "estado": "não fresca (o jogo usa o mesmo desenho; o estado está na modal)"
+    },
+    {
+     "id": "objeto.beefrotten",
+     "onde": "mesa@8.06,19.7",
+     "estado": "podre"
+    },
+    {
+     "id": "movel.furniture_tables_high_01_8",
+     "onde": "cozinha@8,19.8"
+    },
+    {
+     "id": "objeto.producebox_large",
+     "onde": "chão@10.75,17.02",
+     "estado": "com batatas"
+    },
+    {
+     "id": "objeto.potato_ground",
+     "onde": "caixote@10.75,17.02",
+     "estado": "no caixote"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "dois",
+     "numeros": [
+      "2",
+      "4"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.casa_e_construcao_fridgehum_ogg",
+     "causa": "a geladeira ligada zumbe",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "T1.fim",
+   "fato": {
+    "ids": [
+     "comida-carne-bovina"
+    ],
+    "conta": "sem conta"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "mesmo lugar e mesma pose: a câmera chega"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "objeto.lamp",
+     "acesa": true
+    }
+   ],
+   "exemplo": {
+    "tipo": "numero",
+    "partes": [
+     {
+      "palavra": "Bovina",
+      "onde": "cena",
+      "ve": "ele pega a Carne Bovina",
+      "id": "objeto.beef"
+     },
+     {
+      "palavra": "dois",
+      "onde": "modal",
+      "ve": "contador de 0 a 2 dias"
+     },
+     {
+      "palavra": "quatro",
+      "onde": "modal",
+      "ve": "contador de 2 a 4 dias"
+     }
+    ]
+   },
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 3,
+   "titulo": "médio · guardar no freezer",
+   "fala": "Então guarde a carne no freezer, a parte de cima da geladeira.",
+   "lugar": "cenario.sb_casaSuburbio:geladeira@8.45,17.66",
+   "hora": [
+    14.3,
+    14.35
+   ],
+   "luz": "14 h 18 → 14 h 21; sol de tarde de verão entra pela janela oeste; luminária da bancada acesa",
+   "acoes": [
+    {
+     "acao": "Loot:high",
+     "palavra": "freezer",
+     "alvo": "freezer@8.95,17.2",
+     "larga": {
+      "item": "Base.Beef",
+      "mao": "L",
+      "onde": "freezer@8.95,17.1"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": "Base.Beef"
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "segue",
+    "excecao": null,
+    "texto": "acompanha a carne da mão até o freezer aberto"
+   },
+   "objetos": [
+    {
+     "id": "movel.appliances_refrigeration_01_0",
+     "onde": "parede@9,17",
+     "estado": "freezer em cima, ligada"
+    },
+    {
+     "id": "objeto.lamp",
+     "onde": "bancada@6,16.85",
+     "estado": "acesa"
+    },
+    {
+     "id": "movel.furniture_tables_high_01_8",
+     "onde": "cozinha@8,19.8"
+    },
+    {
+     "id": "objeto.beef",
+     "onde": "freezer@9,17",
+     "estado": "pilha à vista, com espaço para mais uma"
+    },
+    {
+     "id": "objeto.producebox_large",
+     "onde": "chão@10.75,17.02",
+     "estado": "com batatas"
+    },
+    {
+     "id": "objeto.potato_ground",
+     "onde": "caixote@10.75,17.02",
+     "estado": "no caixote"
+    },
+    {
+     "id": "objeto.beef",
+     "onde": "mesa@7.74,19.8",
+     "estado": "não fresca (o jogo usa o mesmo desenho; o estado está na modal)"
+    },
+    {
+     "id": "objeto.beefrotten",
+     "onde": "mesa@8.06,19.7",
+     "estado": "podre"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "guarde",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_object_container_fridge_transfer_items_01_ogg",
+     "causa": "a carne entra no freezer"
+    },
+    {
+     "id": "som.casa_e_construcao_fridgehum_ogg",
+     "causa": "a geladeira ligada zumbe",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "corte: ele chega a outro ponto",
+   "fato": {
+    "ids": [
+     "est-freezer-em-cima"
+    ],
+    "conta": "sem conta"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "muda de lugar: da mesa para a geladeira, com o freezer já aberto"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "objeto.lamp",
+     "acesa": true
+    }
+   ],
+   "exemplo": {
+    "tipo": "passo",
+    "partes": [
+     {
+      "palavra": "guarde",
+      "onde": "cena",
+      "ve": "a carne na mão dele",
+      "id": "objeto.beef"
+     },
+     {
+      "palavra": "freezer",
+      "onde": "animacao",
+      "ve": "ele põe a carne na parte de cima da geladeira"
+     }
+    ]
+   },
+   "termos": [
+    {
+     "termo": "freezer",
+     "explica": "a parte de cima da geladeira",
+     "mostra": "modal"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 4,
+   "titulo": "médio · quatro horas",
+   "fala": "Em quatro horas, ela congela e para de envelhecer.",
+   "lugar": "cenario.sb_casaSuburbio:geladeira@8.45,17.66",
+   "hora": [
+    14.4,
+    14.45
+   ],
+   "luz": "14 h 24 → 14 h 27; sol de tarde de verão entra pela janela oeste; luminária da bancada acesa",
+   "acoes": [
+    {
+     "acao": "Loot:high",
+     "palavra": "quatro",
+     "alvo": "porta do freezer@8.6,17.5"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto: a porta do freezer fecha"
+   },
+   "objetos": [
+    {
+     "id": "movel.appliances_refrigeration_01_0",
+     "onde": "parede@9,17",
+     "estado": "freezer em cima, ligada"
+    },
+    {
+     "id": "objeto.lamp",
+     "onde": "bancada@6,16.85",
+     "estado": "acesa"
+    },
+    {
+     "id": "movel.furniture_tables_high_01_8",
+     "onde": "cozinha@8,19.8"
+    },
+    {
+     "id": "objeto.producebox_large",
+     "onde": "chão@10.75,17.02",
+     "estado": "com batatas"
+    },
+    {
+     "id": "objeto.potato_ground",
+     "onde": "caixote@10.75,17.02",
+     "estado": "no caixote"
+    },
+    {
+     "id": "objeto.beef",
+     "onde": "mesa@7.74,19.8",
+     "estado": "não fresca (o jogo usa o mesmo desenho; o estado está na modal)"
+    },
+    {
+     "id": "objeto.beefrotten",
+     "onde": "mesa@8.06,19.7",
+     "estado": "podre"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "quatro",
+     "numeros": [
+      "4"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_object_container_fridge_door_close_01_ogg",
+     "causa": "ele fecha a porta do freezer"
+    },
+    {
+     "id": "som.casa_e_construcao_fridgehum_ogg",
+     "causa": "a geladeira ligada zumbe",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "T3.fim",
+   "fato": {
+    "ids": [
+     "est-congela"
+    ],
+    "conta": "sem conta"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "mesma pose e mesmo lugar: ele já trouxe a porta para perto; a câmera chega"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "objeto.lamp",
+     "acesa": true
+    }
+   ],
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "quatro",
+      "onde": "modal",
+      "ve": "contador de 0 a 4 horas"
+     },
+     {
+      "palavra": "congela",
+      "onde": "modal",
+      "ve": "CONGELADA: NÃO ENVELHECE"
+     }
+    ]
+   },
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 5,
+   "titulo": "médio · a energia acaba",
+   "fala": "Mas o freezer precisa de energia. No modo Apocalipse, ela acaba entre os dias catorze e trinta da partida.",
+   "lugar": "cenario.sb_casaSuburbio:geladeira@8.45,17.66",
+   "hora": [
+    14.5,
+    14.55
+   ],
+   "luz": "14 h 30 → 14 h 33; sol de tarde de verão entra pela janela oeste; luminária da bancada acesa, apaga em \"acaba\"",
+   "acoes": [
+    {
+     "acao": "Loot",
+     "palavra": "energia",
+     "alvo": "porta da geladeira@8.6,17.3"
+    },
+    {
+     "acao": "animacao.s_emotespooked",
+     "palavra": "acaba",
+     "alvo": "luminária"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "alto",
+    "excecao": null,
+    "texto": "do alto: a cozinha inteira, com a luminária e a geladeira no quadro"
+   },
+   "objetos": [
+    {
+     "id": "movel.appliances_refrigeration_01_0",
+     "onde": "parede@9,17",
+     "estado": "freezer em cima, ligada; desliga em \"acaba\""
+    },
+    {
+     "id": "objeto.lamp",
+     "onde": "bancada@6,16.85",
+     "estado": "apaga em \"acaba\""
+    },
+    {
+     "id": "movel.furniture_tables_high_01_8",
+     "onde": "cozinha@8,19.8"
+    },
+    {
+     "id": "zumbi.traje_bathrobe_f",
+     "onde": "fora@5.08,18",
+     "estado": "passa andando pelo quintal, atrás da janela oeste"
+    },
+    {
+     "id": "objeto.producebox_large",
+     "onde": "chão@10.75,17.02",
+     "estado": "com batatas"
+    },
+    {
+     "id": "objeto.potato_ground",
+     "onde": "caixote@10.75,17.02",
+     "estado": "no caixote"
+    },
+    {
+     "id": "objeto.beef",
+     "onde": "mesa@7.74,19.8",
+     "estado": "não fresca (o jogo usa o mesmo desenho; o estado está na modal)"
+    },
+    {
+     "id": "objeto.beefrotten",
+     "onde": "mesa@8.06,19.7",
+     "estado": "podre"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Apocalipse",
+     "numeros": [
+      "14",
+      "30"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.casa_e_construcao_fridgehum_ogg",
+     "causa": "a geladeira zumbe até a energia cair em \"acaba\"",
+     "ambiente": true
+    },
+    {
+     "id": "som.casa_e_construcao_lightswitch_wav",
+     "causa": "a luminária se apaga quando a energia cai"
+    }
+   ],
+   "entra_de": "corte: ele chega a outro ponto",
+   "fato": {
+    "ids": [
+     "ene-corte-luz"
+    ],
+    "conta": "sem conta"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "plano aberto para ver a luz cair"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "objeto.lamp",
+     "acesa": true,
+     "apaga": "acaba"
+    }
+   ],
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "freezer",
+      "onde": "cena",
+      "ve": "a geladeira ligada",
+      "id": "movel.appliances_refrigeration_01_0"
+     },
+     {
+      "palavra": "acaba",
+      "onde": "cena",
+      "ve": "a luminária se apaga",
+      "id": "objeto.lamp"
+     },
+     {
+      "palavra": "catorze",
+      "onde": "modal",
+      "ve": "DO DIA 14 AO DIA 30"
+     }
+    ]
+   },
+   "reacoes": [
+    {
+     "tipo": "decepcao",
+     "palavra": "acaba"
+    }
+   ],
+   "termos": [
+    {
+     "termo": "Apocalipse",
+     "explica": "No modo Apocalipse",
+     "mostra": "modal"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "reacoes",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 6,
+   "titulo": "extra · descongela",
+   "fala": "O detalhe: sem energia, a carne descongela em uma hora e meia. E volta a envelhecer de onde parou.",
+   "lugar": "cenario.sb_casaSuburbio:geladeira@8.45,17.66",
+   "hora": [
+    16.1,
+    16.15
+   ],
+   "luz": "16 h 06 → 16 h 09; sol de tarde de verão entra pela janela oeste; luminária da bancada apagada, sem energia",
+   "acoes": [
+    {
+     "acao": "Loot:high",
+     "palavra": "detalhe",
+     "alvo": "porta do freezer@8.6,17.3"
+    },
+    {
+     "acao": "Loot:high",
+     "palavra": "descongela",
+     "alvo": "freezer@8.95,17.2",
+     "pega": {
+      "item": "Base.Beef",
+      "mao": "L"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "segue",
+    "excecao": null,
+    "texto": "segue a carne que sai pingando do freezer apagado"
+   },
+   "objetos": [
+    {
+     "id": "movel.appliances_refrigeration_01_0",
+     "onde": "parede@9,17",
+     "estado": "freezer em cima, sem energia"
+    },
+    {
+     "id": "objeto.lamp",
+     "onde": "bancada@6,16.85",
+     "estado": "apagada: sem energia"
+    },
+    {
+     "id": "movel.furniture_tables_high_01_8",
+     "onde": "cozinha@8,19.8"
+    },
+    {
+     "id": "objeto.beef",
+     "onde": "bancada@7.14,17",
+     "estado": "entrou fresca"
+    },
+    {
+     "id": "objeto.beef",
+     "onde": "freezer@9,17",
+     "estado": "pilha no escuro"
+    },
+    {
+     "id": "objeto.producebox_large",
+     "onde": "chão@10.75,17.02",
+     "estado": "com batatas"
+    },
+    {
+     "id": "objeto.potato_ground",
+     "onde": "caixote@10.75,17.02",
+     "estado": "no caixote"
+    },
+    {
+     "id": "objeto.beef",
+     "onde": "mesa@7.45,19.95",
+     "estado": "fresca"
+    },
+    {
+     "id": "objeto.potato_ground",
+     "onde": "mesa@7.92,19.9",
+     "estado": "três batatas"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "uma",
+     "numeros": [
+      "1",
+      "30"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_object_container_fridge_door_open_01_ogg",
+     "causa": "ele abre a porta do freezer"
+    },
+    {
+     "id": "som.jogo_b42_object_container_fridge_transfer_items_01_ogg",
+     "causa": "ele tira a carne do freezer"
+    },
+    {
+     "id": "som.ambiente_e_clima_ambientinsidewind_ogg",
+     "causa": "casa sem energia: só o vento lá fora",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "corte: ele chega a outro ponto",
+   "fato": {
+    "ids": [
+     "est-descongela"
+    ],
+    "conta": "uma hora e meia = 1 h 30"
+   },
+   "derivados": [
+    {
+     "numero": "90",
+     "motivo": "uma hora e meia = 90 minutos"
+    },
+    {
+     "numero": "30",
+     "motivo": "uma hora e meia = 1 h 30"
+    }
+   ],
+   "transicao": {
+    "tipo": "passagem",
+    "motivo": "passa mais de 1 h 30: o tempo de a carne descongelar; uma carne já está na bancada; ele limpou a mesa e separou uma carne e três batatas"
+   },
+   "passagem": "1 h 30 de descongelamento, dentro da janela de 4 h",
+   "fontes": [
+    {
+     "id": "objeto.lamp",
+     "acesa": false,
+     "apagada": "sem energia"
+    }
+   ],
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "descongela",
+      "onde": "animacao",
+      "ve": "ele tira a carne pingando"
+     },
+     {
+      "palavra": "uma",
+      "onde": "modal",
+      "ve": "contador até 1 h 30"
+     },
+     {
+      "palavra": "volta",
+      "onde": "modal",
+      "ve": "VOLTA A ENVELHECER"
+     }
+    ]
+   },
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "passagem",
+    "quem",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 7,
+   "titulo": "extra · não rejuvenesce",
+   "fala": "Congelar não rejuvenesce: ela continua com a idade que tinha.",
+   "lugar": "cenario.sb_casaSuburbio:bancada@6.98,17.4",
+   "hora": [
+    16.2,
+    16.25
+   ],
+   "luz": "16 h 12 → 16 h 15; sol de tarde de verão entra pela janela oeste; luminária da bancada apagada, sem energia",
+   "acoes": [
+    {
+     "acao": "Emote:no",
+     "palavra": "não",
+     "alvo": "camera"
+    },
+    {
+     "acao": "Loot",
+     "palavra": "continua",
+     "alvo": "bancada@7.45,17"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "médio, na bancada, com a janela oeste atrás; aproxima devagar em \"idade\""
+   },
+   "objetos": [
+    {
+     "id": "movel.appliances_refrigeration_01_0",
+     "onde": "parede@9,17",
+     "estado": "freezer em cima, sem energia"
+    },
+    {
+     "id": "objeto.lamp",
+     "onde": "bancada@6,16.85",
+     "estado": "apagada: sem energia"
+    },
+    {
+     "id": "movel.furniture_tables_high_01_8",
+     "onde": "cozinha@8,19.8"
+    },
+    {
+     "id": "objeto.beef",
+     "onde": "bancada@7.14,17",
+     "estado": "entrou fresca"
+    },
+    {
+     "id": "objeto.beef",
+     "onde": "bancada@7.45,17",
+     "estado": "entrou quase podre"
+    },
+    {
+     "id": "objeto.producebox_large",
+     "onde": "chão@10.75,17.02",
+     "estado": "com batatas"
+    },
+    {
+     "id": "objeto.potato_ground",
+     "onde": "caixote@10.75,17.02",
+     "estado": "no caixote"
+    },
+    {
+     "id": "objeto.beef",
+     "onde": "mesa@7.45,19.95",
+     "estado": "fresca"
+    },
+    {
+     "id": "objeto.potato_ground",
+     "onde": "mesa@7.92,19.9",
+     "estado": "três batatas"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "rejuvenesce",
+     "numeros": [],
+     "nivel": "A"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_ambientinsidewind_ogg",
+     "causa": "casa sem energia: só o vento lá fora",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "corte: ele chega a outro ponto",
+   "fato": {
+    "ids": [
+     "est-idade-guardada"
+    ],
+    "conta": "sem conta"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "pôs a carne na bancada e fechou o freezer; o plano abre para a virada"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "objeto.lamp",
+     "acesa": false,
+     "apagada": "sem energia"
+    }
+   ],
+   "exemplo": {
+    "tipo": "antes-depois",
+    "partes": [
+     {
+      "palavra": "ela",
+      "onde": "cena",
+      "ve": "a carne descongelada na bancada",
+      "id": "objeto.beef"
+     },
+     {
+      "palavra": "rejuvenesce",
+      "onde": "modal",
+      "ve": "NÃO FRESCO antes do freezer"
+     }
+    ]
+   },
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 8,
+   "titulo": "extra · fresca ou quase podre",
+   "fala": "A que entrou fresca dura até quatro dias. A quase podre estraga primeiro.",
+   "lugar": "cenario.sb_casaSuburbio:bancada@6.98,17.4",
+   "hora": [
+    16.3,
+    16.35
+   ],
+   "luz": "16 h 18 → 16 h 21; sol de tarde de verão entra pela janela oeste; luminária da bancada apagada, sem energia",
+   "acoes": [
+    {
+     "acao": "Loot",
+     "palavra": "fresca",
+     "alvo": "bancada@7.14,17"
+    },
+    {
+     "acao": "Emote:thumbsdown",
+     "palavra": "estraga",
+     "alvo": "camera"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto: as duas carnes lado a lado"
+   },
+   "objetos": [
+    {
+     "id": "movel.appliances_refrigeration_01_0",
+     "onde": "parede@9,17",
+     "estado": "freezer em cima, sem energia"
+    },
+    {
+     "id": "objeto.lamp",
+     "onde": "bancada@6,16.85",
+     "estado": "apagada: sem energia"
+    },
+    {
+     "id": "movel.furniture_tables_high_01_8",
+     "onde": "cozinha@8,19.8"
+    },
+    {
+     "id": "objeto.beef",
+     "onde": "bancada@7.14,17",
+     "estado": "entrou fresca"
+    },
+    {
+     "id": "objeto.beef",
+     "onde": "bancada@7.45,17",
+     "estado": "entrou quase podre"
+    },
+    {
+     "id": "objeto.beefrotten",
+     "onde": "bancada@7.45,17",
+     "estado": "entra no lugar da que entrou quase podre, em \"estraga\""
+    },
+    {
+     "id": "objeto.producebox_large",
+     "onde": "chão@10.75,17.02",
+     "estado": "com batatas"
+    },
+    {
+     "id": "objeto.potato_ground",
+     "onde": "caixote@10.75,17.02",
+     "estado": "no caixote"
+    },
+    {
+     "id": "objeto.beef",
+     "onde": "mesa@7.45,19.95",
+     "estado": "fresca"
+    },
+    {
+     "id": "objeto.potato_ground",
+     "onde": "mesa@7.92,19.9",
+     "estado": "três batatas"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "fresca",
+     "numeros": [
+      "4"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_ambientinsidewind_ogg",
+     "causa": "casa sem energia: só o vento lá fora",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "T7.fim",
+   "fato": {
+    "ids": [
+     "est-idade-guardada",
+     "comida-carne-bovina"
+    ],
+    "conta": "sem conta"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "mesmo lugar e mesma pose: a câmera chega"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "objeto.lamp",
+     "acesa": false,
+     "apagada": "sem energia"
+    }
+   ],
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "fresca",
+      "onde": "cena",
+      "ve": "a carne boa, à esquerda",
+      "id": "objeto.beef"
+     },
+     {
+      "palavra": "quase",
+      "onde": "modal",
+      "ve": "o lado QUASE PODRE"
+     },
+     {
+      "palavra": "estraga",
+      "onde": "cena",
+      "ve": "a carne da direita vira podre",
+      "id": "objeto.beefrotten"
+     }
+    ]
+   },
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "reacoes",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 9,
+   "titulo": "extra · o que fazer",
+   "fala": "Sem energia, coma primeiro a carne do freezer.",
+   "lugar": "cenario.sb_casaSuburbio:geladeira@8.45,17.66",
+   "hora": [
+    16.4,
+    16.45
+   ],
+   "luz": "16 h 24 → 16 h 27; sol de tarde de verão entra pela janela oeste; luminária da bancada apagada, sem energia",
+   "acoes": [
+    {
+     "acao": "Loot:high",
+     "palavra": "energia",
+     "alvo": "porta do freezer@8.6,17.3"
+    },
+    {
+     "acao": "Loot:high",
+     "palavra": "freezer",
+     "alvo": "freezer@8.95,17.2",
+     "pega": {
+      "item": "Base.Beef",
+      "mao": "L"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "alto",
+    "excecao": null,
+    "texto": "do alto: ele, o freezer aberto e a bancada"
+   },
+   "objetos": [
+    {
+     "id": "movel.appliances_refrigeration_01_0",
+     "onde": "parede@9,17",
+     "estado": "freezer em cima, sem energia"
+    },
+    {
+     "id": "objeto.lamp",
+     "onde": "bancada@6,16.85",
+     "estado": "apagada: sem energia"
+    },
+    {
+     "id": "movel.furniture_tables_high_01_8",
+     "onde": "cozinha@8,19.8"
+    },
+    {
+     "id": "objeto.beef",
+     "onde": "bancada@7.14,17",
+     "estado": "entrou fresca"
+    },
+    {
+     "id": "objeto.beefrotten",
+     "onde": "bancada@7.45,17",
+     "estado": "a que entrou quase podre: já apodreceu"
+    },
+    {
+     "id": "objeto.beef",
+     "onde": "freezer@9,17",
+     "estado": "pilha, no escuro"
+    },
+    {
+     "id": "objeto.producebox_large",
+     "onde": "chão@10.75,17.02",
+     "estado": "com batatas"
+    },
+    {
+     "id": "objeto.potato_ground",
+     "onde": "caixote@10.75,17.02",
+     "estado": "no caixote"
+    },
+    {
+     "id": "objeto.beef",
+     "onde": "mesa@7.45,19.95",
+     "estado": "fresca"
+    },
+    {
+     "id": "objeto.potato_ground",
+     "onde": "mesa@7.92,19.9",
+     "estado": "três batatas"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "energia",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_object_container_fridge_door_open_01_ogg",
+     "causa": "ele abre a porta do freezer"
+    },
+    {
+     "id": "som.jogo_b42_object_container_fridge_transfer_items_01_ogg",
+     "causa": "ele tira a carne do freezer"
+    },
+    {
+     "id": "som.ambiente_e_clima_ambientinsidewind_ogg",
+     "causa": "casa sem energia: só o vento lá fora",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "corte: ele chega a outro ponto",
+   "fato": {
+    "ids": [
+     "est-idade-guardada"
+    ],
+    "conta": "sem conta"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "muda de lugar: da bancada para a geladeira"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "objeto.lamp",
+     "acesa": false,
+     "apagada": "sem energia"
+    }
+   ],
+   "exemplo": {
+    "tipo": "passo",
+    "partes": [
+     {
+      "palavra": "coma",
+      "onde": "modal",
+      "ve": "COMA PRIMEIRO"
+     },
+     {
+      "palavra": "freezer",
+      "onde": "animacao",
+      "ve": "ele tira a carne do freezer"
+     }
+    ]
+   },
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 10,
+   "titulo": "extra · batata",
+   "fala": "E guarde batata. Fora da geladeira, só apodrece em duzentos e oitenta dias.",
+   "lugar": "cenario.sb_casaSuburbio:caixote@10.64,17.59",
+   "hora": [
+    16.5,
+    16.55
+   ],
+   "luz": "16 h 30 → 16 h 33; sol de tarde de verão entra pela janela oeste; luminária da bancada apagada, sem energia",
+   "acoes": [
+    {
+     "acao": "Loot:low",
+     "palavra": "batata",
+     "alvo": "caixote@10.75,17.02",
+     "larga": {
+      "item": "Base.Potato",
+      "mao": "R",
+      "onde": "caixote@10.75,17.02"
+     }
+    },
+    {
+     "acao": "animacao.s_emoteclap",
+     "palavra": "duzentos",
+     "alvo": "camera"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "Base.Potato",
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "médio, inclinado: ele abaixado no caixote de batata"
+   },
+   "objetos": [
+    {
+     "id": "movel.appliances_refrigeration_01_0",
+     "onde": "parede@9,17",
+     "estado": "freezer em cima, sem energia"
+    },
+    {
+     "id": "objeto.lamp",
+     "onde": "bancada@6,16.85",
+     "estado": "apagada: sem energia"
+    },
+    {
+     "id": "movel.furniture_tables_high_01_8",
+     "onde": "cozinha@8,19.8"
+    },
+    {
+     "id": "objeto.producebox_large",
+     "onde": "chão@10.75,17.02",
+     "estado": "com batatas"
+    },
+    {
+     "id": "objeto.potato_ground",
+     "onde": "caixote@10.75,17.02",
+     "estado": "no caixote"
+    },
+    {
+     "id": "objeto.beef",
+     "onde": "bancada@7.14,17",
+     "estado": "entrou fresca"
+    },
+    {
+     "id": "objeto.beefrotten",
+     "onde": "bancada@7.45,17",
+     "estado": "a que entrou quase podre: já apodreceu"
+    },
+    {
+     "id": "objeto.beef",
+     "onde": "mesa@7.45,19.95",
+     "estado": "fresca"
+    },
+    {
+     "id": "objeto.potato_ground",
+     "onde": "mesa@7.92,19.9",
+     "estado": "três batatas"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "duzentos",
+     "numeros": [
+      "280"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_ambientinsidewind_ogg",
+     "causa": "casa sem energia: só o vento lá fora",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "corte: ele chega a outro ponto",
+   "fato": {
+    "ids": [
+     "est-batata"
+    ],
+    "conta": "sem conta"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "passagem",
+    "motivo": "seis minutos depois: a carne que ele tirou já está na bancada, na tábua, e ele pegou uma batata"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "objeto.lamp",
+     "acesa": false,
+     "apagada": "sem energia"
+    }
+   ],
+   "exemplo": {
+    "tipo": "numero",
+    "partes": [
+     {
+      "palavra": "batata",
+      "onde": "cena",
+      "ve": "o caixote cheio de batata",
+      "id": "objeto.potato_ground"
+     },
+     {
+      "palavra": "duzentos",
+      "onde": "modal",
+      "ve": "contador de 0 a 280 dias"
+     }
+    ]
+   },
+   "reacoes": [
+    {
+     "tipo": "alegria",
+     "palavra": "geladeira"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "reacoes",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 11,
+   "titulo": "fecho · a regra",
+   "fala": "Resumindo: congele a carne fresca e guarde batata antes da energia acabar.",
+   "lugar": "cenario.sb_casaSuburbio:mesa@6.88,19.75",
+   "hora": [
+    16.6,
+    16.62
+   ],
+   "luz": "16 h 36 → 16 h 37; sol de tarde de verão entra pela janela oeste; luminária da bancada apagada, sem energia",
+   "acoes": [
+    {
+     "acao": "Emote:thumbsup",
+     "palavra": "guarde",
+     "alvo": "camera"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto, na mesa: a carne de um lado, a batata do outro"
+   },
+   "objetos": [
+    {
+     "id": "movel.appliances_refrigeration_01_0",
+     "onde": "parede@9,17",
+     "estado": "freezer em cima, sem energia"
+    },
+    {
+     "id": "objeto.lamp",
+     "onde": "bancada@6,16.85",
+     "estado": "apagada: sem energia"
+    },
+    {
+     "id": "movel.furniture_tables_high_01_8",
+     "onde": "cozinha@8,19.8"
+    },
+    {
+     "id": "movel.furniture_tables_high_01_8",
+     "onde": "cozinha@8,19.8"
+    },
+    {
+     "id": "objeto.beef",
+     "onde": "mesa@7.45,19.95",
+     "estado": "fresca"
+    },
+    {
+     "id": "objeto.potato_ground",
+     "onde": "mesa@7.92,19.9",
+     "estado": "três batatas"
+    },
+    {
+     "id": "objeto.producebox_large",
+     "onde": "chão@10.75,17.02",
+     "estado": "com batatas"
+    },
+    {
+     "id": "objeto.potato_ground",
+     "onde": "caixote@10.75,17.02",
+     "estado": "no caixote"
+    },
+    {
+     "id": "objeto.beef",
+     "onde": "bancada@7.14,17",
+     "estado": "entrou fresca"
+    },
+    {
+     "id": "objeto.beefrotten",
+     "onde": "bancada@7.45,17",
+     "estado": "a que entrou quase podre: já apodreceu"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "congele",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_ambientinsidewind_ogg",
+     "causa": "casa sem energia: só o vento lá fora",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "corte: ele chega a outro ponto",
+   "fato": {
+    "ids": [
+     "est-idade-guardada",
+     "est-batata"
+    ],
+    "conta": "sem conta"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "muda de lugar: do caixote para a mesa"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "objeto.lamp",
+     "acesa": false,
+     "apagada": "sem energia"
+    }
+   ],
+   "exemplo": {
+    "tipo": "recap",
+    "partes": [
+     {
+      "palavra": "congele",
+      "onde": "cena",
+      "ve": "a carne na mesa",
+      "id": "objeto.beef"
+     },
+     {
+      "palavra": "batata",
+      "onde": "cena",
+      "ve": "as batatas na mesa",
+      "id": "objeto.potato_ground"
+     }
+    ]
+   },
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 12,
+   "titulo": "fecho · pergunta e aceno",
+   "fala": "Quantas carnes você já perdeu? Manda pra quem só estoca carne.",
+   "lugar": "cenario.sb_casaSuburbio:mesa@6.88,19.75",
+   "hora": [
+    16.62,
+    16.65
+   ],
+   "luz": "16 h 37 → 16 h 39; sol de tarde de verão entra pela janela oeste; luminária da bancada apagada, sem energia",
+   "acoes": [
+    {
+     "acao": "Emote:wavehi",
+     "palavra": "Manda",
+     "alvo": "camera"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "sobe",
+    "excecao": null,
+    "texto": "sobe dele até a cozinha inteira e segura"
+   },
+   "objetos": [
+    {
+     "id": "movel.appliances_refrigeration_01_0",
+     "onde": "parede@9,17",
+     "estado": "freezer em cima, sem energia"
+    },
+    {
+     "id": "objeto.lamp",
+     "onde": "bancada@6,16.85",
+     "estado": "apagada: sem energia"
+    },
+    {
+     "id": "movel.furniture_tables_high_01_8",
+     "onde": "cozinha@8,19.8"
+    },
+    {
+     "id": "movel.furniture_tables_high_01_8",
+     "onde": "cozinha@8,19.8"
+    },
+    {
+     "id": "objeto.beef",
+     "onde": "mesa@7.45,19.95",
+     "estado": "fresca"
+    },
+    {
+     "id": "objeto.potato_ground",
+     "onde": "mesa@7.92,19.9",
+     "estado": "três batatas"
+    },
+    {
+     "id": "zumbi.traje_bathrobe_f",
+     "onde": "fora@5.08,18",
+     "estado": "passa andando pelo quintal, atrás da janela oeste"
+    },
+    {
+     "id": "objeto.producebox_large",
+     "onde": "chão@10.75,17.02",
+     "estado": "com batatas"
+    },
+    {
+     "id": "objeto.potato_ground",
+     "onde": "caixote@10.75,17.02",
+     "estado": "no caixote"
+    },
+    {
+     "id": "objeto.beef",
+     "onde": "bancada@7.14,17",
+     "estado": "entrou fresca"
+    },
+    {
+     "id": "objeto.beefrotten",
+     "onde": "bancada@7.45,17",
+     "estado": "a que entrou quase podre: já apodreceu"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "perdeu",
+     "numeros": [],
+     "nivel": "C"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_ambientinsidewind_ogg",
+     "causa": "casa sem energia: só o vento lá fora",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "T11.fim",
+   "fato": {
+    "ids": [
+     "est-estados"
+    ],
+    "conta": "nenhum: pergunta"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "mesma pose e mesmo lugar: a câmera continua"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "objeto.lamp",
+     "acesa": false,
+     "apagada": "sem energia"
+    }
+   ],
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "carnes",
+      "onde": "cena",
+      "ve": "a carne na mesa",
+      "id": "objeto.beef"
+     }
+    ]
+   },
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "sons",
+    "transicao"
+   ]
+  }
+ ]
+}

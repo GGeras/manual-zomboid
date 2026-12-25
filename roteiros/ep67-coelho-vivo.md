@@ -2,10 +2,10 @@
 ep: 67
 tema: Coelho vivo da armadilha: como criar um casal e não perder a ninhada
 responsavel: bruno
-status: validado
+status: aprovado
 nicho: Animais e criação
 build: B42.22
-fatos: [arm-vivo, coe-vivo-manso, coe-armadilha-idade, ani-zona-criacao, ani-zona-cruza, coe-ano-todo, anim-coelho-cria, anim-vaca-cria, ani-mae-fraca, ani-fome-vida, anim-coelho-vida, ani-cocho, ani-estresse-gestacao, ani-estresse-causa, coe-filhote-mama]
+fatos: [arm-vivo, coe-vivo-manso, coe-armadilha-idade, ani-zona-criacao, ani-zona-cruza, coe-ano-todo, anim-coelho-cria, anim-vaca-cria, ani-mae-fraca, ani-fome-vida, anim-coelho-vida, ani-cocho, ani-estresse-gestacao, ani-estresse-causa, coe-filhote-mama, ani-barulho-atrai, ani-ovelha-cria, anim-camundongo-cria, anim-cercado-lento, anim-cocho-racao, anim-coelho-idade-peso, anim-guaxinim-cria, anim-ordenha, anim-ovelha-cria, anim-peru-cria, anim-porco-cria, anim-rato-cria, arm-distancia, arm-horario, arm-isca-certa, arm-lugar, comida-carne-de-coelho, xp-armadilhas, ani-barulho-foge, ani-cerca-forca]
 gancho_tipo: erro
 serie: Comida que não acaba
 proximo: a conserva que já nasce podre
@@ -17,7 +17,7 @@ variacoes: animal.rabbit, animal.rabbit-cottontail, animal.kitten, animal.kitten
 tomadas: aguardando
 ---
 
-# EP67 — Não mate o coelho da armadilha · ROTEIRO v1
+# EP67 — Não mate o coelho da armadilha · ROTEIRO v2
 
 **Gancho:** "Não mate o coelho da armadilha."
 **Virada (capa):** mãe com menos de metade da vida: nenhum filhote
@@ -97,39 +97,42 @@ Segundos a 2,5 palavras por segundo, com as pausas. Virada a 47% do texto, convi
 ## Modais
 | T | palavra | componente e conteúdo | nível |
 |---|---|---|---|
-| 0 | Não mate / Vivo | `Q.bloco` (cel): "NÃO MATE", vermelho, em "Não mate"; "VIVO → CRIAÇÃO · 3 A 7 FILHOTES POR CRIA", verde, em "Vivo" | A |
-| 1 | seis meses / Cruza | `Q.bloco` (cel): "ADULTO: 6 MESES", osso, em "seis meses"; "CRUZA: NA HORA OU EM SEMANAS", verde, em "Cruza" | B |
-| 2 | Coelho Macho / Coelho Fêmea | `Q.bloco` (lados): "COELHO MACHO", azul, em "Coelho Macho"; "COELHO FÊMEA", âmbar, em "Coelho Fêmea" | B |
-| 3 | Zona de Criação / Zoneamento | `Q.bloco` (cel): "ZONA DE CRIAÇÃO", verde, em "Zona de Criação"; "ZONEAMENTO (CANTO SUPERIOR ESQUERDO) → ADICIONAR ZONA", osso, em "Zoneamento" | B |
-| 4 | nem procura | `Q.bloco` (cel): "FORA DA ZONA → NÃO CRUZA", vermelho, em "nem procura" | B |
-| 5 | quarenta e três dias / duzentos e oitenta | `Q.bloco` (conta): "COELHA 0 → 43 DIAS", verde, em "quarenta e três dias"; "VACA 0 → 280 DIAS", osso, em "duzentos e oitenta" | B |
-| 6 | zero / metade | `Q.bloco` (cel): "0 FILHOTES", vermelho, em "zero"; "MÃE COM MENOS DE METADE DA VIDA NO PARTO", vermelho, com barra sem escala, em "metade" | A |
-| 7 | no próximo | `Q.bloco` (cel): "COMIDA QUE NÃO ACABA · PRÓXIMO: A CONSERVA QUE JÁ NASCE PODRE", âmbar, em "no próximo", até 3 s | B |
-| 8 | fome ou sede / cocho com água | `Q.bloco` (cel): "FOME OU SEDE → A MÃE PERDE VIDA", vermelho, em "fome ou sede"; "COCHO 1: ÁGUA · COCHO 2: RAÇÃO OU FENO", verde, em "cocho com água" | B |
-| 9 | barulho | `Q.bloco` (cel): "BARULHO E ZUMBI → ESTRESSE", vermelho, em "barulho" | B |
-| 10 | perder | `Q.bloco` (cel): "ESTRESSE ALTO → PODE PERDER A GESTAÇÃO", vermelho, em "perder" | B |
-| 11 | Nasceu / Não separe | `Q.bloco` (cel): "43 DIAS DEPOIS", osso, em "Nasceu"; "NÃO SEPARE: MAMA NA MÃE", verde, em "Não separe" | B |
-| 12 | casal / mesma zona / alimente | `Q.bloco` (lista): "CASAL ✓ · MESMA ZONA ✓ · MÃE ALIMENTADA ✓", verde, um item por palavra: "casal", "mesma zona", "alimente" | B |
-| 13 | panela / criação | `Q.bloco` (lados): "PANELA", osso, em "panela"; "CRIAÇÃO", verde, em "criação" | C |
+| 0 | Não mate / Vivo | `Q.bloco` (cel): "NÃO MATE", vermelho, em "Não mate"; "VIVO → CRIAÇÃO · 3 A 7 FILHOTES POR CRIA", verde, em "Vivo"; nota lateral "NA ARMADILHA", em "coelho": GUAXINIM PODE VIR VIVO · ESQUILO SÓ MORTO · PÁSSARO SÓ MORTO | A |
+| 1 | seis meses / Cruza | `Q.bloco` (cel): "ADULTO: 6 MESES", osso, em "seis meses"; "CRUZA: NA HORA OU EM SEMANAS", verde, em "Cruza"; nota lateral "COELHO VIVO", em "adulto": CRUZA COM 189 A 202 DIAS · PESO 2 A 7 KG · TAMBÉM PODE VIR FILHOTE · XP AO TIRAR VIVO 10 A 19 | B |
+| 2 | Coelho Macho / Coelho Fêmea | `Q.bloco` (lados): "COELHO MACHO", azul, em "Coelho Macho"; "COELHO FÊMEA", âmbar, em "Coelho Fêmea"; nota lateral "PEGAR OUTRO", em "Falta": ISCA BOA CENOURA · SÓ CAI DAS 19H ÀS 5H · MELHOR LUGAR MATA FECHADA · FIQUE LONGE 80 QUADRADOS | B |
+| 3 | Zona de Criação / Zoneamento | `Q.bloco` (cel): "ZONA DE CRIAÇÃO", verde, em "Zona de Criação"; "ZONEAMENTO (CANTO SUPERIOR ESQUERDO) → ADICIONAR ZONA", osso, em "Zoneamento"; nota lateral "REGRAS DA ZONA", em "solte": ZONAS ENCOSTADAS VALEM POR UMA · COCHO DENTRO DELA · VACA PEDE 80 QUADRADOS + · GALINHA PEDE 40 QUADRADOS + | B |
+| 4 | nem procura | `Q.bloco` (cel): "FORA DA ZONA → NÃO CRUZA", vermelho, em "nem procura"; nota lateral "ÉPOCA DE CRUZAR", em "fêmea": COELHO O ANO TODO · OVELHA SET. A FEV. · PORCA SET. A FEV. · PERUA ABR. A MAIO | B |
+| 5 | quarenta e três dias / duzentos e oitenta | `Q.bloco` (conta): "COELHA 0 → 43 DIAS", verde, em "quarenta e três dias"; "VACA 0 → 280 DIAS", osso, em "duzentos e oitenta"; nota lateral "OUTRAS GESTAÇÕES", em "gestação": RATO FÊMEA 23 DIAS · GUAXINIM 35 DIAS · PORCA 120 DIAS · OVELHA 147 DIAS | B |
+| 6 | zero / metade | `Q.bloco` (cel): "0 FILHOTES", vermelho, em "zero"; "MÃE COM MENOS DE METADE DA VIDA NO PARTO", vermelho, com barra sem escala, em "metade"; nota lateral "CRIA NORMAL", em "ninhada": COELHA 3 A 7 · PORCA 5 A 10 · RATO FÊMEA 2 A 10 · CAMUNDONGO 5 A 9 | A |
+| 7 | no próximo | `Q.bloco` (cel): "COMIDA QUE NÃO ACABA · PRÓXIMO: A CONSERVA QUE JÁ NASCE PODRE", âmbar, em "no próximo", até 3 s; nota lateral "MÃE FRACA?", em "Segue": SEM FOME NEM SEDE A VIDA VOLTA · CAPIM DO CHÃO ELA PASTA | B |
+| 8 | fome ou sede / cocho com água | `Q.bloco` (cel): "FOME OU SEDE → A MÃE PERDE VIDA", vermelho, em "fome ou sede"; "COCHO 1: ÁGUA · COCHO 2: RAÇÃO OU FENO", verde, em "cocho com água"; nota lateral "NO COCHO", em "cocho": ÁGUA E COMIDA NUNCA JUNTAS · VEGETAL E FRUTA SERVEM · GRAMA CORTADA VALE POR CAPIM | B |
+| 9 | barulho | `Q.bloco` (cel): "BARULHO E ZUMBI → ESTRESSE", vermelho, em "barulho"; nota lateral "ESTRESSE DO BICHO", em "Deixe": GENTE CORRENDO ESTRESSA · BARULHO ALTO ELE FOGE · VACA ESTRESSADA FORÇA A CERCA | B |
+| 10 | perder | `Q.bloco` (cel): "ESTRESSE ALTO → PODE PERDER A GESTAÇÃO", vermelho, em "perder"; nota lateral "RISCO DE PERDER", em "Muito": ESTRESSE ACIMA DE 80 · CADA SORTEIO 1 EM 50 | B |
+| 11 | Nasceu / Não separe | `Q.bloco` (cel): "43 DIAS DEPOIS", osso, em "Nasceu"; "NÃO SEPARE: MAMA NA MÃE", verde, em "Não separe"; nota lateral "NOVA CRIA SÓ APÓS", em "Nasceu": COELHA 20 DIAS · PORCA 7 DIAS · VACA 70 DIAS | B |
+| 12 | casal / mesma zona / alimente | `Q.bloco` (lista): "CASAL ✓ · MESMA ZONA ✓ · MÃE ALIMENTADA ✓", verde, um item por palavra: "casal", "mesma zona", "alimente"; nota lateral "SAIBA TAMBÉM", em "solte": BARULHO DO BICHO ATRAI ZUMBI · COELHO NÃO FORÇA CERCA · LEITE DA COELHA SÓ DO FILHOTE | B |
+| 13 | panela / criação | `Q.bloco` (lados): "PANELA", osso, em "panela"; "CRIAÇÃO", verde, em "criação"; nota lateral "CARNE DE COELHO", em "E o seu": FOME −30 · CALORIAS 969 · CRUA PERIGOSA | C |
 
 Ícones: `Item_Rabbit` (T0, T1, T2, T12), `Item_TrapBox` (T0), sem ícone nas demais se não houver o do próprio item. Saída por `Q.esconde` no começo da fala seguinte. A área da Zona de Criação no chão (T3, T4, T5, T12) é só um contorno desenhado na cena, sem réplica de tela.
 
-### Fichas laterais (T23)
-| T | palavra | ficha lateral (a voz não diz) | fato |
-|---|---|---|---|
-| 0 | criação | COELHO CRUZA O ANO TODO | coe-ano-todo |
-| 1 | semanas | IDADE DE CRUZAR: 189 A 202 DIAS | coe-armadilha-idade |
-| 2 | nome | SOLTO, ELE PASTA CAPIM DO CHÃO | anim-coelho-vida |
-| 3 | área | ZONAS ENCOSTADAS CONTAM COMO UMA SÓ | ani-zona-criacao |
-| 4 | por ela | ELE PROCURA NAS ZONAS ENCOSTADAS TAMBÉM | ani-zona-cruza |
-| 5 | vaca | VACA: NOVA CRIA SÓ 70 DIAS DEPOIS | anim-vaca-cria |
-| 6 | nenhum filhote | CRIA NORMAL: 3 A 7 FILHOTES | anim-coelho-cria |
-| 8 | outro | COCHO: ÁGUA OU COMIDA, NUNCA OS DOIS | ani-cocho |
-| 9 | zumbi | GENTE CORRENDO POR PERTO TAMBÉM ESTRESSA | ani-estresse-causa |
-| 10 | Muito estressada | ESTRESSE ACIMA DE 80: SORTEIO DE 1 EM 50 | ani-estresse-gestacao |
-| 11 | mama | ELA PODE CRUZAR DE NOVO 20 DIAS DEPOIS | anim-coelho-cria |
+### Notas laterais (T16)
+| T | palavra | título | linhas (rótulo: valor) | fatos |
+|---|---|---|---|---|
+| 0 | coelho | NA ARMADILHA | GUAXINIM: PODE VIR VIVO · ESQUILO: SÓ MORTO · PÁSSARO: SÓ MORTO | arm-vivo |
+| 1 | adulto | COELHO VIVO | CRUZA COM: 189 A 202 DIAS · PESO: 2 A 7 KG · TAMBÉM PODE VIR: FILHOTE · XP AO TIRAR VIVO: 10 A 19 | coe-armadilha-idade, anim-coelho-idade-peso, xp-armadilhas |
+| 2 | Falta | PEGAR OUTRO | ISCA BOA: CENOURA · SÓ CAI: DAS 19H ÀS 5H · MELHOR LUGAR: MATA FECHADA · FIQUE LONGE: 80 QUADRADOS | arm-isca-certa, arm-horario, arm-lugar, arm-distancia |
+| 3 | solte | REGRAS DA ZONA | ZONAS ENCOSTADAS: VALEM POR UMA · COCHO: DENTRO DELA · VACA PEDE: 80 QUADRADOS + · GALINHA PEDE: 40 QUADRADOS + | ani-zona-criacao, anim-cercado-lento |
+| 4 | fêmea | ÉPOCA DE CRUZAR | COELHO: O ANO TODO · OVELHA: SET. A FEV. · PORCA: SET. A FEV. · PERUA: ABR. A MAIO | coe-ano-todo, ani-ovelha-cria, anim-porco-cria, anim-peru-cria |
+| 5 | gestação | OUTRAS GESTAÇÕES | RATO FÊMEA: 23 DIAS · GUAXINIM: 35 DIAS · PORCA: 120 DIAS · OVELHA: 147 DIAS | anim-rato-cria, anim-guaxinim-cria, anim-porco-cria, anim-ovelha-cria |
+| 6 | ninhada | CRIA NORMAL | COELHA: 3 A 7 · PORCA: 5 A 10 · RATO FÊMEA: 2 A 10 · CAMUNDONGO: 5 A 9 | anim-coelho-cria, anim-porco-cria, anim-rato-cria, anim-camundongo-cria |
+| 7 | Segue | MÃE FRACA? | SEM FOME NEM SEDE: A VIDA VOLTA · CAPIM DO CHÃO: ELA PASTA | ani-fome-vida, anim-coelho-vida |
+| 8 | cocho | NO COCHO | ÁGUA E COMIDA: NUNCA JUNTAS · VEGETAL E FRUTA: SERVEM · GRAMA CORTADA: VALE POR CAPIM | ani-cocho, anim-coelho-vida, anim-cocho-racao |
+| 9 | Deixe | ESTRESSE DO BICHO | GENTE CORRENDO: ESTRESSA · BARULHO ALTO: ELE FOGE · VACA ESTRESSADA: FORÇA A CERCA | ani-estresse-causa, ani-barulho-foge, ani-cerca-forca |
+| 10 | Muito | RISCO DE PERDER | ESTRESSE: ACIMA DE 80 · CADA SORTEIO: 1 EM 50 | ani-estresse-gestacao |
+| 11 | Nasceu | NOVA CRIA SÓ APÓS | COELHA: 20 DIAS · PORCA: 7 DIAS · VACA: 70 DIAS | anim-coelho-cria, anim-porco-cria, anim-vaca-cria |
+| 12 | solte | SAIBA TAMBÉM | BARULHO DO BICHO: ATRAI ZUMBI · COELHO NÃO FORÇA CERCA · LEITE DA COELHA: SÓ DO FILHOTE | ani-barulho-atrai, ani-cerca-forca, anim-ordenha |
+| 13 | E o seu | CARNE DE COELHO | FOME: −30 · CALORIAS: 969 · CRUA: PERIGOSA | comida-carne-de-coelho |
 
-Sem ficha: T7 (o convite fica sozinho), T12 (o resumo não traz dado novo, D20) e T13 (a pergunta fecha sozinha).
+Uma por tomada (`Q.notas`, zona x 40–300, y 560–960), com dado que a voz e a modal de baixo não dizem. Entra na palavra e fica até o corte: 2,5 s ou mais (3 s com 4 linhas). Ícone só quando existe o do próprio item ou bicho vivo.
 
 ## Capa
 - **Título (2 linhas):** 0 FILHOTES / NA NINHADA
@@ -212,8 +215,8 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
 | transição | início do vídeo | sem abertura: voz em até 0,4 s (OFF 0,1) |
 | duração | 4,4 s (11 palavras ÷ 2,5, com a pausa) | estimada; a voz real manda |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* na manhã ao ar livre; `jogo:AnimalInWoodTrap`* no coelho batendo na caixa | som da armadilha de madeira do jogo |
-| modal | A · `Q.bloco` (cel): "NÃO MATE", vermelho, em "Não mate"; "VIVO → CRIAÇÃO · 3 A 7 FILHOTES POR CRIA", verde, em "Vivo"; ficha lateral: "COELHO CRUZA O ANO TODO", em "criação" | entendido sem som; "3 a 7" já foi dito no EP52, aqui é só chip |
-| fato | arm-vivo, coe-vivo-manso, anim-coelho-cria, coe-ano-todo | pode sair vivo e deixa de ser selvagem; 3 a 7 por cria; sem época de acasalamento |
+| modal | A · `Q.bloco` (cel): "NÃO MATE", vermelho, em "Não mate"; "VIVO → CRIAÇÃO · 3 A 7 FILHOTES POR CRIA", verde, em "Vivo"; nota lateral "NA ARMADILHA", em "coelho": GUAXINIM PODE VIR VIVO · ESQUILO SÓ MORTO · PÁSSARO SÓ MORTO | entendido sem som; "3 a 7" já foi dito no EP52, aqui é só chip |
+| fato | arm-vivo, coe-vivo-manso, anim-coelho-cria | pode sair vivo e deixa de ser selvagem; 3 a 7 por cria |
 
 ```tomada
 {"fala": "Não mate o coelho da armadilha. Vivo, ele começa uma criação.",
@@ -226,7 +229,7 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
  "costas": false,
  "camera": {"tipo": "perto", "excecao": null},
  "modais": [{"palavra": "Não mate", "numeros": [], "nivel": "A"}, {"palavra": "Vivo", "numeros": ["3", "7"], "nivel": "A"}],
- "ficha": {"palavra": "criação", "item": "", "texto": "COELHO CRUZA O ANO TODO"},
+ "notas": {"titulo": "NA ARMADILHA", "palavra": "coelho", "itens": [{"icone": "Item_Raccoon", "rotulo": "GUAXINIM", "valor": "PODE VIR VIVO", "fato": "arm-vivo"}, {"icone": "Item_Squirrel", "rotulo": "ESQUILO", "valor": "SÓ MORTO", "fato": "arm-vivo"}, {"icone": "Item_Bird", "rotulo": "PÁSSARO", "valor": "SÓ MORTO", "fato": "arm-vivo"}]},
  "objetos": [{"id": "objeto.trapbox", "onde": "21; 26,5", "estado": "aberta, porta para a câmera"}, {"id": "objeto.huntingknife", "onde": "mão direita; vai para o cinto"}, {"id": "objeto.log", "onde": "19,6; 27,8"}, {"id": "objeto.toybear", "onde": "22,6; 25,2, meio enterrado nas folhas"}],
  "sons": [{"id": "ambientOutsideDayBirds", "causa": "manhã ao ar livre"}, {"id": "jogo:AnimalInWoodTrap", "causa": "coelho batendo na caixa"}],
  "entra_de": "inicio",
@@ -245,14 +248,14 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
 | mão | vazias → `animal.rabbit` nas duas mãos | no jogo, o bicho vivo vai para as duas mãos |
 | animação | `animacao.s_lootmid`, `animacao.s_holding` | clipe do jogo de Verificar Armadilha; depois carrega |
 | linha do tempo | 0–0,8 s: ajoelha e estende as mãos para a caixa; 0,8–2,6 s: Verificar Armadilha, tira o coelho com as duas mãos (modal "ADULTO: 6 MESES"); 2,6–4,2 s: levanta com ele no colo e olha para o bicho, que mexe as orelhas (modal "CRUZA"); 4,2–6 s: vira o corpo e começa a andar para a segunda caixa | ação contínua, do começo ao corte |
-| animais | `animal.rabbit`: caixa → colo, sempre se mexendo; ao fundo `animal.deer` (38; 21,6) levanta a cabeça | o coelho é o assunto; a mata tem vida própria (P33) |
-| objetos | `objeto.trapbox` (21; 26,5, aberta; fica vazia); `objeto.log` (19,6; 27,8); `objeto.toybear` (22,6; 25,2) | caixa vazia depois que o coelho sai |
+| animais | `animal.rabbit`: caixa → colo, sempre se mexendo; ao fundo `animal.deer` (18; 21) levanta a cabeça | o coelho é o assunto; a mata tem vida própria (P33) |
+| objetos | `objeto.trapbox` (21; 26,5, aberta; fica vazia); `objeto.log` (19,6; 27,8); `objeto.toybear` (22,6; 25,2); `animal.deer` (18; 21) | caixa vazia depois que o coelho sai |
 | chão | folhas, terra e mato baixo da clareira | piso do mapa |
 | câmera | médio, mira sobe junto quando ele levanta | coelho inteiro, de flanco |
 | transição | corte: guardou a faca, agora usa as mãos | mão vazia no fim da T0 |
 | duração | 6,0 s (15 palavras ÷ 2,5, com a pausa) | estimada; a voz real manda |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* na manhã ao ar livre | só ambiente; sem som inventado |
-| modal | B · `Q.bloco` (cel): "ADULTO: 6 MESES", osso, em "seis meses"; "CRUZA: NA HORA OU EM SEMANAS", verde, em "Cruza"; ficha lateral: "IDADE DE CRUZAR: 189 A 202 DIAS", em "semanas" | a voz arredonda, a ficha dá o número exato; não promete que é sempre na hora |
+| modal | B · `Q.bloco` (cel): "ADULTO: 6 MESES", osso, em "seis meses"; "CRUZA: NA HORA OU EM SEMANAS", verde, em "Cruza"; nota lateral "COELHO VIVO", em "adulto": CRUZA COM 189 A 202 DIAS · PESO 2 A 7 KG · TAMBÉM PODE VIR FILHOTE · XP AO TIRAR VIVO 10 A 19 | a voz arredonda, a nota dá o número exato; não promete que é sempre na hora |
 | fato | coe-armadilha-idade | 180 dias ou mais ao sair; cruza entre 189 e 202 dias (até cerca de 3 semanas) |
 
 ```tomada
@@ -261,16 +264,15 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
  "hora": [7.15, 7.2],
  "acoes": [{"acao": "Lua:ISCheckTrapAction", "de": 0, "alvo": "armadilha@21,26.5", "pega": {"item": "animal.rabbit", "mao": "R"}}, {"acao": "animacao.s_holding", "palavra": "Cruza", "alvo": "-"}],
  "maos_inicio": {"R": null, "L": null},
- "quem": ["S", "animal.rabbit", "animal.deer"],
+ "quem": ["S", "animal.rabbit"],
  "bicho_acao": "animal.rabbit",
  "costas": false,
  "camera": {"tipo": "medio", "excecao": null},
  "modais": [{"palavra": "seis meses", "numeros": ["6"], "nivel": "B"}, {"palavra": "Cruza", "numeros": [], "nivel": "B"}],
- "ficha": {"palavra": "semanas", "item": "", "texto": "IDADE DE CRUZAR: 189 A 202 DIAS"},
- "objetos": [{"id": "objeto.trapbox", "onde": "21; 26,5", "estado": "aberta; fica vazia"}, {"id": "objeto.log", "onde": "19,6; 27,8"}, {"id": "objeto.toybear", "onde": "22,6; 25,2"}],
+ "notas": {"titulo": "COELHO VIVO", "palavra": "adulto", "itens": [{"icone": "Item_Rabbit", "rotulo": "CRUZA COM", "valor": "189 A 202 DIAS", "fato": "coe-armadilha-idade"}, {"icone": "", "rotulo": "PESO", "valor": "2 A 7 KG", "fato": "anim-coelho-idade-peso"}, {"icone": "", "rotulo": "TAMBÉM PODE VIR", "valor": "FILHOTE", "fato": "coe-armadilha-idade"}, {"icone": "", "rotulo": "XP AO TIRAR VIVO", "valor": "10 A 19", "fato": "xp-armadilhas"}]},
+ "objetos": [{"id": "objeto.trapbox", "onde": "21; 26,5", "estado": "aberta; fica vazia"}, {"id": "objeto.log", "onde": "19,6; 27,8"}, {"id": "objeto.toybear", "onde": "22,6; 25,2"}, {"id": "animal.deer", "onde": "18; 21"}],
  "sons": [{"id": "ambientOutsideDayBirds", "causa": "manhã ao ar livre"}],
  "entra_de": "corte",
- "derivados": [{"numero": "189", "motivo": "ficha: coe-armadilha-idade"}, {"numero": "202", "motivo": "ficha: coe-armadilha-idade"}],
  "exemplo": {"tipo": "mostra", "partes": [{"palavra": "Coelho adulto", "onde": "cena", "ve": "o coelho grande saindo da caixa", "id": "animal.rabbit"}, {"palavra": "seis meses", "onde": "modal", "ve": "ADULTO: 6 MESES"}, {"palavra": "Cruza", "onde": "modal", "ve": "NA HORA OU EM SEMANAS"}]},
  "termos": []}
 ```
@@ -292,7 +294,7 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
 | transição | corte: andou até a segunda caixa | coelho ainda no colo, como saiu da T1 |
 | duração | 6,0 s (15 palavras ÷ 2,5, com a pausa) | estimada; a voz real manda |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* na manhã ao ar livre; `som.personagem_pz_grassfoot_01_wav`* no passo na grama | passo no quadro do pé |
-| modal | B · `Q.bloco` (lados): "COELHO MACHO", azul, em "Coelho Macho"; "COELHO FÊMEA", âmbar, em "Coelho Fêmea"; ficha lateral: "SOLTO, ELE PASTA CAPIM DO CHÃO", em "nome" | cada nome em cima do seu bicho; a ficha conta o que se vê no canto |
+| modal | B · `Q.bloco` (lados): "COELHO MACHO", azul, em "Coelho Macho"; "COELHO FÊMEA", âmbar, em "Coelho Fêmea"; nota lateral "PEGAR OUTRO", em "Falta": ISCA BOA CENOURA · SÓ CAI DAS 19H ÀS 5H · MELHOR LUGAR MATA FECHADA · FIQUE LONGE 80 QUADRADOS | cada nome em cima do seu bicho; a nota diz como pegar o que falta |
 | fato | anim-coelho-vida | pasta capim do chão; nomes de nomes-ptbr.md |
 
 ```tomada
@@ -306,7 +308,7 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
  "costas": false,
  "camera": {"tipo": "segue", "excecao": null},
  "modais": [{"palavra": "Coelho Macho", "numeros": [], "nivel": "B"}, {"palavra": "Coelho Fêmea", "numeros": [], "nivel": "B"}],
- "ficha": {"palavra": "nome", "item": "", "texto": "SOLTO, ELE PASTA CAPIM DO CHÃO"},
+ "notas": {"titulo": "PEGAR OUTRO", "palavra": "Falta", "itens": [{"icone": "Item_Carrots", "rotulo": "ISCA BOA", "valor": "CENOURA", "fato": "arm-isca-certa"}, {"icone": "", "rotulo": "SÓ CAI", "valor": "DAS 19H ÀS 5H", "fato": "arm-horario"}, {"icone": "", "rotulo": "MELHOR LUGAR", "valor": "MATA FECHADA", "fato": "arm-lugar"}, {"icone": "Item_TrapBox", "rotulo": "FIQUE LONGE", "valor": "80 QUADRADOS", "fato": "arm-distancia"}]},
  "objetos": [{"id": "objeto.trapbox", "onde": "24; 29", "estado": "aberta, porta para a câmera"}, {"id": "objeto.haytuft", "onde": "22,4; 30,1"}, {"id": "objeto.mushroomgeneric1", "onde": "20,8; 29,3"}, {"id": "objeto.compassdirectional", "onde": "25,1; 30,2, perdida na grama"}],
  "sons": [{"id": "ambientOutsideDayBirds", "causa": "manhã ao ar livre"}, {"id": "som.personagem_pz_grassfoot_01_wav", "causa": "passo na grama"}],
  "entra_de": "corte",
@@ -324,14 +326,14 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
 | mão | `animal.rabbit-cottontail` nas duas mãos, a tomada inteira | só solta na T4 |
 | animação | `animacao.s_walk`, `animacao.s_holding` | chega andando e para com ela no colo |
 | linha do tempo | 0–2,4 s: vem pela trilha com a fêmea no colo; o macho já está do lado de dentro, comendo capim; 2,4–3,6 s: chega à porteira (modal "ZONA DE CRIAÇÃO"); 3,6–5 s: o contorno da área se desenha no chão, dentro da cerca, e ele acompanha com a cabeça; 5–6,4 s: ajeita a fêmea no colo, ela mexe as orelhas (modal "ZONEAMENTO") | ação contínua, do começo ao corte |
-| animais | `animal.rabbit` (26,8; 32,3), dentro, comendo (`animacao.rabbit_eat`); `animal.rabbit-cottontail` no colo; ao fundo `animal.pig` (24,6; 38,8) no cercado sul | o casal e a vida da fazenda (P33) |
-| objetos | `objeto.porteira_ferro`* (26; 33, fechada); `objeto.cocho_comida` (24; 25, vazio); `objeto.cocho_agua` (27; 25, vazio); `objeto.haytuft` (26,1; 26); `objeto.toycar` (29,2; 33,9, na terra) | cochos vazios: ninguém tratou a mãe ainda; carrinho perdido é surpresa sem citar (A20) |
+| animais | `animal.rabbit` (26,8; 32,3), dentro, comendo (`animacao.rabbit_eat`); `animal.rabbit-cottontail` no colo; `animal.pig` (24,6; 38,8) no cercado sul, só no plano alto | o casal e a vida da fazenda (P33) |
+| objetos | `objeto.porteira_ferro`* (26; 33, fechada); `objeto.cocho_comida` (24; 25, vazio); `objeto.cocho_agua` (27; 25, vazio); `objeto.haytuft` (26,1; 26); `objeto.toycar` (29,2; 33,9, na terra); `animal.pig` (24,6; 38,8, só no plano alto) | cochos vazios: ninguém tratou a mãe ainda; carrinho perdido é surpresa sem citar (A20) |
 | chão | terra batida com capim na beira da cerca | piso do mapa |
 | câmera | alto curto (1,2 s) mostrando o cercado inteiro e desce para ele na porteira | lugar novo pede plano aberto |
 | transição | corte com salto de hora: levou o par para a fazenda | lugar e roupa novos |
 | duração | 6,4 s (16 palavras ÷ 2,5, com a pausa) | estimada; a voz real manda |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* na manhã ao ar livre; `som.personagem_pz_grassfoot_02_wav`* no passo na terra | passo no quadro do pé |
-| modal | B · `Q.bloco` (cel): "ZONA DE CRIAÇÃO", verde, em "Zona de Criação"; "ZONEAMENTO (CANTO SUPERIOR ESQUERDO) → ADICIONAR ZONA", osso, em "Zoneamento"; ficha lateral: "ZONAS ENCOSTADAS CONTAM COMO UMA SÓ", em "área" | texto do jogo (IGUI_DesignationZone_Info); sem print da tela no repo, então bloco, sem réplica |
+| modal | B · `Q.bloco` (cel): "ZONA DE CRIAÇÃO", verde, em "Zona de Criação"; "ZONEAMENTO (CANTO SUPERIOR ESQUERDO) → ADICIONAR ZONA", osso, em "Zoneamento"; nota lateral "REGRAS DA ZONA", em "solte": ZONAS ENCOSTADAS VALEM POR UMA · COCHO DENTRO DELA · VACA PEDE 80 QUADRADOS + · GALINHA PEDE 40 QUADRADOS + | texto do jogo (IGUI_DesignationZone_Info); sem print da tela no repo, então bloco, sem réplica |
 | fato | ani-zona-criacao | ícone Zoneamento, Adicionar Zona; zonas encostadas contam como uma |
 
 ```tomada
@@ -340,13 +342,13 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
  "hora": [8.3, 8.35],
  "acoes": [{"acao": "animacao.s_walk", "de": 0, "alvo": "porteira@27,34"}, {"acao": "animacao.s_holding", "palavra": "área", "alvo": "-"}],
  "maos_inicio": {"R": "animal.rabbit-cottontail", "L": null},
- "quem": ["S", "animal.rabbit", "animal.rabbit-cottontail", "animal.pig"],
+ "quem": ["S", "animal.rabbit", "animal.rabbit-cottontail"],
  "bicho_acao": "animal.rabbit-cottontail",
  "costas": false,
  "camera": {"tipo": "alto-desce", "excecao": "lugar novo: alto por 1,2 s"},
  "modais": [{"palavra": "Zona de Criação", "numeros": [], "nivel": "B"}, {"palavra": "Zoneamento", "numeros": [], "nivel": "B"}],
- "ficha": {"palavra": "área", "item": "", "texto": "ZONAS ENCOSTADAS CONTAM COMO UMA SÓ"},
- "objetos": [{"id": "objeto.porteira_ferro", "onde": "26; 33", "estado": "fechada"}, {"id": "objeto.cocho_comida", "onde": "24; 25", "estado": "vazio"}, {"id": "objeto.cocho_agua", "onde": "27; 25", "estado": "vazio"}, {"id": "objeto.haytuft", "onde": "26,1; 26"}, {"id": "objeto.toycar", "onde": "29,2; 33,9, na terra"}],
+ "notas": {"titulo": "REGRAS DA ZONA", "palavra": "solte", "itens": [{"icone": "", "rotulo": "ZONAS ENCOSTADAS", "valor": "VALEM POR UMA", "fato": "ani-zona-criacao"}, {"icone": "", "rotulo": "COCHO", "valor": "DENTRO DELA", "fato": "ani-zona-criacao"}, {"icone": "", "rotulo": "VACA PEDE", "valor": "80 QUADRADOS +", "fato": "anim-cercado-lento"}, {"icone": "", "rotulo": "GALINHA PEDE", "valor": "40 QUADRADOS +", "fato": "anim-cercado-lento"}]},
+ "objetos": [{"id": "objeto.porteira_ferro", "onde": "26; 33", "estado": "fechada"}, {"id": "objeto.cocho_comida", "onde": "24; 25", "estado": "vazio"}, {"id": "objeto.cocho_agua", "onde": "27; 25", "estado": "vazio"}, {"id": "objeto.haytuft", "onde": "26,1; 26"}, {"id": "objeto.toycar", "onde": "29,2; 33,9, na terra"}, {"id": "animal.pig", "onde": "24,6; 38,8, só no plano alto"}],
  "sons": [{"id": "ambientOutsideDayBirds", "causa": "manhã ao ar livre"}, {"id": "som.personagem_pz_grassfoot_02_wav", "causa": "passo na terra"}],
  "entra_de": "corte",
  "passagem": "mais tarde na mesma manhã: levou o par para a fazenda",
@@ -358,20 +360,20 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
 | campo | decisão | motivo |
 |---|---|---|
 | fala | Com a fêmea fora da zona, o macho nem procura por ela. | o erro que ninguém percebe: juntos e sem filhote |
-| lugar | `cenario.fazenda`*, porteira sul, lado de fora (27; 34) | a linha da porteira separa os dois |
+| lugar | `cenario.fazenda`*, porteira sul, lado de fora, ao lado da fêmea (28; 33,8) | a linha da porteira separa os dois |
 | luz | 8 h 24 → 8 h 27; exterior; verão; sol a leste, luz clara, sombra da cerca no chão | manhã seguindo |
 | roupa | por cenário (P20), conjunto da fazenda: camisa xadrez vermelha, calça jeans, sapato marrom e chapéu de caubói marrom; sem mochila | mudou o lugar, muda o conjunto inteiro; igual de T3 a T13 |
 | mão | `animal.rabbit-cottontail` nas duas mãos → põe no chão do lado de fora; mãos vazias | precisa das mãos para abrir a porteira |
 | animação | `animacao.s_lootlow`, `animacao.s_lootmid` | põe a fêmea no chão, depois abre a porteira |
 | linha do tempo | 0–1,2 s: abaixa e põe a fêmea no chão, do lado de fora, encostada na porteira; 1,2–2,4 s: ela olha para o macho, do outro lado da linha da zona; 2,4–4,4 s: o macho vira de costas e volta a comer (modal "FORA DA ZONA"), enquanto ele puxa a trava e a porteira abre | ação contínua, do começo ao corte |
-| animais | `animal.rabbit` (26,8; 32,3), dentro, vira de costas e come; `animal.rabbit-cottontail` (colo → 26,8; 33,4), fora, parada olhando; ao fundo `animal.pig` no cercado sul | a indiferença do macho é o exemplo |
+| animais | `animal.rabbit` (26,8; 32,3), dentro, vira de costas e come; `animal.rabbit-cottontail` (colo → 26,8; 33,4), fora, parada olhando | a indiferença do macho é o exemplo |
 | objetos | `objeto.porteira_ferro`* (26; 33, fechada; ele abre); `objeto.toycar` (29,2; 33,9) | a porteira e o contorno da zona são a linha entre dentro e fora |
 | chão | terra batida com capim na beira da cerca | piso do mapa |
 | câmera | perto (h 5,2), mira baixa entre os dois coelhos; o contorno da zona continua no chão | os dois do mesmo tamanho no quadro |
 | transição | corte: mesma porteira, mais perto | fêmea ainda no colo, como na T3 |
 | duração | 4,8 s (12 palavras ÷ 2,5, com a pausa) | estimada; a voz real manda |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* na manhã ao ar livre; `som.personagem_pz_grassfoot_03_wav`* no passo até a trava | sem som inventado para a porteira |
-| modal | B · `Q.bloco` (cel): "FORA DA ZONA → NÃO CRUZA", vermelho, em "nem procura"; ficha lateral: "ELE PROCURA NAS ZONAS ENCOSTADAS TAMBÉM", em "por ela" | a regra e a exceção útil |
+| modal | B · `Q.bloco` (cel): "FORA DA ZONA → NÃO CRUZA", vermelho, em "nem procura"; nota lateral "ÉPOCA DE CRUZAR", em "fêmea": COELHO O ANO TODO · OVELHA SET. A FEV. · PORCA SET. A FEV. · PERUA ABR. A MAIO | a regra; a nota diz quando cada bicho cruza |
 | fato | ani-zona-cruza | só procura fêmea na zona dele ou nas encostadas |
 
 ```tomada
@@ -380,12 +382,12 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
  "hora": [8.4, 8.45],
  "acoes": [{"acao": "Loot:low", "de": 0, "alvo": "chao@26.8,33.4", "larga": {"item": "animal.rabbit-cottontail", "mao": "R", "onde": "chão em 26,8; 33,4, fora da porteira"}}, {"acao": "Loot", "palavra": "nem procura", "alvo": "porteira@27,33"}],
  "maos_inicio": {"R": "animal.rabbit-cottontail", "L": null},
- "quem": ["S", "animal.rabbit", "animal.rabbit-cottontail", "animal.pig"],
+ "quem": ["S", "animal.rabbit", "animal.rabbit-cottontail"],
  "bicho_acao": "animal.rabbit-cottontail",
  "costas": false,
  "camera": {"tipo": "perto", "excecao": null},
  "modais": [{"palavra": "nem procura", "numeros": [], "nivel": "B"}],
- "ficha": {"palavra": "por ela", "item": "", "texto": "ELE PROCURA NAS ZONAS ENCOSTADAS TAMBÉM"},
+ "notas": {"titulo": "ÉPOCA DE CRUZAR", "palavra": "fêmea", "itens": [{"icone": "Item_Rabbit", "rotulo": "COELHO", "valor": "O ANO TODO", "fato": "coe-ano-todo"}, {"icone": "", "rotulo": "OVELHA", "valor": "SET. A FEV.", "fato": "ani-ovelha-cria"}, {"icone": "", "rotulo": "PORCA", "valor": "SET. A FEV.", "fato": "anim-porco-cria"}, {"icone": "Item_TurkeyHen", "rotulo": "PERUA", "valor": "ABR. A MAIO", "fato": "anim-peru-cria"}]},
  "objetos": [{"id": "objeto.porteira_ferro", "onde": "26; 33", "estado": "fechada; ele abre"}, {"id": "objeto.toycar", "onde": "29,2; 33,9"}],
  "sons": [{"id": "ambientOutsideDayBirds", "causa": "manhã ao ar livre"}, {"id": "som.personagem_pz_grassfoot_03_wav", "causa": "passo até a trava"}],
  "entra_de": "corte",
@@ -410,8 +412,8 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
 | transição | corte: porteira já aberta | fêmea no chão, onde a T4 deixou |
 | duração | 6,4 s (16 palavras ÷ 2,5, com a pausa) | estimada; a voz real manda |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* na manhã ao ar livre | sem som inventado |
-| modal | B · `Q.bloco` (conta): "COELHA 0 → 43 DIAS", verde, em "quarenta e três dias"; "VACA 0 → 280 DIAS", osso, em "duzentos e oitenta"; ficha lateral: "VACA: NOVA CRIA SÓ 70 DIAS DEPOIS", em "vaca" | os dois números andando mostram a distância |
-| fato | anim-coelho-cria, anim-vaca-cria | 43 dias; 280 dias, nova cria 70 dias depois |
+| modal | B · `Q.bloco` (conta): "COELHA 0 → 43 DIAS", verde, em "quarenta e três dias"; "VACA 0 → 280 DIAS", osso, em "duzentos e oitenta"; nota lateral "OUTRAS GESTAÇÕES", em "gestação": RATO FÊMEA 23 DIAS · GUAXINIM 35 DIAS · PORCA 120 DIAS · OVELHA 147 DIAS | os dois números andando mostram a distância |
+| fato | anim-coelho-cria, anim-vaca-cria | 43 dias; 280 dias |
 
 ```tomada
 {"fala": "Dentro, eles cruzam. A gestação leva quarenta e três dias; a da vaca, duzentos e oitenta.",
@@ -424,11 +426,11 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
  "costas": false,
  "camera": {"tipo": "segue", "excecao": null},
  "modais": [{"palavra": "quarenta e três dias", "numeros": ["0", "43"], "nivel": "B"}, {"palavra": "duzentos e oitenta", "numeros": ["0", "280"], "nivel": "B"}],
- "ficha": {"palavra": "vaca", "item": "", "texto": "VACA: NOVA CRIA SÓ 70 DIAS DEPOIS"},
+ "notas": {"titulo": "OUTRAS GESTAÇÕES", "palavra": "gestação", "itens": [{"icone": "Item_Rat", "rotulo": "RATO FÊMEA", "valor": "23 DIAS", "fato": "anim-rato-cria"}, {"icone": "Item_Raccoon", "rotulo": "GUAXINIM", "valor": "35 DIAS", "fato": "anim-guaxinim-cria"}, {"icone": "", "rotulo": "PORCA", "valor": "120 DIAS", "fato": "anim-porco-cria"}, {"icone": "", "rotulo": "OVELHA", "valor": "147 DIAS", "fato": "anim-ovelha-cria"}]},
  "objetos": [{"id": "objeto.porteira_ferro", "onde": "26; 33", "estado": "aberta"}, {"id": "objeto.cocho_comida", "onde": "24; 25", "estado": "vazio"}, {"id": "objeto.cocho_agua", "onde": "27; 25", "estado": "vazio"}, {"id": "objeto.haytuft", "onde": "26,1; 26"}],
  "sons": [{"id": "ambientOutsideDayBirds", "causa": "manhã ao ar livre"}],
  "entra_de": "corte",
- "derivados": [{"numero": "0", "motivo": "começo da contagem da modal"}, {"numero": "70", "motivo": "ficha: anim-vaca-cria"}],
+ "derivados": [{"numero": "0", "motivo": "começo da contagem da modal"}],
  "exemplo": {"tipo": "numero", "partes": [{"palavra": "eles cruzam", "onde": "cena", "ve": "o macho vai até a fêmea", "id": "animal.rabbit"}, {"palavra": "quarenta e três dias", "onde": "modal", "ve": "COELHA 0 → 43 DIAS"}, {"palavra": "duzentos e oitenta", "onde": "modal", "ve": "VACA 0 → 280 DIAS"}]},
  "termos": []}
 ```
@@ -450,7 +452,7 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
 | transição | passagem: 43 dias depois, com a mãe fraca | o parto da gestação que começou na T5 |
 | duração | 7,2 s (18 palavras ÷ 2,5, com a pausa) | estimada; a voz real manda |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* na manhã ao ar livre | silêncio em volta: a voz carrega |
-| modal | A · `Q.bloco` (cel): "0 FILHOTES", vermelho, em "zero"; "MÃE COM MENOS DE METADE DA VIDA NO PARTO", vermelho, com barra sem escala, em "metade"; ficha lateral: "CRIA NORMAL: 3 A 7 FILHOTES", em "nenhum filhote" | texto da capa; a ficha mostra o tamanho da perda |
+| modal | A · `Q.bloco` (cel): "0 FILHOTES", vermelho, em "zero"; "MÃE COM MENOS DE METADE DA VIDA NO PARTO", vermelho, com barra sem escala, em "metade"; nota lateral "CRIA NORMAL", em "ninhada": COELHA 3 A 7 · PORCA 5 A 10 · RATO FÊMEA 2 A 10 · CAMUNDONGO 5 A 9 | texto da capa; a nota mostra o tamanho da perda |
 | fato | ani-mae-fraca, anim-coelho-cria | vida abaixo da metade no parto = nenhum filhote; cria normal de 3 a 7 |
 
 ```tomada
@@ -464,12 +466,12 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
  "costas": false,
  "camera": {"tipo": "perto", "excecao": null},
  "modais": [{"palavra": "zero", "numeros": ["0"], "nivel": "A"}, {"palavra": "metade", "numeros": [], "nivel": "A"}],
- "ficha": {"palavra": "nenhum filhote", "item": "", "texto": "CRIA NORMAL: 3 A 7 FILHOTES"},
+ "notas": {"titulo": "CRIA NORMAL", "palavra": "ninhada", "itens": [{"icone": "Item_Rabbit", "rotulo": "COELHA", "valor": "3 A 7", "fato": "anim-coelho-cria"}, {"icone": "", "rotulo": "PORCA", "valor": "5 A 10", "fato": "anim-porco-cria"}, {"icone": "Item_Rat", "rotulo": "RATO FÊMEA", "valor": "2 A 10", "fato": "anim-rato-cria"}, {"icone": "Item_Mouse", "rotulo": "CAMUNDONGO", "valor": "5 A 9", "fato": "anim-camundongo-cria"}]},
  "objetos": [{"id": "objeto.haytuft", "onde": "30,2; 29,4 (ninho, vazio); vai à mão e volta"}, {"id": "objeto.cocho_comida", "onde": "24; 25", "estado": "vazio"}, {"id": "objeto.cocho_agua", "onde": "27; 25", "estado": "vazio"}],
  "sons": [{"id": "ambientOutsideDayBirds", "causa": "manhã ao ar livre"}],
  "entra_de": "passagem",
  "passagem": "43 dias depois, com a mãe fraca",
- "derivados": [{"numero": "0", "motivo": "ani-mae-fraca: nenhum filhote"}, {"numero": "3", "motivo": "ficha: anim-coelho-cria"}, {"numero": "7", "motivo": "ficha: anim-coelho-cria"}],
+ "derivados": [{"numero": "0", "motivo": "ani-mae-fraca: nenhum filhote"}],
  "reacoes": [{"tipo": "decepcao", "palavra": "zero"}],
  "exemplo": {"tipo": "causa", "partes": [{"palavra": "zero", "onde": "cena", "ve": "o ninho vazio embaixo do feno", "id": "objeto.haytuft"}, {"palavra": "metade da vida", "onde": "cena", "ve": "a coelha fraca, com a barra abaixo do meio", "id": "animal.rabbit-cottontail"}, {"palavra": "nenhum filhote", "onde": "modal", "ve": "0 FILHOTES contra CRIA NORMAL: 3 A 7 FILHOTES"}]},
  "termos": []}
@@ -492,8 +494,8 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
 | transição | corte: mesma manhã da T6, vai tratar a mãe para a próxima gestação | mãos vazias, feno já devolvido |
 | duração | 4,4 s (11 palavras ÷ 2,5, com a pausa) | estimada; a voz real manda |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* na manhã ao ar livre; `som.personagem_pz_grassfoot_04_wav`* no passo na terra | passo no quadro do pé |
-| modal | B · `Q.bloco` (cel): "COMIDA QUE NÃO ACABA · PRÓXIMO: A CONSERVA QUE JÁ NASCE PODRE", âmbar, em "no próximo", até 3 s; sem ficha: o convite fica sozinho | sem botão falso de seguir |
-| fato | ani-cocho | só água no balde: o cocho com comida não aceita água (a ficha da T8 explica) |
+| modal | B · `Q.bloco` (cel): "COMIDA QUE NÃO ACABA · PRÓXIMO: A CONSERVA QUE JÁ NASCE PODRE", âmbar, em "no próximo", até 3 s; nota lateral "MÃE FRACA?", em "Segue": SEM FOME NEM SEDE A VIDA VOLTA · CAPIM DO CHÃO ELA PASTA | sem botão falso de seguir |
+| fato | ani-cocho | só água no balde: o cocho com comida não aceita água (a nota da T8 explica) |
 
 ```tomada
 {"fala": "Segue o Manual: no próximo, a conserva que já nasce podre.",
@@ -506,6 +508,7 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
  "costas": false,
  "camera": {"tipo": "medio", "excecao": null},
  "modais": [{"palavra": "no próximo", "numeros": [], "nivel": "B"}],
+ "notas": {"titulo": "MÃE FRACA?", "palavra": "Segue", "itens": [{"icone": "", "rotulo": "SEM FOME NEM SEDE", "valor": "A VIDA VOLTA", "fato": "ani-fome-vida"}, {"icone": "Item_Grasstuft", "rotulo": "CAPIM DO CHÃO", "valor": "ELA PASTA", "fato": "anim-coelho-vida"}]},
  "objetos": [{"id": "objeto.jarfoodred", "onde": "28,9; 31,2, em cima do toco"}, {"id": "objeto.bucketwood_hand_fluid", "onde": "28,3; 31,7; vai para a mão direita", "estado": "cheio de água"}, {"id": "objeto.porteira_ferro", "onde": "26; 33", "estado": "fechada nos 43 dias entre T5 e T6"}],
  "sons": [{"id": "ambientOutsideDayBirds", "causa": "manhã ao ar livre"}, {"id": "som.personagem_pz_grassfoot_04_wav", "causa": "passo na terra"}],
  "entra_de": "corte",
@@ -530,7 +533,7 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
 | transição | corte: chegou ao cocho com o balde | balde na mão, como saiu da T7 |
 | duração | 7,6 s (19 palavras ÷ 2,5, com a pausa) | estimada; a voz real manda |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* na manhã ao ar livre; `jogo:AnimalFeederAddWater`* na água caindo no cocho | som do jogo para encher cocho |
-| modal | B · `Q.bloco` (cel): "FOME OU SEDE → A MÃE PERDE VIDA", vermelho, em "fome ou sede"; "COCHO 1: ÁGUA · COCHO 2: RAÇÃO OU FENO", verde, em "cocho com água"; ficha lateral: "COCHO: ÁGUA OU COMIDA, NUNCA OS DOIS", em "outro" | explica por que são dois cochos |
+| modal | B · `Q.bloco` (cel): "FOME OU SEDE → A MÃE PERDE VIDA", vermelho, em "fome ou sede"; "COCHO 1: ÁGUA · COCHO 2: RAÇÃO OU FENO", verde, em "cocho com água"; nota lateral "NO COCHO", em "cocho": ÁGUA E COMIDA NUNCA JUNTAS · VEGETAL E FRUTA SERVEM · GRAMA CORTADA VALE POR CAPIM | a nota explica por que são dois cochos |
 | fato | ani-fome-vida, anim-coelho-vida, ani-cocho | fome ou sede acima de 0,8 tira vida; o cocho aceita ração, capim, feno, vegetais e frutas; água em cocho próprio |
 
 ```tomada
@@ -544,7 +547,7 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
  "costas": false,
  "camera": {"tipo": "segue", "excecao": null},
  "modais": [{"palavra": "fome ou sede", "numeros": [], "nivel": "B"}, {"palavra": "cocho com água", "numeros": ["1", "2"], "nivel": "B"}],
- "ficha": {"palavra": "outro", "item": "", "texto": "COCHO: ÁGUA OU COMIDA, NUNCA OS DOIS"},
+ "notas": {"titulo": "NO COCHO", "palavra": "cocho", "itens": [{"icone": "", "rotulo": "ÁGUA E COMIDA", "valor": "NUNCA JUNTAS", "fato": "ani-cocho"}, {"icone": "Item_Cabbage", "rotulo": "VEGETAL E FRUTA", "valor": "SERVEM", "fato": "anim-coelho-vida"}, {"icone": "Item_Grasstuft", "rotulo": "GRAMA CORTADA", "valor": "VALE POR CAPIM", "fato": "anim-cocho-racao"}]},
  "objetos": [{"id": "objeto.cocho_agua", "onde": "27; 25", "estado": "vazio → enchendo"}, {"id": "objeto.cocho_comida", "onde": "24; 25", "estado": "vazio → com feno"}, {"id": "objeto.bucketwood_hand_fluid", "onde": "mão direita; larga no chão, 28; 26,2", "estado": "cheio → vazio"}, {"id": "objeto.haytuft", "onde": "26,1; 26; vai para a mão e para o cocho de comida"}],
  "sons": [{"id": "ambientOutsideDayBirds", "causa": "manhã ao ar livre"}, {"id": "jogo:AnimalFeederAddWater", "causa": "água caindo no cocho"}],
  "entra_de": "corte",
@@ -557,34 +560,34 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
 | campo | decisão | motivo |
 |---|---|---|
 | fala | Deixe a área calma: barulho e zumbi estressam a mãe. | o segundo cuidado e o que quebra a calma |
-| lugar | `cenario.fazenda`*, meio do cercado, olhando para a porteira (27; 28) | o zumbi chega pelo corredor |
+| lugar | `cenario.fazenda`*, cercado, a oeste da porteira (24,4; 30,6) | a coelha foge da porteira e passa por ele |
 | luz | 9 h 06 → 9 h 09; exterior; verão; sol a leste, luz clara, sombra curta | manhã seguindo |
 | roupa | por cenário (P20), conjunto da fazenda: camisa xadrez vermelha, calça jeans, sapato marrom e chapéu de caubói marrom; sem mochila | mudou o lugar, muda o conjunto inteiro; igual de T3 a T13 |
 | mão | vazias → `objeto.huntingknife` na direita | gesto livre; a faca sai do cinto só no fim |
 | animação | `animacao.s_emotestop`, `animacao.s_walk`, `animacao.s_equip_holsterleft_1hand_out` | alerta em "calma" (P14); depois vai resolver, sacando a faca no caminho |
-| linha do tempo | 0–1,4 s: mão aberta para a câmera, "pare" (modal "CALMA"); 1,4–2,6 s: a porteira treme, o zumbi aparece do lado de fora; a fêmea dispara e se encolhe no canto (modal "BARULHO E ZUMBI"); 2,6–4 s: ele vira, anda para a porteira e saca a faca do cinto no caminho | ação contínua, do começo ao corte |
-| animais | `animal.rabbit-cottontail` corre (`animacao.rabbit_run`) de (25,4; 29) para o canto (28,4; 31,6); `zumbi.traje_farmer_m` (27; 34,4) do lado de fora: `animacao.z_walk2` → `animacao.z_fenceclaw` | o susto se vê no bicho; o zumbi está a mais de 5 m dele (P30) |
+| linha do tempo | 0–1,4 s: mão aberta para a câmera, "pare"; a coelha come capim perto da porteira; 1,4–2,6 s: a porteira treme, o zumbi aparece do lado de fora (modal "BARULHO E ZUMBI"); ela dispara para longe dele, passa ao lado do sobrevivente e se encolhe no canto; 2,6–4 s: em "zumbi", ele vira, anda para a porteira e saca a faca do cinto no caminho | ação contínua, do começo ao corte |
+| animais | `animal.rabbit-cottontail` corre (`animacao.rabbit_run`) de (27,4; 31,8), perto da porteira, para o canto (24,4; 28,8), longe do zumbi; `zumbi.traje_farmer_m` (27; 34,4) do lado de fora: `animacao.z_walk2` → `animacao.z_fenceclaw` | o susto se vê no bicho; o zumbi está a mais de 4 m dele (P30) |
 | objetos | `objeto.porteira_ferro`* (26; 33, fechada); `objeto.cocho_agua` (27; 25, cheio); `objeto.cocho_comida` (24; 25, com feno); `objeto.huntingknife` (cinto; vai para a mão direita) | porteira fechada segura o zumbi; a faca à vista prepara a T10 |
 | chão | terra batida com capim na beira da cerca | piso do mapa |
 | câmera | média (h 7), com ele, a coelha e a porteira no quadro, parada | causa e efeito no mesmo quadro |
 | transição | corte: saiu dos cochos | mão vazia depois do feno |
 | duração | 4,0 s (10 palavras ÷ 2,5, com a pausa) | estimada; a voz real manda |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* na manhã ao ar livre; `som.zumbis_zombierand1_wav`* no zumbi na porteira | o barulho é a causa do susto |
-| modal | B · `Q.bloco` (cel): "BARULHO E ZUMBI → ESTRESSE", vermelho, em "barulho"; ficha lateral: "GENTE CORRENDO POR PERTO TAMBÉM ESTRESSA", em "zumbi" | a ficha completa a lista que a voz encurta |
+| modal | B · `Q.bloco` (cel): "BARULHO E ZUMBI → ESTRESSE", vermelho, em "barulho"; nota lateral "ESTRESSE DO BICHO", em "Deixe": GENTE CORRENDO ESTRESSA · BARULHO ALTO ELE FOGE · VACA ESTRESSADA FORÇA A CERCA | a nota completa a lista que a voz encurta |
 | fato | ani-estresse-causa | barulho alto, zumbis e gente correndo por perto |
 
 ```tomada
 {"fala": "Deixe a área calma: barulho e zumbi estressam a mãe.",
  "lugar": "cenario.fazenda:meio",
  "hora": [9.1, 9.15],
- "acoes": [{"acao": "animacao.s_emotestop", "palavra": "calma", "alvo": "camera"}, {"acao": "animacao.s_walk", "palavra": "barulho", "alvo": "porteira@27,32.4"}, {"acao": "DetachItem:belt left", "palavra": "estressam", "alvo": "-", "pega": {"item": "objeto.huntingknife", "mao": "R"}}],
+ "acoes": [{"acao": "animacao.s_emotestop", "palavra": "calma", "alvo": "camera"}, {"acao": "animacao.s_walk", "palavra": "zumbi", "alvo": "porteira@27,32.4"}, {"acao": "DetachItem:belt left", "palavra": "estressam", "alvo": "-", "pega": {"item": "objeto.huntingknife", "mao": "R"}}],
  "maos_inicio": {"R": null, "L": null},
  "quem": ["S", "animal.rabbit-cottontail", "zumbi.traje_farmer_m"],
  "bicho_acao": "animal.rabbit-cottontail",
  "costas": false,
  "camera": {"tipo": "medio", "excecao": null},
  "modais": [{"palavra": "barulho", "numeros": [], "nivel": "B"}],
- "ficha": {"palavra": "zumbi", "item": "", "texto": "GENTE CORRENDO POR PERTO TAMBÉM ESTRESSA"},
+ "notas": {"titulo": "ESTRESSE DO BICHO", "palavra": "Deixe", "itens": [{"icone": "", "rotulo": "GENTE CORRENDO", "valor": "ESTRESSA", "fato": "ani-estresse-causa"}, {"icone": "", "rotulo": "BARULHO ALTO", "valor": "ELE FOGE", "fato": "ani-barulho-foge"}, {"icone": "", "rotulo": "VACA ESTRESSADA", "valor": "FORÇA A CERCA", "fato": "ani-cerca-forca"}]},
  "objetos": [{"id": "objeto.porteira_ferro", "onde": "26; 33", "estado": "fechada"}, {"id": "objeto.cocho_agua", "onde": "27; 25", "estado": "cheio"}, {"id": "objeto.cocho_comida", "onde": "24; 25", "estado": "com feno"}, {"id": "objeto.huntingknife", "onde": "cinto; vai para a mão direita"}],
  "sons": [{"id": "ambientOutsideDayBirds", "causa": "manhã ao ar livre"}, {"id": "som.zumbis_zombierand1_wav", "causa": "zumbi na porteira"}],
  "entra_de": "corte",
@@ -601,15 +604,15 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
 | roupa | por cenário (P20), conjunto da fazenda: camisa xadrez vermelha, calça jeans, sapato marrom e chapéu de caubói marrom; sem mochila | mudou o lugar, muda o conjunto inteiro; igual de T3 a T13 |
 | mão | `objeto.huntingknife` na direita; a esquerda abre a porteira | a faca da T0: poupou o coelho, serve para o zumbi |
 | animação | `animacao.s_lootmid`, `animacao.s_attackknife01_hit` | abrir e golpear, clipes do jogo |
-| linha do tempo | 0–0,8 s: abre a porteira com a esquerda e sai; a coelha em primeiro plano, encolhida e ofegante; 0,8–2 s: golpeia o zumbi do lado de fora (modal "PODE PERDER A GESTAÇÃO"); 2–2,8 s: o zumbi cai; a coelha levanta as orelhas | ação contínua, do começo ao corte |
-| animais | `animal.rabbit-cottontail` (28,4; 31,6) em primeiro plano, encolhida (`animacao.rabbit_idle2`); `zumbi.traje_farmer_m` (27; 34,8) cai (`animacao.z_death`) | a mãe é o assunto, a luta é o fundo |
+| linha do tempo | 0–0,8 s: abre a porteira com a esquerda e sai; a coelha no canto, encolhida e ofegante; 0,8–2 s: golpeia o zumbi do lado de fora (modal "PODE PERDER A GESTAÇÃO"); 2–2,8 s: o zumbi cai; a coelha levanta as orelhas | ação contínua, do começo ao corte |
+| animais | `animal.rabbit-cottontail` (24,4; 28,8), no canto onde a T9 a deixou, encolhida (`animacao.rabbit_idle2`); `zumbi.traje_farmer_m` (27; 34,8) cai (`animacao.z_death`) | a mãe paga o susto; a luta é a causa |
 | objetos | `objeto.porteira_ferro`* (26; 33, fechada; ele abre); `objeto.huntingknife` (mão direita) | uma arma só no vídeo, vista desde o 1º quadro |
 | chão | terra batida com capim na beira da cerca | piso do mapa |
-| câmera | perto e rente ao chão: mira baixa na coelha, h 5,0 (limite do jogo, V2), ângulo do jogo (V1) | o bicho e a causa juntos |
+| câmera | h 7: segue ele até o zumbi; a coelha fica no alto do quadro, à direita, e a luta embaixo | o bicho e a causa juntos |
 | transição | corte: ele chegou à porteira | faca na mão, como saiu da T9 |
 | duração | 2,8 s (7 palavras ÷ 2,5, com a pausa) | estimada; a voz real manda |
 | som | `som.zumbis_zombierand2_wav`* no zumbi golpeado | um som, na causa |
-| modal | B · `Q.bloco` (cel): "ESTRESSE ALTO → PODE PERDER A GESTAÇÃO", vermelho, em "perder"; ficha lateral: "ESTRESSE ACIMA DE 80: SORTEIO DE 1 EM 50", em "Muito estressada" | "pode": é sorteio, não certeza |
+| modal | B · `Q.bloco` (cel): "ESTRESSE ALTO → PODE PERDER A GESTAÇÃO", vermelho, em "perder"; nota lateral "RISCO DE PERDER", em "Muito": ESTRESSE ACIMA DE 80 · CADA SORTEIO 1 EM 50 | "pode": é sorteio, não certeza |
 | fato | ani-estresse-gestacao | estresse acima de 80: sorteio de 1 em 50 a cada verificação |
 
 ```tomada
@@ -621,14 +624,12 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
  "quem": ["S", "animal.rabbit-cottontail", "zumbi.traje_farmer_m"],
  "bicho_acao": "animal.rabbit-cottontail",
  "costas": false,
- "camera": {"tipo": "perto", "excecao": null},
+ "camera": {"tipo": "segue", "excecao": null},
  "modais": [{"palavra": "perder", "numeros": [], "nivel": "B"}],
- "ficha": {"palavra": "Muito estressada", "item": "", "texto": "ESTRESSE ACIMA DE 80: SORTEIO DE 1 EM 50"},
+ "notas": {"titulo": "RISCO DE PERDER", "palavra": "Muito", "itens": [{"icone": "", "rotulo": "ESTRESSE", "valor": "ACIMA DE 80", "fato": "ani-estresse-gestacao"}, {"icone": "", "rotulo": "CADA SORTEIO", "valor": "1 EM 50", "fato": "ani-estresse-gestacao"}]},
  "objetos": [{"id": "objeto.porteira_ferro", "onde": "26; 33", "estado": "fechada; ele abre"}, {"id": "objeto.huntingknife", "onde": "mão direita"}],
  "sons": [{"id": "som.zumbis_zombierand2_wav", "causa": "zumbi golpeado na porteira"}],
  "entra_de": "corte",
- "primeiro_plano": "animal.rabbit-cottontail",
- "derivados": [{"numero": "80", "motivo": "ficha: ani-estresse-gestacao"}, {"numero": "1", "motivo": "ficha: ani-estresse-gestacao (1 em 50)"}, {"numero": "50", "motivo": "ficha: ani-estresse-gestacao (1 em 50)"}],
  "exemplo": {"tipo": "causa", "partes": [{"palavra": "Muito estressada", "onde": "cena", "ve": "a coelha encolhida e ofegante", "id": "animal.rabbit-cottontail"}, {"palavra": "perder a gestação", "onde": "modal", "ve": "ESTRESSE ALTO → PODE PERDER A GESTAÇÃO"}]},
  "termos": []}
 ```
@@ -650,8 +651,8 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
 | transição | passagem: 43 dias depois, agora com a mãe forte | outra gestação, bem tratada; salto declarado na modal |
 | duração | 3,2 s (8 palavras ÷ 2,5, com a pausa) | estimada; a voz real manda |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* na manhã ao ar livre | calma de volta |
-| modal | B · `Q.bloco` (cel): "43 DIAS DEPOIS", osso, em "Nasceu"; "NÃO SEPARE: MAMA NA MÃE", verde, em "Não separe"; ficha lateral: "ELA PODE CRUZAR DE NOVO 20 DIAS DEPOIS", em "mama" | explica por que não separar |
-| fato | coe-filhote-mama, anim-coelho-cria | mama na mãe; nova cria só 20 dias depois |
+| modal | B · `Q.bloco` (cel): "43 DIAS DEPOIS", osso, em "Nasceu"; "NÃO SEPARE: MAMA NA MÃE", verde, em "Não separe"; nota lateral "NOVA CRIA SÓ APÓS", em "Nasceu": COELHA 20 DIAS · PORCA 7 DIAS · VACA 70 DIAS | explica por que não separar |
+| fato | coe-filhote-mama, anim-coelho-cria | mama na mãe; gestação de 43 dias |
 
 ```tomada
 {"fala": "Nasceu? Não separe: o filhote mama na mãe.",
@@ -664,12 +665,12 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
  "costas": false,
  "camera": {"tipo": "perto", "excecao": null},
  "modais": [{"palavra": "Nasceu", "numeros": ["43"], "nivel": "B"}, {"palavra": "Não separe", "numeros": [], "nivel": "B"}],
- "ficha": {"palavra": "mama", "item": "", "texto": "ELA PODE CRUZAR DE NOVO 20 DIAS DEPOIS"},
+ "notas": {"titulo": "NOVA CRIA SÓ APÓS", "palavra": "Nasceu", "itens": [{"icone": "Item_Rabbit", "rotulo": "COELHA", "valor": "20 DIAS", "fato": "anim-coelho-cria"}, {"icone": "", "rotulo": "PORCA", "valor": "7 DIAS", "fato": "anim-porco-cria"}, {"icone": "", "rotulo": "VACA", "valor": "70 DIAS", "fato": "anim-vaca-cria"}]},
  "objetos": [{"id": "objeto.haytuft", "onde": "30,2; 29,4 (ninho, cheio)"}, {"id": "objeto.cocho_comida", "onde": "24; 25", "estado": "com feno"}, {"id": "objeto.cocho_agua", "onde": "27; 25", "estado": "cheio"}, {"id": "objeto.plushierabbit_ground", "onde": "31,4; 30,4, encostado no abrigo"}],
  "sons": [{"id": "ambientOutsideDayBirds", "causa": "manhã ao ar livre"}],
  "entra_de": "passagem",
  "passagem": "43 dias depois, agora com a mãe forte",
- "derivados": [{"numero": "43", "motivo": "anim-coelho-cria: gestação dita na T5"}, {"numero": "20", "motivo": "ficha: anim-coelho-cria"}],
+ "derivados": [{"numero": "43", "motivo": "anim-coelho-cria: gestação dita na T5"}],
  "reacoes": [{"tipo": "alegria", "palavra": "Nasceu"}],
  "exemplo": {"tipo": "mostra", "partes": [{"palavra": "Nasceu", "onde": "cena", "ve": "o ninho cheio, no lugar do vazio", "id": "animal.kitten"}, {"palavra": "mama na mãe", "onde": "cena", "ve": "os filhotes encostados na coelha", "id": "animal.rabbit-cottontail"}]},
  "termos": []}
@@ -692,7 +693,7 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
 | transição | corte: saiu do ninho com o casal | manhã seguindo |
 | duração | 5,6 s (14 palavras ÷ 2,5, com a pausa) | estimada; a voz real manda |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* na manhã ao ar livre | ambiente limpo |
-| modal | B · `Q.bloco` (lista): "CASAL ✓ · MESMA ZONA ✓ · MÃE ALIMENTADA ✓", verde, um item por palavra: "casal", "mesma zona", "alimente"; sem ficha: o resumo não traz dado novo (D20) | lista para o print |
+| modal | B · `Q.bloco` (lista): "CASAL ✓ · MESMA ZONA ✓ · MÃE ALIMENTADA ✓", verde, um item por palavra: "casal", "mesma zona", "alimente"; nota lateral "SAIBA TAMBÉM", em "solte": BARULHO DO BICHO ATRAI ZUMBI · COELHO NÃO FORÇA CERCA · LEITE DA COELHA SÓ DO FILHOTE | lista para o print |
 | fato | ani-zona-cruza, ani-mae-fraca | já ditos em T4 e T6 |
 
 ```tomada
@@ -706,6 +707,7 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
  "costas": false,
  "camera": {"tipo": "medio", "excecao": null},
  "modais": [{"palavra": "casal", "numeros": [], "nivel": "B"}, {"palavra": "mesma zona", "numeros": [], "nivel": "B"}, {"palavra": "alimente", "numeros": [], "nivel": "B"}],
+ "notas": {"titulo": "SAIBA TAMBÉM", "palavra": "solte", "itens": [{"icone": "", "rotulo": "BARULHO DO BICHO", "valor": "ATRAI ZUMBI", "fato": "ani-barulho-atrai"}, {"icone": "", "rotulo": "COELHO", "valor": "NÃO FORÇA CERCA", "fato": "ani-cerca-forca"}, {"icone": "", "rotulo": "LEITE DA COELHA", "valor": "SÓ DO FILHOTE", "fato": "anim-ordenha"}]},
  "objetos": [{"id": "objeto.cocho_comida", "onde": "24; 25", "estado": "com feno"}, {"id": "objeto.cocho_agua", "onde": "27; 25", "estado": "cheio"}],
  "sons": [{"id": "ambientOutsideDayBirds", "causa": "manhã ao ar livre"}],
  "entra_de": "corte",
@@ -730,7 +732,7 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
 | transição | corte: levantou | mãos vazias |
 | duração | 3,2 s (8 palavras ÷ 2,5, com a pausa) | estimada; a voz real manda |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* na manhã ao ar livre | fim limpo |
-| modal | C · `Q.bloco` (lados): "PANELA", osso, em "panela"; "CRIAÇÃO", verde, em "criação"; sem ficha: a pergunta fica sozinha | duas opções para comentar |
+| modal | C · `Q.bloco` (lados): "PANELA", osso, em "panela"; "CRIAÇÃO", verde, em "criação"; nota lateral "CARNE DE COELHO", em "E o seu": FOME −30 · CALORIAS 969 · CRUA PERIGOSA | duas opções para comentar |
 | fato | nenhum: pergunta | não afirma regra do jogo |
 
 ```tomada
@@ -744,6 +746,7 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
  "costas": false,
  "camera": {"tipo": "sobe", "excecao": "fim no alto (G6)"},
  "modais": [{"palavra": "panela", "numeros": [], "nivel": "C"}, {"palavra": "criação", "numeros": [], "nivel": "C"}],
+ "notas": {"titulo": "CARNE DE COELHO", "palavra": "E o seu", "itens": [{"icone": "Item_Rabbitmeat", "rotulo": "FOME", "valor": "−30", "fato": "comida-carne-de-coelho"}, {"icone": "", "rotulo": "CALORIAS", "valor": "969", "fato": "comida-carne-de-coelho"}, {"icone": "", "rotulo": "CRUA", "valor": "PERIGOSA", "fato": "comida-carne-de-coelho"}]},
  "objetos": [{"id": "objeto.trapbox", "onde": "26,4; 31,2", "estado": "aberta e vazia, mesmo ângulo da T0"}, {"id": "objeto.cookingpotground", "onde": "28,4; 31,4", "estado": "vazia"}, {"id": "objeto.porteira_ferro", "onde": "26; 33", "estado": "fechada"}],
  "sons": [{"id": "ambientOutsideDayBirds", "causa": "manhã ao ar livre"}],
  "entra_de": "corte",

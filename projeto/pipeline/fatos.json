@@ -467,12 +467,28 @@
     "16"
    ]
   },
+  "ani-barulho-foge": {
+   "texto": "Barulho alto faz o animal correr para longe do som, e o estresse sobe conforme o alcance do barulho. Animal criado ignora som de veículo, e grito de quem ele já confia chama em vez de espantar",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar IsoAnimal.respondToSound (changeStress = alcance × 0,05; foge no sentido oposto; aceitação ≥ 40 atende ao chamado)",
+   "eps": [
+    "67"
+   ]
+  },
   "ani-carinho": {
    "texto": "Acariciar (ContextMenu_PetAnimal) reduz o estresse do animal",
    "build": "B42",
    "fonte": "itemlevel.net + slashskill B42; nome: PTBR ContextMenu_PetAnimal",
    "eps": [
     "16"
+   ]
+  },
+  "ani-cerca-forca": {
+   "texto": "Animal atacado, com estresse de 80 ou mais, ou com fome ou sede de 0,9 ou mais, passa a forçar a cerca. Coelho, galinha, rato, camundongo, veado, perua e filhotes não forçam (`canThump = false`)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar IsoAnimal.animalShouldThump + AnimalDefinitions (padrão true); lua/shared/Definitions/animal/*Definitions.lua (canThump)",
+   "eps": [
+    "67"
    ]
   },
   "ani-choca-sozinho": {
@@ -499,7 +515,7 @@
    ]
   },
   "ani-estresse": {
-   "texto": "Zumbi não ataca animal; zumbi perto, tiro, grito e correria estressam; animal estressado/faminto foge da área",
+   "texto": "Zumbi não ataca animal; zumbi perto, tiro, grito e correria estressam; animal estressado/faminto foge da área (só o que força a cerca: `ani-cerca-forca`; \"zumbi não ataca\" ainda sem confirmação no código: não usar em vídeo novo)",
    "build": "B42.22.2",
    "fonte": "pindrop.gg animals (B42.22.2) + slashskill B42",
    "eps": [
@@ -3645,6 +3661,12 @@
    "texto": "A comida passa por três estados: Fresco, Não Fresco e Podre; congelada, mostra Congelado",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): PTBR Tooltip.json Tooltip_food_Fresh, _Stale, _Rotten, _Frozen + projectzomboid.jar Food.updateAge (idade × DaysFresh / DaysTotallyRotten)",
+   "eps": []
+  },
+  "est-freezer-em-cima": {
+   "texto": "Na Geladeira Branca (appliances_refrigeration_01_0) o freezer fica na parte de cima",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/tile_definitions/newtiledefinitions.tiles.txt (appliances_refrigeration_01_0: Freezer, FreezerPosition = High)",
    "eps": []
   },
   "est-fumante": {

@@ -148,7 +148,7 @@ def fontes_da_tabela(luz, objetos):
 
 # chaves do bloco ```tomada (canal/roteiro.md §8): o bloco manda; a tabela só completa o que o bloco não traz
 CHAVES_BLOCO = ('fala', 'lugar', 'hora', 'acoes', 'sem_acao', 'maos_inicio', 'quem', 'bicho_acao', 'costas', 'camera', 'modais', 'sem_modal',
-                'objetos', 'fontes', 'ficha', 'primeiro_plano', 'passagem', 'sons', 'derivados', 'entra_de', 'transicao', 'fato', 'exemplo', 'termos', 'reacoes')
+                'objetos', 'fontes', 'ficha', 'notas', 'primeiro_plano', 'passagem', 'sons', 'derivados', 'entra_de', 'transicao', 'fato', 'exemplo', 'termos', 'reacoes')
 def com_bloco(d, js, avisos):
     for k, v in js.items():
         if k not in CHAVES_BLOCO: avisos.append(f'T{d["T"]}: chave "{k}" do bloco tomada fora de canal/roteiro.md §8 (copiada assim mesmo)')
@@ -245,6 +245,7 @@ def main(nn, refazer=False, saida=None):
     import gancho
     for i, msg in gancho.conferir(nn, [d.get('fala') or '' for d in out]): print('ERRO gancho:', f'T{i} · {msg}' if i is not None else msg)
     if gancho.vale(nn):
+        for i, msg in gancho.notas(out): print('ERRO nota:', f'T{i} · {msg}')
         for i, msg in acoes_reacoes(out, [d.get('fala') or '' for d in out]): print('ERRO ação:', f'T{i} · {msg}')
     if tem_didatica(nn):
         for i, msg in didatica(out, [d.get('fala') or '' for d in out]): print('ERRO didática:', f'T{i} · {msg}' if i is not None else msg)
