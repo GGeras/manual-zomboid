@@ -3563,6 +3563,12 @@
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): PTBR Tooltip.json Tooltip_food_Fresh, _Stale, _Rotten, _Frozen + projectzomboid.jar Food.updateAge (idade × DaysFresh / DaysTotallyRotten)",
    "eps": []
   },
+  "est-freezer-em-cima": {
+   "texto": "Na Geladeira Branca (appliances_refrigeration_01_0) o freezer fica na parte de cima",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/tile_definitions/newtiledefinitions.tiles.txt (appliances_refrigeration_01_0: Freezer, FreezerPosition = High)",
+   "eps": []
+  },
   "est-fumante": {
    "texto": "Fumante: estresse e tristeza diminuem depois de fumar; a tristeza aumenta quando fica sem fumar",
    "build": "B42.22",

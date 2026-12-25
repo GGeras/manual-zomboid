@@ -361,9 +361,19 @@ Object.defineProperty(H, 'modal', { configurable: true, get() {
   const ficha = (k, f) => { const ic = /^(Mood|Status)_/.test(f.n) ? `<div style="width:74px;margin:0 auto;padding:6px 0;background:url(./assets/moodles/_Moodles_BGsolid.png) center/contain no-repeat">${img(f.n, 62)}</div>` : img(f.n, 62);
     const id = caixa(k, `${ic}<div style="margin-top:6px">${cabe(f.lab)}</div>${f.val ? `<div style="margin-top:6px;font:900 ${f.nota ? 34 : 30}px/1 Inter,sans-serif;color:${f.cor}">${cabe(f.val)}</div>` : ''}${(f.nota || []).map((t, i) => `<div style="margin-top:${i ? 4 : 8}px;font:800 28px/1.1 var(--mono)">${cabe(t)}</div>`).join('')}`,   // nota: linhas curtas com o dado extra da tomada (Bruno, 25/12)
       f.at, `left:40px;top:560px;width:260px;padding:10px 6px 12px;border-color:${f.cor}`); document.getElementById(id).dataset.tela = 'ficha'; if (fichas[k]) esconde(fichas[k], f.at); fichas[k] = id; if (f.ate != null) esconde(id, f.ate); return id; };
+  // NOTAS LATERAIS (Bruno 25/12, EP66: "modais laterais com mais dicas/dados de cada take"): título + 2 a 4 linhas (ícone · rótulo · valor) na zona da
+  // ficha; completa a fala com dado validado que a voz não diz, nunca repete a modal de baixo. Uma por tomada, no lugar da ficha/receita.
+  //   notas(k, { titulo: 'PODRE EM', cor: A, itens: [[ícone, 'FRANGO', '4 DIAS', cor, at?]], at, ate })
+  const notas = (k, n) => { (window.__NOTAS ||= []).push(k);   // T16: o portão da casa confere uma por tomada
+    const cor = n.cor || A, ps = n.itens.map(() => nid('mn'));
+    const id = caixa(k, `<div style="padding:0 0 6px;font:800 28px/1 var(--mono);color:${cor}">${cabe(n.titulo)}</div>` + n.itens.map(([ic, lab, val, c], i) =>
+      `<div id="${ps[i]}" style="display:grid;grid-template-columns:44px 1fr;column-gap:7px;align-items:center;padding:7px 0;border-top:2px solid rgba(239,229,207,.18)">${!ic ? '<i></i>' : /^(Mood|Status)_/.test(ic) ? `<div style="width:44px;padding:3px 0;background:url(./assets/moodles/_Moodles_BGsolid.png) center/contain no-repeat">${img(ic, 38)}</div>` : img(ic, 44)}<div style="min-width:0;text-align:left">` +
+      (lab ? `<div style="font:800 28px/1 var(--mono);color:${B}">${cabe(lab)}</div>` : '') + (val ? `<div style="margin-top:${lab ? 5 : 0}px;font:900 30px/1 Inter,sans-serif;color:${c || cor}">${cabe(val)}</div>` : '') + '</div></div>').join(''),
+      n.at, `left:40px;top:560px;width:260px;padding:10px 8px 6px;border-color:${cor}`); document.getElementById(id).dataset.tela = 'ficha';
+    ps.forEach((p, i) => { const a = n.itens[i][4] ?? n.at + 5 + i * 7; M.kf('#' + p, 'opacity', [[a, 0], [a + 7, 1, 'softLand']]); }); if (n.ate != null) esconde(id, n.ate); return id; };
   // traço do personagem com os pontos ao lado (Bruno 24/12, T22): −N vermelho = custa, +N verde = devolve. Uso: { frase: Q.traco('trait_herbalist', 'HERBALISTA', -4), at }
   const traco = (n, nome, pts, un = 'PONTOS') => `<div style="display:flex;align-items:center;gap:14px">${n ? img(n, 50) : ''}<div style="color:${B}">${nome}</div><div style="color:${pts < 0 ? R : V}">${pts < 0 ? '−' : '+'}${Math.abs(pts)}${un ? ' ' + un : ''}</div></div>`;
-  const Q = { traco, V, A, R, B, ICO, receita, ficha, TOPO, FUNDO, fr, img, caixa, conta, card, sinal, fila, linha, dias, bloco, num, selo, esconde, tituloAlto,
+  const Q = { traco, V, A, R, B, ICO, receita, ficha, notas, TOPO, FUNDO, fr, img, caixa, conta, card, sinal, fila, linha, dias, bloco, num, selo, esconde, tituloAlto,
     NAO: MARCA('M11 11L35 35M35 11L11 35', R), SIM: MARCA('M8 24L19 35L38 11', V), nid: () => nid('mn') };
   Object.defineProperty(H, 'modal', { value: Q }); return Q; } });
 let flushModal = null, extrasFeito = false;   // H.modal (21/12): as entradas do kit viram tween depois do extras, quando a saída de cada peça já é conhecida
