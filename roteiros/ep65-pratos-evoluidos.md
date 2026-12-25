@@ -2,7 +2,7 @@
 ep: 65
 tema: Pratos que você monta (sopa, ensopado, salada)
 responsavel: bruno
-status: validado
+status: aprovado
 nicho: Interior da casa
 build: B42.22
 fatos: [prato-repetido, ted-tri-limiar, cozinha-panela, cozinha-ensopado-aceita, prato-menu, prato-variedade, prato-limite-nivel, prato-xp, tri-acoes-lentas, prato-cozido-fome, prato-maximos, cozinha-fogo-sem-luz, prato-tempero, leit-humor-ranking, cozinha-nivel-nutricao, prato-queimado-humor]
@@ -19,7 +19,7 @@ tomadas: aprovadas 24/12 (revisor)
 **Gancho:** "Seis latas de milho no ensopado. Você comeu tudo e ficou mais triste. Por quê?"
 **Virada (capa):** PARE NO / 3º INGREDIENTE
 **Regra prática:** varie os ingredientes e, com Culinária zero, pare no terceiro.
-**Duração (voz provisória):** 184 palavras, cerca de 72 s com as pausas.
+**Duração (voz real, ElevenLabs):** 184 palavras, cerca de 75 s com as pausas.
 
 **O que mudou da v1 (24/12):** o Sal saiu inteiro (era dica extra; foi para "Ideias"); a T6 virou duas falas (T6 e T7); entrou o caminho do menu (Criar Ensopado) e o porquê de o limite passar (cozinhar treina a Culinária); a luta na rua saiu e o vídeo fica na cozinha; o fogão agora é a lenha, que combina com o lampião; o nível A da virada é a T7. Versão anterior: `versoes/ep65-pratos-evoluidos-roteiro-v1.md`.
 
@@ -41,7 +41,7 @@ tomadas: aprovadas 24/12 (revisor)
 - Triste deixa as ações com barra mais lentas (`tri-acoes-lentas`).
 
 ## Curva de retenção
-Segundos medidos na voz provisória, com a abertura "Noite na mata" em 0–2 s.
+Segundos medidos na voz real, com a abertura "Noite na mata" em 0–2 s.
 
 | s | o que prende |
 |---|---|
@@ -106,7 +106,7 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | chão | piso de cozinha do mapa | o do mapa |
 | câmera | abre do alto na cozinha inteira e desce até ele na mesa | tipo diferente da tomada anterior |
 | transição | corte: da abertura para a cozinha | troca com motivo |
-| duração | 6,1 s | medida na voz provisória |
+| duração | 6,4 s | medida na voz provisória |
 | som | `som.itens_e_comida_pz_eating_wav`* ele mastiga o ensopado; `som.ambiente_e_clima_campfire_wav`* a lenha estala no Fogão Antigo | som só com causa |
 | modal | A · `Q.bloco` ENSOPADO DE MILHO: contador 0 → 6 MILHOS em "Seis" · TRISTE com o ícone do jogo em "triste" (vermelho) · ficha lateral: COMIDA COZIDA: MATA +30% DE FOME (`prato-cozido-fome`) | cada peça entra na sua palavra |
 | fato | `prato-repetido`, `ted-tri-limiar` | 6 iguais: +25 de tristeza (teto); Triste acima de 20 |
@@ -148,7 +148,7 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | chão | piso de cozinha do mapa | o do mapa |
 | câmera | perto, de perfil: mãos, faca e a fartura na bancada | tipo diferente da tomada anterior |
 | transição | corte: muda de lugar: da mesa para a bancada | troca com motivo |
-| duração | 5,6 s | medida na voz provisória |
+| duração | 6,0 s | medida na voz provisória |
 | som | `som.itens_e_comida_pz_foodslicing_wav`* cada corte da faca | som só com causa |
 | modal | B · `Q.bloco` ENSOPADO: O QUE ENTRA: ícones CARNE, LEGUME, PEIXE e OVO, um por palavra · contador ATÉ 6 a partir de "panela", fecha em "seis" · ficha lateral: QUANTOS CABEM: SOPA 6, SALADA 6, SANDUÍCHE 4 (`prato-maximos`) | cada peça entra na sua palavra |
 | fato | `cozinha-panela` | Stew: MaxItems 6 |
@@ -190,7 +190,7 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | chão | piso de cozinha do mapa | o do mapa |
 | câmera | do alto, de 3/4: pia, torneira e panela no quadro, janela atrás | tipo diferente da tomada anterior |
 | transição | corte: muda de lugar: da bancada para a pia | troca com motivo |
-| duração | 7,7 s | medida na voz provisória |
+| duração | 7,5 s | medida na voz provisória |
 | som | `som.itens_e_comida_pz_getwater_wav`* a água cai na panela | som só com causa |
 | modal | B · `Q.bloco` ENSOPADO: COMO COMEÇAR: frase PRIMEIRO, PANELA COM ÁGUA em "panela" → BOTÃO DIREITO: CRIAR ENSOPADO em "botão" → LEVE AO FOGO em "Depois" (texto do menu do jogo; sem réplica da tela: não há print) · ficha lateral: SEM ENERGIA? USE FOGO: FOGUEIRA, LAREIRA, CHURRASQUEIRA (`cozinha-fogo-sem-luz`) | cada peça entra na sua palavra |
 | fato | `prato-menu`, `cozinha-panela` | sem conta |
@@ -231,7 +231,7 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | chão | piso de cozinha do mapa | o do mapa |
 | câmera | perto, de perfil: lata, mão e boca da panela | tipo diferente da tomada anterior |
 | transição | corte: muda de lugar e de hora: a panela já ferve no fogão | troca com motivo |
-| duração | 4,8 s | medida na voz provisória |
+| duração | 5,3 s | medida na voz provisória |
 | som | `som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg`* o ingrediente cai na panela; `som.jogo_b42_player_cooking_boiling_ogg`* o ensopado ferve no fogão | som só com causa |
 | modal | B · `Q.bloco` INGREDIENTE DIFERENTE: CARNE, LEGUME e LATA em "cada" → CADA UM −5 em "diferente" (verde) · ficha lateral: TEMPERO: NÃO OCUPA LUGAR NOS SEIS, 1 DE CADA TIPO (`prato-tempero`) | cada peça entra na sua palavra |
 | fato | `prato-variedade` | −5 por ingrediente novo |
@@ -272,7 +272,7 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | chão | piso de cozinha do mapa | o do mapa |
 | câmera | médio: ele, a panela e o milho que falta na bancada | tipo diferente da tomada anterior |
 | transição | corte: mesmo fogão, outro ingrediente: muda o enquadramento | troca com motivo |
-| duração | 6,4 s | medida na voz provisória |
+| duração | 6,7 s | medida na voz provisória |
 | som | `som.jogo_b42_player_cooking_add_item_in_recipe_02_ogg`* o ingrediente cai na panela; `som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg`* o ingrediente cai na panela; `som.jogo_b42_player_cooking_boiling_ogg`* o ensopado ferve no fogão | som só com causa |
 | modal | B · `Q.bloco` MILHO REPETIDO: SEGUNDO · NÃO MUDA (osso) em "segundo" · TERCEIRO · PÕE TRISTEZA (vermelho) em "terceiro" · ficha lateral: MILHO FRESCO: É OUTRO, CONTA COMO DIFERENTE DA LATA (`prato-repetido`) | cada peça entra na sua palavra |
 | fato | `prato-repetido` | 2º igual: 0; 3º: +5; 4º: +10 ou mais |
@@ -315,7 +315,7 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | chão | piso de cozinha do mapa | o do mapa |
 | câmera | do alto: ele e as seis latas na mesa | tipo diferente da tomada anterior |
 | transição | corte: muda de lugar: do fogão para a mesa do gancho | troca com motivo |
-| duração | 8,1 s | medida na voz provisória |
+| duração | 8,6 s | medida na voz provisória |
 | som | `som.ambiente_e_clima_campfire_wav`* a lenha estala no Fogão Antigo; `som.jogo_b42_player_cooking_boiling_ogg`* o ensopado ferve no fogão | som só com causa |
 | modal | B · `Q.bloco` ENSOPADO DE MILHO: contador TRISTEZA 0 → 25 em "vinte e cinco" (vermelho) · ícone TRISTE com ACIMA DE 20 em "Triste" → SUAS AÇÕES MAIS LENTAS em "suas" · ficha lateral: TRISTE? LEIA: −40 DE TRISTEZA AO TERMINAR UM LIVRO (`leit-humor-ranking`) | cada peça entra na sua palavra |
 | fato | `prato-repetido`, `ted-tri-limiar`, `tri-acoes-lentas` | −5, −5, 0, +15, 25, 25: para em +25; Triste acima de 20 |
@@ -358,9 +358,9 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | chão | piso de cozinha do mapa | o do mapa |
 | câmera | médio: ele de lado para a estante e depois de frente | tipo diferente da tomada anterior |
 | transição | corte: muda de lugar: da mesa para a estante | troca com motivo |
-| duração | 6,3 s | medida na voz provisória |
+| duração | 6,8 s | medida na voz provisória |
 | som | `som.ambiente_e_clima_campfire_wav`* a lenha estala no Fogão Antigo | som só com causa |
-| modal | B · `Q.bloco` SUA HABILIDADE: CULINÁRIA · NÍVEL 0 em "zero" · A HABILIDADE DE COZINHAR em "Ela" · ficha lateral: NÍVEL MAIOR GASTA MENOS: 3% POR NÍVEL DO INGREDIENTE (`cozinha-nivel-nutricao`) | cada peça entra na sua palavra |
+| modal | B · `Q.bloco` SUA HABILIDADE: SEIS DIFERENTES · NEM SEMPRE em "Não" · CULINÁRIA · NÍVEL 0 em "zero" · A HABILIDADE DE COZINHAR em "Ela" · ficha lateral: NÍVEL MAIOR GASTA MENOS: 3% POR NÍVEL DO INGREDIENTE (`cozinha-nivel-nutricao`) | cada peça entra na sua palavra |
 | fato | `prato-limite-nivel` | Culinária 0: do 4º em diante há penalidade mesmo sem repetir |
 | linha do tempo | 0–2 s: a mão corre até as latas variadas; 2–3 s: recua; 3–5 s: faz que não, de frente | a ação acompanha a fala |
 
@@ -400,7 +400,7 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | chão | piso de cozinha do mapa | o do mapa |
 | câmera | perto, de cima para a panela | tipo diferente da tomada anterior |
 | transição | corte: muda de lugar: da estante para o fogão | troca com motivo |
-| duração | 5,6 s | medida na voz provisória |
+| duração | 5,8 s | medida na voz provisória |
 | som | `som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg`* o ingrediente cai na panela; `som.jogo_b42_player_cooking_boiling_ogg`* o ensopado ferve no fogão | som só com causa |
 | modal | A · `Q.bloco` COM CULINÁRIA 0: QUARTO · NÃO AJUDA (osso) em "quarto" · QUINTO · PIORA (vermelho-tomate) em "quinto" · ficha lateral: TRISTEZA: COM 3 −15, COM 4 −15, COM 5 −10, COM 6 0 (`prato-limite-nivel`) | cada peça entra na sua palavra |
 | fato | `prato-limite-nivel` | 1 a 6 diferentes: −5, −10, −15, −15, −10, 0 |
@@ -442,7 +442,7 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | chão | piso de cozinha do mapa | o do mapa |
 | câmera | médio: ele e os três ingredientes; aproxima até "pare" | tipo diferente da tomada anterior |
 | transição | corte: muda de lugar: do fogão para a bancada | troca com motivo |
-| duração | 5,7 s | medida na voz provisória |
+| duração | 5,9 s | medida na voz provisória |
 | som | `som.ambiente_e_clima_campfire_wav`* a lenha estala no Fogão Antigo | som só com causa |
 | modal | B · `Q.bloco` CULINÁRIA 0: SÓ 3: CARNE em "ponha", LEGUME em "três", LATA em "diferentes" → TRISTEZA −15 em "isso" (verde) · ficha lateral: NÃO QUEIME: +20 DE TRISTEZA E SÓ MATA 1/3 DA FOME (`prato-queimado-humor`) | cada peça entra na sua palavra |
 | fato | `prato-limite-nivel` | 3 × −5 = −15 |
@@ -484,7 +484,7 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | chão | piso de cozinha do mapa | o do mapa |
 | câmera | do alto: ele no fogão, a fila de latas usadas e a cozinha em volta | tipo diferente da tomada anterior |
 | transição | corte: passagem de tempo: o ensopado já encheu | troca com motivo |
-| duração | 6,4 s | medida na voz provisória |
+| duração | 6,8 s | medida na voz provisória |
 | som | `som.jogo_b42_player_cooking_add_item_in_recipe_02_ogg`* o ingrediente cai na panela; `som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg`* o ingrediente cai na panela; `som.jogo_b42_player_cooking_boiling_ogg`* o ensopado ferve no fogão | som só com causa |
 | modal | B · `Q.bloco` TREINO DE CULINÁRIA: CADA INGREDIENTE CONTA em "treina" · contador até NÍVEL 3 em "três" · SEIS TIRAM 30 de tristeza em "tiram" (verde) · ficha lateral: CUBO DE CALDO: −6 DE TRISTEZA NO ENSOPADO (`prato-tempero`) | cada peça entra na sua palavra |
 | fato | `prato-xp`, `prato-limite-nivel` | nível 3 em diante: 6 × −5 = −30 |
@@ -526,7 +526,7 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | chão | piso de cozinha do mapa | o do mapa |
 | câmera | perto: a tigela, as três latas e ele | tipo diferente da tomada anterior |
 | transição | corte: passagem de tempo: já serviu, e a mesa tem o prato | troca com motivo |
-| duração | 5,2 s | medida na voz provisória |
+| duração | 5,6 s | medida na voz provisória |
 | som | `som.ambiente_e_clima_campfire_wav`* a lenha estala no Fogão Antigo | som só com causa |
 | modal | B · `Q.bloco` ENSOPADO (lista): VARIE em "varie" · CULINÁRIA 0: PARE NO TERCEIRO em "com Culinária" · ficha lateral: A REGRA VALE NA SOPA, NA SALADA, NO SANDUÍCHE (`prato-variedade`, `prato-repetido`) | cada peça entra na sua palavra |
 | fato | `prato-variedade`, `prato-limite-nivel` | sem conta nova |
@@ -567,7 +567,7 @@ Só `Q.bloco`, com cada peça na palavra da voz. Nível A em T0 e T7; o resto é
 | chão | piso de cozinha do mapa | o do mapa |
 | câmera | sobe dele até a cozinha inteira e segura | tipo diferente da tomada anterior |
 | transição | mistura: mesma pose e mesmo lugar: a câmera continua | troca com motivo |
-| duração | 3,8 s | medida na voz provisória |
+| duração | 3,6 s | medida na voz provisória |
 | som | `som.ambiente_e_clima_campfire_wav`* a lenha estala no Fogão Antigo | som só com causa |
 | modal | C · `Q.bloco` O QUE VAI NO SEU?: cinco ícones de ingrediente a partir de "vai" (bife, brócolis, cogumelo, camundongo morto, queijo), sem comentar · ficha lateral: TAMBÉM ENTRA: LINGUIÇA, BATATA, REPOLHO (`cozinha-ensopado-aceita`) | cada peça entra na sua palavra |
 | fato | `cozinha-ensopado-aceita` | nenhum: pergunta |

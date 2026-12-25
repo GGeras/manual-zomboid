@@ -26,17 +26,17 @@
  ],
  "pausas": [
   1.2,
-  0.8,
+  0.9,
   1.2,
   0.8,
   0.6,
   1.2,
-  0.8,
+  0.87,
   0.84,
-  0.8,
+  0.9,
   1.2,
   0.8,
-  0.8
+  0.64
  ],
  "fatos": [
   "prato-repetido",
@@ -93,14 +93,14 @@
  },
  "aceitos": [
   [
-   49.0,
-   49.3,
+   50.9,
+   51.5,
    "ESCALA FORA DO JOGO: personagem",
    "o portão mede a malha inteira: nesse quadro a mão ainda está erguida com a lata, acima da cabeça; o corpo não mudou de tamanho"
   ],
   [
-   7,
-   8.2,
+   7.4,
+   8.6,
    "EXPRESSÃO CURTA: duvida na T0",
    "a pergunta \"Por quê?\" fecha a fala: a expressão entra na palavra e fica até o corte; a pausa já está no máximo de 1,2 s"
   ],
@@ -111,32 +111,32 @@
    "é a panela de que ele bebe (s_idledrinkcookingpot, clipe do próprio jogo): sobe à boca por instantes, como no jogo"
   ],
   [
-   40,
-   43.5,
+   42.1,
+   45.6,
    "NÃO OLHA O ASSUNTO: T6",
    "curvado para a estante, a cabeça fica quase em cima da lata: o ângulo medido no chão não vale; no quadro ele olha para a lata que toca"
   ],
   [
-   13.5,
-   21.6,
+   14,
+   22.4,
    "TANGENTE NA CABEÇA: borda de fixtures_sinks",
    "ele está diante da pia em que enche a panela: é o objeto da ação"
   ],
   [
-   21,
-   70.2,
+   21.6,
+   73.6,
    "PISCA: location_restaurant_pizzawhirled",
    "é o vapor da panela passando na frente da parede"
   ],
   [
-   40,
-   48.5,
+   42.1,
+   49.4,
    "TANGENTE NA CABEÇA: borda de canclosed",
    "são as latas da estante em que ele mexe: é o assunto da tomada"
   ],
   [
-   8,
-   66.5,
+   8.3,
+   68.0,
    "TANGENTE NA CABEÇA: borda de location_restaurant_pizzawhirled",
    "emenda da parede com a bancada ou o fogão em que ele trabalha: curvado sobre o tampo, a cabeça passa por ela em qualquer posição"
   ],
@@ -147,64 +147,46 @@
    "a quina da mesa em que ele pousa a panela: 1 de 60 raios, por 0,2 s"
   ],
   [
-   8,
-   13.7,
+   8.3,
+   14.6,
    "MÃO NO ROSTO: T1",
    "debruçado sobre o repolho que corta, como no clipe do jogo: as mãos trabalham abaixo do queixo, sem encostar nem cobrir o rosto"
   ],
   [
-   8,
-   21.6,
+   8.3,
+   22.4,
    "OBJETO AFUNDANDO: cookingpotground",
    "a panela está dentro da cuba: a pia do jogo desenha a cuba funda, e o móvel 3D tem a caixa cheia"
   ],
   [
-   13.5,
-   21.6,
+   14,
+   22.4,
    "TANGENTE NA CABEÇA: borda de appliances_cooking",
    "o fogão fica encostado na pia em que ele enche a panela: vizinho fixo do lugar da ação"
   ],
   [
-   24.5,
-   25,
+   25.3,
+   25.8,
    "MÃO NO ROSTO: T3 item",
    "por menos de 0,2 s, na volta da panela, a tampa aberta da lata passa a 22-23 cm do centro da cabeça: não encosta nem cobre o rosto"
   ],
   [
-   49.6,
-   49.9,
+   51.6,
+   52.1,
    "MÃO NO ROSTO: T7 item",
    "por menos de 0,2 s, na volta da panela, a tampa aberta da lata passa a 22-23 cm do centro da cabeça: não encosta nem cobre o rosto"
   ],
   [
-   60.5,
-   60.9,
+   62.9,
+   63.6,
    "MÃO NO ROSTO: T9 item",
    "por menos de 0,2 s, na volta da panela, a tampa aberta da lata passa a 22-23 cm do centro da cabeça: não encosta nem cobre o rosto"
   ],
   [
-   63,
-   63.4,
+   65.7,
+   66.4,
    "MÃO NO ROSTO: T9 item",
    "por menos de 0,2 s, na volta da panela, a tampa aberta da lata passa a 22-23 cm do centro da cabeça: não encosta nem cobre o rosto"
-  ],
-  [
-   47.5,
-   47.7,
-   "MÃO NO ROSTO: T7 item",
-   "por até 0,2 s, na subida para a panela, a tampa aberta da lata passa a 21-23 cm do centro da cabeça na tela: não encosta nem cobre o rosto"
-  ],
-  [
-   58.4,
-   58.6,
-   "MÃO NO ROSTO: T9 item",
-   "por até 0,2 s, na subida para a panela, a tampa aberta da lata passa a 21-23 cm do centro da cabeça na tela: não encosta nem cobre o rosto"
-  ],
-  [
-   60.95,
-   61.2,
-   "MÃO NO ROSTO: T9 item",
-   "por até 0,2 s, na subida para a panela, a tampa aberta da lata passa a 21-23 cm do centro da cabeça na tela: não encosta nem cobre o rosto"
   ],
   [
    2,
