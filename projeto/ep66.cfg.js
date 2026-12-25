@@ -108,7 +108,7 @@ window.EP = {
     // T9 (B): o que fazer
     b(9, { n: C, titulo: 'CARNE NO FREEZER', cor: V, at: na(9, 'energia') }, [{ cel: [{ n: LZ, lab: 'SEM ENERGIA', cor: R, at: na(9, 'energia') }, seta(V, na(9, 'coma')), { n: C, lab: 'CARNE DO FREEZER', val: 'COMA PRIMEIRO', cor: V, borda: V, at: na(9, 'coma') }], max: 340 }]);
     // T10 (B): 280 dias
-    b(10, { n: BT, titulo: 'BATATA FORA DA GELADEIRA', cor: V, at: na(10, 'batata') }, [{ cel: [{ n: BT, lab: 'BATATA', cor: V, at: na(10, 'geladeira') }, seta(V, na(10, 'duzentos')), { n: 'Item_AlarmClock', lab: 'SÓ APODRECE EM', val: '280 DIAS', de: 240, ate: 280, fmt: v => Math.round(v) + ' DIAS', fr: 10, cor: V, borda: V, at: na(10, 'duzentos') }], max: 420 }]);
+    b(10, { n: BT, titulo: 'BATATA FORA DA GELADEIRA', cor: V, at: na(10, 'batata') }, [{ cel: [{ n: BT, lab: 'BATATA', cor: V, at: na(10, 'geladeira') }, seta(V, na(10, 'duzentos')), { n: 'Item_AlarmClock', lab: 'SÓ APODRECE EM', val: '280 DIAS', de: 0, ate: 280, fmt: v => Math.round(v) + ' DIAS', fr: 8, cor: V, borda: V, at: na(10, 'duzentos') }], max: 420 }]);
     // T11 (B): a regra
     b(11, { n: LZ, titulo: 'ANTES DO FIM DA ENERGIA', cor: V, at: na(11, 'congele') }, [{ lista: [{ n: C, txt: 'CONGELE CARNE FRESCA', ok: true, at: na(11, 'congele') }, { n: BT, txt: 'GUARDE BATATA', ok: true, at: na(11, 'guarde') }] }]);
     // T12 (C): a pergunta
