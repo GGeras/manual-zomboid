@@ -2,7 +2,7 @@
 ep: longo-comida
 tema: O caminho da comida (vídeo longo 16:9)
 responsavel: bruno
-status: rascunho
+status: final
 nicho: Horta e plantio
 build: B42.22
 fatos: [sem-proprio, sem-inteiro, sem-uma, agr-mes-batata, bat-meses, agr-fora-do-mes, bat-agua, agr-chuva, agr-mato-dobro, bat-colheita, agr-mes-ruim-mata, sem-direto, sem-pacote, rep-meses, rep-agua, rep-colheita, sem-paga, sem-apodrece, agr-inverno, comp-podre, comp-tempo, comp-receita, comp-minhoca, comp-planta, pesca-equipamento, pesca-minhoca, pesca-hora-clima, pesca-perto, pesca-chance, pesca-linha, arm-receitas, arm-presas, arm-isca-certa, arm-isca-dura, arm-longe, arm-distancia, arm-isca-some, cog-veneno-chance, cog-nome, cog-herbalista-fontes, cog-tracos-pontos, cog-prato-caveira, anim-cercado-lento, anim-porco-cria, anim-ordenha, aba-tempo, aba-tempo-metade, aba-gancho-fator, aba-chao-menos, aba-faca, cons-receita, cons-abrir, cons-cozido, cons-geladeira, cons-vegetais, cons-sem-fogo, cons-quantidade, cons-aprender, est-congela, cozinha-carne-crua, cozinha-fogo-sem-luz, fogo-fogueira, prato-cozido-fome, cozinha-queimada, prato-queimado-humor, cozinha-panela, prato-variedade, prato-repetido, prato-tempero, cozinha-agua, agua-ferver-recipiente, fome-podre-chance, aba-gancho-receita, aba-nivel-corte, ani-produto, ani-ovo-dia, ani-ovo, ani-fecunda-14, ani-choca-sozinho, ani-ovo-frio, ani-cocho, ani-agua-botao-direito, cocho-podre, ani-fome, cog-cozinhar, cog-fruto-veneno, cog-tipos-iguais, arm-quebra, arm-vivo, arm-barulho, arm-lugar, arm-horario, arm-aprender, pesca-nivel-peso, pesca-margem, pesca-temperatura, pesca-lancar, pesca-tensao-linha, comp-retirar, adubo-dose, agr-mes-tomate, agr-agua-tomate-cenoura, agr-mes-repolho-cenoura, agr-inicio-julho, agr-mes-rabanete]
@@ -16,17 +16,19 @@ Vídeo longo **novo**, não é compilação dos Shorts: reaproveita só fatos, k
 ## Como montar
 ```
 cd projeto
-python longo-voz.py      # voz provisória (Qwen/Tygas, local) + longo-comida.voz.json (tempo de cada palavra e volume, sem IA)
+python longo-voz.py      # voz PROVISÓRIA (Qwen/Tygas, local); só para rascunho: não rodar depois do final (sobrescreve a voz real)
+python longo-voz-real.py # voz FINAL: corta audio/longo/capNN.mp3 nas falas, grava n900.mp3, tempos e palavras (sem crédito)
 python longo-som.py      # trilha, música e sons do jogo, legenda .srt
 node pipeline/colisoes.mjs longo-comida.html   # portão: personagem, item na mão e câmera sem atravessar nada
-python pipeline/render_par.py longo-comida.html out/longo/video.mp4 --audio out/longo/trilha.wav --tudo   # --tudo se mudou luz ou shader
+PZ_NVENC=1 python pipeline/render_par.py longo-comida.html out/longo/video.mp4 --audio out/longo/trilha.wav --fps 60 --crf 24   # final a 60 fps; --tudo se mudou luz ou shader
 ```
 Tomadas (uma por fala) em `projeto/longo-comida.js`; falas em `projeto/audio/ns900.json`. Modais (geometria fixa, palavra acesa quando a voz diz) em `projeto/longo-modal.js`.
 Mundo 3D em `longo-mundo.js` (mapas da Sandbox), luz, água, céu e acabamento em `longo-look.js`, texturas em `longo-tex.js`, roupa, rotina e câmera em `longo-dir.js`.
 
 ## Para publicar no YouTube
 - Pôr na descrição o link do jogo (https://projectzomboid.com), pedido pelos termos de vídeo da The Indie Stone.
-- Voz do rascunho é a provisória; a voz real (ElevenLabs) só com SIM no chat.
+- Final (25/12, pedido do Bruno): voz do ElevenLabs (Tygas, Eleven v4) em `projeto/audio/longo/`; regerar só com SIM no chat. Os revisores e o `revisar.py`, feitos para os Shorts, não rodaram.
+- Capa e textos do post: `projeto/capas/longo-comida/`.
 
 ## 0. Abertura
 

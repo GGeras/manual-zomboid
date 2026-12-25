@@ -13,6 +13,8 @@ import { criaElenco, criaDiretor, atuar, roupaDe, viveBichos } from './longo-dir
 
 const { clamp, lerp, face } = U, sm = t => { t = clamp(t); return t * t * (3 - 2 * t); };
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
+// FPS = quadros de animação por segundo (os clipes do jogo e o __CUTS são a 30). O render pode ser a 60: o quadro de animação é fracionário (t * FPS),
+// os clipes interpolam e tudo anda em todo quadro do vídeo, na mesma velocidade.
 const FPS = 30, ler = u => fetch(u).then(r => r.json());
 
 const TEMPOS = await ler('./longo-comida.tempos.json'), FALAS = await ler('./audio/ns900.json'), CAPS = await ler('./longo-comida.caps.json');
@@ -354,7 +356,7 @@ const icone = n => { if (!ICONES.has(n)) console.error('longo: sem ícone', n); 
 const CAP_IC = ['Item_Cabbage', 'Item_Potato', 'Item_Compost', 'Item_FishingRod', 'Item_TrapBox', 'Item_MushroomButton', 'Item_Egg', 'Item_HuntingKnife', 'Item_Pot', 'Item_GlassJar', 'Item_Cabbage'].map(icone);
 // a voz medida (longo-palavras.py): a dica entra na palavra que a narração diz e a modal reage ao volume da fala
 const VOZ = await ler('./longo-comida.voz.json');
-const voz = t => (VOZ.env[Math.max(0, Math.round(t * VOZ.fps))] || 0) / 99;
+const voz = t => { const x = Math.max(0, t * VOZ.fps), i = Math.floor(x); return lerp(VOZ.env[i] || 0, VOZ.env[i + 1] || 0, x - i) / 99; };   // interpolado: a 60 fps a modal não repete o quadro
 const QUANDO = [], QUANDO_G = [], notas = [];
 TOM.forEach((t, k) => { const dur = durDe(k), fala = VOZ.palavras[k]; let antes = -1;
   QUANDO[k] = (t.n || []).map(([ic, r, v, cor, m, barra]) => {
@@ -508,7 +510,7 @@ const VOLTA = [['horta', 25, 25, 15, 30, 32], ['floresta', 21.2, 25.2, 4.6, 36, 
 const alturaCab = c => /lootlow|sit/.test(c) ? .95 : /lootmid|dig|water|making/.test(c) ? 1.3 : 1.52;
 let desloca = 0;
 function cenario(k, s, t) {
-  const tm = TOM[k], dur = durDe(k), u = clamp(s / dur), f = Math.round(t * FPS);
+  const tm = TOM[k], dur = durDe(k), u = clamp(s / dur), f = t * FPS;   // sem arredondar (60 fps)
   const fundo = tm.folha === 'ciclo' ? VOLTA[tm.passo] : null, l = fundo ? fundo[0] : tm.l, m = L[l];
   frame(f); S.g.visible = false; MUNDO.uT.value = t; MUNDO.uVento.value = tm.rain ? 2.4 : 1;
   for (const [n, x] of Object.entries(L)) x.G.visible = n === l;
