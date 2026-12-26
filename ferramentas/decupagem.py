@@ -247,6 +247,10 @@ def main(nn, refazer=False, saida=None):
     if gancho.vale(nn):
         for i, msg in gancho.notas(out): print('ERRO nota:', f'T{i} · {msg}')
         for i, msg in acoes_reacoes(out, [d.get('fala') or '' for d in out]): print('ERRO ação:', f'T{i} · {msg}')
+    import armadilhas
+    ae, aa = armadilhas.conferir(nn)
+    for msg in aa: print('AVISO armadilha:', msg)
+    for msg in ae: print('ERRO armadilha:', msg)
     if tem_didatica(nn):
         for i, msg in didatica(out, [d.get('fala') or '' for d in out]): print('ERRO didática:', f'T{i} · {msg}' if i is not None else msg)
     nb = sum(1 for d in out if d.get('_bloco'))

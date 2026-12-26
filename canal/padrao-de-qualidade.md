@@ -28,7 +28,7 @@ Vale para todo episódio de dicas a partir do **EP62**. É o mínimo, não o tet
 
 ## Do pedido ao post, sem refazer
 1. **Montar** pelo kit e pelo catálogo (fichas aprovadas pelo `revisor-roteiro`).
-2. **Rascunho** (`previa.bat NN`): os portões só avisam (`PZ_REVISAR_AVISO=1`). Os revisores olham uma vez e os achados são corrigidos num lote só.
+2. **Rascunho** (`previa.bat NN`): só sai com o `revisar.py` APROVADA (`portoes.md` §2; `PZ_REVISAR_AVISO=1` é só para destravar um teste). Os revisores olham uma vez e os achados são corrigidos num lote só.
 3. **Voz real** só com o SIM (ElevenLabs). Logo depois, conferir de novo **o que depende da palavra**: golpe, gesto, peça da modal e pausa. No EP61, três golpes saíram da palavra com a voz nova.
 4. **Final**: render e revisão ao mesmo tempo. Achado = lote único; só os trechos mexidos são redesenhados (`portoes.md` §8).
 5. **Release** em rascunho com vídeo, capa, instruções e legenda, e o link para o Bruno. Arquivo grande sobe sem limite de tempo.
