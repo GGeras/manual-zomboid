@@ -76,7 +76,7 @@ MOTOR = ['tomada.js', 'engine.js', 'ep3d.js', 'ep-core.js', 'cenarios.js', 'anim
 CHAVE = {
     'roteiro': sha(sorted(glob.glob(f'../roteiros/ep{nn}-*.md')) + [f'ep{nn}.cfg.js', f'ep{nn}.ep.json', f'ep{nn}.tomadas.json', f'ep{nn}.js', NS,
                    'pipeline/fatos.json', 'catalogo/catalogo.json', '../ferramentas/conferir_roteiro.py', '../ferramentas/validar.py',
-                   '../ferramentas/decupagem.py', '../info-validada/nomes-ptbr.md', f'out/tts{nn}.txt'] + sorted(glob.glob(f'{OUT}/sons.json')) + sorted(glob.glob('../roteiros/ep*.md'))),
+                   '../ferramentas/decupagem.py', '../ferramentas/armadilhas.py', '../ferramentas/armadilhas.json', '../info-validada/nomes-ptbr.md', f'out/tts{nn}.txt'] + sorted(glob.glob(f'{OUT}/sons.json')) + sorted(glob.glob('../roteiros/ep*.md'))),
     'voz': sha([man['vo'], NS, '../ferramentas/conferir_voz.py', f'ep{nn}.cfg.js']) + ('' if QWEN != sys.executable else ':sem-whisper'),   # sem faster-whisper o OK não vale
     'quadro': sha(EPF + MOTOR + ['pipeline/inspect.mjs']),
     'saltos': sha(EPF + MOTOR + ['pipeline/saltos.mjs']),
@@ -143,7 +143,7 @@ if man.get('sfxDaCena') or re.search(r'sfxDaCena\s*:\s*true', open(f'ep{nn}.cfg.
     roda('sons', ['node', 'pipeline/sons_cena.mjs', nn]); IMP = RP.le(f'{OUT}/impressao.json')
     CHAVE['roteiro'] = sha(sorted(glob.glob(f'../roteiros/ep{nn}-*.md')) + [f'ep{nn}.cfg.js', f'ep{nn}.ep.json', f'ep{nn}.tomadas.json', f'ep{nn}.js', NS,
                        'pipeline/fatos.json', 'catalogo/catalogo.json', '../ferramentas/conferir_roteiro.py', '../ferramentas/validar.py',
-                       '../ferramentas/decupagem.py', '../info-validada/nomes-ptbr.md', f'out/tts{nn}.txt'] + sorted(glob.glob(f'{OUT}/sons.json')) + sorted(glob.glob('../roteiros/ep*.md')))
+                       '../ferramentas/decupagem.py', '../ferramentas/armadilhas.py', '../ferramentas/armadilhas.json', '../info-validada/nomes-ptbr.md', f'out/tts{nn}.txt'] + sorted(glob.glob(f'{OUT}/sons.json')) + sorted(glob.glob('../roteiros/ep*.md')))
 with ThreadPoolExecutor(3) as ex:
     rc = cache('roteiro')
     if rc: er = rc[1]

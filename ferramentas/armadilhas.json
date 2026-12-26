@@ -1,0 +1,11 @@
+{
+"_sobre": "Peça, clipe ou efeito que já deu retrabalho num vídeo. Lido por ferramentas/armadilhas.py (decupagem.py e conferir_roteiro.py), do EP69 em diante, ANTES de montar. Erro novo causado por uma peça = uma linha aqui. nivel: ERRO (nunca usar assim) | AVISO (só vale em um caso: conferir). re = regex no texto da decupagem do roteiro e no projeto/epNN.js.",
+"armadilhas": [
+ {"id": "balcao-sem-tampo", "nivel": "ERRO", "re": "fixtures_counters_01_13", "diz": "balcão sem tampo no tileGeometry: item em cima reprova", "use": "movel.carpentry_02_21", "origem": "EP68"},
+ {"id": "mesa-piquenique", "nivel": "AVISO", "re": "camping_01_9\\b", "diz": "os bancos da mesa de piquenique entram na perna de quem trabalha nela (só enfeite, longe do caminho)", "use": "movel.carpentry_01_32 (mesa sem banco)", "origem": "EP68"},
+ {"id": "caixa-de-cima", "nivel": "AVISO", "re": "furniture_storage_02_2[4-7]\\b", "diz": "é a caixa de CIMA da pilha (o desenho já vem alto): no chão flutua", "use": "furniture_storage_02_16 a 19 no chão", "origem": "EP63"},
+ {"id": "neblina-2d", "nivel": "AVISO", "re": "\\bneblina\\(", "diz": "véu 2D por cima da tela não volta em mata", "use": "nevoa3d (projeto/nevoa.js)", "origem": "EP64"},
+ {"id": "pegar-do-chao", "nivel": "AVISO", "re": "s_lootlow", "diz": "o clipe para a mão a 25 cm do chão: para a mão ENCOSTAR num item no chão não serve", "use": "s_forage, com o corpo onde a mão cai", "origem": "EP64"},
+ {"id": "ferramenta-em-guarda", "nivel": "AVISO", "re": "s_idleaim1h", "diz": "parado com ferramenta, a pose de mira ergue o martelo até o ombro", "use": "s_idlenoaim1hand", "origem": "EP63"}
+]
+}
