@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-26 · klistro (Claude) · EP68, ajuste da prévia: cozinha refeita (bancada com itens, pote no fogo, despensa, canto da lenha, sem tralha no meio nem planta na frente); personagem sem correr nem andar de costas (T2, T3, T7); portão novo no `saltos.mjs` (EP ≥ 68): PASSO CORRIDO e ANDA DE COSTAS. Prévia ainda com erros antigos nos portões (T1 e outros).
 - 2026-12-26 · bruno (Claude) · EP68 (conserva que nasce podre): episódio, decupagem, voz provisória e roteiro enviados para continuar em outra sessão (WIP, sem render novo).
 - 2026-12-26 · klistro (Claude) · roteiro do vídeo longo "A saída para saquear" (`roteiros/longo-saque.md`, aprovado, sem voz nem cena) e 2 fatos novos: `moc-onde` e `sbx-saque-nao-volta`.
 - 2026-12-25 · bruno (Claude) · **vídeo longo virou capacidade do repo**: kit `projeto/longo/` e `ferramentas/longo.bat`; padrão em `canal/longo/` (retenção e modal, roteiro, cena, publicação e teste A/B); portões `retencao_longo.py`, `roteiro_longo.py`, `conferir_regras.py`; skill `video-longo` e `revisor-retencao`; hashtags de nicho medidas (`regras-conteudo-redes.md` §7); salto do número sem encavalar.
