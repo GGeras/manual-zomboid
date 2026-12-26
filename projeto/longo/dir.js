@@ -16,6 +16,9 @@ export const ROUPAS = {
   fogo: ['Apron_BBQ', 'Shirt_Workman', 'Trousers_Denim', 'Shoes_Brown'],
   casa: ['Apron_Black', 'Shirt_Denim', 'Trousers_OliveDrab', 'Shoes_Brown'],
   frio: ['Jacket_SheepSkin', 'Trousers_Denim', 'Shoes_HikingBoots', 'Hat_Beany'],
+  // saída para saquear: em casa sem mochila; na rua com a Mochila Militar
+  saqueCasa: ['Shirt_Denim', 'Trousers_CamoGreen', 'Shoes_ArmyBoots'],
+  saque: ['Jacket_ArmyCamoGreen', 'Trousers_CamoGreen', 'Shoes_ArmyBoots', 'Bag_ALICEpack_Army'],
 };
 export async function criaElenco({ PZ, scene, vestidoCom, sombras, umaLuz, usadas, monta }) {
   const pele = { skin: PZ.SOBREVIVENTE.skin, hair: 'short', hairColor: PZ.SOBREVIVENTE.hairColor, bat: false, seed: 1, hd: true, fino: true,

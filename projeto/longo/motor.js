@@ -118,10 +118,12 @@ export async function video(R) {
     def.ajusta?.(c);
     const m = await MUNDO.montaMapa(c, CAT, { fora: def.fora, semMata: def.semMata, semente: nome.length * 31 });
     const O = def.origem || { x: X[nome], z: Z0 };
+    const pav = new Set(def.pavimento ? c.pisos.filter(p => !p.andar && MUNDO.ehPavimento(p.tex)).map(p => p.x + ',' + p.z) : []);
+    if (def.pavimento) MUNDO.pavimento(c, m.raiz);
     m.raiz.position.set(O.x, 0, O.z); m.solidos.position.set(O.x, 0, O.z); scene.add(m.raiz); m.solidos.updateMatrixWorld(true);
     m.raiz.traverse(o => { if (o.isMesh && !o.isInstancedMesh && o !== m.ter.malha && !o.userData.semLuz) { o.castShadow = o.receiveShadow = true; } }); umaLuz(m.raiz);
     const agua = criaAgua(m.ter, MUNDO.NIVEL_AGUA); if (agua) { m.raiz.add(agua.malha); agua.U.uOrig.value.set(O.x, O.z); }
-    L[nome] = { ...m, G: m.raiz, O, agua, W: c.largura, H: c.profundidade, cena: c };
+    L[nome] = { ...m, pav, G: m.raiz, O, agua, W: c.largura, H: c.profundidade, cena: c };
   }
 
   // ---------- objetos, bichos e enfeites do vídeo ----------
@@ -130,7 +132,7 @@ export async function video(R) {
   // vegetação rasteira viva nos mapas, com clareira em volta de tudo que a câmera precisa mostrar
   { const zonas = {}; for (const [k, o] of Object.entries(PROPS)) { if (!o.position.x) continue; const l = Object.keys(X).find(n => Math.abs(o.position.x - L[n].O.x - L[n].W / 2) <= L[n].W / 2 && Math.abs(o.position.x - X[n]) < 100); if (l) (zonas[l] ??= []).push([o.position.x - L[l].O.x, o.position.z - L[l].O.z, RAIO[k] ?? .34]); }
     for (const [n, extra] of Object.entries(R.zonas || {})) (zonas[n] ??= []).push(...extra);
-    for (const [n, m] of Object.entries(L)) { const z = zonas[n] || [], livreV = (x, y, r) => m.livre(x, y, r) && !z.some(q => Math.hypot(x - q[0], y - q[1]) < q[2] + r);
+    for (const [n, m] of Object.entries(L)) { const z = zonas[n] || [], livreV = (x, y, r) => m.livre(x, y, r) && !m.pav.has(Math.floor(x) + ',' + Math.floor(y)) && !z.some(q => Math.hypot(x - q[0], y - q[1]) < q[2] + r);
       MUNDO.capinzal(m.ter, m.veg, livreV, { semente: n.length * 7 }); MUNDO.floresSoltas(m.ter, m.veg, livreV, R.flores?.[n] ?? 620, n.length); if (m.ter.temAgua) MUNDO.margemViva(m.ter, m.veg, { livre: livreV }); } }
 
   // ---------- o personagem (o do canal, sempre o mesmo rosto; a roupa muda com o cenário) ----------
