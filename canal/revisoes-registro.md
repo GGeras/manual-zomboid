@@ -328,7 +328,7 @@ Origem: **P** = pedido, **A** = autoanálise.
 | 67–69 | R | o revisor achou no roteiro o que só o portão da montagem pegava: 3 ações iguais seguidas, última fala sem aceno (25/12) | **regra** | `decupagem.py` acusa `AÇÃO REPETIDA` e `REAÇÃO FALTANDO` antes de montar. |
 | 67–69 | R | "Resumindo:" em forma de lista, sem dizer o que fazer (25/12) | **regra** | `gancho.py`: `RESUMO SEM ORDEM`. |
 | 67–69 | R | texto com 188 palavras estourava 75 s: o ritmo real é 2,5 palavras/s com pausas (25/12) | **regra** | `gancho.py`: `TEXTO FORA DO TEMPO`, 155 a 184 palavras. |
-| 69 | O | caixa de ovos guardando ovo fertilizado: no jogo 12 ovos viram 1 item, e abrir cria 12 ovos novos (25/12) | corrigido | ovo solto na mão ou no inventário; antes de pôr item dentro de outro, conferir no código se ele é recipiente. |
+| 69 | O | caixa de ovos guardando ovo fertilizado: no jogo 12 ovos viram 1 item, e abrir cria 12 ovos novos (25/12) | regra | ovo solto na mão ou no inventário; antes de pôr item dentro de outro, conferir no código se ele é recipiente. |
 | 68 | O | item da mesa do quintal no ar: posição tirada do ladrilho, não da malha (25/12) | corrigido | medir o tampo em `malhas3d.json` antes de dar a posição na ficha. |
 | 66 | L | personagem mais escuro que o fundo na cozinha clara (portão, 24/12) | corrigido | o kit refaz a cor do corpo a cada quadro (`luzNoCorpo`), então ganho posto no começo não vale: aplicar em `depois` do `rodar`. Piso, parede e geladeira escurecidos por tipo; armário e estante clareados. |
 | 66 | T | última peça da modal entrava antes da palavra, porque a modal some no corte (portão, 24/12) | corrigido | peça presa numa palavra anterior da mesma frase, com 2 s até o corte (2,5 s com 3 peças). Esconder depois do corte (`esconde` na tomada seguinte) não funciona: o kit limita à cena. |
@@ -361,3 +361,15 @@ Primeiro 16:9. Bruno: "o melhor conteúdo criado no projeto inteiro". As regras 
 | longo-comida | Bruno | teste A/B: outras 2 "totalmente profissional, remete a Zomboid e gancho" | regra LB | 3 promessas diferentes, não só cor |
 | longo-comida | Bruno | story: início mais chamativo, zumbi melhor, som estável | regra LD9 a LD14 | zumbi no 1º quadro, uma música só, -16 LUFS |
 | longo-comida | Bruno | hashtags de público pequeno e de nicho | regra LG | medidas em 25/12; palavra do mundo real traz outro público |
+
+## 26/12/2026 — EP68 (conserva que nasce podre), ajustes do Klistro
+| episódio | quem | ajuste | decisão | o que mudou |
+|---|---|---|---|---|
+| EP68 | Klistro | personagem corria deslizando e andava de costas | portão | P30: `PASSO CORRIDO` e `ANDA DE COSTAS` no `saltos.mjs`. |
+| EP68 | Klistro | "repense tudo na casa" | regra | A22: cômodo em uso. |
+| EP68 | Klistro | como ele segura os objetos (pote deitado) | kit | P31: `potesEmPe` no `tomada.js`. |
+| EP68 | autorrevisão | aceno com o pote na mão levava o pote ao rosto | armadilha | `aceno-com-item`. |
+| EP68 | autorrevisão | item em balcão sem tampo flutuava para o portão | armadilha | `balcao-sem-tampo` (já em #418). |
+| EP68 | autorrevisão | perna dentro da mesa ao pôr o item | pontual | tampo 8 cm ao sul; o portão `CORPO DENTRO DO ALVO` já mede. |
+| EP68 | autorrevisão | árvore grande perto saía pixelada | armadilha | `arvore-grande-perto`. |
+| EP68 | autorrevisão | plantas pulavam quadro sim, quadro não a 60 fps | motor | `ep3d.js` mantém a inclinação do vento no meio quadro. |

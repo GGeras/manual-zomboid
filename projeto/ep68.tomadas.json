@@ -1,0 +1,3379 @@
+{
+ "_ajuda": "Gerado de roteiros/ep68-conserva-podre.md por ferramentas/decupagem.py 68; o bloco ```tomada de cada ficha manda, a tabela completa o que ele não traz; à mão no json só o que o bloco não diz (o gerador não apaga). Lido pelo kit (tomada.js) e pelo ferramentas/conferir_roteiro.py (portão).",
+ "estacao": "verão",
+ "tomadas": [
+  {
+   "T": 0,
+   "titulo": "gancho · a conserva que nasceu podre",
+   "fala": "Essa conserva nasceu podre. E o tomate que entrou nela não estava.",
+   "lugar": "cenario.horta:mesa do quintal@5.5,14.45",
+   "hora": [
+    16,
+    16.05
+   ],
+   "luz": "16 h 00 → 16 h 03; sol da tarde a oeste, luz de lado, sombra média",
+   "acoes": [
+    {
+     "acao": "animacao.s_emoteno",
+     "de": 0,
+     "alvo": "camera"
+    },
+    {
+     "acao": "Loot",
+     "palavra": "tomate",
+     "alvo": "mesa@5.08,15.3",
+     "pega": {
+      "item": "Base.Tomato",
+      "mao": "R"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": "Base.CannedTomato"
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "altura h 5,0: pote, careta e tomates da mesa no mesmo quadro; ele de frente para a câmera"
+   },
+   "objetos": [
+    {
+     "id": "movel.carpentry_01_32",
+     "onde": "quintal@5,15",
+     "estado": "mesa sem bancos no lugar da de piquenique; as 2 maçãs do mapa saem"
+    },
+    {
+     "id": "objeto.jarfoodtomatoes_ground",
+     "onde": "mesa@5.62,15.28",
+     "estado": "pote B: feito com tomate de 2 dias"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@4.95,15.3",
+     "estado": "8 dias: inteiro, Não Fresco"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@5.2,15.3",
+     "estado": "8 dias: inteiro, Não Fresco"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@5.08,15.3",
+     "estado": "8 dias: inteiro, Não Fresco"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@5.6,15.5",
+     "estado": "2 dias: Fresco"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@5.74,15.5",
+     "estado": "2 dias: Fresco"
+    },
+    {
+     "id": "objeto.vinegar",
+     "onde": "mesa@6.2,15.3",
+     "estado": "da receita"
+    },
+    {
+     "id": "objeto.salt",
+     "onde": "mesa@6.25,15.5",
+     "estado": "da receita"
+    },
+    {
+     "id": "objeto.jarglass_ground",
+     "onde": "mesa@6.1,15.7",
+     "estado": "vazio"
+    },
+    {
+     "id": "objeto.lidjar",
+     "onde": "mesa@6.3,15.65",
+     "estado": "tampa solta"
+    },
+    {
+     "id": "objeto.blackchesspieces",
+     "onde": "mesa@4.75,15.75",
+     "estado": "surpresa: partida parada no canto"
+    },
+    {
+     "id": "objeto.dice_20",
+     "onde": "mesa@4.95,15.85",
+     "estado": "surpresa"
+    },
+    {
+     "id": "objeto.doll",
+     "onde": "banco@4.8,16.25",
+     "estado": "surpresa: boneca sentada no banco"
+    },
+    {
+     "id": "objeto.lantern_hurricane",
+     "onde": "mesa@6.25,15.9",
+     "estado": "apagado"
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@7.9,17.1",
+     "estado": "cisca a grama"
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@3.1,17.3",
+     "estado": "cisca e anda devagar"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "podre",
+     "numeros": [],
+     "nivel": "A"
+    },
+    {
+     "palavra": "tomate",
+     "numeros": [],
+     "nivel": "A"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg",
+     "causa": "pássaros no quintal de dia",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "inicio",
+   "fato": {
+    "ids": [
+     "cons-idade-podre"
+    ],
+    "conta": "tomate de 8 dias: o dobro do prazo de fresco (4), mas só apodrece no dia 12"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "",
+    "motivo": "início do vídeo"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "objeto.lantern_hurricane",
+     "acesa": false,
+     "apagada": "ainda é dia claro: ele só acende perto do pôr do sol"
+    }
+   ],
+   "notas": {
+    "titulo": "POR POTE",
+    "palavra": "tomate",
+    "itens": [
+     {
+      "icone": "Item_Tomato",
+      "rotulo": "TOMATE",
+      "valor": "4 UNIDADES",
+      "fato": "cons-quantidade"
+     },
+     {
+      "icone": "Item_Cabbage",
+      "rotulo": "REPOLHO",
+      "valor": "2 UNIDADES",
+      "fato": "cons-quantidade"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "conserva",
+      "onde": "cena",
+      "ve": "o pote na mão dele, perto da lente",
+      "id": "Base.CannedTomato"
+     },
+     {
+      "palavra": "podre",
+      "onde": "modal",
+      "ve": "cartão POTE: PODRE"
+     },
+     {
+      "palavra": "tomate",
+      "onde": "animacao",
+      "ve": "a mão direita ergue o tomate inteiro"
+     }
+    ]
+   },
+   "reacoes": [
+    {
+     "tipo": "nojo",
+     "palavra": "podre"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "reacoes",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 1,
+   "titulo": "fácil · o prazo do tomate",
+   "fala": "Primeiro: tomate fica fresco por quatro dias. Depois vira Não Fresco, e só apodrece no dia doze.",
+   "lugar": "cenario.horta:fileira de tomate@24,21.8",
+   "hora": [
+    16.1,
+    16.15
+   ],
+   "luz": "16 h 06 → 16 h 09; sol da tarde a oeste, luz de lado, sombra média",
+   "acoes": [
+    {
+     "acao": "Lua:ISHarvestPlantAction",
+     "de": 0,
+     "alvo": "vegetacao.plantio_Tomato_6@24,21",
+     "pega": {
+      "item": "Base.Tomato",
+      "mao": "R"
+     }
+    },
+    {
+     "acao": "Loot:low",
+     "palavra": "Depois",
+     "alvo": "cesto@24.6,22",
+     "larga": {
+      "item": "Base.Tomato",
+      "mao": "R",
+      "onde": "cesto@24.6,22"
+     }
+    },
+    {
+     "acao": "Lua:ISHarvestPlantAction",
+     "palavra": "apodrece",
+     "alvo": "vegetacao.plantio_Tomato_6@25,21",
+     "pega": {
+      "item": "Base.Tomato",
+      "mao": "R"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio-segue",
+    "excecao": null,
+    "texto": "altura h 7,5: ele, o pé e o cesto; a câmera desliza com a mão do pé ao cesto; ele de perfil para ela"
+   },
+   "objetos": [
+    {
+     "id": "vegetacao.plantio_Tomato_6",
+     "onde": "fileira@24,21",
+     "estado": "carregado, na mão dele"
+    },
+    {
+     "id": "vegetacao.plantio_Tomato_6",
+     "onde": "fileira@25,21",
+     "estado": "carregado"
+    },
+    {
+     "id": "objeto.gardenbasket_ground",
+     "onde": "chão@24.6,22",
+     "estado": "cesto da colheita"
+    },
+    {
+     "id": "objeto.wateringcanground",
+     "onde": "chão@26.1,22",
+     "estado": "do mapa"
+    },
+    {
+     "id": "objeto.bucket_ground",
+     "onde": "chão@25.9,21",
+     "estado": "do mapa"
+    },
+    {
+     "id": "objeto.frog_ground",
+     "onde": "chão@25.5,21.4",
+     "estado": "surpresa: sapo ao lado do balde"
+    },
+    {
+     "id": "movel.location_farm_accesories_01_36",
+     "onde": "horta@26,19",
+     "estado": "do mapa"
+    },
+    {
+     "id": "animal.rabbit",
+     "onde": "fora da cerca@16,22",
+     "estado": "come a grama do lado de fora"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "quatro",
+     "numeros": [
+      "4"
+     ],
+     "nivel": "B"
+    },
+    {
+     "palavra": "Depois",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "apodrece",
+     "numeros": [
+      "12"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_world_ext_wildlife_insects_cicadas_dense_01_ogg",
+     "causa": "cigarras no fim da tarde de verão",
+     "ambiente": true
+    },
+    {
+     "id": "som.itens_e_comida_pz_openbag_wav",
+     "causa": "o tomate cai no cesto em \"Depois\""
+    }
+   ],
+   "entra_de": "corte: muda de lugar: da mesa para a fileira de tomate",
+   "fato": {
+    "ids": [
+     "cons-vegetais"
+    ],
+    "conta": "tomate 4 / 12 dias, fora da geladeira"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "muda de lugar: da mesa para a fileira de tomate"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "FRESCO POR",
+    "palavra": "fresco",
+    "itens": [
+     {
+      "icone": "Item_Cabbage",
+      "rotulo": "REPOLHO",
+      "valor": "2 DIAS",
+      "fato": "cons-vegetais"
+     },
+     {
+      "icone": "Item_Radish",
+      "rotulo": "RABANETE",
+      "valor": "3 DIAS",
+      "fato": "cons-vegetais"
+     },
+     {
+      "icone": "Item_Carrots",
+      "rotulo": "CENOURA",
+      "valor": "6 DIAS",
+      "fato": "cons-vegetais"
+     },
+     {
+      "icone": "Item_Potato",
+      "rotulo": "BATATA",
+      "valor": "28 DIAS",
+      "fato": "cons-vegetais"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "tomate",
+      "onde": "cena",
+      "ve": "o pé carregado que ele colhe",
+      "id": "vegetacao.plantio_Tomato_6"
+     },
+     {
+      "palavra": "quatro",
+      "onde": "modal",
+      "ve": "a parte verde da barra chega a 4"
+     },
+     {
+      "palavra": "apodrece",
+      "onde": "modal",
+      "ve": "a barra termina em PODRE, dia 12"
+     }
+    ]
+   },
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 2,
+   "titulo": "fácil · a receita aceita",
+   "fala": "Até lá, a receita da conserva aceita o tomate. Ela só recusa vegetal podre.",
+   "lugar": "cenario.horta:mesa do quintal@5.5,14.45",
+   "hora": [
+    16.2,
+    16.25
+   ],
+   "luz": "16 h 12 → 16 h 15; sol da tarde a oeste, luz de lado, sombra média",
+   "acoes": [
+    {
+     "acao": "animacao.s_walk",
+     "de": 0,
+     "alvo": "mesa@5.5,14.45"
+    },
+    {
+     "acao": "Loot",
+     "palavra": "aceita",
+     "alvo": "mesa@6.0,15.45",
+     "larga": {
+      "item": "Base.Tomato",
+      "mao": "R",
+      "onde": "mesa@6.0,15.45"
+     }
+    },
+    {
+     "acao": "Loot",
+     "palavra": "recusa",
+     "alvo": "mesa@4.75,15.35",
+     "pega": {
+      "item": "Base.Cabbage",
+      "mao": "R"
+     }
+    },
+    {
+     "acao": "Loot:low",
+     "palavra": "podre",
+     "alvo": "balde@6.7,14.2",
+     "larga": {
+      "item": "Base.Cabbage",
+      "mao": "R",
+      "onde": "balde@6.7,14.2"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "Base.Tomato",
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "altura h 8,5: ele, a mesa inteira e o balde"
+   },
+   "objetos": [
+    {
+     "id": "movel.carpentry_01_32",
+     "onde": "quintal@5,15",
+     "estado": "mesa sem bancos no lugar da de piquenique; as 2 maçãs do mapa saem"
+    },
+    {
+     "id": "objeto.jarfoodtomatoes_ground",
+     "onde": "mesa@5.4,15.28",
+     "estado": "pote C: feito com tomate de 8 dias, podre"
+    },
+    {
+     "id": "objeto.jarfoodtomatoes_ground",
+     "onde": "mesa@5.62,15.28",
+     "estado": "pote B: feito com tomate de 2 dias"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@4.95,15.3",
+     "estado": "8 dias: inteiro, Não Fresco"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@5.2,15.3",
+     "estado": "8 dias: inteiro, Não Fresco"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@5.08,15.3",
+     "estado": "8 dias: inteiro, Não Fresco"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@5.6,15.5",
+     "estado": "2 dias: Fresco"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@5.74,15.5",
+     "estado": "2 dias: Fresco"
+    },
+    {
+     "id": "objeto.vinegar",
+     "onde": "mesa@6.2,15.3",
+     "estado": "da receita"
+    },
+    {
+     "id": "objeto.salt",
+     "onde": "mesa@6.25,15.5",
+     "estado": "da receita"
+    },
+    {
+     "id": "objeto.jarglass_ground",
+     "onde": "mesa@6.1,15.7",
+     "estado": "vazio"
+    },
+    {
+     "id": "objeto.lidjar",
+     "onde": "mesa@6.3,15.65",
+     "estado": "tampa solta"
+    },
+    {
+     "id": "objeto.blackchesspieces",
+     "onde": "mesa@4.75,15.75",
+     "estado": "surpresa: partida parada no canto"
+    },
+    {
+     "id": "objeto.dice_20",
+     "onde": "mesa@4.95,15.85",
+     "estado": "surpresa"
+    },
+    {
+     "id": "objeto.doll",
+     "onde": "banco@4.8,16.25",
+     "estado": "surpresa: boneca sentada no banco"
+    },
+    {
+     "id": "objeto.lantern_hurricane",
+     "onde": "mesa@6.25,15.9",
+     "estado": "apagado"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@6.0,15.45",
+     "estado": "colhido hoje, posto na T2"
+    },
+    {
+     "id": "objeto.potato_ground",
+     "onde": "mesa@5.9,15.85",
+     "estado": "fresca"
+    },
+    {
+     "id": "objeto.carrots_ground",
+     "onde": "mesa@5.65,15.9",
+     "estado": "frescas"
+    },
+    {
+     "id": "objeto.bucket_ground",
+     "onde": "chão@6.7,14.2",
+     "estado": "balde de restos"
+    },
+    {
+     "id": "objeto.gardenbasket_ground",
+     "onde": "chão@6.9,14.8",
+     "estado": "com os tomates colhidos hoje"
+    },
+    {
+     "id": "objeto.cabbage_groundrotten",
+     "onde": "mesa@4.75,15.35",
+     "estado": "podre; vai para o balde em \"podre\""
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@7.9,17.1",
+     "estado": "cisca a grama"
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@3.1,17.3",
+     "estado": "cisca e anda devagar"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "aceita",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "Ela",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg",
+     "causa": "pássaros no quintal de dia",
+     "ambiente": true
+    },
+    {
+     "id": "som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg",
+     "causa": "o tomate encosta no vidro do pote vazio em \"aceita\""
+    }
+   ],
+   "entra_de": "corte: muda de lugar: da fileira para a mesa, com o tomate na mão",
+   "fato": {
+    "ids": [
+     "cons-podre"
+    ],
+    "conta": "a receita só barra o item já podre"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "muda de lugar: da fileira para a mesa, com o tomate na mão"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "objeto.lantern_hurricane",
+     "acesa": false,
+     "apagada": "ainda é dia claro: ele só acende perto do pôr do sol"
+    }
+   ],
+   "notas": {
+    "titulo": "TAMBÉM VAI",
+    "palavra": "receita",
+    "itens": [
+     {
+      "icone": "Item_Vinegar",
+      "rotulo": "VINAGRE E SAL",
+      "valor": "",
+      "fato": "cons-receita"
+     },
+     {
+      "icone": "Item_WaterDrop",
+      "rotulo": "ÁGUA",
+      "valor": "0,5 L",
+      "fato": "cons-receita"
+     },
+     {
+      "icone": "Item_KnifeChopping",
+      "rotulo": "FACA OU CUTELO",
+      "valor": "NÃO SOME",
+      "fato": "cons-receita"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "certo-errado",
+    "partes": [
+     {
+      "palavra": "aceita",
+      "onde": "animacao",
+      "ve": "ele põe o tomate ao lado do pote vazio"
+     },
+     {
+      "palavra": "recusa",
+      "onde": "cena",
+      "ve": "o repolho podre sai da mesa",
+      "id": "objeto.cabbage_groundrotten"
+     }
+    ]
+   },
+   "reacoes": [
+    {
+     "tipo": "nojo",
+     "palavra": "podre"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "reacoes",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 3,
+   "titulo": "médio · o pote herda a idade",
+   "fala": "Só que o pote herda a idade do tomate.",
+   "lugar": "cenario.horta:mesa do quintal@5.5,14.45",
+   "hora": [
+    16.3,
+    16.35
+   ],
+   "luz": "16 h 18 → 16 h 21; sol da tarde a oeste, luz de lado, sombra média",
+   "acoes": [
+    {
+     "acao": "TA:MixingBowl",
+     "de": 0,
+     "alvo": "tigela@5.35,15.5",
+     "pega": {
+      "item": "Base.Spoon",
+      "mao": "R"
+     }
+    },
+    {
+     "acao": "Loot",
+     "palavra": "idade",
+     "alvo": "mesa@5.15,15.55",
+     "larga": {
+      "item": "Base.Spoon",
+      "mao": "R",
+      "onde": "mesa@5.15,15.55"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "altura h 5,0: mãos, tigela e o pote pronto no centro; ele vira o corpo e fica de perfil para a câmera"
+   },
+   "objetos": [
+    {
+     "id": "movel.carpentry_01_32",
+     "onde": "quintal@5,15",
+     "estado": "mesa sem bancos no lugar da de piquenique; as 2 maçãs do mapa saem"
+    },
+    {
+     "id": "objeto.jarfoodtomatoes_ground",
+     "onde": "mesa@5.4,15.28",
+     "estado": "pote C: feito com tomate de 8 dias, podre"
+    },
+    {
+     "id": "objeto.jarfoodtomatoes_ground",
+     "onde": "mesa@5.62,15.28",
+     "estado": "pote B: feito com tomate de 2 dias"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@4.95,15.3",
+     "estado": "8 dias: inteiro, Não Fresco"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@5.2,15.3",
+     "estado": "8 dias: inteiro, Não Fresco"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@5.08,15.3",
+     "estado": "8 dias: inteiro, Não Fresco"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@5.6,15.5",
+     "estado": "2 dias: Fresco"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@5.74,15.5",
+     "estado": "2 dias: Fresco"
+    },
+    {
+     "id": "objeto.vinegar",
+     "onde": "mesa@6.2,15.3",
+     "estado": "da receita"
+    },
+    {
+     "id": "objeto.salt",
+     "onde": "mesa@6.25,15.5",
+     "estado": "da receita"
+    },
+    {
+     "id": "objeto.jarglass_ground",
+     "onde": "mesa@6.1,15.7",
+     "estado": "vazio"
+    },
+    {
+     "id": "objeto.lidjar",
+     "onde": "mesa@6.3,15.65",
+     "estado": "tampa solta"
+    },
+    {
+     "id": "objeto.blackchesspieces",
+     "onde": "mesa@4.75,15.75",
+     "estado": "surpresa: partida parada no canto"
+    },
+    {
+     "id": "objeto.dice_20",
+     "onde": "mesa@4.95,15.85",
+     "estado": "surpresa"
+    },
+    {
+     "id": "objeto.doll",
+     "onde": "banco@4.8,16.25",
+     "estado": "surpresa: boneca sentada no banco"
+    },
+    {
+     "id": "objeto.lantern_hurricane",
+     "onde": "mesa@6.25,15.9",
+     "estado": "apagado"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@6.0,15.45",
+     "estado": "colhido hoje, posto na T2"
+    },
+    {
+     "id": "objeto.potato_ground",
+     "onde": "mesa@5.9,15.85",
+     "estado": "fresca"
+    },
+    {
+     "id": "objeto.carrots_ground",
+     "onde": "mesa@5.65,15.9",
+     "estado": "frescas"
+    },
+    {
+     "id": "objeto.bucket_ground",
+     "onde": "chão@6.7,14.2",
+     "estado": "balde de restos"
+    },
+    {
+     "id": "objeto.cabbage_groundrotten",
+     "onde": "balde@6.7,14.2",
+     "estado": "podre, jogado fora na T2"
+    },
+    {
+     "id": "objeto.craftingbowl",
+     "onde": "mesa@5.35,15.5",
+     "estado": "com tomate"
+    },
+    {
+     "id": "objeto.spoon",
+     "onde": "mesa@5.15,15.55",
+     "estado": "largada na T3"
+    },
+    {
+     "id": "objeto.gardenbasket_ground",
+     "onde": "chão@6.9,14.8",
+     "estado": "com os tomates colhidos hoje"
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@7.9,17.1",
+     "estado": "cisca a grama"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "pote",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "herda",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg",
+     "causa": "pássaros no quintal de dia",
+     "ambiente": true
+    },
+    {
+     "id": "som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg",
+     "causa": "a colher bate na borda da tigela em \"idade\""
+    }
+   ],
+   "entra_de": "corte: muda o enquadramento: do plano da mesa inteira para as mãos",
+   "fato": {
+    "ids": [
+     "cons-idade-herda"
+    ],
+    "conta": "o pote copia a idade do vegetal, na proporção do prazo de fresco"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "muda o enquadramento: do plano da mesa inteira para as mãos"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "objeto.lantern_hurricane",
+     "acesa": false,
+     "apagada": "ainda é dia claro: ele só acende perto do pôr do sol"
+    }
+   ],
+   "notas": {
+    "titulo": "IDADES MISTAS",
+    "palavra": "Só",
+    "itens": [
+     {
+      "icone": "Item_Tomato",
+      "rotulo": "VALE A IDADE",
+      "valor": "DO 1º USADO",
+      "fato": "cons-idade-herda"
+     },
+     {
+      "icone": "Item_JarBrown",
+      "rotulo": "CALORIAS E FOME",
+      "valor": "SOMAM TODOS",
+      "fato": "cons-soma"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "pote",
+      "onde": "cena",
+      "ve": "o pote pronto na frente dele",
+      "id": "objeto.jarfoodtomatoes_ground"
+     },
+     {
+      "palavra": "herda",
+      "onde": "modal",
+      "ve": "a idade passa do cartão do tomate para o do pote"
+     }
+    ]
+   },
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 4,
+   "titulo": "médio · metade faz metade",
+   "fala": "Tomate de dois dias gastou metade do prazo de fresco. O pote nasce com metade gasta.",
+   "lugar": "cenario.horta:mesa do quintal@5.5,14.45",
+   "hora": [
+    16.4,
+    16.45
+   ],
+   "luz": "16 h 24 → 16 h 27; sol da tarde a oeste, luz de lado, sombra média",
+   "acoes": [
+    {
+     "acao": "Loot",
+     "de": 0,
+     "alvo": "mesa@5.6,15.5",
+     "pega": {
+      "item": "Base.Tomato",
+      "mao": "R"
+     }
+    },
+    {
+     "acao": "Loot",
+     "palavra": "pote",
+     "alvo": "mesa@5.62,15.28",
+     "larga": {
+      "item": "Base.Tomato",
+      "mao": "R",
+      "onde": "mesa@5.6,15.5"
+     },
+     "pega": {
+      "item": "Base.CannedTomato",
+      "mao": "L"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "alto",
+    "excecao": null,
+    "texto": "altura h 11: a mesa inteira, com as fileiras de tomate e os potes; ele de pé atrás dela"
+   },
+   "objetos": [
+    {
+     "id": "movel.carpentry_01_32",
+     "onde": "quintal@5,15",
+     "estado": "mesa sem bancos no lugar da de piquenique; as 2 maçãs do mapa saem"
+    },
+    {
+     "id": "objeto.jarfoodtomatoes_ground",
+     "onde": "mesa@5.4,15.28",
+     "estado": "pote C: feito com tomate de 8 dias, podre"
+    },
+    {
+     "id": "objeto.jarfoodtomatoes_ground",
+     "onde": "mesa@5.62,15.28",
+     "estado": "pote B: feito com tomate de 2 dias"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@4.95,15.3",
+     "estado": "8 dias: inteiro, Não Fresco"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@5.2,15.3",
+     "estado": "8 dias: inteiro, Não Fresco"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@5.08,15.3",
+     "estado": "8 dias: inteiro, Não Fresco"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@5.6,15.5",
+     "estado": "2 dias: Fresco"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@5.74,15.5",
+     "estado": "2 dias: Fresco"
+    },
+    {
+     "id": "objeto.vinegar",
+     "onde": "mesa@6.2,15.3",
+     "estado": "da receita"
+    },
+    {
+     "id": "objeto.salt",
+     "onde": "mesa@6.25,15.5",
+     "estado": "da receita"
+    },
+    {
+     "id": "objeto.jarglass_ground",
+     "onde": "mesa@6.1,15.7",
+     "estado": "vazio"
+    },
+    {
+     "id": "objeto.lidjar",
+     "onde": "mesa@6.3,15.65",
+     "estado": "tampa solta"
+    },
+    {
+     "id": "objeto.blackchesspieces",
+     "onde": "mesa@4.75,15.75",
+     "estado": "surpresa: partida parada no canto"
+    },
+    {
+     "id": "objeto.dice_20",
+     "onde": "mesa@4.95,15.85",
+     "estado": "surpresa"
+    },
+    {
+     "id": "objeto.doll",
+     "onde": "banco@4.8,16.25",
+     "estado": "surpresa: boneca sentada no banco"
+    },
+    {
+     "id": "objeto.lantern_hurricane",
+     "onde": "mesa@6.25,15.9",
+     "estado": "apagado"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@6.0,15.45",
+     "estado": "colhido hoje, posto na T2"
+    },
+    {
+     "id": "objeto.potato_ground",
+     "onde": "mesa@5.9,15.85",
+     "estado": "fresca"
+    },
+    {
+     "id": "objeto.carrots_ground",
+     "onde": "mesa@5.65,15.9",
+     "estado": "frescas"
+    },
+    {
+     "id": "objeto.bucket_ground",
+     "onde": "chão@6.7,14.2",
+     "estado": "balde de restos"
+    },
+    {
+     "id": "objeto.cabbage_groundrotten",
+     "onde": "balde@6.7,14.2",
+     "estado": "podre, jogado fora na T2"
+    },
+    {
+     "id": "objeto.craftingbowl",
+     "onde": "mesa@5.35,15.5",
+     "estado": "com tomate"
+    },
+    {
+     "id": "objeto.spoon",
+     "onde": "mesa@5.15,15.55",
+     "estado": "largada na T3"
+    },
+    {
+     "id": "objeto.gardenbasket_ground",
+     "onde": "chão@6.9,14.8",
+     "estado": "com os tomates colhidos hoje"
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@3.1,17.3",
+     "estado": "cisca e anda devagar"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "metade",
+     "numeros": [
+      "2"
+     ],
+     "nivel": "B"
+    },
+    {
+     "palavra": "pote",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg",
+     "causa": "pássaros no quintal de dia",
+     "ambiente": true
+    },
+    {
+     "id": "som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg",
+     "causa": "o pote B sai do tampo em \"pote\""
+    }
+   ],
+   "entra_de": "T3.fim",
+   "fato": {
+    "ids": [
+     "cons-idade-herda"
+    ],
+    "conta": "2 de 4 dias = metade; o pote nasce com 15 dos 30 de fresco"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "mesma posição: a mão que largou a colher já pega o tomate"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "objeto.lantern_hurricane",
+     "acesa": false,
+     "apagada": "ainda é dia claro: ele só acende perto do pôr do sol"
+    }
+   ],
+   "notas": {
+    "titulo": "SEM COZINHAR",
+    "palavra": "fresco",
+    "itens": [
+     {
+      "icone": "Item_JarBrown",
+      "rotulo": "POTE FRESCO",
+      "valor": "30 DIAS",
+      "fato": "cons-sem-fogo"
+     },
+     {
+      "icone": "Item_JarBrown",
+      "rotulo": "POTE PODRE",
+      "valor": "EM 60 DIAS",
+      "fato": "cons-sem-fogo"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "Tomate",
+      "onde": "cena",
+      "ve": "o tomate de 2 dias que ele pega",
+      "id": "objeto.tomato_ground"
+     },
+     {
+      "palavra": "metade",
+      "onde": "modal",
+      "ve": "barra do TOMATE gasta até a metade"
+     },
+     {
+      "palavra": "pote",
+      "onde": "modal",
+      "ve": "barra do POTE gasta até a mesma altura"
+     }
+    ]
+   },
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 5,
+   "titulo": "médio · oito dias: nasce podre",
+   "fala": "Tomate de oito dias gastou esse prazo duas vezes. É o limite do pote: ele nasce podre.",
+   "lugar": "cenario.horta:mesa do quintal@5.5,14.45",
+   "hora": [
+    16.5,
+    16.55
+   ],
+   "luz": "16 h 30 → 16 h 33; sol da tarde a oeste, luz de lado, sombra média",
+   "acoes": [
+    {
+     "acao": "Loot",
+     "palavra": "oito",
+     "alvo": "mesa@5.4,15.28",
+     "larga": {
+      "item": "Base.CannedTomato",
+      "mao": "L",
+      "onde": "mesa@5.62,15.28"
+     },
+     "pega": {
+      "item": "Base.CannedTomato",
+      "mao": "L"
+     }
+    },
+    {
+     "acao": "Emote:thumbsdown",
+     "palavra": "podre",
+     "alvo": "camera"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": "Base.CannedTomato"
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "aproxima",
+    "excecao": null,
+    "texto": "altura h 9 → 6,5: fecha nele e no pote C; ele se vira de frente para a câmera no gesto"
+   },
+   "objetos": [
+    {
+     "id": "movel.carpentry_01_32",
+     "onde": "quintal@5,15",
+     "estado": "mesa sem bancos no lugar da de piquenique; as 2 maçãs do mapa saem"
+    },
+    {
+     "id": "objeto.jarfoodtomatoes_ground",
+     "onde": "mesa@5.4,15.28",
+     "estado": "pote C: feito com tomate de 8 dias, podre"
+    },
+    {
+     "id": "objeto.jarfoodtomatoes_ground",
+     "onde": "mesa@5.62,15.28",
+     "estado": "pote B: feito com tomate de 2 dias"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@4.95,15.3",
+     "estado": "8 dias: inteiro, Não Fresco"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@5.2,15.3",
+     "estado": "8 dias: inteiro, Não Fresco"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@5.08,15.3",
+     "estado": "8 dias: inteiro, Não Fresco"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@5.6,15.5",
+     "estado": "2 dias: Fresco"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@5.74,15.5",
+     "estado": "2 dias: Fresco"
+    },
+    {
+     "id": "objeto.vinegar",
+     "onde": "mesa@6.2,15.3",
+     "estado": "da receita"
+    },
+    {
+     "id": "objeto.salt",
+     "onde": "mesa@6.25,15.5",
+     "estado": "da receita"
+    },
+    {
+     "id": "objeto.jarglass_ground",
+     "onde": "mesa@6.1,15.7",
+     "estado": "vazio"
+    },
+    {
+     "id": "objeto.lidjar",
+     "onde": "mesa@6.3,15.65",
+     "estado": "tampa solta"
+    },
+    {
+     "id": "objeto.blackchesspieces",
+     "onde": "mesa@4.75,15.75",
+     "estado": "surpresa: partida parada no canto"
+    },
+    {
+     "id": "objeto.dice_20",
+     "onde": "mesa@4.95,15.85",
+     "estado": "surpresa"
+    },
+    {
+     "id": "objeto.doll",
+     "onde": "banco@4.8,16.25",
+     "estado": "surpresa: boneca sentada no banco"
+    },
+    {
+     "id": "objeto.lantern_hurricane",
+     "onde": "mesa@6.25,15.9",
+     "estado": "apagado"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@6.0,15.45",
+     "estado": "colhido hoje, posto na T2"
+    },
+    {
+     "id": "objeto.potato_ground",
+     "onde": "mesa@5.9,15.85",
+     "estado": "fresca"
+    },
+    {
+     "id": "objeto.carrots_ground",
+     "onde": "mesa@5.65,15.9",
+     "estado": "frescas"
+    },
+    {
+     "id": "objeto.bucket_ground",
+     "onde": "chão@6.7,14.2",
+     "estado": "balde de restos"
+    },
+    {
+     "id": "objeto.cabbage_groundrotten",
+     "onde": "balde@6.7,14.2",
+     "estado": "podre, jogado fora na T2"
+    },
+    {
+     "id": "objeto.craftingbowl",
+     "onde": "mesa@5.35,15.5",
+     "estado": "com tomate"
+    },
+    {
+     "id": "objeto.spoon",
+     "onde": "mesa@5.15,15.55",
+     "estado": "largada na T3"
+    },
+    {
+     "id": "objeto.gardenbasket_ground",
+     "onde": "chão@6.9,14.8",
+     "estado": "com os tomates colhidos hoje"
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@7.9,17.1",
+     "estado": "cisca a grama"
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@3.1,17.3",
+     "estado": "cisca e anda devagar"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "gastou",
+     "numeros": [
+      "8"
+     ],
+     "nivel": "B"
+    },
+    {
+     "palavra": "duas",
+     "numeros": [
+      "2"
+     ],
+     "nivel": "B"
+    },
+    {
+     "palavra": "limite",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg",
+     "causa": "pássaros no quintal de dia",
+     "ambiente": true
+    },
+    {
+     "id": "som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg",
+     "causa": "o pote B volta ao tampo em \"oito\""
+    }
+   ],
+   "entra_de": "corte: muda o enquadramento: da mesa inteira para ele",
+   "fato": {
+    "ids": [
+     "cons-idade-podre"
+    ],
+    "conta": "8 ÷ 4 = 2 vezes o prazo; 8 ÷ 4 × 30 = 60, e o pote cru apodrece em 60"
+   },
+   "derivados": [
+    {
+     "numero": "6",
+     "conta": "rabanete: 2 × 3 dias de fresco (cons-vegetais); ele só apodrece no 7"
+    },
+    {
+     "numero": "56",
+     "conta": "batata: 2 × 28 dias de fresco (cons-vegetais); ela só apodrece no 280"
+    }
+   ],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "muda o enquadramento: da mesa inteira para ele"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "objeto.lantern_hurricane",
+     "acesa": false,
+     "apagada": "ainda é dia claro: ele só acende perto do pôr do sol"
+    }
+   ],
+   "notas": {
+    "titulo": "NASCE PODRE COM",
+    "palavra": "dias",
+    "itens": [
+     {
+      "icone": "Item_Radish",
+      "rotulo": "RABANETE",
+      "valor": "6 DIAS",
+      "fato": "cons-idade-podre"
+     },
+     {
+      "icone": "Item_Potato",
+      "rotulo": "BATATA",
+      "valor": "56 DIAS",
+      "fato": "cons-idade-podre"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "Tomate",
+      "onde": "cena",
+      "ve": "os tomates de 8 dias, inteiros, na mesa",
+      "id": "objeto.tomato_ground"
+     },
+     {
+      "palavra": "duas",
+      "onde": "modal",
+      "ve": "a barra do tomate enche a segunda vez"
+     },
+     {
+      "palavra": "podre",
+      "onde": "animacao",
+      "ve": "polegar para baixo com o pote na outra mão"
+     }
+    ]
+   },
+   "reacoes": [
+    {
+     "tipo": "decepcao",
+     "palavra": "limite"
+    },
+    {
+     "tipo": "nojo",
+     "palavra": "podre"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "reacoes",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 6,
+   "titulo": "virada · cozinhar não zera",
+   "fala": "E cozinhar não zera a idade. O prazo aumenta, mas a parte gasta cresce junto.",
+   "lugar": "cenario.horta:fogão da cozinha@11,3.3",
+   "hora": [
+    16.95,
+    17
+   ],
+   "luz": "16 h 57 → 17 h 00; sol pela janela da cozinha, brasa do Fogão Antigo aceso",
+   "acoes": [
+    {
+     "acao": "animacao.s_walk",
+     "de": 0,
+     "alvo": "fogão@11,3.3"
+    },
+    {
+     "acao": "Loot",
+     "palavra": "aumenta",
+     "alvo": "fogão@11.2,2.3",
+     "larga": {
+      "item": "Base.CannedTomato",
+      "mao": "L",
+      "onde": "fogão@11.2,2.3"
+     }
+    },
+    {
+     "acao": "animacao.s_idle",
+     "palavra": "gasta",
+     "alvo": "fogão@11.2,2.3"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": "Base.CannedTomato"
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "fecha",
+    "excecao": null,
+    "texto": "altura h 9 → 6: segue a chegada e fecha no fogão; ele para de perfil para a câmera"
+   },
+   "objetos": [
+    {
+     "id": "movel.appliances_cooking_01_17",
+     "onde": "parede@11,2",
+     "estado": "a lenha, aceso"
+    },
+    {
+     "id": "movel.fixtures_counters_01_13",
+     "onde": "parede@10,2",
+     "estado": "do mapa"
+    },
+    {
+     "id": "movel.fixtures_sinks_01_22",
+     "onde": "parede@12,2",
+     "estado": "do mapa"
+    },
+    {
+     "id": "movel.appliances_refrigeration_01_28",
+     "onde": "parede@13,2",
+     "estado": "ligada, porta fechada"
+    },
+    {
+     "id": "movel.carpentry_01_32",
+     "onde": "cozinha@10,6",
+     "estado": "mesa do mapa"
+    },
+    {
+     "id": "movel.carpentry_01_44",
+     "onde": "cozinha@10,5",
+     "estado": "cadeira do mapa"
+    },
+    {
+     "id": "movel.carpentry_01_44",
+     "onde": "cozinha@11,7",
+     "estado": "cadeira do mapa"
+    },
+    {
+     "id": "movel.carpentry_01_44",
+     "onde": "cozinha@12,6",
+     "estado": "cadeira do mapa"
+    },
+    {
+     "id": "objeto.cabbage_ground",
+     "onde": "mesa@10,6",
+     "estado": "do mapa"
+    },
+    {
+     "id": "objeto.corn_ground",
+     "onde": "mesa@10.6,6.1",
+     "estado": "do mapa"
+    },
+    {
+     "id": "objeto.lettuce_ground",
+     "onde": "mesa@11,5.9",
+     "estado": "do mapa"
+    },
+    {
+     "id": "objeto.cuttingboard_wood_ground",
+     "onde": "bancada@10.1,2",
+     "estado": "do mapa"
+    },
+    {
+     "id": "objeto.carrots_ground",
+     "onde": "bancada@10.1,2.05",
+     "estado": "do mapa"
+    },
+    {
+     "id": "objeto.jarfoodtomatoes_ground",
+     "onde": "bancada@8.8,2",
+     "estado": "do mapa"
+    },
+    {
+     "id": "objeto.jarfoodcarrots_ground",
+     "onde": "bancada@9.1,2.1",
+     "estado": "do mapa"
+    },
+    {
+     "id": "objeto.jarfoodcabbage_ground",
+     "onde": "bancada@9.3,1.9",
+     "estado": "do mapa"
+    },
+    {
+     "id": "objeto.keyring_rubberduck",
+     "onde": "pia@12.4,2.2",
+     "estado": "surpresa: patinho na beira da pia"
+    },
+    {
+     "id": "objeto.jarfoodtomatoes_ground",
+     "onde": "fogão@10.85,2.3",
+     "estado": "pote A: tomate do dia, já no fogo"
+    },
+    {
+     "id": "objeto.jarfoodtomatoes_ground",
+     "onde": "fogão@11.2,2.3",
+     "estado": "pote B: entra em \"aumenta\""
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "zera",
+     "numeros": [],
+     "nivel": "A"
+    },
+    {
+     "palavra": "aumenta",
+     "numeros": [],
+     "nivel": "A"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_campfire_wav",
+     "causa": "a lenha estala no Fogão Antigo",
+     "ambiente": true
+    },
+    {
+     "id": "som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg",
+     "causa": "o pote encosta no ferro em \"aumenta\""
+    }
+   ],
+   "entra_de": "corte: muda de lugar: do quintal para o fogão",
+   "fato": {
+    "ids": [
+     "cons-cozido"
+    ],
+    "conta": "o desgaste fica na mesma proporção: 15 de 60 = 390 de 1560; a barra da tela é sem escala"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "muda de lugar: do quintal para o fogão"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "movel.appliances_cooking_01_17",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "NO FOGO",
+    "palavra": "cozinhar",
+    "itens": [
+     {
+      "icone": "Item_JarBrown",
+      "rotulo": "FICA PRONTO",
+      "valor": "EM 60 MIN",
+      "fato": "cons-fogo-tempo"
+     },
+     {
+      "icone": "Item_JarBrown",
+      "rotulo": "QUEIMA",
+      "valor": "EM 120 MIN",
+      "fato": "cons-fogo-tempo"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "cozinhar",
+      "onde": "cena",
+      "ve": "o fogão aceso à frente dele",
+      "id": "movel.appliances_cooking_01_17"
+     },
+     {
+      "palavra": "zera",
+      "onde": "modal",
+      "ve": "a barra SEM FOGO com um quarto gasto"
+     },
+     {
+      "palavra": "aumenta",
+      "onde": "animacao",
+      "ve": "ele põe o pote no fogo e a barra cresce com o mesmo quarto gasto"
+     }
+    ]
+   },
+   "reacoes": [
+    {
+     "tipo": "nega",
+     "palavra": "não"
+    },
+    {
+     "tipo": "suspiro",
+     "palavra": "cresce"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "reacoes",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 7,
+   "titulo": "convite · o ovo do próximo",
+   "fala": "Segue o Manual: no próximo, o ovo que nunca vira pintinho.",
+   "lugar": "cenario.horta:mesa da cozinha@11,5.1",
+   "hora": [
+    17.05,
+    17.1
+   ],
+   "luz": "17 h 03 → 17 h 06; sol pela janela da cozinha, brasa do Fogão Antigo aceso",
+   "acoes": [
+    {
+     "acao": "animacao.s_walk",
+     "de": 0,
+     "alvo": "mesa@11,5.1"
+    },
+    {
+     "acao": "Loot",
+     "palavra": "próximo",
+     "alvo": "mesa@11.3,5.75",
+     "pega": {
+      "item": "Base.Egg",
+      "mao": "L"
+     }
+    },
+    {
+     "acao": "Emote:shrug",
+     "palavra": "nunca",
+     "alvo": "camera"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "abre",
+    "excecao": null,
+    "texto": "altura h 6,5 → 8: do ovo até ele de corpo inteiro, fogão atrás; ele se vira de frente para a câmera"
+   },
+   "objetos": [
+    {
+     "id": "movel.appliances_cooking_01_17",
+     "onde": "parede@11,2",
+     "estado": "a lenha, aceso"
+    },
+    {
+     "id": "movel.fixtures_counters_01_13",
+     "onde": "parede@10,2",
+     "estado": "do mapa"
+    },
+    {
+     "id": "movel.fixtures_sinks_01_22",
+     "onde": "parede@12,2",
+     "estado": "do mapa"
+    },
+    {
+     "id": "movel.appliances_refrigeration_01_28",
+     "onde": "parede@13,2",
+     "estado": "ligada, porta fechada"
+    },
+    {
+     "id": "movel.carpentry_01_32",
+     "onde": "cozinha@10,6",
+     "estado": "mesa do mapa"
+    },
+    {
+     "id": "movel.carpentry_01_44",
+     "onde": "cozinha@10,5",
+     "estado": "cadeira do mapa"
+    },
+    {
+     "id": "movel.carpentry_01_44",
+     "onde": "cozinha@11,7",
+     "estado": "cadeira do mapa"
+    },
+    {
+     "id": "movel.carpentry_01_44",
+     "onde": "cozinha@12,6",
+     "estado": "cadeira do mapa"
+    },
+    {
+     "id": "objeto.cabbage_ground",
+     "onde": "mesa@10,6",
+     "estado": "do mapa"
+    },
+    {
+     "id": "objeto.corn_ground",
+     "onde": "mesa@10.6,6.1",
+     "estado": "do mapa"
+    },
+    {
+     "id": "objeto.lettuce_ground",
+     "onde": "mesa@11,5.9",
+     "estado": "do mapa"
+    },
+    {
+     "id": "objeto.cuttingboard_wood_ground",
+     "onde": "bancada@10.1,2",
+     "estado": "do mapa"
+    },
+    {
+     "id": "objeto.carrots_ground",
+     "onde": "bancada@10.1,2.05",
+     "estado": "do mapa"
+    },
+    {
+     "id": "objeto.jarfoodtomatoes_ground",
+     "onde": "bancada@8.8,2",
+     "estado": "do mapa"
+    },
+    {
+     "id": "objeto.jarfoodcarrots_ground",
+     "onde": "bancada@9.1,2.1",
+     "estado": "do mapa"
+    },
+    {
+     "id": "objeto.jarfoodcabbage_ground",
+     "onde": "bancada@9.3,1.9",
+     "estado": "do mapa"
+    },
+    {
+     "id": "objeto.keyring_rubberduck",
+     "onde": "pia@12.4,2.2",
+     "estado": "surpresa: patinho na beira da pia"
+    },
+    {
+     "id": "objeto.jarfoodtomatoes_ground",
+     "onde": "fogão@10.85,2.3",
+     "estado": "pote A no fogo"
+    },
+    {
+     "id": "objeto.jarfoodtomatoes_ground",
+     "onde": "fogão@11.2,2.3",
+     "estado": "pote B no fogo"
+    },
+    {
+     "id": "objeto.egg",
+     "onde": "mesa@11.3,5.75",
+     "estado": "sozinho, na ponta livre da mesa"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "ovo",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_campfire_wav",
+     "causa": "a lenha estala no Fogão Antigo",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "deslocamento: ele se vira do fogão e anda até a mesa",
+   "fato": {
+    "ids": [],
+    "conta": "nenhum: o convite não afirma regra; o próximo é o EP69"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "deslocamento",
+    "motivo": "ele se vira do fogão e anda até a mesa"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "movel.appliances_cooking_01_17",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "CADA PREPARO",
+    "palavra": "Segue",
+    "itens": [
+     {
+      "icone": "",
+      "rotulo": "DÁ EXPERIÊNCIA",
+      "valor": "DE CULINÁRIA",
+      "fato": "cons-xp"
+     },
+     {
+      "icone": "Item_JarLid",
+      "rotulo": "PODE GASTAR",
+      "valor": "A TAMPA",
+      "fato": "cons-tampa"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "ovo",
+      "onde": "cena",
+      "ve": "o ovo na mão dele",
+      "id": "objeto.egg"
+     }
+    ]
+   },
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 8,
+   "titulo": "conta · tomate do dia: 730",
+   "fala": "Com tomate colhido na hora, o pote cozido fica fresco até setecentos e trinta dias.",
+   "lugar": "cenario.horta:mesa do quintal@5.5,14.45",
+   "hora": [
+    17.15,
+    17.18
+   ],
+   "luz": "18 h 06 → 18 h 09; sol a oeste, luz de lado, dourada e com sombra longa",
+   "acoes": [
+    {
+     "acao": "Loot",
+     "palavra": "colhido",
+     "alvo": "mesa@5.84,15.28",
+     "larga": {
+      "item": "Base.CannedTomato",
+      "mao": "L",
+      "onde": "mesa@5.84,15.28"
+     }
+    },
+    {
+     "acao": "Emote:thumbsup",
+     "palavra": "setecentos",
+     "alvo": "camera"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": "Base.CannedTomato"
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "alto-desce",
+    "excecao": null,
+    "texto": "altura h 13 → 8,5: começa no quintal inteiro e fecha nele com os três potes; ele de frente para a câmera"
+   },
+   "objetos": [
+    {
+     "id": "movel.carpentry_01_32",
+     "onde": "quintal@5,15",
+     "estado": "mesa sem bancos no lugar da de piquenique; as 2 maçãs do mapa saem"
+    },
+    {
+     "id": "objeto.jarfoodtomatoes_ground",
+     "onde": "mesa@5.4,15.28",
+     "estado": "pote C: feito com tomate de 8 dias, podre"
+    },
+    {
+     "id": "objeto.jarfoodtomatoes_ground",
+     "onde": "mesa@5.62,15.28",
+     "estado": "pote B: feito com tomate de 2 dias, cozido"
+    },
+    {
+     "id": "objeto.jarfoodtomatoes_ground",
+     "onde": "mesa@5.84,15.28",
+     "estado": "pote A: feito com tomate do dia, cozido"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@4.95,15.3",
+     "estado": "8 dias: inteiro, Não Fresco"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@5.2,15.3",
+     "estado": "8 dias: inteiro, Não Fresco"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@5.08,15.3",
+     "estado": "8 dias: inteiro, Não Fresco"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@5.6,15.5",
+     "estado": "2 dias: Fresco"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@5.74,15.5",
+     "estado": "2 dias: Fresco"
+    },
+    {
+     "id": "objeto.vinegar",
+     "onde": "mesa@6.2,15.3",
+     "estado": "da receita"
+    },
+    {
+     "id": "objeto.salt",
+     "onde": "mesa@6.25,15.5",
+     "estado": "da receita"
+    },
+    {
+     "id": "objeto.jarglass_ground",
+     "onde": "mesa@6.1,15.7",
+     "estado": "vazio"
+    },
+    {
+     "id": "objeto.lidjar",
+     "onde": "mesa@6.3,15.65",
+     "estado": "tampa solta"
+    },
+    {
+     "id": "objeto.blackchesspieces",
+     "onde": "mesa@4.75,15.75",
+     "estado": "surpresa: partida parada no canto"
+    },
+    {
+     "id": "objeto.dice_20",
+     "onde": "mesa@4.95,15.85",
+     "estado": "surpresa"
+    },
+    {
+     "id": "objeto.doll",
+     "onde": "banco@4.8,16.25",
+     "estado": "surpresa: boneca sentada no banco"
+    },
+    {
+     "id": "objeto.lantern_hurricane",
+     "onde": "mesa@6.25,15.9",
+     "estado": "apagado"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@6.0,15.45",
+     "estado": "colhido hoje, posto na T2"
+    },
+    {
+     "id": "objeto.potato_ground",
+     "onde": "mesa@5.9,15.85",
+     "estado": "fresca"
+    },
+    {
+     "id": "objeto.carrots_ground",
+     "onde": "mesa@5.65,15.9",
+     "estado": "frescas"
+    },
+    {
+     "id": "objeto.bucket_ground",
+     "onde": "chão@6.7,14.2",
+     "estado": "balde de restos"
+    },
+    {
+     "id": "objeto.cabbage_groundrotten",
+     "onde": "balde@6.7,14.2",
+     "estado": "podre, jogado fora na T2"
+    },
+    {
+     "id": "objeto.craftingbowl",
+     "onde": "mesa@5.35,15.5",
+     "estado": "com tomate"
+    },
+    {
+     "id": "objeto.spoon",
+     "onde": "mesa@5.15,15.55",
+     "estado": "largada na T3"
+    },
+    {
+     "id": "objeto.gardenbasket_ground",
+     "onde": "chão@6.9,14.8",
+     "estado": "com os tomates colhidos hoje"
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@7.9,17.1",
+     "estado": "cisca a grama"
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@3.1,17.3",
+     "estado": "cisca e anda devagar"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "setecentos",
+     "numeros": [
+      "730"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_world_ext_wildlife_insects_cicadas_dense_01_ogg",
+     "causa": "cigarras no fim da tarde de verão",
+     "ambiente": true
+    },
+    {
+     "id": "som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg",
+     "causa": "o pote A toca o tampo em \"colhido\""
+    }
+   ],
+   "entra_de": "passagem: uma hora de fogo depois: os potes A e B já cozidos, sombra mais longa",
+   "fato": {
+    "ids": [
+     "cons-idade-conta"
+    ],
+    "conta": "0 dia: 730 de 730"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "passagem",
+    "motivo": "uma hora de fogo depois: os potes A e B já cozidos, sombra mais longa"
+   },
+   "passagem": "uma hora depois, com os potes já cozidos",
+   "fontes": [
+    {
+     "id": "objeto.lantern_hurricane",
+     "acesa": false,
+     "apagada": "ainda é dia claro: ele só acende perto do pôr do sol"
+    }
+   ],
+   "notas": {
+    "titulo": "MAIS PRAZO",
+    "palavra": "hora",
+    "itens": [
+     {
+      "icone": "Item_JarBrown",
+      "rotulo": "PODRE SÓ EM",
+      "valor": "1.560 DIAS",
+      "fato": "cons-cozido"
+     },
+     {
+      "icone": "ui-jogo/inventario/Container_Fridge",
+      "rotulo": "FRESCO, GELADEIRA",
+      "valor": "3.650 DIAS",
+      "fato": "cons-geladeira"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "numero",
+    "partes": [
+     {
+      "palavra": "colhido",
+      "onde": "cena",
+      "ve": "o cesto da colheita de hoje ao lado da mesa",
+      "id": "objeto.gardenbasket_ground"
+     },
+     {
+      "palavra": "setecentos",
+      "onde": "modal",
+      "ve": "contador de 0 a 730 dias"
+     }
+    ]
+   },
+   "reacoes": [
+    {
+     "tipo": "alegria",
+     "palavra": "setecentos"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "quem",
+    "reacoes",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 9,
+   "titulo": "conta · dois dias: 340",
+   "fala": "Com tomate de dois dias, sobram trezentos e quarenta. Cada dia de tomate parado tira cento e noventa e cinco do pote.",
+   "lugar": "cenario.horta:mesa do quintal@5.5,14.45",
+   "hora": [
+    17.2,
+    17.23
+   ],
+   "luz": "18 h 12 → 18 h 15; sol a oeste, luz de lado, dourada e com sombra longa",
+   "acoes": [
+    {
+     "acao": "Loot",
+     "palavra": "dois",
+     "alvo": "mesa@5.62,15.28",
+     "pega": {
+      "item": "Base.CannedTomato",
+      "mao": "L"
+     }
+    },
+    {
+     "acao": "Loot",
+     "palavra": "Cada",
+     "alvo": "mesa@5.62,15.28",
+     "larga": {
+      "item": "Base.CannedTomato",
+      "mao": "L",
+      "onde": "mesa@5.62,15.28"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto-medio",
+    "excecao": null,
+    "texto": "altura h 6,5: os três potes em fila e ele atrás; ele de três quartos para a câmera"
+   },
+   "objetos": [
+    {
+     "id": "movel.carpentry_01_32",
+     "onde": "quintal@5,15",
+     "estado": "mesa sem bancos no lugar da de piquenique; as 2 maçãs do mapa saem"
+    },
+    {
+     "id": "objeto.jarfoodtomatoes_ground",
+     "onde": "mesa@5.4,15.28",
+     "estado": "pote C: feito com tomate de 8 dias, podre"
+    },
+    {
+     "id": "objeto.jarfoodtomatoes_ground",
+     "onde": "mesa@5.62,15.28",
+     "estado": "pote B: feito com tomate de 2 dias, cozido"
+    },
+    {
+     "id": "objeto.jarfoodtomatoes_ground",
+     "onde": "mesa@5.84,15.28",
+     "estado": "pote A: feito com tomate do dia, cozido"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@4.95,15.3",
+     "estado": "8 dias: inteiro, Não Fresco"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@5.2,15.3",
+     "estado": "8 dias: inteiro, Não Fresco"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@5.08,15.3",
+     "estado": "8 dias: inteiro, Não Fresco"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@5.6,15.5",
+     "estado": "2 dias: Fresco"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@5.74,15.5",
+     "estado": "2 dias: Fresco"
+    },
+    {
+     "id": "objeto.vinegar",
+     "onde": "mesa@6.2,15.3",
+     "estado": "da receita"
+    },
+    {
+     "id": "objeto.salt",
+     "onde": "mesa@6.25,15.5",
+     "estado": "da receita"
+    },
+    {
+     "id": "objeto.jarglass_ground",
+     "onde": "mesa@6.1,15.7",
+     "estado": "vazio"
+    },
+    {
+     "id": "objeto.lidjar",
+     "onde": "mesa@6.3,15.65",
+     "estado": "tampa solta"
+    },
+    {
+     "id": "objeto.blackchesspieces",
+     "onde": "mesa@4.75,15.75",
+     "estado": "surpresa: partida parada no canto"
+    },
+    {
+     "id": "objeto.dice_20",
+     "onde": "mesa@4.95,15.85",
+     "estado": "surpresa"
+    },
+    {
+     "id": "objeto.doll",
+     "onde": "banco@4.8,16.25",
+     "estado": "surpresa: boneca sentada no banco"
+    },
+    {
+     "id": "objeto.lantern_hurricane",
+     "onde": "mesa@6.25,15.9",
+     "estado": "apagado"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@6.0,15.45",
+     "estado": "colhido hoje, posto na T2"
+    },
+    {
+     "id": "objeto.potato_ground",
+     "onde": "mesa@5.9,15.85",
+     "estado": "fresca"
+    },
+    {
+     "id": "objeto.carrots_ground",
+     "onde": "mesa@5.65,15.9",
+     "estado": "frescas"
+    },
+    {
+     "id": "objeto.bucket_ground",
+     "onde": "chão@6.7,14.2",
+     "estado": "balde de restos"
+    },
+    {
+     "id": "objeto.cabbage_groundrotten",
+     "onde": "balde@6.7,14.2",
+     "estado": "podre, jogado fora na T2"
+    },
+    {
+     "id": "objeto.craftingbowl",
+     "onde": "mesa@5.35,15.5",
+     "estado": "com tomate"
+    },
+    {
+     "id": "objeto.spoon",
+     "onde": "mesa@5.15,15.55",
+     "estado": "largada na T3"
+    },
+    {
+     "id": "objeto.gardenbasket_ground",
+     "onde": "chão@6.9,14.8",
+     "estado": "com os tomates colhidos hoje"
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@7.9,17.1",
+     "estado": "cisca a grama"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "trezentos",
+     "numeros": [
+      "2",
+      "730",
+      "340"
+     ],
+     "nivel": "B"
+    },
+    {
+     "palavra": "cento",
+     "numeros": [
+      "195"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_world_ext_wildlife_insects_cicadas_dense_01_ogg",
+     "causa": "cigarras no fim da tarde de verão",
+     "ambiente": true
+    },
+    {
+     "id": "som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg",
+     "causa": "o pote B volta ao tampo em \"Cada\""
+    }
+   ],
+   "entra_de": "T8.fim",
+   "fato": {
+    "ids": [
+     "cons-idade-conta"
+    ],
+    "conta": "2 dias: 2 ÷ 4 × 30 = 15; 15 ÷ 60 × 1560 = 390 gastos; 730 − 390 = 340; por dia, 195"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "mesma posição: a mão que alinhou o pote A já pega o do meio"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "objeto.lantern_hurricane",
+     "acesa": false,
+     "apagada": "ainda é dia claro: ele só acende perto do pôr do sol"
+    }
+   ],
+   "notas": {
+    "titulo": "CADA DIA TIRA",
+    "palavra": "Cada",
+    "itens": [
+     {
+      "icone": "Item_Cabbage",
+      "rotulo": "REPOLHO",
+      "valor": "390 DIAS",
+      "fato": "cons-idade-conta"
+     },
+     {
+      "icone": "Item_Potato",
+      "rotulo": "BATATA",
+      "valor": "CERCA DE 28",
+      "fato": "cons-idade-conta"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "numero",
+    "partes": [
+     {
+      "palavra": "dois",
+      "onde": "cena",
+      "ve": "o pote B, do tomate de 2 dias",
+      "id": "objeto.jarfoodtomatoes_ground"
+     },
+     {
+      "palavra": "trezentos",
+      "onde": "modal",
+      "ve": "o contador desce de 730 a 340"
+     },
+     {
+      "palavra": "cento",
+      "onde": "modal",
+      "ve": "CADA DIA PARADO: −195"
+     }
+    ]
+   },
+   "reacoes": [
+    {
+     "tipo": "decepcao",
+     "palavra": "tira"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "reacoes",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 10,
+   "titulo": "extra · só amanhã? geladeira",
+   "fala": "Vai fazer só amanhã? Guarde o tomate na geladeira ligada: ele envelhece cinco vezes mais devagar.",
+   "lugar": "cenario.horta:geladeira da cozinha@12.9,3.1",
+   "hora": [
+    17.25,
+    17.28
+   ],
+   "luz": "18 h 21 → 18 h 24; sol pela janela da cozinha, brasa do Fogão Antigo aceso",
+   "acoes": [
+    {
+     "acao": "animacao.s_walk",
+     "de": 0,
+     "alvo": "geladeira@12.9,3.1"
+    },
+    {
+     "acao": "Loot",
+     "palavra": "geladeira",
+     "alvo": "geladeira@13,2.4",
+     "larga": {
+      "item": "Base.Tomato",
+      "mao": "R",
+      "onde": "geladeira@13,2.4"
+     }
+    },
+    {
+     "acao": "Emote:yes",
+     "palavra": "devagar",
+     "alvo": "camera"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "Base.Tomato",
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio-segue",
+    "excecao": null,
+    "texto": "altura h 8: acompanha até a geladeira, com a pia e o tomate da bancada no quadro; no fim ele se vira de frente para a câmera"
+   },
+   "objetos": [
+    {
+     "id": "movel.appliances_cooking_01_17",
+     "onde": "parede@11,2",
+     "estado": "a lenha, aceso"
+    },
+    {
+     "id": "movel.fixtures_counters_01_13",
+     "onde": "parede@10,2",
+     "estado": "do mapa"
+    },
+    {
+     "id": "movel.fixtures_sinks_01_22",
+     "onde": "parede@12,2",
+     "estado": "do mapa"
+    },
+    {
+     "id": "movel.appliances_refrigeration_01_28",
+     "onde": "parede@13,2",
+     "estado": "ligada, porta fechada"
+    },
+    {
+     "id": "movel.carpentry_01_32",
+     "onde": "cozinha@10,6",
+     "estado": "mesa do mapa"
+    },
+    {
+     "id": "movel.carpentry_01_44",
+     "onde": "cozinha@10,5",
+     "estado": "cadeira do mapa"
+    },
+    {
+     "id": "movel.carpentry_01_44",
+     "onde": "cozinha@11,7",
+     "estado": "cadeira do mapa"
+    },
+    {
+     "id": "movel.carpentry_01_44",
+     "onde": "cozinha@12,6",
+     "estado": "cadeira do mapa"
+    },
+    {
+     "id": "objeto.cabbage_ground",
+     "onde": "mesa@10,6",
+     "estado": "do mapa"
+    },
+    {
+     "id": "objeto.corn_ground",
+     "onde": "mesa@10.6,6.1",
+     "estado": "do mapa"
+    },
+    {
+     "id": "objeto.lettuce_ground",
+     "onde": "mesa@11,5.9",
+     "estado": "do mapa"
+    },
+    {
+     "id": "objeto.cuttingboard_wood_ground",
+     "onde": "bancada@10.1,2",
+     "estado": "do mapa"
+    },
+    {
+     "id": "objeto.carrots_ground",
+     "onde": "bancada@10.1,2.05",
+     "estado": "do mapa"
+    },
+    {
+     "id": "objeto.jarfoodtomatoes_ground",
+     "onde": "bancada@8.8,2",
+     "estado": "do mapa"
+    },
+    {
+     "id": "objeto.jarfoodcarrots_ground",
+     "onde": "bancada@9.1,2.1",
+     "estado": "do mapa"
+    },
+    {
+     "id": "objeto.jarfoodcabbage_ground",
+     "onde": "bancada@9.3,1.9",
+     "estado": "do mapa"
+    },
+    {
+     "id": "objeto.keyring_rubberduck",
+     "onde": "pia@12.4,2.2",
+     "estado": "surpresa: patinho na beira da pia"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "bancada@9.9,2.1",
+     "estado": "ficou fora da geladeira: o outro lado da comparação"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "amanhã",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "cinco",
+     "numeros": [
+      "5"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.casa_e_construcao_fridgehum_ogg",
+     "causa": "a geladeira ligada zumbe",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "corte: muda de lugar: do quintal para a geladeira",
+   "fato": {
+    "ids": [
+     "cons-geladeira"
+    ],
+    "conta": "0,2 da velocidade = prazo 5 vezes maior"
+   },
+   "derivados": [
+    {
+     "numero": "20",
+     "conta": "4 dias de fresco × 5 (cons-vegetais e cons-geladeira)"
+    },
+    {
+     "numero": "60",
+     "conta": "12 dias até apodrecer × 5 (cons-vegetais e cons-geladeira)"
+    }
+   ],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "muda de lugar: do quintal para a geladeira"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "movel.appliances_cooking_01_17",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "COM ENERGIA",
+    "palavra": "geladeira",
+    "itens": [
+     {
+      "icone": "Item_Tomato",
+      "rotulo": "TOMATE FRESCO",
+      "valor": "20 DIAS",
+      "fato": "cons-geladeira"
+     },
+     {
+      "icone": "Item_TomatoRotten",
+      "rotulo": "TOMATE PODRE",
+      "valor": "EM 60 DIAS",
+      "fato": "cons-geladeira"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "amanhã",
+      "onde": "cena",
+      "ve": "o tomate que ficou na bancada",
+      "id": "objeto.tomato_ground"
+     },
+     {
+      "palavra": "geladeira",
+      "onde": "animacao",
+      "ve": "ele guarda o tomate na geladeira"
+     },
+     {
+      "palavra": "cinco",
+      "onde": "modal",
+      "ve": "cartão GELADEIRA: PRAZO 5×"
+     }
+    ]
+   },
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 11,
+   "titulo": "recapitulação · conserva no dia da colheita",
+   "fala": "Resumindo: faça a conserva no dia da colheita.",
+   "lugar": "cenario.horta:fileira de tomate@27,21.8",
+   "hora": [
+    17.3,
+    17.33
+   ],
+   "luz": "18 h 33 → 18 h 36; sol a oeste, luz de lado, dourada e com sombra longa",
+   "acoes": [
+    {
+     "acao": "Lua:ISHarvestPlantAction",
+     "de": 0,
+     "alvo": "vegetacao.plantio_Tomato_6@27,21",
+     "pega": {
+      "item": "Base.Tomato",
+      "mao": "R"
+     }
+    },
+    {
+     "acao": "Loot:low",
+     "palavra": "colheita",
+     "alvo": "cesto@26.6,22",
+     "larga": {
+      "item": "Base.Tomato",
+      "mao": "R",
+      "onde": "cesto@26.6,22"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "altura h 7: ele, o pé e o cesto, com a fileira atrás; ele de perfil para a câmera"
+   },
+   "objetos": [
+    {
+     "id": "vegetacao.plantio_Tomato_6",
+     "onde": "fileira@27,21",
+     "estado": "carregado, na mão dele"
+    },
+    {
+     "id": "vegetacao.plantio_Tomato_6",
+     "onde": "fileira@28,21",
+     "estado": "carregado"
+    },
+    {
+     "id": "objeto.gardenbasket_ground",
+     "onde": "chão@26.6,22",
+     "estado": "cesto da colheita"
+    },
+    {
+     "id": "objeto.wateringcanground",
+     "onde": "chão@26.1,22",
+     "estado": "do mapa"
+    },
+    {
+     "id": "objeto.bucket_ground",
+     "onde": "chão@25.9,21",
+     "estado": "do mapa"
+    },
+    {
+     "id": "objeto.frog_ground",
+     "onde": "chão@25.5,21.4",
+     "estado": "surpresa: sapo ao lado do balde"
+    },
+    {
+     "id": "movel.location_farm_accesories_01_36",
+     "onde": "horta@26,19",
+     "estado": "do mapa"
+    },
+    {
+     "id": "animal.rabbit",
+     "onde": "fora da cerca@16,22",
+     "estado": "come a grama do lado de fora"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "faça",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "conserva",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_world_ext_wildlife_insects_cicadas_dense_01_ogg",
+     "causa": "cigarras no fim da tarde de verão",
+     "ambiente": true
+    },
+    {
+     "id": "som.itens_e_comida_pz_openbag_wav",
+     "causa": "o tomate cai no cesto em \"colheita\""
+    }
+   ],
+   "entra_de": "corte: muda de lugar: da cozinha para a fileira de tomate",
+   "fato": {
+    "ids": [
+     "cons-idade-herda"
+    ],
+    "conta": "sem número novo"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "muda de lugar: da cozinha para a fileira de tomate"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "APRENDER",
+    "palavra": "Resumindo",
+    "itens": [
+     {
+      "icone": "profession_chef2",
+      "rotulo": "CHEF E FAZENDEIRO",
+      "valor": "JÁ SABEM",
+      "fato": "cons-aprender"
+     },
+     {
+      "icone": "",
+      "rotulo": "SOZINHO, EM",
+      "valor": "CULINÁRIA 8",
+      "fato": "cons-aprender"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "recap",
+    "partes": [
+     {
+      "palavra": "conserva",
+      "onde": "modal",
+      "ve": "CONSERVA NO MESMO DIA, TOMATE PARADO NÃO"
+     },
+     {
+      "palavra": "colheita",
+      "onde": "animacao",
+      "ve": "o tomate colhido vai para o cesto"
+     }
+    ]
+   },
+   "reacoes": [
+    {
+     "tipo": "alegria",
+     "palavra": "conserva"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "reacoes",
+    "sons",
+    "transicao"
+   ]
+  },
+  {
+   "T": 12,
+   "titulo": "pergunta · quantos dias tem o seu?",
+   "fala": "Quantos dias tem o tomate do seu pote?",
+   "lugar": "cenario.horta:mesa do quintal@5.5,14.45",
+   "hora": [
+    17.35,
+    17.4
+   ],
+   "luz": "18 h 51 → 18 h 54; sol baixo a oeste, quase no horizonte (pôr do sol 19 h 48); Lampião (Aceso) na mesa, a 2 m dele",
+   "acoes": [
+    {
+     "acao": "Loot",
+     "palavra": "dias",
+     "alvo": "mesa@5.4,15.28",
+     "pega": {
+      "item": "Base.CannedTomato",
+      "mao": "L"
+     }
+    },
+    {
+     "acao": "Emote:wavehi",
+     "palavra": "pote",
+     "alvo": "camera"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "sobe",
+    "excecao": null,
+    "texto": "altura h 6,5 → 14: começa nele, no pote e no lampião e abre até o quintal e a casa; segura 1 s no fim"
+   },
+   "objetos": [
+    {
+     "id": "movel.carpentry_01_32",
+     "onde": "quintal@5,15",
+     "estado": "mesa sem bancos no lugar da de piquenique; as 2 maçãs do mapa saem"
+    },
+    {
+     "id": "objeto.jarfoodtomatoes_ground",
+     "onde": "mesa@5.4,15.28",
+     "estado": "pote C: feito com tomate de 8 dias, podre"
+    },
+    {
+     "id": "objeto.jarfoodtomatoes_ground",
+     "onde": "mesa@5.62,15.28",
+     "estado": "pote B: feito com tomate de 2 dias, cozido"
+    },
+    {
+     "id": "objeto.jarfoodtomatoes_ground",
+     "onde": "mesa@5.84,15.28",
+     "estado": "pote A: feito com tomate do dia, cozido"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@4.95,15.3",
+     "estado": "8 dias: inteiro, Não Fresco"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@5.2,15.3",
+     "estado": "8 dias: inteiro, Não Fresco"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@5.08,15.3",
+     "estado": "8 dias: inteiro, Não Fresco"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@5.6,15.5",
+     "estado": "2 dias: Fresco"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@5.74,15.5",
+     "estado": "2 dias: Fresco"
+    },
+    {
+     "id": "objeto.vinegar",
+     "onde": "mesa@6.2,15.3",
+     "estado": "da receita"
+    },
+    {
+     "id": "objeto.salt",
+     "onde": "mesa@6.25,15.5",
+     "estado": "da receita"
+    },
+    {
+     "id": "objeto.jarglass_ground",
+     "onde": "mesa@6.1,15.7",
+     "estado": "vazio"
+    },
+    {
+     "id": "objeto.lidjar",
+     "onde": "mesa@6.3,15.65",
+     "estado": "tampa solta"
+    },
+    {
+     "id": "objeto.blackchesspieces",
+     "onde": "mesa@4.75,15.75",
+     "estado": "surpresa: partida parada no canto"
+    },
+    {
+     "id": "objeto.dice_20",
+     "onde": "mesa@4.95,15.85",
+     "estado": "surpresa"
+    },
+    {
+     "id": "objeto.doll",
+     "onde": "banco@4.8,16.25",
+     "estado": "surpresa: boneca sentada no banco"
+    },
+    {
+     "id": "objeto.lantern_hurricane",
+     "onde": "mesa@6.25,15.9",
+     "estado": "aceso"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "mesa@6.0,15.45",
+     "estado": "colhido hoje, posto na T2"
+    },
+    {
+     "id": "objeto.potato_ground",
+     "onde": "mesa@5.9,15.85",
+     "estado": "fresca"
+    },
+    {
+     "id": "objeto.carrots_ground",
+     "onde": "mesa@5.65,15.9",
+     "estado": "frescas"
+    },
+    {
+     "id": "objeto.bucket_ground",
+     "onde": "chão@6.7,14.2",
+     "estado": "balde de restos"
+    },
+    {
+     "id": "objeto.cabbage_groundrotten",
+     "onde": "balde@6.7,14.2",
+     "estado": "podre, jogado fora na T2"
+    },
+    {
+     "id": "objeto.craftingbowl",
+     "onde": "mesa@5.35,15.5",
+     "estado": "com tomate"
+    },
+    {
+     "id": "objeto.spoon",
+     "onde": "mesa@5.15,15.55",
+     "estado": "largada na T3"
+    },
+    {
+     "id": "objeto.gardenbasket_ground",
+     "onde": "chão@6.9,14.8",
+     "estado": "com os tomates colhidos hoje"
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@7.9,17.1",
+     "estado": "cisca a grama"
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@3.1,17.3",
+     "estado": "cisca e anda devagar"
+    }
+   ],
+   "modais": [],
+   "sem_modal": "nenhuma modal embaixo: a pergunta fica com o personagem",
+   "sons": [
+    {
+     "id": "som.jogo_b42_world_ext_wildlife_insects_cicadas_dense_01_ogg",
+     "causa": "cigarras no fim da tarde de verão",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "corte: muda de lugar: da fileira de tomate para a mesa, já com o Lampião aceso",
+   "fato": {
+    "ids": [],
+    "conta": "nenhum: é pergunta"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "muda de lugar: da fileira de tomate para a mesa, já com o Lampião aceso"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "objeto.lantern_hurricane",
+     "acesa": true,
+     "acende": "fora de quadro, durante a colheita da T11"
+    }
+   ],
+   "notas": {
+    "titulo": "POTE ABERTO",
+    "palavra": "Quantos",
+    "itens": [
+     {
+      "icone": "Item_CannedTomatoOpen",
+      "rotulo": "FICA FRESCO",
+      "valor": "2 DIAS",
+      "fato": "cons-abrir"
+     },
+     {
+      "icone": "Item_CannedTomatoOpen",
+      "rotulo": "APODRECE",
+      "valor": "EM 4 DIAS",
+      "fato": "cons-abrir"
+     }
+    ]
+   },
+   "exemplo": "nenhum: pergunta final, o pote na mão já lembra o gancho",
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sem_modal",
+    "sons",
+    "transicao"
+   ]
+  }
+ ]
+}

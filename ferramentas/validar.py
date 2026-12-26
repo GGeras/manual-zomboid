@@ -138,6 +138,14 @@ for f in sorted(os.listdir('roteiros')):
     if falta and st in ('validado', 'aprovado'): erros.append(f'roteiros/{f} ({st}): fatos fora de info-validada: {falta}')
     elif falta and st in ('final', 'publicado'): avisos.append(f'roteiros/{f} ({st}): usa fatos antigos/rascunho {falta} (ok se já publicado; revalidar antes de reusar)')
 
+# registro de revisões (26/12): do EP69 em diante, ajuste pedido tem destino, para não voltar no próximo vídeo
+DESTINOS = ('portão', 'armadilha', 'kit', 'motor', 'regra', 'reforço', 'revisor', 'pontual')
+for n, ln in enumerate(open('canal/revisoes-registro.md', encoding='utf-8'), 1):
+    c = [x.strip() for x in re.split(r'(?<!\\)\|', ln.strip())[1:-1]]
+    m = re.fullmatch(r'(?:EP)?(\d+)', c[0]) if len(c) >= 5 else None
+    if m and int(m[1]) >= 69 and not c[3].lower().lstrip('*').startswith(DESTINOS):
+        erros.append(f'canal/revisoes-registro.md:{n}: EP{m[1]} com decisão "{c[3]}": começar por {", ".join(DESTINOS)} (portoes.md §3b)')
+
 # nomes e arquivos
 def nome_ok(n):
     if n in ('README.md',) or n.startswith('_'): n = n.lstrip('_')

@@ -35,6 +35,18 @@ Por que mudou: a regra em prosa não segurou o erro (bicho sob a modal 18×, cab
 
 Mudança no kit ou no núcleo em episódio com outro aberto: `regressao.py NN antes` / `depois` no outro (só nesse caso).
 
+## 3b. Todo ajuste vira barreira (Klistro, 26/12)
+A barreira fica o mais cedo possível: **roteiro** (segundos) → **kit** (não deixa errar) → **portão** no Chrome (minutos) → **revisor** (token) → pedido do dono (render).
+| o erro é… | onde fica a regra |
+|---|---|
+| peça, clipe ou efeito que não serve | linha em `ferramentas/armadilhas.json` (barra no `decupagem.py`, sem montar) |
+| falta ou sobra no cenário | zona do inventário (`roteiro.md` §8.2) |
+| conta que o kit pode fazer | kit (`tomada.js`, `engine.js`) |
+| mede-se na cena | portão `pipeline/*.mjs` |
+| só se julga olhando | item do revisor |
+
+No `revisoes-registro.md`, a decisão de todo ajuste do EP69 em diante começa por `portão`, `armadilha`, `kit`, `motor`, `regra`, `reforço`, `revisor` ou `pontual`; o `validar.py` (CI) reprova outra coisa. `pontual` que volta deixa de ser pontual.
+
 ## 4. Mapa: erro que voltava → regra → dono → checagem
 Mensagem sem `*` = já está no código. `*` = portão pendente (lista de trabalho na seção 7); até existir, o revisor indicado confere. Contagem de vezes: EP53–60 (registro e relatórios de 20/12).
 | erro (vezes, EP53–60) | regra | dono | checagem |
