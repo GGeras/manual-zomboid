@@ -344,6 +344,13 @@ GRUPOS.append(dict(nome="COMIDA", cor="#C77DFF", fundo=("#0e0616", "#2c1247"), e
          els=[("ic", "Item_BeefLoinRotten", 160, -8, "tl", None), ("ic", "Item_LightBulb", 160, 10, "tr", None),
               ("chip", "SEM ENERGIA", 76, 6, "br", None)]),
 ]))
+# EP67–69: SEM FIM (série "Comida que não acaba"; proposta 26/12, aguarda ok). Motivo: anéis em elo na linha-base, mais fortes da direita (EP67) para a esquerda
+GRUPOS.append(dict(nome="SEM FIM", cor="#7FE0A8", fundo=("#04140c", "#0f3b25"), eps=[
+    # EP68 Conserva: centro. Gancho = 1ª fala (nasce podre); chip = a causa (cons-idade-herda: o pote herda a idade do vegetal)
+    dict(ep="68", l1="A CONSERVA", l2="NASCE PODRE", slot=1, ordem=1, area=(30, 600, 1050, 1235), res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_TomatoRotten", 160, -8, "tl", None), ("ic", "Item_JarLid", 160, 10, "tr", None),
+              ("chip", "TOMATE VELHO", 76, 6, "br", None)]),
+]))
 GRUPOS.append(dict(nome="TEASER", cor="#FF8A2A", fundo=("#0d0603", "#2e1407"), marca="DIÁRIO", eps=[
     # Teaser "Diário de sobrevivente" (10/12): capa avulsa, fora dos grupos de 3; no lugar do EP vai NOVO / 3D (anuncia os vídeos em 3D)
     dict(ep="diario", num="3D", rotulo="NOVO", l1="DIA 34", l2="AINDA ESCREVO", slot=0, ordem=0, res=[(30, 1370, 1050, 1530)],
@@ -632,6 +639,11 @@ def motivo(nome, cor):
             t = k / 65; x = W3 - 40 - k * (W3 - 80) / 65; h = 60 + (k * 137 % 100) / 100 * (260 + 420 * t); rr = 10 + (k * 61 % 34); o = .16 + .26 * t if k > 21 else .3
             P.append(f'<circle cx="{x:.0f}" cy="{1337 - h:.0f}" r="{rr}" fill="none" stroke="{cor}" stroke-width="6" opacity="{o:.2f}"/>')
             P.append(f'<circle cx="{x - rr * .35:.0f}" cy="{1337 - h - rr * .35:.0f}" r="{rr * .22:.0f}" fill="{cor}" opacity="{o:.2f}"/>')
+    elif nome == "SEM FIM":        # anéis em elo (o ciclo que não acaba) na linha-base, mais fortes da direita (EP67) para a esquerda
+        L(0, 1337, W3, 1337, 5, .45)
+        for k in range(36):
+            x = W3 - 60 - k * (W3 - 120) / 35; o = .7 if k < 12 else .36 if k < 24 else .18
+            P.append(f'<ellipse cx="{x:.0f}" cy="1292" rx="56" ry="{30 if k % 2 else 40}" fill="none" stroke="{cor}" stroke-width="8" opacity="{o:.2f}"/>')
     elif nome == "PRAZO":          # relógio: marcas de hora na linha-base, acendendo da direita (EP55) para a esquerda
         L(0, 1337, W3, 1337, 5, .45)
         for k in range(73):
