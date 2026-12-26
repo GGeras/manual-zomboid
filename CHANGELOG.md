@@ -2,7 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
-- 2026-12-26 · bruno (Claude) · live: estilo HUD mais minimalista (`live/cena.css`): vidro escuro sem textura, rótulos pequenos, contadores num bloco só, nome da webcam dentro do quadro; mesmas informações.
+- 2026-12-26 · bruno (Claude) · live: estilo HUD mais minimalista (`live/cena.css`): vidro escuro sem textura, rótulos pequenos, contadores num bloco só, nome da webcam dentro do quadro; mesmas informações. Tamanhos por importância (chat, contadores e webcam maiores) e layout 9:16 próprio, com o jogo na largura toda (montar o OBS de novo).
 - 2026-12-25 · bruno (Claude) · **vídeo longo virou capacidade do repo**: kit `projeto/longo/` e `ferramentas/longo.bat`; padrão em `canal/longo/` (retenção e modal, roteiro, cena, publicação e teste A/B); portões `retencao_longo.py`, `roteiro_longo.py`, `conferir_regras.py`; skill `video-longo` e `revisor-retencao`; hashtags de nicho medidas (`regras-conteudo-redes.md` §7); salto do número sem encavalar.
 - 2026-12-25 · bruno (Claude) · vídeo longo: story/Reels com o zumbi animado (bote do jogo, rosto repintado, olhos acesos), textos na área segura do Reels e som refeito (narração comprimida, uma música só, -16 LUFS).
 - 2026-12-25 · bruno (Claude) · vídeo longo: opções B (horda) e C (zumbi de perto) do teste A/B e abertura nova do story (zumbi, repolho apodrecendo do DIA 1 ao 4, sons do jogo).

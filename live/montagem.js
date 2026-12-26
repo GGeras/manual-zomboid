@@ -29,7 +29,7 @@ window.montaObs = async (obs, { estilo, vertical, base, diz }) => {
   }
   for (const [c, nome] of CENAS) {
     if (!existentes.has(nome)) await VAI('CreateScene', { sceneName: nome });
-    const g = c === 'vertical' ? window.GEO.vertical : window.GEO[estilo][c] || {}, ordem = [];
+    const g = c === 'vertical' ? window.GEO[estilo].vertical || window.GEO.vertical : window.GEO[estilo][c] || {}, ordem = [];
     // de baixo para cima. No HUD e no misto o jogo ocupa a tela toda, então a câmera vai por cima dele; nos outros, por baixo, e a moldura esconde a sobra
     const cam = async () => g.cam && ordem.push(await poe(nome, 'Câmera', T.cam, {}, g.cam)), jogo = async () => g.jogo && ordem.push(await poe(nome, 'Jogo', T.jogo, win ? { capture_mode: 'any_fullscreen' } : {}, g.jogo));
     if (['hud', 'misto'].includes(estilo) && !vertical) { await jogo(); await cam(); } else { await cam(); await jogo(); }
