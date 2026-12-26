@@ -1027,9 +1027,10 @@ export function seq(lf, f, p, ry, segs, o = {}) { const T = ctxT(); if (o.novo) 
   T._acaoSet = null; if (dom.acao && !CLIPES_ACAO(dom.acao)?.has(dom.clip) && !(T._avisado ??= new Set()).has(dom.clip)) { T._avisado.add(dom.clip); kit('clipe fora da ação', dom.acao, dom.clip, 'T' + T.T); }
   if (TAB && TAB.ry) r = TAB.ry[ix(lf)];
   poeIK(); ele(p2, r, s.clip, q, { loop: s.loop, mix, base: o.base });
+  // o.rumoFixo (EP67): agachado, a frente do tronco é lida errada e o corpo girava 145° e voltava; com rumoFixo vale o rumo do episódio
   // NUNCA DE COSTAS (revisores 21/12: o s_fishpickup do jogo gira o tronco ~150° ao mostrar o peixe e ele ficava de costas na T0, T1 e T4): fora da
   // ficha `costas`, do andar e do contato, o tronco fica a ≤ 80° da câmera (perfil ou 3/4); o que passa disso a raiz gira de volta (contínuo)
-  if (!(TAB && TAB.ry) && !DECT(T.T).costas && anda < 1 && ikw < 1) { const fw = troncoFrente(); if (fw) { const d = ang(Math.atan2(fw.x, fw.z) - CAMV), lim = Math.PI * 80 / 180;
+  if (!o.rumoFixo && !(TAB && TAB.ry) && !DECT(T.T).costas && anda < 1 && ikw < 1) { const fw = troncoFrente(); if (fw) { const d = ang(Math.atan2(fw.x, fw.z) - CAMV), lim = Math.PI * 80 / 180;
     // acabou de andar: a virada leva GIRO_Q quadros por 45° (com a mistura de 12 quadros girava 9° num quadro, parado)
     let fa = -1e9; for (let j = 1; j <= i; j++) if (/walk|run/.test(L[j - 1].clip) && !/walk|run/.test(L[j].clip)) fa = L[j].t0;
     if (Math.abs(d) > lim) { const vira = Math.abs(d) - lim, ex = -Math.sign(d) * vira * (1 - ikw) * (/walk|run/.test(s.clip) ? 1 - anda : sm((lf - fa) / Math.max(12, vira / (Math.PI / 4) * GIRO_Q))); if (Math.abs(ex) > .002) { r += ex; poeIK(); ele(p2, r, s.clip, q, { loop: s.loop, mix, base: o.base }); } } } }
@@ -1316,6 +1317,23 @@ export function poe(g, p, ry, clip, f, o = {}) { const T = ctxT(); g.visible = t
 // (medida no próprio clipe: pata de apoio parada = sem deslize), vira aos poucos na curva e some só depois do fim da rota, que tem de ficar fora do quadro.
 // Antes de lf 0 fica no 1º ponto com o_.parado (idle). Devolve { fim, andou }.
 export const bichoDoJogo = (malha, raca = null) => { const g = PZ.animalPZ(malha, PZ.ESCALA_JOGO, raca); g.userData.malhaPZ = malha; g.visible = false; g.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; } }); scene.add(g); return g; };
+// bicho pequeno no colo (EP67): deitado ATRAVESSADO na frente da barriga, um antebraço por baixo da anca e a outra mão no peito dele.
+// k = 1 no colo; 0 = onde o poe() o deixou (no chão): entre os dois ele desce/sobe junto com as mãos. Chamar no `depois` do rodar.
+export function noColo(g, k = 1, frente = .23) { semColo(); if (k <= .001) return; S.g.updateMatrixWorld(true); const r = S.g.rotation.y, B = S.pz.bones, P3 = n => B[n].getWorldPosition(new THREE.Vector3());
+  const fw = new THREE.Vector3(Math.sin(r), 0, Math.cos(r)), esq = P3('Bip01_L_UpperArm').sub(P3('Bip01_R_UpperArm')).setY(0).normalize();   // lado esquerdo DELE (medido no esqueleto)
+  const peito = P3('Bip01_Spine1').addScaledVector(fw, frente); peito.y -= .06;
+  // de lado no colo, cabeça para a esquerda dele
+  const rumo = Math.atan2(esq.x, esq.z), dr = Math.atan2(Math.sin(rumo - g.rotation.y), Math.cos(rumo - g.rotation.y)); g.rotation.y += dr * sm((k - .3) / .5);
+  g.updateMatrixWorld(true); const bx = new THREE.Box3(); (g.userData.anim?.order || []).forEach(o => bx.expandByPoint(o.getWorldPosition(new THREE.Vector3())));
+  const meio = bx.getCenter(new THREE.Vector3()), alvo = meio.clone().lerp(peito, k); g.position.add(alvo.clone().sub(meio)); g.updateMatrixWorld(true);
+  if (k < .35) return;
+  // o motor repõe a pose na hora de desenhar (PZ.syncAll): o abraço vai por cima da animação (posClip), não direto nos ossos
+  const antes = S.posClip, w = sm((k - .35) / .45), f = h => { antes?.(h); const Bh = h.pz.bones;
+    for (const [L, s] of [['R', -1], ['L', 1]]) { const m = Bh['Bip01_' + L + '_Hand'].getWorldPosition(new THREE.Vector3());
+      const t = alvo.clone().addScaledVector(esq, s * (L === 'R' ? .15 : .18)).addScaledVector(fw, L === 'R' ? .09 : .02); t.y -= L === 'R' ? .03 : .09;
+      ik(Bh, L, m.lerp(t, w), esq.clone().multiplyScalar(s).addScaledVector(fw, -.35).add(new THREE.Vector3(0, -.7, 0))); } };
+  f.antes = antes; f.colo = true; S.posClip = f; }
+export function semColo() { if (S.posClip?.colo) S.posClip = S.posClip.antes; }
 const VEL_CLIP = {};
 export function velDoClipe(g, clip) { const k = g.userData.anim.key + '|' + clip; if (VEL_CLIP[k]) return VEL_CLIP[k]; const n = Math.round(PZ.clipLen(clip)) - 1, B = g.userData.anim.order.filter(b => /_(L|R)_(Foot|Toe0|Hand|Finger0)$/.test(b.name)), P = [];   // o último quadro do clipe repete o primeiro
   const p0 = g.position.clone(), r0 = g.rotation.y; g.position.set(0, 0, 0); g.rotation.y = 0;

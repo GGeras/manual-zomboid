@@ -1,0 +1,2389 @@
+{
+ "_ajuda": "Gerado de roteiros\\ep67-coelho-vivo.md por ferramentas/decupagem.py 67; o bloco ```tomada de cada ficha manda, a tabela completa o que ele não traz; à mão no json só o que o bloco não diz (o gerador não apaga). Lido pelo kit (tomada.js) e pelo ferramentas/conferir_roteiro.py (portão).",
+ "estacao": "verão",
+ "tomadas": [
+  {
+   "T": 0,
+   "titulo": "gancho · a faca que para",
+   "fala": "Não mate o coelho da armadilha. Vivo, ele começa uma criação.",
+   "lugar": "cenario.floresta:armadilha1",
+   "hora": [
+    7.0,
+    7.05
+   ],
+   "luz": "7 h → 7 h 03; exterior; verão; sol baixo a leste, raios entre as árvores, sombra comprida",
+   "acoes": [
+    {
+     "acao": "animacao.s_attackfloorstab",
+     "de": 0,
+     "alvo": "animal.rabbit@21,26.6"
+    },
+    {
+     "acao": "animacao.s_emoteno",
+     "palavra": "Não mate",
+     "alvo": "camera"
+    },
+    {
+     "acao": "AttachItem:belt left",
+     "palavra": "Vivo",
+     "alvo": "-",
+     "larga": {
+      "item": "objeto.huntingknife",
+      "mao": "R",
+      "onde": "bainha no cinto"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.huntingknife",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "animal.rabbit"
+   ],
+   "bicho_acao": "animal.rabbit",
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto (h 5,0), mira baixa no coelho, com a faca e o rosto dele no quadro; abre devagar até o médio em \"criação\""
+   },
+   "objetos": [
+    {
+     "id": "objeto.trapbox",
+     "onde": "21; 26,5",
+     "estado": "aberta, porta para a câmera"
+    },
+    {
+     "id": "objeto.huntingknife",
+     "onde": "mão direita; vai para o cinto"
+    },
+    {
+     "id": "objeto.log",
+     "onde": "19,6; 27,8"
+    },
+    {
+     "id": "objeto.toybear",
+     "onde": "22,6; 25,2, meio enterrado nas folhas"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Não mate",
+     "numeros": [],
+     "nivel": "A"
+    },
+    {
+     "palavra": "Vivo",
+     "numeros": [
+      "3",
+      "7"
+     ],
+     "nivel": "A"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "ambientOutsideDayBirds",
+     "causa": "manhã ao ar livre"
+    },
+    {
+     "id": "jogo:AnimalInWoodTrap",
+     "causa": "coelho batendo na caixa"
+    }
+   ],
+   "entra_de": "inicio",
+   "fato": {
+    "ids": [
+     "arm-vivo",
+     "coe-vivo-manso",
+     "anim-coelho-cria"
+    ],
+    "conta": "pode sair vivo e deixa de ser selvagem; 3 a 7 por cria"
+   },
+   "derivados": [
+    {
+     "numero": "3",
+     "motivo": "chip: anim-coelho-cria (3 a 7 filhotes)"
+    },
+    {
+     "numero": "7",
+     "motivo": "chip: anim-coelho-cria (3 a 7 filhotes)"
+    }
+   ],
+   "transicao": {
+    "tipo": "",
+    "motivo": "início do vídeo · sem abertura: voz em até 0,4 s (OFF 0,1)"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "NA ARMADILHA",
+    "palavra": "coelho",
+    "itens": [
+     {
+      "icone": "Item_Raccoon",
+      "rotulo": "GUAXINIM",
+      "valor": "PODE VIR VIVO",
+      "fato": "arm-vivo"
+     },
+     {
+      "icone": "Item_Squirrel",
+      "rotulo": "ESQUILO",
+      "valor": "SÓ MORTO",
+      "fato": "arm-vivo"
+     },
+     {
+      "icone": "Item_Bird",
+      "rotulo": "PÁSSARO",
+      "valor": "SÓ MORTO",
+      "fato": "arm-vivo"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "Não mate",
+      "onde": "animacao",
+      "ve": "a faca para antes do coelho"
+     },
+     {
+      "palavra": "Vivo",
+      "onde": "cena",
+      "ve": "o coelho se mexe dentro da caixa",
+      "id": "animal.rabbit"
+     },
+     {
+      "palavra": "criação",
+      "onde": "modal",
+      "ve": "VIVO → CRIAÇÃO"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos"
+   ]
+  },
+  {
+   "T": 1,
+   "titulo": "fácil · seis meses e pronto",
+   "fala": "Coelho adulto pego vivo já tem seis meses. Cruza na hora ou em poucas semanas.",
+   "lugar": "cenario.floresta:armadilha1_lado",
+   "hora": [
+    7.15,
+    7.2
+   ],
+   "luz": "7 h 09 → 7 h 12; exterior; verão; sol baixo a leste, raios entre as árvores, sombra comprida",
+   "acoes": [
+    {
+     "acao": "Lua:ISCheckTrapAction",
+     "de": 0,
+     "alvo": "armadilha@21,26.5",
+     "pega": {
+      "item": "animal.rabbit",
+      "mao": "R"
+     }
+    },
+    {
+     "acao": "animacao.s_holding",
+     "palavra": "Cruza",
+     "alvo": "-"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S",
+    "animal.rabbit"
+   ],
+   "bicho_acao": "animal.rabbit",
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "médio, mira sobe junto quando ele levanta"
+   },
+   "objetos": [
+    {
+     "id": "objeto.trapbox",
+     "onde": "21; 26,5",
+     "estado": "aberta; fica vazia"
+    },
+    {
+     "id": "objeto.log",
+     "onde": "19,6; 27,8"
+    },
+    {
+     "id": "objeto.toybear",
+     "onde": "22,6; 25,2"
+    },
+    {
+     "id": "animal.deer",
+     "onde": "18; 21"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "seis meses",
+     "numeros": [
+      "6"
+     ],
+     "nivel": "B"
+    },
+    {
+     "palavra": "Cruza",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "ambientOutsideDayBirds",
+     "causa": "manhã ao ar livre"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "coe-armadilha-idade"
+    ],
+    "conta": "180 dias ou mais ao sair; cruza entre 189 e 202 dias (até cerca de 3 semanas)"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "guardou a faca, agora usa as mãos · mão vazia no fim da T0"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "COELHO VIVO",
+    "palavra": "adulto",
+    "itens": [
+     {
+      "icone": "Item_Rabbit",
+      "rotulo": "CRUZA COM",
+      "valor": "189 A 202 DIAS",
+      "fato": "coe-armadilha-idade"
+     },
+     {
+      "icone": "",
+      "rotulo": "PESO",
+      "valor": "2 A 7 KG",
+      "fato": "anim-coelho-idade-peso"
+     },
+     {
+      "icone": "",
+      "rotulo": "TAMBÉM PODE VIR",
+      "valor": "FILHOTE",
+      "fato": "coe-armadilha-idade"
+     },
+     {
+      "icone": "",
+      "rotulo": "XP AO TIRAR VIVO",
+      "valor": "10 A 19",
+      "fato": "xp-armadilhas"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "Coelho adulto",
+      "onde": "cena",
+      "ve": "o coelho grande saindo da caixa",
+      "id": "animal.rabbit"
+     },
+     {
+      "palavra": "seis meses",
+      "onde": "modal",
+      "ve": "ADULTO: 6 MESES"
+     },
+     {
+      "palavra": "Cruza",
+      "onde": "modal",
+      "ve": "NA HORA OU EM SEMANAS"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos"
+   ]
+  },
+  {
+   "T": 2,
+   "titulo": "fácil · falta o par",
+   "fala": "Falta o par: um Coelho Macho e um Coelho Fêmea. O nome mostra o sexo.",
+   "lugar": "cenario.floresta:armadilha2",
+   "hora": [
+    7.35,
+    7.4
+   ],
+   "luz": "7 h 21 → 7 h 24; exterior; verão; sol baixo a leste, um pouco mais alto, sombra comprida",
+   "acoes": [
+    {
+     "acao": "animacao.s_walk",
+     "de": 0,
+     "alvo": "armadilha@24,29"
+    },
+    {
+     "acao": "Loot:low",
+     "palavra": "nome",
+     "alvo": "grama@23.2,29.3",
+     "larga": {
+      "item": "animal.rabbit",
+      "mao": "R",
+      "onde": "grama em 23,2; 29,3"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "animal.rabbit",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "animal.rabbit",
+    "animal.rabbit-cottontail"
+   ],
+   "bicho_acao": "animal.rabbit-cottontail",
+   "costas": false,
+   "camera": {
+    "tipo": "segue",
+    "excecao": null,
+    "texto": "segue o andar dele até a caixa e para nos dois coelhos, com mira baixa"
+   },
+   "objetos": [
+    {
+     "id": "objeto.trapbox",
+     "onde": "24; 29",
+     "estado": "aberta, porta para a câmera"
+    },
+    {
+     "id": "objeto.haytuft",
+     "onde": "22,4; 30,1"
+    },
+    {
+     "id": "objeto.mushroomgeneric1",
+     "onde": "20,8; 29,3"
+    },
+    {
+     "id": "objeto.compassdirectional",
+     "onde": "25,1; 30,2, perdida na grama"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Coelho Macho",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "Coelho Fêmea",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "ambientOutsideDayBirds",
+     "causa": "manhã ao ar livre"
+    },
+    {
+     "id": "som.personagem_pz_grassfoot_01_wav",
+     "causa": "passo na grama"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "anim-coelho-vida"
+    ],
+    "conta": "pasta capim do chão; nomes de nomes-ptbr.md"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "andou até a segunda caixa · coelho ainda no colo, como saiu da T1"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "PEGAR OUTRO",
+    "palavra": "Falta",
+    "itens": [
+     {
+      "icone": "Item_Carrots",
+      "rotulo": "ISCA BOA",
+      "valor": "CENOURA",
+      "fato": "arm-isca-certa"
+     },
+     {
+      "icone": "",
+      "rotulo": "SÓ CAI",
+      "valor": "DAS 19H ÀS 5H",
+      "fato": "arm-horario"
+     },
+     {
+      "icone": "",
+      "rotulo": "MELHOR LUGAR",
+      "valor": "MATA FECHADA",
+      "fato": "arm-lugar"
+     },
+     {
+      "icone": "Item_TrapBox",
+      "rotulo": "FIQUE LONGE",
+      "valor": "80 QUADRADOS",
+      "fato": "arm-distancia"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "Coelho Macho",
+      "onde": "cena",
+      "ve": "o macho no colo dele",
+      "id": "animal.rabbit"
+     },
+     {
+      "palavra": "Coelho Fêmea",
+      "onde": "cena",
+      "ve": "a fêmea na segunda caixa",
+      "id": "animal.rabbit-cottontail"
+     },
+     {
+      "palavra": "nome",
+      "onde": "modal",
+      "ve": "os dois nomes, um em cada bicho"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos"
+   ]
+  },
+  {
+   "T": 3,
+   "titulo": "médio · a Zona de Criação",
+   "fala": "Agora, solte os dois numa Zona de Criação: a área que você marca no ícone Zoneamento.",
+   "lugar": "cenario.fazenda:porteira_fora",
+   "hora": [
+    8.3,
+    8.35
+   ],
+   "luz": "8 h 18 → 8 h 21; exterior; verão; sol a leste, mais alto, luz clara, sombra da cerca no chão",
+   "acoes": [
+    {
+     "acao": "animacao.s_walk",
+     "de": 0,
+     "alvo": "porteira@27,34"
+    },
+    {
+     "acao": "animacao.s_holding",
+     "palavra": "área",
+     "alvo": "-"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "animal.rabbit-cottontail",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "animal.rabbit",
+    "animal.rabbit-cottontail"
+   ],
+   "bicho_acao": "animal.rabbit-cottontail",
+   "costas": false,
+   "camera": {
+    "tipo": "alto-desce",
+    "excecao": "lugar novo: alto por 1,2 s",
+    "texto": "alto curto (1,2 s) mostrando o cercado inteiro e desce para ele na porteira"
+   },
+   "objetos": [
+    {
+     "id": "objeto.porteira_ferro",
+     "onde": "26; 33",
+     "estado": "fechada"
+    },
+    {
+     "id": "objeto.cocho_comida",
+     "onde": "24; 25",
+     "estado": "vazio"
+    },
+    {
+     "id": "objeto.cocho_agua",
+     "onde": "27; 25",
+     "estado": "vazio"
+    },
+    {
+     "id": "objeto.haytuft",
+     "onde": "26,1; 26"
+    },
+    {
+     "id": "objeto.toycar",
+     "onde": "29,2; 33,9, na terra"
+    },
+    {
+     "id": "animal.pig",
+     "onde": "24,6; 38,8, só no plano alto"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Zona de Criação",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "Zoneamento",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "ambientOutsideDayBirds",
+     "causa": "manhã ao ar livre"
+    },
+    {
+     "id": "som.personagem_pz_grassfoot_02_wav",
+     "causa": "passo na terra"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "ani-zona-criacao"
+    ],
+    "conta": "ícone Zoneamento, Adicionar Zona; zonas encostadas contam como uma"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "com salto de hora: levou o par para a fazenda · lugar e roupa novos"
+   },
+   "passagem": "mais tarde na mesma manhã: levou o par para a fazenda",
+   "fontes": [],
+   "notas": {
+    "titulo": "REGRAS DA ZONA",
+    "palavra": "solte",
+    "itens": [
+     {
+      "icone": "",
+      "rotulo": "ZONAS ENCOSTADAS",
+      "valor": "VALEM POR UMA",
+      "fato": "ani-zona-criacao"
+     },
+     {
+      "icone": "",
+      "rotulo": "COCHO",
+      "valor": "DENTRO DELA",
+      "fato": "ani-zona-criacao"
+     },
+     {
+      "icone": "",
+      "rotulo": "VACA PEDE",
+      "valor": "80 QUADRADOS +",
+      "fato": "anim-cercado-lento"
+     },
+     {
+      "icone": "",
+      "rotulo": "GALINHA PEDE",
+      "valor": "40 QUADRADOS +",
+      "fato": "anim-cercado-lento"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "termo",
+    "partes": [
+     {
+      "palavra": "os dois",
+      "onde": "cena",
+      "ve": "macho dentro, fêmea no colo dele",
+      "id": "animal.rabbit-cottontail"
+     },
+     {
+      "palavra": "a área que você marca",
+      "onde": "cena",
+      "ve": "o contorno da área no chão do cercado",
+      "id": "lugar"
+     },
+     {
+      "palavra": "Zoneamento",
+      "onde": "modal",
+      "ve": "ZONEAMENTO (CANTO SUPERIOR ESQUERDO) → ADICIONAR ZONA"
+     }
+    ]
+   },
+   "termos": [
+    {
+     "termo": "Zona de Criação",
+     "explica": "a área que você marca",
+     "mostra": "modal"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "quem",
+    "sons",
+    "termos"
+   ]
+  },
+  {
+   "T": 4,
+   "titulo": "médio · fora dela, nada",
+   "fala": "Com a fêmea fora da zona, o macho nem procura por ela.",
+   "lugar": "cenario.fazenda:porteira_perto",
+   "hora": [
+    8.4,
+    8.45
+   ],
+   "luz": "8 h 24 → 8 h 27; exterior; verão; sol a leste, luz clara, sombra da cerca no chão",
+   "acoes": [
+    {
+     "acao": "Loot:low",
+     "de": 0,
+     "alvo": "chao@26.8,33.4",
+     "larga": {
+      "item": "animal.rabbit-cottontail",
+      "mao": "R",
+      "onde": "chão em 26,8; 33,4, fora da porteira"
+     }
+    },
+    {
+     "acao": "Loot",
+     "palavra": "nem procura",
+     "alvo": "porteira@27,33"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "animal.rabbit-cottontail",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "animal.rabbit",
+    "animal.rabbit-cottontail"
+   ],
+   "bicho_acao": "animal.rabbit-cottontail",
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto (h 5,2), mira baixa entre os dois coelhos; o contorno da zona continua no chão"
+   },
+   "objetos": [
+    {
+     "id": "objeto.porteira_ferro",
+     "onde": "26; 33",
+     "estado": "fechada; ele abre"
+    },
+    {
+     "id": "objeto.toycar",
+     "onde": "29,2; 33,9"
+    },
+    {
+     "id": "objeto.cocho_agua",
+     "onde": "cenário, à vista"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "nem procura",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "ambientOutsideDayBirds",
+     "causa": "manhã ao ar livre"
+    },
+    {
+     "id": "som.personagem_pz_grassfoot_03_wav",
+     "causa": "passo até a trava"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "ani-zona-cruza"
+    ],
+    "conta": "só procura fêmea na zona dele ou nas encostadas"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "mesma porteira, mais perto · fêmea ainda no colo, como na T3"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "ÉPOCA DE CRUZAR",
+    "palavra": "fêmea",
+    "itens": [
+     {
+      "icone": "Item_Rabbit",
+      "rotulo": "COELHO",
+      "valor": "O ANO TODO",
+      "fato": "coe-ano-todo"
+     },
+     {
+      "icone": "",
+      "rotulo": "OVELHA",
+      "valor": "SET. A FEV.",
+      "fato": "ani-ovelha-cria"
+     },
+     {
+      "icone": "",
+      "rotulo": "PORCA",
+      "valor": "SET. A FEV.",
+      "fato": "anim-porco-cria"
+     },
+     {
+      "icone": "Item_TurkeyHen",
+      "rotulo": "PERUA",
+      "valor": "ABR. A MAIO",
+      "fato": "anim-peru-cria"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "fêmea",
+      "onde": "cena",
+      "ve": "a fêmea do lado de fora da porteira",
+      "id": "animal.rabbit-cottontail"
+     },
+     {
+      "palavra": "zona",
+      "onde": "cena",
+      "ve": "o contorno da zona termina na porteira",
+      "id": "lugar"
+     },
+     {
+      "palavra": "nem procura",
+      "onde": "cena",
+      "ve": "o macho vira de costas e come",
+      "id": "animal.rabbit"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos"
+   ]
+  },
+  {
+   "T": 5,
+   "titulo": "médio · quarenta e três dias",
+   "fala": "Dentro, eles cruzam. A gestação leva quarenta e três dias; a da vaca, duzentos e oitenta.",
+   "lugar": "cenario.fazenda:porteira_dentro",
+   "hora": [
+    8.5,
+    8.55
+   ],
+   "luz": "8 h 30 → 8 h 33; exterior; verão; sol a leste, luz clara, sombra da cerca no chão",
+   "acoes": [
+    {
+     "acao": "Lua:ISPickupAnimal",
+     "de": 0,
+     "alvo": "animal.rabbit-cottontail@26.8,33.4",
+     "pega": {
+      "item": "animal.rabbit-cottontail",
+      "mao": "R"
+     }
+    },
+    {
+     "acao": "Loot:low",
+     "palavra": "cruzam",
+     "alvo": "chao@26.8,32.2",
+     "larga": {
+      "item": "animal.rabbit-cottontail",
+      "mao": "R",
+      "onde": "chão em 26,8; 32,2, dentro da zona"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S",
+    "animal.rabbit",
+    "animal.rabbit-cottontail"
+   ],
+   "bicho_acao": "animal.rabbit",
+   "costas": false,
+   "camera": {
+    "tipo": "segue",
+    "excecao": null,
+    "texto": "segue a fêmea para dentro e para nos dois; a vaca fica só na modal"
+   },
+   "objetos": [
+    {
+     "id": "objeto.porteira_ferro",
+     "onde": "26; 33",
+     "estado": "aberta"
+    },
+    {
+     "id": "objeto.cocho_comida",
+     "onde": "24; 25",
+     "estado": "vazio"
+    },
+    {
+     "id": "objeto.cocho_agua",
+     "onde": "27; 25",
+     "estado": "vazio"
+    },
+    {
+     "id": "objeto.haytuft",
+     "onde": "26,1; 26"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "quarenta e três dias",
+     "numeros": [
+      "0",
+      "43"
+     ],
+     "nivel": "B"
+    },
+    {
+     "palavra": "duzentos e oitenta",
+     "numeros": [
+      "0",
+      "280"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "ambientOutsideDayBirds",
+     "causa": "manhã ao ar livre"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "anim-coelho-cria",
+     "anim-vaca-cria"
+    ],
+    "conta": "43 dias; 280 dias"
+   },
+   "derivados": [
+    {
+     "numero": "0",
+     "motivo": "começo da contagem da modal"
+    }
+   ],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "porteira já aberta · fêmea no chão, onde a T4 deixou"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "OUTRAS GESTAÇÕES",
+    "palavra": "gestação",
+    "itens": [
+     {
+      "icone": "Item_Rat",
+      "rotulo": "RATO FÊMEA",
+      "valor": "23 DIAS",
+      "fato": "anim-rato-cria"
+     },
+     {
+      "icone": "Item_Raccoon",
+      "rotulo": "GUAXINIM",
+      "valor": "35 DIAS",
+      "fato": "anim-guaxinim-cria"
+     },
+     {
+      "icone": "",
+      "rotulo": "PORCA",
+      "valor": "120 DIAS",
+      "fato": "anim-porco-cria"
+     },
+     {
+      "icone": "",
+      "rotulo": "OVELHA",
+      "valor": "147 DIAS",
+      "fato": "anim-ovelha-cria"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "numero",
+    "partes": [
+     {
+      "palavra": "eles cruzam",
+      "onde": "cena",
+      "ve": "o macho vai até a fêmea",
+      "id": "animal.rabbit"
+     },
+     {
+      "palavra": "quarenta e três dias",
+      "onde": "modal",
+      "ve": "COELHA 0 → 43 DIAS"
+     },
+     {
+      "palavra": "duzentos e oitenta",
+      "onde": "modal",
+      "ve": "VACA 0 → 280 DIAS"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos"
+   ]
+  },
+  {
+   "T": 6,
+   "titulo": "extra · a ninhada zero",
+   "fala": "Só que a ninhada pode ser zero. Mãe com menos de metade da vida não dá nenhum filhote.",
+   "lugar": "cenario.fazenda:ninho",
+   "hora": [
+    8.7,
+    8.75
+   ],
+   "luz": "8 h 42 → 8 h 45; exterior; verão; sol a leste, meia-sombra do abrigo, luz clara no ninho",
+   "acoes": [
+    {
+     "acao": "Loot:low",
+     "de": 0,
+     "alvo": "ninho@30.2,29.4",
+     "pega": {
+      "item": "objeto.haytuft",
+      "mao": "R"
+     }
+    },
+    {
+     "acao": "Loot:low",
+     "palavra": "nenhum",
+     "alvo": "ninho@30.2,29.4",
+     "larga": {
+      "item": "objeto.haytuft",
+      "mao": "R",
+      "onde": "ninho em 30,2; 29,4"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S",
+    "animal.rabbit-cottontail",
+    "animal.rabbit"
+   ],
+   "bicho_acao": "animal.rabbit-cottontail",
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto (h 5,0), parada no alto do ninho, com a mãe no mesmo quadro"
+   },
+   "objetos": [
+    {
+     "id": "objeto.haytuft",
+     "onde": "30,2; 29,4 (ninho, vazio); vai à mão e volta"
+    },
+    {
+     "id": "objeto.cocho_comida",
+     "onde": "24; 25",
+     "estado": "vazio"
+    },
+    {
+     "id": "objeto.cocho_agua",
+     "onde": "27; 25",
+     "estado": "vazio"
+    },
+    {
+     "id": "objeto.porteira_ferro",
+     "onde": "cenário, à vista"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "zero",
+     "numeros": [
+      "0"
+     ],
+     "nivel": "A"
+    },
+    {
+     "palavra": "metade",
+     "numeros": [],
+     "nivel": "A"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "ambientOutsideDayBirds",
+     "causa": "manhã ao ar livre"
+    }
+   ],
+   "entra_de": "passagem",
+   "fato": {
+    "ids": [
+     "ani-mae-fraca",
+     "anim-coelho-cria"
+    ],
+    "conta": "vida abaixo da metade no parto = nenhum filhote; cria normal de 3 a 7"
+   },
+   "derivados": [
+    {
+     "numero": "0",
+     "motivo": "ani-mae-fraca: nenhum filhote"
+    }
+   ],
+   "transicao": {
+    "tipo": "passagem",
+    "motivo": "43 dias depois, com a mãe fraca · o parto da gestação que começou na T5"
+   },
+   "passagem": "43 dias depois, com a mãe fraca",
+   "fontes": [],
+   "notas": {
+    "titulo": "CRIA NORMAL",
+    "palavra": "ninhada",
+    "itens": [
+     {
+      "icone": "Item_Rabbit",
+      "rotulo": "COELHA",
+      "valor": "3 A 7",
+      "fato": "anim-coelho-cria"
+     },
+     {
+      "icone": "",
+      "rotulo": "PORCA",
+      "valor": "5 A 10",
+      "fato": "anim-porco-cria"
+     },
+     {
+      "icone": "Item_Rat",
+      "rotulo": "RATO FÊMEA",
+      "valor": "2 A 10",
+      "fato": "anim-rato-cria"
+     },
+     {
+      "icone": "Item_Mouse",
+      "rotulo": "CAMUNDONGO",
+      "valor": "5 A 9",
+      "fato": "anim-camundongo-cria"
+     }
+    ]
+   },
+   "reacoes": [
+    {
+     "tipo": "decepcao",
+     "palavra": "zero"
+    }
+   ],
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "zero",
+      "onde": "cena",
+      "ve": "o ninho vazio embaixo do feno",
+      "id": "objeto.haytuft"
+     },
+     {
+      "palavra": "metade da vida",
+      "onde": "cena",
+      "ve": "a coelha fraca, com a barra abaixo do meio",
+      "id": "animal.rabbit-cottontail"
+     },
+     {
+      "palavra": "nenhum filhote",
+      "onde": "modal",
+      "ve": "0 FILHOTES contra CRIA NORMAL: 3 A 7 FILHOTES"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "quem",
+    "reacoes",
+    "sons",
+    "termos"
+   ]
+  },
+  {
+   "T": 7,
+   "titulo": "convite · o próximo da série",
+   "fala": "Segue o Manual: no próximo, a conserva que já nasce podre.",
+   "lugar": "cenario.fazenda:toco",
+   "hora": [
+    8.85,
+    8.9
+   ],
+   "luz": "8 h 51 → 8 h 54; exterior; verão; sol a leste, luz clara, sombra curta",
+   "acoes": [
+    {
+     "acao": "Loot:low",
+     "de": 0,
+     "alvo": "balde@28.3,31.7",
+     "pega": {
+      "item": "objeto.bucketwood_hand_fluid",
+      "mao": "R"
+     }
+    },
+    {
+     "acao": "animacao.s_walk",
+     "palavra": "conserva",
+     "alvo": "cocho_agua@27,25"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S",
+    "animal.rabbit"
+   ],
+   "bicho_acao": "animal.rabbit",
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "média, com o pote grande na frente e ele atrás"
+   },
+   "objetos": [
+    {
+     "id": "objeto.jarfoodred",
+     "onde": "28,9; 31,2, em cima do toco"
+    },
+    {
+     "id": "objeto.bucketwood_hand_fluid",
+     "onde": "28,3; 31,7; vai para a mão direita",
+     "estado": "cheio de água"
+    },
+    {
+     "id": "objeto.porteira_ferro",
+     "onde": "26; 33",
+     "estado": "fechada nos 43 dias entre T5 e T6"
+    },
+    {
+     "id": "objeto.log",
+     "onde": "cenário, à vista"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "no próximo",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "ambientOutsideDayBirds",
+     "causa": "manhã ao ar livre"
+    },
+    {
+     "id": "som.personagem_pz_grassfoot_04_wav",
+     "causa": "passo na terra"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "ani-cocho"
+    ],
+    "conta": "só água no balde: o cocho com comida não aceita água (a nota da T8 explica)"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "mesma manhã da T6, vai tratar a mãe para a próxima gestação · mãos vazias, feno já devolvido"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "MÃE FRACA?",
+    "palavra": "Segue",
+    "itens": [
+     {
+      "icone": "",
+      "rotulo": "SEM FOME NEM SEDE",
+      "valor": "A VIDA VOLTA",
+      "fato": "ani-fome-vida"
+     },
+     {
+      "icone": "Item_Grasstuft",
+      "rotulo": "CAPIM DO CHÃO",
+      "valor": "ELA PASTA",
+      "fato": "anim-coelho-vida"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "no próximo",
+      "onde": "modal",
+      "ve": "série e título do próximo vídeo"
+     },
+     {
+      "palavra": "conserva",
+      "onde": "cena",
+      "ve": "o pote em cima do toco",
+      "id": "objeto.jarfoodred"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos"
+   ]
+  },
+  {
+   "T": 8,
+   "titulo": "solução · água e comida",
+   "fala": "Com fome ou sede, a mãe perde vida. Deixe um cocho com água e outro com ração ou feno.",
+   "lugar": "cenario.fazenda:cochos",
+   "hora": [
+    8.95,
+    9.0
+   ],
+   "luz": "8 h 57 → 9 h; exterior; verão; sol a leste, luz clara, brilho na água",
+   "acoes": [
+    {
+     "acao": "Pour:bucket",
+     "de": 0,
+     "alvo": "cocho_agua@27,25",
+     "larga": {
+      "item": "objeto.bucketwood_hand_fluid",
+      "mao": "R",
+      "onde": "chão em 28; 26,2"
+     }
+    },
+    {
+     "acao": "Loot",
+     "palavra": "outro",
+     "alvo": "cocho_comida@24,25",
+     "pega": {
+      "item": "objeto.haytuft",
+      "mao": "R"
+     },
+     "larga": {
+      "item": "objeto.haytuft",
+      "mao": "R",
+      "onde": "dentro do cocho de comida"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.bucketwood_hand_fluid",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "animal.rabbit-cottontail",
+    "animal.rabbit"
+   ],
+   "bicho_acao": "animal.rabbit-cottontail",
+   "costas": false,
+   "camera": {
+    "tipo": "segue",
+    "excecao": null,
+    "texto": "segue ele de um cocho ao outro, as duas ações inteiras"
+   },
+   "objetos": [
+    {
+     "id": "objeto.cocho_agua",
+     "onde": "27; 25",
+     "estado": "vazio → enchendo"
+    },
+    {
+     "id": "objeto.cocho_comida",
+     "onde": "24; 25",
+     "estado": "vazio → com feno"
+    },
+    {
+     "id": "objeto.bucketwood_hand_fluid",
+     "onde": "mão direita; larga no chão, 28; 26,2",
+     "estado": "cheio → vazio"
+    },
+    {
+     "id": "objeto.haytuft",
+     "onde": "26,1; 26; vai para a mão e para o cocho de comida"
+    },
+    {
+     "id": "objeto.porteira_ferro",
+     "onde": "cenário, à vista"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "fome ou sede",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "cocho com água",
+     "numeros": [
+      "1",
+      "2"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "ambientOutsideDayBirds",
+     "causa": "manhã ao ar livre"
+    },
+    {
+     "id": "jogo:AnimalFeederAddWater",
+     "causa": "água caindo no cocho"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "ani-fome-vida",
+     "anim-coelho-vida",
+     "ani-cocho"
+    ],
+    "conta": "fome ou sede acima de 0,8 tira vida; o cocho aceita ração, capim, feno, vegetais e frutas; água em cocho próprio"
+   },
+   "derivados": [
+    {
+     "numero": "1",
+     "motivo": "rótulo do primeiro cocho"
+    },
+    {
+     "numero": "2",
+     "motivo": "rótulo do segundo cocho"
+    }
+   ],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "chegou ao cocho com o balde · balde na mão, como saiu da T7"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "NO COCHO",
+    "palavra": "cocho",
+    "itens": [
+     {
+      "icone": "",
+      "rotulo": "ÁGUA E COMIDA",
+      "valor": "NUNCA JUNTAS",
+      "fato": "ani-cocho"
+     },
+     {
+      "icone": "Item_Cabbage",
+      "rotulo": "VEGETAL E FRUTA",
+      "valor": "SERVEM",
+      "fato": "anim-coelho-vida"
+     },
+     {
+      "icone": "Item_Grasstuft",
+      "rotulo": "GRAMA CORTADA",
+      "valor": "VALE POR CAPIM",
+      "fato": "anim-cocho-racao"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "passo",
+    "partes": [
+     {
+      "palavra": "fome ou sede",
+      "onde": "modal",
+      "ve": "FOME OU SEDE → A MÃE PERDE VIDA"
+     },
+     {
+      "palavra": "água",
+      "onde": "cena",
+      "ve": "o cocho enchendo",
+      "id": "objeto.cocho_agua"
+     },
+     {
+      "palavra": "feno",
+      "onde": "cena",
+      "ve": "o feno indo para o outro cocho",
+      "id": "objeto.haytuft"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos"
+   ]
+  },
+  {
+   "T": 9,
+   "titulo": "solução · área calma",
+   "fala": "Deixe a área calma: barulho e zumbi estressam a mãe.",
+   "lugar": "cenario.fazenda:meio",
+   "hora": [
+    9.1,
+    9.15
+   ],
+   "luz": "9 h 06 → 9 h 09; exterior; verão; sol a leste, luz clara, sombra curta",
+   "acoes": [
+    {
+     "acao": "animacao.s_emotestop",
+     "palavra": "calma",
+     "alvo": "camera"
+    },
+    {
+     "acao": "animacao.s_walk",
+     "palavra": "zumbi",
+     "alvo": "porteira@27,32.4"
+    },
+    {
+     "acao": "DetachItem:belt left",
+     "palavra": "estressam",
+     "alvo": "-",
+     "pega": {
+      "item": "objeto.huntingknife",
+      "mao": "R"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S",
+    "animal.rabbit-cottontail",
+    "zumbi.traje_farmer_m"
+   ],
+   "bicho_acao": "animal.rabbit-cottontail",
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "média (h 7), com ele, a coelha e a porteira no quadro, parada"
+   },
+   "objetos": [
+    {
+     "id": "objeto.porteira_ferro",
+     "onde": "26; 33",
+     "estado": "fechada"
+    },
+    {
+     "id": "objeto.cocho_agua",
+     "onde": "27; 25",
+     "estado": "cheio"
+    },
+    {
+     "id": "objeto.cocho_comida",
+     "onde": "24; 25",
+     "estado": "com feno"
+    },
+    {
+     "id": "objeto.huntingknife",
+     "onde": "cinto; vai para a mão direita"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "barulho",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "ambientOutsideDayBirds",
+     "causa": "manhã ao ar livre"
+    },
+    {
+     "id": "som.zumbis_zombierand1_wav",
+     "causa": "zumbi na porteira"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "ani-estresse-causa"
+    ],
+    "conta": "barulho alto, zumbis e gente correndo por perto"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "saiu dos cochos · mão vazia depois do feno"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "ESTRESSE DO BICHO",
+    "palavra": "Deixe",
+    "itens": [
+     {
+      "icone": "",
+      "rotulo": "GENTE CORRENDO",
+      "valor": "ESTRESSA",
+      "fato": "ani-estresse-causa"
+     },
+     {
+      "icone": "",
+      "rotulo": "BARULHO ALTO",
+      "valor": "ELE FOGE",
+      "fato": "ani-barulho-foge"
+     },
+     {
+      "icone": "",
+      "rotulo": "VACA ESTRESSADA",
+      "valor": "FORÇA A CERCA",
+      "fato": "ani-cerca-forca"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "zumbi",
+      "onde": "cena",
+      "ve": "o zumbi forçando a porteira",
+      "id": "zumbi.traje_farmer_m"
+     },
+     {
+      "palavra": "estressam a mãe",
+      "onde": "cena",
+      "ve": "a coelha dispara para o canto",
+      "id": "animal.rabbit-cottontail"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos"
+   ]
+  },
+  {
+   "T": 10,
+   "titulo": "solução · o preço do susto",
+   "fala": "Muito estressada, ela pode perder a gestação.",
+   "lugar": "cenario.fazenda:porteira_luta",
+   "hora": [
+    9.2,
+    9.25
+   ],
+   "luz": "9 h 12 → 9 h 15; exterior; verão; sol a leste, luz clara, sombra curta",
+   "acoes": [
+    {
+     "acao": "Loot",
+     "de": 0,
+     "alvo": "porteira@27,33"
+    },
+    {
+     "acao": "animacao.s_attackknife01_hit",
+     "palavra": "pode perder",
+     "alvo": "zumbi.traje_farmer_m@27,34.8"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.huntingknife",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "animal.rabbit-cottontail",
+    "zumbi.traje_farmer_m"
+   ],
+   "bicho_acao": "animal.rabbit-cottontail",
+   "costas": false,
+   "camera": {
+    "tipo": "segue",
+    "excecao": null,
+    "texto": "h 7: segue ele até o zumbi; a coelha fica no alto do quadro, à direita, e a luta embaixo"
+   },
+   "objetos": [
+    {
+     "id": "objeto.porteira_ferro",
+     "onde": "26; 33",
+     "estado": "fechada; ele abre"
+    },
+    {
+     "id": "objeto.huntingknife",
+     "onde": "mão direita"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "perder",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.zumbis_zombierand2_wav",
+     "causa": "zumbi golpeado na porteira"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "ani-estresse-gestacao"
+    ],
+    "conta": "estresse acima de 80: sorteio de 1 em 50 a cada verificação"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "ele chegou à porteira · faca na mão, como saiu da T9"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "RISCO DE PERDER",
+    "palavra": "Muito",
+    "itens": [
+     {
+      "icone": "",
+      "rotulo": "ESTRESSE",
+      "valor": "ACIMA DE 80",
+      "fato": "ani-estresse-gestacao"
+     },
+     {
+      "icone": "",
+      "rotulo": "CADA SORTEIO",
+      "valor": "1 EM 50",
+      "fato": "ani-estresse-gestacao"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "Muito estressada",
+      "onde": "cena",
+      "ve": "a coelha encolhida e ofegante",
+      "id": "animal.rabbit-cottontail"
+     },
+     {
+      "palavra": "perder a gestação",
+      "onde": "modal",
+      "ve": "ESTRESSE ALTO → PODE PERDER A GESTAÇÃO"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos"
+   ]
+  },
+  {
+   "T": 11,
+   "titulo": "solução · nasceu",
+   "fala": "Nasceu? Não separe: o filhote mama na mãe.",
+   "lugar": "cenario.fazenda:ninho_cheio",
+   "hora": [
+    9.6,
+    9.65
+   ],
+   "luz": "9 h 36 → 9 h 39; exterior; verão; sol mais alto, luz quente no ninho",
+   "acoes": [
+    {
+     "acao": "animacao.s_emoteno",
+     "palavra": "Não separe",
+     "alvo": "camera"
+    },
+    {
+     "acao": "animacao.s_petchicken_chick",
+     "palavra": "mama",
+     "alvo": "animal.kitten@30.2,29.4"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S",
+    "animal.rabbit-cottontail",
+    "animal.kitten",
+    "animal.kitten-cottontail",
+    "animal.kitten-swamp",
+    "animal.rabbit"
+   ],
+   "bicho_acao": "animal.kitten",
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto (h 5,0), mesmo enquadramento da T6, com ele no quadro"
+   },
+   "objetos": [
+    {
+     "id": "objeto.haytuft",
+     "onde": "30,2; 29,4 (ninho, cheio)"
+    },
+    {
+     "id": "objeto.cocho_comida",
+     "onde": "24; 25",
+     "estado": "com feno"
+    },
+    {
+     "id": "objeto.cocho_agua",
+     "onde": "27; 25",
+     "estado": "cheio"
+    },
+    {
+     "id": "objeto.plushierabbit_ground",
+     "onde": "31,4; 30,4, encostado no abrigo"
+    },
+    {
+     "id": "objeto.porteira_ferro",
+     "onde": "cenário, à vista"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Nasceu",
+     "numeros": [
+      "43"
+     ],
+     "nivel": "B"
+    },
+    {
+     "palavra": "Não separe",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "ambientOutsideDayBirds",
+     "causa": "manhã ao ar livre"
+    }
+   ],
+   "entra_de": "passagem",
+   "fato": {
+    "ids": [
+     "coe-filhote-mama",
+     "anim-coelho-cria"
+    ],
+    "conta": "mama na mãe; gestação de 43 dias"
+   },
+   "derivados": [
+    {
+     "numero": "43",
+     "motivo": "anim-coelho-cria: gestação dita na T5"
+    }
+   ],
+   "transicao": {
+    "tipo": "passagem",
+    "motivo": "43 dias depois, agora com a mãe forte · outra gestação, bem tratada; salto declarado na modal"
+   },
+   "passagem": "43 dias depois, agora com a mãe forte",
+   "fontes": [],
+   "notas": {
+    "titulo": "NOVA CRIA SÓ APÓS",
+    "palavra": "Nasceu",
+    "itens": [
+     {
+      "icone": "Item_Rabbit",
+      "rotulo": "COELHA",
+      "valor": "20 DIAS",
+      "fato": "anim-coelho-cria"
+     },
+     {
+      "icone": "",
+      "rotulo": "PORCA",
+      "valor": "7 DIAS",
+      "fato": "anim-porco-cria"
+     },
+     {
+      "icone": "",
+      "rotulo": "VACA",
+      "valor": "70 DIAS",
+      "fato": "anim-vaca-cria"
+     }
+    ]
+   },
+   "reacoes": [
+    {
+     "tipo": "alegria",
+     "palavra": "Nasceu"
+    }
+   ],
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "Nasceu",
+      "onde": "cena",
+      "ve": "o ninho cheio, no lugar do vazio",
+      "id": "animal.kitten"
+     },
+     {
+      "palavra": "mama na mãe",
+      "onde": "cena",
+      "ve": "os filhotes encostados na coelha",
+      "id": "animal.rabbit-cottontail"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "quem",
+    "reacoes",
+    "sons",
+    "termos"
+   ]
+  },
+  {
+   "T": 12,
+   "titulo": "fecho · resumo",
+   "fala": "Resumindo: solte o casal de coelhos na mesma zona e alimente bem a mãe.",
+   "lugar": "cenario.fazenda:meio_baixo",
+   "hora": [
+    9.8,
+    9.85
+   ],
+   "luz": "9 h 48 → 9 h 51; exterior; verão; sol mais alto, luz quente",
+   "acoes": [
+    {
+     "acao": "animacao.s_petpiglet_small",
+     "palavra": "casal",
+     "alvo": "animal.rabbit-cottontail@26.6,28.2"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S",
+    "animal.rabbit",
+    "animal.rabbit-cottontail",
+    "animal.kitten"
+   ],
+   "bicho_acao": "animal.rabbit-cottontail",
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "média (h 6,5), parada, com o casal e os cochos"
+   },
+   "objetos": [
+    {
+     "id": "objeto.cocho_comida",
+     "onde": "24; 25",
+     "estado": "com feno"
+    },
+    {
+     "id": "objeto.cocho_agua",
+     "onde": "27; 25",
+     "estado": "cheio"
+    },
+    {
+     "id": "objeto.porteira_ferro",
+     "onde": "cenário, à vista"
+    },
+    {
+     "id": "objeto.haytuft",
+     "onde": "cenário, à vista"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "casal",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "mesma zona",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "alimente",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "ambientOutsideDayBirds",
+     "causa": "manhã ao ar livre"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "ani-zona-cruza",
+     "ani-mae-fraca"
+    ],
+    "conta": "já ditos em T4 e T6"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "saiu do ninho com o casal · manhã seguindo"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "SAIBA TAMBÉM",
+    "palavra": "solte",
+    "itens": [
+     {
+      "icone": "",
+      "rotulo": "BARULHO DO BICHO",
+      "valor": "ATRAI ZUMBI",
+      "fato": "ani-barulho-atrai"
+     },
+     {
+      "icone": "",
+      "rotulo": "COELHO",
+      "valor": "NÃO FORÇA CERCA",
+      "fato": "ani-cerca-forca"
+     },
+     {
+      "icone": "",
+      "rotulo": "LEITE DA COELHA",
+      "valor": "SÓ DO FILHOTE",
+      "fato": "anim-ordenha"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "recap",
+    "partes": [
+     {
+      "palavra": "casal de coelhos",
+      "onde": "cena",
+      "ve": "macho e fêmea lado a lado",
+      "id": "animal.rabbit"
+     },
+     {
+      "palavra": "mesma zona",
+      "onde": "cena",
+      "ve": "a área marcada no chão",
+      "id": "lugar"
+     },
+     {
+      "palavra": "alimente bem",
+      "onde": "cena",
+      "ve": "o cocho com feno",
+      "id": "objeto.cocho_comida"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos"
+   ]
+  },
+  {
+   "T": 13,
+   "titulo": "fecho · pergunta",
+   "fala": "E o seu próximo coelho: panela ou criação?",
+   "lugar": "cenario.fazenda:fecho",
+   "hora": [
+    9.95,
+    10.0
+   ],
+   "luz": "9 h 57 → 10 h; exterior; verão; sol mais alto, luz quente",
+   "acoes": [
+    {
+     "acao": "animacao.s_emoteshrug",
+     "palavra": "panela",
+     "alvo": "camera"
+    },
+    {
+     "acao": "Emote:wavehi",
+     "palavra": "criação",
+     "alvo": "camera"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S",
+    "animal.kitten",
+    "animal.rabbit",
+    "animal.rabbit-cottontail"
+   ],
+   "bicho_acao": "animal.kitten",
+   "costas": false,
+   "camera": {
+    "tipo": "sobe",
+    "excecao": "fim no alto (G6)",
+    "texto": "média; sobe até o cercado inteiro e segura 1 s"
+   },
+   "objetos": [
+    {
+     "id": "objeto.trapbox",
+     "onde": "26,4; 31,2",
+     "estado": "aberta e vazia, mesmo ângulo da T0"
+    },
+    {
+     "id": "objeto.cookingpotground",
+     "onde": "28,4; 31,4",
+     "estado": "vazia"
+    },
+    {
+     "id": "objeto.porteira_ferro",
+     "onde": "26; 33",
+     "estado": "fechada"
+    },
+    {
+     "id": "objeto.cocho_agua",
+     "onde": "cenário, à vista"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "panela",
+     "numeros": [],
+     "nivel": "C"
+    },
+    {
+     "palavra": "criação",
+     "numeros": [],
+     "nivel": "C"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "ambientOutsideDayBirds",
+     "causa": "manhã ao ar livre"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [],
+    "conta": "não afirma regra do jogo"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "levantou · mãos vazias"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "CARNE DE COELHO",
+    "palavra": "E o seu",
+    "itens": [
+     {
+      "icone": "Item_Rabbitmeat",
+      "rotulo": "FOME",
+      "valor": "−30",
+      "fato": "comida-carne-de-coelho"
+     },
+     {
+      "icone": "",
+      "rotulo": "CALORIAS",
+      "valor": "969",
+      "fato": "comida-carne-de-coelho"
+     },
+     {
+      "icone": "",
+      "rotulo": "CRUA",
+      "valor": "PERIGOSA",
+      "fato": "comida-carne-de-coelho"
+     }
+    ]
+   },
+   "reacoes": [
+    {
+     "tipo": "alegria",
+     "palavra": "criação"
+    }
+   ],
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "panela",
+      "onde": "cena",
+      "ve": "a panela vazia",
+      "id": "objeto.cookingpotground"
+     },
+     {
+      "palavra": "criação",
+      "onde": "cena",
+      "ve": "o filhote correndo",
+      "id": "animal.kitten"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "reacoes",
+    "sons",
+    "termos"
+   ]
+  }
+ ]
+}

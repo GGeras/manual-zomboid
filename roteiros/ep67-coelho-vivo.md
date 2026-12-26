@@ -104,7 +104,7 @@ Segundos a 2,5 palavras por segundo, com as pausas. Virada a 47% do texto, convi
 | 4 | nem procura | `Q.bloco` (cel): "FORA DA ZONA → NÃO CRUZA", vermelho, em "nem procura"; nota lateral "ÉPOCA DE CRUZAR", em "fêmea": COELHO O ANO TODO · OVELHA SET. A FEV. · PORCA SET. A FEV. · PERUA ABR. A MAIO | B |
 | 5 | quarenta e três dias / duzentos e oitenta | `Q.bloco` (conta): "COELHA 0 → 43 DIAS", verde, em "quarenta e três dias"; "VACA 0 → 280 DIAS", osso, em "duzentos e oitenta"; nota lateral "OUTRAS GESTAÇÕES", em "gestação": RATO FÊMEA 23 DIAS · GUAXINIM 35 DIAS · PORCA 120 DIAS · OVELHA 147 DIAS | B |
 | 6 | zero / metade | `Q.bloco` (cel): "0 FILHOTES", vermelho, em "zero"; "MÃE COM MENOS DE METADE DA VIDA NO PARTO", vermelho, com barra sem escala, em "metade"; nota lateral "CRIA NORMAL", em "ninhada": COELHA 3 A 7 · PORCA 5 A 10 · RATO FÊMEA 2 A 10 · CAMUNDONGO 5 A 9 | A |
-| 7 | no próximo | `Q.bloco` (cel): "COMIDA QUE NÃO ACABA · PRÓXIMO: A CONSERVA QUE JÁ NASCE PODRE", âmbar, em "no próximo", até 3 s; nota lateral "MÃE FRACA?", em "Segue": SEM FOME NEM SEDE A VIDA VOLTA · CAPIM DO CHÃO ELA PASTA | B |
+| 7 | no próximo | `Q.bloco` (cel): "COMIDA QUE NÃO ACABA · PRÓXIMO: A CONSERVA QUE JÁ NASCE PODRE", âmbar, em "no próximo", curta; nota lateral "MÃE FRACA?", em "Segue": SEM FOME NEM SEDE A VIDA VOLTA · CAPIM DO CHÃO ELA PASTA | B |
 | 8 | fome ou sede / cocho com água | `Q.bloco` (cel): "FOME OU SEDE → A MÃE PERDE VIDA", vermelho, em "fome ou sede"; "COCHO 1: ÁGUA · COCHO 2: RAÇÃO OU FENO", verde, em "cocho com água"; nota lateral "NO COCHO", em "cocho": ÁGUA E COMIDA NUNCA JUNTAS · VEGETAL E FRUTA SERVEM · GRAMA CORTADA VALE POR CAPIM | B |
 | 9 | barulho | `Q.bloco` (cel): "BARULHO E ZUMBI → ESTRESSE", vermelho, em "barulho"; nota lateral "ESTRESSE DO BICHO", em "Deixe": GENTE CORRENDO ESTRESSA · BARULHO ALTO ELE FOGE · VACA ESTRESSADA FORÇA A CERCA | B |
 | 10 | perder | `Q.bloco` (cel): "ESTRESSE ALTO → PODE PERDER A GESTAÇÃO", vermelho, em "perder"; nota lateral "RISCO DE PERDER", em "Muito": ESTRESSE ACIMA DE 80 · CADA SORTEIO 1 EM 50 | B |
@@ -114,7 +114,7 @@ Segundos a 2,5 palavras por segundo, com as pausas. Virada a 47% do texto, convi
 
 Ícones: `Item_Rabbit` (T0, T1, T2, T12), `Item_TrapBox` (T0), sem ícone nas demais se não houver o do próprio item. Saída por `Q.esconde` no começo da fala seguinte. A área da Zona de Criação no chão (T3, T4, T5, T12) é só um contorno desenhado na cena, sem réplica de tela.
 
-### Notas laterais (T16)
+### Notas laterais
 | T | palavra | título | linhas (rótulo: valor) | fatos |
 |---|---|---|---|---|
 | 0 | coelho | NA ARMADILHA | GUAXINIM: PODE VIR VIVO · ESQUILO: SÓ MORTO · PÁSSARO: SÓ MORTO | arm-vivo |
@@ -206,7 +206,7 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
 | luz | 7 h → 7 h 03; exterior; verão; sol baixo a leste, raios entre as árvores, sombra comprida | manhã da pauta |
 | roupa | por cenário (P20), conjunto da mata: colete de caça cáqui, camiseta clara, calça cinza e bota militar; sem chapéu, sem mochila | mata de manhã; igual em T0, T1 e T2 |
 | mão | `objeto.huntingknife` na direita → bainha no cinto; mãos vazias | a faca é a ameaça e sai de cena; volta só na T10 |
-| animação | `animacao.s_attackfloorstab` (último trecho da descida, para antes do impacto), `animacao.s_emoteno`, `animacao.s_equip_holsterleft_1hand` | golpe no chão do jogo cortado antes do impacto; negação na palavra "Não" (P14) |
+| animação | `animacao.s_attackfloorstab`, `animacao.s_emoteno` | golpe no chão do jogo cortado antes do impacto; negação na palavra "Não" (P14) |
 | linha do tempo | quadro 0: a faca já está a um palmo do coelho; 0–0,2 s: ela para; 0,2–1,4 s: nega só com a cabeça e a mão esquerda, a faca parada na direita; o coelho levanta a cabeça (modal "NÃO MATE"); 1,4–3 s: guarda a faca no cinto (modal "VIVO → CRIAÇÃO"); 3–4,4 s: estende as mãos vazias para a caixa, o coelho cheira os dedos | ação contínua, do começo ao corte |
 | animais | `animal.rabbit` (21; 26,6), vivo, dentro da caixa aberta: `animacao.rabbit_idle` → `animacao.rabbit_idle3` | vivo se vê pelo corpo que se mexe |
 | objetos | `objeto.trapbox` (21; 26,5, aberta, porta para a câmera); `objeto.huntingknife` (mão direita; vai para o cinto); `objeto.log` (19,6; 27,8); `objeto.toybear` (22,6; 25,2, meio enterrado nas folhas) | o urso de pelúcia perdido é surpresa: a fala não cita (A20) |
@@ -245,8 +245,8 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
 | lugar | `cenario.floresta`*, clareira, armadilha 1 (21; 26,5) | mesma caixa, ângulo novo |
 | luz | 7 h 09 → 7 h 12; exterior; verão; sol baixo a leste, raios entre as árvores, sombra comprida | manhã seguindo |
 | roupa | por cenário (P20), conjunto da mata: colete de caça cáqui, camiseta clara, calça cinza e bota militar; sem chapéu, sem mochila | mata de manhã; igual em T0, T1 e T2 |
-| mão | vazias → `animal.rabbit` nas duas mãos | no jogo, o bicho vivo vai para as duas mãos |
-| animação | `animacao.s_lootmid`, `animacao.s_holding` | clipe do jogo de Verificar Armadilha; depois carrega |
+| mão | começa sem nada → `animal.rabbit` nas duas mãos | no jogo, o bicho vivo vai para as duas mãos |
+| animação | `animacao.s_holding` | clipe do jogo de Verificar Armadilha; depois carrega |
 | linha do tempo | 0–0,8 s: ajoelha e estende as mãos para a caixa; 0,8–2,6 s: Verificar Armadilha, tira o coelho com as duas mãos (modal "ADULTO: 6 MESES"); 2,6–4,2 s: levanta com ele no colo e olha para o bicho, que mexe as orelhas (modal "CRUZA"); 4,2–6 s: vira o corpo e começa a andar para a segunda caixa | ação contínua, do começo ao corte |
 | animais | `animal.rabbit`: caixa → colo, sempre se mexendo; ao fundo `animal.deer` (18; 21) levanta a cabeça | o coelho é o assunto; a mata tem vida própria (P33) |
 | objetos | `objeto.trapbox` (21; 26,5, aberta; fica vazia); `objeto.log` (19,6; 27,8); `objeto.toybear` (22,6; 25,2); `animal.deer` (18; 21) | caixa vazia depois que o coelho sai |
@@ -285,7 +285,7 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
 | luz | 7 h 21 → 7 h 24; exterior; verão; sol baixo a leste, um pouco mais alto, sombra comprida | manhã seguindo |
 | roupa | por cenário (P20), conjunto da mata: colete de caça cáqui, camiseta clara, calça cinza e bota militar; sem chapéu, sem mochila | mata de manhã; igual em T0, T1 e T2 |
 | mão | `animal.rabbit` nas duas mãos → põe na grama; mãos vazias | chega carregando, solta e termina |
-| animação | `animacao.s_walk`, `animacao.s_lootlow` | andar e pôr no chão, clipes do jogo |
+| animação | `animacao.s_walk` | andar e pôr no chão, clipes do jogo |
 | linha do tempo | 0–2,2 s: chega com o macho no colo (modal "COELHO MACHO"); 2,2–3,6 s: a fêmea, na caixa 2, vira a cabeça para ele (modal "COELHO FÊMEA"); 3,6–5 s: abaixa e põe o macho na grama ao lado dela; 5–6 s: o macho come capim, a fêmea sai da caixa e vem para perto | ação contínua, do começo ao corte |
 | animais | `animal.rabbit` (macho, colo → 23,2; 29,3); `animal.rabbit-cottontail` (fêmea, caixa → 24; 29,6): `animacao.rabbit_eat`, `animacao.rabbit_walk` | duas pelagens: dá para separar os dois no vídeo inteiro |
 | objetos | `objeto.trapbox` (24; 29, aberta, porta para a câmera); `objeto.haytuft` (22,4; 30,1); `objeto.mushroomgeneric1` (20,8; 29,3); `objeto.compassdirectional` (25,1; 30,2, perdida na grama) | cogumelos do mapa e bússola perdida: detalhe sem citar (A20) |
@@ -388,7 +388,7 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
  "camera": {"tipo": "perto", "excecao": null},
  "modais": [{"palavra": "nem procura", "numeros": [], "nivel": "B"}],
  "notas": {"titulo": "ÉPOCA DE CRUZAR", "palavra": "fêmea", "itens": [{"icone": "Item_Rabbit", "rotulo": "COELHO", "valor": "O ANO TODO", "fato": "coe-ano-todo"}, {"icone": "", "rotulo": "OVELHA", "valor": "SET. A FEV.", "fato": "ani-ovelha-cria"}, {"icone": "", "rotulo": "PORCA", "valor": "SET. A FEV.", "fato": "anim-porco-cria"}, {"icone": "Item_TurkeyHen", "rotulo": "PERUA", "valor": "ABR. A MAIO", "fato": "anim-peru-cria"}]},
- "objetos": [{"id": "objeto.porteira_ferro", "onde": "26; 33", "estado": "fechada; ele abre"}, {"id": "objeto.toycar", "onde": "29,2; 33,9"}],
+ "objetos": [{"id": "objeto.porteira_ferro", "onde": "26; 33", "estado": "fechada; ele abre"}, {"id": "objeto.toycar", "onde": "29,2; 33,9"}, {"id": "objeto.cocho_agua", "onde": "cenário, à vista"}],
  "sons": [{"id": "ambientOutsideDayBirds", "causa": "manhã ao ar livre"}, {"id": "som.personagem_pz_grassfoot_03_wav", "causa": "passo até a trava"}],
  "entra_de": "corte",
  "exemplo": {"tipo": "causa", "partes": [{"palavra": "fêmea", "onde": "cena", "ve": "a fêmea do lado de fora da porteira", "id": "animal.rabbit-cottontail"}, {"palavra": "zona", "onde": "cena", "ve": "o contorno da zona termina na porteira", "id": "lugar"}, {"palavra": "nem procura", "onde": "cena", "ve": "o macho vira de costas e come", "id": "animal.rabbit"}]},
@@ -402,7 +402,7 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
 | lugar | `cenario.fazenda`*, vão da porteira (27; 32,9) | um passo leva a fêmea de fora para dentro |
 | luz | 8 h 30 → 8 h 33; exterior; verão; sol a leste, luz clara, sombra da cerca no chão | manhã seguindo |
 | roupa | por cenário (P20), conjunto da fazenda: camisa xadrez vermelha, calça jeans, sapato marrom e chapéu de caubói marrom; sem mochila | mudou o lugar, muda o conjunto inteiro; igual de T3 a T13 |
-| mão | vazias → `animal.rabbit-cottontail` → solta dentro; mãos vazias | pega, passa a linha e solta |
+| mão | começa sem nada → `animal.rabbit-cottontail` → solta dentro; mãos vazias | pega, passa a linha e solta |
 | animação | `animacao.s_lootmid`, `animacao.s_lootlow` | pegar animal e pôr no chão, clipes do jogo |
 | linha do tempo | 0–0,8 s: pega a fêmea do chão, no vão da porteira aberta; 0,8–1,8 s: vira e solta a fêmea do lado de dentro, em "cruzam"; 1,8–3,8 s: o macho larga o capim e vai até ela, ele observa agachado (modal da coelha conta até 43); 3,8–6,4 s: os dois encostam o focinho e andam juntos para dentro, ele levanta e olha (modal da vaca passa longe, até 280) | ação contínua, do começo ao corte |
 | animais | `animal.rabbit` (26,4; 31) vai até `animal.rabbit-cottontail` (26,8; 32,2): `animacao.rabbit_walk`, `animacao.rabbit_eat` | o contrário da T4: agora ele vai até ela |
@@ -442,7 +442,7 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
 | lugar | `cenario.fazenda`*, ninho de feno junto do abrigo (30,2; 29,4) | canto protegido do cercado |
 | luz | 8 h 42 → 8 h 45; exterior; verão; sol a leste, meia-sombra do abrigo, luz clara no ninho | manhã seguindo |
 | roupa | por cenário (P20), conjunto da fazenda: camisa xadrez vermelha, calça jeans, sapato marrom e chapéu de caubói marrom; sem mochila | mudou o lugar, muda o conjunto inteiro; igual de T3 a T13 |
-| mão | vazias → `objeto.haytuft` na direita → volta ao ninho | levanta o feno e não há nada embaixo |
+| mão | começa sem nada → `objeto.haytuft` na direita → volta ao ninho | levanta o feno e não há nada embaixo |
 | animação | `animacao.s_lootlow` | mexe no feno, clipe do jogo |
 | linha do tempo | 0–1,6 s: já agachando, levanta o feno do ninho (modal "0 FILHOTES"); 1,6–2,8 s: embaixo não há nada, os ombros dele caem; 2,8–5 s: olha para a fêmea deitada ao lado, de cabeça baixa (modal "MÃE COM MENOS DE METADE DA VIDA NO PARTO", barra sem escala abaixo do meio); 5–7,2 s: devolve o feno e passa a mão na testa | ação contínua, do começo ao corte |
 | animais | `animal.rabbit-cottontail` (29,6; 29,8), quase sem se mexer (`animacao.rabbit_idle`, lento); `animal.rabbit` (27,6; 28,4) ao fundo, comendo | a mãe fraca contra o macho ativo |
@@ -467,7 +467,7 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
  "camera": {"tipo": "perto", "excecao": null},
  "modais": [{"palavra": "zero", "numeros": ["0"], "nivel": "A"}, {"palavra": "metade", "numeros": [], "nivel": "A"}],
  "notas": {"titulo": "CRIA NORMAL", "palavra": "ninhada", "itens": [{"icone": "Item_Rabbit", "rotulo": "COELHA", "valor": "3 A 7", "fato": "anim-coelho-cria"}, {"icone": "", "rotulo": "PORCA", "valor": "5 A 10", "fato": "anim-porco-cria"}, {"icone": "Item_Rat", "rotulo": "RATO FÊMEA", "valor": "2 A 10", "fato": "anim-rato-cria"}, {"icone": "Item_Mouse", "rotulo": "CAMUNDONGO", "valor": "5 A 9", "fato": "anim-camundongo-cria"}]},
- "objetos": [{"id": "objeto.haytuft", "onde": "30,2; 29,4 (ninho, vazio); vai à mão e volta"}, {"id": "objeto.cocho_comida", "onde": "24; 25", "estado": "vazio"}, {"id": "objeto.cocho_agua", "onde": "27; 25", "estado": "vazio"}],
+ "objetos": [{"id": "objeto.haytuft", "onde": "30,2; 29,4 (ninho, vazio); vai à mão e volta"}, {"id": "objeto.cocho_comida", "onde": "24; 25", "estado": "vazio"}, {"id": "objeto.cocho_agua", "onde": "27; 25", "estado": "vazio"}, {"id": "objeto.porteira_ferro", "onde": "cenário, à vista"}],
  "sons": [{"id": "ambientOutsideDayBirds", "causa": "manhã ao ar livre"}],
  "entra_de": "passagem",
  "passagem": "43 dias depois, com a mãe fraca",
@@ -484,8 +484,8 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
 | lugar | `cenario.fazenda`*, perto da porteira, ao lado do toco (28,6; 31,4) | o pote fica no caminho do balde |
 | luz | 8 h 51 → 8 h 54; exterior; verão; sol a leste, luz clara, sombra curta | manhã seguindo |
 | roupa | por cenário (P20), conjunto da fazenda: camisa xadrez vermelha, calça jeans, sapato marrom e chapéu de caubói marrom; sem mochila | mudou o lugar, muda o conjunto inteiro; igual de T3 a T13 |
-| mão | vazias → `objeto.bucketwood_hand_fluid` na direita | o balde já é o começo da solução (T8) |
-| animação | `animacao.s_lootlow`, `animacao.s_walk` | pega o balde e anda, clipes do jogo |
+| mão | começa sem nada → `objeto.bucketwood_hand_fluid` na direita | o balde já é o começo da solução (T8) |
+| animação | `animacao.s_walk` | pega o balde e anda, clipes do jogo |
 | linha do tempo | 0–1 s: abaixa e pega o balde cheio ao lado do toco; em cima do toco, um pote de conserva em primeiro plano; 1–2,8 s: levanta e olha para o pote (modal com a série e o próximo); 2,8–4,4 s: segue andando para o cocho, o coelho sai da frente | ação contínua, do começo ao corte |
 | animais | `animal.rabbit` (27,8; 29,6) corre dois passos e volta a comer | mundo vivo em volta dele |
 | objetos | `objeto.jarfoodred` (28,9; 31,2, em cima do toco); `objeto.bucketwood_hand_fluid` (28,3; 31,7; vai para a mão direita, cheio de água); `objeto.porteira_ferro`* (26; 33, fechada nos 43 dias entre T5 e T6) | o pote é o próximo vídeo à vista |
@@ -494,7 +494,7 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
 | transição | corte: mesma manhã da T6, vai tratar a mãe para a próxima gestação | mãos vazias, feno já devolvido |
 | duração | 4,4 s (11 palavras ÷ 2,5, com a pausa) | estimada; a voz real manda |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* na manhã ao ar livre; `som.personagem_pz_grassfoot_04_wav`* no passo na terra | passo no quadro do pé |
-| modal | B · `Q.bloco` (cel): "COMIDA QUE NÃO ACABA · PRÓXIMO: A CONSERVA QUE JÁ NASCE PODRE", âmbar, em "no próximo", até 3 s; nota lateral "MÃE FRACA?", em "Segue": SEM FOME NEM SEDE A VIDA VOLTA · CAPIM DO CHÃO ELA PASTA | sem botão falso de seguir |
+| modal | B · `Q.bloco` (cel): "COMIDA QUE NÃO ACABA · PRÓXIMO: A CONSERVA QUE JÁ NASCE PODRE", âmbar, em "no próximo", curta; nota lateral "MÃE FRACA?", em "Segue": SEM FOME NEM SEDE A VIDA VOLTA · CAPIM DO CHÃO ELA PASTA | sem botão falso de seguir |
 | fato | ani-cocho | só água no balde: o cocho com comida não aceita água (a nota da T8 explica) |
 
 ```tomada
@@ -509,7 +509,7 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
  "camera": {"tipo": "medio", "excecao": null},
  "modais": [{"palavra": "no próximo", "numeros": [], "nivel": "B"}],
  "notas": {"titulo": "MÃE FRACA?", "palavra": "Segue", "itens": [{"icone": "", "rotulo": "SEM FOME NEM SEDE", "valor": "A VIDA VOLTA", "fato": "ani-fome-vida"}, {"icone": "Item_Grasstuft", "rotulo": "CAPIM DO CHÃO", "valor": "ELA PASTA", "fato": "anim-coelho-vida"}]},
- "objetos": [{"id": "objeto.jarfoodred", "onde": "28,9; 31,2, em cima do toco"}, {"id": "objeto.bucketwood_hand_fluid", "onde": "28,3; 31,7; vai para a mão direita", "estado": "cheio de água"}, {"id": "objeto.porteira_ferro", "onde": "26; 33", "estado": "fechada nos 43 dias entre T5 e T6"}],
+ "objetos": [{"id": "objeto.jarfoodred", "onde": "28,9; 31,2, em cima do toco"}, {"id": "objeto.bucketwood_hand_fluid", "onde": "28,3; 31,7; vai para a mão direita", "estado": "cheio de água"}, {"id": "objeto.porteira_ferro", "onde": "26; 33", "estado": "fechada nos 43 dias entre T5 e T6"}, {"id": "objeto.log", "onde": "cenário, à vista"}],
  "sons": [{"id": "ambientOutsideDayBirds", "causa": "manhã ao ar livre"}, {"id": "som.personagem_pz_grassfoot_04_wav", "causa": "passo na terra"}],
  "entra_de": "corte",
  "exemplo": {"tipo": "mostra", "partes": [{"palavra": "no próximo", "onde": "modal", "ve": "série e título do próximo vídeo"}, {"palavra": "conserva", "onde": "cena", "ve": "o pote em cima do toco", "id": "objeto.jarfoodred"}]},
@@ -548,7 +548,7 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
  "camera": {"tipo": "segue", "excecao": null},
  "modais": [{"palavra": "fome ou sede", "numeros": [], "nivel": "B"}, {"palavra": "cocho com água", "numeros": ["1", "2"], "nivel": "B"}],
  "notas": {"titulo": "NO COCHO", "palavra": "cocho", "itens": [{"icone": "", "rotulo": "ÁGUA E COMIDA", "valor": "NUNCA JUNTAS", "fato": "ani-cocho"}, {"icone": "Item_Cabbage", "rotulo": "VEGETAL E FRUTA", "valor": "SERVEM", "fato": "anim-coelho-vida"}, {"icone": "Item_Grasstuft", "rotulo": "GRAMA CORTADA", "valor": "VALE POR CAPIM", "fato": "anim-cocho-racao"}]},
- "objetos": [{"id": "objeto.cocho_agua", "onde": "27; 25", "estado": "vazio → enchendo"}, {"id": "objeto.cocho_comida", "onde": "24; 25", "estado": "vazio → com feno"}, {"id": "objeto.bucketwood_hand_fluid", "onde": "mão direita; larga no chão, 28; 26,2", "estado": "cheio → vazio"}, {"id": "objeto.haytuft", "onde": "26,1; 26; vai para a mão e para o cocho de comida"}],
+ "objetos": [{"id": "objeto.cocho_agua", "onde": "27; 25", "estado": "vazio → enchendo"}, {"id": "objeto.cocho_comida", "onde": "24; 25", "estado": "vazio → com feno"}, {"id": "objeto.bucketwood_hand_fluid", "onde": "mão direita; larga no chão, 28; 26,2", "estado": "cheio → vazio"}, {"id": "objeto.haytuft", "onde": "26,1; 26; vai para a mão e para o cocho de comida"}, {"id": "objeto.porteira_ferro", "onde": "cenário, à vista"}],
  "sons": [{"id": "ambientOutsideDayBirds", "causa": "manhã ao ar livre"}, {"id": "jogo:AnimalFeederAddWater", "causa": "água caindo no cocho"}],
  "entra_de": "corte",
  "derivados": [{"numero": "1", "motivo": "rótulo do primeiro cocho"}, {"numero": "2", "motivo": "rótulo do segundo cocho"}],
@@ -563,8 +563,8 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
 | lugar | `cenario.fazenda`*, cercado, a oeste da porteira (24,4; 30,6) | a coelha foge da porteira e passa por ele |
 | luz | 9 h 06 → 9 h 09; exterior; verão; sol a leste, luz clara, sombra curta | manhã seguindo |
 | roupa | por cenário (P20), conjunto da fazenda: camisa xadrez vermelha, calça jeans, sapato marrom e chapéu de caubói marrom; sem mochila | mudou o lugar, muda o conjunto inteiro; igual de T3 a T13 |
-| mão | vazias → `objeto.huntingknife` na direita | gesto livre; a faca sai do cinto só no fim |
-| animação | `animacao.s_emotestop`, `animacao.s_walk`, `animacao.s_equip_holsterleft_1hand_out` | alerta em "calma" (P14); depois vai resolver, sacando a faca no caminho |
+| mão | começa sem nada → `objeto.huntingknife` na direita | gesto livre; a faca sai do cinto só no fim |
+| animação | `animacao.s_emotestop`, `animacao.s_walk` | alerta em "calma" (P14); depois vai resolver, sacando a faca no caminho |
 | linha do tempo | 0–1,4 s: mão aberta para a câmera, "pare"; a coelha come capim perto da porteira; 1,4–2,6 s: a porteira treme, o zumbi aparece do lado de fora (modal "BARULHO E ZUMBI"); ela dispara para longe dele, passa ao lado do sobrevivente e se encolhe no canto; 2,6–4 s: em "zumbi", ele vira, anda para a porteira e saca a faca do cinto no caminho | ação contínua, do começo ao corte |
 | animais | `animal.rabbit-cottontail` corre (`animacao.rabbit_run`) de (27,4; 31,8), perto da porteira, para o canto (24,4; 28,8), longe do zumbi; `zumbi.traje_farmer_m` (27; 34,4) do lado de fora: `animacao.z_walk2` → `animacao.z_fenceclaw` | o susto se vê no bicho; o zumbi está a mais de 4 m dele (P30) |
 | objetos | `objeto.porteira_ferro`* (26; 33, fechada); `objeto.cocho_agua` (27; 25, cheio); `objeto.cocho_comida` (24; 25, com feno); `objeto.huntingknife` (cinto; vai para a mão direita) | porteira fechada segura o zumbi; a faca à vista prepara a T10 |
@@ -603,7 +603,7 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
 | luz | 9 h 12 → 9 h 15; exterior; verão; sol a leste, luz clara, sombra curta | manhã seguindo |
 | roupa | por cenário (P20), conjunto da fazenda: camisa xadrez vermelha, calça jeans, sapato marrom e chapéu de caubói marrom; sem mochila | mudou o lugar, muda o conjunto inteiro; igual de T3 a T13 |
 | mão | `objeto.huntingknife` na direita; a esquerda abre a porteira | a faca da T0: poupou o coelho, serve para o zumbi |
-| animação | `animacao.s_lootmid`, `animacao.s_attackknife01_hit` | abrir e golpear, clipes do jogo |
+| animação | `animacao.s_attackknife01_hit` | abrir e golpear, clipes do jogo |
 | linha do tempo | 0–0,8 s: abre a porteira com a esquerda e sai; a coelha no canto, encolhida e ofegante; 0,8–2 s: golpeia o zumbi do lado de fora (modal "PODE PERDER A GESTAÇÃO"); 2–2,8 s: o zumbi cai; a coelha levanta as orelhas | ação contínua, do começo ao corte |
 | animais | `animal.rabbit-cottontail` (24,4; 28,8), no canto onde a T9 a deixou, encolhida (`animacao.rabbit_idle2`); `zumbi.traje_farmer_m` (27; 34,8) cai (`animacao.z_death`) | a mãe paga o susto; a luta é a causa |
 | objetos | `objeto.porteira_ferro`* (26; 33, fechada; ele abre); `objeto.huntingknife` (mão direita) | uma arma só no vídeo, vista desde o 1º quadro |
@@ -666,7 +666,7 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
  "camera": {"tipo": "perto", "excecao": null},
  "modais": [{"palavra": "Nasceu", "numeros": ["43"], "nivel": "B"}, {"palavra": "Não separe", "numeros": [], "nivel": "B"}],
  "notas": {"titulo": "NOVA CRIA SÓ APÓS", "palavra": "Nasceu", "itens": [{"icone": "Item_Rabbit", "rotulo": "COELHA", "valor": "20 DIAS", "fato": "anim-coelho-cria"}, {"icone": "", "rotulo": "PORCA", "valor": "7 DIAS", "fato": "anim-porco-cria"}, {"icone": "", "rotulo": "VACA", "valor": "70 DIAS", "fato": "anim-vaca-cria"}]},
- "objetos": [{"id": "objeto.haytuft", "onde": "30,2; 29,4 (ninho, cheio)"}, {"id": "objeto.cocho_comida", "onde": "24; 25", "estado": "com feno"}, {"id": "objeto.cocho_agua", "onde": "27; 25", "estado": "cheio"}, {"id": "objeto.plushierabbit_ground", "onde": "31,4; 30,4, encostado no abrigo"}],
+ "objetos": [{"id": "objeto.haytuft", "onde": "30,2; 29,4 (ninho, cheio)"}, {"id": "objeto.cocho_comida", "onde": "24; 25", "estado": "com feno"}, {"id": "objeto.cocho_agua", "onde": "27; 25", "estado": "cheio"}, {"id": "objeto.plushierabbit_ground", "onde": "31,4; 30,4, encostado no abrigo"}, {"id": "objeto.porteira_ferro", "onde": "cenário, à vista"}],
  "sons": [{"id": "ambientOutsideDayBirds", "causa": "manhã ao ar livre"}],
  "entra_de": "passagem",
  "passagem": "43 dias depois, agora com a mãe forte",
@@ -708,7 +708,7 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
  "camera": {"tipo": "medio", "excecao": null},
  "modais": [{"palavra": "casal", "numeros": [], "nivel": "B"}, {"palavra": "mesma zona", "numeros": [], "nivel": "B"}, {"palavra": "alimente", "numeros": [], "nivel": "B"}],
  "notas": {"titulo": "SAIBA TAMBÉM", "palavra": "solte", "itens": [{"icone": "", "rotulo": "BARULHO DO BICHO", "valor": "ATRAI ZUMBI", "fato": "ani-barulho-atrai"}, {"icone": "", "rotulo": "COELHO", "valor": "NÃO FORÇA CERCA", "fato": "ani-cerca-forca"}, {"icone": "", "rotulo": "LEITE DA COELHA", "valor": "SÓ DO FILHOTE", "fato": "anim-ordenha"}]},
- "objetos": [{"id": "objeto.cocho_comida", "onde": "24; 25", "estado": "com feno"}, {"id": "objeto.cocho_agua", "onde": "27; 25", "estado": "cheio"}],
+ "objetos": [{"id": "objeto.cocho_comida", "onde": "24; 25", "estado": "com feno"}, {"id": "objeto.cocho_agua", "onde": "27; 25", "estado": "cheio"}, {"id": "objeto.porteira_ferro", "onde": "cenário, à vista"}, {"id": "objeto.haytuft", "onde": "cenário, à vista"}],
  "sons": [{"id": "ambientOutsideDayBirds", "causa": "manhã ao ar livre"}],
  "entra_de": "corte",
  "exemplo": {"tipo": "recap", "partes": [{"palavra": "casal de coelhos", "onde": "cena", "ve": "macho e fêmea lado a lado", "id": "animal.rabbit"}, {"palavra": "mesma zona", "onde": "cena", "ve": "a área marcada no chão", "id": "lugar"}, {"palavra": "alimente bem", "onde": "cena", "ve": "o cocho com feno", "id": "objeto.cocho_comida"}]},
@@ -723,7 +723,7 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
 | luz | 9 h 57 → 10 h; exterior; verão; sol mais alto, luz quente | manhã seguindo |
 | roupa | por cenário (P20), conjunto da fazenda: camisa xadrez vermelha, calça jeans, sapato marrom e chapéu de caubói marrom; sem mochila | mudou o lugar, muda o conjunto inteiro; igual de T3 a T13 |
 | mão | vazias | mão livre para o gesto |
-| animação | `animacao.s_emoteshrug`, `animacao.s_emotewavehi` | dúvida em "panela", aceno em "criação" (P14) |
+| animação | `animacao.s_emoteshrug` | dúvida em "panela", aceno em "criação" (P14) |
 | linha do tempo | 0–1,4 s: levanta entre a panela vazia e a armadilha aberta, dá de ombros; 1,4–2,2 s: um filhote passa correndo na frente; 2,2–3,2 s: ele acena; a câmera sobe e segura 1 s no cercado inteiro | ação contínua, do começo ao corte |
 | animais | `animal.kitten` (26,6; 31,8) corre (`animacao.kitten_run`); casal ao fundo | a resposta passa na frente dele |
 | objetos | `objeto.trapbox` (26,4; 31,2, aberta e vazia, mesmo ângulo da T0); `objeto.cookingpotground` (28,4; 31,4, vazia); `objeto.porteira_ferro`* (26; 33, fechada) | a caixa aberta emenda com o 1º quadro quando o vídeo recomeça |
@@ -747,7 +747,7 @@ Título do YouTube: `Criar coelho no Project Zomboid: o coelho da armadilha (B42
  "camera": {"tipo": "sobe", "excecao": "fim no alto (G6)"},
  "modais": [{"palavra": "panela", "numeros": [], "nivel": "C"}, {"palavra": "criação", "numeros": [], "nivel": "C"}],
  "notas": {"titulo": "CARNE DE COELHO", "palavra": "E o seu", "itens": [{"icone": "Item_Rabbitmeat", "rotulo": "FOME", "valor": "−30", "fato": "comida-carne-de-coelho"}, {"icone": "", "rotulo": "CALORIAS", "valor": "969", "fato": "comida-carne-de-coelho"}, {"icone": "", "rotulo": "CRUA", "valor": "PERIGOSA", "fato": "comida-carne-de-coelho"}]},
- "objetos": [{"id": "objeto.trapbox", "onde": "26,4; 31,2", "estado": "aberta e vazia, mesmo ângulo da T0"}, {"id": "objeto.cookingpotground", "onde": "28,4; 31,4", "estado": "vazia"}, {"id": "objeto.porteira_ferro", "onde": "26; 33", "estado": "fechada"}],
+ "objetos": [{"id": "objeto.trapbox", "onde": "26,4; 31,2", "estado": "aberta e vazia, mesmo ângulo da T0"}, {"id": "objeto.cookingpotground", "onde": "28,4; 31,4", "estado": "vazia"}, {"id": "objeto.porteira_ferro", "onde": "26; 33", "estado": "fechada"}, {"id": "objeto.cocho_agua", "onde": "cenário, à vista"}],
  "sons": [{"id": "ambientOutsideDayBirds", "causa": "manhã ao ar livre"}],
  "entra_de": "corte",
  "reacoes": [{"tipo": "alegria", "palavra": "criação"}],

@@ -1,0 +1,141 @@
+{
+ "_ajuda": "EP67 (rascunho). Prévia: ferramentas/previa.bat 67",
+ "num": 67,
+ "nome": "Coelho vivo",
+ "vo": "audio/n67.mp3",
+ "vo_db": 1.5,
+ "musica": "where_is_everyone",
+ "musica_lufs": -33,
+ "sfx": [
+  [
+   "ambientOutsideDayBirds",
+   {
+    "f": 0,
+    "dt": 0
+   },
+   -32,
+   {
+    "ate": {
+     "c": 13,
+     "k": 1
+    },
+    "fin": 0.6,
+    "fout": 1
+   }
+  ]
+ ],
+ "pausas": [
+  0.5,
+  0.4,
+  0.9,
+  0.4,
+  0.8,
+  0.9,
+  1.2,
+  0.8,
+  0.9,
+  0.4,
+  0.5,
+  0.9,
+  1.0,
+  0.2
+ ],
+ "fatos": [
+  "arm-vivo",
+  "coe-vivo-manso",
+  "coe-armadilha-idade",
+  "ani-zona-criacao",
+  "ani-zona-cruza",
+  "coe-ano-todo",
+  "anim-coelho-cria",
+  "anim-vaca-cria",
+  "ani-mae-fraca",
+  "ani-fome-vida",
+  "anim-coelho-vida",
+  "ani-cocho",
+  "ani-estresse-gestacao",
+  "ani-estresse-causa",
+  "coe-filhote-mama",
+  "ani-barulho-atrai",
+  "ani-ovelha-cria",
+  "anim-camundongo-cria",
+  "anim-cercado-lento",
+  "anim-cocho-racao",
+  "anim-coelho-idade-peso",
+  "anim-guaxinim-cria",
+  "anim-ordenha",
+  "anim-ovelha-cria",
+  "anim-peru-cria",
+  "anim-porco-cria",
+  "anim-rato-cria",
+  "arm-distancia",
+  "arm-horario",
+  "arm-isca-certa",
+  "arm-lugar",
+  "comida-carne-de-coelho",
+  "xp-armadilhas",
+  "ani-barulho-foge",
+  "ani-cerca-forca"
+ ],
+ "roteiro": "[sério] Não mate o coelho da armadilha. Vivo, ele começa uma criação.\n\n[calmo] Coelho adulto pego vivo já tem seis meses. Cruza na hora ou em poucas semanas.\nFalta o par: um Coelho Macho e um Coelho Fêmea. O nome mostra o sexo.\n\n[calmo] Agora, solte os dois numa Zona de Criação: a área que você marca no ícone Zoneamento.\nCom a fêmea fora da zona, o macho nem procura por ela.\nDentro, eles cruzam. A gestação leva quarenta e três dias; a da vaca, duzentos e oitenta.\n\n[sério] Só que a ninhada pode ser zero. Mãe com menos de metade da vida não dá nenhum filhote.\n\n[curioso] Segue o Manual: no próximo, a conserva que já nasce podre.\n\n[confiante] Com fome ou sede, a mãe perde vida. Deixe um cocho com água e outro com ração ou feno.\nDeixe a área calma: barulho e zumbi estressam a mãe.\nMuito estressada, ela pode perder a gestação.\nNasceu? Não separe: o filhote mama na mãe.\n\n[animado] Resumindo: solte o casal de coelhos na mesma zona e alimente bem a mãe.\nE o seu próximo coelho: panela ou criação?",
+ "post": {
+  "titulo": "Criar coelho no Project Zomboid: o coelho da armadilha (B42)",
+  "gancho": "Não mate o coelho da armadilha: vivo, ele começa uma criação.",
+  "pontos": [
+   "Coelho pego vivo já tem uns seis meses",
+   "Macho e fêmea na mesma Zona de Criação (ícone Zoneamento)",
+   "Gestação de 43 dias; a da vaca leva 280",
+   "Mãe com menos de metade da vida: nenhum filhote",
+   "Um cocho com água, outro com ração ou feno"
+  ],
+  "pergunta": "Seu próximo coelho vai para a panela ou para a criação?",
+  "tags": [
+   "pzdicas",
+   "projectzomboidbr",
+   "dicasdejogos",
+   "survivalgame"
+  ],
+  "sem_sufixo": true,
+  "youtube": {
+   "resumo": "Como criar coelho no Project Zomboid com o coelho vivo da armadilha: achar o casal, marcar a Zona de Criação no Zoneamento e manter a mãe com comida, água e calma até os filhotes nascerem.",
+   "tags": [
+    "criar coelho project zomboid",
+    "coelho armadilha project zomboid",
+    "zona de criação project zomboid",
+    "zoneamento project zomboid",
+    "coelho não cruza project zomboid",
+    "filhote de coelho",
+    "criação de animais build 42",
+    "armadilha de caixa",
+    "project zomboid fazenda"
+   ],
+   "hashtags": [
+    "coelho",
+    "fazenda",
+    "b42"
+   ]
+  },
+  "redes": {
+   "proximo": "a conserva que já nasce podre",
+   "fixado": "Seu próximo coelho vai para a panela ou para a criação?",
+   "playlist": "Comida que não acaba",
+   "relacionado": "EP52: caça com armadilhas",
+   "instagram": {
+    "abre": "Project Zomboid: o coelho vivo da armadilha começa uma criação. Matou, perdeu a ninhada.",
+    "envio": "Manda pra quem sempre mata o coelho da armadilha.",
+    "hashtags": [
+     "coelho",
+     "fazenda",
+     "armadilha"
+    ]
+   },
+   "tiktok": {
+    "busca": "Project Zomboid: como criar coelho da armadilha sem perder a ninhada.",
+    "hashtags": [
+     "coelho",
+     "fazenda"
+    ]
+   }
+  }
+ }
+}
