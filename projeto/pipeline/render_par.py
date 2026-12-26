@@ -4,7 +4,8 @@
 Por quê: o Chrome trava depois de ~900 quadros seguidos (visto no ep13, sempre no mesmo ponto).
 Cada pedaço abre um Chrome novo; pedaços rodam em paralelo; pedaço travado é morto e refeito.
 
-Só desenha o que mudou desde o último render (pedaços de 2 s guardados em out/.pedacos pela impressão digital do quadro: impressao.js).
+Só desenha o que mudou desde o último render (pedaços de até 2 s, cortados também em cada tomada, guardados em out/.pedacos pela impressão
+digital dos quadros: impressao.js).
 
 Uso:  python3 pipeline/render_par.py ep13.html saida.mp4 [--audio a.wav] [--jobs N] [--chunk 12] [opções do render.mjs...]
 Variáveis: RENDER_JOBS (padrão = metade dos núcleos, mín 1), SKILL (pasta do motionmaxxing).
@@ -37,29 +38,27 @@ def main():
         pr.log(m) if pr else print(m, flush=True)
     pag = html
     # ---- PEDAÇOS REAPROVEITADOS (Bruno, 22/12: ajustar uma parte não refaz o vídeo inteiro) ----
-    # O vídeo é uma fila de pedaços de 2 s; a chave de cada um = impressão digital dos seus quadros + imagens + opções do render. Chave já
-    # renderizada = usa o arquivo guardado; só os outros são desenhados. --tudo (ou PZ_RENDER_TUDO=1) ignora o que está guardado.
-    P = max(1, round(2 * fps)); np_ = (nf + P - 1) // P; ks = [None] * np_; guarda = os.path.join(ROOT, 'out', '.pedacos'); os.makedirs(guarda, exist_ok=True)
+    # O vídeo é uma fila de pedaços de até 2 s que começam em cada TOMADA (26/12: na grade fixa, uma fala mais longa deslocava todos os pedaços
+    # seguintes); a chave de cada um = impressão digital dos seus quadros + opções do render. Chave já renderizada = usa o arquivo guardado; só os
+    # outros são desenhados. --tudo (ou PZ_RENDER_TUDO=1) ignora o que está guardado.
+    P = max(1, round(2 * fps)); guarda = os.path.join(ROOT, 'out', '.pedacos'); os.makedirs(guarda, exist_ok=True)
     imp = impressao(html, fps, nf, tmp, say)
+    pd = pedacos(nf, P, imp['cortes'] if imp else [], fps); np_ = len(pd); ks = [None] * np_
     if imp:
-        base = hashlib.sha1(json.dumps([sorted_opts(rest), fps, P, imp['imagens'], arq_sha(f'{SKILL}/scripts/render.mjs'), arq_sha('ep3d.js'), bool(os.environ.get('PZ_NVENC'))]).encode()).hexdigest()
-        ks = [hashlib.sha1((base + '|'.join(imp['quadros'][i * P:min(nf, (i + 1) * P)])).encode()).hexdigest() for i in range(np_)]
+        base = hashlib.sha1(json.dumps([sorted_opts(rest), fps, imp['imagens'], arq_sha(f'{SKILL}/scripts/render.mjs'), arq_sha('ep3d.js'), bool(os.environ.get('PZ_NVENC'))]).encode()).hexdigest()
+        ks = [hashlib.sha1((base + '|'.join(imp['quadros'][a:b])).encode()).hexdigest() for a, b in pd]
     arq = [os.path.join(guarda, k + '.mp4') if k else None for k in ks]
     usa = [bool(f and not tudo and os.path.exists(f)) for f in arq]
-    if any(usa) and not prova(pag, arq, usa, P, fps, nf, rest, tmp, say): usa = [False] * np_
+    if any(usa) and not prova(pag, arq, usa, pd, fps, rest, tmp, say): usa = [False] * np_
     falta = [i for i in range(np_) if not usa[i]]
     # corridas: pedaços vizinhos que faltam vão no mesmo Chrome (abrir a página custa ~20 s), até `chunk` segundos quando a lista é longa
-    C = max(1, round(chunk / 2)); C = max(C, -(-len(falta) // (jobs * 2))) if len(falta) * 2 * fps <= 800 * jobs else C   # poucas corridas longas; o Chrome trava depois de ~900 quadros
-    C = min(C, max(1, int(800 // P))); corr = []
-    for i in falta:
-        if corr and corr[-1][-1] == i - 1 and len(corr[-1]) < C: corr[-1].append(i)
-        else: corr.append([i])
-    say(f'render: {np_} pedaços de 2 s; {np_ - len(falta)} reaproveitados, {len(falta)} a desenhar em {len(corr)} corrida(s), {jobs} em paralelo, {dur:.1f}s total')
+    corr = corridas(pd, falta, fps, chunk, jobs)
+    say(f'render: {np_} pedaços; {np_ - len(falta)} reaproveitados, {len(falta)} a desenhar em {len(corr)} corrida(s), {jobs} em paralelo, {dur:.1f}s total')
     pr = Progresso(max(1, len(corr)), 'render'); segs = [f if u else None for f, u in zip(arq, usa)]
     def one(c):
-        r = corr[c]; f0, f1 = r[0] * P / fps, min(nf, (r[-1] + 1) * P) / fps; seg = os.path.join(tmp, f'c{c:03d}.mp4'); nome = f'corrida {c + 1}'; pr.inicia(nome)
+        r = corr[c]; ini = pd[r[0]][0]; f0, f1 = ini / fps, pd[r[-1]][1] / fps; seg = os.path.join(tmp, f'c{c:03d}.mp4'); nome = f'corrida {c + 1}'; pr.inicia(nome)
         for k in range(TRIES):
-            cmd = ['node', f'{SKILL}/scripts/render.mjs', pag, seg, '--from', f'{f0:.6f}', '--to', f'{f1:.6f}', '--duration', f'{nf / fps:.6f}', '--gop', str(P)] + rest   # --duration (24/12): sem ele o render.mjs corta o --to em __DUR e perde o último quadro quando a conta cai em x,5
+            cmd = ['node', f'{SKILL}/scripts/render.mjs', pag, seg, '--from', f'{f0:.6f}', '--to', f'{f1:.6f}', '--duration', f'{nf / fps:.6f}', '--gop', str(P), '--keys', ','.join(str(pd[i][0] - ini) for i in r)] + rest   # --duration (24/12): sem ele o render.mjs corta o --to em __DUR e perde o último quadro quando a conta cai em x,5
             lf = os.path.join(tmp, f'c{c:03d}.log'); fh = open(lf, 'w')
             p = subprocess.Popen(cmd, stdout=fh, stderr=subprocess.STDOUT, cwd=ROOT, **({'creationflags': 0x200} if os.name == 'nt' else {'start_new_session': True}))
             last = time.time(); size = 0
@@ -76,9 +75,9 @@ def main():
         raise SystemExit(f'ERRO: {nome} falhou {TRIES}x — veja {lf}')
     def fatia(seg, r, c):   # corta a corrida nos pedaços de 2 s sem recodificar (quadro-chave a cada P quadros: --gop) e confere a conta de quadros
         for n, i in enumerate(r):
-            d = os.path.join(tmp, f's{i:04d}.mp4'); q = min(nf, (i + 1) * P) - i * P
+            d = os.path.join(tmp, f's{i:04d}.mp4'); o = pd[i][0] - pd[r[0]][0]; q = pd[i][1] - pd[i][0]
             if len(r) == 1: shutil.copy(seg, d)
-            else: subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{(n * P + (.5 if n else 0)) / fps:.6f}', '-i', seg, '-frames:v', str(q), '-c', 'copy', '-avoid_negative_ts', 'make_zero', d], check=False)
+            else: subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{(o + (.5 if n else 0)) / fps:.6f}', '-i', seg, '-frames:v', str(q), '-c', 'copy', '-avoid_negative_ts', 'make_zero', d], check=False)
             if quadros(d) != q: say(f'  pedaço {i}: {quadros(d)} quadros, esperado {q}'); return False
             segs[i] = d
             if arq[i]: shutil.copy(d, arq[i] + '.tmp'); os.replace(arq[i] + '.tmp', arq[i])
@@ -111,15 +110,26 @@ def impressao(html, fps, nf, tmp, say):
     try: d = json.load(open(f, encoding='utf-8'))
     except (OSError, ValueError): return None
     return d if len(d['quadros']) == nf else say(f'impressão com {len(d["quadros"])} quadros, vídeo com {nf}: render completo')
-def prova(pag, arq, usa, P, fps, nf, rest, tmp, say):   # desenha de novo até 6 quadros do que vai ser reaproveitado e compara: a impressão esqueceu algo = render completo
+def pedacos(nf, P, cortes, fps):   # [(1º quadro, fim)] de até P quadros, recomeçando em cada tomada (cortes em quadros de 30 da página)
+    ini = sorted({0} | {i for i in (math.ceil(c * fps / 30 - 1e-9) for c in cortes) if 0 < i < nf})
+    return [(i, min(i + P, b)) for a, b in zip(ini, ini[1:] + [nf]) for i in range(a, b, P)]
+def corridas(pd, falta, fps, chunk, jobs):   # índices vizinhos num Chrome só; o Chrome trava depois de ~900 quadros
+    total = sum(pd[i][1] - pd[i][0] for i in falta); L = chunk * fps
+    if total <= 800 * jobs: L = max(L, math.ceil(total / (jobs * 2)))   # poucas corridas longas
+    L = min(L, 800); corr = []
+    for i in falta:
+        if corr and corr[-1][-1] == i - 1 and pd[i][1] - pd[corr[-1][0]][0] <= L: corr[-1].append(i)
+        else: corr.append([i])
+    return corr
+def prova(pag, arq, usa, pd, fps, rest, tmp, say):   # desenha de novo até 6 quadros do que vai ser reaproveitado e compara: a impressão esqueceu algo = render completo
     from PIL import Image, ImageChops, ImageStat
     L = [i for i, u in enumerate(usa) if u]; L = L[::max(1, len(L) // 6)][:6]; d = os.path.join(tmp, 'prova'); op = [x for k in ('--scale',) if k in rest for x in (k, rest[rest.index(k) + 1])]
-    ts = [(i * P + min(P, nf - i * P) // 2) / fps for i in L]
+    meios = {i: (pd[i][1] - pd[i][0]) // 2 for i in L}; ts = [(pd[i][0] + meios[i]) / fps for i in L]
     r = subprocess.run(['node', f'{SKILL}/scripts/render.mjs', pag, '--still', ','.join(f'{t:.6f}' for t in ts), d] + op, cwd=ROOT, capture_output=True, text=True, encoding='utf-8', errors='replace')
     novos = sorted((f for f in (os.listdir(d) if os.path.isdir(d) else []) if f.endswith('.png')), key=lambda n: float(re.search(r'([\d.]+)s\.png', n).group(1)))
     if len(novos) != len(L): say('prova dos pedaços guardados não rodou: render completo'); return False
     for i, t, n in zip(L, ts, novos):
-        v = os.path.join(tmp, f'v{i}.png'); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{(min(P, nf - i * P) // 2) / fps:.6f}', '-i', arq[i], '-frames:v', '1', v], check=False)
+        v = os.path.join(tmp, f'v{i}.png'); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{meios[i] / fps:.6f}', '-i', arq[i], '-frames:v', '1', v], check=False)
         if not os.path.exists(v): return False
         A, B = (Image.open(x).convert('RGB').resize((135, 240), Image.BOX) for x in (v, os.path.join(d, n))); m = max(ImageStat.Stat(ImageChops.difference(A, B)).mean)
         if m > 5: say(f'prova: o pedaço guardado de {t:.1f} s não bate com a página (diferença {m:.1f}): render completo'); return False

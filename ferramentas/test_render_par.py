@@ -53,6 +53,20 @@ def test_ultimo_trecho():   # render de verdade, página mínima com __DUR = 74,
     assert int(n) == nf - 72 * 15 == 31, n
 
 
+def test_pedacos_por_tomada():   # cada tomada começa um pedaço, e tomada igual dá os mesmos pedaços mesmo deslocada
+    a = rp.pedacos(100, 30, [20, 100], 15); assert a == [(0, 10), (10, 40), (40, 50), (50, 80), (80, 100)], a
+    b = rp.pedacos(106, 30, [20, 112], 15); assert [y - x for x, y in b[3:]] == [y - x for x, y in a[3:]], b
+    assert rp.pedacos(40, 30, [], 15) == [(0, 30), (30, 40)]
+    assert rp.pedacos(60, 120, [15], 60) == [(0, 30), (30, 60)]
+
+
+def test_corridas():   # vizinhos juntos, buraco separa, nunca mais de 800 quadros num Chrome
+    pd = [(i * 120, (i + 1) * 120) for i in range(30)]
+    c = rp.corridas(pd, [i for i in range(30) if i != 3], 60, 12, 2)
+    assert all(b == a + 1 for r in c for a, b in zip(r, r[1:])) and max(pd[r[-1]][1] - pd[r[0]][0] for r in c) <= 800
+    assert sum(c, []) == [i for i in range(30) if i != 3]
+
+
 if __name__ == '__main__':
     for n, f in list(globals().items()):
         if n.startswith('test_'): f(); print('ok', n)

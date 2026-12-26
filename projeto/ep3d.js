@@ -1,11 +1,19 @@
 // Runner 3D genérico: escolhe a cena pelo frame, aplica "punch" de câmera na entrada e tremida de impacto.
 import { cv, setCam as cam0, frame, draw, desenhaSo, U, Z, S, pose, light, cam, scene, THREE, PZ } from './engine.js';
+// RELÓGIO POR TOMADA (26/12, EP ≥ 67; EP.relogio: 'tomada' | 'video'). Vento, água, poeira, câmera na mão e clipes em laço usavam o quadro
+// do VÍDEO: uma fala 0,4 s mais longa mudava todos os quadros seguintes e o render refazia o vídeo inteiro. Aqui o relógio da imagem é o da
+// tomada (lf) mais uma semente do TEXTO da fala: tomada que não mudou = quadros iguais, mesmo que ande no tempo ou entre uma fala nova.
+// Só a IMAGEM usa este relógio. Linha do tempo (som, o que fica mudado entre tomadas) continua em window.__CUTS.
+const PAGINA = +((location.pathname.match(/ep(\d+)\.html/) || [])[1] || 0);
+const porTomada = () => { const v = window.EP && window.EP.relogio; return v ? v === 'tomada' : PAGINA >= 67 && PAGINA < 900; };
+const semente = k => { const s = String((window.TXT || [])[k] ?? k); let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0; return (1 + h % 500) * 600; };
+window.__relogio = (k, lf) => porTomada() ? semente(k) + lf : window.__CUTS[k] + lf;
 export function run(shots) {
   const CUTS = window.__CUTS, RED = window.__RED, END = Math.round(window.__DUR * 30);
   let st = { f: 0, shake: 0, s0: 0 };
   const ctx = {
     F: window.__F, C: i => window.__F[i] - 3, END,
-    cam(tx, tz, h, ty = 1.5) { const age = st.f - st.s0; cam0(tx, tz, h, ty, { f: st.f, shake: st.shake, punch: st.s0 === 0 ? 0 : 1 - U.easeOut(age / 12) }); },
+    cam(tx, tz, h, ty = 1.5) { const age = st.f - st.s0; cam0(tx, tz, h, ty, { f: st.f, shake: st.shake, punch: st.k === 0 ? 0 : 1 - U.easeOut(age / 12) }); },
     shake(age, amp = .18) { if (age >= 0 && age < 12) st.shake = Math.max(st.shake, amp * (1 - age / 12)); }
   };
   // 60 FPS DE VERDADE (Bruno 22/12, EP61; EP.fps = 60): o kit posa por quadro inteiro de 30; o meio quadro é a média das duas poses vizinhas
@@ -24,9 +32,10 @@ export function run(shots) {
     scene.updateMatrixWorld(true); }
   function render(t) { const x = t * 30; if (window.EP && window.EP.fps === 60 && Math.abs(x - Math.floor(x) - .5) < .02) return meio(Math.floor(x)); return quadro30(null, t); }
   function quadro30(f0, t) {
-    const f = f0 != null ? f0 : window.__SUBQ ? Math.round(t * 120) / 4 : Math.round(t * 30); frame(f); st.f = f; st.shake = 0;   // __SUBQ (curta Perdido, 13/12): quarto de quadro = 60 e 24 fps de verdade
+    const f = f0 != null ? f0 : window.__SUBQ ? Math.round(t * 120) / 4 : Math.round(t * 30);   // __SUBQ (curta Perdido, 13/12): quarto de quadro = 60 e 24 fps de verdade
     let k = 0; CUTS.forEach((c, i) => { if (f >= c) k = i; });
-    st.s0 = CUTS[k]; const len = (k + 1 < CUTS.length ? CUTS[k + 1] : END) - CUTS[k];
+    const fv = f < (window.__INTRO || 0) ? f : window.__relogio(k, f - CUTS[k]); frame(fv); st.f = fv; st.shake = 0; st.k = k;
+    st.s0 = fv - (f - CUTS[k]); const len = (k + 1 < CUTS.length ? CUTS[k + 1] : END) - CUTS[k];
     const INTRO = window.__INTRO || 0;
     if (window.EP.abertura && window.EP.abertura.semSusto) ['scarefx', 'introflash'].forEach(i => { const e = document.getElementById(i); if (e) e.style.display = 'none'; });   // 14/12: abertura sem susto
     if (f < INTRO && window.EP.abertura) { cv.style.visibility = 'visible'; window.EP.abertura(f, INTRO, ctx); draw(); return; }   // 04/12: abertura do episódio (animacoes.js)
@@ -38,7 +47,7 @@ export function run(shots) {
     if (window.EP.abertura && window.EP.abertura.fim) window.EP.abertura.fim(f - INTRO);
     const show = !RED[k] && shots[k];
     cv.style.visibility = show ? 'visible' : 'hidden';
-    if (show) { shots[k](f - CUTS[k], f, len, ctx); draw(); }
+    if (show) { shots[k](f - CUTS[k], fv, len, ctx); draw(); }
   }
   // sonda para a inspeção automática (pipeline/inspect.mjs): onde o personagem está na tela e se algo o esconde
   const ray = new THREE.Raycaster(), v = new THREE.Vector3(), BAIXO = new THREE.Vector3(0, -1, 0);
