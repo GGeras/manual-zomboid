@@ -157,6 +157,9 @@ const cleanup = async () => { try { await browser?.close(); } catch {} };
   await page.setViewport(W, H, scale);
   console.error(`page: ${W}x${H} @${scale}x  seek=${info.strategy}${info.timelines.length ? ' [' + info.timelines.join(',') + ']' : ''}  videos=${info.videos}  duration=${info.duration ?? '?'} (${info.durationFrom || 'none'})`);
   if (info.strategy === 'none') console.error('warn: no seek mechanism found (__seek / __timelines / gsap) - frames will be a static page');
+  // 26/12: página que pede superamostragem (window.__superamostra) é desenhada maior e reduzida com lanczos para o tamanho pedido
+  const ss = !stillMode && scale >= 1 ? await page.eval('window.__superamostra ? window.__superamostra() : 1') : 1;
+  if (ss > 1) { await page.setViewport(W, H, scale * ss); console.error(`superamostragem: ${ss}x`); }
   await page.eval('window.__mdFrame(0)'); // settle at t=0 once
 
   const grab = async (t) => { await page.eval(`window.__mdFrame(${t})`, { timeout: 30000 }); return page.shot({ format: stillMode ? 'png' : format, quality: 92 }); };
@@ -219,7 +222,7 @@ const cleanup = async () => { try { await browser?.close(); } catch {} };
   const vEnc = useNvenc
     ? ['-c:v', 'h264_nvenc', '-preset', nvPreset, '-rc', 'vbr', '-cq', String(crf), '-b:v', '0']
     : ['-c:v', 'libx264', '-preset', opt.preset || 'medium', '-crf', String(crf)];
-  args.push('-vf', head + ',scale=trunc(iw/2)*2:trunc(ih/2)*2:out_color_matrix=bt709:out_range=tv:flags=bicubic+accurate_rnd+full_chroma_int,format=yuv420p' + tail,
+  args.push('-vf', head + `,scale=${ss > 1 ? `${2 * Math.floor(W * scale / 2)}:${2 * Math.floor(H * scale / 2)}` : 'trunc(iw/2)*2:trunc(ih/2)*2'}:out_color_matrix=bt709:out_range=tv:flags=${ss > 1 ? 'lanczos' : 'bicubic'}+accurate_rnd+full_chroma_int,format=yuv420p` + tail,
     ...vEnc, ...(opt.gop ? ['-g', String(+opt.gop), '-bf', '0', ...(useNvenc ? ['-forced-idr', '1', '-no-scenecut', '1'] : ['-sc_threshold', '0'])] : []), '-r', String(fps),   // --gop N: quadro-chave a cada N, para o render_par.py cortar sem recodificar
     '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-movflags', '+faststart');
   // --keys 0,37,97: quadro-chave nesses quadros do trecho (26/12: o render_par.py corta em cada tomada, fora da grade do --gop)

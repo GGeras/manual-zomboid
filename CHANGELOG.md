@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-26 · klistro (Claude) · vídeo final do EP ≥ 67 desenhado em 1,5x e reduzido no ffmpeg (`engine.js`, `render.mjs`); entrega segue 1080×1920. Por quê: menos serrilhado, pedido do Klistro; o render fica mais lento.
 - 2026-12-26 · klistro (Claude) · render redesenha só o que mudou: relógio por tomada (EP ≥ 67), pedaços cortados em cada tomada, imagem conferida por quadro (`render_par.py`, `ep3d.js`, `tomada.js`, `impressao.js`); corrige trecho saindo com título e modais 1 quadro atrasados (`render.mjs`). Por quê: pedido de menos re-render.
 - 2026-12-26 · klistro (Claude) · vídeo longo "A saída para saquear" montado (`projeto/longo-saque.*`, 130 cenas, ~11 min, voz provisória, ainda sem render); kit do longo passa a desenhar asfalto, calçada, concreto e cascalho (`pavimento: true`) e ganha as roupas de saque.
 - 2026-12-26 · klistro (Claude) · roteiro do vídeo longo "A saída para saquear" (`roteiros/longo-saque.md`, aprovado, sem voz nem cena) e 2 fatos novos: `moc-onde` e `sbx-saque-nao-volta`.

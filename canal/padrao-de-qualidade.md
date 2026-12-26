@@ -5,6 +5,7 @@ Vale para todo episódio de dicas a partir do **EP62**. É o mínimo, não o tet
 
 | o que se vê | como se faz | quem cobra |
 |---|---|---|
+| **Bordas sem serrilhado** (26/12, Klistro) | automático no EP ≥ 67, só no vídeo em tamanho cheio: desenhado em 1,5x e reduzido no ffmpeg (`window.__superamostra` + `render.mjs`); prévia, quadros soltos e capa em 1x. Render mais lento | automático |
 | **60 fps** de verdade | automático no EP ≥ 62 (`ep-core.js`, `build.py`); o meio quadro é desenhado, não repetido. Prévia segue em 15 | `FORA DO PADRÃO: fps` |
 | **Sombra só 3D** e o cenário inteiro reage ao sol: carro, cerca, objeto, corpo sobre corpo | dia em exterior: `luz({ sol: .72, solForte: true })`, sol de lado (altura 15° a 40°); nenhuma mancha redonda | V6, L4; `FORA DO PADRÃO: sol`, `SOMBRA REDONDA` |
 | **Cor viva** | `EP.vivo = { cor, contraste, brilho }`, medido na cena do episódio (EP61: 1,25 / 1,06 / 1,48) | portões de luz, revisor de câmera |
