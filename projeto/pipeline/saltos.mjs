@@ -10,6 +10,7 @@
 //                               (pose > 8 cm na câmera no mesmo plano); deslocamento só declarado (entra_de/lugar: "2 m", "chega", "volta ao"…).
 //   com window.__tomada (episódio sem kit: pulado, linha INFO):
 //   DESLIZE (P10)               pé de apoio (o mais baixo) anda > 2 cm no chão por quadro sem clipe de andar/correr/girar tocando
+//   PASSO CORRIDO / ANDA DE COSTAS (EP ≥ 68)  andar a > 1,6 m/s, ou andar para trás com clipe de andar para a frente
 //   MÃO LONGE DO ALVO (P3)      nos quadros de contato: osso mao_osso a > 10 cm do alvo em > 40% da janela
 //   FRENTE FORA DO ALVO (P3)    frente do corpo (linha do quadril, no chão) a > 35° (mediana) da direção do alvo
 //   CORPO DENTRO DO ALVO (P3)   pelve, tronco, cabeça, coxas, canelas ou pés > 2 cm dentro da caixa do objeto do alvo (o menor objeto que contém o ponto)
@@ -430,6 +431,15 @@ else {
       const cl = [...(u.tom.clipes || []), ...(v.tom.clipes || [])]; if (dx > 2 && !cl.some(c => ANDA.test(c))) mk.push([`${Tq(v)}|${(v.tom.clipes || []).join('+')}`, i, dx]); }
     runs(mk).forEach((a, key) => a.forEach(x => { const [T, cl] = key.split('|');
       add(R[x.i0].t, R[x.i1].t, `DESLIZE: T${T} pé de apoio anda ${f1(Math.max(...x.v))} cm/quadro sem clipe de andar (tocando: ${cl || 'nenhum'}; máx 2 cm)`, +T); })); }
+  // 2b. PASSO CORRIDO / ANDA DE COSTAS (26/12, EP68, Klistro: "correr super rápido deslizando", "deslizar de costa"): EP ≥ 68
+  if (+ep >= 68) { const rap = [], cos = [];
+    for (let i = 1; i < R.length; i++) { const u = R[i - 1], v = R[i]; if (!P(u) || !P(v) || !u.tom || !v.tom || Tq(u) !== Tq(v) || r.cuts.includes(v.k)) continue;
+      const mx = v.p[0] - u.p[0], mz = v.p[2] - u.p[2], vel = Math.hypot(mx, mz) * 30, cl = v.tom.clipes || [];
+      if (!cl.some(c => /walk/i.test(c)) || cl.some(c => /run|sprint|jog|bwd|strafe/i.test(c))) continue;
+      if (vel > 1.6) rap.push([Tq(v), i, vel]);
+      const f = frente(v); if (vel > .3 && f && (f[0] * mx + f[1] * mz) / Math.hypot(mx, mz) < -.2) cos.push([Tq(v), i, vel]); }
+    runs(rap).forEach((a, T) => a.forEach(x => { if (x.n >= 8) add(R[x.i0].t, R[x.i1].t, `PASSO CORRIDO: T${T} anda a ${f2(Math.max(...x.v))} m/s com clipe de andar (máx 1,6: dar mais quadros ao trajeto ou começar mais perto)`, +T); }));
+    runs(cos).forEach((a, T) => a.forEach(x => { if (x.n >= 6) add(R[x.i0].t, R[x.i1].t, `ANDA DE COSTAS: T${T} o corpo vai para trás por ${x.n} quadros (virar para onde anda antes de andar)`, +T); })); }
   // 3. MÃO LONGE DO ALVO / FRENTE FORA DO ALVO
   { const mk = []; R.forEach((q, i) => { if (P(q) && q.tom && q.tom.contato && q.mao && q.alvo) mk.push([`${Tq(q)}|${q.tom.mao_osso}`, i, q]); });
     runs(mk).forEach((a, key) => a.forEach(x => { const [T, os] = key.split('|'), Q = x.v, ds = Q.map(q => d(q.mao, q.alvo)), ruim = ds.filter(v => v > 10).length;

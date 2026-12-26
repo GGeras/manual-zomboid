@@ -10,17 +10,17 @@ export function run(shots) {
   };
   // 60 FPS DE VERDADE (Bruno 22/12, EP61; EP.fps = 60): o kit posa por quadro inteiro de 30; o meio quadro é a média das duas poses vizinhas
   // (posição, giro, escala e câmera de todo objeto à vista nas duas). No corte, no salto > 0,6 m (objeto reaproveitado) e no fim vale o quadro de antes.
-  const foto = () => { const m = new Map(); scene.traverseVisible(o => { if (o !== scene) m.set(o, o.matrixAutoUpdate ? { p: o.position.clone(), q: o.quaternion.clone(), r: o.rotation.clone(), s: o.scale.clone() } : { p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3(), M: true }); });
-    m.forEach((v, o) => { if (v.M) o.matrix.decompose(v.p, v.q, v.s); }); return { m, c: ['left', 'right', 'top', 'bottom', 'zoom'].map(k => cam[k]), p: cam.position.clone(), q: cam.quaternion.clone() }; };
+  const foto = () => { const m = new Map(); scene.traverseVisible(o => { if (o !== scene) m.set(o, o.matrixAutoUpdate ? { p: o.position.clone(), q: o.quaternion.clone(), r: o.rotation.clone(), s: o.scale.clone() } : { p: new THREE.Vector3().setFromMatrixPosition(o.matrix), M: o.matrix.clone() }); });
+    return { m, c: ['left', 'right', 'top', 'bottom', 'zoom'].map(k => cam[k]), p: cam.position.clone(), q: cam.quaternion.clone() }; };
   function meio(f) { const sd = window.__SEMDESENHO, seg = x => x < (window.__INTRO || 0) ? -1 : CUTS.reduce((k, c, i) => x >= c ? i : k, 0);
     if (seg(f) !== seg(f + 1) || f + 1 >= END) return quadro30(f);
     window.__SEMDESENHO = true; quadro30(f + 1); const b = foto(); quadro30(f); const a = foto(); window.__SEMDESENHO = sd;
-    a.m.forEach((A, o) => { const B = b.m.get(o); if (!B || A.p.distanceTo(B.p) > .6 && !o.isLight) return; const p = A.p.clone().lerp(B.p, .5), q = A.q.clone().slerp(B.q, .5), s = A.s.clone().lerp(B.s, .5);
-      if (A.M) { o.matrix.compose(p, q, s); o.matrixWorldNeedsUpdate = true; } else { o.position.copy(p); o.quaternion.copy(q); o.scale.copy(s); } });
+    a.m.forEach((A, o) => { const B = b.m.get(o); if (!B || A.p.distanceTo(B.p) > .6 && !o.isLight) return; // matriz pronta (vento do jogo: cisalhamento) mistura elemento a elemento; decompor e recompor perdia a inclinação e as plantas pulavam no meio quadro (EP68, 26/12)
+      if (A.M) { if (!B.M) return; A.M.elements.forEach((e, i) => { o.matrix.elements[i] = (e + B.M.elements[i]) / 2; }); o.matrixWorldNeedsUpdate = true; } else { if (B.M) return; o.position.copy(A.p).lerp(B.p, .5); o.quaternion.copy(A.q).slerp(B.q, .5); o.scale.copy(A.s).lerp(B.s, .5); } });
     ['left', 'right', 'top', 'bottom', 'zoom'].forEach((k, i) => { cam[k] = (a.c[i] + b.c[i]) / 2; }); cam.position.copy(a.p).lerp(b.p, .5); cam.quaternion.copy(a.q).slerp(b.q, .5); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); scene.updateMatrixWorld(true);
     desenhaSo();
     // devolve o quadro f como estava: a mistura deixava x e z do giro em π, e quem só mexe em rotation.y piscava no quadro seguinte (porta do EP62, 23/12)
-    a.m.forEach((A, o) => { if (A.M) { o.matrix.compose(A.p, A.q, A.s); o.matrixWorldNeedsUpdate = true; } else { o.position.copy(A.p); o.rotation.copy(A.r); o.scale.copy(A.s); } });
+    a.m.forEach((A, o) => { if (A.M) { o.matrix.copy(A.M); o.matrixWorldNeedsUpdate = true; } else { o.position.copy(A.p); o.rotation.copy(A.r); o.scale.copy(A.s); } });
     scene.updateMatrixWorld(true); }
   function render(t) { const x = t * 30; if (window.EP && window.EP.fps === 60 && Math.abs(x - Math.floor(x) - .5) < .02) return meio(Math.floor(x)); return quadro30(null, t); }
   function quadro30(f0, t) {
