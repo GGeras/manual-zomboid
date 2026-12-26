@@ -1,0 +1,189 @@
+{
+ "_ajuda": "EP70. Prévia: ferramentas/previa.bat 70",
+ "num": 70,
+ "nome": "Mês errado mata a horta",
+ "vo": "audio/n70.mp3",
+ "vo_db": 1.5,
+ "musica": "where_is_everyone",
+ "musica_lufs": -33,
+ "sfx": [
+  [
+   "ambientoutsidedaybirds",
+   {
+    "f": 0,
+    "dt": 0
+   },
+   -32,
+   {
+    "ate": {
+     "c": 7,
+     "k": 0
+    },
+    "fin": 0.8,
+    "fout": 1
+   }
+  ],
+  [
+   "world_ext_wildlife_insects_cicadas_dense_01",
+   {
+    "c": 7,
+    "dt": 0
+   },
+   -32,
+   {
+    "ate": {
+     "c": 13,
+     "k": 1
+    },
+    "fin": 0.8,
+    "fout": 1
+   }
+  ]
+ ],
+ "pausas": [
+  1.1,
+  0.7,
+  1.1,
+  0.7,
+  1.1,
+  0.7,
+  1.1,
+  1.1,
+  0.7,
+  0.7,
+  0.7,
+  1.1,
+  0.7,
+  0.1
+ ],
+ "fatos": [
+  "agr-inicio-julho",
+  "agr-mes-batata",
+  "agr-batata-mes-ruim",
+  "agr-menu-sem-aviso",
+  "agr-fora-do-mes",
+  "agr-mes-ruim-mata",
+  "agr-mes-rabanete",
+  "cou-bezerro",
+  "bat-meses",
+  "agr-pacotes-epoca",
+  "agr-mes-ruim-excecao",
+  "agr-mes-tomate",
+  "agr-mes-repolho-cenoura",
+  "agr-mes-couve-alface",
+  "agr-condenada-dobro",
+  "agr-melhor-mes-saude",
+  "agr-sem-nov-dez",
+  "agr-inverno",
+  "agr-risco-sorteio",
+  "sem-inteiro",
+  "sem-uma",
+  "sem-nao-estraga",
+  "sem-estagio",
+  "sem-apodrece"
+ ],
+ "roteiro": "[curioso] Sua batata de julho morre em agosto. E o jogo deixa você plantar.\n\n[calmo] No modo Apocalipse, o jogo começa em nove de julho.\nÉpoca de Plantio são os meses certos para plantar. Os da batata vão de fevereiro a abril.\n\n[sério] Julho fica fora. Mesmo assim, na terra arada, o menu Semear planta a batata sem reclamar.\nSó que ela nasce condenada e perde saúde mais depressa.\n\n[sério] E o pior: agosto é o mês ruim dela.\nAo ar livre, planta no mês ruim dela quase sempre morre em menos de dois dias. Até a plantada na época certa.\n\n[animado] Segue o Manual: depois, a pele de bezerro que rende o dobro sem pelo.\n\n[confiante] O que fazer em julho? Are a terra, escolha Semear e plante rabanete.\nÉ o Melhor Mês dele: a planta nasce com mais saúde.\nGuarde a batata para março e colha antes de agosto.\nOs pacotes de batata, rabanete, couve e alface ensinam a época.\n\n[animado] Resumindo: em julho, plante rabanete e deixe a batata para março.\nE a sua primeira batata, passou de agosto?",
+ "post": {
+  "titulo": "O que plantar em julho no Project Zomboid (B42)",
+  "gancho": "Sua batata de julho morre em agosto, e o jogo deixa você plantar.",
+  "youtube": {
+   "resumo": "Por que a batata plantada em julho no Project Zomboid morre em agosto: julho está fora da Época de Plantio, o menu Semear aceita assim mesmo e agosto é mês ruim. Veja o que plantar quando o jogo começa e quando guardar a batata.",
+   "tags": [
+    "o que plantar em julho project zomboid",
+    "batata project zomboid",
+    "época de plantio project zomboid",
+    "horta project zomboid",
+    "planta morrendo project zomboid",
+    "rabanete project zomboid",
+    "agricultura project zomboid",
+    "como plantar project zomboid",
+    "project zomboid build 42 horta",
+    "projeto zomboid plantar"
+   ],
+   "hashtags": [
+    "jogosdefazenda",
+    "projectzomboidbuild42"
+   ]
+  },
+  "redes": {
+   "proximo": "a pele de bezerro que rende o dobro sem pelo",
+   "fixado": "Na sua primeira horta você plantou batata ou rabanete?",
+   "playlist": "Renda o dobro",
+   "relacionado": "vídeo longo do caminho da comida",
+   "instagram": {
+    "abre": "Project Zomboid: a batata plantada em julho morre em agosto, e o jogo deixa plantar.",
+    "envio": "Manda pra quem começou a horta plantando batata.",
+    "hashtags": [
+     "jogosdefazenda",
+     "projectzomboidbuild42"
+    ]
+   },
+   "tiktok": {
+    "busca": "Project Zomboid: por que a batata de julho morre em agosto.",
+    "hashtags": [
+     "jogosdefazenda",
+     "projectzomboidbuild42"
+    ]
+   }
+  },
+  "pontos": [
+   "O modo Apocalipse começa em 9 de julho",
+   "Batata: plantio de fevereiro a abril",
+   "Julho fica fora e o menu Semear aceita assim mesmo",
+   "Agosto é o mês ruim da batata",
+   "Em julho, plante rabanete"
+  ],
+  "pergunta": "A sua primeira batata passou de agosto?",
+  "tags": [
+   "pzdicas",
+   "projectzomboidbr",
+   "dicasdejogos",
+   "survivalgame"
+  ],
+  "sem_sufixo": true
+ },
+ "aceitos": [
+  [
+   0,
+   80,
+   "MÓVEL SOBRE O CORPO",
+   "ele fica atrás da mesa de sementes, como no jogo: o tampo cobre as pernas"
+  ],
+  [
+   0,
+   80,
+   "PRIMEIRO PLANO GRANDE: carpentry_02_21",
+   "a mesa de sementes é o apoio da ação e fica entre ele e a câmera"
+  ],
+  [
+   0,
+   80,
+   "DIREÇÃO DO SPRITE",
+   "mesa ao ar livre no quintal (não é cômodo); o móvel em (13,8) é do mapa da horta"
+  ],
+  [
+   0,
+   80,
+   "MODAL ANTES DA PALAVRA",
+   "a palavra é a última da fala: a peça entra antes para ficar 2 s legível"
+  ],
+  [
+   0,
+   80,
+   "ROSTO ESCONDIDO",
+   "arando agachado: a cabeça baixa é o clipe do jogo"
+  ],
+  [
+   0,
+   80,
+   "RITMO FORA DE",
+   "voz provisória (Piper); o ritmo é medido de novo na voz real"
+  ],
+  [
+   0,
+   80,
+   "ASSUNTO TAPADO: personagem com 3/5",
+   "os pés ficam atrás da mesa ou das plantas baixas, como no jogo; rosto e mãos livres"
+  ]
+ ]
+}

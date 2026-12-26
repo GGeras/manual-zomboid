@@ -499,7 +499,7 @@
    ],
    "sem_acao": "",
    "maos_inicio": {
-    "R": "objeto.potatoseedbag_ground",
+    "R": null,
     "L": null
    },
    "quem": [
@@ -517,10 +517,6 @@
      "id": "vegetacao.vegetation_farming_01_1",
      "onde": "fileira x 18–25, z 27",
      "estado": "terra arada"
-    },
-    {
-     "id": "objeto.potatoseedbag_ground",
-     "onde": "mão direita"
     },
     {
      "id": "objeto.gardenhoe",
@@ -1152,7 +1148,7 @@
      "ambiente": true
     }
    ],
-   "entra_de": "corte: andou do canteiro à mesa",
+   "entra_de": "corte: andou da fileira de batata de março à mesa",
    "fato": {
     "ids": [
      "cou-bezerro"
@@ -1162,7 +1158,7 @@
    "derivados": [],
    "transicao": {
     "tipo": "corte",
-    "motivo": "andou do canteiro à mesa"
+    "motivo": "andou da fileira de batata de março à mesa"
    },
    "passagem": null,
    "fontes": [],
@@ -1745,6 +1741,10 @@
      "onde": "tampo@26.2,26; vai para a mão direita"
     },
     {
+     "id": "objeto.trowel",
+     "onde": "tampo@25.75,26.25"
+    },
+    {
      "id": "objeto.keyring_spiffo",
      "onde": "tampo@26.3,26.25"
     },
@@ -1778,7 +1778,7 @@
      "causa": "o pacote virado na mão"
     }
    ],
-   "entra_de": "mistura: mesma mesa",
+   "entra_de": "corte",
    "fato": {
     "ids": [
      "agr-pacotes-epoca"
