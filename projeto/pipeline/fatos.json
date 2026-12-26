@@ -5232,6 +5232,12 @@
    "fonte": "conta com `moc-peso-equipada`, `moc-tabela` e `moc-organizado`: capacidade × (1 − redução) + peso × 0,3 (28 × 0,15 + 0,6; 22 × 0,2 + 0,45; 35 × 0,25 + 1,2; 36 × 0,15 + 0,6)",
    "eps": []
   },
+  "moc-dentro": {
+   "texto": "Bolsa guardada dentro de outra ocupa na de fora o peso cheio (o peso dela + tudo que tem dentro, sem a redução dela): não aumenta o espaço. A redução da mochila de fora, vestida, vale sobre esse total",
+   "build": "B42.23",
+   "fonte": "projectzomboid.jar B42.23 (rev bda9fe80f6): ItemContainer.getContentsWeight soma InventoryItem.getUnequippedWeight (getActualWeight + getContentsWeight; InventoryContainer não reduz) + InventoryContainer.getEquippedWeight (redução só na de fora) + ItemContainer.hasRoomFor (capacidade conta getUnequippedWeight) + items/container.txt B42.23 (sem MaxItemSize nas mochilas)",
+   "eps": []
+  },
   "moc-espacos": {
    "texto": "Dá para usar ao mesmo tempo: mochila nas costas + bolsa transversal + colete/cinto no peito (ou pochete na frente e atrás) + duas mãos. O colete e o cinto não vão junto com pochete, Casaco de Couro, Jaqueta Acolchoada nem coldre de ombro; a mochila não vai junto com ombreiras (Ombreira de Metal, ombreiras esportivas)",
    "build": "B42.22",
@@ -5242,6 +5248,12 @@
    "texto": "Os mesmos 20 de itens pesam no personagem: 3,6 na Mochila Militar vestida; 4,45 na Mochila Grande de Trilha; 6,2 na Mochila Grande com Armação; 10 no Saco de Lixo na mão; 20 soltos ou com a mochila guardada no inventário (+ o peso dela)",
    "build": "B42.22",
    "fonte": "conta com `moc-peso-equipada` e `moc-tabela`: 20 × (1 − redução) + peso da bolsa × 0,3 (Militar 3 + 0,6; Trilha Grande 4 + 0,45; Armação 5 + 1,2; Saco de Lixo 10 + 0,03)",
+   "eps": []
+  },
+  "moc-exemplo-dentro": {
+   "texto": "Bolsa de Viagem com 18 de itens dentro da Mochila Militar vestida: ocupa 19 dos 28 (sobram 9) e soma 2,85 no personagem; a Militar fica em 3,45. A mesma Bolsa de Viagem na mão: a Militar segue com os 28 livres (28 + 18 = 46 de espaço), a bolsa pesa 6,6 no personagem e o total com a Militar vazia é 7,2",
+   "build": "B42.23",
+   "fonte": "conta com `moc-dentro`, `moc-peso-equipada` e `moc-tabela`: (18 + 1) × 0,15 = 2,85; 2,85 + 0,6 = 3,45; 18 × 0,35 + 0,3 = 6,6; 6,6 + 0,6 = 7,2",
    "eps": []
   },
   "moc-extras": {
