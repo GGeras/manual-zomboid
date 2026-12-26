@@ -1,0 +1,2069 @@
+{
+ "_ajuda": "Gerado de roteiros/ep71-couro-bezerro.md por ferramentas/decupagem.py 71; o bloco ```tomada de cada ficha manda, a tabela completa o que ele não traz; à mão no json só o que o bloco não diz (o gerador não apaga). Lido pelo kit (tomada.js) e pelo ferramentas/conferir_roteiro.py (portão).",
+ "estacao": "verão",
+ "tomadas": [
+  {
+   "T": 0,
+   "titulo": "gancho · seis ou doze",
+   "fala": "Esta pele de bezerro rende seis tiras de couro. Ou doze. Depende de um passo.",
+   "lugar": "cenario.patioAbate:mesa do suporte@-3.1,7.5",
+   "hora": [
+    9.0,
+    9.05
+   ],
+   "luz": "9 h 00 → 9 h 03; exterior, verão; sol da manhã a leste, de lado, sombra média; sem fonte acesa",
+   "acoes": [
+    {
+     "acao": "animacao.s_holding",
+     "de": 0,
+     "alvo": "camera"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.leather_black_small",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "objeto.leather_black_small"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto: a pele nas mãos e o rosto; as 6 e as 12 tiras na frente"
+   },
+   "objetos": [
+    {
+     "id": "jogo:furniture_tables_high_01_12",
+     "onde": "mesa@-4.1,7.5"
+    },
+    {
+     "id": "objeto.leatherstrips",
+     "onde": "tampo@-4.1,7.3, 6 tiras soltas em fileira, contáveis"
+    },
+    {
+     "id": "objeto.leatherstrips",
+     "onde": "tampo@-4.1,7.7, 12 tiras soltas em duas fileiras de 6, contáveis"
+    },
+    {
+     "id": "objeto.leather_black_small",
+     "onde": "mão direita"
+    },
+    {
+     "id": "animal.sheep",
+     "onde": "atrás da cerca, ao fundo",
+     "estado": "pasta"
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@-5.2,8.4",
+     "estado": "cisca"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Esta",
+     "numeros": [
+      "6",
+      "12"
+     ],
+     "nivel": "A",
+     "texto": "6 OU 12?"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg",
+     "causa": "pássaros no pátio de manhã",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "inicio",
+   "fato": {
+    "ids": [
+     "cou-bezerro"
+    ],
+    "conta": "com pelo é pequena (6 tiras); sem pelo é média (12)"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "",
+    "motivo": "início do vídeo: sem abertura, o quadro 0 já é a pele com 6 e 12 tiras"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "PELE POR TAMANHO",
+    "palavra": "bezerro",
+    "itens": [
+     {
+      "icone": "Item_LeatherHide_CowBlack",
+      "rotulo": "VACA E TOURO",
+      "valor": "PELE GRANDE",
+      "fato": "cou-tamanhos"
+     },
+     {
+      "icone": "Item_LeatherHide_SheepWhite",
+      "rotulo": "OVELHA E PORCO",
+      "valor": "PELE MÉDIA",
+      "fato": "cou-tamanhos"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "certo-errado",
+    "partes": [
+     {
+      "palavra": "seis",
+      "onde": "cena",
+      "ve": "a pilha pequena de tiras na mesa",
+      "id": "objeto.leatherstrips"
+     },
+     {
+      "palavra": "doze",
+      "onde": "cena",
+      "ve": "as doze tiras ao lado",
+      "id": "objeto.leatherstrips"
+     }
+    ]
+   },
+   "termos": [],
+   "reacoes": [
+    {
+     "tipo": "suspiro",
+     "palavra": "passo"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "reacoes",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 1,
+   "titulo": "fácil · tirar a carne",
+   "fala": "Primeiro, o básico: tire a carne no Cavalete para Amaciar Couro. O pelo fica.",
+   "lugar": "cenario.patioAbate:cavalete@-3,3.6",
+   "hora": [
+    9.08,
+    9.12
+   ],
+   "luz": "9 h 05 → 9 h 07; exterior, verão; sol da manhã de lado, sombra média; sem fonte acesa",
+   "acoes": [
+    {
+     "acao": "Making",
+     "de": 0,
+     "alvo": "cavalete@-3,3.6"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.fleshingtool",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "jogo:crafted_05_76"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "médio: ele inteiro de três quartos e o cavalete"
+   },
+   "objetos": [
+    {
+     "id": "jogo:crafted_05_76",
+     "onde": "-3, 3.6"
+    },
+    {
+     "id": "objeto.leather_black_small",
+     "onde": "sobre o cavalete",
+     "estado": "com pelo"
+    },
+    {
+     "id": "objeto.fleshingtool",
+     "onde": "mão direita"
+    },
+    {
+     "id": "jogo:furniture_tables_high_01_12",
+     "onde": "mesa@-4.1,2.3"
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@-5.2,4.4",
+     "estado": "cisca"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Cavalete",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "CAVALETE: TIRAR A CARNE"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg",
+     "causa": "pássaros no pátio",
+     "ambiente": true
+    },
+    {
+     "id": "jogo:DryingRackLeatherCraft",
+     "causa": "a raspadeira passa na pele"
+    }
+   ],
+   "entra_de": "corte: andou da mesa ao cavalete",
+   "fato": {
+    "ids": [
+     "cou-estacoes"
+    ],
+    "conta": "Remover Carne é no Cavalete para Amaciar Couro"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "andou da mesa ao cavalete"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "PARA MONTAR O CAVALETE",
+    "palavra": "carne",
+    "itens": [
+     {
+      "icone": "Item_Hammer",
+      "rotulo": "FERRAMENTA",
+      "valor": "MARTELO",
+      "fato": "cou-estacoes-fazer"
+     },
+     {
+      "icone": "Item_Nails",
+      "rotulo": "MATERIAL",
+      "valor": "2 TÁBUAS E 2 PREGOS",
+      "fato": "cou-estacoes-fazer"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "passo",
+    "partes": [
+     {
+      "palavra": "carne",
+      "onde": "animacao",
+      "ve": "ele raspa a pele no cavalete"
+     },
+     {
+      "palavra": "pelo",
+      "onde": "cena",
+      "ve": "o pelo ainda na pele sobre o cavalete",
+      "id": "objeto.leather_black_small"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 2,
+   "titulo": "fácil · o jogo deixa curtir com pelo",
+   "fala": "No Barril de Tanino, curtir com mistura de cérebro faz couro. Até com pelo.",
+   "lugar": "cenario.patioAbate:barril@-3,6.2",
+   "hora": [
+    9.16,
+    9.22
+   ],
+   "luz": "9 h 10 → 9 h 13; exterior, verão; sol da manhã de lado, sombra média; sem fonte acesa",
+   "acoes": [
+    {
+     "acao": "TanLeatherBarrel",
+     "de": 0,
+     "alvo": "barril@-3,6.2"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.leather_black_small",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "movel.crafted_05_73"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "alto",
+    "excecao": "vista do alto: a boca do barril e o pelo (C5)",
+    "texto": "alto: o barril por cima, a pele peluda entrando"
+   },
+   "objetos": [
+    {
+     "id": "movel.crafted_05_73",
+     "onde": "-3, 6.2"
+    },
+    {
+     "id": "objeto.leather_black_small",
+     "onde": "mão direita, sobre o barril",
+     "estado": "com pelo"
+    },
+    {
+     "id": "jogo:furniture_tables_high_01_12",
+     "onde": "mesa@-4.1,4.9"
+    },
+    {
+     "id": "objeto.bowlbraintan",
+     "onde": "tampo@-4.1,4.9"
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@-5.2,5.6",
+     "estado": "cisca"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "curtir",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "CURTIR: MISTURA DE CÉREBRO"
+    },
+    {
+     "palavra": "pelo",
+     "numeros": [],
+     "nivel": "C",
+     "texto": "COM PELO: ACEITA"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg",
+     "causa": "pássaros no pátio",
+     "ambiente": true
+    },
+    {
+     "id": "jogo:DryingRackLeatherInsert",
+     "causa": "a pele entra no barril"
+    }
+   ],
+   "entra_de": "corte: foi do cavalete ao barril",
+   "fato": {
+    "ids": [
+     "cou-curtir-com-pelo"
+    ],
+    "conta": "Curtir Couro usa a mistura de cérebro e aceita a pele com pelo"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "a carne já saiu; foi do cavalete ao barril"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "A MISTURA E O COURO",
+    "palavra": "couro",
+    "itens": [
+     {
+      "icone": "Item_BrainTan",
+      "rotulo": "TIGELA COM ÁGUA",
+      "valor": "+ 1 CÉREBRO",
+      "fato": "cou-mistura"
+     },
+     {
+      "icone": "Item_Bowl",
+      "rotulo": "A TIGELA",
+      "valor": "VOLTA VAZIA",
+      "fato": "cou-curtimento"
+     },
+     {
+      "icone": "Item_LeatherHide_CrudeTainted",
+      "rotulo": "COURO CURTIDO",
+      "valor": "SAI MOLHADO",
+      "fato": "cou-secar"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "termo",
+    "partes": [
+     {
+      "palavra": "curtir",
+      "onde": "animacao",
+      "ve": "ele mexe a pele dentro do barril"
+     },
+     {
+      "palavra": "pelo",
+      "onde": "cena",
+      "ve": "a pele ainda peluda indo para o barril",
+      "id": "objeto.leather_black_small"
+     }
+    ]
+   },
+   "termos": [
+    {
+     "termo": "curtir",
+     "explica": "curtir com mistura de cérebro faz couro",
+     "mostra": "objeto.leather_black_small"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 3,
+   "titulo": "médio · pequeno dá seis",
+   "fala": "Com pelo, o couro é pequeno. Seco no suporte, ele dá seis tiras.",
+   "lugar": "cenario.patioAbate:mesa do meio@-3.1,4.9",
+   "hora": [
+    9.28,
+    9.34
+   ],
+   "luz": "9 h 17 → 9 h 20; exterior, verão; sol da manhã de lado, sombra média; sem fonte acesa",
+   "acoes": [
+    {
+     "acao": "Lua:ISCraftAction",
+     "de": 0,
+     "alvo": "mesa@-4.1,4.9"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.scissors",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "objeto.leatherstrips"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto: as mãos cortando e a pilha pequena"
+   },
+   "objetos": [
+    {
+     "id": "jogo:furniture_tables_high_01_12",
+     "onde": "mesa@-4.1,4.9"
+    },
+    {
+     "id": "objeto.leather_black_small",
+     "onde": "tampo@-4.1,4.9",
+     "estado": "couro seco com pelo"
+    },
+    {
+     "id": "objeto.scissors",
+     "onde": "mão direita"
+    },
+    {
+     "id": "objeto.leatherstrips",
+     "onde": "tampo@-4.1,4.7, a pilha que cresce"
+    },
+    {
+     "id": "objeto.huntingknife",
+     "onde": "tampo@-4.1,5.3"
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@-5.2,5.8",
+     "estado": "cisca"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "pequeno",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "COURO PEQUENO"
+    },
+    {
+     "palavra": "seis",
+     "numeros": [
+      "6"
+     ],
+     "nivel": "B",
+     "texto": "6 TIRAS"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg",
+     "causa": "pássaros no pátio",
+     "ambiente": true
+    },
+    {
+     "id": "jogo:HairCutScissors",
+     "causa": "a tesoura cortando o couro"
+    }
+   ],
+   "entra_de": "passagem: o couro secou",
+   "fato": {
+    "ids": [
+     "cou-tiras"
+    ],
+    "conta": "couro pequeno seco (cou-secar) dá 6 tiras"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "passagem",
+    "motivo": "dias depois: o couro secou"
+   },
+   "passagem": "dias depois: o couro já está seco",
+   "fontes": [],
+   "notas": {
+    "titulo": "PARA QUE SERVEM AS TIRAS",
+    "palavra": "tiras",
+    "itens": [
+     {
+      "icone": "Item_LeatherStrips",
+      "rotulo": "CINTO",
+      "valor": "2 TIRAS, COSTURA 2",
+      "fato": "cou-muitas-pecas"
+     },
+     {
+      "icone": "Item_LeatherStrips",
+      "rotulo": "MOCHILA PEQUENA",
+      "valor": "2 TIRAS OU CORDAS",
+      "fato": "cou-mochila"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "pequeno",
+      "onde": "cena",
+      "ve": "o couro pequeno e peludo na mesa",
+      "id": "objeto.leather_black_small"
+     },
+     {
+      "palavra": "seis",
+      "onde": "modal",
+      "ve": "6 TIRAS"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 4,
+   "titulo": "médio · curtido não volta",
+   "fala": "Só que, depois de curtido, o pelo não sai mais. Ficam seis tiras.",
+   "lugar": "cenario.patioAbate:suporte pequeno@-3,8.8",
+   "hora": [
+    9.4,
+    9.46
+   ],
+   "luz": "9 h 24 → 9 h 27; exterior, verão; sol da manhã de lado, sombra média; sem fonte acesa",
+   "acoes": [
+    {
+     "acao": "Emote:no",
+     "de": 0,
+     "alvo": "camera",
+     "palavra": "pelo"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.fleshingtool",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "movel.crafted_05_74"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "médio: ele e o couro peludo no suporte, lado a lado"
+   },
+   "objetos": [
+    {
+     "id": "movel.crafted_05_74",
+     "onde": "-3, 8.8"
+    },
+    {
+     "id": "objeto.leather_black_small",
+     "onde": "esticada no suporte",
+     "estado": "outra pele, curtida com pelo (a da T3 já virou tiras)"
+    },
+    {
+     "id": "objeto.fleshingtool",
+     "onde": "mão direita"
+    },
+    {
+     "id": "objeto.leatherstrips",
+     "onde": "tampo@-4.1,7.5, as 6 tiras cortadas na T3, ao lado da outra pele"
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@-5.2,9.6",
+     "estado": "cisca"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "curtido",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "CURTIDO: O PELO FICA"
+    },
+    {
+     "palavra": "seis",
+     "numeros": [
+      "6"
+     ],
+     "nivel": "B",
+     "texto": "SÓ 6 TIRAS"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg",
+     "causa": "pássaros no pátio",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "corte: foi ao suporte com a raspadeira",
+   "fato": {
+    "ids": [
+     "cou-pelo-antes"
+    ],
+    "conta": "RemoveFur não aceita couro curtido"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "virou para o suporte, com a raspadeira de volta à mão"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "SE FICAR COM PELO",
+    "palavra": "pelo",
+    "itens": [
+     {
+      "icone": "Item_Sack_StitchedHide",
+      "rotulo": "SACO DE PELE",
+      "valor": "NÃO ENTRA",
+      "fato": "cou-bezerro-saco"
+     },
+     {
+      "icone": "Item_Thread",
+      "rotulo": "CHAPÉU (COSTURA 4)",
+      "valor": "ACEITA COM PELO",
+      "fato": "cou-bezerro-chapeu"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "curtido",
+      "onde": "cena",
+      "ve": "outra pele, curtida com pelo, no suporte ao lado das 6 tiras",
+      "id": "movel.crafted_05_74"
+     },
+     {
+      "palavra": "pelo",
+      "onde": "animacao",
+      "ve": "ele nega com a raspadeira na mão"
+     }
+    ]
+   },
+   "termos": [],
+   "reacoes": [
+    {
+     "tipo": "decepcao",
+     "palavra": "mais"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "reacoes",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 5,
+   "titulo": "extra · a virada: sem pelo é média",
+   "fala": "Tire o pelo antes de curtir, e a mesma pele vira média. Couro médio rende doze tiras.",
+   "lugar": "cenario.patioAbate:cavalete@-3,3.6",
+   "hora": [
+    9.52,
+    9.6
+   ],
+   "luz": "9 h 31 → 9 h 36; exterior, verão; sol da manhã de lado, sombra média; sem fonte acesa",
+   "acoes": [
+    {
+     "acao": "Making",
+     "de": 0,
+     "alvo": "cavalete@-3,3.6"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.fleshingtool",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "jogo:crafted_05_76"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "alto-desce",
+    "excecao": "vista do alto na virada (C5)",
+    "texto": "alto-desce: desce até a pele no instante em que ela muda"
+   },
+   "objetos": [
+    {
+     "id": "jogo:crafted_05_76",
+     "onde": "-3, 3.6"
+    },
+    {
+     "id": "objeto.leather_crude_medium",
+     "onde": "sobre o cavalete (entra no lugar da pele com pelo em \"vira\")",
+     "estado": "sem pelo, média"
+    },
+    {
+     "id": "objeto.leather_black_small",
+     "onde": "sobre o cavalete até \"vira\"",
+     "estado": "com pelo"
+    },
+    {
+     "id": "objeto.fleshingtool",
+     "onde": "mão direita"
+    },
+    {
+     "id": "jogo:furniture_tables_high_01_12",
+     "onde": "mesa@-4.1,2.3"
+    },
+    {
+     "id": "objeto.leatherstrips",
+     "onde": "tampo@-4.1,2.3, 12 tiras soltas em duas fileiras de 6, em \"doze\""
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@-5.2,4.4",
+     "estado": "cisca"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "antes",
+     "numeros": [],
+     "nivel": "C",
+     "texto": "ANTES DE CURTIR"
+    },
+    {
+     "palavra": "média",
+     "numeros": [],
+     "nivel": "C",
+     "texto": "PEQUENA → MÉDIA"
+    },
+    {
+     "palavra": "doze",
+     "numeros": [
+      "12"
+     ],
+     "nivel": "A",
+     "texto": "12 TIRAS"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg",
+     "causa": "pássaros no pátio",
+     "ambiente": true
+    },
+    {
+     "id": "jogo:DryingRackLeatherCraft",
+     "causa": "a raspadeira tira o pelo"
+    }
+   ],
+   "entra_de": "corte: a mesma pele, antes do barril",
+   "fato": {
+    "ids": [
+     "cou-bezerro"
+    ],
+    "conta": "sem pelo vira média; couro médio 12 tiras"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "volta no tempo: a mesma pele, antes do barril"
+   },
+   "passagem": "volta no tempo: a mesma pele antes de curtir",
+   "fontes": [],
+   "notas": {
+    "titulo": "OUTRAS PEÇAS DE COURO MÉDIO",
+    "palavra": "pele",
+    "itens": [
+     {
+      "icone": "Item_Button",
+      "rotulo": "JAQUETA DE PELE",
+      "valor": "3 BOTÕES",
+      "fato": "cou-jaqueta"
+     },
+     {
+      "icone": "Item_Thread",
+      "rotulo": "MOCHILA PEQUENA",
+      "valor": "COSTURA 5",
+      "fato": "cou-mochila"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "antes-depois",
+    "partes": [
+     {
+      "palavra": "pelo",
+      "onde": "animacao",
+      "ve": "ele raspa o pelo"
+     },
+     {
+      "palavra": "média",
+      "onde": "cena",
+      "ve": "a pele lisa e maior no cavalete",
+      "id": "objeto.leather_crude_medium"
+     }
+    ]
+   },
+   "termos": [],
+   "reacoes": [
+    {
+     "tipo": "alegria",
+     "palavra": "doze"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "quem",
+    "reacoes",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 6,
+   "titulo": "extra · mesmo custo de curtir",
+   "fala": "E tem mais: gasta a mesma mistura de cérebro e seca no mesmo tempo.",
+   "lugar": "cenario.patioAbate:barril@-3,6.2",
+   "hora": [
+    9.66,
+    9.72
+   ],
+   "luz": "9 h 40 → 9 h 43; exterior, verão; sol da manhã de lado, sombra média; sem fonte acesa",
+   "acoes": [
+    {
+     "acao": "TanLeatherBarrel",
+     "de": 0,
+     "alvo": "barril@-3,6.2"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.leather_crude_medium",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "movel.crafted_05_73"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "sobe",
+    "excecao": null,
+    "texto": "sobe: das mãos no barril até o pátio"
+   },
+   "objetos": [
+    {
+     "id": "movel.crafted_05_73",
+     "onde": "-3, 6.2"
+    },
+    {
+     "id": "objeto.leather_crude_medium",
+     "onde": "mão direita",
+     "estado": "sem pelo"
+    },
+    {
+     "id": "jogo:furniture_tables_high_01_12",
+     "onde": "mesa@-4.1,4.9"
+    },
+    {
+     "id": "objeto.bowlbraintan",
+     "onde": "tampo@-4.1,4.9"
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@-5.2,6.8",
+     "estado": "cisca"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "mistura",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "MESMA MISTURA"
+    },
+    {
+     "palavra": "tempo",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "MESMO TEMPO"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg",
+     "causa": "pássaros no pátio",
+     "ambiente": true
+    },
+    {
+     "id": "jogo:DryingRackLeatherInsert",
+     "causa": "a pele entra no barril"
+    }
+   ],
+   "entra_de": "corte: a mesma pele, sem pelo, na mão",
+   "fato": {
+    "ids": [
+     "cou-curtir-igual"
+    ],
+    "conta": "uma tigela por pele; pequeno e médio secam no mesmo tempo"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "a mesma pele, já sem pelo, agora na mão indo curtir"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "NA SECAGEM",
+    "palavra": "seca",
+    "itens": [
+     {
+      "icone": "Item_LeatherHide_CrudeTainted",
+      "rotulo": "CHUVA NO SUPORTE",
+      "valor": "MOLHA O COURO",
+      "fato": "cou-secar-chuva"
+     },
+     {
+      "icone": "Item_LeatherHide_CrudeTainted",
+      "rotulo": "NEVE",
+      "valor": "MOLHA METADE",
+      "fato": "cou-secar-chuva"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "mistura",
+      "onde": "cena",
+      "ve": "o barril e a tigela de mistura",
+      "id": "movel.crafted_05_73"
+     },
+     {
+      "palavra": "tempo",
+      "onde": "modal",
+      "ve": "MESMO TEMPO"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 7,
+   "titulo": "convite · a bolsa do próximo",
+   "fala": "Segue o Manual: no próximo, a bolsa que não ajuda dentro da mochila.",
+   "lugar": "cenario.patioAbate:mesa da ponta@-3.1,2.3",
+   "hora": [
+    9.78,
+    9.84
+   ],
+   "luz": "9 h 47 → 9 h 50; exterior, verão; sol da manhã de lado, sombra média; sem fonte acesa",
+   "acoes": [
+    {
+     "acao": "Emote:thumbsup",
+     "de": 0,
+     "alvo": "camera",
+     "palavra": "Manual"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S",
+    "objeto.crudeleatherbag_ground"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "médio: ele e a mochila com a bolsa ao lado"
+   },
+   "objetos": [
+    {
+     "id": "jogo:furniture_tables_high_01_12",
+     "onde": "mesa@-4.1,2.3"
+    },
+    {
+     "id": "objeto.crudeleatherbag_ground",
+     "onde": "tampo@-4.1,2.2"
+    },
+    {
+     "id": "objeto.roupa_bag_hidesack_rhand",
+     "onde": "tampo@-4.1,2.5"
+    },
+    {
+     "id": "objeto.leatherstrips",
+     "onde": "tampo@-4.1,1.95, as tiras cortadas"
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@-5.2,3.2",
+     "estado": "cisca"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "bolsa",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "RENDA O DOBRO · PRÓXIMO: A BOLSA NA MOCHILA"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg",
+     "causa": "pássaros no pátio",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "corte: foi à mesa da ponta",
+   "fato": {
+    "ids": [],
+    "conta": "convite, sem regra do jogo"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "foi à mesa da ponta"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "TIRAS DE COURO",
+    "palavra": "Manual",
+    "itens": [
+     {
+      "icone": "Item_LeatherStrips",
+      "rotulo": "CADA TIRA PESA",
+      "valor": "0,2",
+      "fato": "mat-tiras-de-couro"
+     },
+     {
+      "icone": "Item_LeatherStrips",
+      "rotulo": "SERVE PARA",
+      "valor": "AMARRAR",
+      "fato": "mat-tiras-de-couro"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "bolsa",
+      "onde": "cena",
+      "ve": "a bolsa de pele na mesa",
+      "id": "objeto.roupa_bag_hidesack_rhand"
+     },
+     {
+      "palavra": "mochila",
+      "onde": "cena",
+      "ve": "a mochila de couro ao lado",
+      "id": "objeto.crudeleatherbag_ground"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 8,
+   "titulo": "solução · o passo que muda",
+   "fala": "Para tirar o pelo, leve uma raspadeira ao cavalete e escolha Remover Pelo.",
+   "lugar": "cenario.patioAbate:cavalete@-3,3.6",
+   "hora": [
+    9.9,
+    9.96
+   ],
+   "luz": "9 h 54 → 9 h 57; exterior, verão; sol da manhã de lado, sombra média; sem fonte acesa",
+   "acoes": [
+    {
+     "acao": "Making",
+     "de": 0,
+     "alvo": "cavalete@-3,3.6"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.fleshing_tool_bone",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "jogo:crafted_05_76"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto: de lado, o contato da raspadeira com a pele"
+   },
+   "objetos": [
+    {
+     "id": "jogo:crafted_05_76",
+     "onde": "-3, 3.6"
+    },
+    {
+     "id": "objeto.leather_black_small",
+     "onde": "sobre o cavalete",
+     "estado": "com pelo"
+    },
+    {
+     "id": "objeto.fleshing_tool_bone",
+     "onde": "mão direita"
+    },
+    {
+     "id": "jogo:furniture_tables_high_01_12",
+     "onde": "mesa@-4.1,2.3"
+    },
+    {
+     "id": "objeto.fleshingtool",
+     "onde": "tampo@-4.1,2.3"
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@-5.2,4.4",
+     "estado": "cisca"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "raspadeira",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "1. RASPADEIRA"
+    },
+    {
+     "palavra": "Remover",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "2. REMOVER PELO"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg",
+     "causa": "pássaros no pátio",
+     "ambiente": true
+    },
+    {
+     "id": "jogo:DryingRackLeatherCraft",
+     "causa": "a raspadeira na pele"
+    }
+   ],
+   "entra_de": "corte: voltou ao cavalete",
+   "fato": {
+    "ids": [
+     "cou-raspadeira"
+    ],
+    "conta": "Remover Pelo pede Raspadeira"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "a mochila fica na mesa; volta ao cavalete"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "COMO FAZER A RASPADEIRA",
+    "palavra": "cavalete",
+    "itens": [
+     {
+      "icone": "Item_FleshingTool",
+      "rotulo": "DE OSSO",
+      "valor": "ENTALHE 2 E 1 OSSO",
+      "fato": "cou-raspadeira-fazer"
+     },
+     {
+      "icone": "Item_FleshingTool",
+      "rotulo": "DE METAL",
+      "valor": "FERRARIA 3",
+      "fato": "cou-raspadeira-fazer"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "passo",
+    "partes": [
+     {
+      "palavra": "raspadeira",
+      "onde": "cena",
+      "ve": "a raspadeira de osso na mão",
+      "id": "objeto.fleshing_tool_bone"
+     },
+     {
+      "palavra": "Remover",
+      "onde": "animacao",
+      "ve": "ele raspa o pelo"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 9,
+   "titulo": "solução · o suporte médio",
+   "fala": "Mas tem um detalhe: couro médio pede outro suporte de secagem. Monte o médio.",
+   "lugar": "cenario.patioAbate:suporte médio@-3,8.8",
+   "hora": [
+    10.02,
+    10.08
+   ],
+   "luz": "10 h 01 → 10 h 05; exterior, verão; sol da manhã de lado, sombra média; sem fonte acesa",
+   "acoes": [
+    {
+     "acao": "Build",
+     "de": 0,
+     "alvo": "suporte@-3,8.8"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.hammer",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "movel.crafted_05_108"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "alto",
+    "excecao": "vista do alto: o desenho do suporte no chão (C5)",
+    "texto": "alto: o fantasma do suporte virando o suporte médio"
+   },
+   "objetos": [
+    {
+     "id": "movel.crafted_05_108",
+     "onde": "-3, 8.8, no lugar do pequeno",
+     "estado": "fantasma de obra que vira o suporte em \"Monte\""
+    },
+    {
+     "id": "objeto.leather_crudetainted_medium",
+     "onde": "encostado, à espera",
+     "estado": "couro médio molhado, sem pelo"
+    },
+    {
+     "id": "objeto.hammer",
+     "onde": "mão direita"
+    },
+    {
+     "id": "objeto.twine",
+     "onde": "chão@-2.4,9.3"
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@-5.2,9.8",
+     "estado": "cisca"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "suporte",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "COURO MÉDIO → SUPORTE MÉDIO"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg",
+     "causa": "pássaros no pátio",
+     "ambiente": true
+    },
+    {
+     "id": "jogo:Hammering",
+     "causa": "o martelo montando o suporte"
+    }
+   ],
+   "entra_de": "corte: do cavalete ao suporte",
+   "fato": {
+    "ids": [
+     "cou-estacoes-fazer"
+    ],
+    "conta": "couro médio seca no suporte médio"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "do cavalete ao suporte"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "SUPORTE MÉDIO PEDE",
+    "palavra": "detalhe",
+    "itens": [
+     {
+      "icone": "Item_LongStick",
+      "rotulo": "VARAS LONGAS",
+      "valor": "6",
+      "fato": "cou-estacoes-fazer"
+     },
+     {
+      "icone": "Item_Twine",
+      "rotulo": "BARBANTES",
+      "valor": "8",
+      "fato": "cou-estacoes-fazer"
+     },
+     {
+      "icone": "Item_Nails",
+      "rotulo": "PREGOS",
+      "valor": "2",
+      "fato": "cou-estacoes-fazer"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "couro",
+      "onde": "cena",
+      "ve": "o couro médio à espera",
+      "id": "objeto.leather_crudetainted_medium"
+     },
+     {
+      "palavra": "Monte",
+      "onde": "animacao",
+      "ve": "ele martela e o fantasma vira o suporte"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 10,
+   "titulo": "solução · o saco de pele",
+   "fala": "E o couro médio faz o Saco de Pele, com Costura um, a habilidade de costurar.",
+   "lugar": "cenario.patioAbate:mesa da ponta@-3.1,2.3",
+   "hora": [
+    10.14,
+    10.2
+   ],
+   "luz": "10 h 08 → 10 h 12; exterior, verão; sol da manhã de lado, sombra média; sem fonte acesa",
+   "acoes": [
+    {
+     "acao": "SewingCloth",
+     "de": 0,
+     "alvo": "mesa@-4.1,2.3"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.needle",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "objeto.roupa_bag_hidesack_rhand"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto: as mãos, a agulha e o saco"
+   },
+   "objetos": [
+    {
+     "id": "jogo:furniture_tables_high_01_12",
+     "onde": "mesa@-4.1,2.3"
+    },
+    {
+     "id": "objeto.leather_crudetainted_medium",
+     "onde": "tampo@-4.1,2.3 até \"Saco\"",
+     "estado": "couro médio seco"
+    },
+    {
+     "id": "objeto.roupa_bag_hidesack_rhand",
+     "onde": "tampo@-4.1,2.3, no lugar do couro em \"Saco\""
+    },
+    {
+     "id": "objeto.needle",
+     "onde": "mão direita"
+    },
+    {
+     "id": "objeto.needle",
+     "onde": "tampo@-4.1,2.2"
+    },
+    {
+     "id": "objeto.twine",
+     "onde": "tampo@-4.1,2.0"
+    },
+    {
+     "id": "objeto.awl_leather",
+     "onde": "tampo@-4.1,2.6"
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@-5.2,3.2",
+     "estado": "cisca"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Saco",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "SACO DE PELE"
+    },
+    {
+     "palavra": "um",
+     "numeros": [
+      "1"
+     ],
+     "nivel": "B",
+     "texto": "COSTURA 1"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg",
+     "causa": "pássaros no pátio",
+     "ambiente": true
+    },
+    {
+     "id": "jogo:Sewing",
+     "causa": "a agulha no couro"
+    }
+   ],
+   "entra_de": "passagem: o couro médio secou",
+   "fato": {
+    "ids": [
+     "cou-saco"
+    ],
+    "conta": "Saco de Pele: Costura 1 e couro médio"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "passagem",
+    "motivo": "dias depois: o couro médio secou"
+   },
+   "passagem": "dias depois: o couro médio já está seco",
+   "fontes": [],
+   "notas": {
+    "titulo": "O SACO DE PELE",
+    "palavra": "Saco",
+    "itens": [
+     {
+      "icone": "Item_Sack_StitchedHide",
+      "rotulo": "CAPACIDADE",
+      "valor": "20",
+      "fato": "cou-pecas-saco"
+     },
+     {
+      "icone": "Item_Sack_StitchedHide",
+      "rotulo": "PESO DO CONTEÚDO",
+      "valor": "REDUZ 50%",
+      "fato": "cou-pecas-saco"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "antes-depois",
+    "partes": [
+     {
+      "palavra": "couro",
+      "onde": "cena",
+      "ve": "o couro médio, o barbante e a agulha na mesa",
+      "id": "objeto.leather_crudetainted_medium"
+     },
+     {
+      "palavra": "Saco",
+      "onde": "cena",
+      "ve": "o couro vira o saco de pele",
+      "id": "objeto.roupa_bag_hidesack_rhand"
+     }
+    ]
+   },
+   "termos": [
+    {
+     "termo": "Costura",
+     "explica": "a habilidade de costurar",
+     "mostra": "objeto.roupa_bag_hidesack_rhand"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 11,
+   "titulo": "fecho · resumo",
+   "fala": "Resumindo: tire o pelo antes de curtir. São doze tiras em vez de seis.",
+   "lugar": "cenario.patioAbate:mesa do meio@-3.1,4.9",
+   "hora": [
+    10.26,
+    10.32
+   ],
+   "luz": "10 h 16 → 10 h 19; exterior, verão; sol da manhã de lado, sombra média; sem fonte acesa",
+   "acoes": [
+    {
+     "acao": "Emote:yes",
+     "de": 0,
+     "alvo": "camera",
+     "palavra": "doze"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.fleshingtool",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "objeto.leatherstrips"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "médio: ele, a mesa, as 6 e as 12 tiras"
+   },
+   "objetos": [
+    {
+     "id": "jogo:furniture_tables_high_01_12",
+     "onde": "mesa@-4.1,4.9"
+    },
+    {
+     "id": "objeto.leatherstrips",
+     "onde": "tampo@-4.1,4.7, 6 tiras soltas, contáveis"
+    },
+    {
+     "id": "objeto.leatherstrips",
+     "onde": "tampo@-4.1,5.1, 12 tiras soltas em duas fileiras de 6, contáveis"
+    },
+    {
+     "id": "objeto.fleshingtool",
+     "onde": "mão direita"
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@-5.2,5.8",
+     "estado": "cisca"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "doze",
+     "numeros": [
+      "12"
+     ],
+     "nivel": "B",
+     "texto": "SEM PELO: 12 TIRAS"
+    },
+    {
+     "palavra": "seis",
+     "numeros": [
+      "6"
+     ],
+     "nivel": "C",
+     "texto": "COM PELO: 6 TIRAS"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg",
+     "causa": "pássaros no pátio",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "corte: voltou às tiras",
+   "fato": {
+    "ids": [
+     "cou-bezerro",
+     "cou-pelo-antes"
+    ],
+    "conta": "sem pelo 12; com pelo 6"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "terminou a costura e voltou às tiras"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "A PELE SÓ SAI NO GANCHO",
+    "palavra": "Resumindo",
+    "itens": [
+     {
+      "icone": "Item_LeatherHide_CowBlack",
+      "rotulo": "ABATE NO CHÃO",
+      "valor": "NÃO DÁ COURO",
+      "fato": "cou-so-gancho"
+     },
+     {
+      "icone": "Item_LeatherHide_SheepWhite",
+      "rotulo": "TAMBÉM NO GANCHO",
+      "valor": "OVELHA E CERVO",
+      "fato": "aba-gancho-quem"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "recap",
+    "partes": [
+     {
+      "palavra": "pelo",
+      "onde": "cena",
+      "ve": "a raspadeira na mão",
+      "id": "objeto.fleshingtool"
+     },
+     {
+      "palavra": "doze",
+      "onde": "cena",
+      "ve": "as 12 tiras",
+      "id": "objeto.leatherstrips"
+     },
+     {
+      "palavra": "seis",
+      "onde": "cena",
+      "ve": "as 6 tiras",
+      "id": "objeto.leatherstrips"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 12,
+   "titulo": "fecho · pergunta que volta ao começo",
+   "fala": "Sua pele de bezerro vai dar seis tiras ou doze?",
+   "lugar": "cenario.patioAbate:mesa do suporte@-3.1,7.5",
+   "hora": [
+    10.36,
+    10.4
+   ],
+   "luz": "10 h 22 → 10 h 24; exterior, verão; sol da manhã de lado, sombra média; sem fonte acesa",
+   "acoes": [
+    {
+     "acao": "Emote:wavehi",
+     "de": 0,
+     "alvo": "camera"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S",
+    "objeto.leatherstrips"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "sobe",
+    "excecao": null,
+    "texto": "sobe: do rosto às tiras e ao pátio, terminando no enquadramento do quadro 0"
+   },
+   "objetos": [
+    {
+     "id": "jogo:furniture_tables_high_01_12",
+     "onde": "mesa@-4.1,7.5"
+    },
+    {
+     "id": "objeto.leatherstrips",
+     "onde": "tampo@-4.1,7.3, 6 tiras soltas"
+    },
+    {
+     "id": "objeto.leatherstrips",
+     "onde": "tampo@-4.1,7.7, 12 tiras soltas em duas fileiras de 6"
+    },
+    {
+     "id": "objeto.leather_black_small",
+     "onde": "tampo@-4.1,7.95",
+     "estado": "com pelo"
+    },
+    {
+     "id": "animal.sheep",
+     "onde": "atrás da cerca, ao fundo",
+     "estado": "pasta"
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@-5.2,8.4",
+     "estado": "cisca"
+    }
+   ],
+   "modais": [],
+   "sem_modal": "pergunta final",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg",
+     "causa": "pássaros no pátio",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "corte: largou a raspadeira",
+   "fato": {
+    "ids": [],
+    "conta": "pergunta final, sem regra nova"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "largou a raspadeira e voltou ao enquadramento do quadro 0"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "OUTRAS PEÇAS DE COURO",
+    "palavra": "pele",
+    "itens": [
+     {
+      "icone": "Item_LeatherHide_Crude",
+      "rotulo": "LUVAS E CALÇA",
+      "valor": "COSTURA 6",
+      "fato": "cou-luvas-calca"
+     },
+     {
+      "icone": "Item_LeatherHide_Crude",
+      "rotulo": "LUVAS E CALÇA",
+      "valor": "SÓ SEM PELO",
+      "fato": "cou-luvas-calca"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "seis",
+      "onde": "cena",
+      "ve": "a pilha pequena",
+      "id": "objeto.leatherstrips"
+     },
+     {
+      "palavra": "doze",
+      "onde": "cena",
+      "ve": "as 12 tiras",
+      "id": "objeto.leatherstrips"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sem_modal",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  }
+ ]
+}
