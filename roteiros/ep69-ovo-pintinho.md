@@ -5,7 +5,7 @@ responsavel: bruno
 status: aprovado
 nicho: Animais e criação
 build: B42.22
-fatos: [ani-ovo, ani-ovo-na-hora, ani-zona-cruza, ani-zona-criacao, ani-fecunda-14, ani-ovo-descricao, ani-choca-sozinho, ani-ovo-frio, ani-ovo-nao-apodrece, anim-galinha-cria, ani-ovo-calor, ani-pintinho-idade, anim-cocho-racao, comida-ovo, ani-ovo-dia, anim-galinha-vida, ani-cocho, anim-galinha-idade-peso, anim-cercado-lento, anim-peru-cria]
+fatos: [ani-ovo, ani-ovo-na-hora, ani-zona-cruza, ani-zona-criacao, ani-fecunda-14, ani-ovo-descricao, ani-choca-sozinho, ani-ovo-frio, ani-ovo-nao-apodrece, anim-galinha-cria, ani-ovo-calor, ani-pintinho-idade, anim-cocho-racao, comida-ovo, ani-ovo-dia, anim-galinha-vida, ani-cocho, anim-galinha-idade-peso, anim-cercado-lento, anim-peru-cria, agr-mes-ruim-mata]
 gancho_tipo: misterio
 serie: Comida que não acaba
 proximo: a horta de julho que morre em agosto
@@ -14,7 +14,7 @@ estacao: verão
 acao: examinar, pegar e guardar o ovo (Lua:ISHutchGrabEgg → TransferItemOnSelf → Loot)
 destaque: nível A só na T6 (geladeira ligada, sem fertilização), vermelho; o resto B em amarelo-gema e verde
 variacoes: animal.hen, animal.hen-leghorn, animal.rooster, animal.chick
-tomadas: aguardando
+tomadas: aprovadas 26/12 (revisor-roteiro)
 ---
 
 # EP69 — O ovo que nunca vira pintinho · ROTEIRO v2
@@ -198,7 +198,7 @@ O `post.py` monta os 3 textos com estes blocos (vão para `post` no `ep69.ep.jso
 | transição | início do vídeo | sem abertura: o quadro 0 já é o ovo na mão |
 | duração | 5,0 s (13 palavras ÷ 2,6) | estimada; a voz real manda |
 | som | `som.jogo_b42_animal_chicken_foley_idle_peck_01_ogg`* na galinha ciscando | o silêncio do ovo é a graça; sem som inventado no ovo |
-| modal | B · `Q.bloco` (cel), três peças: ícone do ovo em "ovo" · "✗" vermelho em "nunca" · "PINTINHO" com o ícone em "pintinho". Nota lateral em "E o erro": "OVO DE COMER" · "CALORIAS 63" · "FOME −7" | sem som, ovo ✗ pintinho já diz o problema; a nota espera a 2ª frase para ter 2,5 s de leitura (T23) |
+| modal | B · `Q.bloco` (cel), três peças: ícone do ovo em "ovo" · "✗" vermelho em "nunca" · "PINTINHO" com o ícone em "pintinho". Nota lateral em "E o erro": "OVO DE COMER" · "CALORIAS 63" · "FOME −7" | sem som, ovo ✗ pintinho já diz o problema; a nota espera a 2ª frase para ter 2,5 s de leitura (regra de leitura) |
 | fato | ani-ovo-frio, ani-ovo-na-hora | este ovo saiu fertilizado e foi gelado: não choca mais; a culpa não é da galinha. Nota: comida-ovo |
 
 ```tomada
@@ -211,7 +211,7 @@ O `post.py` monta os 3 textos com estes blocos (vão para `post` no `ep69.ep.jso
  "camera": {"tipo": "perto", "excecao": "gancho (C5): 1º segundo fechado no ovo, na mão e no rosto; recua até o corpo inteiro em 'galinha'"},
  "modais": [{"palavra": "ovo", "numeros": [], "nivel": "B"}, {"palavra": "nunca", "numeros": [], "nivel": "B"}, {"palavra": "pintinho", "numeros": [], "nivel": "B"}],
  "notas": {"titulo": "OVO DE COMER", "palavra": "E o erro", "itens": [{"icone": "Item_Egg", "rotulo": "CALORIAS", "valor": "63", "fato": "comida-ovo"}, {"icone": "Item_Egg", "rotulo": "FOME", "valor": "−7", "fato": "comida-ovo"}]},
- "objetos": [{"id": "objeto.egg", "onde": "palma da mão esquerda", "estado": "comum (perdeu a fertilização)"}, {"id": "objeto.galinheiro", "onde": "37; 26", "estado": "porta aberta"}, {"id": "objeto.chicken_feather", "onde": "chão, 37,8; 28,6"}],
+ "objetos": [{"id": "objeto.egg", "onde": "palma da mão esquerda", "estado": "comum (perdeu a fertilização)"}, {"id": "objeto.galinheiro", "onde": "37; 26", "estado": "porta aberta"}, {"id": "objeto.chicken_feather", "onde": "chão, 37,8; 28,6"}, "objeto.haytuft", "objeto.porteira_ferro"],
  "primeiro_plano": "o ovo na mão é o assunto do gancho (C5)",
  "sons": [{"id": "som.jogo_b42_animal_chicken_foley_idle_peck_01_ogg", "causa": "a galinha ciscando atrás dele"}],
  "entra_de": "inicio",
@@ -249,13 +249,13 @@ O `post.py` monta os 3 textos com estes blocos (vão para `post` no `ep69.ep.jso
  "hora": [7.35, 7.4],
  "acoes": [{"acao": "TransferItemOnSelf", "de": 0, "alvo": "-", "larga": {"item": "objeto.egg", "mao": "L", "onde": "inventário"}}, {"acao": "Lua:ISHutchGrabEgg", "palavra": "galinha", "alvo": "galinheiro@37.5,27.9", "pega": {"item": "objeto.egg", "mao": "R"}}, {"acao": "Emote:yes", "palavra": "cruzou", "alvo": "camera"}],
  "maos_inicio": {"R": null, "L": "objeto.egg"},
- "quem": ["S", "animal.hen-leghorn", "animal.hen", "animal.rooster", "objeto.galinheiro"],
+ "quem": ["S", "animal.hen-leghorn", "animal.hen", "animal.rooster", "objeto.galinheiro", "objeto.porteira_ferro"],
  "camera": {"tipo": "medio", "excecao": null},
  "modais": [{"palavra": "sem galo", "numeros": [], "nivel": "B"}, {"palavra": "fertilizado", "numeros": [], "nivel": "B"}],
  "notas": {"titulo": "POSTURA", "palavra": "galo", "itens": [{"icone": "Item_Chicken_HenBrown", "rotulo": "CADA GALINHA", "valor": "1 OVO POR DIA", "fato": "ani-ovo-dia"}, {"icone": "Item_Chicken_RoosterBrown", "rotulo": "UM GALO ATENDE", "valor": "VÁRIAS", "fato": "ani-ovo"}]},
- "objetos": [{"id": "objeto.galinheiro", "onde": "37; 26", "estado": "porta aberta"}, {"id": "objeto.egg", "onde": "ninho; vai para a mão direita", "estado": "fertilizado"}, {"id": "objeto.haytuft", "onde": "37,4; 27,6"}, {"id": "objeto.cocho_comida", "onde": "41; 26", "estado": "cheio"}],
+ "objetos": [{"id": "objeto.galinheiro", "onde": "37; 26", "estado": "porta aberta"}, {"id": "objeto.egg", "onde": "ninho; vai para a mão direita", "estado": "fertilizado"}, {"id": "objeto.haytuft", "onde": "37,4; 27,6"}, {"id": "objeto.cocho_comida", "onde": "41; 26", "estado": "cheio"}, "objeto.porteira_ferro"],
  "sons": [{"id": "som.jogo_b42_player_farming_grab_eggs_start_01_ogg", "causa": "ele coleta o ovo do ninho"}],
- "entra_de": "T0.fim",
+ "entra_de": "corte (chega ao ninho; as aves andaram)",
  "transicao": {"tipo": "mistura", "motivo": "mesmo lugar e mesmo ovo na mão"},
  "bicho_acao": null,
  "exemplo": {"tipo": "certo-errado", "partes": [{"palavra": "sem galo", "onde": "cena", "ve": "a galinha branca sozinha", "id": "animal.hen-leghorn"}, {"palavra": "cruzou", "onde": "cena", "ve": "a galinha marrom andando com o galo", "id": "animal.hen"}]},
@@ -273,7 +273,7 @@ O `post.py` monta os 3 textos com estes blocos (vão para `post` no `ep69.ep.jso
 | luz | 7 h 30 → 7 h 33; exterior; verão; sol baixo a leste, de lado; sombra 3D do galinheiro e das aves no chão | continuidade |
 | roupa | camisa xadrez de manga dobrada, jeans e bota de borracha; sem chapéu, sem luva, sem mochila | por cenário (P20): mesma manhã, mesma roupa |
 | mão | `objeto.egg` na direita → guarda no inventário | mão livre para o galo |
-| animação | `animacao.s_walk`, `animacao.s_lootmid` (`TransferItemOnSelf`), `animacao.s_petchicken` (`PetAnimal:rooster`) | anda até o galo e faz carinho, clipe do jogo |
+| animação | `animacao.s_walk`, `s_lootmid` (`TransferItemOnSelf`), `s_petchicken` (`PetAnimal:rooster`) | anda até o galo e faz carinho, clipe do jogo |
 | linha do tempo | 0–1,8 s: anda pelo cercado guardando o ovo da T1, o galo no meio das galinhas (modal "GALO + GALINHA"); 1,8–3,2 s: o contorno da área acende no chão em "Zona de Criação"; 3,2–6,9 s: abaixa e acaricia o galo (modal "ZONEAMENTO"); os zumbis chegam à tela, ao longe | cada segundo com ação |
 | animais | `animal.rooster` (40; 29,2) parado para o carinho; `animal.hen` (41; 28,4) e `animal.hen-leghorn` (38,6; 30) ciscando; ao fundo, do lado de fora da tela sul (36–44; 34,2), `zumbi.traje_farmer_m`, `zumbi.05`, `zumbi.traje_redneck_f` andam e arranham a tela (`animacao.z_walk2` → `animacao.z_fenceclaw`) | galo e galinhas na mesma área: a regra em cena |
 | objetos | `objeto.galinheiro`* (37; 26); `objeto.cocho_comida` (41; 26, cheio); `objeto.cocho_agua` (44; 29, cheio); `objeto.porteira_ferro`* (39; 33, fechada); `objeto.haybale_ground` (43,4; 26,4) com `objeto.doll` sentada em cima | cocho e galinheiro dentro da zona; a boneca é detalhe para achar |
@@ -297,7 +297,7 @@ O `post.py` monta os 3 textos com estes blocos (vão para `post` no `ep69.ep.jso
  "notas": {"titulo": "ZONEAMENTO", "palavra": "galinha", "itens": [{"icone": "ui-jogo/hud/AnimalZone_On_128", "rotulo": "O ÍCONE FICA", "valor": "NO TOPO, À ESQ.", "fato": "ani-zona-criacao"}, {"icone": "ui-jogo/hud/AnimalZone_On_128", "rotulo": "ZONAS ENCOSTADAS", "valor": "VALEM POR UMA", "fato": "ani-zona-criacao"}]},
  "objetos": [{"id": "objeto.galinheiro", "onde": "37; 26", "estado": "porta aberta"}, {"id": "objeto.cocho_comida", "onde": "41; 26", "estado": "cheio"}, {"id": "objeto.cocho_agua", "onde": "44; 29", "estado": "cheio"}, {"id": "objeto.porteira_ferro", "onde": "39; 33", "estado": "fechada"}, {"id": "objeto.haybale_ground", "onde": "43,4; 26,4"}, {"id": "objeto.doll", "onde": "sobre o fardo, 43,4; 26,4"}],
  "sons": [{"id": "som.jogo_b42_player_pet_chicken_02_ogg", "causa": "o carinho no galo"}, {"id": "som.zumbis_zombierand2_wav", "causa": "zumbis arranhando a tela do cercado"}],
- "entra_de": "corte",
+ "entra_de": "corte (volta ao meio do cercado; as aves andaram)",
  "transicao": {"tipo": "corte", "motivo": "do ninho para o cercado inteiro"},
  "bicho_acao": "animal.rooster",
  "exemplo": {"tipo": "termo", "partes": [{"palavra": "galo", "onde": "cena", "ve": "o galo no meio das galinhas", "id": "animal.rooster"}, {"palavra": "Zona de Criação", "onde": "animacao", "ve": "o contorno da área acende no chão"}, {"palavra": "Zoneamento", "onde": "modal", "ve": "ÍCONE ZONEAMENTO → ADICIONAR ZONA"}]},
@@ -314,8 +314,8 @@ O `post.py` monta os 3 textos com estes blocos (vão para `post` no `ep69.ep.jso
 | lugar | `cenario.fazenda`*, do fardo de feno ao cocho de comida (43 → 41; 27) | o trato que mantém a criação |
 | luz | 7 h 45 → 7 h 49; exterior; verão; sol baixo a leste, de lado; sombra 3D do galinheiro e das aves no chão | continuidade |
 | roupa | camisa xadrez de manga dobrada, jeans e bota de borracha; sem chapéu, sem luva, sem mochila | por cenário (P20): mesma manhã, mesma roupa |
-| mão | vazia → pega `objeto.haytuft` do fardo na direita → larga no cocho | ação com começo, meio e fim |
-| animação | `animacao.s_lootlow` (pegar feno), `animacao.s_walk`, `animacao.s_lootlow` (pôr no cocho) | enche o cocho enquanto explica |
+| mão | começa sem item; pega `objeto.haytuft` do fardo na direita → larga no cocho | ação com começo, meio e fim |
+| animação | `s_lootlow` (pegar feno), `animacao.s_walk`, `s_lootlow` (pôr no cocho) | enche o cocho enquanto explica |
 | linha do tempo | 0–1,2 s: abaixa e pega o feno (modal "1 CRUZAMENTO"); 1,2–2,6 s: leva o feno na mão, o contador anda até 14 (modal "14 DIAS" e nota do cocho); 2,6–4,4 s: põe o feno, as aves correm para comer; 4,4–6,2 s: levanta e olha o ovo largado perto da tela (modal "ANTES: COMUM"); zumbis na tela | cada segundo com ação |
 | animais | `animal.hen` e `animal.rooster` correm até o cocho (40,6; 27) e comem; `animal.hen-leghorn` (39,4; 28) cisca ao lado do ovo na palha; ao fundo, do lado de fora da tela sul (36–44; 34,2), `zumbi.traje_farmer_m`, `zumbi.05`, `zumbi.traje_redneck_f` andam e arranham a tela (`animacao.z_walk2` → `animacao.z_fenceclaw`) | as aves comem; nenhuma choca |
 | objetos | `objeto.haybale_ground` (43,4; 26,4); `objeto.haytuft` (fardo → mão direita → cocho); `objeto.cocho_comida` (41; 26, meio cheio → cheio); `objeto.egg` (chão, 39,9; 27,4, fertilizado, botado há uma semana), `objeto.egg` (chão, 41,2; 27,4, fertilizado) e `objeto.egg` (chão, 42,6; 28,8, comum, sozinho) | ovos iguais, destinos diferentes |
@@ -331,15 +331,15 @@ O `post.py` monta os 3 textos com estes blocos (vão para `post` no `ep69.ep.jso
 {"fala": "Um cruzamento vale catorze dias: todo ovo desse prazo sai fertilizado. Ovo botado antes continua comum.",
  "lugar": "cenario.fazenda:cocho",
  "hora": [7.75, 7.82],
- "acoes": [{"acao": "Loot:low", "de": 0, "alvo": "feno@43.2,27.2", "pega": {"item": "objeto.haytuft", "mao": "R"}}, {"acao": "animacao.s_walk", "palavra": "catorze", "alvo": "cocho_comida@41,26.9"}, {"acao": "Loot:low", "palavra": "todo ovo", "alvo": "cocho_comida@41,26.9", "larga": {"item": "objeto.haytuft", "mao": "R", "onde": "dentro do cocho"}}, {"acao": "animacao.s_walk", "palavra": "antes", "alvo": "ovo_comum@42.6,28.8"}],
+ "acoes": [{"acao": "animacao.s_forage", "de": 0, "alvo": "feno@43.2,26.9", "pega": {"item": "objeto.haytuft", "mao": "R"}}, {"acao": "animacao.s_walk", "palavra": "catorze", "alvo": "cocho_comida@41,26.9"}, {"acao": "Loot:low", "palavra": "todo ovo", "alvo": "cocho_comida@41,26.9", "larga": {"item": "objeto.haytuft", "mao": "R", "onde": "dentro do cocho"}}, {"acao": "animacao.s_walk", "palavra": "antes", "alvo": "ovo_comum@42.6,28.8"}],
  "maos_inicio": {"R": null, "L": null},
- "quem": ["S", "animal.hen", "animal.rooster", "animal.hen-leghorn", "zumbi.traje_farmer_m", "zumbi.05", "zumbi.traje_redneck_f"],
+ "quem": ["S", "animal.hen", "animal.rooster", "animal.hen-leghorn", "zumbi.traje_farmer_m", "zumbi.05", "zumbi.traje_redneck_f", "objeto.galinheiro", "objeto.cocho_agua", "objeto.doll"],
  "camera": {"tipo": "segue", "excecao": null},
  "modais": [{"palavra": "catorze", "numeros": ["1", "14"], "nivel": "B"}, {"palavra": "antes", "numeros": [], "nivel": "B"}],
  "notas": {"titulo": "NO COCHO", "palavra": "catorze", "itens": [{"icone": "Item_Haytuft", "rotulo": "VALE CAPIM", "valor": "FENO OU GRAMA", "fato": "anim-cocho-racao"}, {"icone": "Item_Worm", "rotulo": "TAMBÉM COME", "valor": "INSETOS", "fato": "anim-galinha-vida"}, {"icone": "Item_Bucket_Water", "rotulo": "ÁGUA", "valor": "EM OUTRO COCHO", "fato": "ani-cocho"}]},
- "objetos": [{"id": "objeto.haybale_ground", "onde": "43,4; 26,4"}, {"id": "objeto.haytuft", "onde": "fardo; mão direita; cocho"}, {"id": "objeto.cocho_comida", "onde": "41; 26", "estado": "meio cheio; ele enche"}, {"id": "objeto.egg", "onde": "chão, 39,9; 27,4", "estado": "fertilizado, botado há uma semana"}, {"id": "objeto.egg", "onde": "chão, 41,2; 27,4", "estado": "fertilizado"}, {"id": "objeto.egg", "onde": "chão, 42,6; 28,8", "estado": "comum"}],
+ "objetos": [{"id": "objeto.haybale_ground", "onde": "43,4; 26,4"}, {"id": "objeto.haytuft", "onde": "fardo; mão direita; cocho"}, {"id": "objeto.cocho_comida", "onde": "41; 26", "estado": "meio cheio; ele enche"}, {"id": "objeto.egg", "onde": "chão, 39,9; 27,4", "estado": "fertilizado, botado há uma semana"}, {"id": "objeto.egg", "onde": "chão, 41,2; 27,4", "estado": "fertilizado"}, {"id": "objeto.egg", "onde": "chão, 42,6; 28,8", "estado": "comum"}, "objeto.cocho_agua", "objeto.doll", "objeto.galinheiro"],
  "sons": [{"id": "som.jogo_b42_animal_chicken_foley_idle_peck_02_ogg", "causa": "as aves comendo no cocho"}, {"id": "som.zumbis_zombierand2_wav", "causa": "zumbis arranhando a tela do cercado"}],
- "entra_de": "corte",
+ "entra_de": "corte (vai ao fardo; as aves andaram)",
  "transicao": {"tipo": "corte", "motivo": "outro ponto do cercado, plano menor"},
  "bicho_acao": null,
  "exemplo": {"tipo": "numero", "partes": [{"palavra": "catorze dias", "onde": "modal", "ve": "o contador anda até 14 DIAS"}, {"palavra": "todo ovo", "onde": "cena", "ve": "o ovo na palha, botado dentro do prazo", "id": "objeto.egg"}, {"palavra": "antes", "onde": "modal", "ve": "BOTADO ANTES: COMUM"}]},
@@ -356,8 +356,8 @@ O `post.py` monta os 3 textos com estes blocos (vão para `post` no `ep69.ep.jso
 | lugar | `cenario.fazenda`*, ovo no chão ao lado do galinheiro (39,9; 27,9) | o ovo da T3 |
 | luz | 7 h 59 → 8 h 02; exterior; verão; sol baixo a leste, de lado; sombra 3D do galinheiro e das aves no chão | continuidade |
 | roupa | camisa xadrez de manga dobrada, jeans e bota de borracha; sem chapéu, sem luva, sem mochila | por cenário (P20): mesma manhã, mesma roupa |
-| mão | vazia → pega `objeto.egg` do chão na direita | o ovo na mão é a descrição aberta |
-| animação | `animacao.s_forage`, `animacao.s_walk`; rosto de `surpresa` em "Fertilizado" | pega, vira o ovo na luz e lê |
+| mão | começa sem item; pega `objeto.egg` do chão na direita | o ovo na mão é a descrição aberta |
+| animação | `s_forage`, `animacao.s_walk`; rosto de `surpresa` em "Fertilizado" | pega, vira o ovo na luz e lê |
 | linha do tempo | 0–1,2 s: abaixa e pega o ovo; 1,2–2,6 s: levanta girando o ovo contra o sol (modal "6º DIA"), a galinha estica o pescoço para olhar junto; 2,6–4,2 s: acha a palavra (modal "FERTILIZADO") e sai andando com o ovo | cada segundo com ação |
 | animais | `animal.hen` (40,6; 28,2) olha o ovo com ele; `animal.hen-leghorn` (38,6; 28,6) cisca; ao fundo, do lado de fora da tela sul (36–44; 34,2), `zumbi.traje_farmer_m`, `zumbi.05`, `zumbi.traje_redneck_f` andam e arranham a tela (`animacao.z_walk2` → `animacao.z_fenceclaw`) | a galinha curiosa dá graça sem mudar a informação |
 | objetos | `objeto.egg` (chão, 39,9; 27,4 → mão direita, fertilizado, botado há uma semana: já passou do 6º dia); `objeto.egg` (chão, 41,2; 27,4, fertilizado); `objeto.galinheiro`* (37; 26); `objeto.chicken_feather` (chão, 39,4; 28,2) | o assunto na mão |
@@ -373,15 +373,15 @@ O `post.py` monta os 3 textos com estes blocos (vão para `post` no `ep69.ep.jso
 {"fala": "Quer conferir? Do sexto dia em diante, a descrição diz Fertilizado.",
  "lugar": "cenario.fazenda:ovo_no_chao",
  "hora": [7.98, 8.03],
- "acoes": [{"acao": "Loot:low", "de": 0, "alvo": "ovo@39.9,27.4", "pega": {"item": "objeto.egg", "mao": "R"}}, {"acao": "animacao.s_walk", "palavra": "Fertilizado", "alvo": "galinheiro@38.2,28.2"}],
+ "acoes": [{"acao": "animacao.s_forage", "de": 0, "alvo": "ovo@39.9,27.4", "pega": {"item": "objeto.egg", "mao": "R"}}, {"acao": "animacao.s_walk", "palavra": "Fertilizado", "alvo": "galinheiro@38.2,28.2"}],
  "maos_inicio": {"R": null, "L": null},
- "quem": ["S", "objeto.egg", "animal.hen", "animal.hen-leghorn", "zumbi.traje_farmer_m", "zumbi.05", "zumbi.traje_redneck_f"],
+ "quem": ["S", "objeto.egg", "animal.hen", "animal.hen-leghorn", "zumbi.traje_farmer_m", "zumbi.05", "zumbi.traje_redneck_f", "objeto.porteira_ferro"],
  "camera": {"tipo": "perto", "excecao": null},
  "modais": [{"palavra": "sexto dia", "numeros": ["6"], "nivel": "B"}, {"palavra": "Fertilizado", "numeros": [], "nivel": "B"}],
  "notas": {"titulo": "NA DESCRIÇÃO", "palavra": "sexto dia", "itens": [{"icone": "Item_Egg", "rotulo": "MAIS DE", "valor": "126 HORAS", "fato": "ani-ovo-descricao"}, {"icone": "Item_Egg", "rotulo": "ANTES DISSO", "valor": "SEM AVISO", "fato": "ani-ovo-descricao"}]},
  "objetos": [{"id": "objeto.egg", "onde": "chão, 39,9; 27,4; vai para a mão direita", "estado": "fertilizado, botado há uma semana"}, {"id": "objeto.egg", "onde": "chão, 41,2; 27,4", "estado": "fertilizado"}, {"id": "objeto.galinheiro", "onde": "37; 26", "estado": "porta aberta"}, {"id": "objeto.chicken_feather", "onde": "chão, 39,4; 28,2"}],
  "sons": [{"id": "som.zumbis_zombierand2_wav", "causa": "zumbis arranhando a tela do cercado"}],
- "entra_de": "corte",
+ "entra_de": "corte (volta ao ovo do chão; as aves andaram)",
  "transicao": {"tipo": "corte", "motivo": "fecha no ovo"},
  "bicho_acao": null,
  "exemplo": {"tipo": "mostra", "partes": [{"palavra": "conferir", "onde": "cena", "ve": "o ovo girado contra o sol", "id": "objeto.egg"}, {"palavra": "sexto dia", "onde": "modal", "ve": "DO 6º DIA EM DIANTE"}, {"palavra": "Fertilizado", "onde": "modal", "ve": "DESCRIÇÃO: FERTILIZADO"}]},
@@ -399,7 +399,7 @@ O `post.py` monta os 3 textos com estes blocos (vão para `post` no `ep69.ep.jso
 | luz | 8 h 12 → 8 h 15; exterior; verão; sol baixo a leste, de lado; sombra 3D do galinheiro e das aves no chão | continuidade |
 | roupa | camisa xadrez de manga dobrada, jeans e bota de borracha; sem chapéu, sem luva, sem mochila | por cenário (P20): mesma manhã, mesma roupa |
 | mão | `objeto.egg` na direita (o da T4) → guarda no inventário | a fala termina no bolso |
-| animação | `animacao.s_walk`, `animacao.s_lootmid` (`TransferItemOnSelf`) | passa pelos três lugares e guarda o ovo |
+| animação | `animacao.s_walk`, `s_lootmid` (`TransferItemOnSelf`) | passa pelos três lugares e guarda o ovo |
 | linha do tempo | 0–1,8 s: anda pela porta do galinheiro, um ovo no ninho sem ninguém (modal "NINHO"); 1,8–3 s: passa pelo ovo no chão, a galinha cisca ao lado dele (modal "CHÃO"); 3–4,2 s: guarda o ovo da mão (modal "COM VOCÊ"); 4,2–5,4 s: volta para o lado do galinheiro com a mão no bolso; zumbis na tela, longe | cada segundo com ação |
 | animais | `animal.hen` (41,6; 27,8) passa ao lado do ovo do chão, ciscando, sem sentar; `animal.hen-leghorn` (38,8; 29,6) e `animal.rooster` (40; 30,2) andando; ao fundo, do lado de fora da tela sul (36–44; 34,2), `zumbi.traje_farmer_m`, `zumbi.05`, `zumbi.traje_redneck_f` andam e arranham a tela (`animacao.z_walk2` → `animacao.z_fenceclaw`) | nenhuma ave chocando: é a informação |
 | objetos | `objeto.galinheiro`* (37; 26, porta aberta) com 2 `objeto.egg` no ninho; `objeto.egg` (chão, 41,2; 27,4, fertilizado); `objeto.egg` (mão direita → inventário, fertilizado); `objeto.cocho_comida` (41; 26, cheio) | os três lugares citados |
@@ -421,9 +421,9 @@ O `post.py` monta os 3 textos com estes blocos (vão para `post` no `ep69.ep.jso
  "camera": {"tipo": "segue", "excecao": null},
  "modais": [{"palavra": "ninho", "numeros": [], "nivel": "B"}, {"palavra": "chão", "numeros": [], "nivel": "B"}, {"palavra": "com você", "numeros": [], "nivel": "B"}],
  "notas": {"titulo": "E TAMBÉM", "palavra": "com você", "itens": [{"icone": "Item_Crate", "rotulo": "EM RECIPIENTE", "valor": "CHOCA IGUAL", "fato": "ani-choca-sozinho"}, {"icone": "Item_Chicken_Chick", "rotulo": "NO INVENTÁRIO", "valor": "NASCE ITEM", "fato": "ani-choca-sozinho"}]},
- "objetos": [{"id": "objeto.galinheiro", "onde": "37; 26", "estado": "porta aberta"}, {"id": "objeto.egg", "onde": "ninho do galinheiro, 37; 26,6", "dentro": "objeto.galinheiro", "estado": "fertilizado"}, {"id": "objeto.egg", "onde": "ninho do galinheiro, 37,1; 26,6", "dentro": "objeto.galinheiro", "estado": "fertilizado"}, {"id": "objeto.egg", "onde": "chão, 41,2; 27,4", "estado": "fertilizado"}, {"id": "objeto.egg", "onde": "mão direita; vai para o inventário", "estado": "fertilizado"}, {"id": "objeto.cocho_comida", "onde": "41; 26", "estado": "cheio"}],
+ "objetos": [{"id": "objeto.galinheiro", "onde": "37; 26", "estado": "porta aberta"}, {"id": "objeto.egg", "onde": "ninho do galinheiro, 37; 26,6", "estado": "fertilizado"}, {"id": "objeto.egg", "onde": "ninho do galinheiro, 37,1; 26,6", "estado": "fertilizado"}, {"id": "objeto.egg", "onde": "chão, 41,2; 27,4", "estado": "fertilizado"}, {"id": "objeto.egg", "onde": "mão direita; vai para o inventário", "estado": "fertilizado"}, {"id": "objeto.cocho_comida", "onde": "41; 26", "estado": "cheio"}, "objeto.cocho_agua", "objeto.porteira_ferro"],
  "sons": [{"id": "som.jogo_b42_animal_chicken_foley_idle_peck_02_ogg", "causa": "a galinha ciscando ao lado do ovo"}, {"id": "som.zumbis_zombierand2_wav", "causa": "zumbis arranhando a tela do cercado"}],
- "entra_de": "T4.fim",
+ "entra_de": "corte (vai até o ninho; as aves andaram)",
  "transicao": {"tipo": "mistura", "motivo": "mesmo ovo na mão"},
  "bicho_acao": null,
  "exemplo": {"tipo": "mostra", "partes": [{"palavra": "no ninho", "onde": "cena", "ve": "os 2 ovos no ninho, sem galinha em cima", "id": "objeto.galinheiro"}, {"palavra": "no chão", "onde": "cena", "ve": "o ovo sozinho no chão", "id": "objeto.egg"}, {"palavra": "com você", "onde": "animacao", "ve": "ele guarda o ovo da mão consigo"}]},
@@ -440,8 +440,8 @@ O `post.py` monta os 3 textos com estes blocos (vão para `post` no `ep69.ep.jso
 | lugar | `cenario.fazenda`*, cozinha da casa, geladeira (14; 2) | 1ª vez que a geladeira aparece no vídeo |
 | luz | 8 h 30 → 8 h 34; interior; verão; sol pela janela da pia e `objeto.lamp` acesa na bancada (11,6; 2) | interior com fonte a menos de 3 m; o azul frio contrasta com o cercado |
 | roupa | camisa xadrez de manga dobrada, jeans e bota de borracha; sem chapéu, sem luva, sem mochila | por cenário (P20): mesma manhã, mesma roupa |
-| mão | vazia → tira `objeto.egg` do inventário na direita → larga dentro da geladeira | o erro, feito por ele |
-| animação | `animacao.s_lootmid` (`TransferItemOnSelf`), `animacao.s_lootmid` (`Loot`), `animacao.s_emotespooked`; rosto de `surpresa` e reação `decepcao` | guarda o ovo e só então entende |
+| mão | começa sem item; tira `objeto.egg` do inventário na direita → larga dentro da geladeira | o erro, feito por ele |
+| animação | `s_lootmid` (`TransferItemOnSelf`), `s_lootmid` (`Loot`), `animacao.s_emotespooked`; rosto de `surpresa` e reação `decepcao` | guarda o ovo e só então entende |
 | linha do tempo | 0–1 s: diante da geladeira, tira o ovo da T4 do inventário; 1–3 s: põe o ovo lá dentro e fecha (modal "GELADEIRA LIGADA"); 3–5,4 s: recua assustado e segura, olhando a porta (modais "SEM FERTILIZAÇÃO" e "POUCOS MINUTOS DE JOGO"); os zumbis batem na janela o tempo todo | cada segundo com ação |
 | animais | nenhum bicho; `zumbi.traje_farmer_m` e `zumbi.11` do lado de fora da janela da pia (12; 1), batendo no vidro (`animacao.z_doorbang`) | o perigo de fora e a perda de dentro |
 | objetos | `movel.appliances_refrigeration_01_0` (14; 2, ligada); `objeto.egg` (mão direita → dentro da geladeira); `movel.appliances_cooking_01_17`* (13; 2, apagado); `movel.furniture_tables_high_01_8` (12; 6) com `objeto.alarmclock` e `objeto.photo_old1`; `objeto.cookiejar` (bancada, 10,9; 2,1); `objeto.lamp` (bancada, 11,6; 2, acesa) | cozinha reconhecível, com detalhes para achar |
@@ -463,11 +463,11 @@ O `post.py` monta os 3 textos com estes blocos (vão para `post` no `ep69.ep.jso
  "camera": {"tipo": "medio", "excecao": null},
  "modais": [{"palavra": "geladeira", "numeros": [], "nivel": "A"}, {"palavra": "fertilização", "numeros": [], "nivel": "A"}, {"palavra": "minutos", "numeros": [], "nivel": "A"}],
  "notas": {"titulo": "NA GELADEIRA", "palavra": "ligada", "itens": [{"icone": "", "rotulo": "SEM ENERGIA", "valor": "NÃO TIRA", "fato": "ani-ovo-frio"}, {"icone": "Item_Egg", "rotulo": "VELOC. NORMAL", "valor": "~17 s REAIS", "fato": "ani-ovo-frio"}]},
- "objetos": [{"id": "movel.appliances_refrigeration_01_0", "onde": "14; 2", "estado": "ligada, porta fechada"}, {"id": "objeto.egg", "onde": "mão direita; larga dentro da geladeira", "estado": "fertilizado; vira comum"}, {"id": "movel.appliances_cooking_01_17", "onde": "13; 2", "estado": "apagado"}, {"id": "movel.furniture_tables_high_01_8", "onde": "12; 6"}, {"id": "objeto.alarmclock", "onde": "mesa, 12,3; 5,9"}, {"id": "objeto.photo_old1", "onde": "mesa, 11,8; 6,2"}, {"id": "objeto.cookiejar", "onde": "bancada, 10,9; 2,1"}, {"id": "objeto.lamp", "onde": "bancada, 11,6; 2", "estado": "acesa"}],
+ "objetos": [{"id": "movel.appliances_refrigeration_01_0", "onde": "14; 2", "estado": "ligada, porta fechada"}, {"id": "objeto.egg", "onde": "mão direita; larga dentro da geladeira", "estado": "fertilizado; vira comum"}, {"id": "movel.appliances_cooking_01_17", "onde": "13; 2", "estado": "apagado"}, {"id": "movel.furniture_tables_high_01_8", "onde": "12; 6"}, {"id": "objeto.alarmclock", "onde": "mesa, 12,3; 5,9"}, {"id": "objeto.photo_old1", "onde": "mesa, 11,8; 6,2"}, {"id": "objeto.cookiejar", "onde": "bancada, 10,9; 2,1"}, {"id": "objeto.lamp", "onde": "bancada, 11,6; 2", "estado": "acesa"}, "objeto.keyring_rubberduck"],
  "fontes": [{"id": "objeto.lamp", "acesa": true}],
  "reacoes": [{"tipo": "decepcao", "palavra": "fertilização"}],
  "sons": [{"id": "som.jogo_b42_object_container_fridge_door_open_01_ogg", "causa": "ele abre a geladeira"}, {"id": "som.casa_e_construcao_fridgehum_ogg", "causa": "geladeira ligada"}, {"id": "som.zumbis_zombierand3_wav", "causa": "zumbis batendo na janela da pia"}],
- "entra_de": "corte",
+ "entra_de": "corte (entra na cozinha)",
  "transicao": {"tipo": "corte", "motivo": "lugar novo na virada"},
  "bicho_acao": null,
  "exemplo": {"tipo": "causa", "partes": [{"palavra": "geladeira", "onde": "cena", "ve": "ele põe o ovo na geladeira ligada", "id": "movel.appliances_refrigeration_01_0"}, {"palavra": "fertilização", "onde": "animacao", "ve": "ele recua assustado diante da porta"}, {"palavra": "poucos minutos", "onde": "modal", "ve": "SEM FERTILIZAÇÃO · POUCOS MINUTOS DE JOGO"}]},
@@ -485,7 +485,7 @@ O `post.py` monta os 3 textos com estes blocos (vão para `post` no `ep69.ep.jso
 | luz | 8 h 42 → 8 h 45; exterior; verão; sol a leste, de lado; sombra 3D das plantas no chão | sol já acima da cerca; volta a cor quente |
 | roupa | camisa xadrez de manga dobrada, jeans e bota de borracha; sem chapéu, sem luva, sem mochila | por cenário (P20): mesma manhã, mesma roupa |
 | mão | vazia | o ovo ficou na geladeira |
-| animação | `animacao.s_emotefollowme`, `animacao.s_walk`, `animacao.s_lootlow` (mexe na folha) | chama para vir junto e mostra a planta |
+| animação | `s_emotefollowme`, `animacao.s_walk`, `s_lootlow` (mexe na folha) | chama para vir junto e mostra a planta |
 | linha do tempo | 0–1,2 s: anda de frente para a câmera e chama com a mão (cartão "NOVA SÉRIE: RENDA O DOBRO"); 1,2–2,8 s: entra pela fileira de batatas; 2,8–4 s: abaixa e levanta uma folha (cartão "A HORTA DE JULHO…" já na tela); 4–5 s: olha para o espantalho, preocupado; dois zumbis passam atrás da cerca | cada segundo com ação |
 | animais | nenhum bicho; `zumbi.05` e `zumbi.traje_redneck_f` do lado de fora da cerca norte da roça (43–48; 2), andando (`animacao.z_walk2`) | mundo vivo sem disputar com o card |
 | objetos | `vegetacao.plantio_Potatoes_4` (fileira z 14); espantalho do mapa (45; 6)*; `objeto.wateringcanground` (45,1; 12); `objeto.gardenhoe` (45; 9); `objeto.gardenbasket_ground` (45,2; 14,4); `objeto.compostbag` (46,4; 17) | a horta do próximo, ainda viva |
@@ -495,7 +495,7 @@ O `post.py` monta os 3 textos com estes blocos (vão para `post` no `ep69.ep.jso
 | duração | 5,0 s (13 palavras ÷ 2,6) | estimada; a voz real manda |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* na roça | ambiente de dia |
 | modal | B · cartão, até 3 s: "NOVA SÉRIE: RENDA O DOBRO" em "Manual" · "A HORTA DE JULHO QUE MORRE EM AGOSTO" em "próximo"; sem botão de seguir. Nota lateral em "Segue": "SEM FERTILIZAÇÃO" · "OVO GELADO SÓ DE COMER" · "OVO ESQUENTADO PERDE TAMBÉM" | o EP70 abre a série "Renda o dobro"; nome e título, como pede o §3b |
-| fato | nenhum: convite | o prazo da batata é assunto e prova do EP70. Nota: ani-ovo-frio, ani-ovo-calor |
+| fato | agr-mes-ruim-mata | o convite só anuncia o que esses fatos sustentam |
 
 ```tomada
 {"fala": "Segue o Manual: no próximo, a horta de julho que morre em agosto.",
@@ -509,14 +509,14 @@ O `post.py` monta os 3 textos com estes blocos (vão para `post` no `ep69.ep.jso
  "notas": {"titulo": "SEM FERTILIZAÇÃO", "palavra": "Segue", "itens": [{"icone": "Item_Egg", "rotulo": "OVO GELADO", "valor": "SÓ DE COMER", "fato": "ani-ovo-frio"}, {"icone": "Item_EggFried", "rotulo": "OVO ESQUENTADO", "valor": "PERDE TAMBÉM", "fato": "ani-ovo-calor"}]},
  "objetos": [{"id": "vegetacao.plantio_Potatoes_4", "onde": "fileira z 14, x 44 a 50"}, {"id": "objeto.wateringcanground", "onde": "45,1; 12"}, {"id": "objeto.gardenhoe", "onde": "45; 9"}, {"id": "objeto.gardenbasket_ground", "onde": "45,2; 14,4"}, {"id": "objeto.compostbag", "onde": "46,4; 17"}],
  "sons": [{"id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg", "causa": "manhã na roça"}],
- "entra_de": "corte",
+ "entra_de": "corte (vai à roça)",
  "transicao": {"tipo": "corte", "motivo": "da cozinha para a roça, enquanto o ovo gela"},
  "bicho_acao": null,
  "exemplo": {"tipo": "mostra", "partes": [{"palavra": "Manual", "onde": "modal", "ve": "NOVA SÉRIE: RENDA O DOBRO"}, {"palavra": "horta", "onde": "cena", "ve": "a fileira de batatas ainda viva", "id": "vegetacao.plantio_Potatoes_4"}]},
  "termos": [],
  "costas": false,
  "primeiro_plano": null,
- "fato": {"ids": [], "conta": "o prazo da batata é assunto e prova do EP70. Nota: ani-ovo-frio, ani-ovo-calor"}}
+ "fato": {"ids": ["agr-mes-ruim-mata"], "conta": "o convite anuncia o próximo"}}
 ```
 
 ### T8 · extra · tirar não desfaz
@@ -526,8 +526,8 @@ O `post.py` monta os 3 textos com estes blocos (vão para `post` no `ep69.ep.jso
 | lugar | `cenario.fazenda`*, cozinha, diante da geladeira (13,6; 3) | volta ao ovo da T6 |
 | luz | 8 h 54 → 8 h 57; interior; verão; sol pela janela da pia e `objeto.lamp` acesa na bancada (11,6; 2) | continuidade da T6 |
 | roupa | camisa xadrez de manga dobrada, jeans e bota de borracha; sem chapéu, sem luva, sem mochila | por cenário (P20): mesma manhã, mesma roupa |
-| mão | vazia → tira `objeto.egg` da geladeira na esquerda e fica com ele | a direita fica livre para o gesto |
-| animação | `animacao.s_loothigh` (`Loot:high`, freezer), `animacao.s_lootmid` (`Loot`), `animacao.s_emoteno`, `animacao.s_emoteundecided` (a pose da T0); rosto de `tristeza` | procura, tira, nega e repete o gesto do gancho |
+| mão | começa sem item; tira `objeto.egg` da geladeira na esquerda e fica com ele | a direita fica livre para o gesto |
+| animação | `s_loothigh` (`Loot:high`, freezer), `s_lootmid` (`Loot`), `s_emoteno`, `animacao.s_emoteundecided` (a pose da T0); rosto de `tristeza` | procura, tira, nega e repete o gesto do gancho |
 | linha do tempo | 0–1,4 s: abre o freezer em cima e espia (modal "FREEZER: IGUAL"); 1,4–2,6 s: abre embaixo e tira o ovo; 2,6–3,6 s: nega com a cabeça; 3,6–5,4 s: ovo na palma esquerda, sacode perto do ouvido como na T0 e não ouve nada (modal "NÃO VOLTA"); os zumbis seguem na janela | cada segundo com ação |
 | animais | nenhum bicho; `zumbi.traje_farmer_m` e `zumbi.11` do lado de fora da janela da pia (12; 1), batendo no vidro (`animacao.z_doorbang`) | continuidade da T6 |
 | objetos | `movel.appliances_refrigeration_01_0` (14; 2, ligada); `objeto.egg` (dentro da geladeira → mão esquerda, comum); `movel.appliances_cooking_01_17`* (13; 2, apagado); `objeto.cookiejar` (10,9; 2,1); `objeto.lamp` (11,6; 2, acesa) | mesmo ovo, sem a marca |
@@ -543,17 +543,17 @@ O `post.py` monta os 3 textos com estes blocos (vão para `post` no `ep69.ep.jso
 {"fala": "O freezer faz igual. E tirar não resolve: o ovo nunca mais vira pintinho.",
  "lugar": "cenario.fazenda:cozinha_geladeira",
  "hora": [8.9, 8.95],
- "acoes": [{"acao": "Loot:high", "palavra": "freezer", "alvo": "geladeira@14,2.9"}, {"acao": "Loot", "palavra": "tirar", "alvo": "geladeira@14,2.9", "pega": {"item": "objeto.egg", "mao": "L"}}, {"acao": "Emote:no", "palavra": "não resolve", "alvo": "camera"}, {"acao": "animacao.s_emoteundecided", "palavra": "nunca", "alvo": "-"}],
+ "acoes": [{"acao": "Loot:high", "palavra": "freezer", "alvo": "geladeira@14,2.9"}, {"acao": "Loot", "palavra": "tirar", "alvo": "geladeira@14,2.9", "pega": {"item": "objeto.egg", "mao": "L"}}, {"acao": "Emote:no", "palavra": "não resolve", "alvo": "camera"}],
  "maos_inicio": {"R": null, "L": null},
  "quem": ["S", "objeto.egg", "movel.appliances_refrigeration_01_0", "zumbi.traje_farmer_m", "zumbi.11"],
  "camera": {"tipo": "perto", "excecao": null},
  "modais": [{"palavra": "freezer", "numeros": [], "nivel": "B"}, {"palavra": "nunca", "numeros": [], "nivel": "B"}],
  "notas": {"titulo": "AGORA É COMIDA", "palavra": "tirar", "itens": [{"icone": "Item_EggFried", "rotulo": "COZINHA EM", "valor": "4 MIN", "fato": "comida-ovo"}, {"icone": "Item_EggFried", "rotulo": "QUEIMA EM", "valor": "20 MIN", "fato": "comida-ovo"}, {"icone": "Item_Egg", "rotulo": "COMER CRU", "valor": "PERIGOSO", "fato": "comida-ovo"}]},
- "objetos": [{"id": "movel.appliances_refrigeration_01_0", "onde": "14; 2", "estado": "ligada, porta fechada"}, {"id": "objeto.egg", "onde": "dentro da geladeira; vai para a mão esquerda", "estado": "comum"}, {"id": "movel.appliances_cooking_01_17", "onde": "13; 2", "estado": "apagado"}, {"id": "objeto.cookiejar", "onde": "bancada, 10,9; 2,1"}, {"id": "objeto.lamp", "onde": "bancada, 11,6; 2", "estado": "acesa"}],
+ "objetos": [{"id": "movel.appliances_refrigeration_01_0", "onde": "14; 2", "estado": "ligada, porta fechada"}, {"id": "objeto.egg", "onde": "dentro da geladeira; vai para a mão esquerda", "estado": "comum"}, {"id": "movel.appliances_cooking_01_17", "onde": "13; 2", "estado": "apagado"}, {"id": "objeto.cookiejar", "onde": "bancada, 10,9; 2,1"}, {"id": "objeto.lamp", "onde": "bancada, 11,6; 2", "estado": "acesa"}, "objeto.keyring_rubberduck"],
  "fontes": [{"id": "objeto.lamp", "acesa": true}],
  "passagem": "minutos depois: ele foi à roça e voltou",
  "sons": [{"id": "som.jogo_b42_object_container_fridge_door_open_02_ogg", "causa": "ele abre a geladeira"}, {"id": "som.casa_e_construcao_fridgehum_ogg", "causa": "geladeira ligada"}, {"id": "som.zumbis_zombierand3_wav", "causa": "zumbis batendo na janela da pia"}],
- "entra_de": "corte",
+ "entra_de": "corte (volta à cozinha)",
  "transicao": {"tipo": "corte", "motivo": "da roça para a cozinha"},
  "bicho_acao": null,
  "exemplo": {"tipo": "causa", "partes": [{"palavra": "freezer", "onde": "animacao", "ve": "ele abre o freezer e espia"}, {"palavra": "tirar", "onde": "cena", "ve": "o ovo saindo da geladeira", "id": "objeto.egg"}, {"palavra": "nunca", "onde": "modal", "ve": "TIROU → NÃO VOLTA"}]},
@@ -593,10 +593,10 @@ O `post.py` monta os 3 textos com estes blocos (vão para `post` no `ep69.ep.jso
  "camera": {"tipo": "medio", "excecao": null},
  "modais": [{"palavra": "comer", "numeros": [], "nivel": "B"}, {"palavra": "chocar", "numeros": [], "nivel": "B"}],
  "notas": {"titulo": "FORA DA GELADEIRA", "palavra": "geladeira", "itens": [{"icone": "Item_Egg", "rotulo": "COMUM, FRESCO", "valor": "14 DIAS", "fato": "comida-ovo"}, {"icone": "Item_Egg", "rotulo": "COMUM, PODRE", "valor": "21 DIAS", "fato": "comida-ovo"}]},
- "objetos": [{"id": "movel.appliances_refrigeration_01_0", "onde": "14; 2", "estado": "ligada, porta fechada"}, {"id": "objeto.egg", "onde": "mão esquerda; larga na geladeira", "estado": "comum"}, {"id": "objeto.egg", "onde": "inventário; palma direita; volta ao inventário", "estado": "fertilizado (o ovo da T1)"}, {"id": "movel.appliances_cooking_01_17", "onde": "13; 2", "estado": "apagado"}, {"id": "objeto.keyring_rubberduck", "onde": "bancada, 11,2; 2,3"}, {"id": "objeto.lamp", "onde": "bancada, 11,6; 2", "estado": "acesa"}],
+ "objetos": [{"id": "movel.appliances_refrigeration_01_0", "onde": "14; 2", "estado": "ligada, porta fechada"}, {"id": "objeto.egg", "onde": "mão esquerda; larga na geladeira", "estado": "comum"}, {"id": "objeto.egg", "onde": "inventário; palma direita; volta ao inventário", "estado": "fertilizado (o ovo da T1)"}, {"id": "movel.appliances_cooking_01_17", "onde": "13; 2", "estado": "apagado"}, {"id": "objeto.keyring_rubberduck", "onde": "bancada, 11,2; 2,3"}, {"id": "objeto.lamp", "onde": "bancada, 11,6; 2", "estado": "acesa"}, "objeto.cookiejar", "movel.furniture_tables_high_01_8"],
  "fontes": [{"id": "objeto.lamp", "acesa": true}],
  "sons": [{"id": "som.jogo_b42_object_container_fridge_transfer_items_01_ogg", "causa": "o ovo entra na geladeira"}, {"id": "som.casa_e_construcao_fridgehum_ogg", "causa": "geladeira ligada"}, {"id": "som.zumbis_zombierand3_wav", "causa": "zumbis batendo na janela da pia"}],
- "entra_de": "T8.fim",
+ "entra_de": "corte (volta ao puxador da geladeira)",
  "transicao": {"tipo": "mistura", "motivo": "mesmo ovo na mão esquerda"},
  "bicho_acao": null,
  "reacoes": [{"tipo": "alegria", "palavra": "fertilizado"}],
@@ -615,7 +615,7 @@ O `post.py` monta os 3 textos com estes blocos (vão para `post` no `ep69.ep.jso
 | luz | 9 h 12 → 9 h 15; exterior; verão; sol baixo a leste, de lado; sombra 3D do galinheiro e das aves no chão | mesma hora da manhã, três semanas depois; a mais quente do vídeo |
 | roupa | camisa xadrez de manga dobrada, jeans e bota de borracha; sem chapéu, sem luva, sem mochila | por cenário (P20): mesmo trato, mesma roupa; assim a T12 emenda na T0 |
 | mão | vazia | carinho pede a mão livre |
-| animação | `animacao.s_walk`, `animacao.s_petchicken_chick` (`PetAnimal:chick`); rosto de `alegria` | clipe do jogo para o pintinho |
+| animação | `animacao.s_walk`, `s_petchicken_chick` (`PetAnimal:chick`); rosto de `alegria` | clipe do jogo para o pintinho |
 | linha do tempo | 0–1 s: chega andando, o contador corre até 21 (modal "21 DIAS"); 1–2,4 s: abaixa; 2,4–4,6 s: acaricia o pintinho, os outros dois chegam correndo do galinheiro (modal "PINTINHO"); outros zumbis na tela, longe | cada segundo com ação |
 | animais | `animal.chick` (41,2; 27,4), no ponto do ovo do chão; outros dois `animal.chick` saem correndo da porta do galinheiro (37,5; 27,9) até ele; `animal.hen` (42,2; 27,6) cuidando; ao fundo, do lado de fora da tela sul (36–44; 34,2), `zumbi.02` e `zumbi.10` andam e arranham a tela (`animacao.z_walk2` → `animacao.z_fenceclaw`) | 1ª vez que o pintinho aparece: um do chão, dois do ninho; zumbis diferentes: passaram semanas |
 | objetos | `objeto.cocho_comida` (41; 26, cheio); `objeto.galinheiro`* (37; 26, porta aberta); `objeto.chicken_feather` (chão, 40,2; 27,8) | o ovo do chão não está mais lá |
@@ -637,11 +637,11 @@ O `post.py` monta os 3 textos com estes blocos (vão para `post` no `ep69.ep.jso
  "camera": {"tipo": "perto", "excecao": null},
  "modais": [{"palavra": "vinte e um", "numeros": ["21"], "nivel": "B"}, {"palavra": "pintinho", "numeros": [], "nivel": "B"}],
  "notas": {"titulo": "PINTINHO", "palavra": "ovo", "itens": [{"icone": "Item_Chicken_Chick", "rotulo": "VIRA ADULTO EM", "valor": "132 A 141 DIAS", "fato": "ani-pintinho-idade"}, {"icone": "Item_Chicken_Chick", "rotulo": "PESA", "valor": "50 A 200 g", "fato": "anim-galinha-idade-peso"}]},
- "objetos": [{"id": "objeto.cocho_comida", "onde": "41; 26", "estado": "cheio"}, {"id": "objeto.galinheiro", "onde": "37; 26", "estado": "porta aberta"}, {"id": "objeto.chicken_feather", "onde": "chão, 40,2; 27,8"}],
+ "objetos": [{"id": "objeto.cocho_comida", "onde": "41; 26", "estado": "cheio"}, {"id": "objeto.galinheiro", "onde": "37; 26", "estado": "porta aberta"}, {"id": "objeto.chicken_feather", "onde": "chão, 40,2; 27,8"}, "objeto.cocho_agua"],
  "passagem": "três semanas depois: o ovo do chão chocou",
  "reacoes": [{"tipo": "alegria", "palavra": "nasce"}],
  "sons": [{"id": "som.jogo_b42_animal_chick_vocal_idle_01_ogg", "causa": "o pintinho pia ao lado dele"}, {"id": "som.zumbis_zombierand1_wav", "causa": "zumbis na tela do cercado"}],
- "entra_de": "corte",
+ "entra_de": "corte (volta ao cercado; as aves andaram)",
  "transicao": {"tipo": "passagem", "motivo": "três semanas depois"},
  "bicho_acao": "animal.chick",
  "exemplo": {"tipo": "numero", "partes": [{"palavra": "vinte e um dias", "onde": "modal", "ve": "o contador anda até 21 DIAS"}, {"palavra": "pintinho", "onde": "cena", "ve": "o pintinho no lugar do ovo", "id": "animal.chick"}]},
@@ -659,7 +659,7 @@ O `post.py` monta os 3 textos com estes blocos (vão para `post` no `ep69.ep.jso
 | luz | 9 h 21 → 9 h 24; exterior; verão; sol baixo a leste, de lado; sombra 3D do galinheiro e das aves no chão | continuidade |
 | roupa | camisa xadrez de manga dobrada, jeans e bota de borracha; sem chapéu, sem luva, sem mochila | por cenário (P20): mesmo trato, mesma roupa; assim a T12 emenda na T0 |
 | mão | vazia | gesto livre |
-| animação | `animacao.s_walk`, `animacao.s_thumbsup`; rosto de `sorriso` | anda no meio da criação e aprova o ninho |
+| animação | `animacao.s_walk`, `s_thumbsup`; rosto de `sorriso` | anda no meio da criação e aprova o ninho |
 | linha do tempo | 0–1,8 s: anda com os pintinhos correndo atrás (lista: "PINTINHO"); 1,8–3 s: passa pelo galo (lista: "GALO NA MESMA ZONA ✓"); 3–6,2 s: chega ao galinheiro, com ovo no ninho, e faz sinal de positivo (lista: "LONGE DA GELADEIRA ✓"); zumbis na tela | cada segundo com ação |
 | animais | `animal.chick` em fila atrás dele (40,4; 29,4); `animal.rooster` (40,2; 28,2); `animal.hen` (38,8; 28,6) e `animal.hen-leghorn` (38,4; 30); ao fundo, do lado de fora da tela sul (36–44; 34,2), `zumbi.02` e `zumbi.10` andam e arranham a tela (`animacao.z_walk2` → `animacao.z_fenceclaw`) | a família: o resultado da regra |
 | objetos | `objeto.galinheiro`* (37; 26, porta aberta) com `objeto.egg` no ninho; `objeto.cocho_comida` (41; 26, cheio); `objeto.cocho_agua` (44; 29, cheio) | ovo no ninho, longe da cozinha |
@@ -675,15 +675,15 @@ O `post.py` monta os 3 textos com estes blocos (vão para `post` no `ep69.ep.jso
 {"fala": "Resumindo: para ter pintinho, deixe o galo na mesma zona e o ovo longe da geladeira.",
  "lugar": "cenario.fazenda:cercado",
  "hora": [9.35, 9.4],
- "acoes": [{"acao": "animacao.s_walk", "de": 0, "alvo": "galinheiro@38,28.2"}, {"acao": "Emote:thumbsup", "palavra": "longe", "alvo": "camera"}],
+ "acoes": [{"acao": "animacao.s_walk", "de": 0, "alvo": "galo@40.8,27.6"}, {"acao": "Emote:thumbsup", "palavra": "longe", "alvo": "camera"}],
  "maos_inicio": {"R": null, "L": null},
  "quem": ["S", "animal.chick", "animal.rooster", "animal.hen", "animal.hen-leghorn", "zumbi.02", "zumbi.10"],
  "camera": {"tipo": "segue", "excecao": null},
  "modais": [{"palavra": "pintinho", "numeros": [], "nivel": "B"}, {"palavra": "galo", "numeros": [], "nivel": "B"}, {"palavra": "longe", "numeros": [], "nivel": "B"}],
  "notas": {"titulo": "DENTRO DA ZONA", "palavra": "zona", "itens": [{"icone": "ui-jogo/hud/AnimalZone_On_128", "rotulo": "COCHO, GALINHEIRO", "valor": "FICAM DENTRO", "fato": "ani-zona-criacao"}, {"icone": "Item_Chicken_HenBrown", "rotulo": "MENOS DE 40 QUADR.", "valor": "CRESCE MENOS", "fato": "anim-cercado-lento"}]},
- "objetos": [{"id": "objeto.galinheiro", "onde": "37; 26", "estado": "porta aberta"}, {"id": "objeto.egg", "onde": "ninho do galinheiro, 37; 26,6", "dentro": "objeto.galinheiro", "estado": "fertilizado"}, {"id": "objeto.cocho_comida", "onde": "41; 26", "estado": "cheio"}, {"id": "objeto.cocho_agua", "onde": "44; 29", "estado": "cheio"}],
+ "objetos": [{"id": "objeto.galinheiro", "onde": "37; 26", "estado": "porta aberta"}, {"id": "objeto.egg", "onde": "ninho do galinheiro, 37; 26,6", "dentro": "objeto.galinheiro", "estado": "fertilizado"}, {"id": "objeto.cocho_comida", "onde": "41; 26", "estado": "cheio"}, {"id": "objeto.cocho_agua", "onde": "44; 29", "estado": "cheio"}, "objeto.porteira_ferro"],
  "sons": [{"id": "som.jogo_b42_animal_chick_vocal_idle_02_ogg", "causa": "os pintinhos correndo atrás dele"}, {"id": "som.zumbis_zombierand1_wav", "causa": "zumbis na tela do cercado"}],
- "entra_de": "T10.fim",
+ "entra_de": "corte (anda até o galinheiro; as aves andaram)",
  "transicao": {"tipo": "mistura", "motivo": "levanta e anda no mesmo lugar"},
  "bicho_acao": null,
  "exemplo": {"tipo": "recap", "partes": [{"palavra": "pintinho", "onde": "cena", "ve": "os pintinhos correndo atrás dele", "id": "animal.chick"}, {"palavra": "galo na mesma zona", "onde": "cena", "ve": "o galo com as galinhas", "id": "animal.rooster"}, {"palavra": "longe da geladeira", "onde": "modal", "ve": "OVO LONGE DA GELADEIRA ✓"}]},
@@ -700,7 +700,7 @@ O `post.py` monta os 3 textos com estes blocos (vão para `post` no `ep69.ep.jso
 | lugar | `cenario.fazenda`*, frente do galinheiro (37,5; 28,2) | o mesmo ponto da T0: o vídeo recomeça sem emenda |
 | luz | 9 h 30 → 9 h 33; exterior; verão; sol baixo a leste, de lado; sombra 3D do galinheiro e das aves no chão | sol mais alto; mesmo lado da T0 |
 | roupa | camisa xadrez de manga dobrada, jeans e bota de borracha; sem chapéu, sem luva, sem mochila | por cenário (P20): mesmo trato, mesma roupa; assim a T12 emenda na T0 |
-| mão | vazia: acena; depois tira `objeto.egg` do inventário na palma da esquerda | mesma mão e mesma pose da T0 |
+| mão | começa sem item; acena; depois tira `objeto.egg` do inventário na palma da esquerda | mesma mão e mesma pose da T0 |
 | animação | `animacao.s_emotewavehi` (mãos vazias), `animacao.s_lootmid` (`TransferItemOnSelf`); rosto de `duvida` | olha o ovo desconfiado e acena com a direita |
 | linha do tempo | 0–1,2 s: olha para a câmera e acena de mãos vazias; 1,2–2 s: tira um ovo do bolso e olha para ele; 2–3,7 s: a câmera sobe e segura, ele volta a levar o ovo para perto do ouvido, como na T0; a nota lateral entra em "pintinhos" e sai 0,3 s antes do fim, para o laço | cada segundo com ação |
 | animais | `animal.hen` (38,4; 27,4) e `animal.rooster` (36,6; 27,2) atrás dele, como na T0; `animal.chick` (38,6; 28,8) entre os pés da galinha; ao fundo, do lado de fora da tela sul (36–44; 34,2), `zumbi.02` e `zumbi.10` andam e arranham a tela (`animacao.z_walk2` → `animacao.z_fenceclaw`) | o quadro da T0 com o pintinho que faltava |
@@ -724,9 +724,9 @@ O `post.py` monta os 3 textos com estes blocos (vão para `post` no `ep69.ep.jso
  "modais": [],
  "sem_modal": "a pergunta fica com a voz",
  "notas": {"titulo": "OVO DE PERU", "palavra": "pintinhos", "itens": [{"icone": "Item_Egg_Turkey", "rotulo": "CHOCA EM", "valor": "28 DIAS", "fato": "anim-peru-cria"}, {"icone": "Item_Egg_Turkey", "rotulo": "PERUS CRUZAM", "valor": "ABRIL E MAIO", "fato": "anim-peru-cria"}]},
- "objetos": [{"id": "objeto.egg", "onde": "inventário; vai para a palma esquerda", "estado": "comum"}, {"id": "objeto.galinheiro", "onde": "37; 26", "estado": "porta aberta"}, {"id": "objeto.chicken_feather", "onde": "chão, 37,8; 28,6"}],
+ "objetos": [{"id": "objeto.egg", "onde": "inventário; vai para a palma esquerda", "estado": "comum"}, {"id": "objeto.galinheiro", "onde": "37; 26", "estado": "porta aberta"}, {"id": "objeto.chicken_feather", "onde": "chão, 37,8; 28,6"}, "objeto.cocho_agua", "objeto.porteira_ferro"],
  "sons": [{"id": "som.jogo_b42_animal_chicken_foley_idle_peck_01_ogg", "causa": "a galinha ciscando atrás dele"}],
- "entra_de": "T11.fim",
+ "entra_de": "corte (volta ao começo; as aves andaram)",
  "transicao": {"tipo": "mistura", "motivo": "mesmo lugar, continua o passo"},
  "bicho_acao": null,
  "exemplo": {"tipo": "mostra", "partes": [{"palavra": "pintinhos", "onde": "cena", "ve": "o pintinho aos pés da galinha", "id": "animal.chick"}, {"palavra": "gelou", "onde": "animacao", "ve": "ele olha o ovo, desconfiado"}]},

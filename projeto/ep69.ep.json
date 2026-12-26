@@ -59,7 +59,8 @@
   "ani-cocho",
   "anim-galinha-idade-peso",
   "anim-cercado-lento",
-  "anim-peru-cria"
+  "anim-peru-cria",
+  "agr-mes-ruim-mata"
  ],
  "roteiro": "[curioso] Esse ovo nunca vai virar pintinho. E o erro não foi da galinha.\n\n[calmo] Primeiro: galinha bota até sem galo. Mas só choca o ovo fertilizado, de galinha que cruzou.\nO galo precisa ficar na mesma Zona de Criação da galinha. Você marca essa área no ícone Zoneamento.\n\n[calmo] Um cruzamento vale catorze dias: todo ovo desse prazo sai fertilizado. Ovo botado antes continua comum.\nQuer conferir? Do sexto dia em diante, a descrição diz Fertilizado.\nNinguém precisa chocar: no ninho, no chão ou com você, o tempo corre sozinho.\n\n[sério] Só que a geladeira ligada acaba com a fertilização em poucos minutos de jogo.\n\n[animado] Segue o Manual: no próximo, a horta de julho que morre em agosto.\n\n[sério] O freezer faz igual. E tirar não resolve: o ovo nunca mais vira pintinho.\n\n[confiante] Então guarde o ovo de comer na geladeira. O de chocar fica fora: fertilizado não apodrece.\nEm vinte e um dias, o ovo choca e nasce o pintinho.\n\n[animado] Resumindo: para ter pintinho, deixe o galo na mesma zona e o ovo longe da geladeira.\nQuantos pintinhos você já gelou sem saber?",
  "post": {
@@ -109,5 +110,175 @@
    ]
   },
   "gancho": "Esse ovo nunca vai virar pintinho."
- }
+ },
+ "aceitos": [
+  [
+   60,
+   75,
+   "RITMO FORA DE 1,8–3,2",
+   "T12 é a última fala: a câmera sobe e segura ≥1 s depois da voz (G6, FECHO SEM SUBIR)"
+  ],
+  [
+   0,
+   4.2,
+   "LUGAR VAZIO",
+   "close do gancho: o galinheiro aberto e a cerca preenchem o quadro"
+  ],
+  [
+   55.7,
+   56.45,
+   "EXPRESSÃO CURTA",
+   "reação automática na última palavra da fala; 14 quadros até o corte"
+  ],
+  [
+   56.45,
+   60.97,
+   "SPRITE PIXELADO",
+   "reboque e porteira ao fundo, fora do assunto"
+  ],
+  [
+   17.27,
+   17.4,
+   "PRIMEIRO PLANO GRANDE",
+   "1 de 60 raios na estaca da cerca, na 1ª amostra da tomada"
+  ],
+  [
+   11,
+   11.1,
+   "TRANCO: pé",
+   "pé assenta na passagem andar→parado: 1 a 2 quadros, menos de 10 cm"
+  ],
+  [
+   34.05,
+   34.15,
+   "TRANCO: pé",
+   "pé assenta na passagem andar→parado: 1 a 2 quadros, menos de 10 cm"
+  ],
+  [
+   42,
+   42.15,
+   "TRANCO: pé",
+   "pé assenta na passagem andar→parado: 1 a 2 quadros, menos de 10 cm"
+  ],
+  [
+   56.45,
+   56.6,
+   "TRANCO: pé",
+   "pé assenta na passagem andar→parado: 1 a 2 quadros, menos de 10 cm"
+  ],
+  [
+   20.55,
+   20.65,
+   "TRANCO: pé",
+   "pé assenta na passagem andar→parado: 1 a 2 quadros, menos de 10 cm"
+  ],
+  [
+   48.8,
+   49.0,
+   "SPRITE PIXELADO",
+   "zumbi na janela e toco ao fundo, fora do assunto"
+  ],
+  [
+   34.37,
+   39.49,
+   "SPRITE PIXELADO",
+   "zumbi na janela, fora do assunto"
+  ],
+  [
+   39.5,
+   41.6,
+   "PRIMEIRO PLANO GRANDE",
+   "árvores da roça a 1% do limite, sem tapar o personagem"
+  ],
+  [
+   59.5,
+   61,
+   "GIRO SEM PASSO",
+   "o corpo vira 3/4 para a câmera na palavra e volta ao pintinho"
+  ],
+  [
+   59.9,
+   60.1,
+   "QUADRIL AOS TRANCOS",
+   "1 quadro, 1 mm acima do limite, ao agachar"
+  ],
+  [
+   5.85,
+   5.95,
+   "QUADRIL AOS TRANCOS",
+   "1 quadro no limite, ao agachar"
+  ],
+  [
+   20.3,
+   24.36,
+   "SPRITE PIXELADO",
+   "reboque ao fundo, fora do assunto"
+  ],
+  [
+   45,
+   49.9,
+   "SPRITE PIXELADO",
+   "zumbi na janela e toco ao fundo, fora do assunto"
+  ],
+  [
+   5.4,
+   7.35,
+   "NÃO OLHA O ASSUNTO",
+   "corpo de perfil no ninho para o rosto aparecer; o galinheiro fica ao lado da mão"
+  ],
+  [
+   5.7,
+   6.3,
+   "FRENTE FORA DO ALVO",
+   "perfil no ninho, no limite de 35°"
+  ],
+  [
+   6.35,
+   6.45,
+   "PUNHO TORCIDO",
+   "1° acima do limite em 2 quadros"
+  ],
+  [
+   19.1,
+   21.95,
+   "DESLIZE: T3",
+   "passagem andar ↔ agachar no cocho, poucos quadros"
+  ],
+  [
+   20.9,
+   21.7,
+   "TRANCO: pé",
+   "passagem andar ↔ agachar no cocho, poucos quadros"
+  ],
+  [
+   21.5,
+   21.7,
+   "PÉ ESCORREGANDO",
+   "passagem andar ↔ agachar no cocho, 4 quadros"
+  ],
+  [
+   44.7,
+   44.8,
+   "DESLIZE: T7",
+   "1 mm acima do limite ao agachar"
+  ],
+  [
+   34.4,
+   56.45,
+   "CORPO DENTRO DO ALVO",
+   "a caixa do portão é a do desenho da geladeira (2×2), maior que o móvel; posição conferida nos quadros"
+  ],
+  [
+   35.6,
+   36.35,
+   "MÃO LONGE DO ALVO",
+   "mão a 7,6 cm da porta da geladeira"
+  ],
+  [
+   30.6,
+   33.8,
+   "SPRITE PIXELADO",
+   "porteira na borda de baixo do quadro, escurecida e fora do assunto"
+  ]
+ ]
 }

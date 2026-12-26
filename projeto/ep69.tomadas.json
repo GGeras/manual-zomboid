@@ -56,6 +56,12 @@
     {
      "id": "objeto.chicken_feather",
      "onde": "chão, 37,8; 28,6"
+    },
+    {
+     "id": "objeto.haytuft"
+    },
+    {
+     "id": "objeto.porteira_ferro"
     }
    ],
    "modais": [
@@ -207,7 +213,8 @@
     "animal.hen-leghorn",
     "animal.hen",
     "animal.rooster",
-    "objeto.galinheiro"
+    "objeto.galinheiro",
+    "objeto.porteira_ferro"
    ],
    "bicho_acao": null,
    "costas": false,
@@ -235,6 +242,9 @@
      "id": "objeto.cocho_comida",
      "onde": "41; 26",
      "estado": "cheio"
+    },
+    {
+     "id": "objeto.porteira_ferro"
     }
    ],
    "modais": [
@@ -256,7 +266,7 @@
      "causa": "ele coleta o ovo do ninho"
     }
    ],
-   "entra_de": "T0.fim",
+   "entra_de": "corte (chega ao ninho; as aves andaram)",
    "fato": {
     "ids": [
      "ani-ovo"
@@ -441,7 +451,7 @@
      "causa": "zumbis arranhando a tela do cercado"
     }
    ],
-   "entra_de": "corte",
+   "entra_de": "corte (volta ao meio do cercado; as aves andaram)",
    "fato": {
     "ids": [
      "ani-zona-cruza"
@@ -536,9 +546,9 @@
    "luz": "7 h 45 → 7 h 49; exterior; verão; sol baixo a leste, de lado; sombra 3D do galinheiro e das aves no chão",
    "acoes": [
     {
-     "acao": "Loot:low",
+     "acao": "animacao.s_forage",
      "de": 0,
-     "alvo": "feno@43.2,27.2",
+     "alvo": "feno@43.2,26.9",
      "pega": {
       "item": "objeto.haytuft",
       "mao": "R"
@@ -577,7 +587,10 @@
     "animal.hen-leghorn",
     "zumbi.traje_farmer_m",
     "zumbi.05",
-    "zumbi.traje_redneck_f"
+    "zumbi.traje_redneck_f",
+    "objeto.galinheiro",
+    "objeto.cocho_agua",
+    "objeto.doll"
    ],
    "bicho_acao": null,
    "costas": false,
@@ -614,6 +627,15 @@
      "id": "objeto.egg",
      "onde": "chão, 42,6; 28,8",
      "estado": "comum"
+    },
+    {
+     "id": "objeto.cocho_agua"
+    },
+    {
+     "id": "objeto.doll"
+    },
+    {
+     "id": "objeto.galinheiro"
     }
    ],
    "modais": [
@@ -642,7 +664,7 @@
      "causa": "zumbis arranhando a tela do cercado"
     }
    ],
-   "entra_de": "corte",
+   "entra_de": "corte (vai ao fardo; as aves andaram)",
    "fato": {
     "ids": [
      "ani-fecunda-14",
@@ -738,7 +760,7 @@
    "luz": "7 h 59 → 8 h 02; exterior; verão; sol baixo a leste, de lado; sombra 3D do galinheiro e das aves no chão",
    "acoes": [
     {
-     "acao": "Loot:low",
+     "acao": "animacao.s_forage",
      "de": 0,
      "alvo": "ovo@39.9,27.4",
      "pega": {
@@ -764,7 +786,8 @@
     "animal.hen-leghorn",
     "zumbi.traje_farmer_m",
     "zumbi.05",
-    "zumbi.traje_redneck_f"
+    "zumbi.traje_redneck_f",
+    "objeto.porteira_ferro"
    ],
    "bicho_acao": null,
    "costas": false,
@@ -815,7 +838,7 @@
      "causa": "zumbis arranhando a tela do cercado"
     }
    ],
-   "entra_de": "corte",
+   "entra_de": "corte (volta ao ovo do chão; as aves andaram)",
    "fato": {
     "ids": [
      "ani-ovo-descricao"
@@ -954,13 +977,11 @@
     {
      "id": "objeto.egg",
      "onde": "ninho do galinheiro, 37; 26,6",
-     "dentro": "objeto.galinheiro",
      "estado": "fertilizado"
     },
     {
      "id": "objeto.egg",
      "onde": "ninho do galinheiro, 37,1; 26,6",
-     "dentro": "objeto.galinheiro",
      "estado": "fertilizado"
     },
     {
@@ -977,6 +998,12 @@
      "id": "objeto.cocho_comida",
      "onde": "41; 26",
      "estado": "cheio"
+    },
+    {
+     "id": "objeto.cocho_agua"
+    },
+    {
+     "id": "objeto.porteira_ferro"
     }
    ],
    "modais": [
@@ -1007,7 +1034,7 @@
      "causa": "zumbis arranhando a tela do cercado"
     }
    ],
-   "entra_de": "T4.fim",
+   "entra_de": "corte (vai até o ninho; as aves andaram)",
    "fato": {
     "ids": [
      "ani-choca-sozinho"
@@ -1175,6 +1202,9 @@
      "id": "objeto.lamp",
      "onde": "bancada, 11,6; 2",
      "estado": "acesa"
+    },
+    {
+     "id": "objeto.keyring_rubberduck"
     }
    ],
    "modais": [
@@ -1209,7 +1239,7 @@
      "causa": "zumbis batendo na janela da pia"
     }
    ],
-   "entra_de": "corte",
+   "entra_de": "corte (entra na cozinha)",
    "fato": {
     "ids": [
      "ani-ovo-frio"
@@ -1385,10 +1415,12 @@
      "causa": "manhã na roça"
     }
    ],
-   "entra_de": "corte",
+   "entra_de": "corte (vai à roça)",
    "fato": {
-    "ids": [],
-    "conta": "o prazo da batata é assunto e prova do EP70. Nota: ani-ovo-frio, ani-ovo-calor"
+    "ids": [
+     "agr-mes-ruim-mata"
+    ],
+    "conta": "o convite anuncia o próximo"
    },
    "derivados": [],
    "transicao": {
@@ -1484,11 +1516,6 @@
      "acao": "Emote:no",
      "palavra": "não resolve",
      "alvo": "camera"
-    },
-    {
-     "acao": "animacao.s_emoteundecided",
-     "palavra": "nunca",
-     "alvo": "-"
     }
    ],
    "sem_acao": "",
@@ -1534,6 +1561,9 @@
      "id": "objeto.lamp",
      "onde": "bancada, 11,6; 2",
      "estado": "acesa"
+    },
+    {
+     "id": "objeto.keyring_rubberduck"
     }
    ],
    "modais": [
@@ -1563,7 +1593,7 @@
      "causa": "zumbis batendo na janela da pia"
     }
    ],
-   "entra_de": "corte",
+   "entra_de": "corte (volta à cozinha)",
    "fato": {
     "ids": [
      "ani-ovo-frio"
@@ -1742,6 +1772,12 @@
      "id": "objeto.lamp",
      "onde": "bancada, 11,6; 2",
      "estado": "acesa"
+    },
+    {
+     "id": "objeto.cookiejar"
+    },
+    {
+     "id": "movel.furniture_tables_high_01_8"
     }
    ],
    "modais": [
@@ -1771,7 +1807,7 @@
      "causa": "zumbis batendo na janela da pia"
     }
    ],
-   "entra_de": "T8.fim",
+   "entra_de": "corte (volta ao puxador da geladeira)",
    "fato": {
     "ids": [
      "ani-ovo-nao-apodrece",
@@ -1913,6 +1949,9 @@
     {
      "id": "objeto.chicken_feather",
      "onde": "chão, 40,2; 27,8"
+    },
+    {
+     "id": "objeto.cocho_agua"
     }
    ],
    "modais": [
@@ -1940,7 +1979,7 @@
      "causa": "zumbis na tela do cercado"
     }
    ],
-   "entra_de": "corte",
+   "entra_de": "corte (volta ao cercado; as aves andaram)",
    "fato": {
     "ids": [
      "anim-galinha-cria"
@@ -2034,7 +2073,7 @@
     {
      "acao": "animacao.s_walk",
      "de": 0,
-     "alvo": "galinheiro@38,28.2"
+     "alvo": "galo@40.8,27.6"
     },
     {
      "acao": "Emote:thumbsup",
@@ -2084,6 +2123,9 @@
      "id": "objeto.cocho_agua",
      "onde": "44; 29",
      "estado": "cheio"
+    },
+    {
+     "id": "objeto.porteira_ferro"
     }
    ],
    "modais": [
@@ -2114,7 +2156,7 @@
      "causa": "zumbis na tela do cercado"
     }
    ],
-   "entra_de": "T10.fim",
+   "entra_de": "corte (anda até o galinheiro; as aves andaram)",
    "fato": {
     "ids": [
      "ani-zona-cruza",
@@ -2254,6 +2296,12 @@
     {
      "id": "objeto.chicken_feather",
      "onde": "chão, 37,8; 28,6"
+    },
+    {
+     "id": "objeto.cocho_agua"
+    },
+    {
+     "id": "objeto.porteira_ferro"
     }
    ],
    "modais": [],
@@ -2264,7 +2312,7 @@
      "causa": "a galinha ciscando atrás dele"
     }
    ],
-   "entra_de": "T11.fim",
+   "entra_de": "corte (volta ao começo; as aves andaram)",
    "fato": {
     "ids": [],
     "conta": "não afirma regra nova. Nota: anim-peru-cria"
