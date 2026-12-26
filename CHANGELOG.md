@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 - 2026-12-26 · bruno (Claude) · guia de gravação da voz própria (`canal/voz/gravacao-bruno.md`): textos curtos de treino por emoção e pronúncia, para clonagem.
+- 2026-12-26 · klistro (Claude) · EP72: roteiro "Bolsa dentro da mochila" com 14 tomadas, decupagem e 2 fatos novos (moc-dentro, moc-exemplo-dentro), conferidos no jar B42.23. Sem montagem, voz nem render; conferir_roteiro.py roda quando houver o cfg
 - 2026-12-26 · klistro (Claude) · EP71: roteiro "Couro de bezerro: 6 ou 12 tiras" com 13 tomadas, decupagem e 5 fatos novos de couro. Sem montagem, voz nem render; conferir no jogo a troca de tamanho em Remover Pelo (cou-bezerro)
 - 2026-12-26 · klistro (Claude) · vídeo final do EP ≥ 67 desenhado em 1,5x e reduzido no ffmpeg (`engine.js`, `render.mjs`); entrega segue 1080×1920. Por quê: menos serrilhado, pedido do Klistro; o render fica mais lento.
 - 2026-12-26 · klistro (Claude) · render redesenha só o que mudou: relógio por tomada (EP ≥ 67), pedaços cortados em cada tomada, imagem conferida por quadro (`render_par.py`, `ep3d.js`, `tomada.js`, `impressao.js`); corrige trecho saindo com título e modais 1 quadro atrasados (`render.mjs`). Por quê: pedido de menos re-render.
