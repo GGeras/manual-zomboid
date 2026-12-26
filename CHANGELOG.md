@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-26 · klistro (Claude) · Ajustes do EP68 viram regra: P30, P31 e A22 em `regras-de-cena.md`, registro, 2 armadilhas novas, pote em pé no kit (EP ≥ 69).
 - 2026-12-26 · klistro (Claude) · EP68 final com a voz do ElevenLabs e capa v5 (grupo SEM FIM). Corrige no kit (`ep3d.js`) as plantas pulando um quadro sim, um não a 60 fps: o meio quadro perdia a inclinação do vento. O final saiu com erros dos portões em aviso, aprovado pelo dono.
 - 2026-12-26 · klistro (Claude) · EP68, ajuste da prévia: cozinha refeita (bancada com itens, pote no fogo, despensa, canto da lenha, sem tralha no meio nem planta na frente); personagem sem correr nem andar de costas (T2, T3, T7); portão novo no `saltos.mjs` (EP ≥ 68): PASSO CORRIDO e ANDA DE COSTAS. Colheita (T1, T11) de frente para a câmera; bancada artesanal de madeira no lugar do balcão sem tampo do jogo. Prévia ainda com erros nos portões (ação 31, cenário 84). Voz real do ElevenLabs encaixada nos tempos; pote na mão em pé; mesa 8 cm ao sul (perna fora dela); sem aceno no fim; saem árvores grandes de perto e cadeiras ao fundo.
 - 2026-12-26 · bruno (Claude) · EP68 (conserva que nasce podre): episódio, decupagem, voz provisória e roteiro enviados para continuar em outra sessão (WIP, sem render novo).

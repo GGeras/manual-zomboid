@@ -6,6 +6,8 @@
  {"id": "caixa-de-cima", "nivel": "AVISO", "re": "furniture_storage_02_2[4-7]\\b", "diz": "é a caixa de CIMA da pilha (o desenho já vem alto): no chão flutua", "use": "furniture_storage_02_16 a 19 no chão", "origem": "EP63"},
  {"id": "neblina-2d", "nivel": "AVISO", "re": "\\bneblina\\(", "diz": "véu 2D por cima da tela não volta em mata", "use": "nevoa3d (projeto/nevoa.js)", "origem": "EP64"},
  {"id": "pegar-do-chao", "nivel": "AVISO", "re": "s_lootlow", "diz": "o clipe para a mão a 25 cm do chão: para a mão ENCOSTAR num item no chão não serve", "use": "s_forage, com o corpo onde a mão cai", "origem": "EP64"},
- {"id": "ferramenta-em-guarda", "nivel": "AVISO", "re": "s_idleaim1h", "diz": "parado com ferramenta, a pose de mira ergue o martelo até o ombro", "use": "s_idlenoaim1hand", "origem": "EP63"}
+ {"id": "ferramenta-em-guarda", "nivel": "AVISO", "re": "s_idleaim1h", "diz": "parado com ferramenta, a pose de mira ergue o martelo até o ombro", "use": "s_idlenoaim1hand", "origem": "EP63"},
+ {"id": "aceno-com-item", "nivel": "AVISO", "re": "s_emotewave", "diz": "acenar segurando item leva o item ao rosto", "use": "acenar de mãos vazias; com item, ficar parado segurando no peito", "origem": "EP68"},
+ {"id": "arvore-grande-perto", "nivel": "AVISO", "re": "arvore_\\w+_(jumbo|xl)\\b", "diz": "árvore grande perto da câmera sai pixelada", "use": "a variante _normal, ou só bem no fundo", "origem": "EP68"}
 ]
 }
