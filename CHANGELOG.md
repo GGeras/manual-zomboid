@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-26 · bruno (Claude) · live: estilo HUD mais minimalista (`live/cena.css`): vidro escuro sem textura, rótulos pequenos, contadores num bloco só, nome da webcam dentro do quadro; mesmas informações. Tamanhos por importância (chat, contadores e webcam maiores) e layout 9:16 próprio, com o jogo na largura toda (montar o OBS de novo).
 - 2026-12-26 · klistro (Claude) · vídeo final do EP ≥ 67 desenhado em 1,5x e reduzido no ffmpeg (`engine.js`, `render.mjs`); entrega segue 1080×1920. Por quê: menos serrilhado, pedido do Klistro; o render fica mais lento.
 - 2026-12-26 · klistro (Claude) · render redesenha só o que mudou: relógio por tomada (EP ≥ 67), pedaços cortados em cada tomada, imagem conferida por quadro (`render_par.py`, `ep3d.js`, `tomada.js`, `impressao.js`); corrige trecho saindo com título e modais 1 quadro atrasados (`render.mjs`). Por quê: pedido de menos re-render.
 - 2026-12-26 · klistro (Claude) · Ajustes do EP68 viram regra: P30, P31 e A22 em `regras-de-cena.md`, registro, 2 armadilhas novas, pote em pé no kit (EP ≥ 69).

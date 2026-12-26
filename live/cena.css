@@ -61,38 +61,45 @@ ul{list-style:none}
 .rolo.anda{animation:rola linear infinite}@keyframes rola{to{transform:translateY(-50%)}}
 .links li{display:flex;gap:20px;align-items:baseline;font-size:36px;padding:10px 0}.links .r{width:320px;opacity:.8;font-size:28px;flex:none}
 
-/* ==================== 1. HUD: a interface do jogo, tela cheia ==================== */
-.e-hud .barra{height:34px;padding:0 10px;font-size:20px;font-weight:600;color:#fff;background:url(../projeto/assets/ui-jogo/janela/Dialog_Titlebar_Middle.png) 0 0/auto 100%;border-bottom:1px solid #5a5a5a}
-.e-hud .barra::after{content:"";margin-left:auto;width:15px;height:15px;background:url(../projeto/assets/ui-jogo/janela/Dialog_Titlebar_CloseIcon.png) center/contain no-repeat}
-.e-hud .barra b{font-weight:600}
-.e-hud .j{background:rgba(8,8,8,.78);border:1px solid #6a6a6a}
+/* ==================== 1. HUD: a interface do jogo, tela cheia, enxuta (vidro escuro, fio claro, rótulo pequeno) ==================== */
+.e-hud .j{background:rgba(9,10,11,.64);border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.e-hud .barra{height:34px;gap:10px;padding:0 14px;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:rgba(232,220,196,.82);border-bottom:1px solid rgba(255,255,255,.1)}
+.e-hud .barra::before{content:"";flex:none;width:3px;height:14px;background:var(--claro)}
+.e-hud .barra::after{content:"";margin-left:auto;width:11px;height:11px;opacity:.35;background:url(../projeto/assets/ui-jogo/janela/Dialog_Titlebar_CloseIcon.png) center/contain no-repeat}
+.e-hud .barra b{font-weight:700}
 .e-hud .corpo{padding:12px 14px}
-.e-hud .cam{outline:1px solid #6a6a6a;outline-offset:0}
-.e-hud .cam .barra{position:absolute;left:-1px;right:-1px;bottom:100%;border:1px solid #6a6a6a}
-.e-hud .chat{right:28px;bottom:40px;width:430px;height:340px}
-.e-hud .lista{font-size:23px;line-height:1.32;gap:7px}.e-hud .lista b{color:var(--ambar);font-weight:700}.e-hud .lista span{color:#fff}.e-hud .lista .mod b{color:var(--verde)}
-.e-hud .status{left:464px;bottom:40px;display:flex;flex-direction:column;gap:10px}
-.e-hud .num{gap:10px;text-shadow:0 2px 3px #000,0 0 4px #000}
-.e-hud .num img{width:52px;height:52px}
-.e-hud .num .v{font-size:36px;font-weight:900;color:#fff;line-height:1}.e-hud .num .r{font-size:21px;font-weight:600}
-.e-hud .humor{flex-wrap:wrap;column-gap:10px;row-gap:0;width:200px}.e-hud .humor .v{font-size:24px;flex:1}.e-hud .humor .r{display:none}
+.e-hud .cam{box-shadow:0 0 0 1px rgba(255,255,255,.22)}
+.e-hud .cam .barra{position:absolute;left:8px;top:8px;height:28px;padding:0 12px 0 10px;font-size:13px;color:#fff;background:rgba(9,10,11,.64);border:0;border-radius:4px}
+.e-hud .cam .barra::after{display:none}
+.e-hud .chat{right:28px;bottom:28px;width:470px;height:404px}
+.e-hud .lista{font-size:28px;line-height:1.28;gap:8px}.e-hud .lista b{color:var(--ambar);font-weight:700}.e-hud .lista span{color:#fff}.e-hud .lista .mod b{color:var(--verde)}
+.e-hud .status{left:492px;bottom:28px;width:236px;display:flex;flex-direction:column;padding:4px 16px;background:rgba(9,10,11,.64);border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.e-hud .num{gap:14px;height:72px}.e-hud .num+.num{border-top:1px solid rgba(255,255,255,.1)}
+.e-hud .num img{width:44px;height:44px;object-fit:contain}
+.e-hud .num .v{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;color:#fff;line-height:1}.e-hud .num .r{font-size:14px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(232,220,196,.72)}
+.e-hud .humor .v{font-size:28px}.e-hud .humor .r{display:none}
 .e-hud .objetivo{display:none}
-.e-hud .dica{left:28px;bottom:328px;width:416px}.e-hud .dica .corpo{font-size:22px;line-height:1.32;color:#fff}
-.e-hud.c-semcam .status{left:28px}.e-hud.c-semcam .dica{bottom:252px}
-.e-hud .enquete{right:28px;bottom:396px;width:430px}.e-hud .enquete .barra{height:auto;min-height:34px;padding:5px 10px;background:#262626}.e-hud .enquete .barra::after{display:none}
-.e-hud .alerta{background:rgba(8,8,8,.88)}.e-hud .alerta span{color:var(--ambar)}
+.e-hud .dica{left:28px;bottom:296px;width:448px}.e-hud .dica .corpo{font-size:26px;line-height:1.28;color:#fff}
+.e-hud.c-semcam .status{left:28px}.e-hud.c-semcam .dica{bottom:268px}
+.e-hud .enquete{right:28px;bottom:448px;width:470px}.e-hud .enquete .barra{height:auto;min-height:40px;padding:8px 14px;font-size:20px;letter-spacing:0;text-transform:none;color:#fff}.e-hud .enquete .barra::after{display:none}
+.e-hud .enquete .op{border-radius:4px;background:rgba(255,255,255,.08)}
+.e-hud .alerta{background:rgba(9,10,11,.86);border-bottom:3px solid var(--claro)}.e-hud .alerta span{color:var(--ambar)}
 .e-hud .moldura{background:url(arte/leitor.jpg) center/cover;filter:brightness(.42)}
-.e-hud.c-conversa .chat{top:136px;bottom:auto;right:72px;width:468px;height:732px}.e-hud.c-conversa .lista{font-size:28px}
-.e-hud.c-conversa .logo{right:72px;bottom:34px;width:420px}
-.e-hud.c-conversa .status{left:72px;bottom:52px;flex-direction:row;gap:36px;align-items:center}
+.e-hud.c-conversa .chat{top:170px;bottom:auto;right:72px;width:468px;height:698px}.e-hud.c-conversa .lista{font-size:28px}
+.e-hud.c-conversa .logo{right:72px;bottom:44px;width:380px}
+.e-hud.c-conversa .status{left:72px;bottom:52px;width:auto;flex-direction:row;padding:6px 24px}
+.e-hud.c-conversa .num{height:64px}.e-hud.c-conversa .num+.num{border-top:0;border-left:1px solid rgba(255,255,255,.1);margin-left:22px;padding-left:22px}
 .e-hud.c-conversa .dica{left:auto;right:612px;bottom:44px;width:560px}
-.e-hud.c-conversa .objetivo{display:flex;left:72px;top:58px;font-size:32px;gap:12px}.e-hud.c-conversa .enquete{right:72px;bottom:240px;width:468px}
+.e-hud.c-conversa .objetivo{display:flex;align-items:center;gap:18px;left:72px;top:70px;height:64px;padding:0 24px;font-size:30px;color:#fff;background:rgba(9,10,11,.64);border-radius:6px;border-left:3px solid var(--claro)}
+.e-hud.c-conversa .objetivo .r{font-size:16px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ambar)}
+.e-hud.c-conversa .enquete{right:72px;bottom:240px;width:468px}
 .e-hud.espera .titulo{padding:36px 44px;gap:8px}
-.e-hud .sobre{font-size:32px;font-weight:600;color:var(--osso)}
-.e-hud .grande{font-weight:900;font-size:120px;line-height:1.05;letter-spacing:-.03em;color:#fff}
-.e-hud .relogio{font-weight:900;font-size:220px;line-height:1;letter-spacing:-.04em;color:#fff}.e-hud .relogio.texto{font-size:150px}
-.e-hud .linha{font-size:32px;color:#fff}.e-hud .chamada{margin-top:14px;font-size:30px;font-weight:700;color:var(--ambar)}
-.e-hud.c-volto .relogio{font-size:120px;color:var(--ambar)}.e-hud .dicona{font-size:38px;line-height:1.35;color:#fff}
+.e-hud .sobre{font-size:28px;font-weight:600;color:var(--osso)}
+.e-hud .grande{font-weight:800;font-size:112px;line-height:1.05;letter-spacing:-.03em;color:#fff}
+.e-hud .relogio{font-weight:800;font-size:210px;line-height:1;letter-spacing:-.04em;color:#fff}.e-hud .relogio.texto{font-size:150px}
+.e-hud .linha{font-size:30px;color:#fff;margin-top:6px;padding-top:18px;border-top:1px solid rgba(255,255,255,.14)}.e-hud .linha .r{color:rgba(232,220,196,.72)}
+.e-hud .chamada{margin-top:8px;font-size:28px;font-weight:700;color:var(--ambar)}
+.e-hud.c-volto .relogio{font-size:120px;color:var(--ambar)}.e-hud .dicona{font-size:36px;line-height:1.35;color:#fff;padding-top:14px;border-top:1px solid rgba(255,255,255,.14)}
 
 /* ==================== 2. MANUAL: o livro aberto na mesa ==================== */
 .e-manual .moldura{background:#8a0f1f;background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.09) 0 2px,transparent 2px 4px),repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 2px,transparent 2px 4px)}
@@ -208,8 +215,12 @@ ul{list-style:none}
 .vertical .logo{left:260px;top:96px;width:560px;right:auto;bottom:auto}.c-vertical .logo{left:300px;top:52px;width:480px}
 .c-vertical .status{left:40px;top:1552px;bottom:auto;right:auto;width:880px;flex-direction:row;gap:14px;align-items:stretch}
 .c-vertical .num{flex:1;width:auto;height:118px}.c-vertical .humor{flex:1.6;width:auto}
-.e-hud.c-vertical .num{background:rgba(8,8,8,.8);border:1px solid #6a6a6a;padding:0 18px;justify-content:center}.e-hud.c-vertical .humor{flex-wrap:nowrap}
-.e-hud.c-vertical .cam .barra{display:none}.e-hud .borda-jogo{outline:1px solid #6a6a6a}
+.e-hud.c-vertical .logo{left:350px;top:40px;width:380px}
+.e-hud.c-vertical .status{left:40px;top:170px;width:1000px;gap:0;padding:0 16px}.e-hud.c-vertical .num{justify-content:center;height:96px}
+.e-hud.c-vertical .num .v{font-size:52px}.e-hud.c-vertical .num .r{font-size:20px}.e-hud.c-vertical .humor .v{flex:none;font-size:36px}.e-hud.c-vertical .num img{width:52px;height:52px}
+.e-hud.c-vertical .enquete{left:240px;right:auto;bottom:270px;width:600px}
+.e-hud.c-vertical .num+.num{border-top:0;border-left:1px solid rgba(255,255,255,.1)}
+.e-hud.c-vertical .cam .barra{display:none}.e-hud .borda-jogo{box-shadow:0 0 0 1px rgba(255,255,255,.22)}
 .e-manual.c-vertical .num{flex-direction:row;gap:12px}.e-manual.c-vertical .num .v{font-size:56px;height:auto}.e-manual.c-vertical .humor{display:none}
 .e-manual.c-vertical .clipe{display:none}
 .e-barricada.c-vertical .num{justify-content:center}.e-barricada.c-vertical .num .v{font-size:60px}.e-barricada.c-vertical .num .r{font-size:32px}.e-barricada.c-vertical .tabua{width:600px;height:80px;left:200px}

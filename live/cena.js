@@ -5,7 +5,7 @@
   let estilo = Q.get('estilo') || CFG.estilo; if (!window.GEO[estilo] || estilo === 'vertical') estilo = 'misto';
   const cheia = ['hud', 'misto'].includes(estilo), papel = ['manual', 'misto'].includes(estilo);   // jogo em tela cheia; peças de papel. O misto herda o CSS do manual
   const vert = cena.startsWith('vertical'), W = vert ? 1080 : 1920, H = vert ? 1920 : 1080;
-  const geo = cena === 'vertical' ? window.GEO.vertical : window.GEO[estilo][cena] || {};
+  const geo = cena === 'vertical' ? window.GEO[estilo].vertical || window.GEO.vertical : window.GEO[estilo][cena] || {};
   const espera = ['embreve', 'volto', 'fim', 'verticalespera'].includes(cena);
   const fundo = { embreve: 'mata', volto: 'leitor', fim: 'mata', verticalespera: 'matav' }[cena];
   const FOGO = { mata: [690, 380, 280, 420], leitor: [980, 300, 400, 780], matav: [350, 980, 270, 540] };
