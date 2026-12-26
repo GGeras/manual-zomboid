@@ -1,0 +1,2117 @@
+{
+ "_ajuda": "Gerado de roteiros/ep72-bolsa-na-mochila.md por ferramentas/decupagem.py 72; o bloco ```tomada de cada ficha manda, a tabela completa o que ele não traz; à mão no json só o que o bloco não diz (o gerador não apaga). Lido pelo kit (tomada.js) e pelo ferramentas/conferir_roteiro.py (portão).",
+ "estacao": "verão",
+ "tomadas": [
+  {
+   "T": 0,
+   "titulo": "gancho · a bolsa entrando na mochila",
+   "fala": "Não guarde uma bolsa cheia dentro da mochila. Olhe o espaço sumir.",
+   "lugar": "cenario.casaDentro:mesa da cozinha (7,5; 4)",
+   "hora": [
+    10.0,
+    10.04
+   ],
+   "luz": "10 h 00 → 10 h 02; interior; verão; sol pela janela sobre a mesa; abajur apagado",
+   "acoes": [
+    {
+     "acao": "animacao.s_lootmid",
+     "alvo": "objeto.bag_alice@7.5,4",
+     "de": 0,
+     "larga": {
+      "item": "objeto.bag_duffel",
+      "mao": "R",
+      "onde": "dentro da Mochila Militar, que estufa"
+     }
+    },
+    {
+     "acao": "animacao.s_emoteno",
+     "alvo": "camera",
+     "palavra": "Olhe"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.bag_duffel",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "objeto.bag_duffel",
+    "objeto.bag_alice"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto: abre nas duas bolsas, mãos e rosto; o problema grande no 1º quadro"
+   },
+   "objetos": [
+    {
+     "id": "objeto.bag_alice",
+     "onde": "tampo da mesa da cozinha, aberta; recebe a bolsa e estufa"
+    },
+    {
+     "id": "objeto.bag_duffel",
+     "onde": "da mão direita para dentro da mochila",
+     "dentro": "objeto.bag_alice"
+    },
+    {
+     "id": "objeto.tincanempty",
+     "onde": "tampo da mesa da cozinha, latas na boca da bolsa"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "bolsa cheia",
+     "numeros": [],
+     "nivel": "A"
+    },
+    {
+     "palavra": "espaço",
+     "numeros": [],
+     "nivel": "C"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "itens_e_comida_pz_putinbag_wav",
+     "causa": "a bolsa sendo empurrada na mochila"
+    },
+    {
+     "id": "ambiente_e_clima_ambientoutsidedaybirds_ogg",
+     "causa": "manhã do lado de fora da janela"
+    }
+   ],
+   "entra_de": "inicio",
+   "fato": {
+    "ids": [
+     "moc-dentro"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "",
+    "motivo": "sem abertura; voz até 0,4 s"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "luminaria",
+     "acesa": false,
+     "apagada": "dia, sol pela janela"
+    }
+   ],
+   "notas": {
+    "titulo": "ONDE ACHAR",
+    "palavra": "mochila",
+    "itens": [
+     {
+      "icone": "Item_AliceBag",
+      "rotulo": "LOJA DE CAMPING",
+      "valor": "MOCHILA MILITAR",
+      "fato": "moc-onde"
+     },
+     {
+      "icone": "Item_Duffelbag",
+      "rotulo": "LOJA DE CAMPING",
+      "valor": "BOLSA DE VIAGEM",
+      "fato": "moc-onde"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "bolsa cheia",
+      "onde": "animacao",
+      "ve": "a bolsa gorda entra na mochila"
+     },
+     {
+      "palavra": "espaço",
+      "onde": "modal",
+      "ve": "E O ESPAÇO?"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 1,
+   "titulo": "fácil · mochila nas costas, bolsa na mesa",
+   "fala": "Você já usa uma Mochila Militar nas costas e achou uma Bolsa de Viagem.",
+   "lugar": "cenario.casaDentro:mesa da cozinha (7,5; 4)",
+   "hora": [
+    10.06,
+    10.1
+   ],
+   "luz": "10 h 04 → 10 h 06; interior; verão; sol pela janela sobre a mesa; abajur apagado",
+   "acoes": [
+    {
+     "acao": "Loot",
+     "alvo": "objeto.bag_duffel@7.9,4",
+     "de": 0
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S",
+    "objeto.bag_alice",
+    "objeto.bag_duffel"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "medio: corpo inteiro, de lado quando veste"
+   },
+   "objetos": [
+    {
+     "id": "objeto.bag_alice",
+     "onde": "nas costas"
+    },
+    {
+     "id": "objeto.bag_duffel",
+     "onde": "tampo da mesa da cozinha, fechada, à direita"
+    },
+    {
+     "id": "objeto.tincanempty",
+     "onde": "tampo da mesa da cozinha, latas"
+    },
+    {
+     "id": "objeto.toybear",
+     "onde": "cadeira ao lado, sentado"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Mochila Militar",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "Bolsa de Viagem",
+     "numeros": [],
+     "nivel": "C"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "itens_e_comida_pz_openbag_wav",
+     "causa": "a bolsa sendo aberta"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": []
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "volta ao momento em que achou a bolsa, com a mochila já nas costas"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "luminaria",
+     "acesa": false,
+     "apagada": "dia, sol pela janela"
+    }
+   ],
+   "notas": {
+    "titulo": "MOCHILA MILITAR",
+    "palavra": "Mochila",
+    "itens": [
+     {
+      "icone": "Item_AliceBag",
+      "rotulo": "VAZIA PESA",
+      "valor": "2",
+      "fato": "moc-tabela"
+     },
+     {
+      "icone": "",
+      "rotulo": "NA CORRIDA",
+      "valor": "×0,94",
+      "fato": "moc-tabela"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "Mochila Militar",
+      "onde": "cena",
+      "ve": "a mochila nas costas",
+      "id": "objeto.bag_alice"
+     },
+     {
+      "palavra": "Bolsa de Viagem",
+      "onde": "animacao",
+      "ve": "ele abre a bolsa na mesa"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 2,
+   "titulo": "fácil · o limite de vinte e oito",
+   "fala": "Cada mochila tem um limite de peso. O da Militar é vinte e oito.",
+   "lugar": "cenario.casaDentro:ponta oeste da mesa (6,6; 4,6)",
+   "hora": [
+    10.12,
+    10.16
+   ],
+   "luz": "10 h 07 → 10 h 10; interior; verão; sol pela janela sobre a mesa; abajur apagado",
+   "acoes": [
+    {
+     "acao": "animacao.s_walk",
+     "alvo": "mesa@6.6,4.6",
+     "de": 0
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S",
+    "objeto.bag_alice"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "segue",
+    "excecao": null,
+    "texto": "segue: acompanha os dois passos e para com ele e a mesa"
+   },
+   "objetos": [
+    {
+     "id": "objeto.bag_alice",
+     "onde": "nas costas"
+    },
+    {
+     "id": "objeto.bag_duffel",
+     "onde": "tampo da mesa da cozinha"
+    },
+    {
+     "id": "objeto.waterbottlefull",
+     "onde": "tampo da mesa da cozinha, garrafa em pé*"
+    },
+    {
+     "id": "zumbi.05",
+     "onde": "fora, passa na janela*"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "limite de peso",
+     "numeros": [],
+     "nivel": "C"
+    },
+    {
+     "palavra": "vinte e oito",
+     "numeros": [
+      "28"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "jogo:FootstepsWood",
+     "causa": "passo no piso de madeira"
+    }
+   ],
+   "entra_de": "mistura",
+   "fato": {
+    "ids": [
+     "moc-tabela"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "mesma pose, começa a andar"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "luminaria",
+     "acesa": false,
+     "apagada": "dia, sol pela janela"
+    }
+   ],
+   "notas": {
+    "titulo": "MOCHILA MILITAR",
+    "palavra": "mochila",
+    "itens": [
+     {
+      "icone": "Item_AliceBag",
+      "rotulo": "ALIVIA",
+      "valor": "85%",
+      "fato": "moc-tabela"
+     },
+     {
+      "icone": "",
+      "rotulo": "VAZIA E VESTIDA",
+      "valor": "SENTE 0,6",
+      "fato": "moc-exemplo-dentro"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "numero",
+    "partes": [
+     {
+      "palavra": "limite de peso",
+      "onde": "cena",
+      "ve": "a mochila de perfil nas costas",
+      "id": "objeto.bag_alice"
+     },
+     {
+      "palavra": "vinte e oito",
+      "onde": "modal",
+      "ve": "contador até 28"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 3,
+   "titulo": "fácil · o que tem na bolsa",
+   "fala": "A Bolsa de Viagem está cheia, dezoito em itens. Sozinha, pesa um.",
+   "lugar": "cenario.casaDentro:mesa da cozinha (7,5; 4)",
+   "hora": [
+    10.18,
+    10.22
+   ],
+   "luz": "10 h 11 → 10 h 13; interior; verão; sol pela janela sobre a mesa; abajur apagado",
+   "acoes": [
+    {
+     "acao": "TransferItemOnSelf",
+     "alvo": "objeto.bag_duffel@7.9,4",
+     "de": 0
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S",
+    "objeto.bag_duffel"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "alto",
+    "excecao": null,
+    "texto": "alto: de cima, o tampo e as bolsas inteiras"
+   },
+   "objetos": [
+    {
+     "id": "objeto.bag_duffel",
+     "onde": "tampo da mesa da cozinha, aberta, cheia até a boca"
+    },
+    {
+     "id": "objeto.tincanempty",
+     "onde": "tampo da mesa da cozinha, latas até a boca da bolsa"
+    },
+    {
+     "id": "objeto.waterbottlefull",
+     "onde": "tampo da mesa da cozinha, garrafa*"
+    },
+    {
+     "id": "objeto.bag_alice",
+     "onde": "nas costas"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "dezoito",
+     "numeros": [
+      "18"
+     ],
+     "nivel": "B"
+    },
+    {
+     "palavra": "um",
+     "numeros": [
+      "1"
+     ],
+     "nivel": "C"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "itens_e_comida_pz_openbag_wav",
+     "causa": "a bolsa sendo aberta"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "moc-exemplo-dentro"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "parou ao lado da bolsa: fecha nela"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "luminaria",
+     "acesa": false,
+     "apagada": "dia, sol pela janela"
+    }
+   ],
+   "notas": {
+    "titulo": "BOLSA DE VIAGEM",
+    "palavra": "cheia",
+    "itens": [
+     {
+      "icone": "Item_Duffelbag",
+      "rotulo": "ALIVIA",
+      "valor": "65%",
+      "fato": "moc-tabela"
+     },
+     {
+      "icone": "",
+      "rotulo": "NA CORRIDA",
+      "valor": "×0,95",
+      "fato": "moc-tabela"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "Bolsa de Viagem",
+      "onde": "cena",
+      "ve": "a bolsa cheia até a boca",
+      "id": "objeto.bag_duffel"
+     },
+     {
+      "palavra": "dezoito",
+      "onde": "animacao",
+      "ve": "ele levanta uma lata de dentro"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 4,
+   "titulo": "médio · na mão, ela alivia",
+   "fala": "Ela também alivia o peso dos itens, na mão ou vestida.",
+   "lugar": "cenario.casaDentro:ponta oeste da mesa (6,6; 4,6)",
+   "hora": [
+    10.24,
+    10.28
+   ],
+   "luz": "10 h 14 → 10 h 17; interior; verão; sol pela janela sobre a mesa; abajur apagado",
+   "acoes": [
+    {
+     "acao": "animacao.s_walk",
+     "alvo": "mesa@8.6,5.2",
+     "de": 0,
+     "pega": {
+      "item": "objeto.bag_duffel",
+      "mao": "R"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S",
+    "objeto.bag_duffel"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "sobe",
+    "excecao": null,
+    "texto": "sobe: começa na alça e sobe até o corpo inteiro"
+   },
+   "objetos": [
+    {
+     "id": "objeto.bag_duffel",
+     "onde": "do tampo para a mão direita"
+    },
+    {
+     "id": "objeto.bag_alice",
+     "onde": "nas costas"
+    },
+    {
+     "id": "objeto.tincanempty",
+     "onde": "tampo da mesa da cozinha"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "alivia",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "na mão",
+     "numeros": [],
+     "nivel": "C"
+    },
+    {
+     "palavra": "vestida",
+     "numeros": [],
+     "nivel": "C"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "jogo:FootstepsWood",
+     "causa": "passo no piso de madeira"
+    }
+   ],
+   "entra_de": "mistura",
+   "fato": {
+    "ids": [
+     "moc-peso-equipada"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "a mão que devolveu a lata pega a alça"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "luminaria",
+     "acesa": false,
+     "apagada": "dia, sol pela janela"
+    }
+   ],
+   "notas": {
+    "titulo": "QUANDO ALIVIA",
+    "palavra": "alivia",
+    "itens": [
+     {
+      "icone": "",
+      "rotulo": "NO INVENTÁRIO",
+      "valor": "NÃO ALIVIA",
+      "fato": "carga-equipada"
+     },
+     {
+      "icone": "Item_Duffelbag",
+      "rotulo": "A BOLSA EM SI",
+      "valor": "PESA 30% DELA",
+      "fato": "moc-peso-equipada"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "alivia",
+      "onde": "cena",
+      "ve": "a bolsa erguida pela alça",
+      "id": "objeto.bag_duffel"
+     },
+     {
+      "palavra": "na mão",
+      "onde": "animacao",
+      "ve": "anda com ela na mão"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 5,
+   "titulo": "médio · e guardada?",
+   "fala": "Então, quanto ela ocupa dentro da mochila?",
+   "lugar": "cenario.casaDentro:mesa da cozinha (7,5; 4)",
+   "hora": [
+    10.3,
+    10.34
+   ],
+   "luz": "10 h 18 → 10 h 20; interior; verão; sol pela janela sobre a mesa; abajur apagado",
+   "acoes": [
+    {
+     "acao": "Loot",
+     "alvo": "mesa@7.9,4",
+     "de": 0,
+     "larga": {
+      "item": "objeto.bag_duffel",
+      "mao": "R",
+      "onde": "tampo, à direita"
+     }
+    },
+    {
+     "acao": "UnequipItem",
+     "alvo": "objeto.bag_alice",
+     "palavra": "dentro",
+     "pega": {
+      "item": "objeto.bag_alice",
+      "mao": "R"
+     },
+     "larga": {
+      "item": "objeto.bag_alice",
+      "mao": "R",
+      "onde": "tampo, aberta, boca para a câmera"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.bag_duffel",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "objeto.bag_duffel",
+    "objeto.bag_alice"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "alto-desce",
+    "excecao": null,
+    "texto": "alto-desce: mostra as duas lado a lado no tampo"
+   },
+   "objetos": [
+    {
+     "id": "objeto.bag_duffel",
+     "onde": "mão direita; volta para o tampo"
+    },
+    {
+     "id": "objeto.bag_alice",
+     "onde": "das costas para o tampo"
+    },
+    {
+     "id": "objeto.tincanempty",
+     "onde": "tampo da mesa da cozinha"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "dentro",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "mochila",
+     "numeros": [],
+     "nivel": "C"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "itens_e_comida_pz_openbag_wav",
+     "causa": "a mochila sendo aberta na mesa"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": []
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "voltou à mesa para comparar as duas"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "luminaria",
+     "acesa": false,
+     "apagada": "dia, sol pela janela"
+    }
+   ],
+   "notas": {
+    "titulo": "LENTIDÃO DA MILITAR",
+    "palavra": "dentro",
+    "itens": [
+     {
+      "icone": "Item_AliceBag",
+      "rotulo": "VAZIA",
+      "valor": "−0,06",
+      "fato": "moc-lentidao"
+     },
+     {
+      "icone": "",
+      "rotulo": "CHEIA",
+      "valor": "−0,09",
+      "fato": "moc-lentidao"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "ocupa",
+      "onde": "cena",
+      "ve": "a bolsa cheia ao lado da mochila vazia",
+      "id": "objeto.bag_duffel"
+     },
+     {
+      "palavra": "mochila",
+      "onde": "animacao",
+      "ve": "ele pousa a mochila aberta"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 6,
+   "titulo": "extra · dezenove dos vinte e oito",
+   "fala": "Guardada, o alívio dela não vale: ela ocupa dezenove dos vinte e oito. Ela não aumenta nem um de espaço.",
+   "lugar": "cenario.casaDentro:mesa da cozinha (7,5; 4)",
+   "hora": [
+    10.36,
+    10.4
+   ],
+   "luz": "10 h 22 → 10 h 24; interior; verão; sol pela janela sobre a mesa; abajur apagado",
+   "acoes": [
+    {
+     "acao": "Lua:ISInventoryTransferAction",
+     "alvo": "objeto.bag_alice@7.5,4",
+     "de": 0,
+     "pega": {
+      "item": "objeto.bag_duffel",
+      "mao": "R"
+     },
+     "larga": {
+      "item": "objeto.bag_duffel",
+      "mao": "R",
+      "onde": "dentro da Mochila Militar, que estufa"
+     }
+    },
+    {
+     "acao": "animacao.s_emoteno",
+     "alvo": "camera",
+     "palavra": "não aumenta"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S",
+    "objeto.bag_duffel",
+    "objeto.bag_alice"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto: na boca da mochila; o mesmo enquadramento da T0"
+   },
+   "objetos": [
+    {
+     "id": "objeto.bag_alice",
+     "onde": "tampo da mesa da cozinha, aberta; estufa",
+     "estado": "cheia"
+    },
+    {
+     "id": "objeto.bag_duffel",
+     "onde": "entra inteira na mochila",
+     "dentro": "objeto.bag_alice"
+    },
+    {
+     "id": "objeto.tincanempty",
+     "onde": "tampo da mesa da cozinha, latas paradas no tampo"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "dezenove",
+     "numeros": [
+      "19"
+     ],
+     "nivel": "A"
+    },
+    {
+     "palavra": "vinte e oito",
+     "numeros": [
+      "28"
+     ],
+     "nivel": "C"
+    },
+    {
+     "palavra": "não aumenta",
+     "numeros": [],
+     "nivel": "C"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "itens_e_comida_pz_putinbag_wav",
+     "causa": "a bolsa entrando na mochila"
+    }
+   ],
+   "entra_de": "mistura",
+   "fato": {
+    "ids": [
+     "moc-dentro"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "as mãos saem da mochila pousada e vão à bolsa"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "luminaria",
+     "acesa": false,
+     "apagada": "dia, sol pela janela"
+    }
+   ],
+   "notas": {
+    "titulo": "NA MOCHILA",
+    "palavra": "Guardada",
+    "itens": [
+     {
+      "icone": "",
+      "rotulo": "SOBRAM",
+      "valor": "9 DE PESO",
+      "fato": "moc-exemplo-dentro"
+     },
+     {
+      "icone": "Item_Duffelbag",
+      "rotulo": "OCUPA",
+      "valor": "BOLSA + ITENS",
+      "fato": "moc-dentro"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "numero",
+    "partes": [
+     {
+      "palavra": "dezenove",
+      "onde": "animacao",
+      "ve": "a bolsa enche a mochila"
+     },
+     {
+      "palavra": "não aumenta",
+      "onde": "modal",
+      "ve": "ESPAÇO A MAIS: NENHUM"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 7,
+   "titulo": "convite · o próximo",
+   "fala": "Segue o Manual: no próximo, o ícone que corta a força do golpe.",
+   "lugar": "cenario.casaDentro:mesa da cozinha (7,5; 4)",
+   "hora": [
+    10.42,
+    10.46
+   ],
+   "luz": "10 h 25 → 10 h 28; interior; verão; sol pela janela sobre a mesa; abajur apagado",
+   "acoes": [
+    {
+     "acao": "animacao.s_thumbsup",
+     "alvo": "camera",
+     "palavra": "Segue"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S",
+    "objeto.bag_alice"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "medio: personagem e mesa, plano de conversa"
+   },
+   "objetos": [
+    {
+     "id": "objeto.bag_alice",
+     "onde": "tampo da mesa da cozinha, estufada"
+    },
+    {
+     "id": "objeto.tincanempty",
+     "onde": "tampo da mesa da cozinha, latas"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "próximo",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "ambiente_e_clima_ambientoutsidedaybirds_ogg",
+     "causa": "manhã do lado de fora da janela"
+    }
+   ],
+   "entra_de": "mistura",
+   "fato": {
+    "ids": []
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "levanta da mesa"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "luminaria",
+     "acesa": false,
+     "apagada": "dia, sol pela janela"
+    }
+   ],
+   "notas": {
+    "titulo": "VALE SABER",
+    "palavra": "Segue",
+    "itens": [
+     {
+      "icone": "Item_Duffelbag",
+      "rotulo": "VAZIA, DENTRO",
+      "valor": "OCUPA SÓ 1",
+      "fato": "moc-dentro"
+     },
+     {
+      "icone": "Item_AliceBag",
+      "rotulo": "CHEIA E VESTIDA",
+      "valor": "PESA 4,8",
+      "fato": "moc-cheia"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "Manual",
+      "onde": "animacao",
+      "ve": "polegar para cima"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 8,
+   "titulo": "solução · bolsa na mão",
+   "fala": "Tire a Bolsa de Viagem de dentro da mochila e segure na mão.",
+   "lugar": "cenario.casaDentro:mesa da cozinha (7,5; 4)",
+   "hora": [
+    10.48,
+    10.52
+   ],
+   "luz": "10 h 29 → 10 h 31; interior; verão; sol pela janela sobre a mesa; abajur apagado",
+   "acoes": [
+    {
+     "acao": "Lua:ISInventoryTransferAction",
+     "alvo": "objeto.bag_alice@7.5,4",
+     "de": 0,
+     "pega": {
+      "item": "objeto.bag_duffel",
+      "mao": "R"
+     },
+     "larga": {
+      "item": "objeto.bag_duffel",
+      "mao": "R",
+      "onde": "tampo, ao lado da mochila"
+     }
+    },
+    {
+     "acao": "Lua:ISWearClothing",
+     "alvo": "objeto.bag_alice",
+     "palavra": "mochila",
+     "pega": {
+      "item": "objeto.bag_alice",
+      "mao": "R"
+     },
+     "larga": {
+      "item": "objeto.bag_alice",
+      "mao": "R",
+      "onde": "nas costas (vestida)"
+     }
+    },
+    {
+     "acao": "Lua:ISEquipWeaponAction",
+     "alvo": "objeto.bag_duffel",
+     "palavra": "segure",
+     "pega": {
+      "item": "objeto.bag_duffel",
+      "mao": "R"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S",
+    "objeto.bag_duffel",
+    "objeto.bag_alice"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "alto",
+    "excecao": null,
+    "texto": "alto: de cima da mesa, as duas bolsas visíveis no corpo"
+   },
+   "objetos": [
+    {
+     "id": "objeto.bag_alice",
+     "onde": "do tampo, com a bolsa dentro, para as costas"
+    },
+    {
+     "id": "objeto.bag_duffel",
+     "onde": "de dentro da mochila para o tampo e para a mão direita"
+    },
+    {
+     "id": "objeto.tincanempty",
+     "onde": "tampo da mesa da cozinha, latas"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Tire",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "dentro",
+     "numeros": [],
+     "nivel": "C"
+    },
+    {
+     "palavra": "na mão",
+     "numeros": [],
+     "nivel": "C"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "itens_e_comida_pz_openbag_wav",
+     "causa": "a alça da mochila"
+    }
+   ],
+   "entra_de": "mistura",
+   "fato": {
+    "ids": [
+     "moc-espacos"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "da negação volta a mão à boca da mochila"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "luminaria",
+     "acesa": false,
+     "apagada": "dia, sol pela janela"
+    }
+   ],
+   "notas": {
+    "titulo": "NA MÃO",
+    "palavra": "mochila",
+    "itens": [
+     {
+      "icone": "Item_Duffelbag",
+      "rotulo": "QUALQUER MÃO",
+      "valor": "ALIVIA",
+      "fato": "moc-peso-equipada"
+     },
+     {
+      "icone": "",
+      "rotulo": "A BOLSA VAZIA",
+      "valor": "SENTE 0,3",
+      "fato": "moc-peso-equipada"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "passo",
+    "partes": [
+     {
+      "palavra": "Tire",
+      "onde": "animacao",
+      "ve": "tira a bolsa de dentro da mochila"
+     },
+     {
+      "palavra": "segure",
+      "onde": "cena",
+      "ve": "a bolsa na mão",
+      "id": "objeto.bag_duffel"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 9,
+   "titulo": "solução · os vinte e oito livres",
+   "fala": "Os vinte e oito da mochila ficam livres.",
+   "lugar": "cenario.casaDentro:janela da sala (3; 1,5)",
+   "hora": [
+    10.54,
+    10.58
+   ],
+   "luz": "10 h 32 → 10 h 35; interior; verão; sol pela janela sobre a mesa; abajur apagado",
+   "acoes": [
+    {
+     "acao": "animacao.s_walk",
+     "alvo": "janela@3,1.5",
+     "de": 0
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.bag_duffel",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "objeto.bag_duffel",
+    "objeto.bag_alice"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto: na lata, na mochila e no rosto"
+   },
+   "objetos": [
+    {
+     "id": "objeto.bag_alice",
+     "onde": "nas costas, vazia"
+    },
+    {
+     "id": "objeto.bag_duffel",
+     "onde": "mão direita"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "vinte e oito",
+     "numeros": [
+      "28"
+     ],
+     "nivel": "B"
+    },
+    {
+     "palavra": "livres",
+     "numeros": [],
+     "nivel": "C"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "jogo:FootstepsWood",
+     "causa": "passo no piso de madeira"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "moc-tabela"
+    ]
+   },
+   "derivados": [
+    {
+     "numero": "0",
+     "motivo": "mochila vazia: moc-exemplo-dentro"
+    }
+   ],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "foi até a luz da janela"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "luminaria",
+     "acesa": false,
+     "apagada": "dia, sol pela janela"
+    }
+   ],
+   "notas": {
+    "titulo": "AS DUAS JUNTAS",
+    "palavra": "mochila",
+    "itens": [
+     {
+      "icone": "Item_Duffelbag",
+      "rotulo": "ESPAÇO TOTAL",
+      "valor": "46",
+      "fato": "moc-exemplo-dentro"
+     },
+     {
+      "icone": "Item_AliceBag",
+      "rotulo": "UMA NA OUTRA",
+      "valor": "SÓ 28",
+      "fato": "moc-dentro"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "vinte e oito",
+      "onde": "modal",
+      "ve": "OCUPADO: 0 DE 28"
+     },
+     {
+      "palavra": "livres",
+      "onde": "cena",
+      "ve": "a mochila vazia nas costas",
+      "id": "objeto.bag_alice"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 10,
+   "titulo": "solução · o preço da mão",
+   "fala": "Só que você sente mais peso. Guardada, você sentia três vírgula quarenta e cinco. Na mão, sente sete vírgula dois.",
+   "lugar": "cenario.casaDentro:janela da sala (3; 1,5)",
+   "hora": [
+    10.6,
+    10.64
+   ],
+   "luz": "10 h 36 → 10 h 38; interior; verão; sol pela janela sobre a mesa; abajur apagado",
+   "acoes": [
+    {
+     "acao": "animacao.s_emotewipebrow",
+     "alvo": "camera",
+     "palavra": "peso"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.bag_duffel",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "objeto.bag_duffel",
+    "objeto.bag_alice"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "medio: corpo inteiro, os dois pesos lado a lado embaixo"
+   },
+   "objetos": [
+    {
+     "id": "objeto.bag_duffel",
+     "onde": "mão direita, puxando o ombro para baixo"
+    },
+    {
+     "id": "objeto.bag_alice",
+     "onde": "nas costas"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "três",
+     "numeros": [
+      "3.45"
+     ],
+     "nivel": "B"
+    },
+    {
+     "palavra": "sete",
+     "numeros": [
+      "7.2"
+     ],
+     "nivel": "C"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "ambiente_e_clima_ambientoutsidedaybirds_ogg",
+     "causa": "manhã do lado de fora da janela"
+    }
+   ],
+   "entra_de": "mistura",
+   "fato": {
+    "ids": [
+     "moc-exemplo-dentro"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "mesma pose, o peso aparece no ombro"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "luminaria",
+     "acesa": false,
+     "apagada": "dia, sol pela janela"
+    }
+   ],
+   "notas": {
+    "titulo": "A BOLSA SOZINHA",
+    "palavra": "peso",
+    "itens": [
+     {
+      "icone": "Item_Duffelbag",
+      "rotulo": "NA MÃO",
+      "valor": "PESA 6,6",
+      "fato": "moc-exemplo-dentro"
+     },
+     {
+      "icone": "Item_AliceBag",
+      "rotulo": "O RESTO",
+      "valor": "É A MOCHILA",
+      "fato": "moc-exemplo-dentro"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "antes-depois",
+    "partes": [
+     {
+      "palavra": "peso",
+      "onde": "animacao",
+      "ve": "o ombro desce com a bolsa na mão"
+     },
+     {
+      "palavra": "sete",
+      "onde": "modal",
+      "ve": "NA MÃO: 7,2"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 11,
+   "titulo": "solução · mais lento",
+   "fala": "E bolsa na mão deixa você mais lento, mais ainda quando cheia.",
+   "lugar": "cenario.casaDentro:porta (1; 6)",
+   "hora": [
+    10.66,
+    10.7
+   ],
+   "luz": "10 h 40 → 10 h 42; interior; verão; sol pela janela sobre a mesa; abajur apagado",
+   "acoes": [
+    {
+     "acao": "animacao.s_walk",
+     "alvo": "porta@0.8,6",
+     "de": 0
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.bag_duffel",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "objeto.bag_duffel",
+    "objeto.bag_alice"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "segue",
+    "excecao": null,
+    "texto": "segue: acompanha a travessia, de lado"
+   },
+   "objetos": [
+    {
+     "id": "objeto.bag_duffel",
+     "onde": "mão direita"
+    },
+    {
+     "id": "objeto.bag_alice",
+     "onde": "nas costas"
+    },
+    {
+     "id": "objeto.radioblack_ground",
+     "onde": "rack da sala, ao fundo*"
+    },
+    {
+     "id": "zumbi.05",
+     "onde": "fora, passa na janela*"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "lento",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "cheia",
+     "numeros": [],
+     "nivel": "C"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "jogo:FootstepsWood",
+     "causa": "passo no piso de madeira"
+    }
+   ],
+   "entra_de": "deslocamento",
+   "fato": {
+    "ids": [
+     "moc-lentidao"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "deslocamento",
+    "motivo": "sai da mesa andando"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "luminaria",
+     "acesa": false,
+     "apagada": "dia, sol pela janela"
+    }
+   ],
+   "notas": {
+    "titulo": "VELOCIDADE",
+    "palavra": "lento",
+    "itens": [
+     {
+      "icone": "",
+      "rotulo": "CHEIA TIRA",
+      "valor": "1,5 VEZES A VAZIA",
+      "fato": "moc-lentidao"
+     },
+     {
+      "icone": "Item_Duffelbag",
+      "rotulo": "CADA BOLSA",
+      "valor": "TIRA A SUA",
+      "fato": "moc-lentidao"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "bolsa na mão",
+      "onde": "cena",
+      "ve": "a bolsa balançando na mão",
+      "id": "objeto.bag_duffel"
+     },
+     {
+      "palavra": "lento",
+      "onde": "modal",
+      "ve": "MAIS LENTO"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 12,
+   "titulo": "fecho · resumo",
+   "fala": "Resumindo: deixe a bolsa cheia fora da mochila, na mão.",
+   "lugar": "cenario.casaDentro:porta (1; 6)",
+   "hora": [
+    10.72,
+    10.76
+   ],
+   "luz": "10 h 43 → 10 h 46; interior; verão; sol pela janela sobre a mesa; abajur apagado",
+   "acoes": [
+    {
+     "acao": "animacao.s_thumbsup",
+     "alvo": "camera",
+     "palavra": "na mão"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.bag_duffel",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "objeto.bag_duffel",
+    "objeto.bag_alice"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto: de três quartos, mochila e bolsa no mesmo quadro"
+   },
+   "objetos": [
+    {
+     "id": "objeto.bag_duffel",
+     "onde": "mão direita, erguida na altura da cintura"
+    },
+    {
+     "id": "objeto.bag_alice",
+     "onde": "nas costas"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "bolsa cheia",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "fora",
+     "numeros": [],
+     "nivel": "C"
+    },
+    {
+     "palavra": "na mão",
+     "numeros": [],
+     "nivel": "C"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "ambiente_e_clima_ambientoutsidedaybirds_ogg",
+     "causa": "manhã do lado de fora da porta"
+    }
+   ],
+   "entra_de": "mistura",
+   "fato": {
+    "ids": []
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "parou na porta, mesma bolsa na mão"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "luminaria",
+     "acesa": false,
+     "apagada": "dia, sol pela janela"
+    }
+   ],
+   "notas": {
+    "titulo": "CAPACIDADE",
+    "palavra": "bolsa",
+    "itens": [
+     {
+      "icone": "Item_AliceBag",
+      "rotulo": "MOCHILA MILITAR",
+      "valor": "CABE 28",
+      "fato": "moc-tabela"
+     },
+     {
+      "icone": "Item_Duffelbag",
+      "rotulo": "BOLSA DE VIAGEM",
+      "valor": "CABE 18",
+      "fato": "moc-tabela"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "recap",
+    "partes": [
+     {
+      "palavra": "bolsa cheia",
+      "onde": "cena",
+      "ve": "a bolsa cheia erguida",
+      "id": "objeto.bag_duffel"
+     },
+     {
+      "palavra": "fora",
+      "onde": "cena",
+      "ve": "a mochila separada, nas costas",
+      "id": "objeto.bag_alice"
+     },
+     {
+      "palavra": "na mão",
+      "onde": "animacao",
+      "ve": "polegar com a outra mão"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 13,
+   "titulo": "fecho · e a sua?",
+   "fala": "E a sua bolsa cheia, onde está agora?",
+   "lugar": "cenario.casaDentro:porta (1; 6)",
+   "hora": [
+    10.78,
+    10.82
+   ],
+   "luz": "10 h 47 → 10 h 49; interior; verão; sol pela janela sobre a mesa; abajur apagado",
+   "acoes": [
+    {
+     "acao": "ISDropWorldItemAction",
+     "alvo": "chao",
+     "larga": {
+      "item": "objeto.bag_duffel",
+      "mao": "R",
+      "onde": "chão, aos pés"
+     }
+    },
+    {
+     "acao": "animacao.s_emotewavebye",
+     "alvo": "camera",
+     "palavra": "onde"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.bag_duffel",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "objeto.bag_duffel",
+    "objeto.bag_alice"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "sobe",
+    "excecao": null,
+    "texto": "sobe: começa na bolsa no chão e sobe até o rosto"
+   },
+   "objetos": [
+    {
+     "id": "objeto.bag_duffel",
+     "onde": "mão direita"
+    },
+    {
+     "id": "objeto.bag_alice",
+     "onde": "nas costas"
+    }
+   ],
+   "modais": [],
+   "sem_modal": "a pergunta fica com a voz",
+   "sons": [
+    {
+     "id": "itens_e_comida_pz_openbag_wav",
+     "causa": "a alça da bolsa"
+    }
+   ],
+   "entra_de": "mistura",
+   "fato": {
+    "ids": []
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "mesmo lugar e mesma pose da T12"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "luminaria",
+     "acesa": false,
+     "apagada": "dia, sol pela janela"
+    }
+   ],
+   "notas": {
+    "titulo": "NA MOCHILA",
+    "palavra": "bolsa",
+    "itens": [
+     {
+      "icone": "Item_Duffelbag",
+      "rotulo": "VAZIA DENTRO",
+      "valor": "SOBRAM 27",
+      "fato": "moc-dentro"
+     },
+     {
+      "icone": "Item_AliceBag",
+      "rotulo": "CHEIA FORA",
+      "valor": "MOCHILA INTEIRA",
+      "fato": "moc-exemplo-dentro"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "bolsa cheia",
+      "onde": "cena",
+      "ve": "a bolsa cheia ao pé dele",
+      "id": "objeto.bag_duffel"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sem_modal",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  }
+ ]
+}
