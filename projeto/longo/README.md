@@ -92,7 +92,7 @@ Do repo, também usados: `engine.js`, `pz.js`, `cenarios.js`, `colisao.js`, `pip
 |---|---|
 | `id` | igual ao nome do arquivo |
 | `lugares` · `z0` | `{mapa: x}` no mundo (afastar 200 uns dos outros) |
-| `mapas` | `[{nome, cena?, ajusta?, fora?, semMata?, origem?}]`; padrão `assets/sandbox/<nome>.cena.json` |
+| `mapas` | `[{nome, cena?, ajusta?, fora?, semMata?, origem?, pavimento?}]` (`pavimento: true` desenha asfalto, calçada, concreto, cascalho, carpete e azulejo); padrão `assets/sandbox/<nome>.cena.json` |
 | `itens` · `tamanhos` · `clipes` | malhas do jogo usadas, tamanho em quadrados, animações extras |
 | `monta()` | cria os objetos com `poe(chave, malha, mapa, i, j, {y, ry, lado})` ou `fixo(chave, objeto, clareira)`; devolve `{avulsos: [[objeto, tomada => bool]]}` |
 | `antes()` | preparo antes dos itens (`PZ.addModelos` próprios) |

@@ -15,6 +15,11 @@ Vídeo longo **novo**: reaproveita só fatos, kit, modelos e lugares. Uma saída
 
 ## Publicação (rascunho)
 - Próximo da pauta, usado no convite: "Da camiseta à armadura".
+- Título: "Project Zomboid (B42): a saída para saquear, do preparo à volta"
+- Alternativas de busca: "Como saquear sem morrer" · "Qual mochila usar" · "Peso e mochilas no B42".
+- Descrição: "No Project Zomboid, 20 de peso soltos pesam 20. Na Mochila Militar vestida, 3,6. Veja a saída inteira para saquear.\n\nMochila, peso, arma, barulho, carro, porta trancada, luta e a volta para casa, no Build 42."
+- Fecho: "Você sai leve ou leva tudo? Comente e inscreva-se. Canal de fã; jogo: projectzomboid.com"
+- Capítulos: saem dos tempos da voz do render final. Hashtags: `canal/regras-conteudo-redes.md` §7. Miniaturas: depois do final.
 
 ## Melhorias sobre "O caminho da comida" (para a montagem)
 - Cartão no primeiro segundo e nenhum vão de 8 s nos primeiros 30 s (LR02).
