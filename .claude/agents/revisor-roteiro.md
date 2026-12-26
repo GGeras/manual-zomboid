@@ -38,6 +38,7 @@ EP ≥ 67: rode também `python ferramentas/gancho.py NN` (tamanho, tipo, candid
 15. **Exemplo na tela** (D17–D20, T19, T20; EP ≥ 61): cada fala mostra o que diz, de preferência na cena; uma ideia nova por tomada; termo do jogo explicado com o objeto à vista; a recapitulação paga o gancho.
 16. **Novato** (D22, `roteiro.md` §6b): leia só as falas, como quem nunca jogou. Cada degrau vai de situação → o que acontece e por quê → o que fazer? Depois de ouvir dá para dizer o que é, onde se faz, o que muda e o que fazer? Toda instrução diz o caminho (menu, profissão, item, distância)?
 17. **Emoção** (§6b.7): a marca do ElevenLabs combina com o que a frase faz (pergunta, perda, instrução) e segue o arco do vídeo.
+18. **Inventário do cenário** (`roteiro.md` §8.2; EP ≥ 69): as fichas usam o que ele lista; cada item de ação tem onde apoiar; nada citado em `Não entra` aparece; o lugar lido por quem nunca jogou é cheio e coerente com a hora e a história.
 
 Não invente critério fora do doc. Fato que não está em `info-validada/`: o achado é "cortar a frase ou validar no código" (`CLAUDE.md` 3), nunca "perguntar ao Jose".
 

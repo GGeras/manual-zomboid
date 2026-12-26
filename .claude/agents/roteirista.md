@@ -25,7 +25,8 @@ Metas, nesta ordem: retenção, seguidores por mil views, envios. YouTube e TikT
 4. **Curva de retenção**, em segundos: 0–3 gancho; 3–8 a situação e a pergunta aberta; uma novidade de imagem ou de dado a cada 5 s; um re-gancho ("só que…", "mas tem um detalhe") a cada 12 a 15 s; virada entre 45% e 65%; convite logo depois; a solução completa vem **depois** do convite, para ele não ser a porta de saída; resumo; pergunta que liga de volta no 1º quadro.
 5. **Completo:** quem vê sai sabendo fazer. O que é, onde, quanto, o que muda e o que fazer agora. A solução nunca fica para o próximo vídeo; o próximo é **outro problema** do mesmo sistema.
 6. **Convite** (§3b): uma frase, "Segue o Manual:" + o que vem no próximo da série.
-7. Fichas `### T<n>` completas com o bloco `tomada` (§8), "Ganchos testados", "Curva de retenção", "Textos por rede" (blocos `redes` e `youtube`, `canal/modelo-descricoes.md`), capa e "Ideias para outros vídeos".
+7. `## Cenário` (§8.2, uma linha por zona) antes das fichas; conferir `python ferramentas/armadilhas.py NN`.
+8. Fichas `### T<n>` completas com o bloco `tomada` (§8), "Ganchos testados", "Curva de retenção", "Textos por rede" (blocos `redes` e `youtube`, `canal/modelo-descricoes.md`), capa e "Ideias para outros vídeos".
 
 ## Conferir antes de entregar
 - `python ferramentas/gancho.py NN` com 0 erro (inclui o tamanho: 155 a 184 palavras).

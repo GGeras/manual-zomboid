@@ -68,6 +68,7 @@ Um tema central por vídeo; os 3 degraus são partes do mesmo sistema. A dica qu
 5. **Ação do tema, do jogo:** sem clipe no catálogo, importar do jogo já no v1 (`regras-de-cena.md` D5).
 6. **Modal em toda fala com item, número, quantidade ou estado** (`regras-de-cena.md` T2–T6).
 7. **4 ou mais objetos do nicho** em volta da ação, no tamanho do jogo.
+8. **Inventário do cenário** (§8.2) preenchido antes das fichas.
 
 ## 6. Escrita didática
 1. **Ponte em cada troca de degrau** ("Primeiro, o básico", "Agora, como usar", "Agora, o detalhe"). Dentro do degrau, conector (então, também, já, mas, e se). Cada fala responde à pergunta que a anterior deixou.
@@ -169,6 +170,22 @@ Episódio até o 60 não tem `exemplo` nem `termos`: os portões deles só rodam
 
 Fichas escritas antes de 22/12 com "jaqueta verde, camiseta clara…" na linha `roupa` valem como "por cenário" (P20): quem monta escolhe o conjunto no `guardaRoupa`.
 
+### 8.2 Inventário do cenário (EP ≥ 69; Klistro, 26/12: "repense tudo que está ali e o que não está")
+Cenário vazio, pobre ou com coisa fora de lugar voltou nos EP62, 63, 65, 66 e 68, sempre depois da prévia. Decidir no roteiro, uma linha por zona:
+```markdown
+## Cenário
+- Fundo: <parede ou horizonte e o que há nele>
+- Meio: <móveis e estações onde a ação acontece; o que apoia cada item>
+- Frente: <o que passa perto da câmera sem tapar o assunto>
+- Chão: <piso, tapete, sujeira, folhas, o que está largado>
+- Paredes: <janela, porta, quadro, prateleira, ferramenta pendurada>
+- Fora: <o que aparece além do cômodo ou do quintal>
+- Vivo: <bicho, clima, fogo, cortina>
+- Surpresa: <o que a fala não cita>
+- Não entra: <o que o mapa traz e sai: atrapalha o caminho ou contradiz a fala>
+```
+Zona sem nada: `nenhum: motivo`. Portão: `CENÁRIO SEM INVENTÁRIO` (`ferramentas/armadilhas.py`).
+
 ## 9. Modelo para copiar (`roteiros/epNN-tema.md`)
 ````markdown
 ---
@@ -208,6 +225,9 @@ tomadas: aguardando
 
 ## Textos por rede
 <blocos `redes` e `youtube` de canal/modelo-descricoes.md>
+
+## Cenário
+<uma linha por zona, §8.2>
 
 ## Decupagem
 ### T0 · gancho · <nome curto>

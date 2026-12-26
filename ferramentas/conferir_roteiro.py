@@ -1265,6 +1265,13 @@ def main(nn):
             for qt, a, b in re.findall(r'(\d+)\s+tomadas\s*\(T(\d+)\s*[–-]\s*T(\d+)\)', MDT):
                 if int(qt) != N or int(b) != N - 1: E(None, f'CABEÇALHO VELHO: o roteiro diz "{qt} tomadas (T{a}–T{b})" e o vídeo tem {N} (T0–T{N - 1})')
 
+    # peça que já deu retrabalho e inventário do cenário (26/12; EP ≥ 69; ferramentas/armadilhas.py)
+    import armadilhas
+    if nn.isdigit():
+        ae, aa = armadilhas.conferir(nn)
+        for msg in ae: E(None, msg)
+        for msg in aa: A(None, msg)
+
     # PADRÃO DE QUALIDADE (Bruno 22/12, régua = EP61; canal/padrao-de-qualidade.md): 60 quadros e sol que o cenário inteiro sente
     if nn.isdigit() and 62 <= int(nn) < 90 and os.path.exists(f'{PROJ}/ep{nn}.js'):
         c_, j_ = (re.sub(r'(?m)//.*$', '', open(f'{PROJ}/ep{nn}{x}', encoding='utf-8').read()) if os.path.exists(f'{PROJ}/ep{nn}{x}') else '' for x in ('.cfg.js', '.js'))
