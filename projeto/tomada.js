@@ -1056,7 +1056,8 @@ export const malhaDaMao = (lado = 'R') => { const T = ctxT(), it = T.maos[lado];
 // fica(T, lf, fn): porta aberta, vidro quebrado, luz apagada... fn(passou, quadros) roda em todo quadro antes da tomada (passou = já aconteceu)
 const LARG = {}, FICA = [], mapasVistos = () => (window.__MAPAS || []).map(m => m.C && m.C.G.visible !== false ? 1 : 0).join('');
 export function fica(T, lf, fn) { FICA.push({ T, lf, fn }); }
-const aplicaFica = f => FICA.forEach(x => { const d = f - (window.__CUTS[x.T] + x.lf); x.fn(d >= 0, Math.max(0, d)); });
+// (tempo do vídeo, não o relógio da tomada)
+const aplicaFica = () => FICA.forEach(x => { const d = window.__CUTS[Q.T] + Q.lf - (window.__CUTS[x.T] + x.lf); x.fn(d >= 0, Math.max(0, d)); });
 const lidas = (k, c) => { for (let j = 0; j < k; j++) if (LARG[j] === undefined) { rodaMedida(j, Math.max(0, LEN(j) - 1), c, false); LARG[j] ??= null; } };
 const largados = k => { const V = new Map(), sai = n => V.delete(n); for (let j = 0; j <= k; j++) { const L = LARG[j]; if (!L) continue; L.ini.forEach(sai);
     [...L.ev].sort((a, b) => a.q - b.q).forEach(e => { if (j === k && Q.lf < e.q) return; if (e.pega) sai(e.pega); if (e.larga && e.onde && j < k) V.set(e.larga, { e, onde: L.onde }); }); }
@@ -1270,7 +1271,7 @@ export function som(id, o = {}) { const T = ctxT(); if (ENSAIO) return; let q = 
     const TA = PES[T.T + ':' + T.len], An = TA && TA.anda; if (An && An.pisa.length && o.causa === 'S' && /foot/i.test(m[1])) { q = An.pisa[k] ?? null; if (q != null && T.len - Math.round(q) < 10) q = null; } }   // passo a menos de 0,33 s do corte não toca (22/12)
   if (q == null || Math.round(q) !== T.lf) return;
   const c = o.causa === 'S' ? S.g.uuid : o.causa && o.causa.isObject3D ? o.causa.uuid : o.causa || null; if (!c) kit('som sem causa', id, 'T' + T.T);
-  const g = T.f - T.lf + Math.round(q), resto = (T.len - Math.round(q)) / 30, ex = {};
+  const g = window.__CUTS[T.T] + Math.round(q), resto = (T.len - Math.round(q)) / 30, ex = {};
   if (o.livre) ex.livre = true; else { if (resto < .3) kit('som a menos de 0,3 s do corte (adiantar)', id, 'T' + T.T); ex.trim = [0, +Math.max(.1, resto - .02).toFixed(3)]; ex.fout = +Math.min(.25, resto / 2).toFixed(3); }
   window.__SONS[`${T.T}:${id}:${g}`] = { id, t: +(g / 30).toFixed(3), db: o.db ?? -18, causa: c, motivo: o.motivo || null, T: T.T, o: ex }; }
 
@@ -1418,7 +1419,7 @@ export const PLANO = (() => { const f = H_MIN / ESC + .03; return { fechado: +f.
 
 // ---------- o runner ----------
 // roda a tomada k no quadro local l sem desenhar nem avisar (medir = true: raiz parada, só mede os pés; false: com a tabela, para achar a âncora)
-function rodaMedida(k, l, c, medir) { const len = LEN(k), f2 = window.__CUTS[k] + l, e0 = ENSAIO, m0 = MEDIR, g0 = gotas(); ENSAIO = true; MEDIR = medir;
+function rodaMedida(k, l, c, medir) { const len = LEN(k), f2 = window.__relogio(k, l), e0 = ENSAIO, m0 = MEDIR, g0 = gotas(); ENSAIO = true; MEDIR = medir;
   try { Q = novoQuadro(k, l, f2, len); esconde(); RO.antes?.(f2, k); SHOTS[k](l, f2, len, { ...c, cam: (tx, tz, h, ty = 1.5) => { setCam(tx, tz, h * ESC, ty, { f: f2 }); limiteZoom(); } }); } finally { ENSAIO = e0; MEDIR = m0; gotas(g0); } }
 const LEN = k => { const C = window.__CUTS, E = Math.round(window.__DUR * 30); return (k + 1 < C.length ? C[k + 1] : E) - C[k]; };
 let SHOTS = null, RO = {};
@@ -1484,7 +1485,7 @@ export function rodar(shots, o = {}) { SHOTS = shots; RO = o; pisoSemCostura();
   run(shots.map((fn, k) => (lf, f, len, c) => {
     // a mesma câmera no ensaio e no quadro (sem punch: o jogo não tem zoom de entrada; sem tremor: o kit não usa shake)
     // quemFicha: os objetos da ficha (decupagem `objetos`) perto dele entram no enquadramento sozinhos (portões ITEM CITADO SEM IMAGEM e ALVO CORTADO)
-    const g0 = gotas(), roda = (l2) => { gotas(g0); const f2 = f - lf + l2; Q = novoQuadro(k, l2, f2, len); window.__tomada = null; esconde(); o.antes?.(f2, k); aplicaFica(f2);
+    const g0 = gotas(), roda = (l2) => { gotas(g0); const f2 = f - lf + l2; Q = novoQuadro(k, l2, f2, len); window.__tomada = null; esconde(); o.antes?.(f2, k); aplicaFica();
       // escala do jogo: a vista encolhe ESC (aproxima 1/ESC): o personagem do jogo fica do tamanho de antes na tela e o mundo de desenho 29% maior
       const c2 = { ...c, cam: (tx, tz, h, ty = 1.5) => { setCam(tx, tz, h * ESC, ty, { f: f2 }); limiteZoom(); } }; fn(l2, f2, len, c2); if (FLUIDO()) largados(k); mundoVivo(f2); quemFicha(k); };
     if (FLUIDO()) lidas(k, c);

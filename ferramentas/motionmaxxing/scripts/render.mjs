@@ -49,7 +49,7 @@ import { launchChrome, parseArgs, die, helpFrom } from './_cdp.mjs';
 const HELP = helpFrom(import.meta.url);
 const { pos, opt } = parseArgs(process.argv.slice(2), {
   help: 'bool', fps: 's', width: 's', height: 's', from: 's', to: 's', duration: 's', audio: 's', crf: 's',
-  preset: 's', scale: 's', format: 's', still: 's', shutter: 's', subframes: 's', grain: 's', 'grain-seed': 's', encoder: 's', gop: 's',
+  preset: 's', scale: 's', format: 's', still: 's', shutter: 's', subframes: 's', grain: 's', 'grain-seed': 's', encoder: 's', gop: 's', keys: 's',
 });
 if (opt.help || pos.length < 1) { console.log(HELP); process.exit(opt.help ? 0 : 1); }
 
@@ -188,7 +188,9 @@ const cleanup = async () => { try { await browser?.close(); } catch {} };
 
   let total = opt.duration !== undefined ? num(opt.duration, 0, 'duration') : info.duration;
   if (!(total > 0) || !Number.isFinite(total)) die('cannot determine duration: pass --duration, or set window.__duration / data-duration on [data-composition-id=main] / __timelines.main');
-  const t0 = num(opt.from, 0, 'from'), t1 = Math.min(num(opt.to, total, 'to'), total);
+  // 26/12: --from vem com 6 casas (9.333333); sem voltar ao quadro exato, títulos e modais do trecho saíam 1 quadro de 30 atrás do resto do vídeo
+  const snap = (v) => (Math.abs(v * fps - Math.round(v * fps)) < 1e-3 ? Math.round(v * fps) / fps : v);
+  const t0 = snap(num(opt.from, 0, 'from')), t1 = Math.min(num(opt.to, total, 'to'), total);
   if (!(t1 > t0)) die(`empty range: from=${t0} to=${t1}`);
   const n = Math.max(1, Math.round((t1 - t0) * fps));
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
@@ -220,6 +222,8 @@ const cleanup = async () => { try { await browser?.close(); } catch {} };
   args.push('-vf', head + ',scale=trunc(iw/2)*2:trunc(ih/2)*2:out_color_matrix=bt709:out_range=tv:flags=bicubic+accurate_rnd+full_chroma_int,format=yuv420p' + tail,
     ...vEnc, ...(opt.gop ? ['-g', String(+opt.gop), '-bf', '0', ...(useNvenc ? ['-forced-idr', '1', '-no-scenecut', '1'] : ['-sc_threshold', '0'])] : []), '-r', String(fps),   // --gop N: quadro-chave a cada N, para o render_par.py cortar sem recodificar
     '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-movflags', '+faststart');
+  // --keys 0,37,97: quadro-chave nesses quadros do trecho (26/12: o render_par.py corta em cada tomada, fora da grade do --gop)
+  if (opt.keys) args.push('-force_key_frames', String(opt.keys).split(',').map((k) => Math.max(0, (+k - 0.5) / fps).toFixed(6)).join(','));
   if (opt.audio) args.push('-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest');
   args.push(outFile);
   ff = spawn('ffmpeg', args, { stdio: ['pipe', 'ignore', 'pipe'] });

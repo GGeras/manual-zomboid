@@ -14,11 +14,13 @@ const atr = (h, a) => mx(h, a.isInterleavedBufferAttribute ? vetor(a.data.array,
 const geo = g => { let h = H0; for (const n in g.attributes) h = atr(ms(h, n), g.attributes[n]); if (g.index) h = atr(h, g.index); h = mx(h, Math.min(g.drawRange.count, 1e9) | 0); return mx(h, g.drawRange.start | 0); };
 // canvas: quem o pinta diz o que pintou em canvas.__chave (o rosto, expressoes.js); sem isso, miniatura de 24 × 24
 const cvp = document.createElement('canvas'); cvp.width = cvp.height = 24; const cxp = cvp.getContext('2d', { willReadFrequently: true });
-const SRC = new Set(); export const arquivos = () => [...SRC, ...[...document.images].map(i => i.currentSrc || i.src).filter(u => u && !u.startsWith('data:'))];
+const SRC = new Set(), FQ = new Set(); const usa = u => { SRC.add(u); FQ.add(u); };
+export const usadas = () => [...FQ];   // imagens do ÚLTIMO quadro: entram só no número dele (26/12: um ícone novo numa modal refazia o vídeo todo)
+export const arquivos = () => [...SRC, ...[...document.images].map(i => i.currentSrc || i.src).filter(u => u && !u.startsWith('data:'))];
 const tex = t => { if (!t) return 0; const c = TEX.get(t); const uv = h => mf(mf(mf(mf(mf(h, t.offset.x), t.offset.y), t.repeat.x), t.repeat.y), t.rotation);   // sempre somado: água correndo só desliza, sem mudar a versão
-  if (c && c.v === t.version) return uv(c.h); const im = t.image; let h = mx(H0, (im && im.width) || 0);
-  if (im) { if (im.data) h = mx(h, vetor(im.data, t.version)); else if (im.__chave) h = ms(h, im.__chave); else if (im.getContext || typeof im.src === 'string') { if (im.src && im.src.length <= 400) SRC.add(im.src); if (im.src) h = ms(h, im.src.length > 400 ? im.src.length + im.src.slice(-300) : im.src.split('?')[0]); else { try { cxp.clearRect(0, 0, 24, 24); cxp.drawImage(im, 0, 0, 24, 24); const d = cxp.getImageData(0, 0, 24, 24).data; for (let i = 0; i < d.length; i += 4) h = mx(h, (d[i] << 16) | (d[i + 1] << 8) | d[i + 2]); } catch (e) { h = mx(h, 7); } } } }
-  TEX.set(t, { v: t.version, h }); return uv(h); };
+  if (c && c.v === t.version) { if (c.src) FQ.add(c.src); return uv(c.h); } const im = t.image; let h = mx(H0, (im && im.width) || 0);
+  if (im) { if (im.data) h = mx(h, vetor(im.data, t.version)); else if (im.__chave) h = ms(h, im.__chave); else if (im.getContext || typeof im.src === 'string') { if (im.src && im.src.length <= 400) usa(im.src); if (im.src) h = ms(h, im.src.length > 400 ? im.src.length + im.src.slice(-300) : im.src.split('?')[0]); else { try { cxp.clearRect(0, 0, 24, 24); cxp.drawImage(im, 0, 0, 24, 24); const d = cxp.getImageData(0, 0, 24, 24).data; for (let i = 0; i < d.length; i += 4) h = mx(h, (d[i] << 16) | (d[i + 1] << 8) | d[i + 2]); } catch (e) { h = mx(h, 7); } } } }
+  TEX.set(t, { v: t.version, h, src: im && typeof im.src === 'string' && im.src && im.src.length <= 400 ? im.src : null }); return uv(h); };
 const val = (h, v) => { if (v == null) return mx(h, 3); if (typeof v === 'number') return mf(h, v); if (typeof v === 'boolean') return mx(h, v ? 1 : 0); if (v.isTexture) return mx(h, tex(v)); if (v.isColor) return mf(mf(mf(h, v.r), v.g), v.b);
   if (v.elements) { for (const e of v.elements) h = mf(h, e); return h; } if (Array.isArray(v) || ArrayBuffer.isView(v)) { for (let i = 0; i < Math.min(v.length, 64); i++) h = val(h, v[i]); return h; }
   if (typeof v === 'object') { for (const k of ['x', 'y', 'z', 'w']) if (typeof v[k] === 'number') h = mf(h, v[k]); } return h; };
@@ -29,7 +31,9 @@ const MP = ['opacity', 'transparent', 'visible', 'alphaTest', 'side', 'depthTest
 const mat = (h, m) => { for (const p of MP) if (m[p] !== undefined) h = val(h, m[p]); const c = uniDe(m); h = mx(h, c.h); for (const k in c.u) h = val(h, c.u[k] && c.u[k].value); return h; };
 // HTML à vista: elemento escondido (seta desligada, modal fora de cena) guarda restos de quadros anteriores que não aparecem na imagem
 const dom = (h, e) => { if (e.nodeType === 3) return ms(h, e.data); if (e.nodeType !== 1 || e.tagName === 'SCRIPT' || e.tagName === 'STYLE') return h; const st = e.style; if (st && (st.display === 'none' || st.visibility === 'hidden' || st.opacity === '0')) return mx(h, 11);
-  h = ms(h, e.tagName); for (const a of e.attributes) h = ms(ms(h, a.name), a.value.length > 2000 ? a.value.length + a.value.slice(-300) : a.value); for (const c of e.childNodes) h = dom(h, c); return mx(h, 13); };
+  h = ms(h, e.tagName); if (e.tagName === 'IMG') { const u = e.currentSrc || e.src; if (u && !u.startsWith('data:')) usa(u); }
+  // data-duration/data-start do #main não aparecem na imagem, e mudavam todos os quadros quando o vídeo ficava 0,1 s mais longo
+  for (const a of e.attributes) if (a.name !== 'data-duration' && a.name !== 'data-start') h = ms(ms(h, a.name), a.value.length > 2000 ? a.value.length + a.value.slice(-300) : a.value); for (const c of e.childNodes) h = dom(h, c); return mx(h, 13); };
 export function cria(THREE, scene, cams) {
   // FORA DO QUADRO NÃO CONTA (Bruno, 22/12, EP61: um cone fora da câmera mudou o número dos 4.504 quadros e o final foi todo redesenhado).
   // Só sai da conta a malha parada que a câmera não vê (o three também não a desenha) e cuja sombra do sol não alcança o quadro: a esfera cresce o
@@ -41,7 +45,7 @@ export function cria(THREE, scene, cams) {
   const fora = o => { if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || !o.frustumCulled) return false; const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); if (!(g.boundingSphere.radius >= 0)) return false;
     ESF.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); if (o.castShadow) ESF.radius += (Math.max(0, ESF.center.y) + ESF.radius + 1) * SOL; ESF.radius += .5; return Number.isFinite(ESF.radius) && !VISTAS.some(v => v.intersectsSphere(ESF)); };
   let CH = null; const shaders = () => CH ??= Object.values(THREE.ShaderChunk).reduce((h, s) => ms(h, s), H0);   // o kit troca trechos do shader do three
-  return () => { let h = shaders(); scene.updateMatrixWorld(true);
+  return () => { FQ.clear(); let h = shaders(); scene.updateMatrixWorld(true);
   for (const c of cams) if (c) { c.updateMatrixWorld(); h = val(h, c.matrixWorld); h = val(h, c.projectionMatrix); }
   h = val(h, scene.background); if (scene.fog) for (const k of ['near', 'far', 'density', 'color']) h = val(h, scene.fog[k]);
   olha();
