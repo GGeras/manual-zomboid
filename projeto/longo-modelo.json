@@ -1,0 +1,6 @@
+{
+  "titulo": "Modelo de vídeo longo",
+  "tempos": "out/longo/modelo/tempos.json",
+  "voz": "out/longo/modelo/voz.json",
+  "narracao": "out/longo/modelo/narracao.mp3"
+}

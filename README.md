@@ -12,7 +12,7 @@ Dados validados do jogo, roteiros, padrões do canal, referências e a pipeline 
 | `info-validada/` | fatos do jogo **confirmados** (build + fonte), nomes oficiais PT-BR, lista do que não dizer | Markdown |
 | `rascunho/` | o que **não** está confirmado: fatos B41/B42.19, pesquisa dos EP20–22, dúvidas, ideias, roteiros antigos | Markdown |
 | `roteiros/` | 1 arquivo por episódio (`epNN-tema.md`) com status e fatos usados | Markdown |
-| `canal/` | identidade, capas, zumbis, voz, descrições, checklist, critérios de aceite, métricas, método de produção (`processo/`) | Markdown |
+| `canal/` | identidade, capas, zumbis, voz, descrições, checklist, critérios de aceite, métricas, método de produção (`processo/`); vídeo longo 16:9 em `canal/longo/` | Markdown |
 | `referencias/` | marca, estilo, **prints de telas do jogo**, fichas de modelos, capas | imagens (LFS) |
 | `projeto/` | pipeline de vídeo + assets do jogo: `assets/items` (ícones), `moodles`, `pz` (modelos/texturas), `sfx` (sons), `music` | código + LFS |
 | `ferramentas/` | instalar, rodar, `validar.py`, skill de render `motionmaxxing` | scripts |

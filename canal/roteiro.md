@@ -1,5 +1,7 @@
 # Roteiro e decupagem — vídeos de dicas (EP60 em diante)
 
+Só Shorts 9:16. Vídeo longo 16:9: `canal/longo/roteiro-e-historia.md`.
+
 Junta o que valia em `processo/17-roteiro-profissional.md` §1–2b, `modelo-roteiro.md` e a parte de gancho e duração de `regras-conteudo-redes.md` (texto antigo em `versoes/canal-2026-12-20/`).
 Regras de cena (o que a ficha decide): `canal/regras-de-cena.md`. Portões e revisores: `canal/portoes.md`. Fatos: só `info-validada/` (`CLAUDE.md` 1–3).
 

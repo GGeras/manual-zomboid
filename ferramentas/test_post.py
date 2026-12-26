@@ -28,11 +28,22 @@ class Post(unittest.TestCase):
         m['post']['redes'] = {'proximo': 'o galo certo', 'fixado': 'Vaca ou galinha?', 'instagram': {'abre': 'Project Zomboid: vaca sem leite.', 'envio': 'Manda pra quem deixou a vaca com sede.', 'hashtags': ['pzdicas', 'build42', 'fazenda']},
                               'tiktok': {'busca': 'Project Zomboid: por que a vaca não dá leite.', 'hashtags': ['fazenda', 'vaca']}}
         t, e, _ = post.textos('67', m); self.assertEqual(e, []); yt, resto = t.split('INSTAGRAM REELS'); ig, tk = resto.split('= TIKTOK =')
-        for bloco in (ig, tk): self.assertEqual(len(re.findall(r'#\w+', bloco)), 5)
+        for bloco in (ig, tk):
+            self.assertEqual(len(re.findall(r'#\w+', bloco)), 5)
+            for fixa in ('#projectzomboid ', '#projectzomboidbrasil', '#zomboidbr'): self.assertIn(fixa, bloco)
         self.assertNotIn('manualzomboid.site', tk); self.assertNotIn('#shorts', tk); self.assertIn('no próximo, o galo certo', yt); self.assertIn('no próximo, o galo certo', ig)
         m['post']['redes']['instagram']['hashtags'].append('gamerbr'); self.assertEqual(len(post.textos('67', m)[1]), 2)
         m['post']['titulo'] = 'Vaca sem leite'; self.assertTrue(any('sem "Project Zomboid"' in x for x in post.textos('67', m)[1]))
         m['post']['titulo'] = 'x' * 71; self.assertTrue(any('máx. 70' in x for x in post.textos('67', m)[1]))
+    def test_67_hashtags_de_nicho(self):
+        m = copy.deepcopy(M); m['post']['titulo'] = 'Horta no Project Zomboid (B42)'; m['post']['youtube']['hashtags'] = ['horta', 'jogosdefazenda']
+        m['post']['redes'] = {'proximo': 'x', 'fixado': 'y?', 'instagram': {'abre': 'Project Zomboid: horta.', 'envio': 'Manda pra quem planta.', 'hashtags': ['horta', 'jogosdefazenda', 'projectzomboidbuild42']},
+                              'tiktok': {'busca': 'Project Zomboid: horta seca.', 'hashtags': ['jogosdefazenda', 'projectzomboidbuild42']}}
+        t, e, a = post.textos('67', m); self.assertEqual(e, [])
+        self.assertNotIn('#shorts', t); self.assertIn('#projectzomboid #projectzomboidbrasil #jogosdefazenda #horta', t)   # nicho antes do mundo real
+        ig = t.split('INSTAGRAM REELS')[1].split('= TIKTOK =')[0]; self.assertNotIn('#horta', ig); self.assertEqual(len(re.findall(r'#\w+', ig)), 5)
+        self.assertTrue(any('mundo real' in x for x in a)); self.assertTrue(any('fica de fora #horta' in x for x in a))
+        self.assertIn('#shorts', post.textos('66', m)[0])   # EP ≤ 66 não muda
     def test_conta_do_youtube(self): self.assertEqual(post.tam_tags(['ab', 'c d']), 2 + 5 + 1)
     def test_episodios_prontos_continuam_gerando(self):
         for f in glob.glob(os.path.join(RAIZ, 'projeto', 'ep*.ep.json')):

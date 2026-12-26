@@ -11,7 +11,7 @@ Lições do teaser "Diário de sobrevivente" (v7 → final, 6 rodadas de ajuste)
 4. **Som e imagem no mesmo quadro.** Som de página = folha virando; porta, passo e pancada idem.
 5. **Objeto físico no sentido real.** Página vira para o lado certo do livro; porta quebrada cai e **fica no chão**. Nunca piscar nem sumir.
 6. **Continuam valendo:** itens só do catálogo; só peças do jogo em 3D (sem camada 2D); câmera estável, tremor só em plano de medo; em 1ª pessoa, parte do corpo sempre visível; prévia no chat; final em alta qualidade **no limite do Reels**.
-7. **Resolução máxima = a do Reels: 1080×1920** (Jose, 10/12). Vídeo e capa nunca acima disso (sem `--scale 2`, sem 4K, sem `deviceScaleFactor: 2`): o Instagram reduz para 1080 e o resto é só tempo de render e arquivo pesado. Qualidade vem de luz, nitidez e bitrate (`--crf 16 --preset slow`), não de pixels a mais.
+7. **Resolução máxima = a do Reels: 1080×1920** (Jose, 10/12; vídeo longo do YouTube: 1920×1080 a 60 fps, `canal/longo/`). Vídeo e capa nunca acima disso (sem `--scale 2`, sem 4K, sem `deviceScaleFactor: 2`): o Instagram reduz para 1080 e o resto é só tempo de render e arquivo pesado. Qualidade vem de luz, nitidez e bitrate (`--crf 16 --preset slow`), não de pixels a mais.
 
 ## 2. Imagem — POSSÍVEL REGRA
 - **Malha nova: medir antes de animar.** Antes de mexer numa parte (folha, porta, tampa), medir eixo (onde fica a lombada/dobradiça) e a ilha de UV. A folha levou 3 rodadas porque a direção foi deduzida.

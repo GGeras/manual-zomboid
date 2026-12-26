@@ -69,4 +69,6 @@ Regra do Jose (27/11/2026). Vale para todo episódio.
 - **floresta** (EP36): mata viva (vento, passarinho, luz da copa, luar). Armadilhas e bichos: `armadilhaJogo`, `bichoVem`, `sombraBicho`, `iconeChao` em `animacoes.js`. Referência: `projeto/ep36.js`.
 - **casa** (EP25, EP26): `casaDentro({ completa: true, estanteCheia: true })`, janelas barricadas (`carpentry_01_12`/`_13`) e `luzInterior({ frestas: true })`. Referência: `projeto/ep26.js`.
 
+- **vídeo longo · fazenda inteira** (`projeto/longo/mundo.js` + mapas da Sandbox usados por `longo-comida.js`: horta, lago, mata, curral, cozinha; 25/12): **novo, revisar na Central**. 3D com relevo, sem sprite isométrico (`canal/longo/` LA).
+
 Lugares que só existem em outra cópia do código entram aqui quando chegarem ao repo.

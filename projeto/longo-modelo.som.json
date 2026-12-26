@@ -1,0 +1,7 @@
+{
+  "musica": {"faixas": ["where_is_everyone"], "db": -33},
+  "ambiente": [[0, "ambientOutsideDayBirds", -40]],
+  "eventos": [
+    {"som": "player_farming_dig_furrow_throwel_01.ogg", "fala": "Começa pela terra", "em": 0.4, "db": -18}
+  ]
+}

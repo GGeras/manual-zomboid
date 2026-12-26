@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>miniaturas do teste A/B (B e C)</title>
+<link rel="stylesheet" href="../../runtime/fonts.css">
+<style>html, body { margin: 0; padding: 0; background: #000; } canvas { display: block; }</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script>
+// Opções B e C do teste A/B do YouTube (a A é a capa.jpg). Zumbis, personagem, moodle e fundo são do jogo (horda.mjs e o vídeo).
+const W = 1920, H = 1080, cv = document.getElementById('c'), x = cv.getContext('2d');
+const nova = (w = W, h = H) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const carrega = src => new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => erro(new Error('imagem')); i.src = src; });
+let IM = {}, P = {}, semente = 7;
+const sorte = () => (semente = (semente * 16807) % 2147483647) / 2147483647;
+const IMPACT = "Impact, 'Bahnschrift Condensed'";
+
+function caixaDe(img) { const c = nova(480, 270), y = c.getContext('2d', { willReadFrequently: true }); y.drawImage(img, 0, 0, 480, 270); const d = y.getImageData(0, 0, 480, 270).data; let a = 480, b = 270, e = 0, f = 0;
+  for (let j = 0; j < 270; j++) for (let i = 0; i < 480; i++) if (d[(j * 480 + i) * 4 + 3] > 40) { if (i < a) a = i; if (i > e) e = i; if (j < b) b = j; if (j > f) f = j; } return { x: a * 4, y: b * 4, w: (e - a + 1) * 4, h: (f - b + 1) * 4 }; }
+// recorte justo: cor × alfa, só a caixa do que é opaco
+function peca(cor, alfa) { const c = nova(), y = c.getContext('2d'); y.imageSmoothingQuality = 'high'; y.drawImage(cor, 0, 0, W, H); y.globalCompositeOperation = 'destination-in'; y.drawImage(alfa, 0, 0, W, H);
+  const l = caixaDe(c), o = nova(l.w, l.h); o.getContext('2d').drawImage(c, l.x, l.y, l.w, l.h, 0, 0, l.w, l.h); return o; }
+function silhueta(img, cor) { const c = nova(img.width, img.height), y = c.getContext('2d'); y.drawImage(img, 0, 0); y.globalCompositeOperation = 'source-in'; y.fillStyle = cor; y.fillRect(0, 0, c.width, c.height); return c; }
+function tinge(img, cor, a) { const c = nova(img.width, img.height), y = c.getContext('2d'); y.drawImage(img, 0, 0); y.globalCompositeOperation = 'source-atop'; y.globalAlpha = a; y.fillStyle = cor; y.fillRect(0, 0, c.width, c.height); return c; }
+// figura em pé: centro em cx, pés em base
+function figura(img, cx, base, alt, { esp = false, tom = null, borrao = 0, luz = null, dx = 0, brilho = 1 } = {}) {
+  const w = img.width * alt / img.height, f = tom ? tinge(img, tom[0], tom[1]) : img; x.save(); x.translate(cx, base); if (esp) x.scale(-1, 1); x.filter = `blur(${borrao}px) brightness(${brilho})`;
+  if (luz) { x.shadowColor = luz; x.shadowBlur = 36; x.shadowOffsetX = esp ? -dx : dx; } x.drawImage(f, -w / 2, -alt, w, alt); x.restore(); }
+function cobre(img, w, h, px = .5, py = .5, zoom = 1) { const k = Math.max(w / img.width, h / img.height) * zoom; return [(w - img.width * k) * px, (h - img.height * k) * py, img.width * k, img.height * k]; }
+function grad(x0, y0, x1, y1, paradas, modo = 'source-over') { x.save(); x.globalCompositeOperation = modo; const g = x.createLinearGradient(x0, y0, x1, y1); paradas.forEach(([p, c]) => g.addColorStop(p, c)); x.fillStyle = g; x.fillRect(0, 0, W, H); x.restore(); }
+function halo(cx, cy, r, cor, a = 1) { x.save(); x.globalCompositeOperation = 'screen'; x.globalAlpha = a; const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, cor); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H); x.restore(); }
+function vinheta(a) { const g = x.createRadialGradient(W / 2, H * .48, H * .38, W / 2, H / 2, W * .66); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${a})`); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+function grao(a) { const n = nova(640, 360), y = n.getContext('2d'), d = y.createImageData(640, 360); for (let i = 0; i < d.data.length; i += 4) { const v = sorte() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } y.putImageData(d, 0, 0);
+  x.save(); x.globalAlpha = a; x.globalCompositeOperation = 'overlay'; x.drawImage(n, 0, 0, W, H); x.restore(); }
+// título: Impact com contorno escuro, sombra e degradê
+function titulo(s, X, base, tam, cores, { maxW = 1100, esp = 2, traco = tam * .1 } = {}) {
+  x.save(); const fonte = t => { x.font = `400 ${t}px ${IMPACT}`; x.letterSpacing = esp + 'px'; }; fonte(tam); let w = x.measureText(s).width; if (w > maxW) { traco *= maxW / w; tam *= maxW / w; fonte(tam); }
+  x.lineJoin = 'round'; x.miterLimit = 2; x.strokeStyle = '#0d0503'; x.lineWidth = traco; x.shadowColor = 'rgba(0,0,0,.75)'; x.shadowBlur = 34; x.shadowOffsetY = 14; x.strokeText(s, X, base); x.shadowColor = 'transparent'; x.strokeText(s, X, base);
+  const g = x.createLinearGradient(0, base - tam * .8, 0, base); g.addColorStop(0, cores[0]); g.addColorStop(1, cores[1] || cores[0]); x.fillStyle = g; x.fillText(s, X, base); x.restore(); }
+// selo com o nome do jogo (igual nas duas: identidade)
+function selo(X, Y) {
+  x.save(); x.translate(X, Y); x.shadowColor = 'rgba(0,0,0,.65)'; x.shadowBlur = 26; x.shadowOffsetY = 10; x.fillStyle = 'rgba(14,10,9,.95)'; x.beginPath(); x.roundRect(0, 0, 790, 128, 12); x.fill(); x.shadowColor = 'transparent';
+  x.fillStyle = '#c1180c'; x.fillRect(0, 0, 18, 128); x.strokeStyle = 'rgba(243,232,204,.35)'; x.lineWidth = 3; x.strokeRect(1.5, 1.5, 787, 125);
+  x.font = `400 84px ${IMPACT}`; x.letterSpacing = '3px'; x.fillStyle = '#f7f0dc'; x.textBaseline = 'middle'; x.fillText('PROJECT ZOMBOID', 46, 68, 590);
+  x.fillStyle = '#c1180c'; x.beginPath(); x.roundRect(662, 28, 104, 72, 8); x.fill(); x.font = `400 52px ${IMPACT}`; x.letterSpacing = '1px'; x.textAlign = 'center'; x.fillStyle = '#fff'; x.fillText('B42', 714, 66); x.restore(); }
+// moodle do jogo com o nome na caixa, como no jogo
+function moodle(cx, cy, tam, nome) {
+  x.save(); x.shadowColor = 'rgba(255,40,0,.9)'; x.shadowBlur = 40; x.drawImage(IM.mbg, cx - tam / 2, cy - tam / 2, tam, tam); x.shadowColor = 'transparent'; x.drawImage(IM.mfome, cx - tam * .43, cy - tam * .43, tam * .86, tam * .86);
+  x.font = '800 46px Inter'; x.letterSpacing = '0px'; const w = x.measureText(nome).width + 56, bx = cx - tam / 2 - 18 - w;
+  x.fillStyle = 'rgba(0,0,0,.86)'; x.fillRect(bx, cy - 40, w, 80); x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 3; x.strokeRect(bx, cy - 40, w, 80); x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.fillText(nome, bx + 28, cy + 2); x.restore(); }
+function brasas(n, cor) { x.save(); x.globalCompositeOperation = 'screen'; for (let i = 0; i < n; i++) { const px = sorte() * W, py = H * .25 + sorte() * H * .75, r = 1.5 + sorte() * 4; x.globalAlpha = .25 + sorte() * .65; x.fillStyle = cor; x.shadowColor = cor; x.shadowBlur = 14; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); } x.restore(); }
+
+const OPCOES = {
+  // B: a horda chega e o sobrevivente segura a comida
+  horda() {
+    x.save(); x.filter = 'blur(3px) brightness(1) saturate(1.2)'; x.drawImage(IM.fundo, ...cobre(IM.fundo, W, H, .7, .35, 1.16)); x.restore();
+    grad(0, 0, 0, H, [[0, '#8a2408'], [.45, '#ffb567'], [1, '#6a3012']], 'multiply');
+    halo(1400, 520, 760, 'rgba(255,170,50,.85)');
+    const fundo = ['z1', 'z4', 'z5', 'z2', 'z6', 'z0', 'z3', 'z1', 'z4'], nevoa = ['#7a2408', .5];
+    [70, 250, 420, 610, 800, 985, 1140, 1760, 1885].forEach((X, i) => figura(P[fundo[i]], X, 735 + (i % 3) * 18, 330 + (i % 2) * 26, { tom: nevoa, borrao: 1.6, brilho: 1.25, esp: i % 2 === 1 }));
+    [['z3', 215, 990, 560], ['z6', 560, 940, 500], ['z4', 1045, 960, 530], ['z2', 1795, 985, 600]].forEach(([k, X, b, a], i) => figura(P[k], X, b, a, { tom: ['#3a1004', .4], borrao: 1, esp: i % 2 === 0 }));
+    figura(P.z0, 40, 1250, 940, { tom: ['#160401', .34], luz: 'rgba(255,130,30,.95)', dx: 14 });
+    figura(P.z5, 1900, 1270, 900, { tom: ['#160401', .34], luz: 'rgba(255,130,30,.95)', dx: -14, esp: true });
+    grad(0, 0, 1250, 0, [[0, 'rgba(8,2,0,.6)'], [.62, 'rgba(8,2,0,.34)'], [1, 'rgba(8,2,0,0)']]);
+    grad(0, H * .72, 0, H, [[0, 'rgba(8,2,0,0)'], [1, 'rgba(8,2,0,.55)']]);
+    // o sobrevivente com a cesta: filete claro para soltar do fundo
+    const h = P.heroi, alt = 912, w = h.width * alt / h.height, cx = 1420, f = silhueta(h, '#fff1c4'), c = nova(), y = c.getContext('2d');
+    for (let i = 0; i < 32; i++) { const a = i / 32 * Math.PI * 2; y.drawImage(f, cx - w / 2 + Math.cos(a) * 8, H + 6 - alt + Math.sin(a) * 8, w, alt); }
+    x.save(); x.shadowColor = 'rgba(0,0,0,.85)'; x.shadowBlur = 60; x.drawImage(c, 0, 0); x.restore();
+    x.save(); x.filter = 'brightness(1.1) contrast(1.1) saturate(1.15)'; x.drawImage(h, cx - w / 2, H + 6 - alt, w, alt); x.restore();
+    brasas(90, '#ffb13a'); vinheta(.55);
+    titulo('NÃO MORRA', 80, 520, 230, ['#ffffff', '#ffe9c2'], { maxW: 960 });
+    titulo('DE FOME', 74, 860, 350, ['#fff04a', '#ff5a08'], { maxW: 980, esp: 4 });
+    selo(64, 56); moodle(1795, 130, 170, 'Morrendo de Fome');
+    grao(.1);
+  },
+  // C: o zumbi de perto, a noite e a pergunta
+  rosto() {
+    x.save(); x.filter = 'blur(4px) brightness(1.5) saturate(1.15)'; x.drawImage(IM.noite, ...cobre(IM.noite, W, H, 0, 1, 1.14)); x.restore();
+    grad(0, 0, 0, H, [[0, '#2b4a86'], [.5, '#93a9c8'], [.82, '#e8b684'], [1, '#5a3426']], 'multiply');
+    halo(520, 900, 520, 'rgba(255,120,20,.75)'); halo(1520, 420, 700, 'rgba(70,140,255,.55)');
+    figura(P.z1, 1000, 1010, 500, { tom: ['#04101f', .55], borrao: 3, luz: 'rgba(90,170,255,.8)', dx: -8 });
+    figura(P.z6, 1845, 990, 520, { tom: ['#04101f', .5], borrao: 3, esp: true, luz: 'rgba(90,170,255,.8)', dx: -8 });
+    // rosto gigante à direita: borda vermelha de um lado, fria do outro
+    const z = P.cara0, alt = 1090, w = z.width * alt / z.height, cx = 1430;
+    x.save(); x.shadowColor = 'rgba(255,30,10,.95)'; x.shadowBlur = 50; x.shadowOffsetX = -22; x.drawImage(z, cx - w / 2, H + 26 - alt, w, alt); x.restore();
+    x.save(); x.filter = 'brightness(1.3) contrast(1.22) saturate(1.05)'; x.shadowColor = 'rgba(90,170,255,.9)'; x.shadowBlur = 30; x.shadowOffsetX = 16; x.drawImage(z, cx - w / 2, H + 26 - alt, w, alt); x.restore();
+    grad(0, 0, 1300, 0, [[0, 'rgba(2,5,12,.82)'], [.6, 'rgba(2,5,12,.5)'], [1, 'rgba(2,5,12,0)']]);
+    brasas(70, '#ff5a2a'); vinheta(.6);
+    titulo('E QUANDO A', 84, 348, 142, ['#ffffff', '#cfe0ff'], { maxW: 880 });
+    titulo('COMIDA', 76, 648, 318, ['#ffffff', '#e8efff'], { maxW: 930, esp: 4 });
+    titulo('ACABAR?', 76, 952, 318, ['#ff5a3a', '#d40f00'], { maxW: 930, esp: 4 });
+    selo(64, 56); moodle(1795, 130, 170, 'Morrendo de Fome');
+    grao(.14);
+  },
+};
+
+window.__capa = async (nome, urls) => {
+  await Promise.all(['800 46px Inter', `400 100px Impact`].map(f => document.fonts.load(f, 'ÀÃÊÍ ABC 0123')));
+  IM = {}; for (const [k, u] of Object.entries(urls)) IM[k] = await carrega(u);
+  P = {}; for (const k of ['z0', 'z1', 'z2', 'z3', 'z4', 'z5', 'z6', 'cara0', 'heroi']) P[k] = peca(IM[k], IM[k + '_a']);
+  semente = 7; x.filter = 'none'; x.clearRect(0, 0, W, H); OPCOES[nome]();
+  const red = (w, h) => { const c = nova(w, h), y = c.getContext('2d'); y.imageSmoothingQuality = 'high'; y.drawImage(cv, 0, 0, w, h); return c.toDataURL('image/jpeg', .93); };
+  return { hd: red(1280, 720), grande: red(1920, 1080) };
+};
+window.__pronto = true;
+</script></body></html>

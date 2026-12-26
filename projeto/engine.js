@@ -2,7 +2,8 @@
 // Tudo é função pura do frame: o episódio chama frame() e depois posiciona câmera/personagens.
 import * as THREE from './runtime/hero3d/vendor/three.module.js';
 export { THREE };
-export const W = 1080, H = 1920;
+// EP.tela = { w, h } (vídeo longo 16:9, 25/12): sem ele o quadro é o 9:16 de sempre
+export const W = (window.EP && window.EP.tela && window.EP.tela.w) || 1080, H = (window.EP && window.EP.tela && window.EP.tela.h) || 1920;
 const cv = document.getElementById('gl');
 const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true, alpha: !!window.CAPA });   // CAPA: fundo transparente (capa feita em HTML por cima/por baixo)
 renderer.setSize(W, H, false); renderer.setPixelRatio(window.EP && window.EP.altaRes ? (window.devicePixelRatio || 1) : 1);   // 10/12: EP.altaRes = o 3D acompanha o --scale do render (teaser em 2x); episódios seguem em 1
@@ -610,4 +611,4 @@ export const U = { R, clamp, lerp, ss, easeOut, face, T };
 export { PZ };
 export { lamps };   // 19/12: a grade de luz (luzmapa.js) desliga estas 3 luzes antigas (só acendiam modelos 3D, nunca sprites)
 export { cv, scene, cam, setCam, light, human, pose, S, Z, zWalk, splat, burst, gotas, shards, houses, frame, draw, desenhaSo, puff, glass, sparks, flashAt, beam, beamSpot, dust, waves, planks, bottles, cans, gen, heli, rotor, cars, sirenMat, alarmLight, winMat, prop, box, mat, strike, shoveAt, stompAt, ACTD, swoosh, hitFx, relogio };
-export { hemi, sun, ground };   // luzmapa.js: ambiente dos modelos 3D (09/12)
+export { hemi, sun, ground, renderer };   // luzmapa.js: ambiente dos modelos 3D (09/12); renderer: acabamento do vídeo longo (longo-look.js, 25/12)

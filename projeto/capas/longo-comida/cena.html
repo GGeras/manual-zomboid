@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>capa — O caminho da comida (cena 3D)</title>
+<!-- base em projeto/: os módulos do vídeo carregam ./assets, ./catalogo e ./runtime relativos ao documento -->
+<base href="../../">
+<style>html, body { margin: 0; padding: 0; background: #000; overflow: hidden; } #gl { display: block; }</style></head>
+<body><canvas id="gl" width="2560" height="1440"></canvas>
+<script>window.EP = { pz: true, tela: location.search.includes('retrato') ? { w: 1080, h: 1920 } : { w: 2560, h: 1440 }, itens: [] };</script>
+<script type="module" src="capas/longo-comida/cena.js"></script></body></html>

@@ -1,0 +1,366 @@
+// motor.js — MOTOR do vídeo longo 16:9 (kit). Um vídeo = projeto/longo-<id>.{html,js,json,cfg.js,caps.json}: o .js do vídeo traz só
+// DADOS (tomadas, mapas, objetos, capítulos, fotos) e chama video(R). Tudo que se repete entre vídeos mora aqui. Tudo é função pura do tempo.
+// ORDEM de montagem importa (ids de objeto e ordem de desenho): mudou aqui, conferir quadros do vídeo já entregue (README.md desta pasta).
+import { THREE, PZ, pose, scene, U, hemi, sun, S, frame, draw, livre, camP, W, H, cv, renderer } from '../engine.js';
+import { sombras, umaLuz, VEL } from '../cenarios.js';
+import * as MUNDO from './mundo.js';
+import { criaLook, criaAgua, criaVida } from './look.js';
+import { vestidoCom } from '../extra/zumbis.js';
+import { rain } from '../sets.js';
+import { medidor } from '../colisao.js';
+import { criaModais, quandoDito, COR } from './modal.js';
+import { criaElenco, criaDiretor, atuar, viveBichos } from './dir.js';
+
+export { THREE, PZ, scene, MUNDO, COR, sombras, umaLuz };
+const { clamp, lerp, face } = U, sm = t => { t = clamp(t); return t * t * (3 - 2 * t); };
+export const V = (x, y, z) => new THREE.Vector3(x, y, z);
+// FPS = quadros de animação por segundo (os clipes do jogo e o __CUTS são a 30). O render pode ser a 60: o quadro de animação é fracionário (t * FPS),
+// os clipes interpolam e tudo anda em todo quadro do vídeo, na mesma velocidade.
+export const FPS = 30;
+// alturas do 3D (o tampo dos móveis de mundo.js)
+export const TOPO = { balcao: .955 };
+const ler = u => fetch(u).then(r => r.json());
+
+// ---------- o que o vídeo lê e escreve ----------
+export const L = {};       // lugar -> mapa montado
+export const PROPS = {};   // nome -> objeto do cenário, escondido a cada quadro
+let X = {}, Z0 = 500;      // posição de cada lugar no mundo (video() preenche)
+export const P = (l, i, j, y = 0) => V(X[l] + .5 + i, y, Z0 + .5 + j);
+
+// ---------- atores: (segundos na tomada, duração) -> posição e clipe ----------
+const PV = (l, a) => P(l, a[0], a[1]);
+const RY = (de, para) => face(de.x, de.z, para.x, para.z);
+export const fica = (a, olha, clip = 's_idle', o = {}) => (l) => { const p = PV(l, a); return { p, ry: typeof olha === 'number' ? olha : RY(p, PV(l, olha)), clip, ...o }; };
+export const vai = (a, b, depois = {}, o = {}) => (l, t) => { const de = PV(l, a), ate = PV(l, b), dist = de.distanceTo(ate), dur = dist / VEL.s_walk;
+  if (t < dur) { const p = de.clone().lerp(ate, t / dur); return { p, ry: RY(de, ate), clip: 's_walk', ...o }; }
+  return { p: ate, ry: depois.olha ? RY(ate, PV(l, depois.olha)) : depois.ry ?? RY(de, ate), clip: depois.clip || 's_idle', t: t - dur, ...o, ...(depois.mao ? { mao: depois.mao } : {}) }; };
+
+// ---------- itens do jogo ----------
+let TAM = {}, TAMANHO = { potato_ground: .2, potato_groundrotten: .2, gardenbasket_ground: .62, cabbage_ground: .3, fishingrod_modern: 1.7, trapbox: .75, trapcage: .8, trapsnare: .6, trapstick: .65, trapmouse: .3, carrots_ground: .26, plank: .9, hammer: .34 };
+const caixaT = new THREE.Box3(), vT = new THREE.Vector3();
+export function item(n, lado) {
+  if (!PZ.hasMesh(n)) { console.warn('longo: sem malha', n); return new THREE.Group(); }
+  const it = PZ.itemModel(n, (PZ.MODELS.mesh[n] || {}).tex || n), g = new THREE.Group(), dentro = new THREE.Group(); dentro.add(it); g.add(dentro);
+  g.updateMatrixWorld(true); caixaT.setFromObject(dentro).getSize(vT);
+  const m = lado || TAMANHO[n] || TAM[n] || .3; it.scale.multiplyScalar(m / Math.max(vT.x, vT.y, vT.z, .001));
+  g.updateMatrixWorld(true); caixaT.setFromObject(dentro); dentro.position.set(-(caixaT.min.x + caixaT.max.x) / 2, -caixaT.min.y, -(caixaT.min.z + caixaT.max.z) / 2);
+  return g;
+}
+export function poe(chave, n, l, i, j, o = {}) {
+  const g = item(n, o.lado); g.position.copy(P(l, i, j, o.y ?? .02)); g.rotation.y = o.ry || 0; sombras(g); umaLuz(g); scene.add(g); g.visible = false; PROPS[chave] = g; return g;
+}
+// peça FIXA (bicho grande, carcaça): já está no lugar, sem cair na tomada nem anel; raio = clareira que o mato deixa em volta
+const FIXOS = new Set(), RAIO = {};
+export function fixo(chave, objeto, raio = 1.6) { PROPS[chave] = objeto; FIXOS.add(chave); RAIO[chave] = raio; return objeto; }
+
+// ---------- 2D: papel do caderno e ferramentas de desenho (as páginas do vídeo usam as mesmas) ----------
+const $ = id => document.getElementById(id);
+const folha = $('folha'), F = folha.getContext('2d');
+const FOTOS = {}, IMG = {};
+const carregaImg = n => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = `./assets/items/${n}.png`; });
+const PAPEL = (() => { const c = document.createElement('canvas'); c.width = 1920; c.height = 1080; const x = c.getContext('2d'); x.fillStyle = '#e6dabb'; x.fillRect(0, 0, 1920, 1080);
+  const R7 = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
+  for (let i = 0; i < 9000; i++) { x.fillStyle = R7(i) > .5 ? 'rgba(90,70,40,.06)' : 'rgba(255,255,255,.09)'; x.fillRect(R7(i + 1) * 1920, R7(i + 2) * 1080, 1 + R7(i + 3) * 4, 1 + R7(i + 4) * 3); }
+  const g = x.createRadialGradient(960, 540, 300, 960, 540, 1150); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(70,45,15,.4)'); x.fillStyle = g; x.fillRect(0, 0, 1920, 1080);
+  x.strokeStyle = 'rgba(60,45,25,.45)'; x.lineWidth = 3; x.strokeRect(36, 36, 1848, 1008); x.lineWidth = 1; x.strokeRect(46, 46, 1828, 988); return c; })();
+const TINTA = '#2a2216';
+const texto = (s, x, y, tam, cor = TINTA, peso = 900, al = 'center', esp = 0) => { F.font = `${peso} ${tam}px Inter, sans-serif`; F.textAlign = al; F.textBaseline = 'middle'; F.letterSpacing = esp + 'px'; F.fillStyle = cor; F.fillText(s, x, y); F.letterSpacing = '0px'; };
+function foto(nome, x, y, r, k = 1, destaque = false) {
+  if (k <= 0) return; const e = r * (.6 + .4 * sm(k)); F.save(); F.globalAlpha = sm(k);
+  F.shadowColor = 'rgba(40,25,5,.45)'; F.shadowBlur = 22; F.shadowOffsetY = 10; F.fillStyle = destaque ? '#e0263f' : '#fbf6e8'; F.beginPath(); F.arc(x, y, e + 10, 0, 7); F.fill(); F.shadowColor = 'transparent';
+  F.beginPath(); F.arc(x, y, e, 0, 7); F.clip(); const f = FOTOS[nome]; if (f) { const s = Math.min(f.width, f.height); F.drawImage(f, (f.width - s) / 2, (f.height - s) / 2, s, s, x - e, y - e, e * 2, e * 2); } F.restore();
+}
+function seta(a, b, k, curva = 0, cor = '#a3182b') {
+  if (k <= 0) return; const [x0, y0] = a, [x1, y1] = b, mx = (x0 + x1) / 2 - (y1 - y0) * curva, my = (y0 + y1) / 2 + (x1 - x0) * curva, n = 40, q = sm(k);
+  const pt = t => [(1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * mx + t * t * x1, (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * my + t * t * y1];
+  F.save(); F.strokeStyle = cor; F.lineWidth = 9; F.setLineDash([22, 16]); F.lineCap = 'round'; F.beginPath(); F.moveTo(x0, y0); for (let i = 1; i <= n * q; i++) F.lineTo(...pt(i / n)); F.stroke(); F.setLineDash([]);
+  const [px, py] = pt(q), [ax, ay] = pt(Math.max(0, q - .04)), ang = Math.atan2(py - ay, px - ax); F.fillStyle = cor; F.translate(px, py); F.rotate(ang); F.beginPath(); F.moveTo(22, 0); F.lineTo(-14, -18); F.lineTo(-14, 18); F.fill(); F.restore();
+}
+export const desenho = { F, PAPEL, TINTA, IMG, texto, foto, seta, clamp, sm };
+
+// ============================================================================================================================
+// video(R): monta a página. Campos (só dados e pequenas funções do vídeo; ver README.md):
+//   id, lugares {nome: x}, z0, itens [malhas], tamanhos {}, mapas [{nome, cena?, ajusta?, fora?, semMata?, origem?}]
+//   antes(), monta() -> { avulsos: [[objeto, quando(tm)]] }, maos(h, {naMao, naMaoItem, PZ})
+//   tomadas [..], capitulos [[nome, ícone]], roupa(tm, cap), direcao { ampla(tm), semRosto(tm) }
+//   zonas {lugar: [[x, z, raio]]}, flores {lugar: n}
+//   nos [[fotoId, nome]], mapa {titulo, sub}, imagens [ícones das páginas], paginas {nome: ({k, s, dur, tm, continua}) -> opacidade}
+//   fundos {nomeDaPagina: tm -> [mapa, i, j, dist, rumo, altura, itens]}, orbita [i, j, dist, rumo, altura]
+//   noFundo(c), duranteTomada(c), vida(c) -> { fogos, vapor }
+//   fotos [{id, l, i, y, j, az, el, dist, hora?, mostra?, antes?}]
+// ============================================================================================================================
+export async function video(R) {
+  const CONF = await ler(`./longo-${R.id}.json`), TOM = R.tomadas;
+  const TEMPOS = await ler('./' + (CONF.tempos || `longo-${R.id}.tempos.json`)), FALAS = await ler('./' + (CONF.falas || `audio/longo-${R.id}/falas.json`)), CAPS = await ler(`./longo-${R.id}.caps.json`);
+  const T = TEMPOS.T, END = TEMPOS.END;
+  window.__duration = window.__DUR = END + 1.5;
+  window.__CUTS = T.map(t => Math.round(t * FPS));
+
+  // ---------- mundo ----------
+  [...scene.children].forEach(c => { if (!c.isLight) c.visible = false; });
+  const CAT = Object.fromEntries((await ler('./catalogo/catalogo.json')).itens.map(i => [i.id, i]));
+  await PZ.addClips('s_lootlow', 's_lootmid', 's_walk', 's_idle', 's_dig_trowel', 's_water_waterincan', 's_thumbsup', 's_emoteno', 's_emoteshrug', 's_emoteyes', 's_emotewavehi', 's_making',
+    's_fishingidle', 's_fishingcast', 's_fishingpull_centre', 's_fishingstrike', 's_idlechopfood', 's_idlepour_cookingpot', 's_idlepour_bowl', 's_idlehammer_surface', 's_idlemaking_surface', 's_emotewipebrow', 's_emotewipehead', 's_petchicken', 's_dig_hoe', 's_idlerake', 's_water_gardenspray', 's_idlecrafttyinglow', ...(R.clipes || []));
+  X = R.lugares; Z0 = R.z0 ?? 500;
+  await R.antes?.();
+
+  // ---------- itens do jogo ----------
+  const IDX = (await import('../assets/pz/itens/_index.js')).default; TAM = await ler('./assets/pz/tamanho_jogo.json');
+  Object.assign(TAMANHO, R.tamanhos || {});
+  const NOMES = [...(R.itens || []), ...(R.maos ? [] : ['huntingknife', 'hammer', 'fishingrod_modern'])];   // as mãos padrão usam as três
+  for (const cat of new Set(NOMES.map(n => IDX[n] && IDX[n].cat).filter(Boolean))) await PZ.addModelos((await import('../assets/pz/itens/' + cat + '.js')).default);
+  await PZ.addModelos((await import('../assets/pz/armas_mao.js')).default);
+
+  // ---------- mundo 3D (mundo.js): o desenho dos mapas da Sandbox montado sem nenhum sprite isométrico ----------
+  await MUNDO.preparaMundo(THREE, PZ, item);
+  for (const def of R.mapas) {
+    const nome = def.nome, c = typeof def.cena === 'object' ? def.cena : await ler(def.cena || `./assets/sandbox/${nome}.cena.json`);
+    def.ajusta?.(c);
+    const m = await MUNDO.montaMapa(c, CAT, { fora: def.fora, semMata: def.semMata, semente: nome.length * 31 });
+    const O = def.origem || { x: X[nome], z: Z0 };
+    m.raiz.position.set(O.x, 0, O.z); m.solidos.position.set(O.x, 0, O.z); scene.add(m.raiz); m.solidos.updateMatrixWorld(true);
+    m.raiz.traverse(o => { if (o.isMesh && !o.isInstancedMesh && o !== m.ter.malha && !o.userData.semLuz) { o.castShadow = o.receiveShadow = true; } }); umaLuz(m.raiz);
+    const agua = criaAgua(m.ter, MUNDO.NIVEL_AGUA); if (agua) { m.raiz.add(agua.malha); agua.U.uOrig.value.set(O.x, O.z); }
+    L[nome] = { ...m, G: m.raiz, O, agua, W: c.largura, H: c.profundidade, cena: c };
+  }
+
+  // ---------- objetos, bichos e enfeites do vídeo ----------
+  const AVULSOS = (await R.monta?.())?.avulsos || [];   // [objeto, quando(tm)]: fora de PROPS, visível só nas tomadas que pedem
+
+  // vegetação rasteira viva nos mapas, com clareira em volta de tudo que a câmera precisa mostrar
+  { const zonas = {}; for (const [k, o] of Object.entries(PROPS)) { if (!o.position.x) continue; const l = Object.keys(X).find(n => Math.abs(o.position.x - L[n].O.x - L[n].W / 2) <= L[n].W / 2 && Math.abs(o.position.x - X[n]) < 100); if (l) (zonas[l] ??= []).push([o.position.x - L[l].O.x, o.position.z - L[l].O.z, RAIO[k] ?? .34]); }
+    for (const [n, extra] of Object.entries(R.zonas || {})) (zonas[n] ??= []).push(...extra);
+    for (const [n, m] of Object.entries(L)) { const z = zonas[n] || [], livreV = (x, y, r) => m.livre(x, y, r) && !z.some(q => Math.hypot(x - q[0], y - q[1]) < q[2] + r);
+      MUNDO.capinzal(m.ter, m.veg, livreV, { semente: n.length * 7 }); MUNDO.floresSoltas(m.ter, m.veg, livreV, R.flores?.[n] ?? 620, n.length); if (m.ter.temAgua) MUNDO.margemViva(m.ter, m.veg, { livre: livreV }); } }
+
+  // ---------- o personagem (o do canal, sempre o mesmo rosto; a roupa muda com o cenário) ----------
+  const monta = h => {
+    const mao = {}, naMao = (k, obj) => { PZ.attach(h, 'Bip01_Prop1', obj); obj.visible = false; mao[k] = obj; return obj; };
+    const naMaoItem = (k, n, lado) => { const g = item(n, lado); g.children[0].position.set(0, 0, 0); const c = new THREE.Group(); c.add(g); g.scale.setScalar(1 / 1.94); return naMao(k, c); };
+    const vara = () => { const r = PZ.propMesh('fishingrod_modern'); r.position.set(.0655, -.0649, -.0605); r.quaternion.set(.2025, .1487, .525, .8132); naMao('vara', r); };   // encaixe medido no EP49
+    if (R.maos) R.maos(h, { naMao, naMaoItem, vara, PZ });
+    else { naMao('pa', PZ.propMesh('w_trowel')); naMao('regador', PZ.propMesh('w_wateringcan')); naMaoItem('faca', 'huntingknife', .3); naMaoItem('martelo', 'hammer', .32); vara(); }
+    return mao;
+  };
+  for (const l of Object.values(L)) sombras(l.G);
+  sombras(S.g); S.g.visible = false;
+
+  // boia, linha de pesca e anel de destaque do item que a fala cita
+  const BOIA = (() => { const g = new THREE.Group(); const c = new THREE.Mesh(new THREE.SphereGeometry(.075, 12, 10), new THREE.MeshLambertMaterial({ color: '#d8362a' })); const b = new THREE.Mesh(new THREE.SphereGeometry(.06, 12, 8), new THREE.MeshLambertMaterial({ color: '#f2eee2' })); b.position.y = .06; g.add(c, b); scene.add(g); g.visible = false; return g; })();
+  const LINHA = (() => { const geo = new THREE.BufferGeometry().setFromPoints(Array.from({ length: 16 }, () => new THREE.Vector3())); const l = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: '#e9eef0', transparent: true, opacity: .75 })); l.frustumCulled = false; scene.add(l); l.visible = false; return l; })();
+  const ANEL = (() => {   // marcador de item: aro fino, brilho e quatro traços girando (no chão, não um disco chapado)
+    const cv = document.createElement('canvas'); cv.width = cv.height = 256; const x = cv.getContext('2d');
+    const halo = x.createRadialGradient(128, 128, 70, 128, 128, 128); halo.addColorStop(0, 'rgba(255,216,106,0)'); halo.addColorStop(.62, 'rgba(255,216,106,.3)'); halo.addColorStop(1, 'rgba(255,216,106,0)'); x.fillStyle = halo; x.fillRect(0, 0, 256, 256);
+    x.strokeStyle = '#ffe9a8'; x.lineCap = 'round'; x.lineWidth = 4; x.beginPath(); x.arc(128, 128, 96, 0, 7); x.stroke();
+    x.lineWidth = 9; for (let i = 0; i < 4; i++) { x.beginPath(); x.arc(128, 128, 112, i * Math.PI / 2 + .25, i * Math.PI / 2 + 1.05); x.stroke(); }
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color(1.35, 1.35, 1.35), transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.userData.semLuz = true; scene.add(m); return m; })();
+
+  // ---------- luz e céu (look.js: uma luz só para tudo) ----------
+  const LOOK = criaLook({ THREE, renderer, scene, camera: camP, W, H, hemi, sun });
+  const VIDA = criaVida(scene);
+  let HOMEM = null, ULTIMO = null;
+  if (TOM.length !== FALAS.length) console.error(`longo: ${TOM.length} tomadas para ${FALAS.length} falas`);
+  if (CAPS.length !== FALAS.length) console.error(`longo: ${CAPS.length} capítulos marcados para ${FALAS.length} falas`);
+
+  // ---------- 2D: painel, número grande, folhas ----------
+  const CAP_NOME = R.capitulos.map(c => c[0]);
+  const ICONES = new Set(await ler('./assets/items/index.json'));
+  const fimDe = k => k + 1 < T.length ? T[k + 1] : END;
+  const durDe = k => fimDe(k) - T[k];
+  const icone = n => { if (!ICONES.has(n)) console.error('longo: sem ícone', n); return n; };
+  const CAP_IC = R.capitulos.map(c => c[1]).map(icone);
+  // a voz medida (palavras.py): a dica entra na palavra que a narração diz e a modal reage ao volume da fala
+  const VOZ = await ler('./' + (CONF.voz || `longo-${R.id}.voz.json`));
+  const voz = t => { const x = Math.max(0, t * VOZ.fps), i = Math.floor(x); return lerp(VOZ.env[i] || 0, VOZ.env[i + 1] || 0, x - i) / 99; };   // interpolado: a 60 fps a modal não repete o quadro
+  const QUANDO = [], QUANDO_G = [], notas = [];
+  TOM.forEach((t, k) => { const dur = durDe(k), fala = VOZ.palavras[k]; let antes = -1;
+    QUANDO[k] = (t.n || []).map(([ic, r, v, cor, m, barra]) => {
+      const dito = quandoDito(fala, [v, r], antes + .4);
+      let em = dito != null ? Math.max(T[k] + .12, dito - .18) : T[k] + m * Math.max(1, dur - .6);
+      em = Math.min(Math.max(em, antes + .5), T[k] + Math.max(.2, dur - .9)); antes = em;
+      notas.push({ cap: CAPS[k], em, ic: icone(ic), r, v, cor, barra, fala });
+      return em - T[k];
+    });
+    if (t.g) { const dito = quandoDito(fala, [t.g[0], t.g[1]]); QUANDO_G[k] = dito != null && dito - T[k] < dur - 1.2 ? Math.max(.1, dito - T[k] - .2) : t.g[3] * dur; }
+  });
+  notas.sort((a, b) => a.em - b.em);
+  notas.forEach((n, i) => { const p = notas[i + 1]; n.ate = p && p.cap === n.cap ? p.em : fimDe(CAPS.lastIndexOf(n.cap)); });
+  const capIni = []; CAPS.forEach((c, k) => { if (capIni[c] === undefined) capIni[c] = k; });
+  const temPainel = c => notas.some(n => n.cap === c);
+  const MOD = criaModais({ painel: $('painel'), grande: $('grande'), caps: CAP_NOME.map((nome, c) => ({ nome, icone: CAP_IC[c] })), notas, voz });
+
+  // nós do mapa de capítulos (capítulo 0 = abertura, sem página); o capítulo c abre com 3,2 s de mapa
+  const PASSO = R.nos?.length > 1 ? Math.min(190, 1520 / (R.nos.length - 1)) : 0;
+  const NOS = (R.nos || []).map((n, i) => [...n, 960 - PASSO * (R.nos.length - 1) / 2 + i * PASSO, i % 2 ? 400 : 710]);
+  const temMapa = c => c >= 1 && c <= NOS.length;
+  function painel(k, t) {
+    const c = CAPS[k], t0 = T[capIni[c]] + (temMapa(c) ? 3.2 : .3), fim = fimDe(CAPS.lastIndexOf(c)), folhaK = TOM[k].folha;
+    const op = !folhaK && temPainel(c) && notas.some(n => n.cap === c && t >= n.em) ? sm((t - t0) / .25) * (1 - sm((t - (fim - .4)) / .35)) : 0;
+    MOD.painel({ t, cap: c, op, t0 });
+  }
+  function grande(k, s, some) {
+    const g = TOM[k].g; if (!g) { MOD.grande({ g: null }); return; }
+    const [v, sub, cor, , ic] = g, d = s - QUANDO_G[k], a = sm(d / .18) * (1 - sm((s - durDe(k) + .18) / .18));
+    MOD.grande({ g: [v, sub, cor, icone(ic || CAP_IC[CAPS[k]])], a: some ? 0 : a, d, t: T[k] + s, comPainel: !!CAPS[k] || temPainel(CAPS[k]) });
+  }
+
+  for (const n of R.imagens || []) IMG[n] = await carregaImg(n);
+  function mapa(ate, k, titulo, sub) {
+    F.drawImage(PAPEL, 0, 0); texto(sub, 960, 108, 30, '#7a2330', 800, 'center', 8); texto(titulo, 960, 178, 84);
+    for (let i = 0; i < NOS.length; i++) { const [id, nome, x, y] = NOS[i], q = ate < 0 ? clamp(k * 10 - i) : i < ate ? 1 : i === ate ? clamp((k - .25) * 3) : 0;
+      if (i) seta([NOS[i - 1][2], NOS[i - 1][3]], [x, y], ate < 0 ? clamp(k * 10 - i + .5) : i < ate ? 1 : i === ate ? clamp(k * 2.4) : 0, i % 2 ? .14 : -.14, 'rgba(90,60,30,.75)');
+      if (q <= 0 && ate >= 0) { F.save(); F.setLineDash([8, 10]); F.strokeStyle = 'rgba(42,34,22,.35)'; F.lineWidth = 3; F.beginPath(); F.arc(x, y, 92, 0, 7); F.stroke(); F.restore(); }
+    }
+    for (let i = 0; i < NOS.length; i++) { const [id, nome, x, y] = NOS[i], q = ate < 0 ? clamp(k * 10 - i) : i < ate ? 1 : i === ate ? clamp((k - .2) * 3) : 0, cur = i === ate;
+      foto(id, x, y, cur ? 122 : 96, q, cur); if (q > 0 || ate >= 0) texto(nome, x, y + (cur ? 165 : 134), cur ? 34 : 26, q > 0 ? TINTA : 'rgba(42,34,22,.4)', 900, 'center', 2); }
+  }
+  // folha da tomada: 'mapa-todo' (todos os nós), uma página do vídeo (R.paginas) ou o mapa que abre o capítulo
+  function folhas(k, s, t) {
+    const tm = TOM[k], c = CAPS[k], dur = durDe(k); let op = 0;
+    if (tm.folha === 'mapa-todo') { mapa(-1, clamp(s / (dur * .85)), R.mapa.titulo, R.mapa.sub); op = sm(s / .25) * (1 - sm((s - dur + .3) / .3)); }
+    else if (tm.folha) op = R.paginas[tm.folha]({ k, s, dur, tm, continua: TOM[k + 1]?.folha === tm.folha });
+    else if (temMapa(c) && k === capIni[c] && s < 3.2) { mapa(c - 1, clamp(s / 2.4), CAP_NOME[c], 'CAPÍTULO ' + c); op = sm(s / .2) * (1 - sm((s - 2.7) / .5)); }
+    // a página é um cartão sobre o mundo (que continua vivo em volta), não uma tela parada; página que continua da tomada anterior não reentra
+    const chega = tm.folha && TOM[k - 1]?.folha === tm.folha ? 1 : sm(s / .6);
+    folha.style.opacity = op; folha.style.transform = `translateY(${Math.sin((T[k] + s) * 1.1) * 4 + (1 - chega) * 30}px) scale(${.8 + .06 * (1 - chega)}) rotate(${(1 - chega) * -1.4}deg)`; return op;
+  }
+
+  // ---------- direção: figurino, rotina e câmera (dir.js) ----------
+  const roupaDe = R.roupa || ((tm, cap) => tm.r || (tm.rain ? 'chuva' : R.roupas?.[cap] || 'horta'));
+  const ELENCO = await criaElenco({ PZ, scene, vestidoCom, sombras, umaLuz, monta, usadas: [...new Set(TOM.filter(t => t.a).map(t => roupaDe(t, CAPS[TOM.indexOf(t)])))] });
+  const DIR = criaDiretor({ THREE, L, P, TOM, V, durDe, ...(R.direcao || {}) });
+  const gancho = (tm, k) => tm.n?.length ? QUANDO[k][0] / durDe(k) : tm.g ? QUANDO_G[k] / durDe(k) : .35;
+
+  // quando cada item entra em cena (cai no lugar quando a fala chega nele); só os que não estavam na tomada anterior
+  const lista = (tm, u) => (typeof tm.p === 'function' ? tm.p(u) : tm.p) || [];
+  const ENTRA = TOM.map((tm, k) => {
+    const r = {}, antes = k && TOM[k - 1].l === tm.l && !TOM[k - 1].folha ? lista(TOM[k - 1], 1) : [], dur = durDe(k);
+    if (typeof tm.p === 'function') { for (let u = 0; u <= 1; u += .02) for (const n of tm.p(u)) if (r[n] === undefined && !antes.includes(n)) r[n] = u * dur; }
+    else { const novos = (tm.p || []).filter(n => !antes.includes(n)), umPorNota = tm.n && tm.n.length === novos.length && novos.length > 1;
+      novos.forEach((n, i) => { r[n] = umPorNota && i ? QUANDO[k][i] - .12 : .03 + i * .09; }); }
+    return r;
+  });
+  const volta = x => { const c = 1.9; x = clamp(x) - 1; return 1 + (c + 1) * x * x * x + c * x * x; };   // passa um pouco e assenta
+  const BASE = new Map(); for (const o of Object.values(PROPS)) BASE.set(o, { y: o.position.y, s: o.scale.x });
+  function itens(k, s, u) {
+    const tm = TOM[k], vis = lista(tm, u);
+    ANEL.visible = false;
+    for (const n of vis) { const o = PROPS[n]; if (!o || FIXOS.has(n)) { if (o) o.visible = true; continue; }
+      const b = BASE.get(o), e = ENTRA[k][n], d = e === undefined ? 9 : s - e; o.visible = d > 0; if (!o.visible) continue;
+      o.scale.setScalar(b.s * Math.max(.001, volta(d / .42))); o.position.y = b.y + (1 - clamp(d / .34)) ** 2 * .24; }
+    // anel de destaque: um item por linha do painel
+    if (Array.isArray(tm.p) && tm.n) { const alvos = tm.n.length === tm.p.length ? tm.p : tm.p.length === 1 ? [tm.p[0]] : null; if (!alvos) return;
+      let i = -1; tm.n.forEach((n, j) => { if (s >= QUANDO[k][j]) i = j; }); if (i < 0) return;
+      const o = PROPS[alvos[Math.min(i, alvos.length - 1)]]; if (!o || !o.visible || FIXOS.has(alvos[0])) return;
+      const d = s - QUANDO[k][i], r = .19 + .025 * Math.sin(s * 5);
+      ANEL.visible = true; ANEL.position.set(o.position.x, BASE.get(o).y + .006, o.position.z); ANEL.scale.setScalar(r * (1 + (1 - sm(d / .3)) * .9)); ANEL.material.opacity = .95 * sm(d / .2); ANEL.rotation.z = s * 1.5; }
+  }
+
+  // vara -> boia
+  const PONTA = new Map(), pT = new THREE.Vector3();
+  function linhaDe(vara, boia, t) {
+    if (!PONTA.has(vara)) { let melhor = null, d = -1; vara.updateMatrixWorld(true); const inv = vara.matrixWorld.clone().invert();
+      vara.traverse(m => { if (!m.isMesh) return; const p = m.geometry.attributes.position, M2 = inv.clone().multiply(m.matrixWorld); for (let i = 0; i < p.count; i++) { const q = new THREE.Vector3().fromBufferAttribute(p, i).applyMatrix4(M2), l = q.length(); if (l > d) { d = l; melhor = q; } } });
+      PONTA.set(vara, melhor); }
+    pT.copy(PONTA.get(vara)); vara.localToWorld(pT);
+    const P2 = LINHA.geometry.attributes.position; for (let i = 0; i < 16; i++) { const f = i / 15; P2.setXYZ(i, lerp(pT.x, boia.x, f), lerp(pT.y, boia.y + .06, f) - Math.sin(Math.PI * f) * .22, lerp(pT.z, boia.z, f)); }
+    P2.needsUpdate = true; LINHA.visible = true;
+  }
+
+  // ---------- quadro ----------
+  const alturaCab = c => /lootlow|sit/.test(c) ? .95 : /lootmid|dig|water|making/.test(c) ? 1.3 : 1.52;
+  const ORBITA = R.orbita || [24, 24, 19, 26, 34];   // câmera externa das páginas: [i, j, distância, rumo, altura]
+  let desloca = 0;
+  function cenario(k, s, t) {
+    const tm = TOM[k], dur = durDe(k), u = clamp(s / dur), f = t * FPS;   // sem arredondar (60 fps)
+    const fundo = (tm.folha && R.fundos?.[tm.folha]?.(tm)) || null, l = fundo ? fundo[0] : tm.l, m = L[l];
+    frame(f); S.g.visible = false; MUNDO.uT.value = t; MUNDO.uVento.value = tm.rain ? 2.4 : 1;
+    for (const [n, x] of Object.entries(L)) x.G.visible = n === l;
+    for (const o of Object.values(PROPS)) o.visible = false;
+    for (const e of Object.values(ELENCO)) e.h.g.visible = false;
+    BOIA.visible = false; LINHA.visible = false; for (const [o, quando] of AVULSOS) o.visible = !!quando(tm);
+    itens(k, s, u);
+    if (fundo) { for (const n of fundo[6] || []) PROPS[n].visible = true; R.noFundo?.({ tm, l, s, f }); }
+    const ceu = tm.ceu || 'dia-limpo', hora = ceu === 'entardecer' && tm.h < 17.2 ? 17.6 : tm.h;
+    const luz = LOOK.luz(hora, ceu); LOOK.agua(m.agua);
+    viveBichos(PZ, m, f, t);
+    let ator = null, cab = null, elenco = null;
+    if (tm.a) {
+      elenco = ELENCO[roupaDe(tm, CAPS[k])]; const h = elenco.h;
+      ator = atuar({ PZ, pose, h, mao: elenco.mao, base: tm.a(l, s), s, k, dur, gancho: gancho(tm, k), t });
+      h.g.updateMatrixWorld(true); cab = h.pz.bones.Bip01_Head.getWorldPosition(new THREE.Vector3()); HOMEM = h; ULTIMO = ator;
+    }
+    R.duranteTomada?.({ tm, k, l, s, u, f, dur });
+    if (tm.boia) {
+      const puxa = ator?.clip === 's_fishingpull_centre', b = P(l, tm.boia[0], tm.boia[1], -.07 + Math.sin(t * 4.2) * .012 - (puxa ? .03 + Math.sin(t * 17) * .025 : 0));
+      if (puxa) { b.x += Math.sin(t * 5) * .14; b.z += Math.cos(t * 3.7) * .1; }
+      BOIA.position.copy(b); BOIA.visible = true; if (m.agua) m.agua.U.uBoia.value.set(b.x, 0, b.z, 1);
+      if (elenco && ator.mao === 'vara') linhaDe(elenco.mao.vara, b, t);
+    } else if (m.agua) m.agua.U.uBoia.value.w = 0;
+    rain(ator ? ator.p.x : X[l], ator ? ator.p.z : Z0, f, tm.rain || 0);
+    // câmera
+    let alvo;
+    if (tm.c) {
+      const atorEm = tm.a ? uu => { const b = tm.a(l, uu * dur); return { ...b, alturaCab: alturaCab(b.clip) }; } : () => null;
+      const r = DIR.enquadra({ k, u, t, atorEm, ator: ator && { ...ator }, cab });
+      if (desloca > 1) camP.setViewOffset(W, H, -desloca, 0, W, H); else camP.clearViewOffset();
+      livre(r.olho, r.alvo, r.fov); alvo = r.alvo;
+      const perto = ator && Math.hypot(ator.p.x - r.alvo.x, ator.p.z - r.alvo.z) < 2.6;
+      LOOK.camera(camP, r.alvo, { foco: perto ? r.olho.distanceTo(cab) : r.olho.distanceTo(r.alvo), dof: r.dof });
+    } else {   // fundo das páginas: a câmera externa dá a volta no lugar que a página está explicando
+      const [i, j, dist, az, el] = fundo ? fundo.slice(1, 6) : ORBITA, a = (az + s * 3.4) * Math.PI / 180, e = el * Math.PI / 180, d = dist * (1.04 - .06 * u);
+      DIR.repoe(l); alvo = P(l, i, j, .3); camP.clearViewOffset(); livre(V(alvo.x + d * Math.cos(e) * Math.sin(a), alvo.y + d * Math.sin(e), alvo.z + d * Math.cos(e) * Math.cos(a)), alvo, 40); LOOK.camera(camP, alvo, { dof: .3 }); }
+    const vida = R.vida?.({ tm, k, cap: CAPS[k], l, m, luz, t }) || {};   // fogueira acesa, vapor de panela
+    VIDA.atualiza({ t, alvo, olho: camP.position, L: luz, chuva: luz.chuva, fogos: vida.fogos || [], vapor: vida.vapor || null });
+  }
+  const tomadaEm = t => { let k = 0; while (k + 1 < T.length && t >= T[k + 1] - .02) k++; return k; };
+  function quadro(t) {
+    t = clamp(t, 0, window.__duration);
+    const k = tomadaEm(t), s = t - T[k];
+    painel(k, t); desloca = 310 * (temPainel(CAPS[k]) && !TOM[k].folha ? 1 : 0);
+    const folhaOp = folhas(k, s, t);
+    cenario(k, s, t); draw();
+    grande(k, s, folhaOp > .5); $('ver').style.opacity = folhaOp > .5 ? 0 : .72; $('vinheta').style.opacity = folhaOp > .5 ? 1 : .55;
+    $('preto').style.opacity = sm((t - (window.__duration - 1.0)) / .9);
+  }
+
+  // ---------- fotos aéreas (câmera externa) para o mapa ----------
+  function tira({ id, l, i, y, j, az, el, dist, hora = 11, mostra = [], antes }) {
+    frame(0); S.g.visible = false; MUNDO.uT.value = 3; MUNDO.uVento.value = 1;
+    for (const [n, x] of Object.entries(L)) x.G.visible = n === l;
+    for (const o of Object.values(PROPS)) { o.visible = false; const b = BASE.get(o); if (b) { o.position.y = b.y; o.scale.setScalar(b.s); } }
+    for (const e of Object.values(ELENCO)) e.h.g.visible = false;
+    for (const [o] of AVULSOS) o.visible = false;
+    BOIA.visible = false; LINHA.visible = false; ANEL.visible = false; VIDA.grupo.visible = false; rain(0, 0, 0, 0); DIR.repoe(l);
+    mostra.forEach(n => { PROPS[n].visible = true; });
+    antes?.();
+    LOOK.luz(hora, 'dia-limpo'); LOOK.agua(L[l].agua);
+    const alvo = P(l, i, j, y), a = az * Math.PI / 180, e = el * Math.PI / 180;
+    camP.clearViewOffset(); livre(V(alvo.x + dist * Math.cos(e) * Math.sin(a), alvo.y + dist * Math.sin(e), alvo.z + dist * Math.cos(e) * Math.cos(a)), alvo, 38); LOOK.camera(camP, alvo, { dof: .3 }); draw();
+    const c = document.createElement('canvas'); c.width = 640; c.height = 360; c.getContext('2d').drawImage(cv, 0, 0, 640, 360); FOTOS[id] = c;
+    VIDA.grupo.visible = true;
+  }
+
+  window.__seek = quadro;
+  // conferência de colisão (pipeline/colisoes.mjs)
+  const medir = medidor(THREE);
+  window.__colide = t => { quadro(t); const k = tomadaEm(t), tm = TOM[k];
+    if (tm.folha || $('folha').style.opacity > .9) return { k, corpo: {}, camera: [] };
+    return { k, ...medir({ h: tm.a ? HOMEM : null, raizes: [L[tm.l].solidos, ...Object.values(PROPS), ...AVULSOS.map(a => a[0])], camera: camP }) }; };
+  // portão de retenção (longo/eventos.mjs): caixas das modais e do personagem na tela, para acusar modal por cima, cabeça cortada e ação repetida
+  window.__eventos = t => { quadro(t); const tm = TOM[tomadaEm(t)], op = id => +$(id).style.opacity;
+    const caixa = e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round); };
+    const modais = []; if (op('painel') > .5) modais.push(caixa($('painel'))); if (op('grande') > .5) modais.push(caixa($('grande').firstChild));
+    if (!tm.a || op('folha') > .5) return { t, modais, personagem: null };
+    // a largura só conta o que está na altura da tela (osso fora dela estica a caixa); a altura conta tudo (cabeça cortada)
+    const v = new THREE.Vector3(), xs = [], ys = [], poeXY = () => { v.project(camP); const py = (1 - v.y) * H / 2; ys.push(py); if (py >= 0 && py <= H) xs.push((v.x + 1) * W / 2); };
+    for (const osso of Object.values(HOMEM.pz.bones)) { osso.getWorldPosition(v); poeXY(); }
+    HOMEM.pz.bones.Bip01_Head.getWorldPosition(v); v.y += .28; poeXY();   // topo da cabeça
+    if (!xs.length) return { t, modais, personagem: null };
+    const x = Math.min(...xs), y = Math.min(...ys);
+    return { t, modais, personagem: [x, y, Math.max(...xs) - x, Math.max(...ys) - y].map(Math.round), clipe: ULTIMO.clip, pos: [ULTIMO.p.x, ULTIMO.p.z] }; };
+  await Promise.all([...(window.__TILES || []), document.fonts.ready]);
+  await Promise.all([...document.images].map(i => i.decode().catch(() => {})));
+  (R.fotos || []).forEach(tira); quadro(0); window.__pronto = true; window.__liberar();
+}
