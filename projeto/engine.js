@@ -7,6 +7,10 @@ export const W = (window.EP && window.EP.tela && window.EP.tela.w) || 1080, H = 
 const cv = document.getElementById('gl');
 const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true, alpha: !!window.CAPA });   // CAPA: fundo transparente (capa feita em HTML por cima/por baixo)
 renderer.setSize(W, H, false); renderer.setPixelRatio(window.EP && window.EP.altaRes ? (window.devicePixelRatio || 1) : 1);   // 10/12: EP.altaRes = o 3D acompanha o --scale do render (teaser em 2x); episódios seguem em 1
+// 26/12: do EP67 em diante o vídeo é desenhado em 1,5x e reduzido no ffmpeg (menos serrilhado). Só o render.mjs chama, e só ao gravar
+// vídeo em tamanho cheio: prévia, quadros soltos, revisão e capa seguem em 1x.
+const PAGINA = +(/ep(\d+)\.html$/.exec(location.pathname)?.[1] || 0);
+if (PAGINA >= 67 && PAGINA < 900 && !window.CAPA) window.__superamostra = () => { renderer.setPixelRatio(1.5); return 1.5; };
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NoToneMapping;
 // EP.vivo = { cor, contraste, brilho } (EP61): cor da cena 3D mais viva no episódio inteiro; modais e textos não mudam. A luz da hora segue mandando
