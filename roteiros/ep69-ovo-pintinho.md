@@ -152,6 +152,17 @@ O `post.py` monta os 3 textos com estes blocos (vão para `post` no `ep69.ep.jso
 - **Rima:** a T8 repete a pose e as palavras da T0 ("nunca… pintinho"), agora com a resposta.
 - **Laço:** T12 repete lugar, mão, aves e pose da T0; o último quadro emenda no primeiro.
 
+## Cenário
+- Fundo: cercado = mata do mapa (árvores) atrás da tela e zumbis na tela sul; cozinha = parede norte com bancada, fogão, pia, geladeira e janela com zumbis; roça = cerca e mata.
+- Meio: cercado = galinheiro aberto, cocho de comida, cocho de água, fardo de feno com a boneca; cozinha = geladeira, mesa com despertador e foto, bancada com pote de biscoito, lampião e chaveiro; roça = fileira de batatas, regador, enxada, cesta e composto.
+- Frente: tufos de capim e penas, baixos, sem tapar o ovo, a mão ou as aves.
+- Chão: terra batida com palha e penas no cercado; piso da casa na cozinha; terra e grama na roça.
+- Paredes: janela da cozinha com os zumbis; galinheiro e tela no cercado.
+- Fora: mata, zumbis arranhando a tela, resto da fazenda ao fundo.
+- Vivo: galo, galinhas, pintinhos (da T10 em diante), zumbis, luz do lampião na cozinha.
+- Surpresa: boneca no fardo, chaveiro de patinho, foto, despertador (a fala não cita).
+- Não entra: peru, pintinhos do mapa antes da T10, ovos soltos fora da ficha, mato dentro da cozinha, porteira aberta.
+
 ## Modais
 | T | nível, componente, conteúdo e palavra |
 |---|---|
@@ -346,7 +357,7 @@ O `post.py` monta os 3 textos com estes blocos (vão para `post` no `ep69.ep.jso
 | luz | 7 h 59 → 8 h 02; exterior; verão; sol baixo a leste, de lado; sombra 3D do galinheiro e das aves no chão | continuidade |
 | roupa | camisa xadrez de manga dobrada, jeans e bota de borracha; sem chapéu, sem luva, sem mochila | por cenário (P20): mesma manhã, mesma roupa |
 | mão | vazia → pega `objeto.egg` do chão na direita | o ovo na mão é a descrição aberta |
-| animação | `animacao.s_lootlow`, `animacao.s_walk`; rosto de `surpresa` em "Fertilizado" | pega, vira o ovo na luz e lê |
+| animação | `animacao.s_forage`, `animacao.s_walk`; rosto de `surpresa` em "Fertilizado" | pega, vira o ovo na luz e lê |
 | linha do tempo | 0–1,2 s: abaixa e pega o ovo; 1,2–2,6 s: levanta girando o ovo contra o sol (modal "6º DIA"), a galinha estica o pescoço para olhar junto; 2,6–4,2 s: acha a palavra (modal "FERTILIZADO") e sai andando com o ovo | cada segundo com ação |
 | animais | `animal.hen` (40,6; 28,2) olha o ovo com ele; `animal.hen-leghorn` (38,6; 28,6) cisca; ao fundo, do lado de fora da tela sul (36–44; 34,2), `zumbi.traje_farmer_m`, `zumbi.05`, `zumbi.traje_redneck_f` andam e arranham a tela (`animacao.z_walk2` → `animacao.z_fenceclaw`) | a galinha curiosa dá graça sem mudar a informação |
 | objetos | `objeto.egg` (chão, 39,9; 27,4 → mão direita, fertilizado, botado há uma semana: já passou do 6º dia); `objeto.egg` (chão, 41,2; 27,4, fertilizado); `objeto.galinheiro`* (37; 26); `objeto.chicken_feather` (chão, 39,4; 28,2) | o assunto na mão |
@@ -689,9 +700,9 @@ O `post.py` monta os 3 textos com estes blocos (vão para `post` no `ep69.ep.jso
 | lugar | `cenario.fazenda`*, frente do galinheiro (37,5; 28,2) | o mesmo ponto da T0: o vídeo recomeça sem emenda |
 | luz | 9 h 30 → 9 h 33; exterior; verão; sol baixo a leste, de lado; sombra 3D do galinheiro e das aves no chão | sol mais alto; mesmo lado da T0 |
 | roupa | camisa xadrez de manga dobrada, jeans e bota de borracha; sem chapéu, sem luva, sem mochila | por cenário (P20): mesmo trato, mesma roupa; assim a T12 emenda na T0 |
-| mão | vazia → tira `objeto.egg` do inventário na palma da esquerda | mesma mão e mesma pose da T0 |
-| animação | `animacao.s_lootmid` (`TransferItemOnSelf`), `animacao.s_emotewavehi`; rosto de `duvida` | olha o ovo desconfiado e acena com a direita |
-| linha do tempo | 0–1 s: tira um ovo do bolso e olha para ele; 1–2 s: olha para a câmera e acena; 2–3,7 s: a câmera sobe e segura, ele volta a levar o ovo para perto do ouvido, como na T0; a nota lateral entra em "pintinhos" e sai 0,3 s antes do fim, para o laço | cada segundo com ação |
+| mão | vazia: acena; depois tira `objeto.egg` do inventário na palma da esquerda | mesma mão e mesma pose da T0 |
+| animação | `animacao.s_emotewavehi` (mãos vazias), `animacao.s_lootmid` (`TransferItemOnSelf`); rosto de `duvida` | olha o ovo desconfiado e acena com a direita |
+| linha do tempo | 0–1,2 s: olha para a câmera e acena de mãos vazias; 1,2–2 s: tira um ovo do bolso e olha para ele; 2–3,7 s: a câmera sobe e segura, ele volta a levar o ovo para perto do ouvido, como na T0; a nota lateral entra em "pintinhos" e sai 0,3 s antes do fim, para o laço | cada segundo com ação |
 | animais | `animal.hen` (38,4; 27,4) e `animal.rooster` (36,6; 27,2) atrás dele, como na T0; `animal.chick` (38,6; 28,8) entre os pés da galinha; ao fundo, do lado de fora da tela sul (36–44; 34,2), `zumbi.02` e `zumbi.10` andam e arranham a tela (`animacao.z_walk2` → `animacao.z_fenceclaw`) | o quadro da T0 com o pintinho que faltava |
 | objetos | `objeto.egg` (inventário → palma esquerda, comum, do dia); `objeto.galinheiro`* (37; 26, porta aberta); `objeto.chicken_feather` (chão, 37,8; 28,6) | rima com o 1º quadro |
 | chão | terra batida, palha e penas do cercado | piso do mapa |
@@ -706,7 +717,7 @@ O `post.py` monta os 3 textos com estes blocos (vão para `post` no `ep69.ep.jso
 {"fala": "Quantos pintinhos você já gelou sem saber?",
  "lugar": "cenario.fazenda:galinheiro",
  "hora": [9.5, 9.55],
- "acoes": [{"acao": "TransferItemOnSelf", "de": 0, "alvo": "-", "pega": {"item": "objeto.egg", "mao": "L"}}, {"acao": "Emote:wavehi", "palavra": "gelou", "alvo": "camera"}],
+ "acoes": [{"acao": "Emote:wavehi", "de": 0, "alvo": "camera"}, {"acao": "TransferItemOnSelf", "palavra": "gelou", "alvo": "-", "pega": {"item": "objeto.egg", "mao": "L"}}],
  "maos_inicio": {"R": null, "L": null},
  "quem": ["S", "objeto.egg", "animal.hen", "animal.rooster", "animal.chick", "zumbi.02", "zumbi.10"],
  "camera": {"tipo": "sobe", "excecao": "fim no alto (G6)"},

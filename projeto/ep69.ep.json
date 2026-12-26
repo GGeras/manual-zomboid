@@ -1,0 +1,113 @@
+{
+ "_ajuda": "EP69. Prévia: ferramentas/previa.bat 69",
+ "num": 69,
+ "nome": "Ovo que não vira pintinho",
+ "vo": "audio/n69.mp3",
+ "vo_db": 1.5,
+ "musica": "where_is_everyone",
+ "musica_lufs": -33,
+ "sfx": [
+  [
+   "ambientoutsidedaybirds",
+   {
+    "f": 0,
+    "dt": 0
+   },
+   -32,
+   {
+    "ate": {
+     "c": 12,
+     "k": 1
+    },
+    "fin": 0.8,
+    "fout": 1
+   }
+  ]
+ ],
+ "pausas": [
+  0.4,
+  0.4,
+  0.4,
+  0.4,
+  0.4,
+  0.4,
+  0.4,
+  0.4,
+  0.4,
+  0.4,
+  0.4,
+  0.4,
+  0.1
+ ],
+ "fatos": [
+  "ani-ovo",
+  "ani-ovo-na-hora",
+  "ani-zona-cruza",
+  "ani-zona-criacao",
+  "ani-fecunda-14",
+  "ani-ovo-descricao",
+  "ani-choca-sozinho",
+  "ani-ovo-frio",
+  "ani-ovo-nao-apodrece",
+  "anim-galinha-cria",
+  "ani-ovo-calor",
+  "ani-pintinho-idade",
+  "anim-cocho-racao",
+  "comida-ovo",
+  "ani-ovo-dia",
+  "anim-galinha-vida",
+  "ani-cocho",
+  "anim-galinha-idade-peso",
+  "anim-cercado-lento",
+  "anim-peru-cria"
+ ],
+ "roteiro": "[curioso] Esse ovo nunca vai virar pintinho. E o erro não foi da galinha.\n\n[calmo] Primeiro: galinha bota até sem galo. Mas só choca o ovo fertilizado, de galinha que cruzou.\nO galo precisa ficar na mesma Zona de Criação da galinha. Você marca essa área no ícone Zoneamento.\n\n[calmo] Um cruzamento vale catorze dias: todo ovo desse prazo sai fertilizado. Ovo botado antes continua comum.\nQuer conferir? Do sexto dia em diante, a descrição diz Fertilizado.\nNinguém precisa chocar: no ninho, no chão ou com você, o tempo corre sozinho.\n\n[sério] Só que a geladeira ligada acaba com a fertilização em poucos minutos de jogo.\n\n[animado] Segue o Manual: no próximo, a horta de julho que morre em agosto.\n\n[sério] O freezer faz igual. E tirar não resolve: o ovo nunca mais vira pintinho.\n\n[confiante] Então guarde o ovo de comer na geladeira. O de chocar fica fora: fertilizado não apodrece.\nEm vinte e um dias, o ovo choca e nasce o pintinho.\n\n[animado] Resumindo: para ter pintinho, deixe o galo na mesma zona e o ovo longe da geladeira.\nQuantos pintinhos você já gelou sem saber?",
+ "post": {
+  "redes": {
+   "proximo": "a horta de julho que morre em agosto",
+   "fixado": "Onde você guarda o ovo de chocar: ninho, chão ou bolso?",
+   "playlist": "Comida que não acaba",
+   "relacionado": "EP68, a conserva que já nasce podre (anterior da série)",
+   "instagram": {
+    "abre": "Project Zomboid: seu ovo não vira pintinho, e o erro não foi da galinha.",
+    "envio": "Manda pra quem guarda todo ovo na geladeira.",
+    "hashtags": [
+     "galinha",
+     "ovos",
+     "criacaodeanimais"
+    ]
+   },
+   "tiktok": {
+    "busca": "Project Zomboid: por que o ovo não vira pintinho.",
+    "hashtags": [
+     "galinha",
+     "pintinho"
+    ]
+   }
+  },
+  "titulo": "Ovo não vira pintinho? O erro no Project Zomboid (B42)",
+  "sem_sufixo": true,
+  "pergunta": "Quantos pintinhos você já gelou sem saber?",
+  "youtube": {
+   "resumo": "Como ter pintinho no Project Zomboid: o galo na mesma Zona de Criação, o prazo de cada cruzamento, como saber se o ovo é fertilizado e onde guardar. Mostra o lugar da casa que tira a fertilização do ovo.",
+   "tags": [
+    "ovo fertilizado project zomboid",
+    "como ter pintinho project zomboid",
+    "galinha project zomboid",
+    "ovo não choca",
+    "galinheiro project zomboid",
+    "zona de criação",
+    "galo e galinha",
+    "criação de animais b42",
+    "ovo na geladeira",
+    "pintinho"
+   ],
+   "hashtags": [
+    "galinha",
+    "ovos",
+    "criacaodeanimais"
+   ]
+  },
+  "gancho": "Esse ovo nunca vai virar pintinho."
+ }
+}

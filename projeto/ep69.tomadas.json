@@ -1,0 +1,2339 @@
+{
+ "_ajuda": "Gerado de roteiros/ep69-ovo-pintinho.md por ferramentas/decupagem.py 69; o bloco ```tomada de cada ficha manda, a tabela completa o que ele não traz; à mão no json só o que o bloco não diz (o gerador não apaga). Lido pelo kit (tomada.js) e pelo ferramentas/conferir_roteiro.py (portão).",
+ "estacao": "verão",
+ "tomadas": [
+  {
+   "T": 0,
+   "titulo": "gancho · o ovo que não vira pintinho",
+   "fala": "Esse ovo nunca vai virar pintinho. E o erro não foi da galinha.",
+   "lugar": "cenario.fazenda:galinheiro",
+   "hora": [
+    7.2,
+    7.25
+   ],
+   "luz": "7 h 12 → 7 h 15; exterior; verão; sol baixo a leste, de lado; sombra 3D do galinheiro e das aves no chão",
+   "acoes": [
+    {
+     "acao": "animacao.s_emoteundecided",
+     "de": 0,
+     "alvo": "-"
+    },
+    {
+     "acao": "animacao.s_walk",
+     "palavra": "galinha",
+     "alvo": "galinha@38.4,27.4"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": "objeto.egg"
+   },
+   "quem": [
+    "S",
+    "objeto.egg",
+    "animal.hen",
+    "animal.rooster"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": "gancho (C5): 1º segundo fechado no ovo, na mão e no rosto; recua até o corpo inteiro em 'galinha'",
+    "texto": "perto: abre fechada no ovo, na mão e no rosto e recua até o médio em \"galinha\""
+   },
+   "objetos": [
+    {
+     "id": "objeto.egg",
+     "onde": "palma da mão esquerda",
+     "estado": "comum (perdeu a fertilização)"
+    },
+    {
+     "id": "objeto.galinheiro",
+     "onde": "37; 26",
+     "estado": "porta aberta"
+    },
+    {
+     "id": "objeto.chicken_feather",
+     "onde": "chão, 37,8; 28,6"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "ovo",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "nunca",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "pintinho",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_animal_chicken_foley_idle_peck_01_ogg",
+     "causa": "a galinha ciscando atrás dele"
+    }
+   ],
+   "entra_de": "inicio",
+   "fato": {
+    "ids": [
+     "ani-ovo-frio",
+     "ani-ovo-na-hora"
+    ],
+    "conta": "este ovo saiu fertilizado e foi gelado: não choca mais; a culpa não é da galinha. Nota: comida-ovo"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "início do vídeo",
+    "motivo": "sem abertura (EP ≥ 67)"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "OVO DE COMER",
+    "palavra": "E o erro",
+    "itens": [
+     {
+      "icone": "Item_Egg",
+      "rotulo": "CALORIAS",
+      "valor": "63",
+      "fato": "comida-ovo"
+     },
+     {
+      "icone": "Item_Egg",
+      "rotulo": "FOME",
+      "valor": "−7",
+      "fato": "comida-ovo"
+     }
+    ]
+   },
+   "primeiro_plano": "o ovo na mão é o assunto do gancho (C5)",
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "Esse ovo",
+      "onde": "cena",
+      "ve": "o ovo grande na palma, sacudido perto do ouvido",
+      "id": "objeto.egg"
+     },
+     {
+      "palavra": "nunca vai virar pintinho",
+      "onde": "modal",
+      "ve": "OVO ✗ PINTINHO"
+     },
+     {
+      "palavra": "galinha",
+      "onde": "cena",
+      "ve": "a galinha ciscando, sem culpa",
+      "id": "animal.hen"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 1,
+   "titulo": "fácil · galinha, galo e ovo",
+   "fala": "Primeiro: galinha bota até sem galo. Mas só choca o ovo fertilizado, de galinha que cruzou.",
+   "lugar": "cenario.fazenda:galinheiro",
+   "hora": [
+    7.35,
+    7.4
+   ],
+   "luz": "7 h 21 → 7 h 24; exterior; verão; sol baixo a leste, de lado; sombra 3D do galinheiro e das aves no chão",
+   "acoes": [
+    {
+     "acao": "TransferItemOnSelf",
+     "de": 0,
+     "alvo": "-",
+     "larga": {
+      "item": "objeto.egg",
+      "mao": "L",
+      "onde": "inventário"
+     }
+    },
+    {
+     "acao": "Lua:ISHutchGrabEgg",
+     "palavra": "galinha",
+     "alvo": "galinheiro@37.5,27.9",
+     "pega": {
+      "item": "objeto.egg",
+      "mao": "R"
+     }
+    },
+    {
+     "acao": "Emote:yes",
+     "palavra": "cruzou",
+     "alvo": "camera"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": "objeto.egg"
+   },
+   "quem": [
+    "S",
+    "animal.hen-leghorn",
+    "animal.hen",
+    "animal.rooster",
+    "objeto.galinheiro"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "médio, de lado: ninho, ele e as aves inteiros"
+   },
+   "objetos": [
+    {
+     "id": "objeto.galinheiro",
+     "onde": "37; 26",
+     "estado": "porta aberta"
+    },
+    {
+     "id": "objeto.egg",
+     "onde": "ninho; vai para a mão direita",
+     "estado": "fertilizado"
+    },
+    {
+     "id": "objeto.haytuft",
+     "onde": "37,4; 27,6"
+    },
+    {
+     "id": "objeto.cocho_comida",
+     "onde": "41; 26",
+     "estado": "cheio"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "sem galo",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "fertilizado",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_player_farming_grab_eggs_start_01_ogg",
+     "causa": "ele coleta o ovo do ninho"
+    }
+   ],
+   "entra_de": "T0.fim",
+   "fato": {
+    "ids": [
+     "ani-ovo"
+    ],
+    "conta": "bota sem galo; só o ovo fecundado choca. Nota: ani-ovo-dia, ani-ovo"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "mesmo lugar e mesmo ovo na mão"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "POSTURA",
+    "palavra": "galo",
+    "itens": [
+     {
+      "icone": "Item_Chicken_HenBrown",
+      "rotulo": "CADA GALINHA",
+      "valor": "1 OVO POR DIA",
+      "fato": "ani-ovo-dia"
+     },
+     {
+      "icone": "Item_Chicken_RoosterBrown",
+      "rotulo": "UM GALO ATENDE",
+      "valor": "VÁRIAS",
+      "fato": "ani-ovo"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "certo-errado",
+    "partes": [
+     {
+      "palavra": "sem galo",
+      "onde": "cena",
+      "ve": "a galinha branca sozinha",
+      "id": "animal.hen-leghorn"
+     },
+     {
+      "palavra": "cruzou",
+      "onde": "cena",
+      "ve": "a galinha marrom andando com o galo",
+      "id": "animal.hen"
+     }
+    ]
+   },
+   "termos": [
+    {
+     "termo": "fertilizado",
+     "explica": "só choca o ovo fertilizado",
+     "mostra": "objeto.egg"
+    }
+   ],
+   "primeiro_plano": null,
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 2,
+   "titulo": "fácil · a zona do galo",
+   "fala": "O galo precisa ficar na mesma Zona de Criação da galinha. Você marca essa área no ícone Zoneamento.",
+   "lugar": "cenario.fazenda:cercado",
+   "hora": [
+    7.5,
+    7.55
+   ],
+   "luz": "7 h 30 → 7 h 33; exterior; verão; sol baixo a leste, de lado; sombra 3D do galinheiro e das aves no chão",
+   "acoes": [
+    {
+     "acao": "animacao.s_walk",
+     "de": 0,
+     "alvo": "galo@40,29.2"
+    },
+    {
+     "acao": "TransferItemOnSelf",
+     "palavra": "mesma",
+     "alvo": "-",
+     "larga": {
+      "item": "objeto.egg",
+      "mao": "R",
+      "onde": "inventário"
+     }
+    },
+    {
+     "acao": "PetAnimal:rooster",
+     "palavra": "área",
+     "alvo": "galo@40,29.2"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.egg",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "animal.rooster",
+    "animal.hen",
+    "animal.hen-leghorn",
+    "zumbi.traje_farmer_m",
+    "zumbi.05",
+    "zumbi.traje_redneck_f"
+   ],
+   "bicho_acao": "animal.rooster",
+   "costas": false,
+   "camera": {
+    "tipo": "alto",
+    "excecao": "vista do alto: a zona inteira é o assunto",
+    "texto": "alto: o cercado inteiro, sem girar"
+   },
+   "objetos": [
+    {
+     "id": "objeto.galinheiro",
+     "onde": "37; 26",
+     "estado": "porta aberta"
+    },
+    {
+     "id": "objeto.cocho_comida",
+     "onde": "41; 26",
+     "estado": "cheio"
+    },
+    {
+     "id": "objeto.cocho_agua",
+     "onde": "44; 29",
+     "estado": "cheio"
+    },
+    {
+     "id": "objeto.porteira_ferro",
+     "onde": "39; 33",
+     "estado": "fechada"
+    },
+    {
+     "id": "objeto.haybale_ground",
+     "onde": "43,4; 26,4"
+    },
+    {
+     "id": "objeto.doll",
+     "onde": "sobre o fardo, 43,4; 26,4"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Zona de Criação",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "Zoneamento",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_player_pet_chicken_02_ogg",
+     "causa": "o carinho no galo"
+    },
+    {
+     "id": "som.zumbis_zombierand2_wav",
+     "causa": "zumbis arranhando a tela do cercado"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "ani-zona-cruza"
+    ],
+    "conta": "o galo só procura fêmea na zona dele; o ícone e o termo vêm de ani-zona-criacao. Nota: ani-zona-criacao"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "do ninho para o cercado inteiro"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "ZONEAMENTO",
+    "palavra": "galinha",
+    "itens": [
+     {
+      "icone": "ui-jogo/hud/AnimalZone_On_128",
+      "rotulo": "O ÍCONE FICA",
+      "valor": "NO TOPO, À ESQ.",
+      "fato": "ani-zona-criacao"
+     },
+     {
+      "icone": "ui-jogo/hud/AnimalZone_On_128",
+      "rotulo": "ZONAS ENCOSTADAS",
+      "valor": "VALEM POR UMA",
+      "fato": "ani-zona-criacao"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "termo",
+    "partes": [
+     {
+      "palavra": "galo",
+      "onde": "cena",
+      "ve": "o galo no meio das galinhas",
+      "id": "animal.rooster"
+     },
+     {
+      "palavra": "Zona de Criação",
+      "onde": "animacao",
+      "ve": "o contorno da área acende no chão"
+     },
+     {
+      "palavra": "Zoneamento",
+      "onde": "modal",
+      "ve": "ÍCONE ZONEAMENTO → ADICIONAR ZONA"
+     }
+    ]
+   },
+   "termos": [
+    {
+     "termo": "Zona de Criação",
+     "explica": "marca essa área no ícone Zoneamento",
+     "mostra": "modal"
+    }
+   ],
+   "primeiro_plano": null,
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 3,
+   "titulo": "médio · catorze dias",
+   "fala": "Um cruzamento vale catorze dias: todo ovo desse prazo sai fertilizado. Ovo botado antes continua comum.",
+   "lugar": "cenario.fazenda:cocho",
+   "hora": [
+    7.75,
+    7.82
+   ],
+   "luz": "7 h 45 → 7 h 49; exterior; verão; sol baixo a leste, de lado; sombra 3D do galinheiro e das aves no chão",
+   "acoes": [
+    {
+     "acao": "Loot:low",
+     "de": 0,
+     "alvo": "feno@43.2,27.2",
+     "pega": {
+      "item": "objeto.haytuft",
+      "mao": "R"
+     }
+    },
+    {
+     "acao": "animacao.s_walk",
+     "palavra": "catorze",
+     "alvo": "cocho_comida@41,26.9"
+    },
+    {
+     "acao": "Loot:low",
+     "palavra": "todo ovo",
+     "alvo": "cocho_comida@41,26.9",
+     "larga": {
+      "item": "objeto.haytuft",
+      "mao": "R",
+      "onde": "dentro do cocho"
+     }
+    },
+    {
+     "acao": "animacao.s_walk",
+     "palavra": "antes",
+     "alvo": "ovo_comum@42.6,28.8"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S",
+    "animal.hen",
+    "animal.rooster",
+    "animal.hen-leghorn",
+    "zumbi.traje_farmer_m",
+    "zumbi.05",
+    "zumbi.traje_redneck_f"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "segue",
+    "excecao": null,
+    "texto": "segue: acompanha do fardo ao cocho e para com o ovo velho em quadro"
+   },
+   "objetos": [
+    {
+     "id": "objeto.haybale_ground",
+     "onde": "43,4; 26,4"
+    },
+    {
+     "id": "objeto.haytuft",
+     "onde": "fardo; mão direita; cocho"
+    },
+    {
+     "id": "objeto.cocho_comida",
+     "onde": "41; 26",
+     "estado": "meio cheio; ele enche"
+    },
+    {
+     "id": "objeto.egg",
+     "onde": "chão, 39,9; 27,4",
+     "estado": "fertilizado, botado há uma semana"
+    },
+    {
+     "id": "objeto.egg",
+     "onde": "chão, 41,2; 27,4",
+     "estado": "fertilizado"
+    },
+    {
+     "id": "objeto.egg",
+     "onde": "chão, 42,6; 28,8",
+     "estado": "comum"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "catorze",
+     "numeros": [
+      "1",
+      "14"
+     ],
+     "nivel": "B"
+    },
+    {
+     "palavra": "antes",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_animal_chicken_foley_idle_peck_02_ogg",
+     "causa": "as aves comendo no cocho"
+    },
+    {
+     "id": "som.zumbis_zombierand2_wav",
+     "causa": "zumbis arranhando a tela do cercado"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "ani-fecunda-14",
+     "ani-ovo-na-hora"
+    ],
+    "conta": "336 h = 14 dias; ovo já posto não muda (ani-ovo-na-hora já entrou na T0). Nota: anim-cocho-racao, anim-galinha-vida, ani-cocho"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "outro ponto do cercado, plano menor"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "NO COCHO",
+    "palavra": "catorze",
+    "itens": [
+     {
+      "icone": "Item_Haytuft",
+      "rotulo": "VALE CAPIM",
+      "valor": "FENO OU GRAMA",
+      "fato": "anim-cocho-racao"
+     },
+     {
+      "icone": "Item_Worm",
+      "rotulo": "TAMBÉM COME",
+      "valor": "INSETOS",
+      "fato": "anim-galinha-vida"
+     },
+     {
+      "icone": "Item_Bucket_Water",
+      "rotulo": "ÁGUA",
+      "valor": "EM OUTRO COCHO",
+      "fato": "ani-cocho"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "numero",
+    "partes": [
+     {
+      "palavra": "catorze dias",
+      "onde": "modal",
+      "ve": "o contador anda até 14 DIAS"
+     },
+     {
+      "palavra": "todo ovo",
+      "onde": "cena",
+      "ve": "o ovo na palha, botado dentro do prazo",
+      "id": "objeto.egg"
+     },
+     {
+      "palavra": "antes",
+      "onde": "modal",
+      "ve": "BOTADO ANTES: COMUM"
+     }
+    ]
+   },
+   "termos": [],
+   "primeiro_plano": null,
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 4,
+   "titulo": "médio · como conferir",
+   "fala": "Quer conferir? Do sexto dia em diante, a descrição diz Fertilizado.",
+   "lugar": "cenario.fazenda:ovo_no_chao",
+   "hora": [
+    7.98,
+    8.03
+   ],
+   "luz": "7 h 59 → 8 h 02; exterior; verão; sol baixo a leste, de lado; sombra 3D do galinheiro e das aves no chão",
+   "acoes": [
+    {
+     "acao": "Loot:low",
+     "de": 0,
+     "alvo": "ovo@39.9,27.4",
+     "pega": {
+      "item": "objeto.egg",
+      "mao": "R"
+     }
+    },
+    {
+     "acao": "animacao.s_walk",
+     "palavra": "Fertilizado",
+     "alvo": "galinheiro@38.2,28.2"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S",
+    "objeto.egg",
+    "animal.hen",
+    "animal.hen-leghorn",
+    "zumbi.traje_farmer_m",
+    "zumbi.05",
+    "zumbi.traje_redneck_f"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto: mão, ovo e rosto, corpo inteiro no fim"
+   },
+   "objetos": [
+    {
+     "id": "objeto.egg",
+     "onde": "chão, 39,9; 27,4; vai para a mão direita",
+     "estado": "fertilizado, botado há uma semana"
+    },
+    {
+     "id": "objeto.egg",
+     "onde": "chão, 41,2; 27,4",
+     "estado": "fertilizado"
+    },
+    {
+     "id": "objeto.galinheiro",
+     "onde": "37; 26",
+     "estado": "porta aberta"
+    },
+    {
+     "id": "objeto.chicken_feather",
+     "onde": "chão, 39,4; 28,2"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "sexto dia",
+     "numeros": [
+      "6"
+     ],
+     "nivel": "B"
+    },
+    {
+     "palavra": "Fertilizado",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.zumbis_zombierand2_wav",
+     "causa": "zumbis arranhando a tela do cercado"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "ani-ovo-descricao"
+    ],
+    "conta": "um quarto de 504 h = 126 h, no 6º dia. Nota: ani-ovo-descricao"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "fecha no ovo"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "NA DESCRIÇÃO",
+    "palavra": "sexto dia",
+    "itens": [
+     {
+      "icone": "Item_Egg",
+      "rotulo": "MAIS DE",
+      "valor": "126 HORAS",
+      "fato": "ani-ovo-descricao"
+     },
+     {
+      "icone": "Item_Egg",
+      "rotulo": "ANTES DISSO",
+      "valor": "SEM AVISO",
+      "fato": "ani-ovo-descricao"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "conferir",
+      "onde": "cena",
+      "ve": "o ovo girado contra o sol",
+      "id": "objeto.egg"
+     },
+     {
+      "palavra": "sexto dia",
+      "onde": "modal",
+      "ve": "DO 6º DIA EM DIANTE"
+     },
+     {
+      "palavra": "Fertilizado",
+      "onde": "modal",
+      "ve": "DESCRIÇÃO: FERTILIZADO"
+     }
+    ]
+   },
+   "termos": [],
+   "primeiro_plano": null,
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 5,
+   "titulo": "médio · choca sozinho",
+   "fala": "Ninguém precisa chocar: no ninho, no chão ou com você, o tempo corre sozinho.",
+   "lugar": "cenario.fazenda:galinheiro",
+   "hora": [
+    8.2,
+    8.25
+   ],
+   "luz": "8 h 12 → 8 h 15; exterior; verão; sol baixo a leste, de lado; sombra 3D do galinheiro e das aves no chão",
+   "acoes": [
+    {
+     "acao": "animacao.s_walk",
+     "de": 0,
+     "alvo": "ovo_do_chao@41.2,28.2"
+    },
+    {
+     "acao": "TransferItemOnSelf",
+     "palavra": "com você",
+     "alvo": "-",
+     "larga": {
+      "item": "objeto.egg",
+      "mao": "R",
+      "onde": "inventário"
+     }
+    },
+    {
+     "acao": "animacao.s_walk",
+     "palavra": "tempo",
+     "alvo": "galinheiro@38.2,29"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.egg",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "animal.hen",
+    "animal.hen-leghorn",
+    "animal.rooster",
+    "zumbi.traje_farmer_m",
+    "zumbi.05",
+    "zumbi.traje_redneck_f"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "segue",
+    "excecao": null,
+    "texto": "segue de lado, na ordem ninho, chão e bolso"
+   },
+   "objetos": [
+    {
+     "id": "objeto.galinheiro",
+     "onde": "37; 26",
+     "estado": "porta aberta"
+    },
+    {
+     "id": "objeto.egg",
+     "onde": "ninho do galinheiro, 37; 26,6",
+     "dentro": "objeto.galinheiro",
+     "estado": "fertilizado"
+    },
+    {
+     "id": "objeto.egg",
+     "onde": "ninho do galinheiro, 37,1; 26,6",
+     "dentro": "objeto.galinheiro",
+     "estado": "fertilizado"
+    },
+    {
+     "id": "objeto.egg",
+     "onde": "chão, 41,2; 27,4",
+     "estado": "fertilizado"
+    },
+    {
+     "id": "objeto.egg",
+     "onde": "mão direita; vai para o inventário",
+     "estado": "fertilizado"
+    },
+    {
+     "id": "objeto.cocho_comida",
+     "onde": "41; 26",
+     "estado": "cheio"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "ninho",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "chão",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "com você",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_animal_chicken_foley_idle_peck_02_ogg",
+     "causa": "a galinha ciscando ao lado do ovo"
+    },
+    {
+     "id": "som.zumbis_zombierand2_wav",
+     "causa": "zumbis arranhando a tela do cercado"
+    }
+   ],
+   "entra_de": "T4.fim",
+   "fato": {
+    "ids": [
+     "ani-choca-sozinho"
+    ],
+    "conta": "a contagem é do ovo, 1 por hora, sem galinha em cima. Nota: ani-choca-sozinho"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "mesmo ovo na mão"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "E TAMBÉM",
+    "palavra": "com você",
+    "itens": [
+     {
+      "icone": "Item_Crate",
+      "rotulo": "EM RECIPIENTE",
+      "valor": "CHOCA IGUAL",
+      "fato": "ani-choca-sozinho"
+     },
+     {
+      "icone": "Item_Chicken_Chick",
+      "rotulo": "NO INVENTÁRIO",
+      "valor": "NASCE ITEM",
+      "fato": "ani-choca-sozinho"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "no ninho",
+      "onde": "cena",
+      "ve": "os 2 ovos no ninho, sem galinha em cima",
+      "id": "objeto.galinheiro"
+     },
+     {
+      "palavra": "no chão",
+      "onde": "cena",
+      "ve": "o ovo sozinho no chão",
+      "id": "objeto.egg"
+     },
+     {
+      "palavra": "com você",
+      "onde": "animacao",
+      "ve": "ele guarda o ovo da mão consigo"
+     }
+    ]
+   },
+   "termos": [],
+   "primeiro_plano": null,
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 6,
+   "titulo": "extra · a geladeira apaga (virada)",
+   "fala": "Só que a geladeira ligada acaba com a fertilização em poucos minutos de jogo.",
+   "lugar": "cenario.fazenda:cozinha_geladeira",
+   "hora": [
+    8.5,
+    8.57
+   ],
+   "luz": "8 h 30 → 8 h 34; interior; verão; sol pela janela da pia e objeto.lamp acesa na bancada (11,6; 2)",
+   "acoes": [
+    {
+     "acao": "TransferItemOnSelf",
+     "de": 0,
+     "alvo": "-",
+     "pega": {
+      "item": "objeto.egg",
+      "mao": "R"
+     }
+    },
+    {
+     "acao": "Loot",
+     "palavra": "geladeira",
+     "alvo": "geladeira@14,2.9",
+     "larga": {
+      "item": "objeto.egg",
+      "mao": "R",
+      "onde": "dentro da geladeira"
+     }
+    },
+    {
+     "acao": "animacao.s_emotespooked",
+     "palavra": "fertilização",
+     "alvo": "-"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S",
+    "movel.appliances_refrigeration_01_0",
+    "zumbi.traje_farmer_m",
+    "zumbi.11"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "médio, de lado: ele e a geladeira inteiros, janela ao fundo; aproxima em \"fertilização\""
+   },
+   "objetos": [
+    {
+     "id": "movel.appliances_refrigeration_01_0",
+     "onde": "14; 2",
+     "estado": "ligada, porta fechada"
+    },
+    {
+     "id": "objeto.egg",
+     "onde": "mão direita; larga dentro da geladeira",
+     "estado": "fertilizado; vira comum"
+    },
+    {
+     "id": "movel.appliances_cooking_01_17",
+     "onde": "13; 2",
+     "estado": "apagado"
+    },
+    {
+     "id": "movel.furniture_tables_high_01_8",
+     "onde": "12; 6"
+    },
+    {
+     "id": "objeto.alarmclock",
+     "onde": "mesa, 12,3; 5,9"
+    },
+    {
+     "id": "objeto.photo_old1",
+     "onde": "mesa, 11,8; 6,2"
+    },
+    {
+     "id": "objeto.cookiejar",
+     "onde": "bancada, 10,9; 2,1"
+    },
+    {
+     "id": "objeto.lamp",
+     "onde": "bancada, 11,6; 2",
+     "estado": "acesa"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "geladeira",
+     "numeros": [],
+     "nivel": "A"
+    },
+    {
+     "palavra": "fertilização",
+     "numeros": [],
+     "nivel": "A"
+    },
+    {
+     "palavra": "minutos",
+     "numeros": [],
+     "nivel": "A"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_object_container_fridge_door_open_01_ogg",
+     "causa": "ele abre a geladeira"
+    },
+    {
+     "id": "som.casa_e_construcao_fridgehum_ogg",
+     "causa": "geladeira ligada"
+    },
+    {
+     "id": "som.zumbis_zombierand3_wav",
+     "causa": "zumbis batendo na janela da pia"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "ani-ovo-frio"
+    ],
+    "conta": "geladeira ligada vale 0,2; o ovo abaixo de 0,5 perde a marca: \"poucos minutos de jogo\" é a unidade do fato. Nota: ani-ovo-frio"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "lugar novo na virada"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "objeto.lamp",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "NA GELADEIRA",
+    "palavra": "ligada",
+    "itens": [
+     {
+      "icone": "",
+      "rotulo": "SEM ENERGIA",
+      "valor": "NÃO TIRA",
+      "fato": "ani-ovo-frio"
+     },
+     {
+      "icone": "Item_Egg",
+      "rotulo": "VELOC. NORMAL",
+      "valor": "~17 s REAIS",
+      "fato": "ani-ovo-frio"
+     }
+    ]
+   },
+   "reacoes": [
+    {
+     "tipo": "decepcao",
+     "palavra": "fertilização"
+    }
+   ],
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "geladeira",
+      "onde": "cena",
+      "ve": "ele põe o ovo na geladeira ligada",
+      "id": "movel.appliances_refrigeration_01_0"
+     },
+     {
+      "palavra": "fertilização",
+      "onde": "animacao",
+      "ve": "ele recua assustado diante da porta"
+     },
+     {
+      "palavra": "poucos minutos",
+      "onde": "modal",
+      "ve": "SEM FERTILIZAÇÃO · POUCOS MINUTOS DE JOGO"
+     }
+    ]
+   },
+   "termos": [],
+   "primeiro_plano": null,
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "primeiro_plano",
+    "quem",
+    "reacoes",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 7,
+   "titulo": "convite · a horta de julho",
+   "fala": "Segue o Manual: no próximo, a horta de julho que morre em agosto.",
+   "lugar": "cenario.fazenda:roca",
+   "hora": [
+    8.7,
+    8.75
+   ],
+   "luz": "8 h 42 → 8 h 45; exterior; verão; sol a leste, de lado; sombra 3D das plantas no chão",
+   "acoes": [
+    {
+     "acao": "Emote:followme",
+     "palavra": "Segue",
+     "alvo": "camera"
+    },
+    {
+     "acao": "animacao.s_walk",
+     "palavra": "próximo",
+     "alvo": "batatas@46,14"
+    },
+    {
+     "acao": "Loot:low",
+     "palavra": "julho",
+     "alvo": "batatas@46,14"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S",
+    "vegetacao.plantio_Potatoes_4",
+    "zumbi.05",
+    "zumbi.traje_redneck_f"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "alto-desce",
+    "excecao": "apresenta a roça (lugar novo)",
+    "texto": "alto-desce: da roça inteira até ele na fileira"
+   },
+   "objetos": [
+    {
+     "id": "vegetacao.plantio_Potatoes_4",
+     "onde": "fileira z 14, x 44 a 50"
+    },
+    {
+     "id": "objeto.wateringcanground",
+     "onde": "45,1; 12"
+    },
+    {
+     "id": "objeto.gardenhoe",
+     "onde": "45; 9"
+    },
+    {
+     "id": "objeto.gardenbasket_ground",
+     "onde": "45,2; 14,4"
+    },
+    {
+     "id": "objeto.compostbag",
+     "onde": "46,4; 17"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Manual",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "próximo",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg",
+     "causa": "manhã na roça"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [],
+    "conta": "o prazo da batata é assunto e prova do EP70. Nota: ani-ovo-frio, ani-ovo-calor"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "da cozinha para a roça, enquanto o ovo gela"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "SEM FERTILIZAÇÃO",
+    "palavra": "Segue",
+    "itens": [
+     {
+      "icone": "Item_Egg",
+      "rotulo": "OVO GELADO",
+      "valor": "SÓ DE COMER",
+      "fato": "ani-ovo-frio"
+     },
+     {
+      "icone": "Item_EggFried",
+      "rotulo": "OVO ESQUENTADO",
+      "valor": "PERDE TAMBÉM",
+      "fato": "ani-ovo-calor"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "Manual",
+      "onde": "modal",
+      "ve": "NOVA SÉRIE: RENDA O DOBRO"
+     },
+     {
+      "palavra": "horta",
+      "onde": "cena",
+      "ve": "a fileira de batatas ainda viva",
+      "id": "vegetacao.plantio_Potatoes_4"
+     }
+    ]
+   },
+   "termos": [],
+   "primeiro_plano": null,
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 8,
+   "titulo": "extra · tirar não desfaz",
+   "fala": "O freezer faz igual. E tirar não resolve: o ovo nunca mais vira pintinho.",
+   "lugar": "cenario.fazenda:cozinha_geladeira",
+   "hora": [
+    8.9,
+    8.95
+   ],
+   "luz": "8 h 54 → 8 h 57; interior; verão; sol pela janela da pia e objeto.lamp acesa na bancada (11,6; 2)",
+   "acoes": [
+    {
+     "acao": "Loot:high",
+     "palavra": "freezer",
+     "alvo": "geladeira@14,2.9"
+    },
+    {
+     "acao": "Loot",
+     "palavra": "tirar",
+     "alvo": "geladeira@14,2.9",
+     "pega": {
+      "item": "objeto.egg",
+      "mao": "L"
+     }
+    },
+    {
+     "acao": "Emote:no",
+     "palavra": "não resolve",
+     "alvo": "camera"
+    },
+    {
+     "acao": "animacao.s_emoteundecided",
+     "palavra": "nunca",
+     "alvo": "-"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S",
+    "objeto.egg",
+    "movel.appliances_refrigeration_01_0",
+    "zumbi.traje_farmer_m",
+    "zumbi.11"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto, de frente: ovo, mão e rosto; janela ao fundo"
+   },
+   "objetos": [
+    {
+     "id": "movel.appliances_refrigeration_01_0",
+     "onde": "14; 2",
+     "estado": "ligada, porta fechada"
+    },
+    {
+     "id": "objeto.egg",
+     "onde": "dentro da geladeira; vai para a mão esquerda",
+     "estado": "comum"
+    },
+    {
+     "id": "movel.appliances_cooking_01_17",
+     "onde": "13; 2",
+     "estado": "apagado"
+    },
+    {
+     "id": "objeto.cookiejar",
+     "onde": "bancada, 10,9; 2,1"
+    },
+    {
+     "id": "objeto.lamp",
+     "onde": "bancada, 11,6; 2",
+     "estado": "acesa"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "freezer",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "nunca",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_object_container_fridge_door_open_02_ogg",
+     "causa": "ele abre a geladeira"
+    },
+    {
+     "id": "som.casa_e_construcao_fridgehum_ogg",
+     "causa": "geladeira ligada"
+    },
+    {
+     "id": "som.zumbis_zombierand3_wav",
+     "causa": "zumbis batendo na janela da pia"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "ani-ovo-frio"
+    ],
+    "conta": "nada no jogo devolve a marca a um ovo pronto. Nota: comida-ovo"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "da roça para a cozinha"
+   },
+   "passagem": "minutos depois: ele foi à roça e voltou",
+   "fontes": [
+    {
+     "id": "objeto.lamp",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "AGORA É COMIDA",
+    "palavra": "tirar",
+    "itens": [
+     {
+      "icone": "Item_EggFried",
+      "rotulo": "COZINHA EM",
+      "valor": "4 MIN",
+      "fato": "comida-ovo"
+     },
+     {
+      "icone": "Item_EggFried",
+      "rotulo": "QUEIMA EM",
+      "valor": "20 MIN",
+      "fato": "comida-ovo"
+     },
+     {
+      "icone": "Item_Egg",
+      "rotulo": "COMER CRU",
+      "valor": "PERIGOSO",
+      "fato": "comida-ovo"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "freezer",
+      "onde": "animacao",
+      "ve": "ele abre o freezer e espia"
+     },
+     {
+      "palavra": "tirar",
+      "onde": "cena",
+      "ve": "o ovo saindo da geladeira",
+      "id": "objeto.egg"
+     },
+     {
+      "palavra": "nunca",
+      "onde": "modal",
+      "ve": "TIROU → NÃO VOLTA"
+     }
+    ]
+   },
+   "termos": [],
+   "primeiro_plano": null,
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 9,
+   "titulo": "solução · separe os ovos",
+   "fala": "Então guarde o ovo de comer na geladeira. O de chocar fica fora: fertilizado não apodrece.",
+   "lugar": "cenario.fazenda:cozinha_geladeira",
+   "hora": [
+    9.0,
+    9.05
+   ],
+   "luz": "9 h 00 → 9 h 03; interior; verão; sol pela janela da pia e objeto.lamp acesa na bancada (11,6; 2)",
+   "acoes": [
+    {
+     "acao": "Loot",
+     "palavra": "comer",
+     "alvo": "geladeira@14,2.9",
+     "larga": {
+      "item": "objeto.egg",
+      "mao": "L",
+      "onde": "dentro da geladeira"
+     }
+    },
+    {
+     "acao": "TransferItemOnSelf",
+     "palavra": "chocar",
+     "alvo": "-",
+     "pega": {
+      "item": "objeto.egg",
+      "mao": "R"
+     }
+    },
+    {
+     "acao": "TransferItemOnSelf",
+     "palavra": "apodrece",
+     "alvo": "-",
+     "larga": {
+      "item": "objeto.egg",
+      "mao": "R",
+      "onde": "inventário"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": "objeto.egg"
+   },
+   "quem": [
+    "S",
+    "objeto.egg",
+    "movel.appliances_refrigeration_01_0",
+    "zumbi.traje_farmer_m",
+    "zumbi.11"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "médio, de frente: ele, a geladeira inteira e o ovo na palma"
+   },
+   "objetos": [
+    {
+     "id": "movel.appliances_refrigeration_01_0",
+     "onde": "14; 2",
+     "estado": "ligada, porta fechada"
+    },
+    {
+     "id": "objeto.egg",
+     "onde": "mão esquerda; larga na geladeira",
+     "estado": "comum"
+    },
+    {
+     "id": "objeto.egg",
+     "onde": "inventário; palma direita; volta ao inventário",
+     "estado": "fertilizado (o ovo da T1)"
+    },
+    {
+     "id": "movel.appliances_cooking_01_17",
+     "onde": "13; 2",
+     "estado": "apagado"
+    },
+    {
+     "id": "objeto.keyring_rubberduck",
+     "onde": "bancada, 11,2; 2,3"
+    },
+    {
+     "id": "objeto.lamp",
+     "onde": "bancada, 11,6; 2",
+     "estado": "acesa"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "comer",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "chocar",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_object_container_fridge_transfer_items_01_ogg",
+     "causa": "o ovo entra na geladeira"
+    },
+    {
+     "id": "som.casa_e_construcao_fridgehum_ogg",
+     "causa": "geladeira ligada"
+    },
+    {
+     "id": "som.zumbis_zombierand3_wav",
+     "causa": "zumbis batendo na janela da pia"
+    }
+   ],
+   "entra_de": "T8.fim",
+   "fato": {
+    "ids": [
+     "ani-ovo-nao-apodrece",
+     "ani-ovo-frio"
+    ],
+    "conta": "o fertilizado conta sempre como Fresco (ani-ovo-frio já entrou na T0). Nota: comida-ovo"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "mesmo ovo na mão esquerda"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "objeto.lamp",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "FORA DA GELADEIRA",
+    "palavra": "geladeira",
+    "itens": [
+     {
+      "icone": "Item_Egg",
+      "rotulo": "COMUM, FRESCO",
+      "valor": "14 DIAS",
+      "fato": "comida-ovo"
+     },
+     {
+      "icone": "Item_Egg",
+      "rotulo": "COMUM, PODRE",
+      "valor": "21 DIAS",
+      "fato": "comida-ovo"
+     }
+    ]
+   },
+   "reacoes": [
+    {
+     "tipo": "alegria",
+     "palavra": "fertilizado"
+    }
+   ],
+   "exemplo": {
+    "tipo": "certo-errado",
+    "partes": [
+     {
+      "palavra": "comer na geladeira",
+      "onde": "cena",
+      "ve": "o ovo comum volta à geladeira",
+      "id": "movel.appliances_refrigeration_01_0"
+     },
+     {
+      "palavra": "chocar fica fora",
+      "onde": "cena",
+      "ve": "o fertilizado na palma dele, ao lado da porta fechada",
+      "id": "objeto.egg"
+     }
+    ]
+   },
+   "termos": [],
+   "primeiro_plano": null,
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "primeiro_plano",
+    "quem",
+    "reacoes",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 10,
+   "titulo": "solução · nasceu",
+   "fala": "Em vinte e um dias, o ovo choca e nasce o pintinho.",
+   "lugar": "cenario.fazenda:pintinhos",
+   "hora": [
+    9.2,
+    9.25
+   ],
+   "luz": "9 h 12 → 9 h 15; exterior; verão; sol baixo a leste, de lado; sombra 3D do galinheiro e das aves no chão",
+   "acoes": [
+    {
+     "acao": "animacao.s_walk",
+     "de": 0,
+     "alvo": "pintinho@41.2,27.4"
+    },
+    {
+     "acao": "PetAnimal:chick",
+     "palavra": "choca",
+     "alvo": "pintinho@41.2,27.4"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S",
+    "animal.chick",
+    "animal.hen",
+    "zumbi.02",
+    "zumbi.10"
+   ],
+   "bicho_acao": "animal.chick",
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto, baixo: pintinho, galinha e ele agachado, inteiros"
+   },
+   "objetos": [
+    {
+     "id": "objeto.cocho_comida",
+     "onde": "41; 26",
+     "estado": "cheio"
+    },
+    {
+     "id": "objeto.galinheiro",
+     "onde": "37; 26",
+     "estado": "porta aberta"
+    },
+    {
+     "id": "objeto.chicken_feather",
+     "onde": "chão, 40,2; 27,8"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "vinte e um",
+     "numeros": [
+      "21"
+     ],
+     "nivel": "B"
+    },
+    {
+     "palavra": "pintinho",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_animal_chick_vocal_idle_01_ogg",
+     "causa": "o pintinho pia ao lado dele"
+    },
+    {
+     "id": "som.zumbis_zombierand1_wav",
+     "causa": "zumbis na tela do cercado"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "anim-galinha-cria"
+    ],
+    "conta": "504 h = 21 dias. Nota: ani-pintinho-idade, anim-galinha-idade-peso"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "passagem",
+    "motivo": "três semanas depois"
+   },
+   "passagem": "três semanas depois: o ovo do chão chocou",
+   "fontes": [],
+   "notas": {
+    "titulo": "PINTINHO",
+    "palavra": "ovo",
+    "itens": [
+     {
+      "icone": "Item_Chicken_Chick",
+      "rotulo": "VIRA ADULTO EM",
+      "valor": "132 A 141 DIAS",
+      "fato": "ani-pintinho-idade"
+     },
+     {
+      "icone": "Item_Chicken_Chick",
+      "rotulo": "PESA",
+      "valor": "50 A 200 g",
+      "fato": "anim-galinha-idade-peso"
+     }
+    ]
+   },
+   "reacoes": [
+    {
+     "tipo": "alegria",
+     "palavra": "nasce"
+    }
+   ],
+   "exemplo": {
+    "tipo": "numero",
+    "partes": [
+     {
+      "palavra": "vinte e um dias",
+      "onde": "modal",
+      "ve": "o contador anda até 21 DIAS"
+     },
+     {
+      "palavra": "pintinho",
+      "onde": "cena",
+      "ve": "o pintinho no lugar do ovo",
+      "id": "animal.chick"
+     }
+    ]
+   },
+   "termos": [],
+   "primeiro_plano": null,
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "reacoes",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 11,
+   "titulo": "fecho · resumo",
+   "fala": "Resumindo: para ter pintinho, deixe o galo na mesma zona e o ovo longe da geladeira.",
+   "lugar": "cenario.fazenda:cercado",
+   "hora": [
+    9.35,
+    9.4
+   ],
+   "luz": "9 h 21 → 9 h 24; exterior; verão; sol baixo a leste, de lado; sombra 3D do galinheiro e das aves no chão",
+   "acoes": [
+    {
+     "acao": "animacao.s_walk",
+     "de": 0,
+     "alvo": "galinheiro@38,28.2"
+    },
+    {
+     "acao": "Emote:thumbsup",
+     "palavra": "longe",
+     "alvo": "camera"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S",
+    "animal.chick",
+    "animal.rooster",
+    "animal.hen",
+    "animal.hen-leghorn",
+    "zumbi.02",
+    "zumbi.10"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "segue",
+    "excecao": null,
+    "texto": "segue de lado, corpo inteiro, até o galinheiro"
+   },
+   "objetos": [
+    {
+     "id": "objeto.galinheiro",
+     "onde": "37; 26",
+     "estado": "porta aberta"
+    },
+    {
+     "id": "objeto.egg",
+     "onde": "ninho do galinheiro, 37; 26,6",
+     "dentro": "objeto.galinheiro",
+     "estado": "fertilizado"
+    },
+    {
+     "id": "objeto.cocho_comida",
+     "onde": "41; 26",
+     "estado": "cheio"
+    },
+    {
+     "id": "objeto.cocho_agua",
+     "onde": "44; 29",
+     "estado": "cheio"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "pintinho",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "galo",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "longe",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_animal_chick_vocal_idle_02_ogg",
+     "causa": "os pintinhos correndo atrás dele"
+    },
+    {
+     "id": "som.zumbis_zombierand1_wav",
+     "causa": "zumbis na tela do cercado"
+    }
+   ],
+   "entra_de": "T10.fim",
+   "fato": {
+    "ids": [
+     "ani-zona-cruza",
+     "ani-ovo-frio"
+    ],
+    "conta": "nada novo: retoma T2 e T6. Nota: ani-zona-criacao, anim-cercado-lento"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "levanta e anda no mesmo lugar"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "DENTRO DA ZONA",
+    "palavra": "zona",
+    "itens": [
+     {
+      "icone": "ui-jogo/hud/AnimalZone_On_128",
+      "rotulo": "COCHO, GALINHEIRO",
+      "valor": "FICAM DENTRO",
+      "fato": "ani-zona-criacao"
+     },
+     {
+      "icone": "Item_Chicken_HenBrown",
+      "rotulo": "MENOS DE 40 QUADR.",
+      "valor": "CRESCE MENOS",
+      "fato": "anim-cercado-lento"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "recap",
+    "partes": [
+     {
+      "palavra": "pintinho",
+      "onde": "cena",
+      "ve": "os pintinhos correndo atrás dele",
+      "id": "animal.chick"
+     },
+     {
+      "palavra": "galo na mesma zona",
+      "onde": "cena",
+      "ve": "o galo com as galinhas",
+      "id": "animal.rooster"
+     },
+     {
+      "palavra": "longe da geladeira",
+      "onde": "modal",
+      "ve": "OVO LONGE DA GELADEIRA ✓"
+     }
+    ]
+   },
+   "termos": [],
+   "primeiro_plano": null,
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 12,
+   "titulo": "fecho · pergunta que volta ao começo",
+   "fala": "Quantos pintinhos você já gelou sem saber?",
+   "lugar": "cenario.fazenda:galinheiro",
+   "hora": [
+    9.5,
+    9.55
+   ],
+   "luz": "9 h 30 → 9 h 33; exterior; verão; sol baixo a leste, de lado; sombra 3D do galinheiro e das aves no chão",
+   "acoes": [
+    {
+     "acao": "Emote:wavehi",
+     "de": 0,
+     "alvo": "camera"
+    },
+    {
+     "acao": "TransferItemOnSelf",
+     "palavra": "gelou",
+     "alvo": "-",
+     "pega": {
+      "item": "objeto.egg",
+      "mao": "L"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S",
+    "objeto.egg",
+    "animal.hen",
+    "animal.rooster",
+    "animal.chick",
+    "zumbi.02",
+    "zumbi.10"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "sobe",
+    "excecao": "fim no alto (G6)",
+    "texto": "sobe do médio ao cercado inteiro e segura 1 s"
+   },
+   "objetos": [
+    {
+     "id": "objeto.egg",
+     "onde": "inventário; vai para a palma esquerda",
+     "estado": "comum"
+    },
+    {
+     "id": "objeto.galinheiro",
+     "onde": "37; 26",
+     "estado": "porta aberta"
+    },
+    {
+     "id": "objeto.chicken_feather",
+     "onde": "chão, 37,8; 28,6"
+    }
+   ],
+   "modais": [],
+   "sem_modal": "a pergunta fica com a voz",
+   "sons": [
+    {
+     "id": "som.jogo_b42_animal_chicken_foley_idle_peck_01_ogg",
+     "causa": "a galinha ciscando atrás dele"
+    }
+   ],
+   "entra_de": "T11.fim",
+   "fato": {
+    "ids": [],
+    "conta": "não afirma regra nova. Nota: anim-peru-cria"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "mesmo lugar, continua o passo"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "OVO DE PERU",
+    "palavra": "pintinhos",
+    "itens": [
+     {
+      "icone": "Item_Egg_Turkey",
+      "rotulo": "CHOCA EM",
+      "valor": "28 DIAS",
+      "fato": "anim-peru-cria"
+     },
+     {
+      "icone": "Item_Egg_Turkey",
+      "rotulo": "PERUS CRUZAM",
+      "valor": "ABRIL E MAIO",
+      "fato": "anim-peru-cria"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "pintinhos",
+      "onde": "cena",
+      "ve": "o pintinho aos pés da galinha",
+      "id": "animal.chick"
+     },
+     {
+      "palavra": "gelou",
+      "onde": "animacao",
+      "ve": "ele olha o ovo, desconfiado"
+     }
+    ]
+   },
+   "termos": [],
+   "primeiro_plano": null,
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "primeiro_plano",
+    "quem",
+    "sem_modal",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  }
+ ]
+}
