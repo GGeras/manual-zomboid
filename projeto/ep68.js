@@ -20,6 +20,9 @@ delete CENA.clima; delete CENA.camera; CENA.encaixe = true;
 // saem os bichos (entram pelo kit), as duas maçãs da mesa do quintal (ficha) e o corniso l209, que fica entre a câmera e a mesa
 CENA.objetos = CENA.objetos.filter(o => !/^(animal|personagem|zumbi)\./.test(o.item) && !['l204', 'l205', 'l209', 'l11', 'l12', 'l13', 'l14', 'l15'].includes(o.uid));
 // mesa do quintal sem bancos (a de piquenique deixava a mão do clipe a quase 1 m do que ele pega e os bancos tapavam os pés)
+CENA.objetos.forEach(o => { if (['l5', 'l6', 'l7'].includes(o.uid)) o.item = 'movel.carpentry_02_21'; });
+// bancada da cozinha: balcão artesanal (tampo do jogo 0,92), que apoia de verdade o que está em cima
+CENA.objetos.forEach(o => { if (['l5', 'l6', 'l7'].includes(o.uid)) o.item = 'movel.carpentry_02_21'; });
 CENA.objetos.forEach(o => { if (o.uid === 'l203') Object.assign(o, { item: 'movel.carpentry_01_32', w: 2, d: 1 }); });
 // o barril ficava no lugar onde ele para na frente da geladeira
 CENA.objetos = CENA.objetos.filter(o => !['l30', 'l17', 'l26'].includes(o.uid));
@@ -29,7 +32,7 @@ const AMB = [
   ['movel.fixtures_windows_01_24', 11, 2, 0, 1],
   // quintal: atrás e dos lados da mesa
   ['movel.carpentry_02_52', 2.6, 12.6], ['movel.industry_01_23', 1.8, 13.8], ['objeto.fourlogsstack', 8.4, 12.9], ['objeto.lenha_empilhada', 9.2, 13.7],
-  ['objeto.bucketlargewood', 2.1, 14.6], ['objeto.crate_advanced', 7.7, 12.2], ['objeto.bag_gunny_ground', 8.1, 13.9, 30], ['objeto.compostbag', 2.9, 15.2, 70],
+  ['objeto.bucketlargewood', 2.1, 14.6], ['objeto.crate_advanced', 7.45, 12.0], ['objeto.bag_gunny_ground', 8.1, 13.9, 30], ['objeto.compostbag', 2.9, 15.2, 70],
   // quintal: baixo, na frente e à esquerda
   ['objeto.pumpkin_ground', 3.4, 16.1], ['objeto.pumpkin_ground', 3.8, 16.5, 120], ['objeto.piepumpkin', 3.1, 16.7], ['objeto.rake', 2.6, 17.6, 40], ['objeto.gardenhoe', 4.3, 17.9, 110],
   ['objeto.boxofjars', 6.6, 16.5, 25], ['objeto.pumpkin_ground', 7.3, 16.1, 60], ['objeto.cauliflower_ground', 7.7, 16.6], ['objeto.onion_ground', 8.1, 16.2], ['objeto.onion_ground', 8.35, 16.45, 90],
@@ -42,16 +45,15 @@ const COZINHA = [
   // parede norte: relógio e, em cima da bancada (tampo 0,92), o que se usa
   ['movel.walls_decoration_01_105', 12, 2, 0],
   ['objeto.jarfoodtomatoes_ground', 8.75, 2.15, .92], ['objeto.jarfoodcarrots_ground', 9.0, 2.2, .92], ['objeto.jarfoodcabbage_ground', 9.25, 2.1, .92],
-  ['objeto.cookingpotground', 9.55, 2.2, .92], ['objeto.cuttingboard_wood_ground', 10.05, 2.2, .94, 10], ['objeto.carrots_ground', 10.05, 2.2, .96], ['objeto.breadknife', 10.3, 2.3, .95, 70],
-  ['objeto.bowlground', 11.75, 2.25, .92], ['objeto.kettleground', 12.3, 2.15, .92, 30],
+  ['objeto.cuttingboard_wood_ground', 10.05, 2.2, .94, 10], ['objeto.carrots_ground', 10.05, 2.2, .96], ['objeto.breadknife', 10.3, 2.3, .95, 70],
   // canto da lenha, ao lado do fogão
   ['objeto.lenha_empilhada', 8.15, 2.6, 0, 90], ['objeto.broom', 8.15, 3.5, 0, 15],
   // despensa na parede oeste (o vão da porta é em z 6)
-  ['movel.furniture_shelving_01_19', 8, 4, 0, 0, 1], ['objeto.boxofjars', 8, 4, .9, 90], ['objeto.bag_gunny_ground', 8.15, 4.8, 0, 60], ['objeto.bucketwood', 8.15, 5.2, 0],
+  ['movel.furniture_shelving_01_19', 8, 4, 0, 0, 1], ['objeto.boxofjars', 8.15, 3.2, 0, 90], ['objeto.bag_gunny_ground', 8.15, 4.8, 0, 60], ['objeto.bucketwood', 8.15, 5.2, 0],
   // fundo
   ['objeto.pumpkin_ground', 8.3, 7.4, 0], ['objeto.pumpkin_ground', 8.45, 7.75, 0, 140], ['movel.trashcontainers_01_20', 8, 8, 0],
   // mesa: o ovo é o assunto, o resto na ponta de lá
-  ['objeto.bread', 10.1, 6.1, .85, 30]];
+  ['objeto.bread', 10.3, 6.15, .85, 30]];
 CENA.objetos = CENA.objetos.filter(o => !['l26', 'l31'].includes(o.uid));
 CENA.objetos.push(...COZINHA.map(([item, x, z, y, g = 0, rot = 0], i) => ({ uid: 'coz' + i, item, categoria: item.split('.')[0], x, z, y, andar: 0, rot, w: 1, d: 1, giro: [0, g, 0] })));
 CENA.objetos.push(...AMB.map(([item, x, z, g = 0, rot = 0], i) => ({ uid: 'amb' + i, item, categoria: item.split('.')[0], x, z, andar: 0, rot, w: 1, d: 1, giro: [0, g, 0] })));
@@ -97,6 +99,8 @@ poeItem('cesto1', 'gardenbasket_ground', CESTO1.x - X0 - .5, CESTO1.z - Z0 - .5,
 // cozinha: pote A já no fogo, pote B que entra, ovo na mesa
 poeItem('ovo', 'egg', 10.85, 5.75);
 poeItem('fogoa', 'jarfoodtomatoes_ground', 10.85, 2.3, { y: .92 }); poeItem('fogob', 'jarfoodtomatoes_ground', 11.2, 2.3, { y: .92 });
+// potes no fogo: o tampo do fogão do jogo não entra no raio do portão (a caixa dele sobe até o cano), apoio declarado
+if (ITENS.fogoa) ITENS.fogoa.userData.semApoio = 'em cima do fogão'; if (ITENS.fogob) ITENS.fogob.userData.semApoio = 'em cima do fogão';
 
 // o que está à vista em cada tomada (quadro lf), por uid. Fora daqui, escondido.
 const BASE = ['tom0', 'tom1', 'tom2', 'tom3', 'tom4', 'vinagre', 'sal', 'vazio', 'tampa', 'xadrez', 'dado', 'boneca', 'lampiao', 'sapo', 'cesto1', 'cesto2'];
