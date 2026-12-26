@@ -23,9 +23,11 @@ CENA.objetos = CENA.objetos.filter(o => !/^(animal|personagem|zumbi)\./.test(o.i
 CENA.objetos.forEach(o => { if (['l5', 'l6', 'l7'].includes(o.uid)) o.item = 'movel.carpentry_02_21'; });
 // bancada da cozinha: balcão artesanal (tampo do jogo 0,92), que apoia de verdade o que está em cima
 CENA.objetos.forEach(o => { if (['l5', 'l6', 'l7'].includes(o.uid)) o.item = 'movel.carpentry_02_21'; });
-CENA.objetos.forEach(o => { if (o.uid === 'l203') Object.assign(o, { item: 'movel.carpentry_01_32', w: 2, d: 1 }); });
+CENA.objetos.forEach(o => { if (o.uid === 'l203') Object.assign(o, { item: 'movel.carpentry_01_32', w: 2, d: 1, z: o.z + .08 }); });
 // o barril ficava no lugar onde ele para na frente da geladeira
 CENA.objetos = CENA.objetos.filter(o => !['l30', 'l17', 'l26'].includes(o.uid));
+// quintal (26/12): saem as árvores grandes de perto (pixeladas no quadro), dois tufos na frente e as cadeiras que apareciam ao fundo
+CENA.objetos = CENA.objetos.filter(o => !['l211', 'l218', 'l246', 'l293', 'l17', 'l18', 'l19'].includes(o.uid));
 // ambientação (26/12, pedido do Bruno): quintal e cozinha cheios, só com itens do catálogo aprovado. Alto fica atrás ou do lado da mesa;
 // na frente da câmera só coisa baixa; os caminhos dele ficam livres
 const AMB = [
@@ -113,7 +115,7 @@ const mostra = (...l) => { VIS = new Set(l.flat()); for (const [k, g] of Object.
 const bicho = m => { const g = bichoDoJogo(m); umaLuz(g); return g; };
 const H1 = bicho('A_hen'), H2 = bicho('A_hen'), COE = bicho('A_rabbit');
 COE.scale.setScalar(1.3);
-const galinhas = (lf, k = 0) => { poe(H1, P(7.9 - k * .6, 17.1 - k * .5), -2.2, 'hen_eat', lf * .8); poe(H2, P(3.1 + Math.sin(lf / 60) * .3, 17.3), 1.2, 'hen_walk', lf * .5); };
+const galinhas = (lf, k = 0) => { poe(H1, P(14 - k * .6, 21 - k * .5), -2.2, 'hen_eat', lf * .8); poe(H2, P(3.1 + Math.sin(lf / 60) * .3, 17.3), 1.2, 'hen_walk', lf * .5); };
 const coelho = lf => poe(COE, P(16, 22), 1.6, 'rabbit_eat', lf * .8);
 
 umaLuz(C.G); sombras(C.G); sombras(S.g); umaLuz(S.g);
@@ -246,12 +248,15 @@ const TOMADAS = [
     som('pz_openbag', { q: q2, causa: 'S', motivo: 'o tomate cai no cesto', db: -16 });
     camera(c, meio(FIL2, CESTO2, .4), zoom(lf, len, MEIO, MEIO * .95)); },
   // T12: pergunta: pega o pote C, acena; a câmera sobe
-  (lf, f, len, c) => { hora(17.35, 17.4); const q = Math.max(18, na(12, 'dias') + 2), ts = na(12, 'pote') + 8, p = PE('s_lootmid', 5.4, 14.62, .95, .2, 'L');
+  (lf, f, len, c) => { hora(17.35, 17.4); const q = Math.max(18, na(12, 'dias') + 2), p = PE('s_lootmid', 5.4, 14.62, .95, .2, 'L');
     mostra(mesa(['poteb', 'potea', 'tomhoje', 'repolhob']).filter(u => u !== 'tom3'), lf < q ? ['potec'] : [], COZ);
-    seq(lf, f, p, vira(.2, FRENTE, (lf - q) / 20), [PARADO, ...pega('Loot', q, P(5.4, 14.62, 1.0), 'L', { q0: 44, vel: 1.2, segura: 4 }), [Math.max(q + 24, ts), 's_emotewavehi', { mis: 14 }]]);
-    maos({}, [{ q, mao: 'L', pega: 'jarfoodtomatoes_ground' }]); if (lf >= ts) aceno(); galinhas(lf, 1.2);
+    seq(lf, f, p, vira(.2, FRENTE, (lf - q) / 20), [PARADO, ...pega('Loot', q, P(5.4, 14.62, 1.0), 'L', { q0: 44, vel: 1.2, segura: 4 }), ]);
+    maos({}, [{ q, mao: 'L', pega: 'jarfoodtomatoes_ground' }]); galinhas(lf, 1.2);   // sem aceno: o pote parado no peito (acenando, ia para o rosto)
     const k = sm((lf - len * .4) / (len * .5)); camera(c, meio(p, P(7.0, 15), k), lerp(MEIO, LONGE * 1.2, k)); },
 ];
-rodar(TOMADAS.map((fn, i) => (lf, f, len, c) => { cabeca([{ de: -99, ate: 9999, cima: 6 }], lf); fn(lf, f, len, c); }), {
+// pote na mão fica EM PÉ, como um pote cheio se segura (o encaixe padrão deitava a malha do chão de lado)
+const QP = new THREE.Quaternion();
+const potesEmPe = () => { S.g.updateMatrixWorld(true); S.g.traverse(o => { if (o.visible && o.userData.maoItem?.startsWith('jarfood')) { o.parent.getWorldQuaternion(QP); o.quaternion.copy(QP.invert()); o.updateMatrixWorld(true); } }); };
+rodar(TOMADAS.map((fn, i) => (lf, f, len, c) => { cabeca([{ de: -99, ate: 9999, cima: 6 }], lf); fn(lf, f, len, c); potesEmPe(); }), {
   antes: f => { MAPA.atualizar?.(f); mostra([]); H1.visible = H2.visible = COE.visible = false; } });
 window.__E68 = { THREE, S, scene, PZ, MAPA, P, ITENS, topo, FOGAO };
