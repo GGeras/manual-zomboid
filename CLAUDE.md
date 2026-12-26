@@ -8,6 +8,12 @@ Ler este arquivo, `README.md` e `COLABORACAO.md` antes de trabalhar.
 - Achou erro no meio: não parar o que já serve. Juntar todos os achados, corrigir num lote só e refazer só esses trechos.
 - Revisão e render do final rodam ao mesmo tempo, não em fila.
 
+- **Acertar de primeira** (Klistro, 26/12: erro repetido gasta render, token e tempo), EP ≥ 69:
+  1. **Barrar no roteiro** o que já voltou: inventário "## Cenário" (`canal/roteiro.md` §8.2) e `ferramentas/armadilhas.json`; o `decupagem.py` acusa antes de montar.
+  2. **Voz real antes de montar:** roteiro aprovado = fazer já a pergunta do ElevenLabs (seção "Economia de tokens e voz"). Com SIM, montar nos tempos dela; sem SIM, provisória.
+  3. **Medir cedo:** montadas T0 e T1, rodar `node pipeline/saltos.mjs NN <início> <fim>` (segundos, em `projeto/`) e corrigir no kit antes de montar as outras.
+  4. **Fechar o ciclo:** ajuste pedido vira portão, linha em `armadilhas.json`, kit ou item de revisor, no mesmo trabalho (`canal/portoes.md` §3b).
+
 - **Régua de qualidade = EP61** (Bruno, 22/12): todo vídeo novo entrega pelo menos o que está em `canal/padrao-de-qualidade.md` (60 fps, sombra só 3D, ação contínua, fala × ação × tela juntas). Ler antes de montar.
 
 ## 1. Nunca inventar dados do jogo
