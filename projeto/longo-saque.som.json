@@ -1,0 +1,245 @@
+{
+ "musica": {
+  "faixas": [
+   "where_is_everyone",
+   "long_ambient",
+   "alone",
+   "what_was_lost",
+   "they_were_once_here",
+   "long_ambient",
+   "where_is_everyone",
+   "low",
+   "alone",
+   "long_ambient"
+  ],
+  "db": -33
+ },
+ "ambiente": [
+  [
+   0,
+   "ambientOutsideDayBirds",
+   -40
+  ],
+  [
+   2,
+   "ambientOutsideDayBirds",
+   -40
+  ],
+  [
+   4,
+   "ambientOutsideWindyDay",
+   -41
+  ],
+  [
+   5,
+   "ambientOutsideDayBirds",
+   -40
+  ],
+  [
+   6,
+   "ambientOutsideWindyDay",
+   -42
+  ],
+  [
+   7,
+   "ambientOutsideWindyDay",
+   -40
+  ],
+  [
+   8,
+   "ambientOutsideDayBirds",
+   -40
+  ]
+ ],
+ "eventos": [
+  {
+   "som": "player_reading_magazine_page_flip_01.ogg",
+   "capitulos": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "db": -20
+  },
+  {
+   "som": "PZ_PutInBag.wav",
+   "fala": "No Project Z",
+   "em": 0.3,
+   "db": -22
+  },
+  {
+   "som": "PZ_OpenBag.wav",
+   "fala": "Dentro da Mo",
+   "em": 0.2,
+   "db": -22
+  },
+  {
+   "som": "PZ_OpenBag.wav",
+   "fala": "Antes de sai",
+   "em": 0.3,
+   "db": -22
+  },
+  {
+   "som": "PZ_PutInBag.wav",
+   "fala": "Vestida nas ",
+   "em": 0.4,
+   "db": -22
+  },
+  {
+   "som": "PZ_Drinking.wav",
+   "fala": "Fome e sede ",
+   "em": 0.4,
+   "db": -22
+  },
+  {
+   "som": "PZ_Eating.wav",
+   "fala": "Fome e sede ",
+   "em": 2.0,
+   "db": -24
+  },
+  {
+   "som": "melee_whoosh_axe_heavy_01.ogg",
+   "fala": "A Katana, só",
+   "em": 0.5,
+   "db": -20
+  },
+  {
+   "som": "sledgehammer.wav",
+   "fala": "No fôlego, a",
+   "em": 0.5,
+   "db": -20
+  },
+  {
+   "som": "melee_whoosh_axe_heavy_02.ogg",
+   "fala": "O Machado pa",
+   "em": 0.6,
+   "db": -20
+  },
+  {
+   "som": "bathit.wav",
+   "fala": "E não conte ",
+   "em": 0.6,
+   "db": -20
+  },
+  {
+   "som": "PZ_DuctTape.wav",
+   "fala": "Já o Machado",
+   "em": 0.6,
+   "db": -20
+  },
+  {
+   "som": "zombie_vocal_B_aggro_V2_01.ogg",
+   "fala": "Na rua, de s",
+   "em": 1.0,
+   "db": -26
+  },
+  {
+   "som": "burgalarm.ogg",
+   "fala": "O som alcanç",
+   "em": 0.3,
+   "db": -24
+  },
+  {
+   "som": "vehicle_siren_alarm.wav",
+   "fala": "Porta que já",
+   "em": 0.2,
+   "db": -24
+  },
+  {
+   "som": "object_barricade_plank_hit_01.ogg",
+   "fala": "Forçar a por",
+   "em": 0.5,
+   "db": -20
+  },
+  {
+   "som": "object_barricade_plank_hit_03.ogg",
+   "fala": "No nível cin",
+   "em": 0.6,
+   "db": -20
+  },
+  {
+   "som": "object_barricade_plank_break_01.ogg",
+   "fala": "Arrombar que",
+   "em": 0.6,
+   "db": -18
+  },
+  {
+   "som": "bottlesmash.wav",
+   "fala": "A janela que",
+   "em": 0.4,
+   "db": -20
+  },
+  {
+   "som": "object_fence_wood_thump_low_damage_02.ogg",
+   "fala": "Um zumbi soz",
+   "em": 1.2,
+   "db": -22
+  },
+  {
+   "som": "zombie_vocal_B_aggro_V2_03.ogg",
+   "fala": "O primeiro i",
+   "em": 0.6,
+   "db": -24
+  },
+  {
+   "som": "bathit.wav",
+   "fala": "O sono enfra",
+   "em": 0.6,
+   "db": -22
+  },
+  {
+   "som": "melee_whoosh_axe_heavy_03.ogg",
+   "fala": "Empurre prim",
+   "em": 0.5,
+   "db": -22
+  },
+  {
+   "som": "PZ_HeadSmash_01.wav",
+   "fala": "No chão, pis",
+   "em": 0.8,
+   "db": -22
+  },
+  {
+   "som": "PZ_HeadSmash_01.wav",
+   "fala": "No caído, mi",
+   "em": 0.8,
+   "db": -22
+  },
+  {
+   "som": "bathit.wav",
+   "fala": "Pelas costas",
+   "em": 0.6,
+   "db": -22
+  },
+  {
+   "som": "zombie_vocal_B_aggro_V2_05.ogg",
+   "fala": "No padrão, c",
+   "em": 0.6,
+   "db": -24
+  },
+  {
+   "som": "PZ_PutInBag.wav",
+   "fala": "O Chevalier ",
+   "em": 0.5,
+   "db": -22
+  },
+  {
+   "som": "PZ_GetWater.wav",
+   "fala": "Passando no ",
+   "em": 0.4,
+   "db": -24
+  },
+  {
+   "som": "PZ_PutInBag.wav",
+   "fala": "Dentro, desc",
+   "em": 0.4,
+   "db": -22
+  }
+ ]
+}

@@ -444,6 +444,23 @@ export function pisosDeDentro(cena, ter, raiz, solidos) {
   return n;
 }
 
+// ---------- pavimento (opt-in: mapa com `pavimento: true`) ----------
+// o terreno só conhece grama, terra, areia e lavrado: asfalto, calçada, concreto, cascalho, carpete e azulejo viram placas com textura gerada aqui
+const PAVIMENTO = { asfalto: ['#46464a', 34], calcada: ['#8f8b83', 22, 128], concreto: ['#807e79', 22], concreto_escuro: ['#5f5e5b', 22], cascalho: ['#7d705c', 70],
+  carpete_marrom: ['#6b4a34', 24], carpete_azul: ['#37486b', 24], azulejo_branco: ['#cfcdc6', 10, 64], laje: ['#77746d', 20, 128] };
+export const ehPavimento = tex => tex in PAVIMENTO;
+function texPavimento(cor, ruido, junta) { const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); x.fillStyle = cor; x.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 14000; i++) { const v = R(i * 1.7) > .5 ? 255 : 0; x.fillStyle = `rgba(${v},${v},${v},${R(i * 2.3) * ruido / 260})`; const d = 1 + R(i * 3.1) * 4; x.fillRect(R(i) * 512, R(i + 7) * 512, d, d); }
+  if (junta) { x.strokeStyle = 'rgba(0,0,0,.3)'; x.lineWidth = 3; for (let v = 0; v <= 512; v += junta) { x.beginPath(); x.moveTo(v, 0); x.lineTo(v, 512); x.moveTo(0, v); x.lineTo(512, v); x.stroke(); } }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; }
+export function pavimento(cena, raiz) {
+  const mats = {};
+  for (const p of cena.pisos) {
+    if (p.andar || !ehPavimento(p.tex)) continue; const m = mats[p.tex] || (mats[p.tex] = lam(texPavimento(...PAVIMENTO[p.tex])));
+    const q = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m); q.rotation.x = -Math.PI / 2; q.position.set(p.x + .5, .011, p.z + .5); const uv = q.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (p.x + uv.getX(i)) / 4, (p.z + uv.getY(i)) / 4); q.receiveShadow = true; raiz.add(q);
+  }
+}
+
 // ---------- vegetação solta ----------
 // livre(x, z, raio): quem chama diz onde não pode nascer mato (item no chão, ator, parede)
 export function capinzal(ter, raiz, livre, o = {}) {
