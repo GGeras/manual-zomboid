@@ -1,0 +1,122 @@
+{
+ "_ajuda": "EP68 (rascunho). Prévia: ferramentas/previa.bat 68",
+ "num": 68,
+ "nome": "Conserva que nasce podre",
+ "vo": "audio/n68.mp3",
+ "vo_db": 1.5,
+ "musica": "where_is_everyone",
+ "musica_lufs": -33,
+ "sfx": [
+  [
+   "ambientoutsidedaybirds",
+   {
+    "f": 0,
+    "dt": 0
+   },
+   -32,
+   {
+    "ate": {
+     "c": 12,
+     "k": 1
+    },
+    "fin": 0.8,
+    "fout": 1
+   }
+  ]
+ ],
+ "pausas": [
+  1.1,
+  0.7,
+  1.1,
+  0.7,
+  0.7,
+  1.1,
+  0.7,
+  1.1,
+  0.7,
+  1.1,
+  1.1,
+  0.7,
+  0.1
+ ],
+ "fatos": [
+  "cons-idade-herda",
+  "cons-vegetais",
+  "cons-podre",
+  "cons-idade-podre",
+  "cons-cozido",
+  "cons-idade-conta",
+  "cons-geladeira",
+  "cons-quantidade",
+  "cons-receita",
+  "cons-sem-fogo",
+  "cons-fogo-tempo",
+  "cons-soma",
+  "cons-tampa",
+  "cons-xp",
+  "cons-aprender",
+  "cons-abrir"
+ ],
+ "roteiro": "[curioso] Essa conserva nasceu podre. E o tomate que entrou nela não estava.\n\n[calmo] Primeiro: tomate fica fresco por quatro dias. Depois vira Não Fresco, e só apodrece no dia doze.\nAté lá, a receita da conserva aceita o tomate. Ela só recusa vegetal podre.\n\n[sério] Só que o pote herda a idade do tomate.\nTomate de dois dias gastou metade do prazo de fresco. O pote nasce com metade gasta.\nTomate de oito dias gastou esse prazo duas vezes. É o limite do pote: ele nasce podre.\nE cozinhar não zera a idade. O prazo aumenta, mas a parte gasta cresce junto.\n\n[animado] Segue o Manual: no próximo, o ovo que nunca vira pintinho.\n\n[confiante] Com tomate colhido na hora, o pote cozido fica fresco até setecentos e trinta dias.\nCom tomate de dois dias, sobram trezentos e quarenta. Cada dia de tomate parado tira cento e noventa e cinco do pote.\nVai fazer só amanhã? Guarde o tomate na geladeira ligada: ele envelhece cinco vezes mais devagar.\n\n[animado] Resumindo: faça a conserva no dia da colheita.\nQuantos dias tem o tomate do seu pote?",
+ "post": {
+  "titulo": "Conserva que nasce podre no Project Zomboid: o motivo (B42)",
+  "gancho": "Essa conserva nasceu podre, e o tomate que entrou nela não estava.",
+  "youtube": {
+   "resumo": "Por que o pote de conserva do Project Zomboid já nasce podre: ele herda a idade do vegetal, e cozinhar não zera essa idade. Veja quanto dura o pote com tomate do dia, com tomate de dois dias e o que fazer quando não dá para cozinhar na hora.",
+   "tags": [
+    "conserva project zomboid",
+    "pote de conserva project zomboid",
+    "conserva podre project zomboid",
+    "como fazer conserva project zomboid",
+    "pote de tomates",
+    "project zomboid comida estraga",
+    "project zomboid horta",
+    "tomate project zomboid",
+    "guardar comida project zomboid",
+    "project zomboid build 42 comida"
+   ],
+   "hashtags": [
+    "conserva",
+    "horta",
+    "sobrevivencia"
+   ]
+  },
+  "redes": {
+   "proximo": "o ovo que nunca vira pintinho",
+   "fixado": "Você faz a conserva no dia da colheita ou espera juntar mais tomate?",
+   "playlist": "Comida que não acaba",
+   "relacionado": "EP66, comida estragando (o anterior de comida)",
+   "instagram": {
+    "abre": "Project Zomboid: a conserva nasceu podre, e o tomate que entrou nela não estava.",
+    "envio": "Manda pra quem junta tomate a semana inteira antes de fazer o pote.",
+    "hashtags": [
+     "conserva",
+     "horta",
+     "sobrevivencia"
+    ]
+   },
+   "tiktok": {
+    "busca": "Project Zomboid: por que a conserva já nasce podre.",
+    "hashtags": [
+     "conserva",
+     "horta"
+    ]
+   }
+  },
+  "pontos": [
+   "Tomate fica fresco 4 dias fora da geladeira e só apodrece no dia 12",
+   "O pote de conserva herda a idade do tomate",
+   "Com tomate de 8 dias o pote já nasce podre",
+   "Cozinhar aumenta o prazo, mas não zera a idade",
+   "Geladeira ligada: o tomate envelhece 5 vezes mais devagar"
+  ],
+  "pergunta": "Quantos dias tem o tomate do seu pote?",
+  "tags": [
+   "pzdicas",
+   "projectzomboidbr",
+   "dicasdejogos",
+   "survivalgame"
+  ],
+  "sem_sufixo": true
+ }
+}
