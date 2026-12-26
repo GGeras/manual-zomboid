@@ -3271,7 +3271,25 @@
    "texto": "A pele de bezerro com pelo conta como pequena; tirando o pelo ela vira pele média. No corte, couro pequeno dá 6 tiras e couro médio dá 12",
    "build": "B42.22",
    "fonte": "media/scripts/generated/items/normal.txt (CalfLeather_*_Fur com base:leatherfursmall) + entities/animals/craftRecipes/recipes_leather_prep.txt (RemoveFur: CalfLeather_* → médio; CutUpLeather_Small 6, CutUpLeather_Medium 12)",
-   "eps": []
+   "eps": [
+    "71"
+   ]
+  },
+  "cou-bezerro-chapeu": {
+   "texto": "A receita Costurar Chapéu de Pele (Costura 4) lista o couro de bezerro com pelo",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): recipes_tailoring_leatherAndHide.txt, SewFurHat (Couro de Bezerro Angus, Holandês e Simental, Com Pelo)",
+   "eps": [
+    "71"
+   ]
+  },
+  "cou-bezerro-saco": {
+   "texto": "Couro de bezerro curtido com pelo é couro pequeno: não entra no Saco de Pele, na Mochila Pequena de Couro nem na Jaqueta de Pele, que pedem couro médio",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt e moveable.txt (CalfLeather_*_Fur_Tan: leatherfurtannedsmall) + recipes_tailoring_leatherAndHide.txt (SewHideSack, SewCrudeLeatherBackpack, SewHideJacket)",
+   "eps": [
+    "71"
+   ]
   },
   "cou-cadeia": {
    "texto": "Da pele ao couro: Remover Carne (pele não processada vira pele com pelo), Remover Pelo (vira pele bruta), Curtir Couro (vira couro bruto molhado) e Secar (vira couro bruto, pronto para uso)",
@@ -3294,7 +3312,24 @@
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 do Jose: recipes_leather_prep.txt (TanLeather: tag braintan, saída Base.Bowl)",
    "eps": [
-    "39"
+    "39",
+    "71"
+   ]
+  },
+  "cou-curtir-com-pelo": {
+   "texto": "Curtir Couro (transformar a pele em couro, com a mistura de curtimento com cérebro) aceita a pele com pelo: remover o pelo antes não é obrigatório",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): recipes_leather_prep.txt, TanLeather (entrada leatherfurlarge/medium/small)",
+   "eps": [
+    "71"
+   ]
+  },
+  "cou-curtir-igual": {
+   "texto": "Cada Curtir Couro usa 1 pele e 1 tigela de mistura, em qualquer tamanho; secar couro pequeno ou médio leva o mesmo tempo",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): recipes_leather_prep.txt, TanLeather, DrySmallLeather e DryMediumLeather (time = 604800)",
+   "eps": [
+    "71"
    ]
   },
   "cou-estacoes": {
@@ -3334,7 +3369,8 @@
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 do Jose: media/scripts/generated/recipes/recipes_baking.txt (CreateBrainTan)",
    "eps": [
-    "39"
+    "39",
+    "71"
    ]
   },
   "cou-mochila": {
@@ -3342,7 +3378,8 @@
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 do Jose: media/scripts/generated (SewCrudeLeatherBackpack)",
    "eps": [
-    "39"
+    "39",
+    "71"
    ]
   },
   "cou-muitas-pecas": {
@@ -3350,7 +3387,8 @@
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 do Jose: media/scripts/generated/recipes/recipes_tailoring_leatherAndHide.txt (SewHideBoots, SewHideHat, SewHideCoat, SewBelt, SewLeatherWaterBag, SewHideSleepingBag) + PTBR ItemName (referencias/dados-do-jogo/receitas.json, itens.tsv)",
    "eps": [
-    "39"
+    "39",
+    "71"
    ]
   },
   "cou-pecas-defesa": {
@@ -3377,6 +3415,14 @@
     "39"
    ]
   },
+  "cou-pelo-antes": {
+   "texto": "Remover Pelo só funciona na pele antes de curtir: couro já curtido não entra em Remover Pelo nem em outra receita que tire o pelo",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): recipes_leather_prep.txt, RemoveFur (entrada só leatherfurlarge/medium/small) e todas as receitas com leatherfurtanned* em referencias/dados-do-jogo/receitas.json",
+   "eps": [
+    "71"
+   ]
+  },
   "cou-raspadeira": {
    "texto": "Remover Carne e Remover Pelo pedem uma Raspadeira (\"Para remover carne/pelo da pele.\"); ela gasta com o uso",
    "build": "B42.22",
@@ -3398,7 +3444,8 @@
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 do Jose: media/scripts/generated (SewHideSack)",
    "eps": [
-    "39"
+    "39",
+    "71"
    ]
   },
   "cou-secar": {
@@ -3406,7 +3453,8 @@
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 do Jose: recipes_leather_prep.txt (Dry*Leather)",
    "eps": [
-    "39"
+    "39",
+    "71"
    ]
   },
   "cou-secar-chuva": {
@@ -3462,7 +3510,8 @@
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 do Jose: recipes_leather_prep.txt (CutUpLeather_Large/Medium/Small)",
    "eps": [
-    "39"
+    "39",
+    "71"
    ]
   },
   "cozinha-agua": {
