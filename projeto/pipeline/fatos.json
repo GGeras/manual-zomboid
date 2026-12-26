@@ -5207,6 +5207,12 @@
    "fonte": "projectzomboid.jar B42.22: IsoGameCharacter.calcRunSpeedModByBag ((RunSpeedModifier − 1) × (1 + conteúdo/capacidade ÷ 2)) somado em IsoGameCharacter.calculateBaseSpeed para cada bolsa em bagsWorn e para bolsa na mão primária/secundária",
    "eps": []
   },
+  "moc-onde": {
+   "texto": "Onde as mochilas aparecem no saque (listas do jogo): loja de camping tem Mochila Militar, Mochila Grande de Trilha, Bolsa de Viagem e Mochila Pequena; armário escolar também tem Mochila Pequena",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/server/Items/ProceduralDistributions.lua (CampingStoreBackpacks: Bag_ALICEpack, Bag_BigHikingBag, Bag_DuffelBag, Bag_Schoolbag; SchoolLockers: Bag_Schoolbag), via referencias/dados-do-jogo/onde-encontrar.json",
+   "eps": []
+  },
   "moc-organizado": {
    "texto": "Organizado: bolsas e recipientes cabem 30% a mais (no mínimo +1). Desorganizado: cabem 30% a menos (no mínimo 1). Arredonda para baixo. Não muda o inventário principal (Mochila Militar: 36 com Organizado, 19 com Desorganizado)",
    "build": "B42.22",
@@ -6163,6 +6169,12 @@
    "texto": "Saque maior no Surto (Apocalipse → Surto): Livros de Habilidade 0,6 → 1,0; Ferramentas 0,6 → 1,0; Utensílios de Cozinha 0,6 → 2,0; Mídia 0,6 → 1,2; Armas Corpo a Corpo 0,6 → 0,8; Outras Leituras 0,6 → 0,8; Chaves 0,4 → 0,6; Geradores Raros → Normais",
    "build": "B42.22",
    "fonte": "Apocalypse.lua × Outbreak.lua (SkillBookLoot, ToolLootNew, CookwareLootNew, MediaLootNew, WeaponLootNew, LiteratureLootNew, KeyLootNew; GeneratorSpawning 4 × 5) + projectzomboid.jar ItemPickerJava.getActualSpawnChance",
+   "eps": []
+  },
+  "sbx-saque-nao-volta": {
+   "texto": "No padrão (Apocalipse) o saque não reaparece: a opção de horas para reaparecer itens vem em 0",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Sandbox/Apocalypse.lua (HoursForLootRespawn = 0), via referencias/dados-do-jogo/sandbox.md",
    "eps": []
   },
   "sbx-taco-alvos": {
