@@ -1,0 +1,2131 @@
+{
+ "_ajuda": "Gerado de roteiros/ep70-calendario-horta.md por ferramentas/decupagem.py 70; o bloco ```tomada de cada ficha manda, a tabela completa o que ele não traz; à mão no json só o que o bloco não diz (o gerador não apaga). Lido pelo kit (tomada.js) e pelo ferramentas/conferir_roteiro.py (portão).",
+ "estacao": "verão",
+ "tomadas": [
+  {
+   "T": 0,
+   "titulo": "gancho · a batata morta de agosto",
+   "fala": "Sua batata de julho morre em agosto. E o jogo deixa você plantar.",
+   "lugar": "cenario.horta:canteiro de batata@21,26.1",
+   "hora": [
+    16.0,
+    16.05
+   ],
+   "luz": "16 h 00 → 16 h 03; exterior, verão; sol da tarde a oeste, de lado, sombra média; sem fonte acesa",
+   "acoes": [
+    {
+     "acao": "Emote:no",
+     "de": 0,
+     "alvo": "camera"
+    },
+    {
+     "acao": "Emote:thumbsdown",
+     "palavra": "jogo",
+     "alvo": "camera"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": "objeto.potatoseedbag_ground"
+   },
+   "quem": [
+    "S",
+    "vegetacao.plantio_Potatoes_4"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto: ele da cintura para cima e três pés secos grandes na frente; ele de frente para a câmera"
+   },
+   "objetos": [
+    {
+     "id": "vegetacao.plantio_Potatoes_4",
+     "onde": "fileira x 18–25, z 27",
+     "estado": "morta (desenho do jogo do estado)"
+    },
+    {
+     "id": "objeto.potatoseedbag_ground",
+     "onde": "mão esquerda"
+    },
+    {
+     "id": "objeto.wateringcanground",
+     "onde": "26.1,22"
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@16.6,27.4",
+     "estado": "cisca"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "agosto",
+     "numeros": [],
+     "nivel": "A"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg",
+     "causa": "pássaros na horta de dia",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "inicio",
+   "fato": {
+    "ids": [
+     "agr-batata-mes-ruim"
+    ],
+    "conta": "plantada em julho, fora da época, e agosto é mês ruim: não chega a setembro"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "",
+    "motivo": "sem abertura: o quadro 0 já é a fileira morta"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "OUTRAS ÉPOCAS",
+    "palavra": "julho",
+    "itens": [
+     {
+      "icone": "Item_Tomato",
+      "rotulo": "TOMATE",
+      "valor": "ABRIL A JUNHO",
+      "fato": "agr-mes-tomate"
+     },
+     {
+      "icone": "Item_Cabbage",
+      "rotulo": "REPOLHO",
+      "valor": "FEV. A JULHO",
+      "fato": "agr-mes-repolho-cenoura"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "batata",
+      "onde": "cena",
+      "ve": "a fileira de batata seca na frente dele",
+      "id": "vegetacao.plantio_Potatoes_4"
+     },
+     {
+      "palavra": "agosto",
+      "onde": "modal",
+      "ve": "AGOSTO: MORTA"
+     },
+     {
+      "palavra": "plantar",
+      "onde": "animacao",
+      "ve": "o polegar para baixo com o pacote na outra mão"
+     }
+    ]
+   },
+   "termos": [],
+   "reacoes": [
+    {
+     "tipo": "decepcao",
+     "palavra": "morre"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "reacoes",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 1,
+   "titulo": "fácil · o jogo começa em julho",
+   "fala": "No modo Apocalipse, o jogo começa em nove de julho.",
+   "lugar": "cenario.horta:mesa de sementes@26,25.25",
+   "hora": [
+    16.1,
+    16.13
+   ],
+   "luz": "16 h 06 → 16 h 08; exterior, verão; sol da tarde a oeste, de lado, sombra média; sem fonte acesa",
+   "acoes": [
+    {
+     "acao": "Loot",
+     "de": 0,
+     "palavra": "jogo",
+     "alvo": "mesa@26,26",
+     "pega": {
+      "item": "objeto.potatoseedbag_ground",
+      "mao": "R"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "médio: ele inteiro, a mesa e os pacotes"
+   },
+   "objetos": [
+    {
+     "id": "movel.carpentry_02_21",
+     "onde": "mesa@26,26"
+    },
+    {
+     "id": "objeto.radishseedbag_ground",
+     "onde": "tampo@25.8,26"
+    },
+    {
+     "id": "objeto.kaleseedbag_ground",
+     "onde": "tampo@26.2,26"
+    },
+    {
+     "id": "objeto.keyring_spiffo",
+     "onde": "tampo@26.3,26.25",
+     "estado": "surpresa: chaveiro do Spiffo"
+    },
+    {
+     "id": "objeto.trowel",
+     "onde": "tampo@25.75,26.25"
+    },
+    {
+     "id": "objeto.potatoseedbag_ground",
+     "onde": "tampo@26,26; vai para a mão direita"
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@23,23.5",
+     "estado": "cisca"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "nove",
+     "numeros": [
+      "9"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg",
+     "causa": "pássaros na horta de dia",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "corte (volta para julho, dias antes): a T0 foi a consequência; daqui em diante é a explicação",
+   "fato": {
+    "ids": [
+     "agr-inicio-julho"
+    ],
+    "conta": "Apocalipse padrão: 9 de julho"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "a T0 foi a consequência; daqui em diante é a explicação"
+   },
+   "passagem": "dias antes: volta de agosto para o primeiro dia, 9 de julho",
+   "fontes": [],
+   "notas": {
+    "titulo": "PARA PLANTAR",
+    "palavra": "jogo",
+    "itens": [
+     {
+      "icone": "Item_Potato",
+      "rotulo": "BATATA SERVE",
+      "valor": "INTEIRA, CRUA",
+      "fato": "sem-inteiro"
+     },
+     {
+      "icone": "Item_Potato",
+      "rotulo": "POR QUADRADO",
+      "valor": "1 SEMENTE",
+      "fato": "sem-uma"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "jogo",
+      "onde": "animacao",
+      "ve": "ele pega o pacote de batata na mesa"
+     },
+     {
+      "palavra": "julho",
+      "onde": "modal",
+      "ve": "9 DE JULHO"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 2,
+   "titulo": "fácil · a Época de Plantio da batata",
+   "fala": "Época de Plantio são os meses certos para plantar. Os da batata vão de fevereiro a abril.",
+   "lugar": "cenario.horta:mesa de sementes@26,25.25",
+   "hora": [
+    16.2,
+    16.25
+   ],
+   "luz": "16 h 12 → 16 h 15; exterior, verão; sol da tarde a oeste, de lado, sombra média; sem fonte acesa",
+   "acoes": [
+    {
+     "acao": "Read:photo",
+     "de": 0,
+     "alvo": "mao"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.potatoseedbag_ground",
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto: o pacote na altura do peito e o rosto"
+   },
+   "objetos": [
+    {
+     "id": "movel.carpentry_02_21",
+     "onde": "mesa@26,26"
+    },
+    {
+     "id": "objeto.radishseedbag_ground",
+     "onde": "tampo@25.8,26"
+    },
+    {
+     "id": "objeto.kaleseedbag_ground",
+     "onde": "tampo@26.2,26"
+    },
+    {
+     "id": "objeto.keyring_spiffo",
+     "onde": "tampo@26.3,26.25",
+     "estado": "surpresa: chaveiro do Spiffo"
+    },
+    {
+     "id": "objeto.trowel",
+     "onde": "tampo@25.75,26.25"
+    },
+    {
+     "id": "objeto.potatoseedbag_ground",
+     "onde": "mão direita"
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@23,23.5",
+     "estado": "cisca"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Época",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "fevereiro",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg",
+     "causa": "pássaros na horta de dia",
+     "ambiente": true
+    },
+    {
+     "id": "som.jogo_b42_player_reading_book_page_flip_01_ogg",
+     "causa": "o pacote virado na mão"
+    }
+   ],
+   "entra_de": "mistura: mesmo lugar, sem corte de ação",
+   "fato": {
+    "ids": [
+     "agr-mes-batata"
+    ],
+    "conta": "batata: fevereiro, março e abril"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "mesmo lugar, sem corte de ação"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "OUTROS MESES",
+    "palavra": "plantar",
+    "itens": [
+     {
+      "icone": "Item_Carrots",
+      "rotulo": "CENOURA",
+      "valor": "FEV. A JULHO",
+      "fato": "agr-mes-repolho-cenoura"
+     },
+     {
+      "icone": "Item_Cabbage",
+      "rotulo": "COUVE",
+      "valor": "FEV. A AGOSTO",
+      "fato": "agr-mes-couve-alface"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "termo",
+    "partes": [
+     {
+      "palavra": "Época de Plantio",
+      "onde": "cena",
+      "ve": "o pacote de batata na mão, sendo lido",
+      "id": "objeto.potatoseedbag_ground"
+     },
+     {
+      "palavra": "fevereiro",
+      "onde": "modal",
+      "ve": "FEVEREIRO A ABRIL"
+     }
+    ]
+   },
+   "termos": [
+    {
+     "termo": "Época de Plantio",
+     "explica": "são os meses certos para plantar",
+     "mostra": "objeto.potatoseedbag_ground"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 3,
+   "titulo": "médio · o menu deixa plantar",
+   "fala": "Julho fica fora. Mesmo assim, na terra arada, o menu Semear planta a batata sem reclamar.",
+   "lugar": "cenario.horta:canteiro de batata@21,26.1",
+   "hora": [
+    16.3,
+    16.35
+   ],
+   "luz": "16 h 18 → 16 h 21; exterior, verão; sol da tarde a oeste, de lado, sombra média; sem fonte acesa",
+   "acoes": [
+    {
+     "acao": "Lua:ISSeedActionNew",
+     "de": 0,
+     "alvo": "terra_arada@21,27"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "alto",
+    "excecao": "vista do alto: a fileira inteira (C5)",
+    "texto": "alto: a fileira arada inteira e ele"
+   },
+   "objetos": [
+    {
+     "id": "vegetacao.vegetation_farming_01_1",
+     "onde": "fileira x 18–25, z 27",
+     "estado": "terra arada"
+    },
+    {
+     "id": "objeto.gardenhoe",
+     "onde": "26.2,23"
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@16.6,27.4",
+     "estado": "cisca"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Semear",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "reclamar",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg",
+     "causa": "pássaros na horta de dia",
+     "ambiente": true
+    },
+    {
+     "id": "som.agricultura_e_pesca_player_farming_sow_seeds_01_ogg",
+     "causa": "a semente cai na terra arada"
+    }
+   ],
+   "entra_de": "corte: andou da mesa ao canteiro",
+   "fato": {
+    "ids": [
+     "agr-menu-sem-aviso"
+    ],
+    "conta": "o rótulo de época só aparece no modo de trapaça; o plantio não é impedido"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "andou da mesa ao canteiro"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "COMO VER A ÉPOCA",
+    "palavra": "fora",
+    "itens": [
+     {
+      "icone": "Item_Potato",
+      "rotulo": "AGRICULTURA",
+      "valor": "NÍVEL 6",
+      "fato": "agr-menu-sem-aviso"
+     },
+     {
+      "icone": "Item_Potato",
+      "rotulo": "OU A RECEITA",
+      "valor": "DA PLANTA",
+      "fato": "agr-menu-sem-aviso"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "passo",
+    "partes": [
+     {
+      "palavra": "Semear",
+      "onde": "animacao",
+      "ve": "ele semeia a batata no sulco"
+     },
+     {
+      "palavra": "reclamar",
+      "onde": "modal",
+      "ve": "PLANTIO: NÃO IMPEDE"
+     }
+    ]
+   },
+   "termos": [
+    {
+     "termo": "Semear",
+     "explica": "o menu Semear planta a batata",
+     "mostra": "objeto.potatoseedbag_ground"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 4,
+   "titulo": "extra · nasce condenada",
+   "fala": "Só que ela nasce condenada e perde saúde mais depressa.",
+   "lugar": "cenario.horta:canteiro de batata@21,26.1",
+   "hora": [
+    16.4,
+    16.43
+   ],
+   "luz": "16 h 24 → 16 h 26; exterior, verão; sol da tarde a oeste, de lado, sombra média; sem fonte acesa",
+   "acoes": [
+    {
+     "acao": "Emote:undecided",
+     "de": 0,
+     "alvo": "camera"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S",
+    "vegetacao.plantio_Potatoes_4"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto: os brotos doentes na frente e o rosto dele"
+   },
+   "objetos": [
+    {
+     "id": "vegetacao.plantio_Potatoes_4",
+     "onde": "fileira x 18–25, z 27",
+     "estado": "doente (desenho do jogo do estado)"
+    },
+    {
+     "id": "objeto.gardenhoe",
+     "onde": "26.2,23"
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@16.6,27.4",
+     "estado": "cisca"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "condenada",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg",
+     "causa": "pássaros na horta de dia",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "corte (dias depois, ainda julho): a semente já brotou",
+   "fato": {
+    "ids": [
+     "agr-fora-do-mes"
+    ],
+    "conta": "fora dos meses: cursed, perdas em dobro"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "a semente já brotou"
+   },
+   "passagem": "dias depois, ainda em julho: a batata brotou doente",
+   "fontes": [],
+   "notas": {
+    "titulo": "PLANTA CONDENADA",
+    "palavra": "saúde",
+    "itens": [
+     {
+      "icone": "Item_Potato",
+      "rotulo": "GANHA SAÚDE",
+      "valor": "PELA METADE",
+      "fato": "agr-condenada-dobro"
+     },
+     {
+      "icone": "Item_Potato",
+      "rotulo": "NASCE COM",
+      "valor": "37 A 43",
+      "fato": "agr-melhor-mes-saude"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "condenada",
+      "onde": "cena",
+      "ve": "o broto doente no quadrado semeado",
+      "id": "vegetacao.plantio_Potatoes_4"
+     },
+     {
+      "palavra": "perde saúde",
+      "onde": "modal",
+      "ve": "FORA DA ÉPOCA: CONDENADA"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 5,
+   "titulo": "extra · agosto chega",
+   "fala": "E o pior: agosto é o mês ruim dela.",
+   "lugar": "cenario.horta:canteiro de batata@21,26.1",
+   "hora": [
+    16.5,
+    16.52
+   ],
+   "luz": "16 h 30 → 16 h 31; exterior, verão; sol da tarde a oeste, de lado, sombra média; sem fonte acesa",
+   "acoes": [
+    {
+     "acao": "Emote:thumbsdown",
+     "de": 0,
+     "alvo": "camera"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S",
+    "vegetacao.plantio_Potatoes_4"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "médio: ele e a fileira murchando"
+   },
+   "objetos": [
+    {
+     "id": "vegetacao.plantio_Potatoes_4",
+     "onde": "fileira x 18–25, z 27",
+     "estado": "morrendo (desenho do jogo do estado)"
+    },
+    {
+     "id": "objeto.gardenhoe",
+     "onde": "26.2,23"
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@16.6,27.4",
+     "estado": "cisca"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "agosto",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg",
+     "causa": "pássaros na horta de dia",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "corte (dias depois: virou agosto): o mês muda o desenho da planta",
+   "fato": {
+    "ids": [
+     "agr-batata-mes-ruim"
+    ],
+    "conta": "batata: mês ruim de agosto a janeiro"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "o mês muda o desenho da planta"
+   },
+   "passagem": "dias depois: de julho para agosto",
+   "fontes": [],
+   "notas": {
+    "titulo": "DEPOIS DE AGOSTO",
+    "palavra": "agosto",
+    "itens": [
+     {
+      "icone": "Item_Potato",
+      "rotulo": "BATATA RUIM",
+      "valor": "ATÉ JANEIRO",
+      "fato": "agr-batata-mes-ruim"
+     },
+     {
+      "icone": "Item_Potato",
+      "rotulo": "NOV. E DEZ.",
+      "valor": "NADA SE PLANTA",
+      "fato": "agr-sem-nov-dez"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "antes-depois",
+    "partes": [
+     {
+      "palavra": "agosto",
+      "onde": "cena",
+      "ve": "os pés passam de doentes a murchos",
+      "id": "vegetacao.plantio_Potatoes_4"
+     },
+     {
+      "palavra": "mês ruim",
+      "onde": "modal",
+      "ve": "AGOSTO = MÊS RUIM"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 6,
+   "titulo": "virada · morre até quem plantou certo",
+   "fala": "Ao ar livre, planta no mês ruim dela quase sempre morre em menos de dois dias. Até a plantada na época certa.",
+   "lugar": "cenario.horta:fileira de batata de março@19,28.1 → 23,28.1",
+   "hora": [
+    16.6,
+    16.68
+   ],
+   "luz": "16 h 36 → 16 h 41; exterior, verão; sol da tarde a oeste, de lado, sombra média; sem fonte acesa",
+   "acoes": [
+    {
+     "acao": "animacao.s_walk",
+     "de": 0,
+     "alvo": "fileira@23,28.1"
+    },
+    {
+     "acao": "Emote:shrug",
+     "palavra": "certa",
+     "alvo": "camera"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S",
+    "vegetacao.plantio_Potatoes_6"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "segue",
+    "excecao": null,
+    "texto": "segue: desliza com ele ao longo da fileira, ele de três quartos"
+   },
+   "objetos": [
+    {
+     "id": "vegetacao.plantio_Potatoes_6",
+     "onde": "fileira x 18–25, z 29",
+     "estado": "outra fileira, plantada em março: verde no começo e morta em \"dois\" (desenhos do jogo dos estados)"
+    },
+    {
+     "id": "objeto.gardenhoe",
+     "onde": "26.2,23"
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@16.6,27.4",
+     "estado": "cisca"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "dois",
+     "numeros": [
+      "2"
+     ],
+     "nivel": "A"
+    },
+    {
+     "palavra": "certa",
+     "numeros": [],
+     "nivel": "A"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg",
+     "causa": "pássaros na horta de dia",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "corte: outra fileira, a de batata plantada em março, já em agosto",
+   "fato": {
+    "ids": [
+     "agr-mes-ruim-mata"
+    ],
+    "conta": "−6 de saúde a cada 2 h: de 100 a zero em cerca de 36 h"
+   },
+   "derivados": [
+    {
+     "numero": "2",
+     "motivo": "cerca de 36 horas = menos de dois dias (agr-mes-ruim-mata)"
+    }
+   ],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "outra fileira, a de batata plantada em março, já em agosto"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "QUEM RESISTE",
+    "palavra": "planta",
+    "itens": [
+     {
+      "icone": "Item_Carrots",
+      "rotulo": "CENOURA",
+      "valor": "DA FASE 4",
+      "fato": "agr-mes-ruim-excecao"
+     },
+     {
+      "icone": "Item_Cabbage",
+      "rotulo": "COUVE",
+      "valor": "DA FASE 3",
+      "fato": "agr-mes-ruim-excecao"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "antes-depois",
+    "partes": [
+     {
+      "palavra": "planta",
+      "onde": "cena",
+      "ve": "o pé grande e verde de batata plantado em março",
+      "id": "vegetacao.plantio_Potatoes_6"
+     },
+     {
+      "palavra": "dois dias",
+      "onde": "modal",
+      "ve": "MORTA EM MENOS DE 2 DIAS"
+     }
+    ]
+   },
+   "termos": [],
+   "reacoes": [
+    {
+     "tipo": "decepcao",
+     "palavra": "morre"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "reacoes",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 7,
+   "titulo": "convite",
+   "fala": "Segue o Manual: depois, a pele de bezerro que rende o dobro sem pelo.",
+   "lugar": "cenario.horta:mesa de sementes@26,25.25",
+   "hora": [
+    16.75,
+    16.8
+   ],
+   "luz": "16 h 45 → 16 h 48; exterior, verão; sol da tarde a oeste, de lado, sombra média; sem fonte acesa",
+   "acoes": [
+    {
+     "acao": "Loot",
+     "de": 0,
+     "palavra": "bezerro",
+     "alvo": "mesa@26,26",
+     "pega": {
+      "item": "objeto.leatherstrips",
+      "mao": "R"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "alto-desce",
+    "excecao": null,
+    "texto": "alto-desce: começa acima da mesa e desce às tiras na mão"
+   },
+   "objetos": [
+    {
+     "id": "movel.carpentry_02_21",
+     "onde": "mesa@26,26"
+    },
+    {
+     "id": "objeto.radishseedbag_ground",
+     "onde": "tampo@25.8,26"
+    },
+    {
+     "id": "objeto.kaleseedbag_ground",
+     "onde": "tampo@26.2,26"
+    },
+    {
+     "id": "objeto.keyring_spiffo",
+     "onde": "tampo@26.3,26.25",
+     "estado": "surpresa: chaveiro do Spiffo"
+    },
+    {
+     "id": "objeto.trowel",
+     "onde": "tampo@25.75,26.25"
+    },
+    {
+     "id": "objeto.leatherstrips",
+     "onde": "tampo@26,26; vai para a mão direita"
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@23,23.5",
+     "estado": "cisca"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "bezerro",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "pelo",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_world_ext_wildlife_insects_cicadas_dense_01_ogg",
+     "causa": "cigarras no fim da tarde de verão",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "corte: andou da fileira de batata de março à mesa",
+   "fato": {
+    "ids": [
+     "cou-bezerro"
+    ],
+    "conta": "com pelo conta como pequena (6 tiras); sem pelo vira média (12)"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "andou da fileira de batata de março à mesa"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "NO INVERNO",
+    "palavra": "Manual",
+    "itens": [
+     {
+      "icone": "Item_Cabbage",
+      "rotulo": "AO AR LIVRE",
+      "valor": "SÓ RESISTENTES",
+      "fato": "agr-inverno"
+     },
+     {
+      "icone": "Item_Cabbage",
+      "rotulo": "REPOLHO",
+      "valor": "AGUENTA FRIO",
+      "fato": "agr-inverno"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "certo-errado",
+    "partes": [
+     {
+      "palavra": "bezerro",
+      "onde": "modal",
+      "ve": "COM PELO: RENDE MENOS"
+     },
+     {
+      "palavra": "pelo",
+      "onde": "modal",
+      "ve": "SEM PELO: O DOBRO"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 8,
+   "titulo": "solução · arar e semear",
+   "fala": "O que fazer em julho? Are a terra, escolha Semear e plante rabanete.",
+   "lugar": "cenario.horta:canteiro de rabanete@21,24.1",
+   "hora": [
+    16.85,
+    16.9
+   ],
+   "luz": "16 h 51 → 16 h 54; exterior, verão; sol da tarde a oeste, de lado, sombra média; sem fonte acesa",
+   "acoes": [
+    {
+     "acao": "DigTrowel",
+     "de": 0,
+     "alvo": "terra@21,25"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.trowel",
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "médio: ele, a pá no chão e a fileira"
+   },
+   "objetos": [
+    {
+     "id": "vegetacao.vegetation_farming_01_1",
+     "onde": "fileira x 18–25, z 25",
+     "estado": "começa sem arar (grama); vira terra arada em \"Are\""
+    },
+    {
+     "id": "objeto.radishseedbag_ground",
+     "onde": "chão@20.3,24.4"
+    },
+    {
+     "id": "objeto.trowel",
+     "onde": "mão direita"
+    },
+    {
+     "id": "animal.rabbit",
+     "onde": "chão@15.5,24",
+     "estado": "come"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Are",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "Semear",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_world_ext_wildlife_insects_cicadas_dense_01_ogg",
+     "causa": "cigarras no fim da tarde de verão",
+     "ambiente": true
+    },
+    {
+     "id": "som.agricultura_e_pesca_player_farming_dig_furrow_throwel_01_ogg",
+     "causa": "a pá entra na terra"
+    }
+   ],
+   "entra_de": "corte (volta a julho): de agosto de volta a julho, outra fileira",
+   "fato": {
+    "ids": [
+     "agr-mes-rabanete"
+    ],
+    "conta": "rabanete planta de fevereiro a agosto"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "de agosto de volta a julho, outra fileira"
+   },
+   "passagem": "volta a julho, depois do trecho de agosto",
+   "fontes": [],
+   "notas": {
+    "titulo": "ATENÇÃO",
+    "palavra": "julho",
+    "itens": [
+     {
+      "icone": "Item_Radish",
+      "rotulo": "DESFAVORÁVEL",
+      "valor": "AGOSTO",
+      "fato": "agr-mes-rabanete"
+     },
+     {
+      "icone": "Item_Radish",
+      "rotulo": "MÊS RUIM",
+      "valor": "SET. A JAN.",
+      "fato": "agr-mes-rabanete"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "passo",
+    "partes": [
+     {
+      "palavra": "Are",
+      "onde": "animacao",
+      "ve": "ele ara a terra com a pá"
+     },
+     {
+      "palavra": "Semear",
+      "onde": "modal",
+      "ve": "SEMEAR: RABANETE"
+     },
+     {
+      "palavra": "rabanete",
+      "onde": "cena",
+      "ve": "o pacote de rabanete na beira da fileira",
+      "id": "objeto.radishseedbag_ground"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 9,
+   "titulo": "solução · o Melhor Mês",
+   "fala": "É o Melhor Mês dele: a planta nasce com mais saúde.",
+   "lugar": "cenario.horta:canteiro de rabanete@21,24.1",
+   "hora": [
+    16.92,
+    16.96
+   ],
+   "luz": "16 h 55 → 16 h 58; exterior, verão; sol da tarde a oeste, de lado, sombra média; sem fonte acesa",
+   "acoes": [
+    {
+     "acao": "Emote:thumbsup",
+     "de": 0,
+     "alvo": "camera"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S",
+    "vegetacao.plantio_Radishes_2"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto: o rosto e os brotos verdes"
+   },
+   "objetos": [
+    {
+     "id": "vegetacao.plantio_Radishes_2",
+     "onde": "fileira x 18–25, z 25",
+     "estado": "brotos saudáveis"
+    },
+    {
+     "id": "objeto.radishseedbag_ground",
+     "onde": "chão@20.3,24.4"
+    },
+    {
+     "id": "animal.rabbit",
+     "onde": "chão@15.5,24",
+     "estado": "come"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "saúde",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_world_ext_wildlife_insects_cicadas_dense_01_ogg",
+     "causa": "cigarras no fim da tarde de verão",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "corte: já semeado: ele de pé",
+   "fato": {
+    "ids": [
+     "agr-melhor-mes-saude"
+    ],
+    "conta": "plantada no melhor mês, nasce com mais saúde"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "já semeado: ele de pé"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "RABANETE DE JULHO",
+    "palavra": "Mês",
+    "itens": [
+     {
+      "icone": "Item_Radish",
+      "rotulo": "NASCE COM",
+      "valor": "57 A 63",
+      "fato": "agr-melhor-mes-saude"
+     },
+     {
+      "icone": "Item_Radish",
+      "rotulo": "COLHE EM",
+      "valor": "CERCA DE 30 DIAS",
+      "fato": "agr-mes-rabanete"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "termo",
+    "partes": [
+     {
+      "palavra": "Melhor Mês",
+      "onde": "cena",
+      "ve": "os brotos verdes de rabanete",
+      "id": "vegetacao.plantio_Radishes_2"
+     },
+     {
+      "palavra": "saúde",
+      "onde": "modal",
+      "ve": "MAIS SAÚDE"
+     }
+    ]
+   },
+   "termos": [
+    {
+     "termo": "Melhor Mês",
+     "explica": "a planta nasce com mais saúde",
+     "mostra": "modal"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 10,
+   "titulo": "solução · a batata espera março",
+   "fala": "Guarde a batata para março e colha antes de agosto.",
+   "lugar": "cenario.horta:mesa de sementes@26,25.25",
+   "hora": [
+    17.0,
+    17.05
+   ],
+   "luz": "17 h 00 → 17 h 03; exterior, verão; sol da tarde a oeste, de lado, sombra média; sem fonte acesa",
+   "acoes": [
+    {
+     "acao": "Loot",
+     "de": 0,
+     "palavra": "Guarde",
+     "alvo": "mesa@26,26",
+     "larga": {
+      "item": "objeto.potatoseedbag_ground",
+      "mao": "R",
+      "onde": "tampo@26,26"
+     }
+    },
+    {
+     "acao": "Emote:yes",
+     "palavra": "colha",
+     "alvo": "camera"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.potatoseedbag_ground",
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "médio: ele e o pacote descendo à mesa"
+   },
+   "objetos": [
+    {
+     "id": "movel.carpentry_02_21",
+     "onde": "mesa@26,26"
+    },
+    {
+     "id": "objeto.radishseedbag_ground",
+     "onde": "tampo@25.8,26"
+    },
+    {
+     "id": "objeto.kaleseedbag_ground",
+     "onde": "tampo@26.2,26"
+    },
+    {
+     "id": "objeto.keyring_spiffo",
+     "onde": "tampo@26.3,26.25",
+     "estado": "surpresa: chaveiro do Spiffo"
+    },
+    {
+     "id": "objeto.trowel",
+     "onde": "tampo@25.75,26.25"
+    },
+    {
+     "id": "objeto.potatoseedbag_ground",
+     "onde": "mão direita; larga no tampo@26,26"
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@23,23.5",
+     "estado": "cisca"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "março",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "antes",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_world_ext_wildlife_insects_cicadas_dense_01_ogg",
+     "causa": "cigarras no fim da tarde de verão",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "corte: voltou à mesa com o pacote de batata",
+   "fato": {
+    "ids": [
+     "bat-meses"
+    ],
+    "conta": "março é o melhor mês; agosto começa o mês ruim"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "voltou à mesa com o pacote de batata"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "GUARDANDO",
+    "palavra": "batata",
+    "itens": [
+     {
+      "icone": "Item_Potato",
+      "rotulo": "SEMENTE",
+      "valor": "NÃO VENCE",
+      "fato": "sem-nao-estraga"
+     },
+     {
+      "icone": "Item_Potato",
+      "rotulo": "ABRIL",
+      "valor": "DESFAVORÁVEL",
+      "fato": "bat-meses"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "passo",
+    "partes": [
+     {
+      "palavra": "Guarde",
+      "onde": "animacao",
+      "ve": "ele põe o pacote na mesa"
+     },
+     {
+      "palavra": "março",
+      "onde": "modal",
+      "ve": "MARÇO: MELHOR MÊS"
+     },
+     {
+      "palavra": "antes de agosto",
+      "onde": "modal",
+      "ve": "COLHA ANTES DE AGOSTO"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 11,
+   "titulo": "solução · os pacotes ensinam",
+   "fala": "Os pacotes de batata, rabanete, couve e alface ensinam a época.",
+   "lugar": "cenario.horta:mesa de sementes@26,25.25",
+   "hora": [
+    17.1,
+    17.15
+   ],
+   "luz": "17 h 06 → 17 h 09; exterior, verão; sol da tarde a oeste, de lado, sombra média; sem fonte acesa",
+   "acoes": [
+    {
+     "acao": "Loot",
+     "de": 0,
+     "alvo": "mesa@26,26",
+     "pega": {
+      "item": "objeto.kaleseedbag_ground",
+      "mao": "R"
+     }
+    },
+    {
+     "acao": "Read:photo",
+     "palavra": "couve",
+     "alvo": "mao"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto: os pacotes na mesa e o da mão"
+   },
+   "objetos": [
+    {
+     "id": "movel.carpentry_02_21",
+     "onde": "mesa@26,26"
+    },
+    {
+     "id": "objeto.potatoseedbag_ground",
+     "onde": "tampo@26,26"
+    },
+    {
+     "id": "objeto.radishseedbag_ground",
+     "onde": "tampo@25.8,26"
+    },
+    {
+     "id": "objeto.kaleseedbag_ground",
+     "onde": "tampo@26.2,26; vai para a mão direita"
+    },
+    {
+     "id": "objeto.trowel",
+     "onde": "tampo@25.75,26.25"
+    },
+    {
+     "id": "objeto.keyring_spiffo",
+     "onde": "tampo@26.3,26.25"
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@23,23.5",
+     "estado": "cisca"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "batata",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "ensinam",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_world_ext_wildlife_insects_cicadas_dense_01_ogg",
+     "causa": "cigarras no fim da tarde de verão",
+     "ambiente": true
+    },
+    {
+     "id": "som.jogo_b42_player_reading_book_page_flip_01_ogg",
+     "causa": "o pacote virado na mão"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "agr-pacotes-epoca"
+    ],
+    "conta": "pacotes de batata, rabanete, couve e alface ensinam a época"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "mesma mesa"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "MÊS DESFAVORÁVEL",
+    "palavra": "pacotes",
+    "itens": [
+     {
+      "icone": "Item_Cabbage",
+      "rotulo": "AGRICULTURA 0",
+      "valor": "55% CONDENADAS",
+      "fato": "agr-risco-sorteio"
+     },
+     {
+      "icone": "Item_Cabbage",
+      "rotulo": "CADA NÍVEL",
+      "valor": "−5 PONTOS",
+      "fato": "agr-risco-sorteio"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "batata",
+      "onde": "cena",
+      "ve": "o pacote de batata na mesa",
+      "id": "objeto.potatoseedbag_ground"
+     },
+     {
+      "palavra": "couve",
+      "onde": "cena",
+      "ve": "o pacote de couve na mão",
+      "id": "objeto.kaleseedbag_ground"
+     },
+     {
+      "palavra": "ensinam",
+      "onde": "modal",
+      "ve": "ENSINAM A ÉPOCA"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 12,
+   "titulo": "fecho · a regra",
+   "fala": "Resumindo: em julho, plante rabanete e deixe a batata para março.",
+   "lugar": "cenario.horta:canteiro de rabanete@21,24.1",
+   "hora": [
+    17.2,
+    17.23
+   ],
+   "luz": "17 h 12 → 17 h 14; exterior, verão; sol da tarde a oeste, de lado, sombra média; sem fonte acesa",
+   "acoes": [
+    {
+     "acao": "Emote:thumbsup",
+     "de": 0,
+     "alvo": "camera"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": "objeto.redradish_ground"
+   },
+   "quem": [
+    "S",
+    "vegetacao.plantio_Radishes_6"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "médio: o rabanete na mão e a fileira"
+   },
+   "objetos": [
+    {
+     "id": "vegetacao.plantio_Radishes_6",
+     "onde": "fileira x 18–25, z 25",
+     "estado": "crescido"
+    },
+    {
+     "id": "objeto.redradish_ground",
+     "onde": "mão esquerda"
+    },
+    {
+     "id": "objeto.radishseedbag_ground",
+     "onde": "chão@20.3,24.4"
+    },
+    {
+     "id": "animal.rabbit",
+     "onde": "chão@15.5,24",
+     "estado": "come"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "rabanete",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "março",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_world_ext_wildlife_insects_cicadas_dense_01_ogg",
+     "causa": "cigarras no fim da tarde de verão",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "corte: voltou à fileira de rabanete",
+   "fato": {
+    "ids": [
+     "agr-mes-rabanete"
+    ],
+    "conta": "repete os dois meses já ditos"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "voltou à fileira de rabanete"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "LEMBRE",
+    "palavra": "Resumindo",
+    "itens": [
+     {
+      "icone": "Item_Potato",
+      "rotulo": "BATATA EM JULHO",
+      "valor": "CONDENADA",
+      "fato": "agr-fora-do-mes"
+     },
+     {
+      "icone": "Item_Potato",
+      "rotulo": "EM AGOSTO",
+      "valor": "MÊS RUIM",
+      "fato": "agr-batata-mes-ruim"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "recap",
+    "partes": [
+     {
+      "palavra": "rabanete",
+      "onde": "cena",
+      "ve": "o rabanete na mão",
+      "id": "objeto.redradish_ground"
+     },
+     {
+      "palavra": "março",
+      "onde": "modal",
+      "ve": "MARÇO: BATATA ✓"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 13,
+   "titulo": "fecho · a pergunta",
+   "fala": "E a sua primeira batata, passou de agosto?",
+   "lugar": "cenario.horta:canteiro de batata@21,26.1",
+   "hora": [
+    17.3,
+    17.35
+   ],
+   "luz": "17 h 18 → 17 h 21; exterior, verão; sol da tarde a oeste, de lado, sombra média; sem fonte acesa",
+   "acoes": [
+    {
+     "acao": "Emote:wavehi",
+     "de": 0,
+     "alvo": "camera"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S",
+    "vegetacao.plantio_Potatoes_4"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "sobe",
+    "excecao": "fim no alto (G6)",
+    "texto": "sobe: começa nele e nos pés secos e abre para a horta"
+   },
+   "objetos": [
+    {
+     "id": "vegetacao.plantio_Potatoes_4",
+     "onde": "fileira x 18–25, z 27",
+     "estado": "morta (desenho do jogo do estado)"
+    },
+    {
+     "id": "objeto.wateringcanground",
+     "onde": "26.1,22"
+    },
+    {
+     "id": "movel.location_farm_accesories_01_36",
+     "onde": "26,19",
+     "estado": "surpresa: espantalho do mapa"
+    },
+    {
+     "id": "animal.hen",
+     "onde": "chão@16.6,27.4",
+     "estado": "cisca"
+    }
+   ],
+   "modais": [],
+   "sem_modal": "pergunta: a fila seca e o rosto ficam limpos para emendar no 1º quadro",
+   "sons": [
+    {
+     "id": "som.jogo_b42_world_ext_wildlife_insects_cicadas_dense_01_ogg",
+     "causa": "cigarras no fim da tarde de verão",
+     "ambiente": true
+    }
+   ],
+   "entra_de": "corte: volta ao lugar do gancho",
+   "fato": {
+    "ids": [],
+    "conta": "nenhum: pergunta"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "volta ao lugar do gancho"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "SEMENTE DA COLHEITA",
+    "palavra": "batata",
+    "itens": [
+     {
+      "icone": "Item_Potato",
+      "rotulo": "SÓ SAI",
+      "valor": "FLORESCENDO",
+      "fato": "sem-estagio"
+     },
+     {
+      "icone": "Item_Potato",
+      "rotulo": "PASSOU DISSO",
+      "valor": "APODRECE",
+      "fato": "sem-apodrece"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "batata",
+      "onde": "cena",
+      "ve": "a fileira de batata seca",
+      "id": "vegetacao.plantio_Potatoes_4"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sem_modal",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  }
+ ]
+}
