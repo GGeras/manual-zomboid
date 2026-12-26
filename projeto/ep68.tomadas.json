@@ -1,5 +1,5 @@
 {
- "_ajuda": "Gerado de roteiros\\ep68-conserva-podre.md por ferramentas/decupagem.py 68; o bloco ```tomada de cada ficha manda, a tabela completa o que ele não traz; à mão no json só o que o bloco não diz (o gerador não apaga). Lido pelo kit (tomada.js) e pelo ferramentas/conferir_roteiro.py (portão).",
+ "_ajuda": "Gerado de roteiros/ep68-conserva-podre.md por ferramentas/decupagem.py 68; o bloco ```tomada de cada ficha manda, a tabela completa o que ele não traz; à mão no json só o que o bloco não diz (o gerador não apaga). Lido pelo kit (tomada.js) e pelo ferramentas/conferir_roteiro.py (portão).",
  "estacao": "verão",
  "tomadas": [
   {
@@ -14,7 +14,7 @@
    "luz": "16 h 00 → 16 h 03; sol da tarde a oeste, luz de lado, sombra média",
    "acoes": [
     {
-     "acao": "animacao.s_emotesmellbad",
+     "acao": "animacao.s_emoteno",
      "de": 0,
      "alvo": "camera"
     },
@@ -1853,7 +1853,7 @@
     },
     {
      "tipo": "suspiro",
-     "palavra": "junto"
+     "palavra": "cresce"
     }
    ],
    "_bloco": [
@@ -3102,7 +3102,7 @@
    "reacoes": [
     {
      "tipo": "alegria",
-     "palavra": "colheita"
+     "palavra": "conserva"
     }
    ],
    "_bloco": [

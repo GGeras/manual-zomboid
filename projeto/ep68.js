@@ -91,8 +91,8 @@ const MESA_T2 = meioDe(PE('s_lootmid', 6.3, 14.62, .92, .2, 'R'), PE('s_lootmid'
 const BAL = maoEm('s_lootlow', MESA_T2, Math.PI / 2, 'R');
 poeItem('balde', 'bucket_ground', BAL.x - X0 - .5, BAL.z - Z0 - .5, { y: 0 }); poeItem('repolhob', 'cabbage_groundrotten', BAL.x - X0 - .5, BAL.z - Z0 - .5, { y: .05 });
 // cestos da colheita (T1 e T11), onde a mão baixa cai
-const FIL = meioDe(PE('s_lootmid', 24.3, 21.35, .85, Math.PI, 'R'), PE('s_lootmid', 24.6, 21.35, .85, Math.PI, 'R')), FIL2 = PE('s_lootmid', 27, 21.35, .85, Math.PI, 'R');
-const CESTO1 = maoEm('s_lootlow', FIL, Math.PI, 'R'), CESTO2 = maoEm('s_lootlow', FIL2, -.9, 'R');
+const FIL = meioDe(PE('s_lootmid', 24.3, 21.35, .85, 0, 'R'), PE('s_lootmid', 24.6, 21.35, .85, 0, 'R')), FIL2 = PE('s_lootmid', 27, 21.35, .85, 0, 'R');
+const CESTO1 = maoEm('s_lootlow', FIL, 0, 'R'), CESTO2 = maoEm('s_lootlow', FIL2, 0, 'R');
 poeItem('cesto1', 'gardenbasket_ground', CESTO1.x - X0 - .5, CESTO1.z - Z0 - .5, { y: 0 }); poeItem('cesto2', 'gardenbasket_ground', CESTO2.x - X0 - .5, CESTO2.z - Z0 - .5, { y: 0 });
 // cozinha: pote A já no fogo, pote B que entra, ovo na mesa
 poeItem('ovo', 'egg', 10.85, 5.75);
@@ -147,7 +147,7 @@ const andar = (lf, f, a, b, t1, fim, depois = []) => { const p = a.clone().lerp(
   return seq(lf, f, p, r, [[0, 's_walk', { loop: true, vel: .9 }], [t1, 's_idle', { loop: true, mis: 14 }], ...depois]); };
 
 // pontos de pé da cozinha
-const FOG = PE('s_lootmid', 11.2, 3.1, .85, Math.PI - .35, 'L'), MCOZ = PE('s_lootmid', 10.85, 5.75, .9, .25, 'L'), GEL = PE('s_lootmid', 13, 3.08, .85, Math.PI - .2, 'R');
+const FOG = PE('s_lootmid', 11.2, 3.1, .85, Math.PI / 2 + .2, 'L'), MCOZ = PE('s_lootmid', 10.85, 5.75, .9, .25, 'L'), GEL = PE('s_lootmid', 13, 3.08, .85, Math.PI / 2 + .2, 'R');
 // pontos das tomadas da mesa: cada uma começa onde a anterior terminou
 const P3 = PE('s_lootmid', 5.84, 14.62, .92, .2, 'R');
 const P8 = PE('s_lootmid', 5.82, 14.62, .95, .2, 'L');
@@ -166,8 +166,8 @@ const TOMADAS = [
   // T1: colhe o tomate, põe no cesto e colhe o pé ao lado
   (lf, f, len, c) => { hora(16.1, 16.15); mostra(BASE, COZ);
     const q1 = 24, q2 = Math.max(q1 + 44, na(1, 'Depois') + 6), q3 = Math.max(q2 + 48, na(1, 'apodrece') + 4);
-    seq(lf, f, FIL, Math.PI,
-      [...pega('Loot', q1, P(24.3, 21.35, .85), 'R', { q0: 40 }), ...pega('Loot:low', q2, CESTO1.clone().setY(.3), 'R', { segura: 10 }), ...pega('Loot', q3, P(24.6, 21.35, .85), 'R', { q0: 40, segura: 30 })]);
+    seq(lf, f, FIL, 0,
+      [...pega('Loot', q1, P(24.3, 21.35, .85), 'R', { q0: 40 }), ...pega('Loot', q2, CESTO1.clone().setY(.5), 'R', { q0: 40, segura: 14 }), ...pega('Loot', q3, P(24.3, 21.35, .85), 'R', { q0: 40, segura: 30 })]);
     maos({}, [{ q: q1, mao: 'R', pega: 'tomato_ground' }, { q: q2, mao: 'R', larga: 'tomato_ground' }, { q: q3, mao: 'R', pega: 'tomato_ground' }]);
     coelho(lf); som('pz_openbag', { q: q2, causa: 'S', motivo: 'o tomate cai no cesto', db: -16 });
     camera(c, meio(FIL, CESTO1, .4), zoom(lf, len, ABERTO, ABERTO * .94)); },
@@ -201,9 +201,9 @@ const TOMADAS = [
     maos({ L: 'jarfoodtomatoes_ground' }, [{ q: q1, mao: 'L', larga: 'jarfoodtomatoes_ground' }, { q: q2, mao: 'L', pega: 'jarfoodtomatoes_ground' }]); galinhas(lf, .2);
     camera(c, meio(p, P(5.4, 14.64), .45), zoom(lf, len, ABERTO, ABERTO * .95)); },
   // T6: chega ao fogão, põe o pote no fogo e olha
-  (lf, f, len, c) => { hora(16.95, 17.0); const a = P(9.9, 4.3), t1 = 46, q = Math.max(t1 + 26, na(6, 'aumenta') + 6);
+  (lf, f, len, c) => { hora(16.95, 17.0); const a = P(9.9, 3.5), t1 = 46, q = Math.max(t1 + 26, na(6, 'aumenta') + 6);
     mostra(COZ, lf >= q ? ['fogob'] : []);
-    andar(lf, f, a, FOG, t1, Math.PI - .35, [...pega('Loot', q, P(11.2, 3.1, .85), 'L', { q0: 40, segura: 14 }), [na(6, 'gasta'), 's_idle', { mis: 18, loop: true }]]);
+    andar(lf, f, a, FOG, t1, Math.PI / 2 + .2, [...pega('Loot', q, P(11.2, 3.1, .85), 'L', { q0: 40, segura: 14 }), [na(6, 'gasta'), 's_idle', { mis: 18, loop: true }]]);
     maos({ L: 'jarfoodtomatoes_ground' }, [{ q, mao: 'L', larga: 'jarfoodtomatoes_ground' }]);
     som('player_cooking_add_item_in_recipe_01', { q, causa: 'S', motivo: 'o pote entra no fogão', db: -16 });
     camera(c, meio(a, FOG, .4 + .6 * sm(lf / t1)), zoom(lf, len, ABERTO, MEIO)); },
@@ -221,23 +221,23 @@ const TOMADAS = [
     som('player_cooking_add_item_in_recipe_01', { q, causa: 'S', motivo: 'o pote toca o tampo', db: -18 });
     camera(c, meio(p, P(5.6, 14.64), .5), zoom(lf, len, LONGE, LONGE * .94)); },
   // T9: ergue o pote B e devolve
-  (lf, f, len, c) => { hora(17.2, 17.23); const q1 = Math.max(24, na(9, 'dois') + 6), q2 = Math.max(q1 + 50, na(9, 'Cada') + 4), E = { p: P8, r: vira(FRENTE, .25, lf / 18) };
+  (lf, f, len, c) => { hora(17.2, 17.23); const q1 = Math.max(24, na(9, 'dois') + 6), q2 = Math.max(q1 + 50, na(9, 'Cada') + 4), E = { p: P8, r: vira(FRENTE, -.25, lf / 18) };
     mostra(mesa(['potec', 'potea', 'tomhoje', 'repolhob']), lf < q1 || lf >= q2 ? ['poteb'] : [], COZ);
-    seq(lf, f, E.p, E.r, [PARADO, ...pega('Loot', q1, P(5.62, 14.62, 1.0), 'L', { q0: 40, segura: 14 }), ...pega('Loot', q2, P(5.62, 14.62, 1.0), 'L', { q0: 40, segura: 14 })]);
+    seq(lf, f, E.p, E.r, [PARADO, ...pega('Loot', q1, P(5.62, 14.62, 1.0), 'L', { q0: 40, segura: 14 }), ...pega('Loot', q2, P(5.62, 14.62, 1.0), 'L', { q0: 40, segura: 14 }), [q2 + 40, 's_emoteno', { mis: 16, vel: 1 }]]);
     maos({}, [{ q: q1, mao: 'L', pega: 'jarfoodtomatoes_ground' }, { q: q2, mao: 'L', larga: 'jarfoodtomatoes_ground' }]); galinhas(lf, .6);
     som('player_cooking_add_item_in_recipe_02', { q: q2, causa: 'S', motivo: 'o pote volta ao tampo', db: -18 });
     camera(c, P(5.65, 14.6), zoom(lf, len, MEIO * 1.03, MEIO)); },
   // T10: leva o tomate à geladeira e confirma
   (lf, f, len, c) => { hora(17.25, 17.28); const a = P(11.4, 3.5), t1 = 56, q = Math.max(t1 + 24, na(10, 'geladeira') + 4), ts = na(10, 'devagar') - 6;
     mostra(['fogoa', 'fogob']);
-    andar(lf, f, a, GEL, t1, Math.PI - .2, [...pega('Loot', q, P(13, 3.08, .85), 'R', { q0: 36, segura: 10 }), [Math.max(q + 30, ts), 's_emoteyes', { vel: 1, mis: 16 }]]);
+    andar(lf, f, a, GEL, t1, Math.PI / 2 + .2, [...pega('Loot', q, P(13, 3.08, .85), 'R', { q0: 36, segura: 10 }), [Math.max(q + 30, ts), 's_thumbsup', { vel: 1, mis: 16 }]]);
     maos({ R: 'tomato_ground' }, [{ q, mao: 'R', larga: 'tomato_ground' }]);
     som('object_container_fridge_transfer_items_01', { q, causa: 'S', motivo: 'o tomate entra na geladeira', db: -16 });
     camera(c, meio(P(11.6, 3.2), GEL, sm(lf / t1)), zoom(lf, len, LONGE, ABERTO * 1.05)); },
   // T11: colhe e põe no cesto
   (lf, f, len, c) => { hora(17.3, 17.33); mostra(MESA, COZ);
-    const q1 = 30, q2 = Math.max(q1 + 56, na(11, 'colheita') + 2);
-    seq(lf, f, FIL2, lf < q2 - 24 ? Math.PI : vira(Math.PI, 2 * Math.PI - .9, (lf - q2 + 24) / 18), [...pega('Loot', q1, P(27, 21.35, .85), 'R', { q0: 40, segura: 10 }), ...pega('Loot:low', q2, CESTO2.clone().setY(.3), 'R', { segura: 20 })]);
+    const q1 = 24, q2 = Math.max(q1 + 46, na(11, 'colheita') + 2);
+    seq(lf, f, FIL2, 0, [...pega('Loot', q1, P(27, 21.35, .85), 'R', { q0: 40, segura: 10 }), ...pega('Loot', q2, CESTO2.clone().setY(.5), 'R', { q0: 40, segura: 14 })]);
     maos({}, [{ q: q1, mao: 'R', pega: 'tomato_ground' }, { q: q2, mao: 'R', larga: 'tomato_ground' }]); coelho(lf);
     som('pz_openbag', { q: q2, causa: 'S', motivo: 'o tomate cai no cesto', db: -16 });
     camera(c, meio(FIL2, CESTO2, .4), zoom(lf, len, MEIO, MEIO * .95)); },

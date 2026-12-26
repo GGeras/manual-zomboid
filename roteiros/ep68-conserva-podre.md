@@ -94,7 +94,7 @@ A última parcela da soma é o desempate: força da contradição e do som em vo
 | bicho | `animal.hen`, `animal.rabbit` | sim | fundo vivo |
 | móvel | `movel.carpentry_01_32` | não * | mesa de piquenique do quintal (tampo x 4,51–6,41, z 15,17–16,05; banco de trás z 14,67–15,00) |
 | móvel | `movel.appliances_cooking_01_17`, `movel.appliances_refrigeration_01_28`, `movel.fixtures_sinks_01_22`, `movel.fixtures_counters_01_13`, `movel.carpentry_01_32`, `movel.carpentry_01_44` (cadeiras), `movel.location_farm_accesories_01_36` | não * | móveis do próprio mapa |
-| animação | `animacao.s_emotesmellbad`, `animacao.s_idle`, `animacao.s_walk`, `animacao.s_lootmid`, `animacao.s_lootlow`, `animacao.s_idlemixingbowl`, `animacao.s_emotethumbsdown`, `animacao.s_thumbsup`, `animacao.s_emoteshrug`, `animacao.s_emoteyes`, `animacao.s_emotewavehi` | sim | ações e gestos |
+| animação | `animacao.s_emoteno`, `animacao.s_idle`, `animacao.s_walk`, `animacao.s_lootmid`, `animacao.s_lootlow`, `animacao.s_idlemixingbowl`, `animacao.s_emotethumbsdown`, `animacao.s_thumbsup`, `animacao.s_emoteshrug`, `animacao.s_emoteyes`, `animacao.s_emotewavehi` | sim | ações e gestos |
 | som | os 6 sons das fichas | não * | nenhum som do catálogo está aprovado hoje |
 
 ## Identidade
@@ -186,7 +186,7 @@ Título do YouTube: `Conserva que nasce podre no Project Zomboid: o motivo (B42)
 | luz | 16 h 00 → 16 h 03; sol da tarde a oeste, luz de lado, sombra média | a hora só avança, de 16 h a 17 h 24; ele fica de frente ou de perfil para a câmera, nunca de costas com o sol atrás (C10) |
 | roupa | camiseta clara, Jardineira, Botas de Trabalho e Chapéu de Palha, com terra nos joelhos; sem luva, sem mochila | roupa por cenário (P20): horta no verão; igual no vídeo inteiro |
 | mão | Pote de Tomates (pote C) na esquerda; a direita pega um tomate de 8 dias em "tomate" e o ergue | o item da mão é o da fala |
-| animação | `animacao.s_emotesmellbad` com o pote erguido → `Loot` em "tomate": a direita pega o tomate inteiro e o ergue ao lado do pote | nojo do pote primeiro, prova depois: uma mão mostra cada lado |
+| animação | `animacao.s_emoteno` com o pote erguido → `Loot` em "tomate": a direita pega o tomate inteiro e o ergue ao lado do pote | recusa do pote primeiro, prova depois: uma mão mostra cada lado |
 | animais | duas galinhas ciscam no fundo | fundo vivo, sem disputar a ação |
 | objetos | `movel.carpentry_01_32`* quintal@5,15 (mesa sem bancos no lugar da de piquenique; as 2 maçãs do mapa saem); `objeto.jarfoodtomatoes_ground` mesa@5.62,15.28 (pote B: feito com tomate de 2 dias); `objeto.tomato_ground` mesa@4.95,15.3 (8 dias: inteiro, Não Fresco), mesa@5.2,15.3 (8 dias: inteiro, Não Fresco), mesa@5.08,15.3 (8 dias: inteiro, Não Fresco), mesa@5.6,15.5 (2 dias: Fresco), mesa@5.74,15.5 (2 dias: Fresco); `objeto.vinegar` mesa@6.2,15.3 (da receita); `objeto.salt` mesa@6.25,15.5 (da receita); `objeto.jarglass_ground` mesa@6.1,15.7 (vazio); `objeto.lidjar` mesa@6.3,15.65 (tampa solta); `objeto.blackchesspieces` mesa@4.75,15.75 (surpresa: partida parada no canto); `objeto.dice_20` mesa@4.95,15.85 (surpresa); `objeto.doll` banco@4.8,16.25 (surpresa: boneca sentada no banco); `objeto.lantern_hurricane` mesa@6.25,15.9 (apagado); `animal.hen` chão@7.9,17.1 (cisca a grama), chão@3.1,17.3 (cisca e anda devagar) | o que a fala e a ação usam; o resto da mesa continua no lugar |
 | chão | grama do quintal e a terra pisada do mapa | o do mapa |
@@ -202,7 +202,7 @@ Título do YouTube: `Conserva que nasce podre no Project Zomboid: o motivo (B42)
 {"fala": "Essa conserva nasceu podre. E o tomate que entrou nela não estava.",
  "lugar": "cenario.horta:mesa do quintal@5.5,14.45",
  "hora": [16, 16.05],
- "acoes": [{"acao": "animacao.s_emotesmellbad", "de": 0, "alvo": "camera"}, {"acao": "Loot", "palavra": "tomate", "alvo": "mesa@5.08,15.3", "pega": {"item": "Base.Tomato", "mao": "R"}}],
+ "acoes": [{"acao": "animacao.s_emoteno", "de": 0, "alvo": "camera"}, {"acao": "Loot", "palavra": "tomate", "alvo": "mesa@5.08,15.3", "pega": {"item": "Base.Tomato", "mao": "R"}}],
  "maos_inicio": {"R": null, "L": "Base.CannedTomato"},
  "quem": ["S"],
  "bicho_acao": null,
@@ -473,7 +473,7 @@ Título do YouTube: `Conserva que nasce podre no Project Zomboid: o motivo (B42)
  "transicao": {"tipo": "corte", "motivo": "muda de lugar: do quintal para o fogão"},
  "entra_de": "corte: muda de lugar: do quintal para o fogão",
  "exemplo": {"tipo": "causa", "partes": [{"palavra": "cozinhar", "onde": "cena", "ve": "o fogão aceso à frente dele", "id": "movel.appliances_cooking_01_17"}, {"palavra": "zera", "onde": "modal", "ve": "a barra SEM FOGO com um quarto gasto"}, {"palavra": "aumenta", "onde": "animacao", "ve": "ele põe o pote no fogo e a barra cresce com o mesmo quarto gasto"}]},
- "reacoes": [{"tipo": "nega", "palavra": "não"}, {"tipo": "suspiro", "palavra": "junto"}]}
+ "reacoes": [{"tipo": "nega", "palavra": "não"}, {"tipo": "suspiro", "palavra": "cresce"}]}
 ```
 
 ### T7 · convite · o ovo do próximo
@@ -687,7 +687,7 @@ Título do YouTube: `Conserva que nasce podre no Project Zomboid: o motivo (B42)
  "transicao": {"tipo": "corte", "motivo": "muda de lugar: da cozinha para a fileira de tomate"},
  "entra_de": "corte: muda de lugar: da cozinha para a fileira de tomate",
  "exemplo": {"tipo": "recap", "partes": [{"palavra": "conserva", "onde": "modal", "ve": "CONSERVA NO MESMO DIA, TOMATE PARADO NÃO"}, {"palavra": "colheita", "onde": "animacao", "ve": "o tomate colhido vai para o cesto"}]},
- "reacoes": [{"tipo": "alegria", "palavra": "colheita"}]}
+ "reacoes": [{"tipo": "alegria", "palavra": "conserva"}]}
 ```
 
 ### T12 · pergunta · quantos dias tem o seu?
