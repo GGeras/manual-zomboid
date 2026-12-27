@@ -317,6 +317,9 @@ for (const k of [3, 70, 75, 76, 95, 98, 109, 125]) if (TOM[k]?.c) TOM[k].c = TOM
 for (const k of [14, 42, 49, 65]) if (TOM[k]) TOM[k].umPlano = false;
 for (const k of [80, 81, 82]) if (TOM[k]) TOM[k].umPlano = true;   // de cara para a porta: o plano de rosto entraria nela
 
+// paradas apontadas pelo conferir.mjs
+for (const k of [0, 4, 15, 21, 22, 24, 26, 48, 70, 76, 115, 118]) if (TOM[k]?.a) TOM[k].entra = true;
+
 // ---------- capítulos e mapa ----------
 const CAPITULOS = [['A SAÍDA', 'Item_Backpack'], ['A MOCHILA', 'Item_AliceBag'], ['O PESO', 'Item_Duffelbag'], ['A ARMA', 'Item_Crowbar'], ['O CAMINHO', 'Item_BootsARmy'],
   ['O CARRO', 'Item_CarKey'], ['A PORTA', 'Item_Door'], ['A LUTA', 'Item_DeadPerson_MaleZombie'], ['A VOLTA', 'Item_CarGastank'], ['A CONFERÊNCIA', 'Item_Map']];
@@ -337,6 +340,7 @@ for (const tm of TOM) if (tm.z && tm.umPlano === undefined) tm.umPlano = true;
 for (const tm of TOM) if (tm.l === 'casaSuburbio' && tm.a) tm.p = ['porta', ...(tm.p || [])];
 
 await video({
+  varia: true,
   id: 'saque', calmo: true,
   lugares: X, z0: Z0, mapas: MAPAS, itens: NOMES, tamanhos: TAMANHOS, maos, monta, tomadas: TOM, capitulos: CAPITULOS,
   roupa: (tm, cap) => tm.r || (cap === 1 || cap === 3 ? 'saqueCasa' : 'saque'),

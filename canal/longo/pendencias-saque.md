@@ -35,3 +35,8 @@ Plano aprovado pelo Klistro ("aplique as qualidades dos Shorts de realismo"), ne
 4. Luz e sombra: sol pelas janelas e sombra nos interiores.
 5. Portão: ator parado, lugar e plano repetidos, quadro vazio.
 Conferir por fotos: `node longo/fotos.mjs longo-saque.html <pasta> 0 4 14`.
+
+## Feito em 27/12 (PR 438; só fotos, sem render)
+- Móveis e prateleiras com a arte do jogo (etapa 1).
+- `conferir.mjs` avisa ator parado, mesmo ponto e quadro vazio; `varia` e `entra` no `motor.js` corrigem. Medido: 0 parado, 0 repetido, 1 "vazio" (tomada 23, mapa de capítulo).
+- Falta: levar `faz`/`encosta`/`maos` de `tomada.js` (etapa 2 completa), câmera (tomadas 77 e 112–115 sem ângulo livre), luz (manchas ovais escuras no piso da loja, causa não achada).

@@ -36,6 +36,28 @@ export const vai = (a, b, depois = {}, o = {}) => (l, t) => { const de = PV(l, a
   if (t < dur) { const p = de.clone().lerp(ate, t / dur); return { p, ry: RY(de, ate), clip: 's_walk', ...o }; }
   return { p: ate, ry: depois.olha ? RY(ate, PV(l, depois.olha)) : depois.ry ?? RY(de, ate), clip: depois.clip || 's_idle', t: t - dur, ...o, ...(depois.mao ? { mao: depois.mao } : {}) }; };
 
+// Terceira tomada seguida no mesmo ponto (27/12, Klistro: takes repetidos): o ator anda até um ponto ao lado e faz o gesto lá.
+// Só gesto parado com a câmera presa nele: ação ligada a porta, mesa ou carro fica no lugar.
+function variaTomadas(TOM) {
+  let antes = [], n = 0;
+  for (const tm of TOM) {
+    if (!tm.a || tm.folha) { antes = []; continue; }
+    if (tm.entra) {   // personagem parado (portão do conferir.mjs): entra em quadro andando até o ponto e só então faz o gesto
+      const a = tm.a, q = a(tm.l, 0, 1.9), d = V(Math.sin(q.ry), 0, Math.cos(q.ry)).multiplyScalar(1.6), dur = 1.6 / VEL.s_walk;
+      tm.a = Object.assign((l, s, e) => { const r = a(l, Math.max(0, s - dur), e); return s < dur ? { ...r, p: r.p.clone().addScaledVector(d, s / dur - 1), ry: q.ry, clip: 's_walk', t: s } : r; }, a);
+    }
+    const r = tm.a(tm.l, 0, 1.9), al = tm.al?.[0];
+    let p = r.p ? [r.p.x, r.p.z] : [r.x, r.z];
+    const perto = h => h && h.l === tm.l && Math.hypot(h.p[0] - p[0], h.p[1] - p[1]) < 1;
+    if (perto(antes[0]) && perto(antes[1]) && r.p && !tm.z && /^s_(idle|emote|thumbsup)/.test(r.clip) && (tm.al?.[0] === 'a' || al === 'a')) {
+      const d = V(n++ % 2 ? 1.8 : -1.8, 0, .4), a = tm.a, dur = d.length() / VEL.s_walk;
+      tm.a = Object.assign((l, s, e) => { const q = a(l, s, e); return s < dur ? { ...q, p: q.p.clone().addScaledVector(d, s / dur), ry: Math.atan2(d.x, d.z), clip: 's_walk' } : { ...q, p: q.p.clone().add(d), t: s - dur }; }, a);
+      p = [p[0] + d.x, p[1] + d.z];
+    }
+    antes = [{ l: tm.l, p }, antes[0]];
+  }
+}
+
 // ---------- itens do jogo ----------
 let TAM = {}, TAMANHO = { potato_ground: .2, potato_groundrotten: .2, gardenbasket_ground: .62, cabbage_ground: .3, fishingrod_modern: 1.7, trapbox: .75, trapcage: .8, trapsnare: .6, trapstick: .65, trapmouse: .3, carrots_ground: .26, plank: .9, hammer: .34 };
 const caixaT = new THREE.Box3(), vT = new THREE.Vector3();
@@ -103,6 +125,7 @@ export async function video(R) {
   await PZ.addClips('s_lootlow', 's_lootmid', 's_walk', 's_idle', 's_dig_trowel', 's_water_waterincan', 's_thumbsup', 's_emoteno', 's_emoteshrug', 's_emoteyes', 's_emotewavehi', 's_making',
     's_fishingidle', 's_fishingcast', 's_fishingpull_centre', 's_fishingstrike', 's_idlechopfood', 's_idlepour_cookingpot', 's_idlepour_bowl', 's_idlehammer_surface', 's_idlemaking_surface', 's_emotewipebrow', 's_emotewipehead', 's_petchicken', 's_dig_hoe', 's_idlerake', 's_water_gardenspray', 's_idlecrafttyinglow', ...(R.clipes || []));
   X = R.lugares; Z0 = R.z0 ?? 500;
+  if (R.varia) variaTomadas(TOM);
   await R.antes?.();
 
   // ---------- itens do jogo ----------
@@ -378,17 +401,17 @@ export async function video(R) {
       if (folga > .05 || folga < -.06) maus.push({ k, nome, folga: +folga.toFixed(2) }); }
     return maus; };
   // portão de retenção (longo/eventos.mjs): caixas das modais e do personagem na tela, para acusar modal por cima, cabeça cortada e ação repetida
-  window.__eventos = t => { quadro(t); const tm = TOM[tomadaEm(t)], op = id => +$(id).style.opacity;
+  window.__eventos = t => { quadro(t); const k = tomadaEm(t), tm = TOM[k], base = { t, k, l: tm.l, folha: !!tm.folha, tapado: +$('folha').style.opacity > .5, carros: !!R.mapas.find(m => m.nome === tm.l)?.cena?.objetos.some(o => o.item.startsWith('veiculo.')), itens: lista(tm, clamp((t - T[k]) / durDe(k))).length, zumbi: !!tm.z }, op = id => +$(id).style.opacity;
     const caixa = e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round); };
     const modais = []; if (op('painel') > .5) modais.push(caixa($('painel'))); if (op('grande') > .5) modais.push(caixa($('grande').firstChild));
-    if (!tm.a || op('folha') > .5) return { t, modais, personagem: null };
+    if (!tm.a || op('folha') > .5) return { ...base, modais, personagem: null };
     // a largura só conta o que está na altura da tela (osso fora dela estica a caixa); a altura conta tudo (cabeça cortada)
     const v = new THREE.Vector3(), xs = [], ys = [], poeXY = () => { v.project(camP); const py = (1 - v.y) * H / 2; ys.push(py); if (py >= 0 && py <= H) xs.push((v.x + 1) * W / 2); };
     for (const osso of Object.values(HOMEM.pz.bones)) { osso.getWorldPosition(v); poeXY(); }
     HOMEM.pz.bones.Bip01_Head.getWorldPosition(v); v.y += .28; poeXY();   // topo da cabeça
-    if (!xs.length) return { t, modais, personagem: null };
+    if (!xs.length) return { ...base, modais, personagem: null };
     const x = Math.min(...xs), y = Math.min(...ys);
-    return { t, modais, personagem: [x, y, Math.max(...xs) - x, Math.max(...ys) - y].map(Math.round), clipe: ULTIMO.clip, pos: [ULTIMO.p.x, ULTIMO.p.z] }; };
+    return { ...base, modais, personagem: [x, y, Math.max(...xs) - x, Math.max(...ys) - y].map(Math.round), clipe: ULTIMO.clip, pos: [ULTIMO.p.x, ULTIMO.p.z] }; };
   await Promise.all([...(window.__TILES || []), document.fonts.ready]);
   await Promise.all([...document.images].map(i => i.decode().catch(() => {})));
   (R.fotos || []).forEach(tira); quadro(0); window.__pronto = true; window.__liberar();
