@@ -35,7 +35,7 @@ Regras de cena (o que a ficha decide): `canal/regras-de-cena.md`. Portões e rev
 | **Extra** | a virada: o detalhe que quase ninguém sabe, a exceção | 2 a 4 falas; a virada vira o texto da capa e a modal de nível A |
 | **Convite** | o motivo para seguir, logo depois da virada (§3b) | 1 fala |
 | Solução | o que fazer agora, completo | 1 a 2 falas, **depois** do convite |
-| Fecho | "Resumindo:" + regra prática no imperativo; a última fala é uma pergunta curta que liga de volta ao 1º quadro (o vídeo recomeça sem emenda) | 2 falas |
+| Fecho | "Resumindo:" + regra prática no imperativo; a última fala é uma pergunta curta que liga de volta ao 1º quadro, com a câmera no mesmo enquadramento dele, sem subir nem acenar (G6: o vídeo recomeça sem emenda) | 2 falas |
 
 EP ≤ 66: abertura "Noite na mata" e "manda pra quem…" na fala, como já estão. Não refazer.
 
@@ -57,7 +57,7 @@ Um tema central por vídeo; os 3 degraus são partes do mesmo sistema. A dica qu
 - **Uma novidade a cada 5 s** (imagem, dado ou plano) e um re-gancho ("só que…") a cada 12 a 15 s. A tabela `## Curva de retenção` mostra os segundos.
 - (20/12) Passou de 75 s, corta uma dica inteira (nunca a explicação de outra) antes da voz; abaixo de 60 s faltou bloco.
 - **Pausas:** 1,2 s entre degraus, 0,8 s dentro do degrau (`pausas` do `epNN.ep.json`). Silêncio inserido só entre falas (`regras-de-cena.md` S6, S8).
-- **Fala cabe na tomada:** 1,8 a 3,6 palavras por segundo (`conferir_roteiro.py` avisa fora disso).
+- **Fala cabe na tomada:** 1,8 a 3,2 palavras por segundo (`conferir_roteiro.py` reprova fora disso).
 - `roteiro` do ElevenLabs: um parágrafo por degrau.
 
 ## 5. Receita do v1 (o 1º rascunho já sai completo)
@@ -253,6 +253,7 @@ tomadas: aguardando
 {"fala": "", "lugar": "", "hora": [0, 0], "acoes": [], "maos_inicio": {"R": null, "L": null},
  "quem": ["S"], "bicho_acao": null, "costas": false, "camera": {"tipo": "", "excecao": null},
  "modais": [], "sons": [], "entra_de": "abertura",
+ "notas": {"titulo": "", "palavra": "", "itens": [{"icone": "", "rotulo": "", "valor": "", "fato": ""}]},
  "exemplo": {"tipo": "", "partes": [{"palavra": "", "onde": "cena", "id": "", "ve": ""}]}, "termos": []}
 ```
 

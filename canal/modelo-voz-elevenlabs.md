@@ -9,7 +9,7 @@ MODELO DE VOZ — ELEVENLABS
 
 CONFIGURAÇÃO
   Voz: Jhony Tygas - Natural Mature | Modelo: Eleven v4 | Velocidade 1.00 | Estabilidade 45 | Similaridade 75
-  Gerar 2 versões de cada texto e enviar as duas.
+  Gerar 1 versão de cada texto. Fala ruim: regerar só ela, perguntando antes (Klistro, 27/12).
 
 TAGS DE EMOÇÃO (entre colchetes, antes da frase)
   [sério] [confiante] [sussurrando] [tenso] [misterioso] [calmo] [animado] [enojado] [urgente] [pausa curta]
@@ -21,10 +21,9 @@ PADRÃO POR TRECHO
   Gancho ........ [sério]  + reticências antes da virada
   Promessa ...... [confiante]
   Itens ......... alternar: [tenso] para perigo, [calmo]/[confiante] para solução, [sussurrando] para furtividade, [urgente] para "faça agora"
-  CTA ........... [confiante] Segue o canal. [pausa curta] + frase final
+  Convite ....... [confiante] "Segue o Manual:" + o próximo (roteiro.md §3b)
 
 EXEMPLO
   [sério] No Project Zomboid... [pausa curta] comida também mata.
-  [confiante] Cinco regras pra não passar fome nem ficar doente.
-  [animado] Dois: geladeira ligada faz a comida durar o DOBRO.
+    [animado] Dois: geladeira ligada faz a comida durar o DOBRO.
 ```
