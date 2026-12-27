@@ -3,6 +3,8 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 - 2026-12-26 · bruno (Claude) · guia de gravação da voz própria (`canal/voz/gravacao-bruno.md`): textos curtos de treino por emoção e pronúncia, para clonagem.
+- 2026-12-27 · klistro (Claude) · nota lateral: segue em toda tomada, com no máximo 2 linhas do EP77 em diante (`gancho.py`, `decupagem.py`).
+- 2026-12-27 · klistro (Claude) · calendário: ritmo de 2 vídeos por dia (12h e 18h30), no lugar de 3 por semana.
 - 2026-12-27 · klistro (Claude) · voz do ElevenLabs: 1 versão por texto (antes 2), para não gastar crédito em dobro.
 - 2026-12-27 · klistro (Claude) · EP ≥ 67: o vídeo termina em loop (volta ao 1º quadro), sem câmera subindo nem aceno: G6, roteiro, `FECHO SEM LOOP` no `saltos.mjs`.
 - 2026-12-27 · klistro (Claude) · revisão das regras: ids P30/P31 repetidos (viraram P40/P41), ritmo máximo 3,2 em todos os docs, `notas` no modelo de roteiro (faltava; o portão exigia), zoom e textura no revisor de câmera e textos antigos (Instagram principal, roupa fixa, abertura, critérios velhos) corrigidos ou marcados como histórico.
