@@ -102,13 +102,13 @@ const PERTO = FE * 1.1, MEIO = FE * 1.45, ABERTO = FE * 1.9, ALTO = FE * 2.4;
 const TOMADAS = [
   // T0 gancho: fileira morta, pacote na mão; nega e baixa o polegar
   (lf, f, len, c) => { hora(16.0, 16.05); const q = na(0, 'morre'), viva = lf < q; fileiras(viva ? 'batata_verde' : 'batata_morta', 'rab_arada'); (PECAS['f_plant_batata_' + (viva ? 'verde' : 'morta') + '_22'] || []).forEach(o => { o.visible = false; }); mostra(MESA, 'pbat'); galinhaFora(lf);
-    seq(lf, f, BAT, FRENTE * .5, [PARADO, [Math.max(2, q - 6), 's_emoteno', { vel: 1.1, mis: 10 }], [Math.max(q + 30, na(0, 'jogo') - 6), 's_emotethumbsdown', { vel: 1, mis: 16 }]]);
+    seq(lf, f, BAT, FRENTE * .5, [PARADO, [Math.max(2, q - 6), 's_emoteno', { vel: 1.1, mis: 10 }], [Math.min(len - 76, Math.max(q + 30, na(0, 'jogo') - 6)), 's_emotethumbsdown', { vel: 1, mis: 16 }]]);
     maos({ R: 'potatoseedbag_ground' });
     camera(c, meio(BAT, P(21, 27), .35).add(new THREE.Vector3(.07, 0, -.07)), lerp(GANCHO[0], GANCHO[1], sm((lf - q + 10) / 20))); },
   // T1: julho no milharal, ao lado do espantalho: chega andando com o pacote e para
   (lf, f, len, c) => { hora(16.1, 16.13); fileiras('batata_morta', 'rab_arada'); mostra(); semMesa();
-    const t1 = Math.min(len - 60, 110), a = P(19.4, 22), b = P(21.6, 22), p = a.clone().lerp(b, clamp(lf / t1));
-    seq(lf, f, p, lf < t1 ? Math.PI / 2 : lerp(Math.PI / 2, FRENTE * .5, sm((lf - t1) / 16)), [[0, 's_walk', { loop: true, vel: .8 }], [t1, 's_idle', { loop: true, mis: 22 }]]);
+    const t1 = Math.min(len - 45, 110), a = P(20.4, 22), b = P(21.6, 22), p = a.clone().lerp(b, clamp(lf / t1));
+    seq(lf, f, p, lf < t1 ? Math.PI / 2 : lerp(Math.PI / 2, FRENTE * .5, sm((lf - t1) / 16)), [[0, 's_walk', { loop: true, vel: .8 }], [t1, 's_idle', { loop: true, mis: 28 }]]);
     maos({ L: 'potatoseedbag_ground' });
     camera(c, meio(p, P(19.6, 22), .2).add(new THREE.Vector3(-.35, 0, .35)), zoom(lf, len, MEIO * 1.12, MEIO)); },
   // T2: dentro de casa, na sala de jantar, lê o pacote
@@ -177,7 +177,7 @@ const TOMADAS = [
     const p = P(31, 24);
     seq(lf, f, p, FRENTE * .5, [PARADO, [Math.max(12, na(12, 'rabanete') - 30), 's_thumbsup', { vel: 1, mis: 16 }]]);
     maos({ L: 'redradish_ground' });
-    camera(c, meio(p, P(31, 22.8), .4), zoom(lf, len, MEIO, MEIO * .93)); },
+    camera(c, meio(p, P(31, 22.8), .4), zoom(lf, len, MEIO * .97, MEIO * .91)); },
   // T13: pergunta; o vídeo fecha em loop: mesmo lugar, mesmo enquadramento e o pacote na mão, como no 1º quadro (G6)
   (lf, f, len, c) => { hora(17.3, 17.35); fileiras('batata_morta', 'rab_grande'); (PECAS.f_plant_batata_morta_22 || []).forEach(o => { o.visible = false; }); mostra(MESA, 'pbat'); galinhaFora(lf);
     seq(lf, f, BAT, FRENTE * .5, [PARADO, [10, 's_emoteshrug', { vel: 1, mis: 16 }], [len - 30, 's_idle', { loop: true, mis: 16 }]]);
