@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-27 · klistro (Claude) · EP71 a EP76: roteiros nas regras novas (loop no fim, nota de 1 a 2 linhas já do EP71, portões do roteiro sem erro, revisor-roteiro); EP73 a EP76 reescritos no formato novo (gancho, convite, sem abertura, inventário do cenário); EP77 anotado na pauta. Sem montagem, voz nem render.
 - 2026-12-27 · klistro (Claude) · lugares: confirmado que cenário e objetos são fixos; luz, clima, câmera e personagens seguem o roteiro.
 - 2026-12-27 · klistro (Claude) · ponteiros antigos corrigidos: volume (passagem do EP33 virou histórico) e gerador de capas (está no repo).
 - 2026-12-27 · klistro (Claude) · divisão de serviços: renderiza quem tem GPU (antes: Jose sem GPU, Bruno render).

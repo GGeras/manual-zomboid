@@ -57,20 +57,22 @@
      "dentro": "objeto.bag_alice"
     },
     {
-     "id": "objeto.tincanempty",
-     "onde": "tampo da mesa da cozinha, latas na boca da bolsa"
+     "id": "objeto.canclosedcorn",
+     "onde": "tampo da mesa da cozinha, latas fechadas na boca da bolsa"
     }
    ],
    "modais": [
     {
      "palavra": "bolsa cheia",
      "numeros": [],
-     "nivel": "A"
+     "nivel": "A",
+     "texto": "BOLSA CHEIA DENTRO"
     },
     {
      "palavra": "espaço",
      "numeros": [],
-     "nivel": "C"
+     "nivel": "C",
+     "texto": "E O ESPAÇO?"
     }
    ],
    "sem_modal": "",
@@ -204,8 +206,8 @@
      "onde": "tampo da mesa da cozinha, fechada, à direita"
     },
     {
-     "id": "objeto.tincanempty",
-     "onde": "tampo da mesa da cozinha, latas"
+     "id": "objeto.canclosedcorn",
+     "onde": "tampo da mesa da cozinha, latas fechadas"
     },
     {
      "id": "objeto.toybear",
@@ -216,12 +218,14 @@
     {
      "palavra": "Mochila Militar",
      "numeros": [],
-     "nivel": "B"
+     "nivel": "B",
+     "texto": "MOCHILA MILITAR: COSTAS"
     },
     {
      "palavra": "Bolsa de Viagem",
      "numeros": [],
-     "nivel": "C"
+     "nivel": "C",
+     "texto": "BOLSA DE VIAGEM: ACHADA"
     }
    ],
    "sem_modal": "",
@@ -361,14 +365,16 @@
     {
      "palavra": "limite de peso",
      "numeros": [],
-     "nivel": "C"
+     "nivel": "C",
+     "texto": "LIMITE DE PESO"
     },
     {
      "palavra": "vinte e oito",
      "numeros": [
       "28"
      ],
-     "nivel": "B"
+     "nivel": "B",
+     "texto": "28"
     }
    ],
    "sem_modal": "",
@@ -494,8 +500,8 @@
      "onde": "tampo da mesa da cozinha, aberta, cheia até a boca"
     },
     {
-     "id": "objeto.tincanempty",
-     "onde": "tampo da mesa da cozinha, latas até a boca da bolsa"
+     "id": "objeto.canclosedcorn",
+     "onde": "tampo da mesa da cozinha, latas fechadas até a boca da bolsa"
     },
     {
      "id": "objeto.waterbottlefull",
@@ -508,18 +514,26 @@
    ],
    "modais": [
     {
+     "palavra": "Bolsa de Viagem",
+     "numeros": [],
+     "nivel": "C",
+     "texto": "BOLSA DE VIAGEM"
+    },
+    {
      "palavra": "dezoito",
      "numeros": [
       "18"
      ],
-     "nivel": "B"
+     "nivel": "B",
+     "texto": "ITENS DENTRO: 18"
     },
     {
      "palavra": "um",
      "numeros": [
       "1"
      ],
-     "nivel": "C"
+     "nivel": "C",
+     "texto": "BOLSA VAZIA: PESA 1"
     }
    ],
    "sem_modal": "",
@@ -653,7 +667,7 @@
      "onde": "nas costas"
     },
     {
-     "id": "objeto.tincanempty",
+     "id": "objeto.canclosedcorn",
      "onde": "tampo da mesa da cozinha"
     }
    ],
@@ -661,17 +675,20 @@
     {
      "palavra": "alivia",
      "numeros": [],
-     "nivel": "B"
+     "nivel": "B",
+     "texto": "ALIVIA O PESO DOS ITENS"
     },
     {
      "palavra": "na mão",
      "numeros": [],
-     "nivel": "C"
+     "nivel": "C",
+     "texto": "NA MÃO ✓"
     },
     {
      "palavra": "vestida",
      "numeros": [],
-     "nivel": "C"
+     "nivel": "C",
+     "texto": "VESTIDA ✓"
     }
    ],
    "sem_modal": "",
@@ -821,7 +838,7 @@
      "onde": "das costas para o tampo"
     },
     {
-     "id": "objeto.tincanempty",
+     "id": "objeto.canclosedcorn",
      "onde": "tampo da mesa da cozinha"
     }
    ],
@@ -829,12 +846,14 @@
     {
      "palavra": "dentro",
      "numeros": [],
-     "nivel": "B"
+     "nivel": "B",
+     "texto": "DENTRO DA MOCHILA"
     },
     {
      "palavra": "mochila",
      "numeros": [],
-     "nivel": "C"
+     "nivel": "C",
+     "texto": "OCUPA ?"
     }
    ],
    "sem_modal": "",
@@ -963,9 +982,9 @@
    "bicho_acao": null,
    "costas": false,
    "camera": {
-    "tipo": "perto",
+    "tipo": "sobe",
     "excecao": null,
-    "texto": "perto: na boca da mochila; o mesmo enquadramento da T0"
+    "texto": "sobe: começa na mochila estufando e sobe até o rosto"
    },
    "objetos": [
     {
@@ -979,8 +998,8 @@
      "dentro": "objeto.bag_alice"
     },
     {
-     "id": "objeto.tincanempty",
-     "onde": "tampo da mesa da cozinha, latas paradas no tampo"
+     "id": "objeto.canclosedcorn",
+     "onde": "tampo da mesa da cozinha, latas fechadas paradas no tampo"
     }
    ],
    "modais": [
@@ -989,19 +1008,22 @@
      "numeros": [
       "19"
      ],
-     "nivel": "A"
+     "nivel": "A",
+     "texto": "OCUPA 19"
     },
     {
      "palavra": "vinte e oito",
      "numeros": [
       "28"
      ],
-     "nivel": "C"
+     "nivel": "C",
+     "texto": "DE 28"
     },
     {
      "palavra": "não aumenta",
      "numeros": [],
-     "nivel": "C"
+     "nivel": "C",
+     "texto": "ESPAÇO A MAIS: NENHUM"
     }
    ],
    "sem_modal": "",
@@ -1126,15 +1148,16 @@
      "onde": "tampo da mesa da cozinha, estufada"
     },
     {
-     "id": "objeto.tincanempty",
-     "onde": "tampo da mesa da cozinha, latas"
+     "id": "objeto.canclosedcorn",
+     "onde": "tampo da mesa da cozinha, latas fechadas"
     }
    ],
    "modais": [
     {
      "palavra": "próximo",
      "numeros": [],
-     "nivel": "B"
+     "nivel": "B",
+     "texto": "PRÓXIMO: O ÍCONE QUE CORTA A FORÇA DO GOLPE"
     }
    ],
    "sem_modal": "",
@@ -1289,25 +1312,28 @@
      "onde": "de dentro da mochila para o tampo e para a mão direita"
     },
     {
-     "id": "objeto.tincanempty",
-     "onde": "tampo da mesa da cozinha, latas"
+     "id": "objeto.canclosedcorn",
+     "onde": "tampo da mesa da cozinha, latas fechadas"
     }
    ],
    "modais": [
     {
      "palavra": "Tire",
      "numeros": [],
-     "nivel": "B"
+     "nivel": "B",
+     "texto": "TIRE A BOLSA DE VIAGEM"
     },
     {
      "palavra": "dentro",
      "numeros": [],
-     "nivel": "C"
+     "nivel": "C",
+     "texto": "DE DENTRO"
     },
     {
      "palavra": "na mão",
      "numeros": [],
-     "nivel": "C"
+     "nivel": "C",
+     "texto": "SEGURE NA MÃO ✓"
     }
    ],
    "sem_modal": "",
@@ -1326,7 +1352,7 @@
    "derivados": [],
    "transicao": {
     "tipo": "mistura",
-    "motivo": "da negação volta a mão à boca da mochila"
+    "motivo": "do polegar, a mão volta à boca da mochila"
    },
    "passagem": null,
    "fontes": [
@@ -1426,7 +1452,7 @@
    "camera": {
     "tipo": "perto",
     "excecao": null,
-    "texto": "perto: na lata, na mochila e no rosto"
+    "texto": "perto: na bolsa, na mochila e no rosto"
    },
    "objetos": [
     {
@@ -1444,12 +1470,14 @@
      "numeros": [
       "28"
      ],
-     "nivel": "B"
+     "nivel": "B",
+     "texto": "OCUPADO: 0 DE 28"
     },
     {
      "palavra": "livres",
      "numeros": [],
-     "nivel": "C"
+     "nivel": "C",
+     "texto": "LIVRES ✓"
     }
    ],
    "sem_modal": "",
@@ -1591,14 +1619,16 @@
      "numeros": [
       "3.45"
      ],
-     "nivel": "B"
+     "nivel": "B",
+     "texto": "GUARDADA: 3,45"
     },
     {
      "palavra": "sete",
      "numeros": [
       "7.2"
      ],
-     "nivel": "C"
+     "nivel": "C",
+     "texto": "NA MÃO: 7,2"
     }
    ],
    "sem_modal": "",
@@ -1696,7 +1726,7 @@
    "luz": "10 h 40 → 10 h 42; interior; verão; sol pela janela sobre a mesa; abajur apagado",
    "acoes": [
     {
-     "acao": "animacao.s_walk",
+     "acao": "animacao.s_walkslow",
      "alvo": "porta@0.8,6",
      "de": 0
     }
@@ -1740,12 +1770,14 @@
     {
      "palavra": "lento",
      "numeros": [],
-     "nivel": "B"
+     "nivel": "B",
+     "texto": "BOLSA NA MÃO → MAIS LENTO"
     },
     {
      "palavra": "cheia",
      "numeros": [],
-     "nivel": "C"
+     "nivel": "C",
+     "texto": "CHEIA: MAIS AINDA"
     }
    ],
    "sem_modal": "",
@@ -1880,17 +1912,20 @@
     {
      "palavra": "bolsa cheia",
      "numeros": [],
-     "nivel": "B"
+     "nivel": "B",
+     "texto": "BOLSA CHEIA ✓"
     },
     {
      "palavra": "fora",
      "numeros": [],
-     "nivel": "C"
+     "nivel": "C",
+     "texto": "FORA DA MOCHILA ✓"
     },
     {
      "palavra": "na mão",
      "numeros": [],
-     "nivel": "C"
+     "nivel": "C",
+     "texto": "NA MÃO ✓"
     }
    ],
    "sem_modal": "",
@@ -1985,7 +2020,7 @@
    "T": 13,
    "titulo": "fecho · e a sua?",
    "fala": "E a sua bolsa cheia, onde está agora?",
-   "lugar": "cenario.casaDentro:porta (1; 6)",
+   "lugar": "cenario.casaDentro:mesa da cozinha (7,5; 4)",
    "hora": [
     10.78,
     10.82
@@ -1993,18 +2028,9 @@
    "luz": "10 h 47 → 10 h 49; interior; verão; sol pela janela sobre a mesa; abajur apagado",
    "acoes": [
     {
-     "acao": "ISDropWorldItemAction",
-     "alvo": "chao",
-     "larga": {
-      "item": "objeto.bag_duffel",
-      "mao": "R",
-      "onde": "chão, aos pés"
-     }
-    },
-    {
-     "acao": "animacao.s_emotewavebye",
-     "alvo": "camera",
-     "palavra": "onde"
+     "acao": "animacao.s_lootmid",
+     "alvo": "objeto.bag_alice@7.5,4",
+     "de": 0
     }
    ],
    "sem_acao": "",
@@ -2020,18 +2046,22 @@
    "bicho_acao": null,
    "costas": false,
    "camera": {
-    "tipo": "sobe",
+    "tipo": "perto",
     "excecao": null,
-    "texto": "sobe: começa na bolsa no chão e sobe até o rosto"
+    "texto": "perto: o mesmo enquadramento do quadro 0"
    },
    "objetos": [
     {
      "id": "objeto.bag_duffel",
-     "onde": "mão direita"
+     "onde": "mão direita, na boca da mochila"
     },
     {
      "id": "objeto.bag_alice",
-     "onde": "nas costas"
+     "onde": "tampo da mesa da cozinha, aberta"
+    },
+    {
+     "id": "objeto.canclosedcorn",
+     "onde": "tampo da mesa da cozinha, latas fechadas na boca da bolsa"
     }
    ],
    "modais": [],
@@ -2042,14 +2072,14 @@
      "causa": "a alça da bolsa"
     }
    ],
-   "entra_de": "mistura",
+   "entra_de": "corte",
    "fato": {
     "ids": []
    },
    "derivados": [],
    "transicao": {
-    "tipo": "mistura",
-    "motivo": "mesmo lugar e mesma pose da T12"
+    "tipo": "corte",
+    "motivo": "volta à mesa do gancho, no enquadramento do quadro 0"
    },
    "passagem": null,
    "fontes": [
@@ -2083,7 +2113,7 @@
      {
       "palavra": "bolsa cheia",
       "onde": "cena",
-      "ve": "a bolsa cheia ao pé dele",
+      "ve": "a bolsa cheia na boca da mochila",
       "id": "objeto.bag_duffel"
      }
     ]
