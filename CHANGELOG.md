@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-27 · klistro (Claude) · divisão de serviços: renderiza quem tem GPU (antes: Jose sem GPU, Bruno render).
 - 2026-12-27 · klistro (Claude) · nota lateral: segue em toda tomada, com no máximo 2 linhas do EP77 em diante (`gancho.py`, `decupagem.py`).
 - 2026-12-27 · klistro (Claude) · calendário: ritmo de 2 vídeos por dia (12h e 18h30), no lugar de 3 por semana.
 - 2026-12-27 · klistro (Claude) · voz do ElevenLabs: 1 versão por texto (antes 2), para não gastar crédito em dobro.
