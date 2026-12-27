@@ -26,8 +26,8 @@
    ],
    "sem_acao": "",
    "maos_inicio": {
-    "R": null,
-    "L": "objeto.potatoseedbag_ground"
+    "R": "objeto.potatoseedbag_ground",
+    "L": null
    },
    "quem": [
     "S",
@@ -48,7 +48,7 @@
     },
     {
      "id": "objeto.potatoseedbag_ground",
-     "onde": "mão esquerda"
+     "onde": "mão direita"
     },
     {
      "id": "objeto.wateringcanground",
@@ -2011,14 +2011,14 @@
    "luz": "17 h 18 → 17 h 21; exterior, verão; sol da tarde a oeste, de lado, sombra média; sem fonte acesa",
    "acoes": [
     {
-     "acao": "Emote:wavehi",
+     "acao": "Emote:shrug",
      "de": 0,
      "alvo": "camera"
     }
    ],
    "sem_acao": "",
    "maos_inicio": {
-    "R": null,
+    "R": "objeto.potatoseedbag_ground",
     "L": null
    },
    "quem": [
@@ -2028,15 +2028,19 @@
    "bicho_acao": null,
    "costas": false,
    "camera": {
-    "tipo": "sobe",
-    "excecao": "fim no alto (G6)",
-    "texto": "sobe: começa nele e nos pés secos e abre para a horta"
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto: o mesmo enquadramento do 1º quadro (loop)"
    },
    "objetos": [
     {
      "id": "vegetacao.plantio_Potatoes_4",
      "onde": "fileira x 18–25, z 27",
      "estado": "morta (desenho do jogo do estado)"
+    },
+    {
+     "id": "objeto.potatoseedbag_ground",
+     "onde": "mão direita"
     },
     {
      "id": "objeto.wateringcanground",

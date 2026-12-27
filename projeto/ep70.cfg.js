@@ -76,7 +76,7 @@ window.EP = {
     b(3, { n: PT, titulo: 'MENU SEMEAR', cor: A, at: na(3, 'Semear') }, [{ frase: 'SEMEAR: ACEITA EM JULHO', cor: A, at: na(3, 'Semear') }, { frase: 'PLANTIO: NÃO IMPEDE', cor: A, at: na(3, 'reclamar') }]);
     b(4, { n: PT, titulo: 'FORA DA ÉPOCA', cor: A, at: na(4, 'condenada') }, [{ frase: 'CONDENADA', cor: A, at: na(4, 'condenada') }, { frase: 'PERDE SAÚDE MAIS DEPRESSA', cor: R, at: na(4, 'perde saúde') }]);
     b(5, { n: PT, titulo: 'AGOSTO', cor: R, at: na(5, 'agosto') }, [{ frase: 'MÊS RUIM DA BATATA', cor: R, at: na(5, 'mês ruim') }]);
-    b(6, { n: PT, titulo: 'MÊS RUIM', cor: R, at: na(6, 'dois') }, [{ frase: 'PLANTADA EM MARÇO', cor: V, at: na(6, 'planta') }, { frase: 'QUASE SEMPRE MORRE', cor: R, at: na(6, 'quase') }, { frase: 'EM MENOS DE 2 DIAS', cor: R, at: na(6, 'dois') }]);
+    b(6, { n: PT, titulo: 'MÊS RUIM', cor: R, at: na(6, 'planta') }, [{ frase: 'PLANTADA EM MARÇO', cor: V, at: na(6, 'planta') }, { frase: 'QUASE SEMPRE MORRE', cor: R, at: na(6, 'quase') }, { frase: 'EM MENOS DE 2 DIAS', cor: R, at: na(6, 'dois') }]);
     b(7, { n: 'Item_LeatherStrips', titulo: 'RENDA O DOBRO', cor: A, at: na(7, 'bezerro') }, [{ lados: [{ certo: false, n: 'Item_LeatherStrips', lab: 'COM PELO', val: 'RENDE MENOS', at: na(7, 'bezerro') }, { certo: true, n: 'Item_LeatherStrips', lab: 'SEM PELO', val: 'O DOBRO', at: na(7, 'pelo') }] }]);
     b(8, { n: RB, titulo: 'EM JULHO', cor: V, at: na(8, 'Are') }, [{ frase: 'ARAR A TERRA', cor: V, at: na(8, 'Are') }, { frase: '→ SEMEAR: RABANETE', cor: V, at: na(8, 'Semear') }]);
     b(9, { n: RB, titulo: 'MELHOR MÊS', cor: V, at: na(9, 'saúde') }, [{ frase: 'MAIS SAÚDE', cor: V, at: na(9, 'saúde') }]);

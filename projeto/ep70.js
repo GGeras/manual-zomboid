@@ -174,11 +174,11 @@ const TOMADAS = [
     seq(lf, f, RAB, FRENTE * .5, [PARADO, [Math.max(12, na(12, 'rabanete') - 30), 's_thumbsup', { vel: 1, mis: 16 }]]);
     maos({ R: 'redradish_ground' });
     camera(c, meio(RAB, P(22.2, 25), .5), zoom(lf, len, ABERTO, ABERTO * .95)); },
-  // T13: pergunta: acena; a câmera abre para a horta
-  (lf, f, len, c) => { hora(17.3, 17.35); fileiras('batata_morta', 'rab_grande'); mostra(); galinhaFora(lf); semMesa();
-    seq(lf, f, BAT, FRENTE, [PARADO, [10, 's_emotewavehi', { vel: 1, mis: 16 }]]);
-    maos({});
-    const k = sm((lf - len * .3) / (len * .6)); camera(c, meio(P(20.8, 26.5), P(19, 27), k), lerp(MEIO * 1.06, ALTO * 1.32, k)); },
+  // T13: pergunta; o vídeo fecha em loop: mesmo lugar, mesmo enquadramento e o pacote na mão, como no 1º quadro (G6)
+  (lf, f, len, c) => { hora(17.3, 17.35); fileiras('batata_morta', 'rab_grande'); (PECAS.f_plant_batata_morta_22 || []).forEach(o => { o.visible = false; }); mostra(MESA, 'pbat'); galinhaFora(lf);
+    seq(lf, f, BAT, FRENTE * .5, [PARADO, [10, 's_emoteshrug', { vel: 1, mis: 16 }], [len - 30, 's_idle', { loop: true, mis: 16 }]]);
+    maos({ R: 'potatoseedbag_ground' });
+    camera(c, meio(BAT, P(21, 27), .35), zoom(lf, len, PERTO * 1.08, PERTO)); },
 ];
 rodar(TOMADAS.map((fn, i) => (lf, f, len, c) => { cabeca([{ de: -99, ate: 9999, cima: 6 }], lf); fn(lf, f, len, c); }), {
   antes: f => { MAPA.atualizar?.(f); mostra(); fileiras(); MESAS.forEach(o => { o.visible = true; }); H1.visible = COE.visible = false; } });
