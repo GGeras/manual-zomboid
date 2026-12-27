@@ -373,3 +373,4 @@ Primeiro 16:9. Bruno: "o melhor conteúdo criado no projeto inteiro". As regras 
 | EP68 | autorrevisão | perna dentro da mesa ao pôr o item | pontual | tampo 8 cm ao sul; o portão `CORPO DENTRO DO ALVO` já mede. |
 | EP68 | autorrevisão | árvore grande perto saía pixelada | armadilha | `arvore-grande-perto`. |
 | EP68 | autorrevisão | plantas pulavam quadro sim, quadro não a 60 fps | motor | `ep3d.js` mantém a inclinação do vento no meio quadro. |
+| EP70 | Klistro | takes vazios e repetitivos (ritmo e retenção) | pontual | Tomadas espalhadas pelo lugar (milharal, casa, bancada, composteiras, tomates); vira regra se voltar. |

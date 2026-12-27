@@ -35,6 +35,7 @@ CENA.objetos.push({ uid: 'mesa', item: 'movel.carpentry_02_21', categoria: 'move
 CENA.objetos.forEach(o => { if (/^vegetacao\.plantio_/.test(o.item) && !String(o.uid).startsWith('f_')) o.uid = 'plant_' + o.uid; });
 for (let x = -12; x < CENA.largura + 4; x++) for (let z = 0; z < CENA.profundidade + 14; z++) if (x < 0 || x >= CENA.largura || z >= CENA.profundidade) CENA.pisos.push({ x, z, andar: 0, tex: 'grama' });
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 }), C = MAPA.C;
+C.parede('N', 'fixtures_windows_01_17', 11, 2, { off: .02 }); C.parede('N', 'fixtures_windows_curtains_01_30', 11, 2, { off: .035 });   // vão da cozinha com a janela do jogo (A10)
 const P = (x, z, y = 0) => new THREE.Vector3(X0 + x + .5, y, Z0 + z + .5);
 C.G.updateMatrixWorld(true);
 const RAIO = new THREE.Raycaster();
@@ -143,7 +144,7 @@ const TOMADAS = [
     camera(c, meio(p, P(p.x - X0 - .5, 29), .3), zoom(lf, len, MEIO * 1.15, MEIO * 1.05)); },
   // T7: convite, na bancada de trabalho: mostra as tiras de couro
   (lf, f, len, c) => { hora(16.75, 16.8); fileiras('batata_morta', 'rab_arada'); mostra(MESA);
-    const p = P(24.8, 6);
+    const p = P(24.8, 6.15);
     seq(lf, f, p, FRENTE * .5, [PARADO, [Math.max(14, na(7, 'bezerro') - 12), 's_lookphoto', { loop: true, vel: .7, mis: 16 }]]);
     maos({ L: 'leatherstrips' });
     camera(c, meio(p, P(23.6, 5), .5), zoom(lf, len, ABERTO * 1.06, ABERTO * 1.01)); },
