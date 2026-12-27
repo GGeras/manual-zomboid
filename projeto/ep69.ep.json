@@ -25,18 +25,18 @@
   ]
  ],
  "pausas": [
+  0.55,
+  0.4,
+  0.4,
+  0.75,
+  0.4,
+  0.8,
+  0.6,
   0.4,
   0.4,
   0.4,
-  0.4,
-  0.4,
-  0.4,
-  0.4,
-  0.4,
-  0.4,
-  0.4,
-  0.4,
-  0.4,
+  1.2,
+  0.6,
   0.1
  ],
  "fatos": [
@@ -113,238 +113,250 @@
  },
  "aceitos": [
   [
-   60,
-   75,
+   57.96,
+   71.93,
    "RITMO FORA DE 1,8–3,2",
    "T12 é a última fala: a câmera sobe e segura ≥1 s depois da voz (G6, FECHO SEM SUBIR)"
   ],
   [
    0,
-   4.2,
+   4.15,
    "LUGAR VAZIO",
    "close do gancho: o galinheiro aberto e a cerca preenchem o quadro"
   ],
   [
-   55.7,
-   56.45,
+   54.06,
+   54.76,
    "EXPRESSÃO CURTA",
    "reação automática na última palavra da fala; 14 quadros até o corte"
   ],
   [
-   56.45,
-   60.97,
+   54.76,
+   58.83,
    "SPRITE PIXELADO",
    "reboque e porteira ao fundo, fora do assunto"
   ],
   [
-   17.27,
-   17.4,
+   16.71,
+   16.84,
    "PRIMEIRO PLANO GRANDE",
    "1 de 60 raios na estaca da cerca, na 1ª amostra da tomada"
   ],
   [
-   11,
-   11.1,
+   10.59,
+   10.69,
    "TRANCO: pé",
    "pé assenta na passagem andar→parado: 1 a 2 quadros, menos de 10 cm"
   ],
   [
-   34.05,
-   34.15,
+   34.42,
+   34.52,
    "TRANCO: pé",
    "pé assenta na passagem andar→parado: 1 a 2 quadros, menos de 10 cm"
   ],
   [
-   42,
-   42.15,
+   41.49,
+   42.25,
    "TRANCO: pé",
    "pé assenta na passagem andar→parado: 1 a 2 quadros, menos de 10 cm"
   ],
   [
-   56.45,
-   56.6,
+   54.76,
+   54.9,
    "TRANCO: pé",
    "pé assenta na passagem andar→parado: 1 a 2 quadros, menos de 10 cm"
   ],
   [
-   20.55,
-   20.65,
+   19.3,
+   20.35,
    "TRANCO: pé",
    "pé assenta na passagem andar→parado: 1 a 2 quadros, menos de 10 cm"
   ],
   [
+   43.65,
    48.8,
-   49.0,
    "SPRITE PIXELADO",
    "zumbi na janela e toco ao fundo, fora do assunto"
   ],
   [
-   34.37,
-   39.49,
+   31.14,
+   39.51,
    "SPRITE PIXELADO",
    "zumbi na janela, fora do assunto"
   ],
   [
-   39.5,
-   41.6,
+   39.52,
+   41.17,
    "PRIMEIRO PLANO GRANDE",
    "árvores da roça a 1% do limite, sem tapar o personagem"
   ],
   [
-   59.5,
-   61,
+   57.5,
+   58.86,
    "GIRO SEM PASSO",
    "o corpo vira 3/4 para a câmera na palavra e volta ao pintinho"
   ],
   [
-   59.9,
-   60.1,
+   57.86,
+   58.05,
    "QUADRIL AOS TRANCOS",
    "1 quadro, 1 mm acima do limite, ao agachar"
   ],
   [
-   5.85,
-   5.95,
+   5.72,
+   5.81,
    "QUADRIL AOS TRANCOS",
    "1 quadro no limite, ao agachar"
   ],
   [
-   20.3,
-   24.36,
+   19.97,
+   24.37,
    "SPRITE PIXELADO",
    "reboque ao fundo, fora do assunto"
   ],
   [
-   45,
-   49.9,
+   43.65,
+   48.8,
    "SPRITE PIXELADO",
    "zumbi na janela e toco ao fundo, fora do assunto"
   ],
   [
-   5.4,
-   7.35,
+   5.29,
+   7.14,
    "NÃO OLHA O ASSUNTO",
    "corpo de perfil no ninho para o rosto aparecer; o galinheiro fica ao lado da mão"
   ],
   [
-   5.7,
-   6.3,
+   5.58,
+   6.14,
    "FRENTE FORA DO ALVO",
    "perfil no ninho, no limite de 35°"
   ],
   [
-   6.35,
-   6.45,
+   6.19,
+   6.29,
    "PUNHO TORCIDO",
    "1° acima do limite em 2 quadros"
   ],
   [
-   19.1,
-   21.95,
+   18.68,
+   21.76,
    "DESLIZE: T3",
    "passagem andar ↔ agachar no cocho, poucos quadros"
   ],
   [
-   20.9,
-   21.7,
+   20.62,
+   21.48,
    "TRANCO: pé",
    "passagem andar ↔ agachar no cocho, poucos quadros"
   ],
   [
-   21.5,
-   21.7,
+   21.27,
+   21.48,
    "PÉ ESCORREGANDO",
    "passagem andar ↔ agachar no cocho, 4 quadros"
   ],
   [
-   44.7,
-   44.8,
+   43.6,
+   43.68,
    "DESLIZE: T7",
    "1 mm acima do limite ao agachar"
   ],
   [
-   34.4,
-   56.45,
+   34.77,
+   54.76,
    "CORPO DENTRO DO ALVO",
    "a caixa do portão é a do desenho da geladeira (2×2), maior que o móvel; posição conferida nos quadros"
   ],
   [
-   35.6,
-   36.35,
+   35.88,
+   36.83,
    "MÃO LONGE DO ALVO",
    "mão a 7,6 cm da porta da geladeira"
   ],
   [
-   30.6,
-   33.8,
+   31.03,
+   34.17,
    "SPRITE PIXELADO",
    "porteira na borda de baixo do quadro, escurecida e fora do assunto"
   ],
   [
-   34.3,
-   56.45,
+   34.66,
+   54.76,
    "OBJETO NO CAMINHO",
    "a caixa do portão é a do desenho do móvel, maior que o móvel; nos quadros ele fica na frente da geladeira e do fogão"
   ],
   [
-   34.3,
-   56.45,
+   34.66,
+   54.76,
    "PERSONAGEM ATRAVESSANDO MÓVEL",
    "a caixa do portão é a do desenho do móvel, maior que o móvel; nos quadros ele fica na frente da geladeira e do fogão"
   ],
   [
-   34.3,
-   56.45,
+   34.66,
+   54.76,
    "PERSONAGEM MAIS ESCURO",
    "camisa e jeans escuros contra o piso xadrez branco: ele lê bem no quadro"
   ],
   [
    0,
-   66.8,
+   64.45,
    "TANGENTE NA CABEÇA",
    "borda de móvel ou cerca atrás da cabeça no cenário pequeno; o rosto lê inteiro"
   ],
   [
-   4.2,
-   10.9,
+   4.15,
+   10.5,
    "MUNDO PARADO",
    "manhã no cercado: aves ciscando e o personagem em ação"
   ],
   [
-   20.8,
-   21.4,
+   20.52,
+   21.17,
    "DE COSTAS NA FALA-CHAVE",
    "ele atravessa até o cocho com o feno na mão; o rosto aparece em perfil e vira para a câmera logo depois"
   ],
   [
-   24.0,
-   24.6,
+   23.98,
+   24.62,
    "NADA NOVO NA TELA",
    "o personagem chega ao cocho, põe o feno e vira para o ovo velho no chão"
   ],
   [
-   17.3,
+   16.74,
    24.3,
    "MUNDO PARADO",
    "manhã no cercado: galo ciscando e o personagem andando com o feno"
   ],
   [
-   56.4,
-   60.0,
+   54.71,
+   57.96,
    "MUNDO PARADO",
    "o foco é o pintinho nascido e o carinho; os outros chegam em seguida"
   ],
   [
-   49.9,
-   56.45,
+   48.67,
+   54.76,
    "VAZIO PRETO",
    "lado de fora da casa em corte, no alto, sob o título; o assunto ocupa o centro"
   ],
   [
-   17.2,
-   17.3,
+   16.64,
+   16.74,
    "SALTO NO CORTE",
    "corte declarado na ficha: ele já está no fardo, do outro lado do cercado"
+  ],
+  [
+   30.8,
+   31.14,
+   "TRANCO: pé",
+   "pé no meio da caminhada, 2 quadros"
+  ],
+  [
+   20.65,
+   21.04,
+   "QUADRIL AOS TRANCOS",
+   "agachar no cocho, 1 quadro"
   ]
  ]
 }

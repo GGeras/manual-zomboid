@@ -169,7 +169,7 @@ O `post.py` monta os 3 textos com estes blocos (vão para `post` no `ep69.ep.jso
 | 0 | B · `Q.bloco` (cel), três peças: ícone do ovo em "ovo" · "✗" vermelho em "nunca" · "PINTINHO" com o ícone em "pintinho". Nota lateral em "E o erro": "OVO DE COMER" · "CALORIAS 63" · "FOME −7" |
 | 1 | B · `Q.bloco` (lados): "SEM GALO: OVO DE COMER" em "sem galo" · "FERTILIZADO: PINTINHO" em "fertilizado". Nota lateral em "galo": "POSTURA" · "CADA GALINHA 1 OVO POR DIA" · "UM GALO ATENDE VÁRIAS" |
 | 2 | B · `Q.bloco` (cel): "GALO + GALINHA: MESMA ZONA" em "Zona de Criação" · "ÍCONE ZONEAMENTO → ADICIONAR ZONA" em "marca". Nota lateral em "galinha": "ZONEAMENTO" · "O ÍCONE FICA NO TOPO, À ESQ." · "ZONAS ENCOSTADAS VALEM POR UMA" |
-| 3 | B · `Q.bloco` (conta): "1 CRUZAMENTO" · contador de 0 a "14 DIAS", verde, em "catorze"; "BOTADO ANTES: COMUM", vermelho, em "fertilizado". Nota lateral em "catorze": "NO COCHO" · "VALE CAPIM FENO OU GRAMA" · "TAMBÉM COME INSETOS" · "ÁGUA EM OUTRO COCHO" |
+| 3 | B · `Q.bloco` (conta): "1 CRUZAMENTO" · contador de 0 a "14 DIAS", verde, em "catorze"; "BOTADO ANTES: COMUM", vermelho, em "botado". Nota lateral em "catorze": "NO COCHO" · "VALE CAPIM FENO OU GRAMA" · "TAMBÉM COME INSETOS" · "ÁGUA EM OUTRO COCHO" |
 | 4 | B · `Q.bloco` (cel): ícone do ovo + "DO 6º DIA EM DIANTE" em "sexto dia" · "DESCRIÇÃO: FERTILIZADO" em "em diante", verde. Nota lateral em "sexto dia": "NA DESCRIÇÃO" · "MAIS DE 126 HORAS" · "ANTES DISSO SEM AVISO" |
 | 5 | B · `Q.bloco` (cel): "NINHO ✓" em "ninho" · "CHÃO ✓" em "chão" · "COM VOCÊ ✓" em "com você", verde. Nota lateral em "com você": "E TAMBÉM" · "EM RECIPIENTE CHOCA IGUAL" · "NO INVENTÁRIO NASCE ITEM" |
 | 6 | A · `Q.bloco` (muda): "GELADEIRA LIGADA" em "geladeira" → "SEM FERTILIZAÇÃO" em "fertilização" · "POUCOS MINUTOS DE JOGO" em "fertilização", vermelho. Nota lateral em "ligada": "NA GELADEIRA" · "SEM ENERGIA NÃO TIRA" · "VELOC. NORMAL ~17 s REAIS" |
@@ -251,7 +251,7 @@ O `post.py` monta os 3 textos com estes blocos (vão para `post` no `ep69.ep.jso
  "maos_inicio": {"R": null, "L": "objeto.egg"},
  "quem": ["S", "animal.hen-leghorn", "animal.hen", "animal.rooster", "objeto.galinheiro", "objeto.porteira_ferro"],
  "camera": {"tipo": "medio", "excecao": null},
- "modais": [{"palavra": "sem galo", "numeros": [], "nivel": "B"}, {"palavra": "fertilizado", "numeros": [], "nivel": "B"}],
+ "modais": [{"palavra": "sem galo", "numeros": [], "nivel": "B"}, {"palavra": "botado", "numeros": [], "nivel": "B"}],
  "notas": {"titulo": "POSTURA", "palavra": "galo", "itens": [{"icone": "Item_Chicken_HenBrown", "rotulo": "CADA GALINHA", "valor": "1 OVO POR DIA", "fato": "ani-ovo-dia"}, {"icone": "Item_Chicken_RoosterBrown", "rotulo": "UM GALO ATENDE", "valor": "VÁRIAS", "fato": "ani-ovo"}]},
  "objetos": [{"id": "objeto.galinheiro", "onde": "37; 26", "estado": "porta aberta"}, {"id": "objeto.egg", "onde": "ninho; vai para a mão direita", "estado": "fertilizado"}, {"id": "objeto.haytuft", "onde": "37,4; 27,6"}, {"id": "objeto.cocho_comida", "onde": "41; 26", "estado": "cheio"}, "objeto.porteira_ferro", "objeto.chicken_feather"],
  "sons": [{"id": "som.jogo_b42_player_farming_grab_eggs_start_01_ogg", "causa": "ele coleta o ovo do ninho"}],
@@ -342,7 +342,7 @@ O `post.py` monta os 3 textos com estes blocos (vão para `post` no `ep69.ep.jso
  "entra_de": "corte (vai ao fardo; as aves andaram)",
  "transicao": {"tipo": "corte", "motivo": "outro ponto do cercado, plano menor"},
  "bicho_acao": null,
- "exemplo": {"tipo": "numero", "partes": [{"palavra": "catorze dias", "onde": "modal", "ve": "o contador anda até 14 DIAS"}, {"palavra": "todo ovo", "onde": "cena", "ve": "o ovo na palha, botado dentro do prazo", "id": "objeto.egg"}, {"palavra": "fertilizado", "onde": "modal", "ve": "BOTADO ANTES: COMUM"}]},
+ "exemplo": {"tipo": "numero", "partes": [{"palavra": "catorze dias", "onde": "modal", "ve": "o contador anda até 14 DIAS"}, {"palavra": "todo ovo", "onde": "cena", "ve": "o ovo na palha, botado dentro do prazo", "id": "objeto.egg"}, {"palavra": "botado", "onde": "modal", "ve": "BOTADO ANTES: COMUM"}]},
  "termos": [],
  "costas": false,
  "primeiro_plano": null,
@@ -639,7 +639,7 @@ O `post.py` monta os 3 textos com estes blocos (vão para `post` no `ep69.ep.jso
  "notas": {"titulo": "PINTINHO", "palavra": "ovo", "itens": [{"icone": "Item_Chicken_Chick", "rotulo": "VIRA ADULTO EM", "valor": "132 A 141 DIAS", "fato": "ani-pintinho-idade"}, {"icone": "Item_Chicken_Chick", "rotulo": "PESA", "valor": "50 A 200 g", "fato": "anim-galinha-idade-peso"}]},
  "objetos": [{"id": "objeto.cocho_comida", "onde": "41; 26", "estado": "cheio"}, {"id": "objeto.galinheiro", "onde": "37; 26", "estado": "porta aberta"}, {"id": "objeto.chicken_feather", "onde": "chão, 40,2; 27,8"}, "objeto.cocho_agua"],
  "passagem": "três semanas depois: o ovo do chão chocou",
- "reacoes": [{"tipo": "alegria", "palavra": "nasce"}],
+ "reacoes": [{"tipo": "alegria", "palavra": "choca"}],
  "sons": [{"id": "som.jogo_b42_animal_chick_vocal_idle_01_ogg", "causa": "o pintinho pia ao lado dele"}, {"id": "som.zumbis_zombierand1_wav", "causa": "zumbis na tela do cercado"}],
  "entra_de": "corte (os pintinhos nasceram; as aves andaram)",
  "transicao": {"tipo": "passagem", "motivo": "três semanas depois"},

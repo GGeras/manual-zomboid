@@ -257,7 +257,7 @@
      "nivel": "B"
     },
     {
-     "palavra": "fertilizado",
+     "palavra": "botado",
      "numeros": [],
      "nivel": "B"
     }
@@ -730,7 +730,7 @@
       "id": "objeto.egg"
      },
      {
-      "palavra": "fertilizado",
+      "palavra": "botado",
       "onde": "modal",
       "ve": "BOTADO ANTES: COMUM"
      }
@@ -2032,7 +2032,7 @@
    "reacoes": [
     {
      "tipo": "alegria",
-     "palavra": "nasce"
+     "palavra": "choca"
     }
    ],
    "exemplo": {

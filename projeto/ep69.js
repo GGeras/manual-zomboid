@@ -126,7 +126,7 @@ const TOMADAS = [
   (lf, f, len, c) => { hora(7.35, 7.4); const g = 20, q = Math.max(g + 40, na(1, 'galinha') + 16), ts = na(1, 'cruzou') - 8, p = PE('s_lootmid', 37.0, 27.45, .72, Math.PI * .75, 'R');
     mostra(BASE, CERC, lf < q ? ['ninho1'] : [], 'ninho2');
     if (lf > q + 16 && lf < q + 70) palma({ mao: 'R', peso: sm((lf - q - 16) / 12) * sm((q + 70 - lf) / 12), alt: .2 });
-    seq(lf, f, p, lf < q ? vira(FRENTE, Math.PI * .75, (lf - q + 26) / 14) : vira(Math.PI * .75, FRENTE, (lf - q - 14) / 20), [PARADO, ...pega('Loot', q, P(37.0, 27.45, .72), 'R', { q0: 40, segura: 14 }), [q + 34, 's_emoteundecided', { vel: 1, mis: 14 }], [Math.min(Math.max(q + 70, ts), len - 64), 's_emoteyes', { vel: 1.1, mis: 14 }]]);
+    seq(lf, f, p, lf < q ? vira(FRENTE, Math.PI * .75, (lf - q + 42) / 14) : vira(Math.PI * .75, FRENTE, (lf - q - 14) / 20), [PARADO, ...pega('Loot', q, P(37.0, 27.45, .72), 'R', { q0: 40, segura: 14 }), [q + 34, 's_emoteundecided', { vel: 1, mis: 14 }], [Math.min(Math.max(q + 70, ts), len - 64), 's_emoteyes', { vel: 1.1, mis: 14 }]]);
     maos({ L: 'egg' }, [{ q: g, mao: 'L', larga: 'egg' }, { q, mao: 'R', pega: 'egg' }]);
     cisca(H2, 'hen', 36.9, 29.3, P(36, 31), lf); cisca(H1, 'hen', 38.8, 28.5, P(39.6, 27.6), lf, 40); cisca(GALO, 'rooster', 39.5, 27.6, P(38.8, 28.5), lf, 20);
     som('player_farming_grab_eggs_start_01', { q, causa: 'S', motivo: 'coleta o ovo do ninho', db: -16 });
@@ -142,44 +142,45 @@ const TOMADAS = [
     som('player_pet_chicken_02', { q: t1 + 20, causa: 'S', motivo: 'o carinho no galo', db: -16 }); 
     camera(c, P(40, 29.4), zoom(lf, len, LONGE * 1.22, LONGE * 1.18), .57); },
   // T3: pega feno no fardo, leva ao cocho, olha o ovo velho
-  (lf, f, len, c) => { hora(7.75, 7.82); const q1 = 30, q2 = 142, w0 = 60, w1 = q2 - 15, t3 = 196;
+  (lf, f, len, c) => { hora(7.75, 7.82); const q1 = 30, q2 = 132, w0 = 52, w1 = q2 - 15, t3 = 196;
     const hay = P(43.2, 26.9), A = P(42.65, 27.2), B = P(40.35, 26.7), D = P(41.5, 27.9), OLHA = P(39.9, 27.4), rA = ry(A, hay), rB = ry(B, P(41.1, 26.3));
+    cabeca([{ de: -9, ate: 70, cima: 22 }], lf);
     mostra(BASE, CERC, lf < q1 ? ['feno'] : [], lf >= q2 ? ['fenoCocho'] : [], 'ninho2', 'ovoVelho', 'ovoChao');
-    let p = A, r = vira(rA, FRENTE, (lf - q1 - 10) / 18);
+    let p = A, r = vira(rA, FRENTE, (lf - q1 - 4) / 18);
     if (lf >= w0) { p = meio(A, B, sm((lf - w0) / (w1 - w0 - 2))); r = lf < w1 ? vira(FRENTE, ry(A, B), (lf - w0) / 14) : vira(ry(A, B), rB, (lf - w1) / 14); }
     if (lf >= t3) r = vira(rB, ry(B, OLHA), (lf - t3) / 18);
-    seq(lf, f, p, r, [[-10, 's_forage', { loop: true, vel: .9 }], [q1 + 8, 's_idle', { loop: true, mis: 22 }], [w0, 's_walk', { loop: true, vel: .9, mis: 14 }],
+    seq(lf, f, p, r, [[-10, 's_forage', { loop: true, vel: .9 }], [w0, 's_walk', { loop: true, vel: .9, mis: 24 }],
       [w1, 's_lootlow', { mis: 28 }], [q2 + 16, 's_idle', { loop: true, mis: 30 }]]);
     maos({}, [{ q: q1, mao: 'R', pega: 'haytuft' }, { q: q2, mao: 'R', larga: 'haytuft' }]);
     cisca(GALO, 'rooster', 41.45, 25.6, P(41, 26), lf); cisca(H1, 'hen', 42.1, 26.6, P(41, 26), lf, 40); H2.visible = false;
     naTela(CERCA, lf, 200); zumbiAnda(CERCA[0], P(45.3, 24.6), P(45.3, 29.4), lf, .02, 0);
     som('animal_chicken_foley_idle_peck_02', { q: q2 + 46, causa: GALO, motivo: 'as aves comem', db: -18 });
-    camera(c, meio(p, P(41.5, 27.6), .35), zoom(lf, len, ABERTO * .85, ABERTO * .85)); },
+    camera(c, meio(p, P(41.5, 27.6), .35), zoom(lf, len, ABERTO * .91, ABERTO * .91)); },
   // T4: pega o ovo do chão e examina contra o sol
-  (lf, f, len, c) => { hora(7.98, 8.03); const q = 30, p = P(39.9, 27.95), r0 = ry(p, P(39.9, 27.4)), ts = na(4, 'Fertilizado') + 24;
+  (lf, f, len, c) => { hora(7.98, 8.03); const q = 30, p = P(39.9, 27.95), r0 = ry(p, P(39.9, 27.4)), ts = len + 30;
     mostra(BASE, CERC, lf < q ? ['ovoVelho'] : [], 'ovoChao', 'ninho2');
     const E = lf < ts ? { p, r: vira(r0, FRENTE, (lf - q - 14) / 20) } : { p: meio(p, P(38.6, 28.3), sm((lf - ts) / 36)), r: vira(FRENTE, ry(p, P(38.6, 28.3)), (lf - ts) / 14) };
     if (lf > q + 18 && lf < ts) palma({ mao: 'R', peso: sm((lf - q - 18) / 14) * sm((ts - lf) / 12), alt: .22 });
-    seq(lf, f, E.p, E.r, [[-10, 's_forage', { loop: true, vel: .9 }], [q + 4, 's_idle', { loop: true, mis: 22 }], [ts, 's_walk', { loop: true, vel: .8, mis: 14 }]]);
+    seq(lf, f, E.p, E.r, [[-10, 's_forage', { loop: true, vel: .9 }], [q + 4, 's_idle', { loop: true, mis: 22 }], [q + 40, 's_emoteundecided', { vel: .9, mis: 14 }], [ts, 's_walk', { loop: true, vel: .8, mis: 14 }]]);
     maos({}, [{ q, mao: 'R', pega: 'egg' }]);
-    cisca(H1, 'hen', 40.5, 27.3, p, lf); cisca(H2, 'hen', 39.2, 26.5, P(38, 30), lf, 40); cisca(GALO, 'rooster', 39, 26.2, p, lf, 20);
+    cisca(H1, 'hen', 40.5, 27.3, p, lf); vai(H2, 'hen', P(39.5, 26.4), P(38.3, 26.8), 30, len, lf); cisca(GALO, 'rooster', 39, 26.2, p, lf, 20);
     naTela(CERCA, lf, 260);
     camera(c, meio(E.p, P(40.2, 28), .25), zoom(lf, len, PERTO * 1.04, PERTO * 1.08)); },
   // T5: passa pelo ninho e pelo ovo do chão, guarda o da mão: o tempo corre sozinho
   (lf, f, len, c) => { hora(8.2, 8.25); const a = P(38.2, 28.3), b = P(41.1, 28.3), t1 = na(5, 'com você') - 10, t2 = t1 + 34;
     mostra(BASE, CERC, 'ninho1', 'ninho2', 'ovoChao');
-    const E = lf < t1 ? passo(lf, a, b, t1, ry(a, b)) : lf < t2 ? { p: b, r: vira(ry(a, b), FRENTE, (lf - t1) / 14) } : { p: meio(b, P(39, 28.8), sm((lf - t2) / (len - t2))), r: vira(FRENTE, ry(b, P(39, 28.8)), (lf - t2) / 14) };
+    const E = lf < t1 ? passo(lf, a, b, t1, ry(a, b)) : lf < t2 ? { p: b, r: vira(ry(a, b), FRENTE, (lf - t1) / 14) } : { p: meio(b, P(40.1, 28.7), sm((lf - t2) / (len - t2))), r: vira(FRENTE, ry(b, P(40.1, 28.7)), (lf - t2) / 14) };
     if (lf < t1 + 16) palma({ mao: 'R', peso: .6 * sm((t1 + 16 - lf) / 14) });
-    seq(lf, f, E.p, E.r, [[0, 's_walk', { loop: true, vel: .9 }], [t1, 's_idle', { loop: true, mis: 14 }], [t2, 's_walk', { loop: true, vel: .7, mis: 18 }]]);
+    seq(lf, f, E.p, E.r, [[0, 's_walk', { loop: true, vel: 1 }], [t1, 's_idle', { loop: true, mis: 14 }], [t2, 's_walk', { loop: true, vel: .7, mis: 18 }]]);
     maos({ R: 'egg' }, [{ q: t1 + 20, mao: 'R', larga: 'egg' }]);
     vai(H1, 'hen', P(42, 26.9), P(40.6, 26.9), 0, len, lf); cisca(H2, 'hen', 37.6, 27, P(40, 31), lf); cisca(GALO, 'rooster', 39.4, 26, P(38, 31), lf, 40);
     naTela(CERCA, lf, 320);
     som('animal_chicken_foley_idle_peck_02', { q: 50, causa: H1, motivo: 'a galinha cisca ao lado do ovo', db: -18 });
     camera(c, meio(E.p, P(39.6, 27), .5), zoom(lf, len, LONGE * .85, LONGE * .83), .62); },
   // T6: põe o ovo na geladeira ligada e recua assustado
-  (lf, f, len, c) => { hora(8.5, 8.57); const p = PE('s_lootmid', 13.85, 2.7, .85, Math.PI / 2 + .25, 'L'), g = 14, q = Math.max(g + 42, na(6, 'geladeira') + 20), ts = Math.min(na(6, 'fertilização') - 6, len - 72);
+  (lf, f, len, c) => { hora(8.5, 8.57); const p = PE('s_lootmid', 13.85, 2.7, .85, Math.PI / 2 + .25, 'L'), g = 14, q = Math.max(g + 42, na(6, 'geladeira') + 20), ts = Math.max(q + 16, Math.min(na(6, 'fertilização') - 6, len - 60));
     dentro(); mostra(COZ); const E = { p: meio(p, p.clone().add(new THREE.Vector3(-.5, 0, .2)), sm((lf - ts + 8) / 24)), r: Math.PI / 2 + .25 };
-    seq(lf, f, E.p, E.r, [PARADO, ...pega('Loot', q, P(13.85, 2.7, .85), 'R', { q0: 36, segura: 8 }), [ts, 's_emotespooked', { vel: 1.6, mis: 14 }]]);
+    seq(lf, f, E.p, E.r, [PARADO, ...pega('Loot', q, P(13.85, 2.7, .85), 'R', { q0: 36, segura: 14 }), [ts, 's_emotespooked', { vel: 1.6, mis: 14 }]]);
     maos({}, [{ q: g, mao: 'R', pega: 'egg' }, { q, mao: 'R', larga: 'egg' }]);
     BICHOS.forEach(b => b.visible = false); naJanela(lf);
     som('object_container_fridge_door_open_01', { q: q - 8, causa: 'S', motivo: 'abre a geladeira', db: -14 }); 
@@ -188,7 +189,7 @@ const TOMADAS = [
   (lf, f, len, c) => { hora(8.7, 8.75); const a = P(45.6, 17.6), b = P(45.6, 16.3), t0 = 64, t1 = t0 + 58, ts = Math.max(t1 + 14, na(7, 'agosto') - 4);
     mostra([]);
     const E = lf < t0 ? { p: a, r: FRENTE } : lf < t1 ? { p: meio(a, b, (lf - t0) / (t1 - t0)), r: vira(FRENTE, ry(a, b), (lf - t0) / 12) } : { p: b, r: vira(ry(a, b), lf < ts ? Math.PI - .4 : ry(b, P(45, 6)), lf < ts ? (lf - t1) / 14 : (lf - ts) / 16) };
-    seq(lf, f, E.p, E.r, [[0, 's_emotefollowme', { vel: 1.2 }], [t0, 's_walk', { loop: true, vel: .9, mis: 12 }], [t1, 's_forage', { loop: true, mis: 18, vel: .9 }], [ts, 's_idle', { loop: true, mis: 20 }]]);
+    seq(lf, f, E.p, E.r, [[0, 's_emotefollowme', { vel: 1.2 }], [t0, 's_walk', { loop: true, vel: .85, mis: 12 }], [t1, 's_forage', { loop: true, mis: 18, vel: .9 }], [ts, 's_idle', { loop: true, mis: 20 }]]);
     maos({}); BICHOS.forEach(b => b.visible = false);
     zumbiAnda(CERCA[1], P(42, 1.4), P(50, 1.4), lf, .02, 1); zumbiAnda(CERCA[2], P(46, 1), P(52, 1), lf, .018, 2);
     camera(c, meio(P(46, 12), E.p, sm(lf / len)), zoom(lf, len, LONGE * 1.28, ABERTO)); },
@@ -219,7 +220,7 @@ const TOMADAS = [
     cisca(H1, 'hen', 39.6, 26.4, pin, lf); H2.visible = GALO.visible = false;
     naTela(CERCA2, lf, 120); zumbiAnda(CERCA2[0], P(45.3, 24.8), P(45.3, 29.6), lf, .02, 0);
     som('player_pet_chicken_02', { q: t1 + 24, causa: 'S', motivo: 'o carinho no pintinho', db: -18 });
-    camera(c, meio(E.p, pin, .42), zoom(lf, len, PERTO * 1.12, PERTO * 1.02)); },
+    camera(c, meio(E.p, pin, .42), zoom(lf, len, PERTO * 1.2, PERTO * 1.12), .56); },
   // T11: anda com os pintinhos atrás, passa pelo galo, chega ao galinheiro e dá positivo
   (lf, f, len, c) => { hora(9.35, 9.4); const a = P(38.4, 28.2), b = P(40.8, 29.1), t1 = 100, E = passo(lf, a, b, t1, FRENTE);
     mostra(BASE, CERC, 'ninho1', 'ninho2');
@@ -239,7 +240,8 @@ const TOMADAS = [
     cisca(H1, 'hen', 38.6, 27.4, p, lf); cisca(GALO, 'rooster', 36.7, 27.3, p, lf, 30); [[P1, 38.8, 28], [P2, 39.3, 28.4], [P3, 38.9, 27.6]].forEach(([g, x, z], i) => poe(g, P(x, z), ry(P(x, z), p), 'chick_idle', lf + i * 20)); cisca(H2, 'hen', 39.8, 27, p, lf, 50);
     naTela(CERCA2, lf, 320);
     som('animal_chicken_foley_idle_peck_01', { q: 20, causa: H1, motivo: 'a galinha cisca', db: -20 });
-    const k = sm((lf - len * .35) / (len * .55)); camera(c, meio(p, P(38.2, 30.4), k), lerp(PERTO * 1.4, LONGE * 1.38, k), .48); },
+    // fecha no enquadramento do 1º quadro (loop)
+    const k = sm((lf - len * .1) / (len * .88)); camera(c, meio(meio(p, P(38.2, 30.4), .6), p, k), PERTO * 3.0 * Math.pow(.68 / 3.0, k), .48); },
 ];
 rodar(TOMADAS.map((fn, i) => (lf, f, len, c) => { cabeca([{ de: -99, ate: 9999, cima: 6 }], lf); fn(lf, f, len, c); }), {
   antes: f => { MAPA.atualizar?.(f); SOIS.forEach(l => { l.castShadow = true; }); mostra([]); MZ.opacity = 0; BICHOS.forEach(b => b.visible = false); CERCA.concat(CERCA2, JANELA).forEach(z => z.g.visible = false); } });
