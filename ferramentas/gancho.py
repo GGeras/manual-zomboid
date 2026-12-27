@@ -4,12 +4,13 @@ O que barra:
   GANCHO …     T0 longo, genérico, sem palavra do tema, sem os 5 candidatos comparados, tipo repetido do vídeo anterior
   CONVITE …    falta o "Segue o Manual", mais de um, cedo ou tarde demais, sem motivo; "manda pra"/"salva" na fala (vai na legenda)
   RESUMO SEM ORDEM   "Resumindo:" sem verbo no imperativo
-  NOTA LATERAL FALTANDO  tomada sem nota de 2 a 4 linhas com fato validado (T16; roda no decupagem.py)
+  NOTA LATERAL FALTANDO  tomada sem nota de 1 a 2 linhas (EP ≤ 76: 2 a 4) com fato validado (T16; roda no decupagem.py)
   TEXTO FORA DO TEMPO   palavras demais ou de menos para 62 a 75 s de voz
   ABERTURA …   vídeo com abertura, OFF alto ou voz que demora a entrar"""
 import glob, os, re, sys, unicodedata
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DESDE, ATE = 67, 90
+NOTA_CURTA = 77  # daqui em diante a nota lateral tem no máximo 2 linhas
 TIPOS = ('perda', 'contradicao', 'erro', 'misterio', 'comparacao')
 RITMO = 2.5   # palavras por segundo com as pausas, medido nos EP60 a EP65 (2,33 a 2,71)
 PALAVRAS = (155, 184)
@@ -75,19 +76,20 @@ def da_montagem(nn, js, cfg, prim=None):
     if prim is not None and off is not None and prim + off > .4: out.append((0, f'GANCHO TARDE: 1ª palavra em {prim + off:.2f} s (máx 0,4 s: cortar o silêncio do começo do mp3)'))
     return out
 
-def notas(tomadas, fatos=None):
-    """NOTA LATERAL FALTANDO (T16, Bruno 25/12): toda tomada leva `notas` {titulo, palavra, itens: [{icone, rotulo, valor, fato}]}, 2 a 4 linhas, cada uma com
+def notas(tomadas, fatos=None, nn=None):
+    """NOTA LATERAL FALTANDO (T16, Bruno 25/12): toda tomada leva `notas` {titulo, palavra, itens: [{icone, rotulo, valor, fato}]}, 1 a 2 linhas (Klistro 27/12, EP ≥ 77; antes, 2 a 4), cada uma com
     fato de info-validada; mesma linha não volta em outra tomada. Antes de montar; na montagem quem confere é o casa.mjs (TOMADA SEM NOTA)."""
     if fatos is None:
         import json
         fatos = json.load(open(os.path.join(RAIZ, 'projeto', 'pipeline', 'fatos.json'), encoding='utf-8'))['fatos']
+    lo, hi = (1, 2) if nn is None or int(re.sub(r'\D', '', str(nn)) or 0) >= NOTA_CURTA else (2, 4)
     out, vistas = [], {}; E = lambda i, m: out.append((i, 'NOTA LATERAL FALTANDO: ' + m))
     for i, t in enumerate(tomadas):
         n = t.get('notas'); it = (n or {}).get('itens') or []
         if not n: E(i, 'sem `notas` no bloco da tomada'); continue
         if not n.get('titulo') or not n.get('palavra'): E(i, 'sem título ou sem a palavra em que entra')
         elif sa(n['palavra']) not in sa(t.get('fala') or ''): E(i, f'a palavra "{n["palavra"]}" não está na fala')
-        if not 2 <= len(it) <= 4: E(i, f'{len(it)} linha(s) (de 2 a 4)')
+        if not lo <= len(it) <= hi: E(i, f'{len(it)} linha(s) (de {lo} a {hi})')
         for x in it:
             if not x.get('rotulo') or not x.get('fato'): E(i, f'linha sem rótulo ou sem fato: {x}'); continue
             if x['fato'] not in fatos: E(i, f'fato "{x["fato"]}" fora de info-validada/')
