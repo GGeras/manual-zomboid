@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-27 · klistro (Claude) · EP69: marcado como publicado (roteiro e tabela de vídeos). Por quê: postado pelo Klistro.
 - 2026-12-27 · klistro (Claude) · EP71 a EP76: roteiros nas regras novas (loop no fim, nota de 1 a 2 linhas já do EP71, portões do roteiro sem erro, revisor-roteiro); EP73 a EP76 reescritos no formato novo (gancho, convite, sem abertura, inventário do cenário); EP77 anotado na pauta. Sem montagem, voz nem render.
 - 2026-12-27 · klistro (Claude) · EP69: final 1080×1920 (70 s, voz ElevenLabs), capa v5 (grupo SEM FIM), pontos da legenda do Instagram e release em rascunho `ep69-final`. Por quê: pedido do Klistro.
 - 2026-12-27 · klistro (Claude) · EP69 (ovo que não vira pintinho): 13 cenas montadas com voz do ElevenLabs (1 geração, SIM do Klistro), `revisar.py` APROVADA. Por quê: próximo episódio da fila.
