@@ -35,7 +35,7 @@ Regras de cena (o que a ficha decide): `canal/regras-de-cena.md`. Portões e rev
 | **Extra** | a virada: o detalhe que quase ninguém sabe, a exceção | 2 a 4 falas; a virada vira o texto da capa e a modal de nível A |
 | **Convite** | o motivo para seguir, logo depois da virada (§3b) | 1 fala |
 | Solução | o que fazer agora, completo | 1 a 2 falas, **depois** do convite |
-| Fecho | "Resumindo:" + regra prática no imperativo; a última fala é uma pergunta curta que liga de volta ao 1º quadro (o vídeo recomeça sem emenda) | 2 falas |
+| Fecho | "Resumindo:" + regra prática no imperativo; a última fala é uma pergunta curta que liga de volta ao 1º quadro, com a câmera no mesmo enquadramento dele, sem subir nem acenar (G6: o vídeo recomeça sem emenda) | 2 falas |
 
 EP ≤ 66: abertura "Noite na mata" e "manda pra quem…" na fala, como já estão. Não refazer.
 
