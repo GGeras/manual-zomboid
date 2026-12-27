@@ -3,6 +3,8 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 - 2026-12-26 · bruno (Claude) · guia de gravação da voz própria (`canal/voz/gravacao-bruno.md`): textos curtos de treino por emoção e pronúncia, para clonagem.
+- 2026-12-27 · bruno (Claude) · live: fica só o estilo HUD (saíram misto, manual e barricada, com artes e fontes deles); tamanhos e alinhamento revistos em 16:9 e 9:16 (montar o OBS de novo).
+- 2026-12-26 · bruno (Claude) · live: estilo HUD mais minimalista (`live/cena.css`): vidro escuro sem textura, rótulos pequenos, contadores num bloco só, nome da webcam dentro do quadro; mesmas informações. Tamanhos por importância (chat, contadores e webcam maiores) e layout 9:16 próprio, com o jogo na largura toda (montar o OBS de novo).
 - 2026-12-27 · klistro (Claude) · EP69: marcado como publicado (roteiro e tabela de vídeos). Por quê: postado pelo Klistro.
 - 2026-12-27 · klistro (Claude) · EP71 a EP76: roteiros nas regras novas (loop no fim, nota de 1 a 2 linhas já do EP71, portões do roteiro sem erro, revisor-roteiro); EP73 a EP76 reescritos no formato novo (gancho, convite, sem abertura, inventário do cenário); EP77 anotado na pauta. Sem montagem, voz nem render.
 - 2026-12-27 · klistro (Claude) · EP69: final 1080×1920 (70 s, voz ElevenLabs), capa v5 (grupo SEM FIM), pontos da legenda do Instagram e release em rascunho `ep69-final`. Por quê: pedido do Klistro.
