@@ -19,3 +19,9 @@ Código: branch `claude/project-thread-8i4roe`, PR 423 (rascunho, sem merge). Se
 | 00:45, 01:47 | camisa azul na loja e camuflado no resto (conferir se é a troca proposital) |
 
 Falta para o final: estes itens, `colisoes`, revisor-retencao, voz real (só com SIM), render 1080p60, miniaturas e textos.
+
+## Takes vazios, repetidos e ambientação (27/12)
+- O PR 437 não se aplica: só acelera o `revisar.py`, que não lê vídeo longo.
+- Nas 130 tomadas (contagem pelo código): 15 com o personagem no mesmo ponto `[10.5, 13.6]`, 30 parado ou só gesto, 24 sem personagem.
+- Nenhum portão do longo mede quadro vazio, lugar repetido ou ator parado (`retencao_longo.py` só mede tempo).
+- Proposta ao retomar: usar os lugares aprovados dos Shorts (`cenarios.js` e catálogo) no lugar das salas geradas; portão no `conferir.mjs` para os três casos; cada take com ação ou objeto da fala.
