@@ -2,7 +2,7 @@
 {
   const CFG = window.LIVE, SEG = window.SEGREDOS || { obs: { url: 'ws://127.0.0.1:4455', senha: '' }, streamerbot: { url: 'ws://127.0.0.1:8080/', senha: '' } };
   const $ = i => document.getElementById(i), SLOT = { realm: 'OBS_WEBSOCKET_DATA_REALM_GLOBAL', slotName: 'manual-zomboid' };
-  const estado = { dia: 1, mortes: 0, objetivo: CFG.objetivo, fim: 0, humor: null, enquete: null, tabuas: 2, nomes: [], inicio: 0, estilo: CFG.estilo, marcas: [] };
+  const estado = { dia: 1, mortes: 0, objetivo: CFG.objetivo, fim: 0, humor: null, enquete: null, nomes: [], inicio: 0, marcas: [] };
   const historico = []; let cenaAtual = '', pronto = false;
   const obs = new window.Obs(SEG.obs.url, SEG.obs.senha), bot = new window.Bot(SEG.streamerbot.url, SEG.streamerbot.senha);
   const diz = (t, erro) => { const l = document.createElement('li'); l.textContent = `${new Date().toLocaleTimeString('pt-BR')} ${t}`; if (erro) l.className = 'erro'; $('log').prepend(l); while ($('log').children.length > 80) $('log').lastChild.remove(); };
@@ -21,7 +21,7 @@
   const motor = window.criaMotor({ cfg: CFG, estado, responde, emite, muda, cena, clipe });
 
   function desenha() {
-    $('dia').textContent = estado.dia; $('mortes').textContent = estado.mortes; $('estilo').value = estado.estilo; if (document.activeElement !== $('objetivo')) $('objetivo').value = estado.objetivo;
+    $('dia').textContent = estado.dia; $('mortes').textContent = estado.mortes; if (document.activeElement !== $('objetivo')) $('objetivo').value = estado.objetivo;
     $('marcas').replaceChildren(...estado.marcas.slice(0, 30).map(m => { const l = document.createElement('li'); l.textContent = `${m.t} · ${m.quem}`; return l; }));
     [...$('cenas').children].forEach(b => b.classList.toggle('no', b.dataset.n === cenaAtual));
     for (const [id, l, n] of [['lobs', obs, 'OBS'], ['lbot', bot, 'Streamer.bot (chat)']]) { $(id).classList.toggle('ok', l.pronto); $(id).lastChild.textContent = l.pronto ? n + ' conectado' : `${n}: ${l.erro || 'conectando'}`; }
@@ -29,17 +29,16 @@
   const botao = (pai, t, fn, n) => { const b = document.createElement('button'); b.textContent = t; b.onclick = fn; if (n) b.dataset.n = n; $(pai).append(b); };
   window.CENAS.forEach(([k, n]) => botao('cenas', n, () => cena(k), n));
   [['Em breve ' + CFG.esperaMin + ' min', CFG.esperaMin], ['Mais 5 min', '+5'], ['Zerar', 0]].forEach(([t, m]) => botao('crono', t, () => muda({ fim: m === '+5' ? Math.max(estado.fim, Date.now()) + 3e5 : Date.now() + m * 6e4 })));
-  const alerta = a => { if (a.tipo === 'membro' || a.tipo === 'inscrito') muda({ tabuas: Math.min(6, estado.tabuas + 1) }); emite({ ...a, categoria: a.tipo, tipo: 'alerta' }); };
+  const alerta = a => { emite({ ...a, categoria: a.tipo, tipo: 'alerta' }); };
   [['Seguidor', { tipo: 'inscrito', nome: 'Teste', frase: 'está seguindo' }], ['Sub', { tipo: 'membro', nome: 'Teste', frase: 'virou sub' }], ['Bits', { tipo: 'apoio', nome: 'Teste', frase: 'mandou 100 bits', texto: 'boa live!' }], ['Raid', { tipo: 'raid', nome: 'Teste', frase: 'chegou com uma horda de 12' }]].forEach(([t, a]) => botao('testes', t, () => alerta(a)));
   $('dmais').onclick = () => muda({ dia: estado.dia + 1 }); $('dmenos').onclick = () => muda({ dia: Math.max(1, estado.dia - 1) }); $('mmenos').onclick = () => muda({ mortes: Math.max(0, estado.mortes - 1) });
   $('morreu').onclick = () => motor.acoes.morreu(); $('salvaobj').onclick = () => motor.acoes.objetivo($('objetivo').value.trim()); $('clipe').onclick = () => clipe('painel');
   $('abre').onclick = () => { if (motor.acoes.enquete($('enq').value) === false) diz('Enquete: pergunta e de 2 a 4 opções, separadas por |', true); }; $('fecha').onclick = () => motor.acoes.fimenquete();
-  $('estilo').onchange = () => muda({ estilo: $('estilo').value });
-  const monta = vertical => async () => { if (!obs.pronto) return diz('Conecte o OBS primeiro.', true); diz('Montando…'); try { await window.montaObs(obs, { estilo: estado.estilo, vertical, base: location.href, diz }); } catch (e) { diz(e.message, true); } };
+  const monta = vertical => async () => { if (!obs.pronto) return diz('Conecte o OBS primeiro.', true); diz('Montando…'); try { await window.montaObs(obs, { vertical, base: location.href, diz }); } catch (e) { diz(e.message, true); } };
   $('monta').onclick = monta(false); $('montav').onclick = monta(true);
 
   obs.on('estado', desenha).on('CurrentProgramSceneChanged', d => { cenaAtual = d.sceneName; desenha(); })
-    .on('StreamStateChanged', d => { if (d.outputState === 'OBS_WEBSOCKET_OUTPUT_STARTED') { muda({ inicio: Date.now(), fim: Date.now() + CFG.esperaMin * 6e4, nomes: [], marcas: [], tabuas: 2 }); obs.pede('StartReplayBuffer').catch(() => diz('Buffer de replay desligado: ligue em Configurações › Saída.', true)); cena('embreve'); } })
+    .on('StreamStateChanged', d => { if (d.outputState === 'OBS_WEBSOCKET_OUTPUT_STARTED') { muda({ inicio: Date.now(), fim: Date.now() + CFG.esperaMin * 6e4, nomes: [], marcas: [] }); obs.pede('StartReplayBuffer').catch(() => diz('Buffer de replay desligado: ligue em Configurações › Saída.', true)); cena('embreve'); } })
     .on('CustomEvent', d => { if (d.mz && d.mz.tipo === 'ola') { emite({ tipo: 'estado', estado }); emite({ tipo: 'historico', lista: historico }); } })
     .on('pronto', async () => { const r = await obs.pede('GetPersistentData', SLOT).catch(() => ({})); if (!pronto && r.slotValue) Object.assign(estado, r.slotValue); pronto = true; const c = await obs.pede('GetCurrentProgramScene').catch(() => ({})); cenaAtual = c.currentProgramSceneName || ''; desenha(); emite({ tipo: 'estado', estado }); });
   let cru = 0;

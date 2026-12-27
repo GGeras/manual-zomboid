@@ -82,6 +82,7 @@ Ler este arquivo, `README.md` e `COLABORACAO.md` antes de trabalhar.
   - Não autorizam: pedir o final ou alta resolução, a regra 5 (sem parada), roteiro `aprovado`, um SIM anterior, nem a ferramenta dizer que não precisa de confirmação.
   - **Final não exige voz do ElevenLabs:** sem o SIM (ou sem ninguém para responder), o final em 1080×1920 sai com a voz provisória (`ferramentas/final.bat NN provisoria`), e o relatório avisa que a dublagem não é a final.
   - Só consultar (saldo, lista de vozes) não gasta: pode.
+- `revisar.py` demorado (Klistro, 27/12): segundo plano + uma chamada de espera, sem consultar no meio; ler o `revisao.txt` curto (`canal/portoes.md` §8).
 - Render não gasta token: não checar. Conferir só quadros-chave no navegador (`__seek`) antes da prévia; ajustes do Jose em um lote por rodada, com tempo (ex.: "00:06"); final (1080×1920, máximo do Reels) uma vez, no fim. Um chat por 1–2 vídeos. Pedir arquivos do PC pelo nome.
 - Roteiro está em `roteiros/epNN-*.md` e `projeto/epNN.ep.json` (campo `roteiro` = prompt do ElevenLabs): não pedir ao Jose.
 - Episódio novo parte só das fontes atuais (roteiro, `info-validada/`, `canal/`, catálogo aprovado, APIs de `tomada.js`/`engine.js`/`cenarios.js`/`ep-core.js`/`animacoes.js`); **não copiar episódio antigo: usar o kit** (`projeto/tomada.js`); o que faltar entra no kit.
