@@ -417,12 +417,6 @@
       "fato": "cou-mistura"
      },
      {
-      "icone": "Item_Bowl",
-      "rotulo": "A TIGELA",
-      "valor": "VOLTA VAZIA",
-      "fato": "cou-curtimento"
-     },
-     {
       "icone": "Item_LeatherHide_CrudeTainted",
       "rotulo": "COURO CURTIDO",
       "valor": "SAI MOLHADO",
@@ -1537,12 +1531,6 @@
       "rotulo": "BARBANTES",
       "valor": "8",
       "fato": "cou-estacoes-fazer"
-     },
-     {
-      "icone": "Item_Nails",
-      "rotulo": "PREGOS",
-      "valor": "2",
-      "fato": "cou-estacoes-fazer"
      }
     ]
    },
@@ -1935,14 +1923,14 @@
    "luz": "10 h 22 → 10 h 24; exterior, verão; sol da manhã de lado, sombra média; sem fonte acesa",
    "acoes": [
     {
-     "acao": "Emote:wavehi",
+     "acao": "animacao.s_holding",
      "de": 0,
      "alvo": "camera"
     }
    ],
    "sem_acao": "",
    "maos_inicio": {
-    "R": null,
+    "R": "objeto.leather_black_small",
     "L": null
    },
    "quem": [
@@ -1952,9 +1940,9 @@
    "bicho_acao": null,
    "costas": false,
    "camera": {
-    "tipo": "sobe",
+    "tipo": "perto",
     "excecao": null,
-    "texto": "sobe: do rosto às tiras e ao pátio, terminando no enquadramento do quadro 0"
+    "texto": "perto: a pele nas mãos e o rosto; as 6 e as 12 tiras na frente, igual ao quadro 0"
    },
    "objetos": [
     {
@@ -1970,11 +1958,6 @@
      "onde": "tampo@-4.1,7.7, 12 tiras soltas em duas fileiras de 6"
     },
     {
-     "id": "objeto.leather_black_small",
-     "onde": "tampo@-4.1,7.95",
-     "estado": "com pelo"
-    },
-    {
      "id": "animal.sheep",
      "onde": "atrás da cerca, ao fundo",
      "estado": "pasta"
@@ -1983,6 +1966,11 @@
      "id": "animal.hen",
      "onde": "chão@-5.2,8.4",
      "estado": "cisca"
+    },
+    {
+     "id": "objeto.leather_black_small",
+     "onde": "mão direita",
+     "estado": "com pelo"
     }
    ],
    "modais": [],
@@ -1994,7 +1982,7 @@
      "ambiente": true
     }
    ],
-   "entra_de": "corte: largou a raspadeira",
+   "entra_de": "corte: largou a raspadeira e pegou a pele",
    "fato": {
     "ids": [],
     "conta": "pergunta final, sem regra nova"
@@ -2002,7 +1990,7 @@
    "derivados": [],
    "transicao": {
     "tipo": "corte",
-    "motivo": "largou a raspadeira e voltou ao enquadramento do quadro 0"
+    "motivo": "largou a raspadeira e voltou à pele, no enquadramento do quadro 0"
    },
    "passagem": null,
    "fontes": [],
