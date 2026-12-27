@@ -378,3 +378,4 @@ Primeiro 16:9. Bruno: "o melhor conteúdo criado no projeto inteiro". As regras 
 | longo saque | Klistro (26/12) | interior pobre e piso sem textura | motor | `longo/interiores.js`: cômodos cheios, piso e lambril próprios. |
 | longo saque | Klistro (26/12) | fala corrida e modal difícil de ler | motor | manifesto `ritmo` e `respiro`; opção `calmo`. |
 | longo saque | Klistro (26/12) | cidade sem cara de abandono, sem animais, sacola mal segura | motor | `longo/apocalipse.js`; `pendura(..., true)` na mão secundária. |
+| longo saque | revisão do v3 (27/12) | ruína fraca, placa cortada, corpos amontoados, modal sobre o personagem | motor | `apocalipse.js` (feridas, encardir); câmera mais aberta nas modais; segundo plano nos parados. |

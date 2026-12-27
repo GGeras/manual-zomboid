@@ -55,10 +55,30 @@ function paredesVelhas(g, paredes, semente, fracao = .35) {
   });
   const geo = new THREE.CircleGeometry(.075, 6); if (folhas.length) instancias(g, geo, lam('#3f6226', { side: THREE.DoubleSide }), folhas);
 }
-export async function ruina(L, { areas = [], matoEm = areas, paredes = [], carros = [], semente = 7, densidade = .55, lixo = true } = {}) {
+// parede ferida: fuligem, reboco caído até o tijolo e o entulho no pé
+function feridas(g, paredes, semente) {
+  const pinta = (tijolo) => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+    const forma = (r) => { x.beginPath(); for (let i = 0; i <= 18; i++) { const a = i / 18 * 6.283, q = r * (.55 + R(i * 7 + (tijolo ? 3 : 9)) * .55); x[i ? 'lineTo' : 'moveTo'](128 + Math.cos(a) * q, 128 + Math.sin(a) * q); } x.closePath(); };
+    if (tijolo) { x.save(); forma(118); x.clip(); x.fillStyle = '#3a2a22'; x.fillRect(0, 0, 256, 256); for (let y = 0; y < 256; y += 24) for (let px = (y / 24) % 2 * -24; px < 256; px += 48) { x.fillStyle = `hsl(14,${34 + R(px + y) * 12}%,${22 + R(px * 3 + y) * 12}%)`; x.fillRect(px + 2, y + 2, 44, 20); } x.restore(); forma(118); x.strokeStyle = 'rgba(20,12,8,.9)'; x.lineWidth = 7; x.stroke(); }
+    else { const gr = x.createRadialGradient(128, 128, 8, 128, 128, 126); gr.addColorStop(0, 'rgba(8,6,5,.85)'); gr.addColorStop(.6, 'rgba(14,10,8,.5)'); gr.addColorStop(1, 'rgba(14,10,8,0)'); x.fillStyle = gr; x.fillRect(0, 0, 256, 256); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshLambertMaterial({ map: t, transparent: true, depthWrite: false }); };
+  const mats = [pinta(true), pinta(false)], geo = new THREE.PlaneGeometry(1, 1), pedra = [];
+  paredes.forEach((q, i) => {
+    const s = semente + i * 3; if (q.andar || q.abertura || R(s) > .45) return; const ao = q.lado === 'o', k = R(s + 1) < .55 ? 0 : 1, tam = .55 + R(s + 2) * .7, y = .3 + R(s + 3) * 1.3;
+    for (const lado of [-.19, .19]) { const m = new THREE.Mesh(geo, mats[k]); m.position.set(ao ? q.x + lado : q.x + .5, y, ao ? q.z + .5 : q.z + lado); m.rotation.y = (ao ? Math.PI / 2 : 0) + (lado < 0 ? Math.PI : 0); m.scale.set(Math.min(1, tam), tam * .9, 1); g.add(m); }
+    if (!k) for (let j = 0; j < 9; j++) { const u = R(s + j), f = (R(s + j + .5) - .5) * .8; pedra.push([ao ? q.x + f : q.x + u, .03, ao ? q.z + u : q.z + f, .04 + R(j + s) * .1, R(j) * 6, R(j + 1) * 3]); }
+  });
+  if (pedra.length) instancias(g, new THREE.DodecahedronGeometry(1, 0), lam('#7a5c4c', { flatShading: true }), pedra);
+}
+// carro parado há meses: tinta apagada e suja (a malha e o modelo continuam os do jogo)
+export function encardir(raiz) {
+  raiz.traverse(m => { if (!m.isMesh || !m.material?.color) return; let q = m, carro = false; while (q) { if (/^veiculo/.test(q.userData.uid || '')) carro = true; q = q.parent; } if (!carro) return;
+    m.material = m.material.clone(); m.material.color.multiply(new THREE.Color('#8d7a62')); if (m.material.shininess !== undefined) m.material.shininess = 2; });
+}
+export async function ruina(L, { areas = [], matoEm = areas, paredes = [], carros = [], semente = 7, densidade = .85, lixo = true } = {}) {
   const g = new THREE.Group(); g.userData.uid = 'ruina';
-  rachaduras(g, areas, semente); if (lixo) entulho(g, areas, semente + 100); mato(g, matoEm, semente + 200, densidade); paredesVelhas(g, paredes, semente + 300);
-  for (const [tipo, x, z, ry] of carros) { await PZ.loadVeiculos([tipo]); const v = PZ.vehicle(tipo, 'vermelho', {}); v.position.set(x, -.04, z); v.rotation.y = ry; g.add(v); mato(g, [[x - 2, z - 1.1, 4, 2.2]], semente + x, 1.4); }
+  rachaduras(g, areas, semente); if (lixo) entulho(g, areas, semente + 100); mato(g, matoEm, semente + 200, densidade); paredesVelhas(g, paredes, semente + 300, .6); feridas(g, paredes, semente + 400); encardir(L.raiz);
+  for (const [tipo, x, z, ry] of carros) { await PZ.loadVeiculos([tipo]); const v = PZ.vehicle(tipo, 'vermelho', {}); v.position.set(x, -.04, z); v.rotation.y = ry; g.add(v); mato(g, [[x - 2, z - 1.1, 4, 2.2]], semente + x, 2.2); }
   L.raiz.add(g); return g;
 }
 

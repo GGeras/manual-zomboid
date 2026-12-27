@@ -170,7 +170,8 @@ const TOM = [
   D({ a: fica([10.5, 13.6], 0, 's_idle', { mao: 'peca' }), c: [[-28, 16, 3.4], [-4, 12, 2.6]], al: ['a', 1.0], n: [k('Item_Crowbar', 'ARMA DE DUAS MÃOS', 'Deixe as duas livres', A, .4)] }),
   D({ a: fica([10.5, 13.6], .3, 's_idle', { mao: 'escola' }), c: [[36, 16, 3.4], [56, 14, 2.7]], al: ['a', .95], n: [k('Item_Crowbar', 'OUTRA MÃO OCUPADA', 'Dano cai pela metade ou mais', R, .4)] }),
   D({ a: fica([10.5, 13.6], 0, 's_emoteshrug'), c: [[0, 18, 3.8], [22, 16, 3.0]], al: ['a', 1.0], p: ['sacola'], n: [k('Item_Plasticbag', 'SACOLA × ARMA', 'Decida antes do combate', A, .5)] }),
-  RU({ a: fica([11, 22.8], PI / 2, 's_attackbat', { mao: 'peca' }), z: [[12.2, 22.8], [12.2, 23.8], [12.4, 21.9]], c: [[-20, 34, 7], [14, 30, 6]], al: [[11.8, .7, 22.8]], n: [k('Item_DeadPerson_MaleZombie', 'PADRÃO APOCALIPSE', 'Um zumbi por golpe', R, .5)] }),
+  RU({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [11, 22.8], ry: LESTE }, { em: 1.7, clip: 's_attackbat', mistura: .15 }, { em: 3.6, clip: 's_attackbat', mistura: .2 }], { mao: 'peca' }), impactos: [[2.0, 12.0, 22.8, 1.6]],
+    z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [13, 22.8], para: [12, 22.8], anda: .6, ry: OESTE }, { em: 2.0, clip: 'z_staggerbackfall', raiz: true, mistura: .1 }] }, { linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [14.6, 24.4], para: [12.3, 23.7], anda: .42, ry: OESTE }] }, { linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [15.6, 21.2], para: [13, 21.9], anda: .42, ry: OESTE }] }], c: [[-20, 34, 7], [14, 30, 6]], al: [[11.8, .7, 22.8]], n: [k('Item_DeadPerson_MaleZombie', 'PADRÃO APOCALIPSE', 'Um zumbi por golpe', R, .5)] }),
   D({ c: [[10, 50, 1.7], [-18, 44, 1.35]], al: [[9.94, TMESA, 12.6]], p: ['peca', 'fita', 'cola'], n: [k('Item_Crowbar', 'O PÉ DE CABRA', 'Não aceita fita nem cola', A, .4)] }),
   D({ c: [[24, 48, 1.9], [0, 42, 1.5]], al: [[10.3, TMESA, 12.75]], p: ['machado', 'fita', 'cola', 'colam'], n: [k('Item_DuctTape', 'MACHADO DE BOMBEIRO', 'Aceita fitas e cola', Vd, .35)] }),
   // 4 — o caminho
@@ -182,7 +183,7 @@ const TOM = [
   RU({ a: fica([11, 22.6], PI / 2, 's_idle'), z: [[14.6, 22.6]], c: [[0, 20, 6], [24, 18, 4.8]], al: [[12.8, .9, 22.6]], n: [k('Item_DeadPerson_MaleZombie', 'PERTO, EM PÉ, ANDANDO', 'Menos de 5: chance triplica', R, .5)] }),
   RU({ a: anda([11, 22.6], [12.6, 23.4], 's_walksneak', .5), z: [[15.6, 22.2, 'z_idle', { ry: -PI / 2 }]], c: [[-30, 22, 4.6], [-6, 20, 3.8]], al: ['a', .7], n: [k('Item_BootsARmy', 'PERTO DELES', 'Ande agachado', Vd, .3)] }),
   RU({ a: anda([10, 22.6], [12.4, 22.6], 's_walksneak', .6, { mao: 'peca' }), z: [[14.4, 22.6, 'z_idle', { ry: PI / 2 }]], c: [[-6, 24, 6], [16, 20, 5]], al: [[13, .9, 22.6]], n: [k('Item_DeadPerson_MaleZombie', 'BEM ATRÁS', 'Não é visto', Vd, .2), k('Item_DeadPerson_MaleZombie', 'DE FRENTE', 'A chance dispara', R, .7)] }),
-  RU({ h: 12, a: fica([10, 22.6], .5, 's_idle'), z: [[16, 22.6]], c: [[40, 24, 7], [64, 20, 5.4]], al: [[11.5, .9, 22.6]], n: [k('Item_Flashlight', 'LUZ NO SEU QUADRADO', 'Mais claro, mais fácil de ver', A, .5)] }),
+  RU({ h: 12, a: fica([10, 22.6], .5, 's_idle'), z: [[12.6, 22.6]], c: [[40, 24, 7], [64, 20, 5.4]], al: [[11.5, .9, 22.6]], n: [k('Item_Flashlight', 'LUZ NO SEU QUADRADO', 'Mais claro, mais fácil de ver', A, .5)] }),
   RU({ h: 1, ceu: 'noite-lua', a: fica([10, 22.6], PI / 2, 's_idlesneakflashlight', { mao: 'lanterna' }), z: [[15, 22.6, 'z_idle', { ry: PI / 2 }]], c: [[30, 18, 5], [8, 16, 4]], al: ['a', .8], n: [k('Item_Flashlight', 'ESCURO TOTAL', 'Ele não vê, mas você precisa', A, .35)] }),
   D({ c: [[12, 48, 1.7], [-16, 42, 1.35]], al: [[10.15, TMESA, 12.65]], p: ['lanterna'], n: [k('Item_Flashlight', 'LANTERNA', '15 quadrados', B, .2), k('Item_Flashlight', 'LANTERNA REFORÇADA', '25 quadrados', Vd, .7)] }),
   D({ a: fica([10.5, 13.6], .4, 's_idle', { mao: 'lanterna' }), h: 21, ceu: 'noite-lua', c: [[30, 14, 3.4], [52, 12, 2.6]], al: ['a', 1.0], n: [k('Item_Flashlight', 'NA MOCHILA OU INVENTÁRIO', 'Apaga sozinha', R, .2), k('Item_Flashlight', 'NA MÃO', 'Fica acesa', Vd, .75)] }),
@@ -309,6 +310,11 @@ TOM.forEach(tm => { if (tm.a?.saque) tm.umPlano = true; });
 
 // luz de abandono: céu fechado nos capítulos de tensão (caminho, porta, luta), sol baixo e quente nos outros
 TOM.forEach((tm, i) => { if (!['rua', 'carros', 'portao', 'casaSuburbio'].includes(tm.l) || tm.ceu) return; if ([4, 6, 7].includes(CAPS[i])) tm.ceu = 'dia-nublado'; else tm.h = 16.6; });
+
+// portão de retenção: modal sobre o personagem (câmera mais aberta) e plano parado acima de 7 s (ganha o segundo ângulo)
+for (const k of [3, 70, 75, 76, 95, 98, 109, 125]) if (TOM[k]?.c) TOM[k].c = TOM[k].c.map(([a, e, d]) => [a, e, d * 1.3]);
+for (const k of [14, 42, 49, 65]) if (TOM[k]) TOM[k].umPlano = false;
+for (const k of [80, 81, 82]) if (TOM[k]) TOM[k].umPlano = true;   // de cara para a porta: o plano de rosto entraria nela
 
 // ---------- capítulos e mapa ----------
 const CAPITULOS = [['A SAÍDA', 'Item_Backpack'], ['A MOCHILA', 'Item_AliceBag'], ['O PESO', 'Item_Duffelbag'], ['A ARMA', 'Item_Crowbar'], ['O CAMINHO', 'Item_BootsARmy'],
