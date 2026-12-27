@@ -1,5 +1,7 @@
 # Manual Zomboid — Modelos do jogo (v4) e critérios de aceite (15/11/2026)
 
+> Histórico (vídeo 11). Critérios de aceite e roupa abaixo **não valem mais**: `regras-de-cena.md` e `portoes.md`.
+
 **Validade:** do **vídeo 11 em diante**. Os vídeos 01–10 ficam como estão.
 
 ## Regra do Jose (fidelidade visual)
