@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-26 · bruno (Claude) · guia de gravação da voz própria (`canal/voz/gravacao-bruno.md`): textos curtos de treino por emoção e pronúncia, para clonagem.
 - 2026-12-27 · klistro (Claude) · `revisar.py` mais barato: portões juntos na nuvem, exceção nova e texto do roteiro não refazem os portões demorados, `revisao.txt` só com erros (completo em `revisao_completa.txt`), regra de espera sem consulta. Por quê: rodada de ~28 min e 24% dos tokens do EP70 só esperando.
 - 2026-12-27 · bruno (Claude) · live: fica só o estilo HUD (saíram misto, manual e barricada, com artes e fontes deles); tamanhos e alinhamento revistos em 16:9 e 9:16 (montar o OBS de novo).
 - 2026-12-26 · bruno (Claude) · live: estilo HUD mais minimalista (`live/cena.css`): vidro escuro sem textura, rótulos pequenos, contadores num bloco só, nome da webcam dentro do quadro; mesmas informações. Tamanhos por importância (chat, contadores e webcam maiores) e layout 9:16 próprio, com o jogo na largura toda (montar o OBS de novo).
