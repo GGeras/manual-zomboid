@@ -20,7 +20,8 @@ function raiz(clip, f, escala) {
 }
 const giro = (a, b, q) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * q;
 
-export function linha(segs) {
+const FICA = /death|fall|flooron|sitground|_in$/;
+export function linha(segs, o = {}) {
   return (l, s, escala = 1.9) => {
     let x = 0, z = 0, ry = 0, ant = null;
     for (let i = 0; i < segs.length; i++) {
@@ -39,6 +40,10 @@ export function linha(segs) {
       const dur = g.mistura ?? .22, q = i ? sm(t / dur) : 1;
       if (atual) {
         const spec = [g.clip, f, !!g.loop];
+        // ninguém congela no último quadro (bote curvado, golpe parado): acabou o clipe, volta à guarda respirando; queda e morte ficam
+        const fim = !g.loop && !FICA.test(g.clip) && (t * FPS * (g.vel || 1) + (g.quadro || 0)) - (n(g.clip) - 1);
+        if (fim > 0) { const base = g.clip.startsWith('z_') ? 'z_idle' : o.guarda || 's_idle', w = sm(fim / FPS / .35);
+          return { x: px, z: pz, ry: i ? giro(ry, mira, q) : mira, spec: [base, (fim + i * 17) % (n(base) - 1), true, null, [g.clip, n(g.clip) - 1, false, 1 - w]], clip: base }; }
         if (ant && q < 1) spec.push(null, [ant.clip, quadro(ant, ant.ate + Math.max(0, t)), !!ant.loop, 1 - q]);
         return { x: px, z: pz, ry: i ? giro(ry, mira, q) : mira, spec, clip: g.clip };
       }
@@ -48,7 +53,7 @@ export function linha(segs) {
 }
 
 // ator coreografado, no formato de tomada do motor: a: coreo([...], { mao: 'peca' })
-export const coreo = (segs, o = {}) => { const f = linha(segs); return (l, s) => { const r = f(l, s); return { p: new THREE.Vector3(r.x, 0, r.z), ry: r.ry, clip: r.clip, direto: r.spec, mao: o.mao }; }; };
+export const coreo = (segs, o = {}) => { const f = linha(segs, { guarda: o.mao && 's_idlebat' }); return (l, s) => { const r = f(l, s); return { p: new THREE.Vector3(r.x, 0, r.z), ry: r.ry, clip: r.clip, direto: r.spec, mao: o.mao }; }; };
 
 // SANGUE e TRANCO DE CÂMERA no quadro do contato: impactos = [[segundo, i, j, altura]]
 export function criaImpactos(scene) {

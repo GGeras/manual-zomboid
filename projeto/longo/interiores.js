@@ -86,10 +86,10 @@ function poca(g, x, y, z, raio, rgb, a) {   // luz no chão: plano somado, sem c
   const m = new THREE.Mesh(new THREE.PlaneGeometry(raio * 2, raio * 2), new THREE.MeshBasicMaterial({ map: BRILHO.get(rgb), transparent: true, opacity: a, depthWrite: false, blending: THREE.AdditiveBlending })); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.userData.semLuz = true; g.add(m);
 }
 function sujeira(g, x0, z0, w, d, semente) {
-  const papel = cor('#cfc7ae', { side: THREE.DoubleSide }), mancha = new THREE.MeshLambertMaterial({ color: '#2b1d10', transparent: true, opacity: .34, depthWrite: false });
-  for (let i = 0; i < 40; i++) { const x = x0 + .3 + R(semente + i) * (w - .6), z = z0 + .5 + R(semente + i + .5) * (d - .8);
-    if (i < 14) { const m = new THREE.Mesh(new THREE.CircleGeometry(.12 + R(i + semente) * .35, 10), mancha); m.rotation.x = -Math.PI / 2; m.position.set(x, .024 + i * .0002, z); g.add(m); }
-    else { const m = new THREE.Mesh(new THREE.PlaneGeometry(.07 + R(i) * .12, .05 + R(i + 1) * .08), papel); m.rotation.set(-Math.PI / 2, 0, R(i + 2) * 6); m.position.set(x, .033, z); g.add(m); } }
+  const papel = cor('#8f866f', { side: THREE.DoubleSide }), mancha = new THREE.MeshLambertMaterial({ color: '#2b1d10', transparent: true, opacity: .16, depthWrite: false });
+  for (let i = 0; i < 20; i++) { const x = x0 + .3 + R(semente + i) * (w - .6), z = z0 + .5 + R(semente + i + .5) * (d - .8);
+    if (i < 9) { const m = new THREE.Mesh(new THREE.CircleGeometry(.12 + R(i + semente) * .35, 10), mancha); m.rotation.x = -Math.PI / 2; m.position.set(x, .024 + i * .0002, z); g.add(m); }
+    else { const m = new THREE.Mesh(new THREE.PlaneGeometry(.05 + R(i) * .08, .04 + R(i + 1) * .05), papel); m.rotation.set(-Math.PI / 2, 0, R(i + 2) * 6); m.position.set(x, .033, z); g.add(m); } }
 }
 // luz da janela do lado direito: facho inclinado no ar + mancha no chão
 function sol(g, x0, z0, w, d) { for (let z = z0 + 1; z < z0 + d; z += 3) { poca(g, x0 + w - 1.4, .045, z + .5, 1.3, 'rgba(255,226,170,', .26); } }

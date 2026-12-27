@@ -140,16 +140,16 @@ export async function video(R) {
   const PENDURADOS = new Set(), PV3 = new THREE.Vector3();
   function penduraMao(h, mao, ry) {
     for (const o of Object.values(mao)) { const q = o.userData.pendura; if (!q || !o.visible) continue;
-      h.pz.bones.Bip01_Prop1.getWorldPosition(PV3);
+      const lado = q.esq ? -1 : 1; (h.pz.bones[q.esq ? 'Bip01_Prop2' : 'Bip01_Prop1']).getWorldPosition(PV3);
       // para fora do corpo (lado direito dele) a metade da espessura, para não entrar na coxa
-      o.position.set(PV3.x - Math.cos(ry) * q.meio * .6, Math.max(0, PV3.y - q.alt + .04), PV3.z + Math.sin(ry) * q.meio * .6); o.rotation.y = ry + q.giro; }
+      o.position.set(PV3.x - Math.cos(ry) * q.meio * .6 * lado, Math.max(0, PV3.y - q.alt + .04), PV3.z + Math.sin(ry) * q.meio * .6 * lado); o.rotation.y = ry + q.giro; }
   }
   const monta = h => {
     const mao = {}, naMao = (k, obj) => { PZ.attach(h, 'Bip01_Prop1', obj); obj.visible = false; mao[k] = obj; return obj; };
     // pega = fração da altura do item que fica na mão (0 = pela base; .45 = pelo meio, ex.: garrafa)
     const naMaoItem = (k, n, lado, pega = 0) => { const g = item(n, lado), d = g.children[0]; const alt = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()).y; d.position.y -= pega * alt; const c = new THREE.Group(); c.add(g); g.scale.setScalar(1 / 1.94); return naMao(k, c); };
     // bolsa/galão: fica no MUNDO, em pé, com a alça na mão (penduraMao() por quadro); o lado comprido acompanha o passo
-    const pendura = (k, n, lado) => { const g = item(n, lado), cx = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()); g.userData.pendura = { alt: cx.y, giro: cx.x > cx.z ? Math.PI / 2 : 0, meio: Math.min(cx.x, cx.z) / 2 };
+    const pendura = (k, n, lado, esq = false) => { const g = item(n, lado), cx = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()); g.userData.pendura = { alt: cx.y, giro: cx.x > cx.z ? Math.PI / 2 : 0, meio: Math.min(cx.x, cx.z) / 2, esq };
       scene.add(g); g.visible = false; mao[k] = g; PENDURADOS.add(g); return g; };
     const vara = () => { const r = PZ.propMesh('fishingrod_modern'); r.position.set(.0655, -.0649, -.0605); r.quaternion.set(.2025, .1487, .525, .8132); naMao('vara', r); };   // encaixe medido no EP49
     if (R.maos) R.maos(h, { naMao, naMaoItem, pendura, vara, PZ });
