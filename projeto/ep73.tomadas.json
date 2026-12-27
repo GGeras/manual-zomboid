@@ -1,0 +1,2043 @@
+{
+ "_ajuda": "Gerado de roteiros/ep73-moodle-limiar.md por ferramentas/decupagem.py 73; o bloco ```tomada de cada ficha manda, a tabela completa o que ele não traz; à mão no json só o que o bloco não diz (o gerador não apaga). Lido pelo kit (tomada.js) e pelo ferramentas/conferir_roteiro.py (portão).",
+ "estacao": "outono",
+ "tomadas": [
+  {
+   "T": 0,
+   "titulo": "gancho · o golpe que não derruba",
+   "fala": "Esse ícone aceso corta seu golpe pela metade. E você continua batendo.",
+   "lugar": "cenario.acampamentoMata:fogueira",
+   "hora": [
+    22.3,
+    22.33
+   ],
+   "luz": "22 h 18; noite fechada de outono, cinza-escura; fogueira acesa é a luz principal",
+   "acoes": [
+    {
+     "acao": "animacao.s_attackbat01_hitb",
+     "alvo": "zumbi.05",
+     "de": 0.4
+    },
+    {
+     "acao": "animacao.s_attackbat02_hit",
+     "palavra": "continua",
+     "alvo": "zumbi.05"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "Base.BaseballBat",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "zumbi.05"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto, ele e o zumbi grandes, fogueira atrás (o enquadramento que a última tomada repete)"
+   },
+   "objetos": [
+    {
+     "id": "modelo.campfirematerials",
+     "onde": "19.6,20.6",
+     "estado": "acesa"
+    },
+    {
+     "id": "objeto.kettle_copper",
+     "onde": "18.9,20.2"
+    },
+    {
+     "id": "objeto.mug_metal",
+     "onde": "18.4,21.7"
+    },
+    {
+     "id": "movel.crafted_02_58",
+     "onde": "18,19"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "metade",
+     "numeros": [],
+     "nivel": "A"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "batSwing",
+     "causa": "taco na descida do 1º golpe"
+    },
+    {
+     "id": "zombiehit1",
+     "causa": "taco acerta o zumbi, que fica de pé"
+    },
+    {
+     "id": "batSwing",
+     "causa": "taco na descida do 2º golpe"
+    },
+    {
+     "id": "campfire",
+     "causa": "fogueira acesa no quadro"
+    }
+   ],
+   "entra_de": "inicio",
+   "fato": {
+    "ids": [
+     "combate-cansaco-dano",
+     "moodle-folego-limiar",
+     "moodle-icone"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "",
+    "motivo": "1º quadro: o golpe no meio, sem abertura"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "fogueira",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "ACENDE COM",
+    "palavra": "golpe",
+    "itens": [
+     {
+      "icone": "Status_DifficultyBreathing",
+      "rotulo": "FÔLEGO",
+      "valor": "75% OU MENOS",
+      "fato": "moodle-folego-limiar"
+     },
+     {
+      "icone": "Status_DifficultyBreathing",
+      "rotulo": "EXAUSTÃO EM",
+      "valor": "10% OU MENOS",
+      "fato": "moodle-folego-limiar"
+     }
+    ]
+   },
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "golpe",
+      "onde": "animacao",
+      "ve": "o taco acerta e o zumbi segue de pé"
+     },
+     {
+      "palavra": "metade",
+      "onde": "modal",
+      "ve": "INTEIRA → METADE"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 1,
+   "titulo": "fácil · o nome do ícone",
+   "fala": "Ele se chama Sem Fôlego. É um moodle: um aviso de como o personagem está.",
+   "lugar": "cenario.acampamentoMata:fogueira",
+   "hora": [
+    22.34,
+    22.37
+   ],
+   "luz": "22 h 20; noite fechada de outono, cinza-escura; fogueira acesa é a luz principal",
+   "acoes": [
+    {
+     "acao": "animacao.s_shove_bat",
+     "palavra": "chama",
+     "alvo": "zumbi.05"
+    },
+    {
+     "acao": "animacao.s_walkbwdaimbat",
+     "palavra": "moodle",
+     "alvo": "zumbi.05"
+    },
+    {
+     "acao": "animacao.s_idle_heavybreathing_bat",
+     "palavra": "personagem",
+     "alvo": "-"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "Base.BaseballBat",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "zumbi.05"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "médio, ele de frente, ícone ao lado do rosto"
+   },
+   "objetos": [
+    {
+     "id": "modelo.campfirematerials",
+     "onde": "19.6,20.6",
+     "estado": "acesa"
+    },
+    {
+     "id": "objeto.kettle_copper",
+     "onde": "18.9,20.2"
+    },
+    {
+     "id": "movel.crafted_02_58",
+     "onde": "18,19"
+    },
+    {
+     "id": "modelo.bucket",
+     "onde": "18.6,18.3"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Sem Fôlego",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "zombieimpact",
+     "causa": "empurrão no zumbi"
+    },
+    {
+     "id": "outofbreath",
+     "causa": "personagem puxa o ar"
+    },
+    {
+     "id": "campfire",
+     "causa": "fogueira acesa no quadro"
+    }
+   ],
+   "entra_de": "T0.fim",
+   "fato": {
+    "ids": [
+     "moodle-folego-limiar"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "ação contínua"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "fogueira",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "NÍVEIS SEGUINTES",
+    "palavra": "aviso",
+    "itens": [
+     {
+      "icone": "Status_DifficultyBreathing",
+      "rotulo": "ESFORÇO INTENSO",
+      "valor": "GOLPE ×0,2",
+      "fato": "combate-cansaco-dano"
+     },
+     {
+      "icone": "Status_DifficultyBreathing",
+      "rotulo": "EXAUSTÃO",
+      "valor": "GOLPE ×0,05",
+      "fato": "combate-cansaco-dano"
+     }
+    ]
+   },
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "termo",
+    "partes": [
+     {
+      "palavra": "Sem Fôlego",
+      "onde": "modal",
+      "ve": "o ícone do jogo com o nome"
+     },
+     {
+      "palavra": "personagem",
+      "onde": "animacao",
+      "ve": "ele puxa o ar curvado"
+     }
+    ]
+   },
+   "termos": [
+    {
+     "termo": "Sem Fôlego",
+     "explica": "um aviso de como o personagem está",
+     "mostra": "modal"
+    },
+    {
+     "termo": "moodle",
+     "explica": "um aviso de como o personagem está",
+     "mostra": "modal"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 2,
+   "titulo": "fácil · a fome tem um limite",
+   "fala": "A fome só vira ícone depois de um tempo sem comer. Ela tem quatro níveis.",
+   "lugar": "cenario.acampamentoMata:fogueira",
+   "hora": [
+    22.38,
+    22.41
+   ],
+   "luz": "22 h 23; noite fechada de outono, cinza-escura; fogueira acesa é a luz principal",
+   "acoes": [
+    {
+     "acao": "animacao.s_walkbat",
+     "palavra": "fome",
+     "alvo": "-"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "Base.BaseballBat",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "zumbi.traje_fisherman_m"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "segue",
+    "excecao": null,
+    "texto": "segue de lado, na altura do peito"
+   },
+   "objetos": [
+    {
+     "id": "modelo.bucket",
+     "onde": "18.6,18.3"
+    },
+    {
+     "id": "modelo.campfirematerials",
+     "onde": "19.6,20.6",
+     "estado": "acesa"
+    },
+    {
+     "id": "objeto.kettle_copper",
+     "onde": "18.9,20.2"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "ícone",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "quatro",
+     "numeros": [
+      "4"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "campfire",
+     "causa": "fogueira acesa no quadro"
+    }
+   ],
+   "entra_de": "T1.fim",
+   "fato": {
+    "ids": [
+     "moodle-fome-limiar"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "ação contínua"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "fogueira",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "DA FOME ZERO",
+    "palavra": "níveis",
+    "itens": [
+     {
+      "icone": "Status_Hunger",
+      "rotulo": "FOME LEVE",
+      "valor": "≈4,7 H",
+      "fato": "fome-tempo-moodle"
+     },
+     {
+      "icone": "Status_Thirst",
+      "rotulo": "SEDE LEVE",
+      "valor": "≈4,2 H",
+      "fato": "agua-tempo-moodle"
+     }
+    ]
+   },
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "ícone",
+      "onde": "modal",
+      "ve": "a barra chega à marca e o ícone acende"
+     },
+     {
+      "palavra": "quatro",
+      "onde": "modal",
+      "ve": "4 NÍVEIS"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 3,
+   "titulo": "médio · primeiro nível sai de graça",
+   "fala": "Fome Leve e Sede Leve são o primeiro nível. Nele, você carrega o mesmo peso. Coma e beba logo.",
+   "lugar": "cenario.acampamentoMata:mesa-abrigo",
+   "hora": [
+    22.42,
+    22.45
+   ],
+   "luz": "22 h 25; noite fechada de outono, cinza-escura; lampião aceso na mesa, a menos de 3 m",
+   "acoes": [
+    {
+     "acao": "Loot:low",
+     "palavra": "primeiro",
+     "alvo": "mesa@16,14",
+     "larga": {
+      "item": "Base.BaseballBat",
+      "mao": "R",
+      "onde": "encostado na mesa"
+     }
+    },
+    {
+     "acao": "Loot",
+     "palavra": "Fome Leve",
+     "alvo": "mesa@16,14",
+     "pega": {
+      "item": "Base.OpenBeans",
+      "mao": "R"
+     }
+    },
+    {
+     "acao": "Eat:can",
+     "palavra": "Sede Leve",
+     "alvo": "-"
+    },
+    {
+     "acao": "Drink",
+     "palavra": "beba",
+     "alvo": "-",
+     "pega": {
+      "item": "Base.WaterBottle",
+      "mao": "R"
+     },
+     "larga": {
+      "item": "Base.OpenBeans",
+      "mao": "R",
+      "onde": "mesa 16.1,14.7"
+     }
+    },
+    {
+     "acao": "Loot:low",
+     "palavra": "logo",
+     "alvo": "mesa@16,14",
+     "pega": {
+      "item": "Base.BaseballBat",
+      "mao": "R"
+     },
+     "larga": {
+      "item": "Base.WaterBottle",
+      "mao": "R",
+      "onde": "mesa 15.8,14.3"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "Base.BaseballBat",
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "médio de lado, mesa e lampião inteiros"
+   },
+   "objetos": [
+    {
+     "id": "movel.carpentry_01_61",
+     "onde": "16,14"
+    },
+    {
+     "id": "objeto.lantern_hurricane",
+     "onde": "mesa 16.4,14.4",
+     "estado": "aceso"
+    },
+    {
+     "id": "objeto.canopen",
+     "onde": "mesa 16.1,14.7"
+    },
+    {
+     "id": "objeto.waterbottle",
+     "onde": "mesa 15.8,14.3"
+    },
+    {
+     "id": "objeto.w_book",
+     "onde": "mesa 16.6,14.7"
+    },
+    {
+     "id": "movel.carpentry_01_40",
+     "onde": "16,15"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "mesmo peso",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "eating",
+     "causa": "personagem come da lata"
+    },
+    {
+     "id": "drinking",
+     "causa": "personagem bebe da garrafa"
+    },
+    {
+     "id": "zombierand3",
+     "causa": "zumbi longe na mata"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "moodle-nivel1-gratis"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "chegou ao abrigo"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "PARA SABER",
+    "palavra": "beba",
+    "itens": [
+     {
+      "icone": "Status_Thirst",
+      "rotulo": "ÁGUA LIMPA NO INVENTÁRIO",
+      "valor": "BEBE SOZINHO",
+      "fato": "peso-agua-auto"
+     },
+     {
+      "icone": "Status_Hunger",
+      "rotulo": "COM SACIADO",
+      "valor": "FOME NÃO SOBE",
+      "fato": "fome-tempo-moodle"
+     }
+    ]
+   },
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "Fome Leve",
+      "onde": "animacao",
+      "ve": "ele come a lata"
+     },
+     {
+      "palavra": "mesmo peso",
+      "onde": "modal",
+      "ve": "CARGA IGUAL"
+     }
+    ]
+   },
+   "termos": [
+    {
+     "termo": "Fome Leve",
+     "explica": "são o primeiro nível",
+     "mostra": "modal"
+    },
+    {
+     "termo": "Sede Leve",
+     "explica": "são o primeiro nível",
+     "mostra": "modal"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 4,
+   "titulo": "médio · segundo nível pesa na carga",
+   "fala": "Só que no segundo nível de fome ou sede, você carrega menos peso.",
+   "lugar": "cenario.acampamentoMata:tronco",
+   "hora": [
+    22.46,
+    22.49
+   ],
+   "luz": "22 h 28; noite fechada de outono, cinza-escura; fogueira acesa é a luz principal",
+   "acoes": [
+    {
+     "acao": "Loot:low",
+     "palavra": "segundo",
+     "alvo": "tronco@21,22",
+     "larga": {
+      "item": "Base.BaseballBat",
+      "mao": "R",
+      "onde": "encostado no tronco 21,22"
+     }
+    },
+    {
+     "acao": "Loot:low",
+     "palavra": "carrega",
+     "alvo": "tronco@21,22",
+     "pega": {
+      "item": "Base.TwigsBundle",
+      "mao": "R"
+     }
+    },
+    {
+     "acao": "Loot:low",
+     "palavra": "menos",
+     "alvo": "tronco@21,22",
+     "larga": {
+      "item": "Base.TwigsBundle",
+      "mao": "R",
+      "onde": "no chão 21.4,22.2"
+     }
+    },
+    {
+     "acao": "Loot:low",
+     "palavra": "peso",
+     "alvo": "tronco@21,22",
+     "pega": {
+      "item": "Base.BaseballBat",
+      "mao": "R"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "Base.BaseballBat",
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "alto",
+    "excecao": null,
+    "texto": "três quartos do alto, fogueira no centro"
+   },
+   "objetos": [
+    {
+     "id": "movel.crafted_02_58",
+     "onde": "21,22"
+    },
+    {
+     "id": "objeto.baseballbat",
+     "onde": "encostado no tronco 21,22"
+    },
+    {
+     "id": "objeto.twigsbundle",
+     "onde": "21.4,22.2"
+    },
+    {
+     "id": "modelo.campfirematerials",
+     "onde": "19.6,20.6",
+     "estado": "acesa"
+    },
+    {
+     "id": "objeto.cookingpot",
+     "onde": "20.4,21.1"
+    },
+    {
+     "id": "objeto.matchbox",
+     "onde": "20.9,22.6"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "peso",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "campfire",
+     "causa": "fogueira acesa no quadro"
+    },
+    {
+     "id": "zombierand2",
+     "causa": "dois zumbis saem da mata"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "carga-moodle"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "volta do abrigo para o fogo"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "fogueira",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "CAPACIDADE",
+    "palavra": "carrega",
+    "itens": [
+     {
+      "icone": "Status_HeavyLoad",
+      "rotulo": "NÍVEL 2",
+      "valor": "−1",
+      "fato": "carga-moodle"
+     },
+     {
+      "icone": "Status_HeavyLoad",
+      "rotulo": "NÍVEL 3",
+      "valor": "−2",
+      "fato": "carga-moodle"
+     }
+    ]
+   },
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "segundo",
+      "onde": "modal",
+      "ve": "os ícones no segundo nível"
+     },
+     {
+      "palavra": "peso",
+      "onde": "modal",
+      "ve": "CARGA ↓"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 5,
+   "titulo": "extra · sono e fôlego pesam na hora",
+   "fala": "Mas fôlego e sono enfraquecem o golpe já no primeiro nível. O do sono é Sonolência.",
+   "lugar": "cenario.acampamentoMata:fogueira",
+   "hora": [
+    22.5,
+    22.54
+   ],
+   "luz": "22 h 30; noite fechada de outono, cinza-escura; fogueira acesa é a luz principal",
+   "acoes": [
+    {
+     "acao": "animacao.s_idle_heavybreathing_bat",
+     "palavra": "fôlego",
+     "alvo": "-"
+    },
+    {
+     "acao": "animacao.s_attackbat03_hit",
+     "palavra": "golpe",
+     "alvo": "zumbi.traje_hobbo_f"
+    },
+    {
+     "acao": "animacao.s_walkbwdaimbat",
+     "palavra": "nível",
+     "alvo": "zumbi.traje_hobbo_f"
+    },
+    {
+     "acao": "animacao.s_yawn",
+     "palavra": "Sonolência",
+     "alvo": "camera"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "Base.BaseballBat",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "zumbi.traje_hobbo_f",
+    "zumbi.traje_woodcut_m"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "médio de frente, rosto legível no bocejo"
+   },
+   "objetos": [
+    {
+     "id": "modelo.campfirematerials",
+     "onde": "19.6,20.6",
+     "estado": "acesa"
+    },
+    {
+     "id": "objeto.kettle_copper",
+     "onde": "18.9,20.2"
+    },
+    {
+     "id": "movel.crafted_02_58",
+     "onde": "18,19"
+    },
+    {
+     "id": "objeto.mug_metal",
+     "onde": "18.4,21.7"
+    },
+    {
+     "id": "modelo.bucket",
+     "onde": "18.6,18.3"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Sonolência",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "outofbreath",
+     "causa": "personagem puxa o ar"
+    },
+    {
+     "id": "batSwing",
+     "causa": "taco na descida do golpe"
+    },
+    {
+     "id": "zombiehit2",
+     "causa": "taco acerta a andarilha, que fica de pé"
+    },
+    {
+     "id": "campfire",
+     "causa": "fogueira acesa no quadro"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "combate-cansaco-dano",
+     "moodle-sono-limiar"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "os dois que vinham chegaram ao fogo"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "fogueira",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "TAMBÉM CONTA",
+    "palavra": "enfraquecem",
+    "itens": [
+     {
+      "icone": "Mood_Sleepy",
+      "rotulo": "SONO E FÔLEGO",
+      "valor": "PIORAM O TIRO",
+      "fato": "combate-tiro-moodles"
+     },
+     {
+      "icone": "Mood_Sleepy",
+      "rotulo": "SENTADO, SONO SOBE",
+      "valor": "÷1,5",
+      "fato": "sono-sobe-acordado"
+     }
+    ]
+   },
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "termo",
+    "partes": [
+     {
+      "palavra": "fôlego",
+      "onde": "animacao",
+      "ve": "ele puxa o ar e o golpe não derruba"
+     },
+     {
+      "palavra": "Sonolência",
+      "onde": "animacao",
+      "ve": "ele boceja"
+     }
+    ]
+   },
+   "termos": [
+    {
+     "termo": "Sonolência",
+     "explica": "O do sono é Sonolência",
+     "mostra": "modal"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 6,
+   "titulo": "extra · virada · sobra um quarto",
+   "fala": "Cada um dos dois corta o golpe corpo a corpo pela metade. Juntos, sobra só um quarto.",
+   "lugar": "cenario.acampamentoMata:fogueira",
+   "hora": [
+    22.55,
+    22.58
+   ],
+   "luz": "22 h 33; noite fechada de outono, cinza-escura; fogueira acesa é a luz principal",
+   "acoes": [
+    {
+     "acao": "animacao.s_attackbat01_hitb",
+     "palavra": "golpe",
+     "alvo": "zumbi.traje_ranger_f",
+     "de": 0.4
+    },
+    {
+     "acao": "animacao.s_attackbat02_hit",
+     "palavra": "metade",
+     "alvo": "zumbi.traje_ranger_f"
+    },
+    {
+     "acao": "animacao.s_shove_bat",
+     "palavra": "Juntos",
+     "alvo": "zumbi.traje_ranger_f"
+    },
+    {
+     "acao": "animacao.s_attackfloorbat",
+     "palavra": "quarto",
+     "alvo": "zumbi.traje_ranger_f"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "Base.BaseballBat",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "zumbi.traje_ranger_f"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "segue",
+    "excecao": null,
+    "texto": "segue de lado, entre os dois"
+   },
+   "objetos": [
+    {
+     "id": "modelo.campfirematerials",
+     "onde": "19.6,20.6",
+     "estado": "acesa"
+    },
+    {
+     "id": "movel.crafted_02_58",
+     "onde": "18,19"
+    },
+    {
+     "id": "modelo.bucket",
+     "onde": "18.6,18.3"
+    },
+    {
+     "id": "objeto.mug_metal",
+     "onde": "18.4,21.7"
+    },
+    {
+     "id": "objeto.kettle_copper",
+     "onde": "18.9,20.2"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "quarto",
+     "numeros": [],
+     "nivel": "A"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "zombierand3",
+     "causa": "a zumbi avança"
+    },
+    {
+     "id": "batSwing",
+     "causa": "taco no 1º golpe"
+    },
+    {
+     "id": "zombiehit1",
+     "causa": "1º golpe, ela fica de pé"
+    },
+    {
+     "id": "batSwing",
+     "causa": "taco no 2º golpe"
+    },
+    {
+     "id": "zombiehit2",
+     "causa": "2º golpe, ela cambaleia"
+    },
+    {
+     "id": "zombieimpact",
+     "causa": "empurrão derruba"
+    },
+    {
+     "id": "batSwing",
+     "causa": "taco na descida no chão"
+    },
+    {
+     "id": "zombiehit3",
+     "causa": "golpe no chão"
+    }
+   ],
+   "entra_de": "T5.fim",
+   "fato": {
+    "ids": [
+     "combate-cansaco-dano"
+    ]
+   },
+   "derivados": [
+    {
+     "numero": "1/4",
+     "motivo": "0,5 × 0,5 = 0,25 (Sem Fôlego × Sonolência)"
+    }
+   ],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "ação contínua"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "fogueira",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "PIOR AINDA",
+    "palavra": "Juntos",
+    "itens": [
+     {
+      "icone": "Mood_Sleepy",
+      "rotulo": "NÍVEL 2 + NÍVEL 2",
+      "valor": "GOLPE ×0,04",
+      "fato": "combate-cansaco-dano"
+     },
+     {
+      "icone": "Status_DifficultyBreathing",
+      "rotulo": "ESFORÇO EXCESSIVO",
+      "valor": "GOLPE ×0,1",
+      "fato": "combate-cansaco-dano"
+     }
+    ]
+   },
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "golpe",
+      "onde": "animacao",
+      "ve": "o taco acerta e a zumbi segue de pé"
+     },
+     {
+      "palavra": "quarto",
+      "onde": "modal",
+      "ve": "a barra cai para UM QUARTO"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 7,
+   "titulo": "convite · o próximo da série",
+   "fala": "Segue o Manual: no próximo, o que decide entre arranhão e mordida.",
+   "lugar": "cenario.acampamentoMata:fogueira",
+   "hora": [
+    22.59,
+    22.62
+   ],
+   "luz": "22 h 35; noite fechada de outono, cinza-escura; fogueira acesa é a luz principal",
+   "acoes": [
+    {
+     "acao": "MedicalCheck",
+     "palavra": "arranhão",
+     "alvo": "-"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "Base.BaseballBat",
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "alto",
+    "excecao": null,
+    "texto": "do alto, ele entre os corpos e o fogo"
+   },
+   "objetos": [
+    {
+     "id": "modelo.campfirematerials",
+     "onde": "19.6,20.6",
+     "estado": "acesa"
+    },
+    {
+     "id": "objeto.kettle_copper",
+     "onde": "18.9,20.2"
+    },
+    {
+     "id": "movel.crafted_02_58",
+     "onde": "18,19"
+    },
+    {
+     "id": "objeto.mug_metal",
+     "onde": "18.4,21.7"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "próximo",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "outofbreath",
+     "causa": "personagem puxa o ar depois da luta"
+    },
+    {
+     "id": "campfire",
+     "causa": "fogueira acesa no quadro"
+    }
+   ],
+   "entra_de": "T6.fim",
+   "fato": {
+    "ids": []
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "ação contínua"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "fogueira",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "EMPURRÃO",
+    "palavra": "Segue",
+    "itens": [
+     {
+      "icone": "Status_DifficultyBreathing",
+      "rotulo": "CHANCE DE DERRUBAR",
+      "valor": "−5 POR NÍVEL DE FÔLEGO",
+      "fato": "combate-empurrao-derrubar"
+     },
+     {
+      "icone": "",
+      "rotulo": "TECLA",
+      "valor": "ESPAÇO",
+      "fato": "combate-empurrao"
+     }
+    ]
+   },
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "mordida",
+      "onde": "modal",
+      "ve": "ANTES QUE SEJA TARDE: arranhão ou mordida?"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 8,
+   "titulo": "solução · o sono",
+   "fala": "Agora, como resolver. O sono só sai dormindo. Uma cama confortável dá o melhor resultado.",
+   "lugar": "cenario.acampamentoMata:cama-abrigo",
+   "hora": [
+    22.63,
+    22.66
+   ],
+   "luz": "22 h 38; noite fechada de outono, cinza-escura; lampião aceso na mesa, a menos de 3 m",
+   "acoes": [
+    {
+     "acao": "animacao.s_walkbat",
+     "palavra": "resolver",
+     "alvo": "cama@13,16"
+    },
+    {
+     "acao": "animacao.s_yawn",
+     "palavra": "sono",
+     "alvo": "camera"
+    },
+    {
+     "acao": "animacao.s_satchairin",
+     "palavra": "cama",
+     "alvo": "cama@13,16"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "Base.BaseballBat",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "animal.raccoon"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "segue",
+    "excecao": null,
+    "texto": "segue de lado e termina com a cama inteira"
+   },
+   "objetos": [
+    {
+     "id": "movel.furniture_bedding_01_57",
+     "onde": "13,16"
+    },
+    {
+     "id": "movel.carpentry_01_61",
+     "onde": "16,14"
+    },
+    {
+     "id": "objeto.lantern_hurricane",
+     "onde": "mesa 16.4,14.4",
+     "estado": "aceso"
+    },
+    {
+     "id": "objeto.w_book",
+     "onde": "mesa 16.6,14.7"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "dormindo",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "sono-descanso"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "a luta acabou; foi até o abrigo"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "ANTES DE DEITAR",
+    "palavra": "cama",
+    "itens": [
+     {
+      "icone": "Mood_Sleepy",
+      "rotulo": "ZUMBI PERTO",
+      "valor": "NÃO DEIXA DORMIR",
+      "fato": "sono-bloqueio"
+     },
+     {
+      "icone": "Mood_Sleepy",
+      "rotulo": "DORMINDO, JOGANDO SOZINHO",
+      "valor": "VIDA 10×",
+      "fato": "sono-cura"
+     }
+    ]
+   },
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "dormindo",
+      "onde": "modal",
+      "ve": "SÓ DORMINDO"
+     },
+     {
+      "palavra": "cama",
+      "onde": "cena",
+      "ve": "a cama de campanha do abrigo",
+      "id": "movel.furniture_bedding_01_57"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 9,
+   "titulo": "solução · o fôlego",
+   "fala": "Para o fôlego, pare de lutar. Em pé, ele volta devagar. Sentado no chão ou num banco, volta cinco vezes mais rápido.",
+   "lugar": "cenario.acampamentoMata:tronco",
+   "hora": [
+    22.67,
+    22.71
+   ],
+   "luz": "22 h 40; noite fechada de outono, cinza-escura; fogueira acesa é a luz principal",
+   "acoes": [
+    {
+     "acao": "animacao.s_walkbat",
+     "palavra": "fôlego",
+     "alvo": "tronco@21,22"
+    },
+    {
+     "acao": "Loot:low",
+     "palavra": "pare",
+     "alvo": "tronco@21,22",
+     "larga": {
+      "item": "Base.BaseballBat",
+      "mao": "R",
+      "onde": "encostado no tronco 21,22"
+     }
+    },
+    {
+     "acao": "animacao.s_breath",
+     "palavra": "pé",
+     "alvo": "-"
+    },
+    {
+     "acao": "animacao.s_sitground_in",
+     "palavra": "Sentado",
+     "alvo": "-"
+    },
+    {
+     "acao": "animacao.s_sitground_warmhands",
+     "palavra": "cinco",
+     "alvo": "fogueira@19.6,20.6"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "Base.BaseballBat",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "animal.raccoon"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "médio de lado, baixo, corpo inteiro sentando"
+   },
+   "objetos": [
+    {
+     "id": "movel.crafted_02_58",
+     "onde": "21,22"
+    },
+    {
+     "id": "objeto.baseballbat",
+     "onde": "encostado no tronco 21,22"
+    },
+    {
+     "id": "objeto.twigsbundle",
+     "onde": "21.4,22.2"
+    },
+    {
+     "id": "modelo.campfirematerials",
+     "onde": "19.6,20.6",
+     "estado": "acesa"
+    },
+    {
+     "id": "objeto.cookingpot",
+     "onde": "20.4,21.1"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "cinco",
+     "numeros": [
+      "5"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "outofbreath",
+     "causa": "personagem em pé puxa o ar"
+    },
+    {
+     "id": "sigh",
+     "causa": "personagem senta e solta o ar"
+    },
+    {
+     "id": "campfire",
+     "causa": "fogueira acesa no quadro"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "folego-sentado"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "voltou do abrigo para o fogo"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "fogueira",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "ATENÇÃO AO SONO",
+    "palavra": "devagar",
+    "itens": [
+     {
+      "icone": "Mood_Sleepy",
+      "rotulo": "COM SONO",
+      "valor": "FÔLEGO VOLTA MENOS",
+      "fato": "folego-sentado"
+     },
+     {
+      "icone": "Status_HeavyLoad",
+      "rotulo": "SOBRECARGA ALTA",
+      "valor": "SENTAR INTERROMPE O DANO",
+      "fato": "carga-dano"
+     }
+    ]
+   },
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "antes-depois",
+    "partes": [
+     {
+      "palavra": "pé",
+      "onde": "animacao",
+      "ve": "ele puxa o ar em pé"
+     },
+     {
+      "palavra": "cinco",
+      "onde": "modal",
+      "ve": "SENTADO: 5×"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 10,
+   "titulo": "fecho · a regra",
+   "fala": "Resumindo: coma e beba no primeiro ícone. Sem fôlego, descanse. Com sono, durma antes do golpe.",
+   "lugar": "cenario.acampamentoMata:tronco",
+   "hora": [
+    22.72,
+    22.75
+   ],
+   "luz": "22 h 43; noite fechada de outono, cinza-escura; fogueira acesa é a luz principal",
+   "acoes": [
+    {
+     "acao": "animacao.s_sitground_rubhands",
+     "palavra": "Resumindo",
+     "alvo": "fogueira@19.6,20.6"
+    },
+    {
+     "acao": "animacao.s_sitground_out",
+     "palavra": "descanse",
+     "alvo": "-"
+    },
+    {
+     "acao": "Loot:low",
+     "palavra": "golpe",
+     "alvo": "tronco@21,22",
+     "pega": {
+      "item": "Base.BaseballBat",
+      "mao": "R"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "segue",
+    "excecao": null,
+    "texto": "segue: sentado, levanta e anda até o ponto da T0"
+   },
+   "objetos": [
+    {
+     "id": "movel.crafted_02_58",
+     "onde": "21,22"
+    },
+    {
+     "id": "objeto.baseballbat",
+     "onde": "encostado no tronco 21,22"
+    },
+    {
+     "id": "modelo.campfirematerials",
+     "onde": "19.6,20.6",
+     "estado": "acesa"
+    },
+    {
+     "id": "objeto.cookingpot",
+     "onde": "20.4,21.1"
+    },
+    {
+     "id": "objeto.twigsbundle",
+     "onde": "21.4,22.2"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "descanse",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "campfire",
+     "causa": "fogueira acesa no quadro"
+    }
+   ],
+   "entra_de": "T9.fim",
+   "fato": {
+    "ids": []
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "ação contínua"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "fogueira",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "CRÍTICO",
+    "palavra": "descanse",
+    "itens": [
+     {
+      "icone": "Status_DifficultyBreathing",
+      "rotulo": "SEM FÔLEGO",
+      "valor": "−5 DE CHANCE",
+      "fato": "combate-critico-chance"
+     },
+     {
+      "icone": "Status_HeavyLoad",
+      "rotulo": "CARGA PESADA",
+      "valor": "−5 DE CHANCE",
+      "fato": "combate-critico-chance"
+     }
+    ]
+   },
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "recap",
+    "partes": [
+     {
+      "palavra": "ícone",
+      "onde": "modal",
+      "ve": "COMA E BEBA"
+     },
+     {
+      "palavra": "descanse",
+      "onde": "animacao",
+      "ve": "ele descansa junto ao fogo e só então levanta"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 11,
+   "titulo": "fecho · volta ao 1º quadro",
+   "fala": "E na sua última luta, qual ícone estava aceso?",
+   "lugar": "cenario.acampamentoMata:fogueira",
+   "hora": [
+    22.76,
+    22.79
+   ],
+   "luz": "22 h 46; noite fechada de outono, cinza-escura; fogueira acesa é a luz principal",
+   "acoes": [
+    {
+     "acao": "animacao.s_walkbwdaimbat",
+     "palavra": "luta",
+     "alvo": "zumbi.05"
+    },
+    {
+     "acao": "animacao.s_attackbat01_hitb",
+     "palavra": "aceso",
+     "alvo": "zumbi.05",
+     "de": 0.4
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "Base.BaseballBat",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "zumbi.05"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto, o mesmo enquadramento da T0"
+   },
+   "objetos": [
+    {
+     "id": "modelo.campfirematerials",
+     "onde": "19.6,20.6",
+     "estado": "acesa"
+    },
+    {
+     "id": "objeto.kettle_copper",
+     "onde": "18.9,20.2"
+    },
+    {
+     "id": "objeto.mug_metal",
+     "onde": "18.4,21.7"
+    },
+    {
+     "id": "movel.crafted_02_58",
+     "onde": "18,19"
+    }
+   ],
+   "modais": [],
+   "sem_modal": "sem modal: pergunta, tela como no quadro 0",
+   "sons": [
+    {
+     "id": "zombierand2",
+     "causa": "o zumbi volta a se aproximar"
+    },
+    {
+     "id": "batSwing",
+     "causa": "taco armando o golpe da T0"
+    },
+    {
+     "id": "campfire",
+     "causa": "fogueira acesa no quadro"
+    }
+   ],
+   "entra_de": "T10.fim",
+   "fato": {
+    "ids": []
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "ação contínua"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "fogueira",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "OUTRO QUE CORTA",
+    "palavra": "ícone",
+    "itens": [
+     {
+      "icone": "Mood_Panicked",
+      "rotulo": "PÂNICO NÍVEL 2",
+      "valor": "−0,2 NO GOLPE",
+      "fato": "combate-panico-dano"
+     },
+     {
+      "icone": "Mood_Stressed",
+      "rotulo": "ESTRESSE NÍVEL 2",
+      "valor": "−0,2 NO GOLPE",
+      "fato": "combate-panico-dano"
+     }
+    ]
+   },
+   "primeiro_plano": null,
+   "exemplo": "nenhum: pergunta final; a imagem volta ao 1º quadro",
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sem_modal",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  }
+ ]
+}
