@@ -355,6 +355,13 @@ GRUPOS.append(dict(nome="SEM FIM", cor="#7FE0A8", fundo=("#04140c", "#0f3b25"), 
          els=[("ic", "Item_Egg", 190, -8, "tl", None), ("ic", "Item_Chicken_Chick", 160, 10, "tr", None),
               ("chip", "21 DIAS PERDIDOS", 72, 6, "br", None)]),
 ]))
+# EP70–72: RENDE MAIS (proposta 27/12, aguarda ok). Motivo: sulcos de horta na linha-base, mais fortes da direita (EP70) para a esquerda
+GRUPOS.append(dict(nome="RENDE MAIS", cor="#F2A65A", fundo=("#130a03", "#3a2410"), eps=[
+    # EP70 Horta de julho: direita. Gancho = 1ª fala (agr-mes-batata, agr-batata-mes-ruim); chip = a virada (agr-mes-rabanete)
+    dict(ep="70", l1="BATATA EM JULHO", l2="MORRE EM AGOSTO", slot=2, ordem=0, area=(30, 600, 1050, 1235), res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_Potato", 160, -8, "tl", None), ("ic", "Item_Radish", 160, 10, "tr", None),
+              ("chip", "PLANTE RABANETE", 72, 6, "br", None)]),
+]))
 GRUPOS.append(dict(nome="TEASER", cor="#FF8A2A", fundo=("#0d0603", "#2e1407"), marca="DIÁRIO", eps=[
     # Teaser "Diário de sobrevivente" (10/12): capa avulsa, fora dos grupos de 3; no lugar do EP vai NOVO / 3D (anuncia os vídeos em 3D)
     dict(ep="diario", num="3D", rotulo="NOVO", l1="DIA 34", l2="AINDA ESCREVO", slot=0, ordem=0, res=[(30, 1370, 1050, 1530)],
@@ -648,6 +655,11 @@ def motivo(nome, cor):
         for k in range(36):
             x = W3 - 60 - k * (W3 - 120) / 35; o = .7 if k < 12 else .36 if k < 24 else .18
             P.append(f'<ellipse cx="{x:.0f}" cy="1292" rx="56" ry="{30 if k % 2 else 40}" fill="none" stroke="{cor}" stroke-width="8" opacity="{o:.2f}"/>')
+    elif nome == "RENDE MAIS":     # sulcos da horta: três linhas tracejadas na linha-base e brotos, mais fortes da direita (EP70) para a esquerda
+        for y, o in ((1245, .2), (1291, .32), (1337, .5)): L(0, y, W3, y, 6, o, 'stroke-dasharray="54 26"')
+        for k in range(30):
+            x = W3 - 70 - k * (W3 - 140) / 29; o = .75 if k < 10 else .38 if k < 20 else .2; h = 64 if k % 2 else 46
+            L(x, 1337, x, 1337 - h, 7, o); L(x, 1337 - h, x - 24, 1337 - h - 20, 7, o); L(x, 1337 - h, x + 24, 1337 - h - 20, 7, o)
     elif nome == "PRAZO":          # relógio: marcas de hora na linha-base, acendendo da direita (EP55) para a esquerda
         L(0, 1337, W3, 1337, 5, .45)
         for k in range(73):

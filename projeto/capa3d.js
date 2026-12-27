@@ -5,6 +5,7 @@ import './capas/roupa65.js';   // e a do EP65
 import './capas/roupa66.js';   // e a do EP66
 import './capas/roupa68.js';   // e a do EP68
 import './capas/roupa69.js';   // e a do EP69
+import './capas/roupa70.js';   // e a do EP70
 import { THREE, PZ, scene, cam, setCam, frame, draw, pose, S, Z, light, puff, sparks, burst, hitFx, waves, gen, dust, strike, swoosh, flashAt, prop, box, U } from './engine.js';
 import { cena } from './tiles.js';
 import { fire, potAt, pot, FIRE as FIRE_, inHand, rain } from './sets.js';
@@ -64,6 +65,17 @@ const FRIDGE = prop(new THREE.Group());
 const CAN = prop(PZ.itemModel('gascan')); scene.add(CAN);
 const CAPA43_RY = +(new URLSearchParams(location.search).get('ry') ?? 3.0);
 const SC = {
+  // 70 Batata de julho (B42.22): roupa de horta do vídeo (capas/roupa70.js), mostrando o Pacote de Sementes de Batata do jogo
+  '70': async () => { const [x, z] = A(0, 0), N = (k, v) => +(q.get(k) ?? v); await PZ.addClips('s_idleeating1hand'); window.__JOGO = true;
+    await PZ.addModelos((await import('./assets/pz/itens/Gardening.js')).default); const { umaLuz, sombras } = await import('./cenarios.js');
+    const ESC = PZ.fatorJogo(), k = 1.47 / 1.78 * ESC, W = THREE.Vector3, caixa = o => { o.updateMatrixWorld(true); return new THREE.Box3().setFromObject(o, true); };
+    pose(S, { x, z, ry: N('ry', .55), clip: ['s_idleeating1hand', N('fr', 150), true] }); S.g.scale.setScalar(ESC); S.bat.visible = false; S.hammer.visible = false; if (S.pz.meshes.pack) S.pz.meshes.pack.visible = false; if (S.shadow) S.shadow.visible = false; PZ.apoiar(S, 0); PZ.sync(S);
+    // pacote em pé entre os dedos: gira o item, nunca o punho
+    const me = PZ.propMesh('potatoseedbag_ground'), g = new THREE.Group(); g.add(me); me.visible = true; scene.add(g); { const s = caixa(g).getSize(new W()); me.scale.multiplyScalar(.26 * k * N('cm', 1.3) / Math.max(s.x, s.y, s.z)); }
+    S.g.updateMatrixWorld(true); const B = S.pz.bones, m = new W(), d = ['Bip01_L_Finger0', 'Bip01_L_Finger1'].filter(n => B[n]); d.forEach(n => m.add(B[n].getWorldPosition(new W()))); if (d.length) m.divideScalar(d.length); else B.Bip01_L_Hand.getWorldPosition(m);
+    g.rotation.set(N('gx', 0), N('gy', .8), N('gz', 0)); g.position.add(m.sub(caixa(g).getCenter(new W()))).add(new W(N('mx', 0), N('my', .05), N('mz', 0)));
+    umaLuz(S.g); sombras(S.g); umaLuz(g); sombras(g);
+    fit([S, g], N('fill', .95)); },
   // 69 Ovo que não vira pintinho (B42.22): roupa do vídeo (capas/roupa69.js), o Ovo do jogo erguido na palma e o Pintinho do jogo no chão ao lado
   '69': async () => { const [x, z] = A(0, 0), N = (k, v) => +(q.get(k) ?? v); await PZ.addClips('s_idleeating1hand'); window.__JOGO = true;
     await PZ.addModelos((await import('./assets/pz/itens/Food.js')).default); const { umaLuz, sombras } = await import('./cenarios.js');

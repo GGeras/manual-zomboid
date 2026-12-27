@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-27 · klistro (Claude) · EP70: final 1080×1920 (71 s, voz ElevenLabs), capa v5 (grupo RENDE MAIS) e release em rascunho `ep70-final`; 3 tempos de palavra acertados pela voz no `ep70.cfg.js`. Por quê: pedido do Klistro.
 - 2026-12-27 · klistro (Claude) · EP70: áudios da voz real no repo (`n70*.mp3`) e render final. Por quê: pedido do Klistro.
 - 2026-12-27 · klistro (Claude) · EP70: voz real do ElevenLabs (58 s; vídeo 68 s; `audio/n70.tempos.txt`, original em `audio/n70_elevenlabs_original.mp3`), tomadas ajustadas aos tempos, roteiro aprovado.
 - 2026-12-27 · klistro (Claude) · EP70: cenários mais variados e takes com propósito (casa, milharal, bancada com composteiras, canteiros de tomate e repolho), gancho mantido. Por quê: ritmo e retenção.

@@ -2,7 +2,7 @@
 ep: 70
 tema: A batata de julho morre em agosto (o mês errado mata a horta)
 responsavel: bruno
-status: aprovado
+status: final
 nicho: Horta e plantio
 build: B42.22
 fatos: [agr-inicio-julho, agr-mes-batata, agr-batata-mes-ruim, agr-menu-sem-aviso, agr-fora-do-mes, agr-mes-ruim-mata, agr-mes-rabanete, cou-bezerro, bat-meses, agr-pacotes-epoca, agr-mes-ruim-excecao, agr-mes-tomate, agr-mes-repolho-cenoura, agr-mes-couve-alface, agr-condenada-dobro, agr-melhor-mes-saude, agr-sem-nov-dez, agr-inverno, agr-risco-sorteio, sem-inteiro, sem-uma, sem-nao-estraga, sem-estagio, sem-apodrece]
