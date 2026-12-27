@@ -9,7 +9,7 @@ MODELO DE VOZ — ELEVENLABS
 
 CONFIGURAÇÃO
   Voz: Jhony Tygas - Natural Mature | Modelo: Eleven v4 | Velocidade 1.00 | Estabilidade 45 | Similaridade 75
-  Gerar 2 versões de cada texto e enviar as duas.
+  Gerar 1 versão de cada texto. Fala ruim: regerar só ela, perguntando antes (Klistro, 27/12).
 
 TAGS DE EMOÇÃO (entre colchetes, antes da frase)
   [sério] [confiante] [sussurrando] [tenso] [misterioso] [calmo] [animado] [enojado] [urgente] [pausa curta]
