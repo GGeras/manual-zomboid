@@ -1,5 +1,7 @@
 # Passagem do EP33 (04/12/2026)
 
+**Histórico.** Não é regra nem pendência; o volume em vigor está em `canal/padrao-audio.md`.
+
 Sessão encerrada pelo Jose. **Os ajustes de volume ficam com o Claude do Bruno.**
 
 ## Feito (já na `main`)

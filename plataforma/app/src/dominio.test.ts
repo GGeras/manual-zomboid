@@ -8,16 +8,15 @@ const ep = (slug: string, numero: number | null, status: Episodio['status'], ser
 })
 
 describe('proximasPostagens', () => {
-  it('segunda antes das 18h: hoje, quarta e sexta', () => {
-    const r = proximasPostagens(new Date(2026, 10, 23, 10, 0), 3) // seg 23/11/2026
-    expect(r.map((d) => [d.getDate(), d.getHours()])).toEqual([[23, 18], [25, 18], [27, 18]])
+  const marcas = (r: Date[]) => r.map((d) => [d.getDate(), d.getHours(), d.getMinutes()])
+  it('de manhã: 12h e 18h30 de hoje, depois amanhã', () => {
+    expect(marcas(proximasPostagens(new Date(2026, 10, 23, 10, 0), 3))).toEqual([[23, 12, 0], [23, 18, 30], [24, 12, 0]])
   })
-  it('segunda depois das 18h: pula para quarta', () => {
-    const r = proximasPostagens(new Date(2026, 10, 23, 19, 0), 2)
-    expect(r.map((d) => d.getDate())).toEqual([25, 27])
+  it('entre os dois horários: começa às 18h30', () => {
+    expect(marcas(proximasPostagens(new Date(2026, 10, 23, 13, 0), 1))).toEqual([[23, 18, 30]])
   })
-  it('sábado: próxima segunda', () => {
-    expect(proximasPostagens(new Date(2026, 10, 28, 9, 0), 1)[0].getDate()).toBe(30)
+  it('de noite: amanhã, inclusive fim de semana', () => {
+    expect(marcas(proximasPostagens(new Date(2026, 10, 27, 19, 0), 2))).toEqual([[28, 12, 0], [28, 18, 30]])
   })
 })
 
