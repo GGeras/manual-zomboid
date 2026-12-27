@@ -54,7 +54,8 @@
 //   PAN RÁPIDO (C8)             > 0,35 da largura por segundo; arranque/freada em < 10 quadros
 //   GANCHO LONGE (C5, EP ≥ 67)  sem abertura: no 1º segundo a câmera não abre do alto (altura ≤ 1,15 × a mediana do vídeo)
 //   ABERTURA SEM PLANO ABERTO (C5) nos 1,5 s após OFF, altura < 1,5 × a mediana do vídeo
-//   FECHO SEM SUBIR (G6)        nos últimos 30 quadros a altura não chega a 1,5 × a do meio da última tomada
+//   FECHO SEM SUBIR (G6, EP ≤ 66) nos últimos 30 quadros a altura não chega a 1,5 × a do meio da última tomada
+//   FECHO SEM LOOP (G6, EP ≥ 67) o último quadro não volta ao enquadramento do 1º (alvo < 2 m, altura ±25%, ângulo ±20°)
 //   PLANO REPETIDO (D3)         o mesmo plano (alvo < 2 m, altura ±25%, ângulo ±20°; em 15%, 50% ou 85% do trecho, câmera parada) em mais de 2 planos
 //   ROSTO ESCONDIDO (C7, P14)   eixo do rosto (3D, zero = inclinação do eixo no idle) · direção da câmera < 0,2 por > 1 s em gesto, emote ou
 //                               parado, > 2 s em ação (pegar, pescar) na tomada (cabeça baixa: só o cabelo)
@@ -778,13 +779,16 @@ else {
   runs(pn).forEach((a, T) => a.forEach(x => add(R[x.i0].t, R[x.i1].t, `PAN RÁPIDO: T${T} câmera a ${f2(Math.max(...x.v))} da largura por segundo (máx 0,35)`, +T)));
   runs(ac).forEach((a, T) => { const v = a.flatMap(x => x.v);
     add(R[a[0].i0].t, R[a[a.length - 1].i1].t, `PAN RÁPIDO: T${T} arranque/freada de até ${f2(Math.max(...v) * 30)} da largura/s²${a.length > 1 ? `, ${a.length} vezes` : ''} (aceleração e frenagem em ≥ 10 quadros)`, +T); }); }
-// ABERTURA SEM PLANO ABERTO (C5) e FECHO SEM SUBIR (G6)
+// ABERTURA SEM PLANO ABERTO (C5) e o fecho (G6): EP ≥ 67 em loop, antes subindo
 { const off = r.falas.length ? r.falas[0] + 3 : 0, vh = R.map(q => q.cam.vh), m = med(vh), ab = R.map((q, i) => i).filter(i => R[i].k >= off && R[i].k < off + 45);
   if (ab.length && !r.semAbertura) { const mn = Math.min(...ab.map(i => vh[i])); if (mn < 1.5 * m) add(R[ab[0]].t, R[ab[ab.length - 1]].t, `ABERTURA SEM PLANO ABERTO: nos 1,5 s após OFF a altura cai a ${f2(mn / m)} × a mediana do vídeo (mín 1,5×: abre do alto, fecha na ação)`, Tcam(ab[0])); }
   if (r.semAbertura) { const g = R.map((q, i) => i).filter(i => R[i].k < 30); const mx = g.length ? Math.max(...g.map(i => vh[i])) : 0;
     if (mx > 1.15 * m) add(R[g[0]].t, R[g[g.length - 1]].t, `GANCHO LONGE: no 1º segundo a câmera está a ${f2(mx / m)} × a altura mediana do vídeo (máx 1,15×: o problema perto e grande já no 1º quadro)`, 0); }
   const uT = r.falas.length - 1, iu = R.map((q, i) => i).filter(i => Tde(R[i].k) === uT);
-  if (uT >= 0 && iu.length > 30) { const hm = vh[iu[iu.length >> 1]], fim = iu.slice(-30), mx = Math.max(...fim.map(i => vh[i]));
+  if (r.semAbertura && uT >= 0 && iu.length) {   // 27/12, Klistro: o vídeo recomeça sem emenda
+    const a = R[0].cam, k = iu[iu.length - 1], b = R[k].cam, dist = Math.hypot(a.tg[0] - b.tg[0], a.tg[2] - b.tg[2]), alt = b.vh / a.vh, an = ang3(a.d, b.d);
+    if (dist >= 2 || Math.abs(alt - 1) > .25 || an > 20) add(R[k].t, R[k].t, `FECHO SEM LOOP: T${uT} termina com alvo a ${f2(dist)} m, altura ${f2(alt)} × e ângulo ${Math.round(an)}° do 1º quadro (máx 2 m, ±25%, 20°: o último plano volta ao enquadramento do começo)`, uT); }
+  else if (!r.semAbertura && uT >= 0 && iu.length > 30) { const hm = vh[iu[iu.length >> 1]], fim = iu.slice(-30), mx = Math.max(...fim.map(i => vh[i]));
     if (mx < 1.5 * hm) add(R[fim[0]].t, R[fim[fim.length - 1]].t, `FECHO SEM SUBIR: T${uT} nos últimos 30 quadros a câmera chega a ${f2(mx / hm)} × a altura do meio da tomada (mín 1,5×: o último plano sobe e segura)`, uT); } }
 // PLANO REPETIDO (D3), CORTE SEM MUDANÇA (G2), PLANO CURTO (G3), EIXO CRUZADO (G1)
 { const meio = planos.map(pl => R[(pl.i0 + pl.i1) >> 1].cam), Ts = planos.map(pl => [...new Set(R.slice(pl.i0, pl.i1 + 1).map(q => Tde(q.k)))]);

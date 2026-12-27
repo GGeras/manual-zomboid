@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 - 2026-12-26 · bruno (Claude) · live: estilo HUD mais minimalista (`live/cena.css`): vidro escuro sem textura, rótulos pequenos, contadores num bloco só, nome da webcam dentro do quadro; mesmas informações. Tamanhos por importância (chat, contadores e webcam maiores) e layout 9:16 próprio, com o jogo na largura toda (montar o OBS de novo).
+- 2026-12-27 · klistro (Claude) · EP ≥ 67: o vídeo termina em loop (volta ao 1º quadro), sem câmera subindo nem aceno: G6, roteiro, `FECHO SEM LOOP` no `saltos.mjs`.
 - 2026-12-27 · klistro (Claude) · revisão das regras: ids P30/P31 repetidos (viraram P40/P41), ritmo máximo 3,2 em todos os docs, `notas` no modelo de roteiro (faltava; o portão exigia), zoom e textura no revisor de câmera e textos antigos (Instagram principal, roupa fixa, abertura, critérios velhos) corrigidos ou marcados como histórico.
 - 2026-12-27 · klistro (Claude) · `decupagem.py` roda todos os portões do roteiro que não precisam de cena (`conferir_roteiro.py` em modo cedo); `TABELA × DECUPAGEM` deixa de acusar `objeto.x` × `Base.X` e clipe de zumbi.
 - 2026-12-26 · klistro (Claude) · EP72: roteiro "Bolsa dentro da mochila" com 14 tomadas, decupagem e 2 fatos novos (moc-dentro, moc-exemplo-dentro), conferidos no jar B42.23. Sem montagem, voz nem render; conferir_roteiro.py roda quando houver o cfg
