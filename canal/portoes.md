@@ -18,7 +18,7 @@ Por que mudou: a regra em prosa não segurou o erro (bicho sob a modal 18×, cab
 ## 2. Fluxo do episódio
 1. **Roteiro + decupagem** (`canal/roteiro.md`) → **`revisor-roteiro`** + `conferir_roteiro.py` sem ERRO → `tomadas: aprovadas DD/MM (revisor)` → `decupagem.py NN`. Sem parada para ok humano.
 2. **Montar só com o kit** (`projeto/tomada.js`). Falta algo no kit: entra no kit.
-3. **Portões:** `revisar.py NN` até **APROVADA**. Relatório em `out/Video NN - Nome/revisao.txt`.
+3. **Portões:** `revisar.py NN` até **APROVADA**. Relatório curto (erros e contagem) em `out/Video NN - Nome/revisao.txt`; tudo, com os avisos e os motivos, em `revisao_completa.txt`.
 4. **Revisores** (1ª prévia e antes do final; em ajuste, só as tomadas que mudaram), em paralelo, sobre a folha `python ../ferramentas/regressao.py NN folha`: **1º, meio e último quadro** de cada tomada + o **par de corte** (último de Tn | 1º de Tn+1).
    - `revisor-camera-luz-cenario` (Rc), `revisor-personagem-objetos` (Rp), `revisor-fala-e-tela` (Rf), `revisor-continuidade` (Rn).
    - Achado = ajuste, feito sem perguntar, pelo ciclo da seção 3.
@@ -173,6 +173,9 @@ Ajustar uma tomada não refaz a voz, a revisão nem o vídeo inteiro. Vale para 
 - **Voz provisória:** falas, pausas e pronúncia iguais = usa o mp3 que já existe (`PZ_VOZ_REFAZER=1` força).
 - **Placa de vídeo** (Bruno, 22/12): o `revisar.py` liga a placa sozinho; `PZ_GPU=0` força o processador. Em PC com duas placas, os portões abrem o Chrome com `--force_high_performance_gpu` (dedicada); sem ele o Windows escolhe a integrada. Portão chamado avulso (`node pipeline/...`) precisa de `PZ_GPU=1` e `PZ_CHROME` antes. Placa parada com render lento = o gargalo é o processador (medida dos portões e outros renders no mesmo PC), não a placa (EP62).
 - **Revisão** (`revisar.py` + `revisao_parcial.py`): portão sem mudança = resultado guardado (aprovado ou reprovado); mudou até 60% do vídeo = mede só essas tomadas e as emendas com as vizinhas; achado que compara tomadas entre si, ficha, portão, tempos ou imagens novas = mede tudo.
+- **Exceção nova** (27/12): entra em `aceitos` e roda o `revisar.py`; quadro, tela, luz e vivo aproveitam a medida guardada. Texto do roteiro que não muda o `tomadas.json` também não refaz portão (o `luz` olha o cabeçalho).
+- **Juntos na nuvem** (27/12): sem placa e com 4 núcleos ou mais, 3 portões de cada vez (`PZ_JOBS`); com placa, em fila.
+- **Esperar sem gastar token** (Klistro, 27/12): rodar em segundo plano e esperar com uma chamada só, `tail --pid=$(pgrep -f "revisar.py NN" | head -1) -f /dev/null` (até 10 min por chamada); nada de `sleep`, `cat` do log ou `ps` no meio. No fim, ler o `revisao.txt`; o completo só por `grep` do que precisar.
 - **Revisão completa** (tudo de novo, com o teste 0,8): só à mão, `PZ_REVISAR_COMPLETA=1`. O `final.bat` não liga mais (Bruno, 22/12, regra 0): cobra todos os portões, mas reaproveita o resultado das tomadas iguais.
 - **Fora do quadro não conta** (22/12): malha que a câmera não vê e cuja sombra não alcança o quadro sai do número, e grupo vazio também. Medido no EP61: mexer no cone da T5 mudava 100% dos quadros; agora 53%, e nos demais a imagem é igual pixel a pixel.
 - **Render** (`render_par.py`, prévia e final): pedaços de até 2 s guardados em `projeto/out/.pedacos`, cortados em cada tomada (26/12); só os que mudaram são desenhados. Até 6 quadros guardados são desenhados de novo e comparados; um diferente = render completo. `PZ_RENDER_TUDO=1` força.

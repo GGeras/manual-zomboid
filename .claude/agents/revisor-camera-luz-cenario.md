@@ -10,7 +10,7 @@ Português, curto, em tabela.
 ## Entrada (o chamador passa; se faltar, gere)
 - `NN` = número do episódio. Trabalhe na pasta `projeto/`.
 - Folha: `out/Video NN - <nome>/regressao/folha.jpg`, com **1º, meio e último quadro** de cada tomada e o par de corte. Se faltar: `python ../ferramentas/regressao.py NN folha`. Quadro grande: `regressao/atual/T<n>_<p>.png`.
-- `out/Video NN - <nome>/revisao.txt`: os portões. ERRO já reprovou o build; os AVISOS de câmera, luz, camadas e cenário são seus para julgar.
+- `out/Video NN - <nome>/revisao_completa.txt`: os portões. ERRO já reprovou o build; os AVISOS de câmera, luz, camadas e cenário são seus para julgar.
 - Decupagem: `roteiros/epNN-*.md` (fichas `T<n>`, cabeçalho `luz:` e `estacao:`) e `epNN.tomadas.json` (`quem`, `bicho_acao`, `hora`, `camera`).
 - **Regras:** só as linhas abaixo de `canal/regras-de-cena.md`. O número da linha manda.
 - **Não leia** `epNN.js`, `epNN.cfg.js` nem o código: julgue o que aparece no quadro.

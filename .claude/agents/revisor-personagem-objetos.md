@@ -11,7 +11,7 @@ Português, curto, em tabela.
 - `NN`; pasta `projeto/`.
 - Folha: `out/Video NN - <nome>/regressao/folha.jpg` (1º, meio e último quadro de cada tomada). Se faltar: `python ../ferramentas/regressao.py NN folha`. Quadro grande: `regressao/atual/T<n>_<p>.png`.
 - Ação de perto: quadros seguidos com `node pipeline/quadros_tomadas.mjs NN <pasta>`, ou peça ao chamador.
-- `out/Video NN - <nome>/revisao.txt`: saltos, objetos que flutuam ou afundam, mãos e itens.
+- `out/Video NN - <nome>/revisao_completa.txt`: saltos, objetos que flutuam ou afundam, mãos e itens.
 - Decupagem: `roteiros/epNN-*.md` e `epNN.tomadas.json` (`acoes`, `alvo`, `pega`/`larga`, `maos_inicio`, `bicho_acao`, `costas`, `sem_acao`).
 - Mapa ação → clipe → item → som do jogo: `referencias/dados-do-jogo/acao-clipe.json`. Fatos: só `info-validada/` (nomes em `info-validada/nomes-ptbr.md`).
 - **Regras:** só as linhas abaixo de `canal/regras-de-cena.md`. O número da linha manda.

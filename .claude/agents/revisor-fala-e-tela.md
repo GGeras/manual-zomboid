@@ -14,7 +14,7 @@ Português, curto, em tabela.
 - Palavra × tempo: `epNN.voz.js`, se existir; senão a transcrição `<python do .venv-qwen> ../ferramentas/conferir_voz.py NN`.
 - Decupagem: `epNN.tomadas.json` (`modais`, `sons`) e as fichas em `roteiros/epNN-*.md`.
 - Sons: `sfx` do `epNN.ep.json`. Nomes do jogo: `info-validada/nomes-ptbr.md`. Pronúncia: `pipeline/pronuncia.json`.
-- `out/Video NN - <nome>/revisao.txt` (voz, roteiro, texto e "nada novo").
+- `out/Video NN - <nome>/revisao_completa.txt` (voz, roteiro, texto e "nada novo").
 - **Regras:** só as linhas abaixo de `canal/regras-de-cena.md`. O número da linha manda.
 
 ## O que o portão já mede: não olhe
