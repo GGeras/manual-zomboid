@@ -350,6 +350,10 @@ GRUPOS.append(dict(nome="SEM FIM", cor="#7FE0A8", fundo=("#04140c", "#0f3b25"), 
     dict(ep="68", l1="A CONSERVA", l2="NASCE PODRE", slot=1, ordem=1, area=(30, 600, 1050, 1235), res=[(30, 1370, 1050, 1530)],
          els=[("ic", "Item_TomatoRotten", 160, -8, "tl", None), ("ic", "Item_JarLid", 160, 10, "tr", None),
               ("chip", "TOMATE VELHO", 76, 6, "br", None)]),
+    # EP69 Ovo e galo: esquerda. Capa do roteiro (a geladeira); chip = o que se perde (anim-galinha-cria: choco de 21 dias)
+    dict(ep="69", l1="NA GELADEIRA,", l2="NÃO NASCE PINTINHO", slot=0, ordem=2, area=(30, 600, 1050, 1235), res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_Egg", 190, -8, "tl", None), ("ic", "Item_Chicken_Chick", 160, 10, "tr", None),
+              ("chip", "21 DIAS PERDIDOS", 72, 6, "br", None)]),
 ]))
 GRUPOS.append(dict(nome="TEASER", cor="#FF8A2A", fundo=("#0d0603", "#2e1407"), marca="DIÁRIO", eps=[
     # Teaser "Diário de sobrevivente" (10/12): capa avulsa, fora dos grupos de 3; no lugar do EP vai NOVO / 3D (anuncia os vídeos em 3D)
