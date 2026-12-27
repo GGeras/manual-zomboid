@@ -6,7 +6,7 @@ _(convertido de `00 Referencias/01 Logo/identidade-visual.txt`)_
 IDENTIDADE VISUAL — MANUAL ZOMBOID
 
 LOGOS
-  logo-emblema-1x1.png ...... abertura do vídeo (entra no fim do susto) e artes quadradas
+  logo-emblema-1x1.png ...... abertura (só até o EP66) e artes quadradas
   logo-horizontal-3x1.png ... cartão final do vídeo, base das capas, banner do canal
   logo-icone-1x1.png ........ foto de perfil, canto superior esquerdo do vídeo (132 px) e topo das capas
   Nunca usar o logo oficial do Project Zomboid.

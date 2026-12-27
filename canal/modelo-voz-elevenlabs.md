@@ -21,10 +21,9 @@ PADRÃO POR TRECHO
   Gancho ........ [sério]  + reticências antes da virada
   Promessa ...... [confiante]
   Itens ......... alternar: [tenso] para perigo, [calmo]/[confiante] para solução, [sussurrando] para furtividade, [urgente] para "faça agora"
-  CTA ........... [confiante] Segue o canal. [pausa curta] + frase final
+  Convite ....... [confiante] "Segue o Manual:" + o próximo (roteiro.md §3b)
 
 EXEMPLO
   [sério] No Project Zomboid... [pausa curta] comida também mata.
-  [confiante] Cinco regras pra não passar fome nem ficar doente.
-  [animado] Dois: geladeira ligada faz a comida durar o DOBRO.
+    [animado] Dois: geladeira ligada faz a comida durar o DOBRO.
 ```
