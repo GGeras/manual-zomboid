@@ -11,7 +11,7 @@ Um estilo só, o HUD: jogo em tela cheia com janelas escuras e enxutas. São sei
 5. **OBS** › Docas › Docas de navegador personalizadas: nome `Live`, URL `file:///C:/caminho/do/repo/live/painel.html`. As duas luzes ficam verdes.
 6. No painel: **Montar 1920×1080**. Cria a coleção de cenas "Manual Zomboid" (as suas outras coleções não são tocadas).
 7. Na fonte **Câmera**, escolha a webcam. Na fonte **Jogo**, se a imagem não aparecer com o jogo aberto, escolha a janela do Project Zomboid.
-8. OBS › Configurações: conta da Twitch em Transmissão; microfone em Áudio (depois monte de novo, para entrar o filtro); em Saída, ligue o Buffer de replay (60 s) e use 6000 kbps.
+8. OBS › Configurações: conta da Twitch em Transmissão; microfone em Áudio (depois monte de novo, para entrar o filtro); em Saída, ligue o Buffer de replay (60 s) e use 2500 kbps (o **Montar** já deixa o vídeo em 720p30).
 9. Confira com os botões **Testar alertas** e digitando `!dica` no chat.
 
 Montar de novo é seguro: mantém webcam e jogo escolhidos e refaz só posição, moldura e filtros que faltam. Atualizou os arquivos? Monte de novo.

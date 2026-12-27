@@ -6,7 +6,7 @@ window.montaObs = async (obs, { vertical, base, diz }) => {
   const col = await P('GetSceneCollectionList');
   if (!col.sceneCollections.includes(COL)) await P('CreateSceneCollection', { sceneCollectionName: COL }); else if (col.currentSceneCollectionName !== COL) await P('SetCurrentSceneCollection', { sceneCollectionName: COL });
   for (let i = 0; i < 40; i++) { const c = await P('GetSceneCollectionList').catch(() => ({})); if (c.currentSceneCollectionName === COL && await P('GetSceneList').catch(() => 0)) break; await new Promise(r => setTimeout(r, 250)); }
-  await VAI('SetVideoSettings', { baseWidth: W, baseHeight: H, outputWidth: W, outputHeight: H, fpsNumerator: 60, fpsDenominator: 1 });
+  await VAI('SetVideoSettings', { baseWidth: W, baseHeight: H, outputWidth: W * 2 / 3, outputHeight: H * 2 / 3, fpsNumerator: 30, fpsDenominator: 1 });   // sai em 720p30: é o que o upload de ~3,8 Mbps aguenta
 
   const tipos = (await P('GetInputKindList', { unversioned: false })).inputKinds, acha = (...n) => n.map(x => tipos.find(t => t === x || t.replace(/_v\d+$/, '') === x)).find(Boolean);
   const T = { web: acha('browser_source'), jogo: acha(...(win ? ['game_capture', 'monitor_capture'] : ['xcomposite_input', 'xshm_input', 'screen_capture'])), cam: acha(...(win ? ['dshow_input'] : ['v4l2_input', 'av_capture_input'])), musica: acha('ffmpeg_source') };
