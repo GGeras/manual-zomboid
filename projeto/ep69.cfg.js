@@ -42,7 +42,7 @@ window.EP = {
     { i: 8, a: 'TIRAR', b: 'NÃO RESOLVE', col: 'red', size: 100 },
     { i: 9, a: 'SEPARE', b: 'OS OVOS', col: 'green', size: 104 },
     { i: 10, a: 'NASCEU O', b: 'PINTINHO', col: 'green', size: 104 },
-    { i: 11, a: 'GALO PERTO', b: 'OVO FORA', col: 'green', size: 100 },
+    { i: 11, a: 'GALO NA ZONA', b: 'OVO FORA', col: 'green', size: 100 },
     { i: 12, a: 'QUANTOS VOCÊ', b: 'JÁ GELOU?', col: 'yellow', size: 96 },
   ],
   extras(H) {
@@ -71,9 +71,9 @@ window.EP = {
     nota(12, 'OVO DE PERU', [['Item_Egg_Turkey', 'CHOCA EM', '28 DIAS', B], ['Item_Egg_Turkey', 'PERUS CRUZAM', 'ABRIL E MAIO', A]], na(12, 'pintinhos'));
 
     b(0, { n: OV, titulo: 'ESSE OVO', cor: R, at: na(0, 'ovo') }, [{ cel: [{ n: OV, lab: 'OVO', at: na(0, 'ovo') }, { s: '✗', cor: R, at: na(0, 'nunca') }, { n: PI, lab: 'PINTINHO', at: na(0, 'vai') }], max: 340 }]);
-    b(1, { n: OV, titulo: 'QUAL OVO CHOCA', cor: A, at: na(1, 'sem galo') }, [{ lados: [{ certo: false, n: GA, lab: 'SEM GALO', val: 'DE COMER', at: na(1, 'sem galo') }, { certo: true, n: GL, lab: 'FERTILIZADO', val: 'PINTINHO', at: na(1, 'fertilizado') }] }]);
+    b(1, { n: OV, titulo: 'QUAL OVO CHOCA', cor: A, at: na(1, 'sem galo') }, [{ cel: [{ n: OV, lab: 'SEM GALO', val: 'DE COMER', cor: A, at: na(1, 'sem galo') }, { n: PI, lab: 'FERTILIZADO', val: 'PINTINHO', cor: V, at: na(1, 'fertilizado') }], max: 340 }]);
     b(2, { n: ZN, titulo: 'ZONA DE CRIAÇÃO', cor: A, at: na(2, 'Zona de Criação') }, [{ cel: [{ n: GL, lab: 'GALO + GALINHA', val: 'MESMA ZONA', cor: V, at: na(2, 'Zona de Criação') }], max: 360 }, { frase: 'ÍCONE ZONEAMENTO → ADICIONAR ZONA', cor: B, fs: 30, at: na(2, 'marca') }]);
-    b(3, { n: GL, titulo: '1 CRUZAMENTO', cor: V, at: na(3, 'cruzamento') }, [{ conta: [{ n: OV, lab: 'VALE', de: 0, ate: 14, un: 'DIAS', cor: V, fr: 22, at: na(3, 'catorze') }] }, { frase: 'BOTADO ANTES: COMUM', cor: R, at: na(3, 'fertilizado') }]);
+    b(3, { n: GL, titulo: '1 CRUZAMENTO', cor: V, at: na(3, 'cruzamento') }, [{ conta: [{ n: OV, lab: 'VALE', de: 0, ate: 14, un: 'DIAS', cor: V, fr: 22, at: na(3, 'catorze') }] }, { frase: 'BOTADO ANTES: COMUM', cor: R, at: na(3, 'botado') }]);
     b(4, { n: OV, titulo: 'COMO CONFERIR', cor: A, at: na(4, 'sexto dia') }, [{ cel: [{ n: OV, lab: 'DO 6º DIA', val: 'EM DIANTE', cor: A, at: na(4, 'sexto dia') }], max: 360 }, { frase: 'DESCRIÇÃO: FERTILIZADO', cor: V, at: na(4, 'em diante') }]);
     b(5, { n: OV, titulo: 'ONDE CHOCA', cor: V, at: na(5, 'ninho') }, [{ cel: [{ n: OV, lab: 'NINHO', val: '✓', cor: V, at: na(5, 'ninho') }, { n: OV, lab: 'CHÃO', val: '✓', cor: V, at: na(5, 'chão') }, { n: OV, lab: 'COM VOCÊ', val: '✓', cor: V, at: na(5, 'com você') - 9 }], max: 300 }]);
     b(6, { n: GD, titulo: 'GELADEIRA LIGADA', cor: R, at: na(6, 'geladeira') }, [{ muda: [{ n: OV, lab: 'OVO', val: 'FERTILIZADO', at: na(6, 'geladeira') }, { n: OV, lab: 'OVO', val: 'SEM FERTILIZAÇÃO', cor: R, at: na(6, 'fertilização') }] }, { frase: 'POUCOS MINUTOS DE JOGO', cor: R, at: na(6, 'fertilização') + 8 }]);

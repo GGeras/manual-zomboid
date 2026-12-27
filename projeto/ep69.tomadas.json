@@ -429,6 +429,12 @@
     {
      "id": "objeto.doll",
      "onde": "sobre o fardo, 43,4; 26,4"
+    },
+    {
+     "id": "objeto.chicken_feather"
+    },
+    {
+     "id": "objeto.haytuft"
     }
    ],
    "modais": [
@@ -639,6 +645,9 @@
     },
     {
      "id": "objeto.galinheiro"
+    },
+    {
+     "id": "objeto.chicken_feather"
     }
    ],
    "modais": [
@@ -1007,6 +1016,12 @@
     },
     {
      "id": "objeto.porteira_ferro"
+    },
+    {
+     "id": "objeto.chicken_feather"
+    },
+    {
+     "id": "objeto.haytuft"
     }
    ],
    "modais": [
@@ -2129,6 +2144,12 @@
     },
     {
      "id": "objeto.porteira_ferro"
+    },
+    {
+     "id": "objeto.chicken_feather"
+    },
+    {
+     "id": "objeto.haytuft"
     }
    ],
    "modais": [
@@ -2305,6 +2326,9 @@
     },
     {
      "id": "objeto.porteira_ferro"
+    },
+    {
+     "id": "objeto.haytuft"
     }
    ],
    "modais": [],
