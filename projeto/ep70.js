@@ -15,7 +15,7 @@ prepara('s_idle', 's_walk', 's_lootmid', 's_lootlow', 's_emoteno', 's_emotethumb
 // ---------- lugar ----------
 const catalogo = Object.fromEntries((await ler('./catalogo/catalogo.json')).itens.map(i => [i.id, i]));
 const CENA = await ler('./assets/sandbox/horta.cena.json');
-delete CENA.clima; delete CENA.camera; CENA.encaixe = true;
+delete CENA.clima; CENA.objetos = CENA.objetos.filter(o => !['l11', 'l12', 'l13', 'l14', 'l15'].includes(o.uid)); delete CENA.camera; CENA.encaixe = true;
 // saem os bichos (entram pelo kit) e o que a ficha tira: forcado, cesto, maçãs, corniso e as árvores grandes de perto
 CENA.objetos = CENA.objetos.filter(o => !/^(animal|personagem|zumbi)\./.test(o.item) && !['l167', 'l168', 'l204', 'l205', 'l209', 'l210', 'l233', 'l221', 'l86', 'fencing_01_120', 'l124', 'l125', 'l126', 'l127'].includes(o.uid) && o.z !== 31);
 CENA.objetos.forEach(o => { if (o.uid === 'l166') Object.assign(o, { x: 26.2, z: 23 }); });   // enxada fora do caminho dele
@@ -94,7 +94,7 @@ const naMesa = uid => { const p = encosta('s_lootmid', EM(uid), { ry: 0, mao: 'R
 for (const k of ['pbat', 'pcouve', 'couro']) { ITENS[k].position.z = P(0, TAMPO + .12).z; ITENS[k].updateMatrixWorld(true); }
 window.__BM = BM;
 const M1 = naMesa('pbat'), M7 = naMesa('couro'), M11 = naMesa('pcouve'), MES = M1;
-const RAB = P(22.2, 24.1), BAT2 = P(19, 26.1), BAT3 = encosta('s_lootlow', P(21, 26.85, .32), { ry: .5, mao: 'R' }).p;
+const RAB = P(22.2, 24.1), BAT2 = P(19, 26.1), BAT3 = encosta('s_lootlow', P(24, 26.85, .32), { ry: .5, mao: 'R' }).p;
 const GANCHO = [4.7 / ESC, 3.8 / ESC];   // 27/12: quadro 0 de perto; fecha no estalo em que a fileira morre
 const PERTO = FE * 1.1, MEIO = FE * 1.45, ABERTO = FE * 1.9, ALTO = FE * 2.4;
 
@@ -104,77 +104,79 @@ const TOMADAS = [
     seq(lf, f, BAT, FRENTE * .5, [PARADO, [Math.max(2, q - 6), 's_emoteno', { vel: 1.1, mis: 10 }], [Math.max(q + 30, na(0, 'jogo') - 6), 's_emotethumbsdown', { vel: 1, mis: 16 }]]);
     maos({ R: 'potatoseedbag_ground' });
     camera(c, meio(BAT, P(21, 27), .35).add(new THREE.Vector3(.07, 0, -.07)), lerp(GANCHO[0], GANCHO[1], sm((lf - q + 10) / 20))); },
-  // T1: pega o pacote de batata na mesa
-  (lf, f, len, c) => { hora(16.1, 16.13); fileiras('batata_morta', 'rab_arada'); galinhaMesa(lf);
-    const q = Math.max(46, na(1, 'jogo') + 8); mostra(MESA, lf < q ? ['pbat'] : []);
-    seq(lf, f, MES, 0, [PARADO, ...pega('Loot', q, EM('pbat'), 'R', { q0: 30, segura: 14 })]);
-    maos({}, [{ q, mao: 'R', pega: 'potatoseedbag_ground' }]);
-    camera(c, meio(MES, P(26, 26), .5), zoom(lf, len, ALTO * 1.3, ALTO * 1.26)); },
-  // T2: lê o pacote
-  (lf, f, len, c) => { hora(16.2, 16.25); fileiras('batata_morta', 'rab_arada'); mostra(MESA); galinhaMesa(lf);
-    seq(lf, f, MES, lerp(0, FRENTE * .5, sm(lf / 16)), [[0, 's_lookphoto', { loop: true, vel: .7 }]]);
+  // T1: julho no milharal, ao lado do espantalho: chega andando com o pacote e para
+  (lf, f, len, c) => { hora(16.1, 16.13); fileiras('batata_morta', 'rab_arada'); mostra(); semMesa();
+    const t1 = Math.min(len - 60, 110), a = P(19.4, 22), b = P(21.6, 22), p = a.clone().lerp(b, clamp(lf / t1));
+    seq(lf, f, p, lf < t1 ? Math.PI / 2 : lerp(Math.PI / 2, FRENTE * .5, sm((lf - t1) / 16)), [[0, 's_walk', { loop: true, vel: .8 }], [t1, 's_idle', { loop: true, mis: 22 }]]);
+    maos({ L: 'potatoseedbag_ground' });
+    camera(c, meio(p, P(19.6, 22), .2).add(new THREE.Vector3(-.35, 0, .35)), zoom(lf, len, MEIO * 1.12, MEIO)); },
+  // T2: dentro de casa, na sala de jantar, lê o pacote
+  (lf, f, len, c) => { hora(16.2, 16.25); fileiras('batata_morta', 'rab_arada'); mostra(MESA);
+    const p = P(9.4, 7.4);
+    seq(lf, f, p, FRENTE * .5, [[0, 's_lookphoto', { loop: true, vel: .7 }]]);
     maos({ L: 'potatoseedbag_ground' });
     som('player_reading_book_page_flip_01', { q: 6, causa: 'S', motivo: 'o pacote virado na mão', db: -18 });
-    camera(c, MES, zoom(lf, len, PERTO, PERTO * .95)); },
+    camera(c, meio(p, P(10.4, 6), .3).add(new THREE.Vector3(-.3, 0, .3)), zoom(lf, len, PERTO * 1.12, PERTO * 1.05)); },
   // T3: semeia na terra arada (vista do alto)
   (lf, f, len, c) => { hora(16.3, 16.35); fileiras('batata_arada', 'rab_arada'); mostra(MESA, 'pbat'); galinhaFora(lf);
     const q = Math.max(36, na(3, 'terra') - 2);
-    seq(lf, f, BAT3, .5, [...pega('Loot:low', q, P(21, 26.85, .32), 'R', { segura: 60 })]);
+    seq(lf, f, BAT3, .5, [...pega('Loot:low', q, P(24, 26.85, .32), 'R', { segura: 60 })]);
     maos({});
     som('player_farming_sow_seeds_01', { q, causa: 'S', motivo: 'a semente cai na terra arada', db: -14 });
-    camera(c, meio(BAT3, P(21.5, 27), .5), zoom(lf, len, ALTO * 1.26, ALTO * 1.22)); },
+    camera(c, meio(BAT3, P(24, 26.85), .5), zoom(lf, len, PERTO * 1.12, PERTO * 1.02)); },
   // T4: os brotos doentes
   (lf, f, len, c) => { hora(16.4, 16.43); fileiras('batata_doente', 'rab_arada'); mostra(MESA, 'pbat'); galinhaFora(lf);
     seq(lf, f, BAT2, FRENTE * .5, [[-8, 's_emoteundecided', { vel: .9, mis: 14 }]]);
     maos({});
-    camera(c, P(18.7, 26.1), zoom(lf, len, PERTO * 1.04, PERTO)); },
+    camera(c, P(18.1, 26.1), zoom(lf, len, PERTO, PERTO * .94)); },
   // T5: agosto, mês ruim
   (lf, f, len, c) => { hora(16.5, 16.52); fileiras('batata_morrendo', 'rab_arada'); mostra(MESA, 'pbat'); galinhaFora(lf);
     seq(lf, f, BAT2, FRENTE, [PARADO, [Math.max(8, na(5, 'agosto') - 14), 's_emotethumbsdown', { vel: 1.1, mis: 14 }]]);
     maos({});
-    camera(c, meio(BAT2, P(20, 27), .4), zoom(lf, len, ABERTO * 1.16, ABERTO * 1.12)); },
+    camera(c, meio(BAT2, P(20, 27), .4), zoom(lf, len, ABERTO * 1.25, ABERTO * 1.15)); },
   // T6: anda pela fileira de março, que morre em "dois"
   (lf, f, len, c) => { hora(16.6, 16.68); const q = na(6, 'dois'), t1 = Math.min(len - 90, na(6, 'certa') - 20);
     fileiras('batata_morrendo', lf < q ? 'marco_verde' : 'marco_morta', 'rab_arada'); mostra(MESA, 'pbat'); galinhaFora(lf);
     const a = P(19, 28.4), b = P(22.6, 28.4), p = a.clone().lerp(b, clamp(lf / t1));
     seq(lf, f, p, lf < t1 ? Math.PI / 2 : lerp(Math.PI / 2, FRENTE * .5, sm((lf - t1) / 16)), [[0, 's_walk', { loop: true, vel: .9 }], [t1, 's_idle', { loop: true, mis: 14 }], [Math.min(len - 66, Math.max(t1 + 16, na(6, 'certa') - 20)), 's_emoteshrug', { vel: 1.1, mis: 14 }]]);
     maos({});
-    camera(c, meio(p, P(p.x - X0 - .5, 29), .3), zoom(lf, len, ABERTO, ABERTO * .94)); },
-  // T7: convite: pega as tiras de couro
-  (lf, f, len, c) => { hora(16.75, 16.8); fileiras('batata_morta', 'rab_arada'); galinhaMesa(lf);
-    const q = Math.max(44, na(7, 'bezerro') - 4); mostra(MESA, lf < q ? ['couro'] : []);
-    seq(lf, f, M7, 0, [PARADO, ...pega('Loot', q, EM('couro'), 'R', { q0: 30, segura: 14 }), [q + 36, 's_lookphoto', { loop: true, vel: .7, mis: 16 }]]);
-    maos(lf >= q + 40 ? { L: 'leatherstrips' } : {}, lf < q + 40 ? [{ q, mao: 'R', pega: 'leatherstrips' }] : []);
-    camera(c, meio(P(26, 26), M7, .7), zoom(lf, len, MEIO * 1.1, MEIO * 1.07)); },
+    camera(c, meio(p, P(p.x - X0 - .5, 29), .3), zoom(lf, len, MEIO * 1.15, MEIO * 1.05)); },
+  // T7: convite, na bancada de trabalho: mostra as tiras de couro
+  (lf, f, len, c) => { hora(16.75, 16.8); fileiras('batata_morta', 'rab_arada'); mostra(MESA);
+    const p = P(24.8, 6);
+    seq(lf, f, p, FRENTE * .5, [PARADO, [Math.max(14, na(7, 'bezerro') - 12), 's_lookphoto', { loop: true, vel: .7, mis: 16 }]]);
+    maos({ L: 'leatherstrips' });
+    camera(c, meio(p, P(23.6, 5), .5), zoom(lf, len, ABERTO * 1.06, ABERTO * 1.01)); },
   // T8: ara a terra e semeia rabanete
   (lf, f, len, c) => { hora(16.85, 16.9); const q = na(8, 'Are') + 24; fileiras('batata_morta', ...(lf >= q ? ['rab_arada'] : [])); mostra('rabchao'); coelho(lf); semMesa();
     seq(lf, f, RAB, 0, [[-20, 's_dig_trowel', { loop: true, vel: .9 }]]);
     maos({ R: 'trowel' });
     som('player_farming_dig_furrow_throwel_01', { q: Math.max(10, q - 12), causa: 'S', motivo: 'a pá entra na terra', db: -13 });
-    camera(c, meio(RAB, P(22.2, 25), .5), zoom(lf, len, MEIO * 1.2, MEIO * 1.14)); },
+    camera(c, meio(RAB, P(22.2, 25), .4), zoom(lf, len, PERTO * 1.14, PERTO * 1.04)); },
   // T9: brotos verdes, polegar para cima
   (lf, f, len, c) => { hora(16.92, 16.96); fileiras('batata_morta', 'rab_broto'); mostra('rabchao'); coelho(lf); semMesa();
     seq(lf, f, RAB, lerp(0, FRENTE * .5, sm(lf / 16)), [PARADO, [Math.max(6, na(9, 'saúde') - 30), 's_thumbsup', { vel: 1, mis: 16 }]]);
     maos({});
-    camera(c, meio(RAB, P(22.2, 25), .4), zoom(lf, len, PERTO, PERTO * .95)); },
-  // T10: guarda o pacote de batata na mesa e confirma
-  (lf, f, len, c) => { hora(17.0, 17.05); fileiras('batata_morta', 'rab_broto'); galinhaMesa(lf);
-    const q = Math.max(34, na(10, 'março') + 4); mostra(MESA, lf >= q ? ['pbat'] : []);
-    seq(lf, f, MES, 0, [PARADO, ...pega('Loot', q, EM('pbat'), 'R', { q0: 36, segura: 10 }), [Math.min(len - 62, Math.max(q + 30, na(10, 'colha') - 10)), 's_emoteyes', { vel: 1.4, mis: 16 }], [len - 18, 's_idle', { loop: true, mis: 14 }]]);
+    camera(c, meio(RAB, P(22.2, 25), .4), zoom(lf, len, MEIO * 1.08, MEIO)); },
+  // T10: na despensa da cozinha, guarda o pacote para março e confirma
+  (lf, f, len, c) => { hora(17.0, 17.05); fileiras('batata_morta', 'rab_broto'); mostra(MESA);
+    const q = Math.max(34, na(10, 'março') + 4), p = P(11.4, 3.4);
+    seq(lf, f, p, lf < q + 12 ? Math.PI : lerp(Math.PI, FRENTE * .5, sm((lf - q - 12) / 18)), [PARADO, [Math.max(2, q - 30), 's_lootmid', { vel: 1, mis: 14 }], [q + 26, 's_idle', { loop: true, mis: 16 }], [Math.min(len - 62, Math.max(q + 40, na(10, 'colha') - 10)), 's_emoteyes', { vel: 1.4, mis: 16 }], [len - 18, 's_idle', { loop: true, mis: 14 }]]);
     maos({ R: 'potatoseedbag_ground' }, [{ q, mao: 'R', larga: 'potatoseedbag_ground' }]);
-    camera(c, meio(MES, P(26, 26), .4), zoom(lf, len, ABERTO * 1.19, ABERTO * 1.15)); },
+    camera(c, meio(p, P(11.4, 2), .35), zoom(lf, len, MEIO, MEIO * .93)); },
   // T11: pega o pacote de couve e lê
   (lf, f, len, c) => { hora(17.1, 17.15); fileiras('batata_morta', 'rab_broto'); galinhaMesa(lf);
     const q = 34, ql = Math.max(q + 30, na(11, 'couve')); mostra(MESA.filter(u => !(u === 'pcouve' && lf >= q)), 'pbat');
     seq(lf, f, M1.clone().lerp(M11, sm(lf / 14)), 0, [PARADO, ...pega('Loot', q, EM('pcouve'), 'R', { q0: 36, segura: 8 }), [ql, 's_lookphoto', { loop: true, vel: .7, mis: 18 }]]);
     maos({}, [{ q, mao: 'R', pega: 'kaleseedbag_ground' }]);
     som('player_reading_book_page_flip_01', { q: ql + 6, causa: 'S', motivo: 'o pacote virado na mão', db: -18 });
-    camera(c, meio(M11, P(26, 26), .3), zoom(lf, len, PERTO * .98, PERTO * .94)); },
-  // T12: resumo com o rabanete na mão
-  (lf, f, len, c) => { hora(17.2, 17.23); fileiras('batata_morta', 'rab_grande'); mostra('rabchao'); coelho(lf); semMesa();
-    seq(lf, f, RAB, FRENTE * .5, [PARADO, [Math.max(12, na(12, 'rabanete') - 30), 's_thumbsup', { vel: 1, mis: 16 }]]);
-    maos({ R: 'redradish_ground' });
-    camera(c, meio(RAB, P(22.2, 25), .5), zoom(lf, len, ABERTO, ABERTO * .95)); },
+    camera(c, M11, zoom(lf, len, PERTO * .96, PERTO * .9)); },
+  // T12: resumo entre os repolhos e os tomates, com o rabanete na mão
+  (lf, f, len, c) => { hora(17.2, 17.23); fileiras('batata_morta', 'rab_grande'); mostra();
+    const p = P(31, 24);
+    seq(lf, f, p, FRENTE * .5, [PARADO, [Math.max(12, na(12, 'rabanete') - 30), 's_thumbsup', { vel: 1, mis: 16 }]]);
+    maos({ L: 'redradish_ground' });
+    camera(c, meio(p, P(31, 22.8), .4), zoom(lf, len, MEIO, MEIO * .93)); },
   // T13: pergunta; o vídeo fecha em loop: mesmo lugar, mesmo enquadramento e o pacote na mão, como no 1º quadro (G6)
   (lf, f, len, c) => { hora(17.3, 17.35); fileiras('batata_morta', 'rab_grande'); (PECAS.f_plant_batata_morta_22 || []).forEach(o => { o.visible = false; }); mostra(MESA, 'pbat'); galinhaFora(lf);
     seq(lf, f, BAT, FRENTE * .5, [PARADO, [10, 's_emoteshrug', { vel: 1, mis: 16 }], [len - 30, 's_idle', { loop: true, mis: 16 }]]);
