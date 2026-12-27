@@ -11,11 +11,15 @@ Pedido do Bruno: temas que mais renderam, com informação nova; EP70 a 72 como 
 | 70 | Renda o dobro | O mês errado mata a horta | Sua batata de julho morre em agosto. | perda | horta, fim de tarde | a pele que rende o dobro sem pelo | anotado |
 | 71 | Renda o dobro | Couro de bezerro: 6 ou 12 tiras | Esta pele de bezerro rende 6 tiras. Ou 12. | comparacao | fazenda, pátio do couro | a bolsa que não ajuda dentro da mochila | anotado |
 | 72 | Renda o dobro | Bolsa dentro da mochila | Não guarde uma bolsa dentro da mochila. | erro | casa, dia | o ícone que corta a força do golpe | anotado |
-| 73–76 | — | moodle, feridas, profissão, sandbox (eram 69 a 72) | refazer | — | nos roteiros | — | roteiro no formato antigo |
+| 73 | Antes que seja tarde | Os ícones que já estão custando | Esse ícone aceso corta seu golpe pela metade. | perda | mata, noite | arranhão × mordida | roteiro no formato novo |
+| 74 | Antes que seja tarde | Arranhão, corte e mordida | Com dois zumbis na frente, a mordida fica três vezes mais provável. | comparacao | praça, fim de tarde | qual profissão vale os seus pontos | roteiro no formato novo |
+| 75 | Antes que seja tarde | Profissão e pontos | O Alfaiate dá pontos, o Soldador tira | contradicao | ferro-velho, manhã | Apocalipse ou Surto, o que muda no jogo | roteiro no formato novo |
+| 76 | Antes que seja tarde | Apocalipse ou Surto | O Surto tem o mesmo zumbi do Apocalipse | misterio | rua, noite | o preço de dormir no chão | roteiro no formato novo |
+| 77 | — | O preço de dormir no chão (`sono-cama-mult`) | — | — | — | — | anotado |
 
 - **Por que esta ordem:** EP65 e EP66 são na cozinha, então o coelho abre fora dela. O pote é o tema nº 1 do TikTok. O ovo responde ao comentário "galinhas que não dão pintinho". Os vídeos de fazenda ficam separados.
 - **Intervalo:** couro e mochila saem uns 7 dias depois do vídeo campeão do mesmo tema, nunca no dia seguinte.
-- **EP73 a EP76:** antes de montar, passar pelo `roteirista` (gancho, convite, sem abertura). O portão novo barra como estão.
+- **EP73 a EP76:** reescritos no formato novo em 27/12.
 
 ## EP70 · horta de julho
 - **Ângulo:** o menu Semear aceita a semente errada sem avisar; o mês ruim mata a planta em poucos dias. Em julho, rabanete.

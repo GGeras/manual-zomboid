@@ -1,0 +1,1805 @@
+{
+ "_ajuda": "Gerado de roteiros/ep75-profissao-pontos.md por ferramentas/decupagem.py 75; o bloco ```tomada de cada ficha manda, a tabela completa o que ele não traz; à mão no json só o que o bloco não diz (o gerador não apaga). Lido pelo kit (tomada.js) e pelo ferramentas/conferir_roteiro.py (portão).",
+ "estacao": "outono",
+ "tomadas": [
+  {
+   "T": 0,
+   "titulo": "gancho · a porta batendo",
+   "fala": "O Alfaiate te dá dois pontos. O Soldador tira quatro. Os dois dão habilidade nível quatro. Por que pagar?",
+   "lugar": "cenario.ferroVelho:porta da frente do escritório",
+   "hora": [
+    9.0,
+    9.04
+   ],
+   "luz": "9 h 00; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "acoes": [
+    {
+     "acao": "animacao.s_blowtorch",
+     "alvo": "porta@33.5,12.0"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.w_blowtorch",
+    "L": "objeto.metalsheet"
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto, de três quartos, mão, rosto e porta grandes no quadro 0"
+   },
+   "objetos": [
+    {
+     "id": "objeto.metalsheet",
+     "onde": "mão esquerda, encostada na porta da frente do escritório"
+    },
+    {
+     "id": "objeto.w_blowtorch",
+     "onde": "mão direita"
+    },
+    {
+     "id": "objeto.scrapmetal",
+     "onde": "chão, 32.4,13.0"
+    },
+    {
+     "id": "objeto.toolbox_ground",
+     "onde": "chão, 34.6,12.9"
+    },
+    {
+     "id": "animal.rat-white",
+     "onde": "beira da parede, ao fundo"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "dois pontos",
+     "numeros": [
+      "2",
+      "4"
+     ],
+     "nivel": "A"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "thump1",
+     "causa": "porta treme"
+    },
+    {
+     "id": "welding_loop_01",
+     "causa": "objeto.w_blowtorch"
+    }
+   ],
+   "entra_de": "abertura",
+   "fato": {
+    "ids": [
+     "perso-profissao-pontos",
+     "prof-soldador"
+    ],
+    "conta": "info-validada"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "",
+    "motivo": "início do vídeo, sem abertura · voz em até 0,4 s"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "TAMBÉM DÁ PONTOS",
+    "palavra": "Alfaiate",
+    "itens": [
+     {
+      "icone": "profession_tailor",
+      "rotulo": "Chapista",
+      "valor": "+2",
+      "fato": "perso-profissao-pontos"
+     },
+     {
+      "icone": "profession_unemployed",
+      "rotulo": "Os outros que dão",
+      "valor": "só três ao todo",
+      "fato": "perso-profissao-pontos"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "Alfaiate",
+      "onde": "modal",
+      "ve": "ALFAIATE +2"
+     },
+     {
+      "palavra": "Soldador",
+      "onde": "cena",
+      "ve": "o maçarico na mão, soldando a porta",
+      "id": "objeto.w_blowtorch"
+     },
+     {
+      "palavra": "nível quatro",
+      "onde": "modal",
+      "ve": "HABILIDADE NÍVEL 4 NOS DOIS"
+     }
+    ]
+   },
+   "termos": [],
+   "primeiro_plano": null,
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos"
+   ]
+  },
+  {
+   "T": 1,
+   "titulo": "fácil · o que é profissão",
+   "fala": "Primeiro, o básico. Ao criar o personagem, você tem um saldo de pontos. Escolha a profissão, o trabalho antigo dele. Ela traz habilidade pronta.",
+   "lugar": "cenario.ferroVelho:caixa de ferramentas",
+   "hora": [
+    9.04,
+    9.09
+   ],
+   "luz": "9 h 02; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "acoes": [
+    {
+     "acao": "animacao.s_walk",
+     "alvo": "caixa@26.6,17.2"
+    },
+    {
+     "acao": "animacao.s_forage",
+     "alvo": "chave@26.2,17.3",
+     "palavra": "trabalho",
+     "pega": {
+      "item": "objeto.wrench",
+      "mao": "R"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "médio, três quartos, acompanha a chegada"
+   },
+   "objetos": [
+    {
+     "id": "objeto.toolbox_ground",
+     "onde": "26.6,17.2"
+    },
+    {
+     "id": "objeto.needle",
+     "onde": "tampa da caixa"
+    },
+    {
+     "id": "objeto.blowtorchground",
+     "onde": "27.1,17.3"
+    },
+    {
+     "id": "objeto.wrench",
+     "onde": "26.2,17.3 → mão direita"
+    },
+    {
+     "id": "objeto.wheel",
+     "onde": "chão, junto da caixa"
+    },
+    {
+     "id": "objeto.toybear",
+     "onde": "sobre o pneu junto da caixa"
+    },
+    {
+     "id": "animal.rat-white",
+     "onde": "25.6,16.2, ao fundo"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "habilidade pronta",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "footsteps_concrete_01",
+     "causa": "S"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "criacao-pontos-v2"
+    ],
+    "conta": "info-validada"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "sai da porta para a caixa · começa a explicação"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "NA CRIAÇÃO",
+    "palavra": "básico",
+    "itens": [
+     {
+      "icone": "profession_unemployed",
+      "rotulo": "Profissão Personalizada",
+      "valor": "+8, sem bônus",
+      "fato": "perso-profissao-pontos"
+     },
+     {
+      "icone": "profession_veteran",
+      "rotulo": "Veterano",
+      "valor": "−8",
+      "fato": "perso-profissao-pontos"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "termo",
+    "partes": [
+     {
+      "palavra": "trabalho antigo",
+      "onde": "cena",
+      "ve": "a chave, a agulha e o maçarico: a ferramenta de cada trabalho",
+      "id": "objeto.wrench"
+     },
+     {
+      "palavra": "habilidade pronta",
+      "onde": "modal",
+      "ve": "PROFISSÃO → HABILIDADE PRONTA"
+     }
+    ]
+   },
+   "termos": [
+    {
+     "termo": "profissão",
+     "explica": "o trabalho antigo dele",
+     "mostra": "objeto.wrench"
+    }
+   ],
+   "primeiro_plano": null,
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos"
+   ]
+  },
+  {
+   "T": 2,
+   "titulo": "fácil · traços",
+   "fala": "Já os traços são qualidades e defeitos. Qualidade gasta ponto do saldo, defeito devolve.",
+   "lugar": "cenario.ferroVelho:caixa de ferramentas",
+   "hora": [
+    9.09,
+    9.14
+   ],
+   "luz": "9 h 05; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "acoes": [
+    {
+     "acao": "animacao.s_forage",
+     "alvo": "caixa@26.6,17.2",
+     "palavra": "Qualidade",
+     "larga": {
+      "item": "objeto.wrench",
+      "mao": "R",
+      "onde": "tampa da caixa"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.wrench",
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto, de perfil"
+   },
+   "objetos": [
+    {
+     "id": "objeto.toolbox_ground",
+     "onde": "26.6,17.2"
+    },
+    {
+     "id": "objeto.wrench",
+     "onde": "mão → tampa da caixa"
+    },
+    {
+     "id": "objeto.needle",
+     "onde": "tampa da caixa"
+    },
+    {
+     "id": "animal.rat-white",
+     "onde": "25.6,16.2, ao fundo"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Qualidade gasta",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [],
+   "entra_de": "T1.fim",
+   "fato": {
+    "ids": [
+     "criacao-saldo-negativo"
+    ],
+    "conta": "info-validada"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "mesma caixa, plano mais perto"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "REGRA DO SALDO",
+    "palavra": "defeitos",
+    "itens": [
+     {
+      "icone": "trait_allthumbs",
+      "rotulo": "Saldo abaixo de zero",
+      "valor": "não continua",
+      "fato": "criacao-saldo-negativo"
+     },
+     {
+      "icone": "trait_artisan",
+      "rotulo": "Saldo zero ou mais",
+      "valor": "continua",
+      "fato": "criacao-saldo-negativo"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "termo",
+    "partes": [
+     {
+      "palavra": "Qualidade gasta",
+      "onde": "modal",
+      "ve": "a qualidade tira ponto do saldo"
+     },
+     {
+      "palavra": "defeito devolve",
+      "onde": "modal",
+      "ve": "o defeito soma ponto no saldo"
+     }
+    ]
+   },
+   "termos": [
+    {
+     "termo": "traço",
+     "explica": "os traços são qualidades e defeitos",
+     "mostra": "modal"
+    }
+   ],
+   "primeiro_plano": null,
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos"
+   ]
+  },
+  {
+   "T": 3,
+   "titulo": "médio · Alfaiate",
+   "fala": "O Alfaiate traz Costura quatro, a habilidade de remendar roupa. E os dois pontos dele entram no saldo.",
+   "lugar": "cenario.ferroVelho:bancada de chapa sobre pneus no pátio norte",
+   "hora": [
+    9.14,
+    9.19
+   ],
+   "luz": "9 h 08; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "acoes": [
+    {
+     "acao": "animacao.s_lootmid",
+     "alvo": "pano@29.0,12.5",
+     "palavra": "Alfaiate",
+     "pega": {
+      "item": "objeto.rippedsheets",
+      "mao": "L"
+     }
+    },
+    {
+     "acao": "SewingCloth",
+     "alvo": "jaqueta@29.0,12.5",
+     "palavra": "Costura"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.needle",
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "médio, três quartos"
+   },
+   "objetos": [
+    {
+     "id": "objeto.metalsheet",
+     "onde": "29.0,12.5, sobre dois pneus"
+    },
+    {
+     "id": "objeto.jacketleather_ground",
+     "onde": "sobre a chapa"
+    },
+    {
+     "id": "objeto.thread",
+     "onde": "na chapa"
+    },
+    {
+     "id": "objeto.scissors",
+     "onde": "na chapa"
+    },
+    {
+     "id": "objeto.rippedsheets",
+     "onde": "chapa → mão esquerda"
+    },
+    {
+     "id": "objeto.needle",
+     "onde": "mão direita"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Costura quatro",
+     "numeros": [
+      "4"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "perso-profissao-pontos",
+     "cost-tempo-nivel"
+    ],
+    "conta": "info-validada"
+   },
+   "derivados": [
+    {
+     "numero": "16",
+     "motivo": "remendo no nível 4: 126 contra 150 no nível 0"
+    }
+   ],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "muda de ofício e de lugar · um lugar por profissão"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "TEMPO DO REMENDO",
+    "palavra": "remendar",
+    "itens": [
+     {
+      "icone": "Item_Needle",
+      "rotulo": "Cada nível de Costura",
+      "valor": "remendo mais rápido",
+      "fato": "cost-tempo-nivel"
+     },
+     {
+      "icone": "Item_Needle",
+      "rotulo": "No nível 4",
+      "valor": "16% menos tempo",
+      "fato": "cost-tempo-nivel"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "termo",
+    "partes": [
+     {
+      "palavra": "Costura quatro",
+      "onde": "modal",
+      "ve": "COSTURA 4"
+     },
+     {
+      "palavra": "remendar roupa",
+      "onde": "animacao",
+      "ve": "a agulha passa na jaqueta"
+     },
+     {
+      "palavra": "dois pontos",
+      "onde": "modal",
+      "ve": "+2 PONTOS"
+     }
+    ]
+   },
+   "termos": [
+    {
+     "termo": "Costura",
+     "explica": "a habilidade de remendar roupa",
+     "mostra": "objeto.jacketleather_ground"
+    }
+   ],
+   "primeiro_plano": null,
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos"
+   ]
+  },
+  {
+   "T": 4,
+   "titulo": "médio · Soldador",
+   "fala": "O Soldador traz Soldagem quatro, o trabalho em metal. Um exemplo é barricar porta, ou seja, reforçar com Chapa de Aço.",
+   "lugar": "cenario.ferroVelho:porta lateral do escritório",
+   "hora": [
+    9.19,
+    9.24
+   ],
+   "luz": "9 h 11; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "acoes": [
+    {
+     "acao": "Lua:ISBarricadeAction",
+     "alvo": "porta lateral@36.0,14.0",
+     "palavra": "Soldador",
+     "larga": {
+      "item": "objeto.metalsheet",
+      "mao": "L",
+      "onde": "porta lateral"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.w_blowtorch",
+    "L": "objeto.metalsheet"
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto, de perfil para a porta"
+   },
+   "objetos": [
+    {
+     "id": "objeto.metalsheet",
+     "onde": "mão esquerda → porta lateral"
+    },
+    {
+     "id": "objeto.w_blowtorch",
+     "onde": "mão direita"
+    },
+    {
+     "id": "objeto.scrapmetal",
+     "onde": "chão, ao pé da porta"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Soldagem quatro",
+     "numeros": [
+      "4"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "welding_loop_01",
+     "causa": "objeto.w_blowtorch"
+    },
+    {
+     "id": "barricade_metal_place_01",
+     "causa": "objeto.metalsheet"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "prof-soldador",
+     "barr-custo-metal"
+    ],
+    "conta": "info-validada"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "muda de ofício e de lugar · ofício novo"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "SOLDADOR",
+    "palavra": "metal",
+    "itens": [
+     {
+      "icone": "profession_metalworker",
+      "rotulo": "Receitas que já sabe",
+      "valor": "36",
+      "fato": "prof-soldador"
+     },
+     {
+      "icone": "Item_MetalBar",
+      "rotulo": "Barras de metal pedem",
+      "valor": "3 Haste de Aço",
+      "fato": "barr-custo-metal"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "termo",
+    "partes": [
+     {
+      "palavra": "Soldagem",
+      "onde": "cena",
+      "ve": "o maçarico na mão",
+      "id": "objeto.w_blowtorch"
+     },
+     {
+      "palavra": "barricar porta",
+      "onde": "animacao",
+      "ve": "a chapa é presa na porta"
+     }
+    ]
+   },
+   "termos": [
+    {
+     "termo": "Soldagem",
+     "explica": "o trabalho em metal",
+     "mostra": "objeto.w_blowtorch"
+    }
+   ],
+   "primeiro_plano": null,
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos"
+   ]
+  },
+  {
+   "T": 5,
+   "titulo": "extra · o outro caminho",
+   "fala": "Só que Costura tem outro caminho: o traço Costureiro dá Costura um.",
+   "lugar": "cenario.ferroVelho:fim do corredor",
+   "hora": [
+    9.24,
+    9.29
+   ],
+   "luz": "9 h 14; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "acoes": [
+    {
+     "acao": "animacao.s_walk",
+     "alvo": "chapa@31.6,16.6"
+    },
+    {
+     "acao": "SewingCloth",
+     "alvo": "pano na mão",
+     "palavra": "Costureiro"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.needle",
+    "L": "objeto.rippedsheets"
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "alto-desce",
+    "excecao": null,
+    "texto": "alto, desce ao médio quando ele para"
+   },
+   "objetos": [
+    {
+     "id": "objeto.needle",
+     "onde": "mão direita"
+    },
+    {
+     "id": "objeto.rippedsheets",
+     "onde": "mão esquerda"
+    },
+    {
+     "id": "objeto.metalsheet",
+     "onde": "chapa do corredor"
+    },
+    {
+     "id": "objeto.wirestack",
+     "onde": "ao lado da chapa"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Costureiro",
+     "numeros": [
+      "1"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "footsteps_concrete_01",
+     "causa": "S"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "traco-costureiro"
+    ],
+    "conta": "info-validada"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "volta à costura em outro lugar · re-gancho"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "COSTUREIRO",
+    "palavra": "traço",
+    "itens": [
+     {
+      "icone": "Item_Needle",
+      "rotulo": "Custa",
+      "valor": "4 pontos",
+      "fato": "traco-costureiro"
+     },
+     {
+      "icone": "profession_tailor",
+      "rotulo": "Somado ao Alfaiate",
+      "valor": "Costura 5",
+      "fato": "traco-costureiro"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "traço",
+      "onde": "animacao",
+      "ve": "ele costura: a habilidade que o traço dá"
+     },
+     {
+      "palavra": "Costura um",
+      "onde": "modal",
+      "ve": "COSTUREIRO → COSTURA 1"
+     }
+    ]
+   },
+   "termos": [],
+   "primeiro_plano": null,
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos"
+   ]
+  },
+  {
+   "T": 6,
+   "titulo": "extra · VIRADA",
+   "fala": "Já Soldagem, nenhum traço dá. Na criação, ela só vem de profissão.",
+   "lugar": "cenario.ferroVelho:fim do corredor",
+   "hora": [
+    9.29,
+    9.34
+   ],
+   "luz": "9 h 17; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "acoes": [
+    {
+     "acao": "animacao.s_lootmid",
+     "alvo": "chapa@31.6,16.6",
+     "palavra": "Já",
+     "larga": {
+      "item": "objeto.rippedsheets",
+      "mao": "L",
+      "onde": "chapa do corredor"
+     }
+    },
+    {
+     "acao": "animacao.s_emoteno",
+     "alvo": "camera",
+     "palavra": "nenhum"
+    },
+    {
+     "acao": "animacao.s_forage",
+     "alvo": "macarico@31.6,17.3",
+     "palavra": "profissão",
+     "larga": {
+      "item": "objeto.needle",
+      "mao": "R",
+      "onde": "chapa do corredor"
+     },
+     "pega": {
+      "item": "objeto.w_blowtorch",
+      "mao": "R"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.needle",
+    "L": "objeto.rippedsheets"
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto, de frente para o rosto e o maçarico"
+   },
+   "objetos": [
+    {
+     "id": "objeto.blowtorchground",
+     "onde": "31.6,17.3"
+    },
+    {
+     "id": "objeto.w_blowtorch",
+     "onde": "chão → mão direita"
+    },
+    {
+     "id": "objeto.metalsheet",
+     "onde": "chapa do corredor"
+    },
+    {
+     "id": "objeto.wirestack",
+     "onde": "ao lado"
+    },
+    {
+     "id": "objeto.needle",
+     "onde": "mão direita → chapa"
+    },
+    {
+     "id": "objeto.rippedsheets",
+     "onde": "mão esquerda → chapa"
+    },
+    {
+     "id": "animal.rat-white",
+     "onde": "corredor"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "nenhum traço",
+     "numeros": [],
+     "nivel": "A"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [],
+   "entra_de": "T5.fim",
+   "fato": {
+    "ids": [
+     "traco-sem-soldagem"
+    ],
+    "conta": "info-validada"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "mesmo lugar, larga a costura"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "BARRICADA DE METAL",
+    "palavra": "Soldagem",
+    "itens": [
+     {
+      "icone": "Item_BlowTorch",
+      "rotulo": "Cada barricada",
+      "valor": "gasta 1 uso",
+      "fato": "barr-custo-metal"
+     },
+     {
+      "icone": "Item_SheetMetal",
+      "rotulo": "Chapa de metal pede",
+      "valor": "1 Chapa de Aço",
+      "fato": "barr-custo-metal"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "Soldagem",
+      "onde": "cena",
+      "ve": "o maçarico, ferramenta do ofício",
+      "id": "objeto.w_blowtorch"
+     },
+     {
+      "palavra": "nenhum traço",
+      "onde": "modal",
+      "ve": "SOLDAGEM: SÓ PROFISSÃO"
+     }
+    ]
+   },
+   "termos": [],
+   "primeiro_plano": null,
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos"
+   ]
+  },
+  {
+   "T": 7,
+   "titulo": "convite",
+   "fala": "Segue o Manual: no próximo, Apocalipse ou Surto, o que muda no jogo.",
+   "lugar": "cenario.ferroVelho:corredor",
+   "hora": [
+    9.34,
+    9.39
+   ],
+   "luz": "9 h 20; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "acoes": [
+    {
+     "acao": "animacao.s_walk",
+     "alvo": "escritorio@33.5,13.0"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.w_blowtorch",
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "segue",
+    "excecao": null,
+    "texto": "segue, de lado, médio"
+   },
+   "objetos": [
+    {
+     "id": "objeto.w_blowtorch",
+     "onde": "mão direita"
+    },
+    {
+     "id": "objeto.metalsheet",
+     "onde": "chapa do corredor"
+    },
+    {
+     "id": "objeto.wirestack",
+     "onde": "ao lado"
+    },
+    {
+     "id": "objeto.scrapmetal",
+     "onde": "chão, 31.3,17.2"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Segue",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "footsteps_concrete_01",
+     "causa": "S"
+    }
+   ],
+   "entra_de": "T6.fim",
+   "fato": {
+    "ids": [],
+    "conta": "info-validada"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "sai do lugar da virada"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "VETERANO COMEÇA COM",
+    "palavra": "Segue",
+    "itens": [
+     {
+      "icone": "profession_veteran",
+      "rotulo": "Pontaria",
+      "valor": "nível 2",
+      "fato": "criacao-pontos-v2"
+     },
+     {
+      "icone": "Item_Pistol",
+      "rotulo": "Recarga",
+      "valor": "nível 2",
+      "fato": "criacao-pontos-v2"
+     }
+    ]
+   },
+   "exemplo": "nenhum: convite, sem dado de jogo",
+   "termos": [],
+   "primeiro_plano": null,
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos"
+   ]
+  },
+  {
+   "T": 8,
+   "titulo": "solução · Soldador ou Mecânico",
+   "fala": "Para Soldagem alta, escolha o Soldador. O Mecânico custa o mesmo, mas traz Mecânica quatro, para carro.",
+   "lugar": "cenario.ferroVelho:roda dianteira do táxi",
+   "hora": [
+    9.39,
+    9.44
+   ],
+   "luz": "9 h 23; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "acoes": [
+    {
+     "acao": "animacao.s_blowtorch",
+     "alvo": "chapa@15.2,11.4",
+     "palavra": "Soldador"
+    },
+    {
+     "acao": "VehicleWorkOnTire",
+     "alvo": "roda@15.5,10.2",
+     "palavra": "Mecânico",
+     "larga": {
+      "item": "objeto.w_blowtorch",
+      "mao": "R",
+      "onde": "chão, ao lado da roda"
+     },
+     "pega": {
+      "item": "objeto.wrench",
+      "mao": "R"
+     }
+    },
+    {
+     "acao": "animacao.s_attack1h2",
+     "alvo": "zumbi.traje_sanitation_m",
+     "palavra": "custa"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.w_blowtorch",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "zumbi.traje_sanitation_m"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "alto-desce",
+    "excecao": null,
+    "texto": "alto, desce até a roda"
+   },
+   "objetos": [
+    {
+     "id": "veiculo.car_taxi",
+     "onde": "g59 do mapa"
+    },
+    {
+     "id": "objeto.w_blowtorch",
+     "onde": "mão direita → chão"
+    },
+    {
+     "id": "objeto.metalsheetsmall",
+     "onde": "chão, 15.2,11.4"
+    },
+    {
+     "id": "objeto.wrench",
+     "onde": "chão, 15.0,11.0 → mão direita"
+    },
+    {
+     "id": "objeto.lugwrench",
+     "onde": "chão, 14.6,11.4"
+    },
+    {
+     "id": "objeto.wheel",
+     "onde": "chão, 13.6,11.4"
+    },
+    {
+     "id": "zumbi.traje_sanitation_m",
+     "onde": "chega andando pelo portão até 17.0,10.8 (clipe z_walk) e cai de costas no golpe (z_staggerbackfall)"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Mecânica quatro",
+     "numeros": [
+      "4"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "welding_loop_01",
+     "causa": "objeto.w_blowtorch"
+    },
+    {
+     "id": "wrench_start_01",
+     "causa": "objeto.wrench"
+    },
+    {
+     "id": "jogo:WrenchHit",
+     "causa": "chave no zumbi"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "prof-mecanico"
+    ],
+    "conta": "info-validada"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "muda de ofício e de lugar · solução depois do convite"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "TAMBÉM CUSTAM MUITO",
+    "palavra": "Soldador",
+    "itens": [
+     {
+      "icone": "profession_blacksmith",
+      "rotulo": "Ferreiro",
+      "valor": "−6",
+      "fato": "perso-profissao-pontos"
+     },
+     {
+      "icone": "profession_burglar",
+      "rotulo": "Ladrão",
+      "valor": "−6",
+      "fato": "perso-profissao-pontos"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "termo",
+    "partes": [
+     {
+      "palavra": "Mecânica quatro",
+      "onde": "modal",
+      "ve": "MECÂNICA 4"
+     },
+     {
+      "palavra": "carro",
+      "onde": "cena",
+      "ve": "o táxi que ele conserta",
+      "id": "veiculo.car_taxi"
+     }
+    ]
+   },
+   "termos": [
+    {
+     "termo": "Mecânica",
+     "explica": "traz Mecânica quatro, para carro",
+     "mostra": "veiculo.car_taxi"
+    }
+   ],
+   "primeiro_plano": null,
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos"
+   ]
+  },
+  {
+   "T": 9,
+   "titulo": "solução · o Soldagem do Mecânico",
+   "fala": "Ele também começa com Soldagem um, bem abaixo do quatro do Soldador.",
+   "lugar": "cenario.ferroVelho:capô do táxi",
+   "hora": [
+    9.44,
+    9.49
+   ],
+   "luz": "9 h 26; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "acoes": [
+    {
+     "acao": "VehicleWorkOnMid",
+     "alvo": "capo@15.9,10.1",
+     "palavra": "Ele"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.wrench",
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto, de perfil no capô"
+   },
+   "objetos": [
+    {
+     "id": "veiculo.car_taxi",
+     "onde": "g59 do mapa"
+    },
+    {
+     "id": "objeto.wrench",
+     "onde": "mão direita"
+    },
+    {
+     "id": "objeto.wheel",
+     "onde": "chão, 13.6,11.4"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Soldagem um",
+     "numeros": [
+      "1",
+      "4"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "wrench_start_01",
+     "causa": "objeto.wrench"
+    }
+   ],
+   "entra_de": "T8.fim",
+   "fato": {
+    "ids": [
+     "traco-sem-soldagem"
+    ],
+    "conta": "info-validada"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "mesmo carro"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "MECÂNICO JÁ SABE",
+    "palavra": "começa",
+    "itens": [
+     {
+      "icone": "profession_mechanic",
+      "rotulo": "Manutenção de veículos",
+      "valor": "populares e pesados",
+      "fato": "prof-mecanico"
+     },
+     {
+      "icone": "Item_Wrench",
+      "rotulo": "E também",
+      "valor": "esportivos",
+      "fato": "prof-mecanico"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "antes-depois",
+    "partes": [
+     {
+      "palavra": "Soldagem um",
+      "onde": "modal",
+      "ve": "MECÂNICO: SOLDAGEM 1"
+     },
+     {
+      "palavra": "quatro",
+      "onde": "modal",
+      "ve": "SOLDADOR: SOLDAGEM 4"
+     }
+    ]
+   },
+   "termos": [],
+   "primeiro_plano": null,
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos"
+   ]
+  },
+  {
+   "T": 10,
+   "titulo": "fecho · regra",
+   "fala": "Resumindo: escolha pelo uso e pague quatro pontos só se precisar.",
+   "lugar": "cenario.ferroVelho:porta da frente do escritório",
+   "hora": [
+    9.49,
+    9.54
+   ],
+   "luz": "9 h 29; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "acoes": [
+    {
+     "acao": "animacao.s_forage",
+     "alvo": "macarico@33.0,13.0",
+     "palavra": "uso",
+     "pega": {
+      "item": "objeto.w_blowtorch",
+      "mao": "R"
+     }
+    },
+    {
+     "acao": "animacao.s_lootmid",
+     "alvo": "chapa@33.8,13.0",
+     "palavra": "quatro",
+     "pega": {
+      "item": "objeto.metalsheet",
+      "mao": "L"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "médio, chegando ao enquadramento do 1º quadro"
+   },
+   "objetos": [
+    {
+     "id": "objeto.blowtorchground",
+     "onde": "33.0,13.0"
+    },
+    {
+     "id": "objeto.w_blowtorch",
+     "onde": "chão → mão direita"
+    },
+    {
+     "id": "objeto.metalsheet",
+     "onde": "encostada na parede → mão esquerda"
+    },
+    {
+     "id": "objeto.toolbox_ground",
+     "onde": "34.6,12.9"
+    },
+    {
+     "id": "objeto.scrapmetal",
+     "onde": "32.4,13.0"
+    },
+    {
+     "id": "animal.rat-white",
+     "onde": "rente à parede"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "escolha",
+     "numeros": [
+      "4"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [],
+    "conta": "info-validada"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "volta à porta · fecha onde começou"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "PARA GANHAR PONTOS",
+    "palavra": "pontos",
+    "itens": [
+     {
+      "icone": "profession_tailor",
+      "rotulo": "Chapista traz",
+      "valor": "Culinária 2",
+      "fato": "perso-profissao-pontos"
+     },
+     {
+      "icone": "Item_Pan",
+      "rotulo": "E o traço",
+      "valor": "Cozinheiro",
+      "fato": "perso-profissao-pontos"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "recap",
+    "partes": [
+     {
+      "palavra": "escolha",
+      "onde": "animacao",
+      "ve": "ele pega o maçarico do ofício"
+     },
+     {
+      "palavra": "quatro pontos",
+      "onde": "modal",
+      "ve": "4 PONTOS SÓ SE PRECISAR"
+     }
+    ]
+   },
+   "termos": [],
+   "primeiro_plano": null,
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos"
+   ]
+  },
+  {
+   "T": 11,
+   "titulo": "fecho · pergunta em loop",
+   "fala": "E você, pagaria quatro pontos para soldar essa porta?",
+   "lugar": "cenario.ferroVelho:porta da frente do escritório",
+   "hora": [
+    9.54,
+    9.6
+   ],
+   "luz": "9 h 32; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "acoes": [
+    {
+     "acao": "animacao.s_blowtorch",
+     "alvo": "porta@33.5,12.0"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.w_blowtorch",
+    "L": "objeto.metalsheet"
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto, o mesmo enquadramento da T0, sem subir"
+   },
+   "objetos": [
+    {
+     "id": "objeto.metalsheet",
+     "onde": "mão esquerda, encostada na porta da frente do escritório"
+    },
+    {
+     "id": "objeto.w_blowtorch",
+     "onde": "mão direita"
+    },
+    {
+     "id": "objeto.scrapmetal",
+     "onde": "chão, 32.4,13.0"
+    },
+    {
+     "id": "objeto.toolbox_ground",
+     "onde": "chão, 34.6,12.9"
+    },
+    {
+     "id": "animal.rat-white",
+     "onde": "beira da parede, ao fundo"
+    }
+   ],
+   "modais": [],
+   "sem_modal": "nenhum: pergunta ao público",
+   "sons": [
+    {
+     "id": "thump1",
+     "causa": "porta treme"
+    },
+    {
+     "id": "welding_loop_01",
+     "causa": "objeto.w_blowtorch"
+    }
+   ],
+   "entra_de": "T10.fim",
+   "fato": {
+    "ids": [],
+    "conta": "info-validada"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "da chegada para a solda"
+   },
+   "passagem": null,
+   "fontes": [],
+   "notas": {
+    "titulo": "ZERO PONTOS",
+    "palavra": "quatro",
+    "itens": [
+     {
+      "icone": "profession_lumberjack",
+      "rotulo": "Lenhador custa",
+      "valor": "0",
+      "fato": "criacao-pontos-v2"
+     },
+     {
+      "icone": "profession_lumberjack",
+      "rotulo": "Vem com",
+      "valor": "Machado 2",
+      "fato": "criacao-pontos-v2"
+     }
+    ]
+   },
+   "exemplo": "nenhum: pergunta ao público, sem dado",
+   "termos": [],
+   "primeiro_plano": null,
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sem_modal",
+    "sons",
+    "termos"
+   ]
+  }
+ ]
+}

@@ -722,6 +722,8 @@ const posTudo = h => { vesteRoupa(); const luta = emLuta(h); const T = Q, E = T 
   // 24/12 (EP65): o aposPose que refaz o braço (firme.js) deixava o osso do item na pose antiga: a faca ficava dentro do tampo, longe da mão
   if (APOS.length) { APOS.forEach(f => f(h)); segue(h.pz.bones, 'L'); segue(h.pz.bones, 'R'); } emPe(h); };
 // expr({ olha: obj | Vector3 | 'camera' | null, peso = .75, respira = true }): troca o olhar automático neste quadro (olha: null = sem olhar)
+// MOSTRAR COM O CORPO FIRME (26/12, EP69): o firme.js repõe a pose crua do clipe e apagava o mostra(); EP ≥ 69 ele chama isto depois
+export const remostra = h => { if (+NN < 69 || !Q || !Q._mostra) return; mostraPose(h); mostraItem(h); };
 export function expr(o = {}) { const T = ctxT(); T._exprO = o; if ('olha' in o) T._olharEP = o.olha ? { alvo: o.olha, w: o.peso ?? .75 } : { alvo: null, w: 0 }; }
 
 // ROSTO VISÍVEL (revisores 21/12: ao mostrar o peixe o s_fishpickup do jogo baixa a cabeça ~75° e a câmera do alto via só o cabelo: "de costas"
