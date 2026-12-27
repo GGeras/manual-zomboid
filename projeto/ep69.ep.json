@@ -64,6 +64,7 @@
  ],
  "roteiro": "[curioso] Esse ovo nunca vai virar pintinho. E o erro não foi da galinha.\n\n[calmo] Primeiro: galinha bota até sem galo. Mas só choca o ovo fertilizado, de galinha que cruzou.\nO galo precisa ficar na mesma Zona de Criação da galinha. Você marca essa área no ícone Zoneamento.\n\n[calmo] Um cruzamento vale catorze dias: todo ovo desse prazo sai fertilizado. Ovo botado antes continua comum.\nQuer conferir? Do sexto dia em diante, a descrição diz Fertilizado.\nNinguém precisa chocar: no ninho, no chão ou com você, o tempo corre sozinho.\n\n[sério] Só que a geladeira ligada acaba com a fertilização em poucos minutos de jogo.\n\n[animado] Segue o Manual: no próximo, a horta de julho que morre em agosto.\n\n[sério] O freezer faz igual. E tirar não resolve: o ovo nunca mais vira pintinho.\n\n[confiante] Então guarde o ovo de comer na geladeira. O de chocar fica fora: fertilizado não apodrece.\nEm vinte e um dias, o ovo choca e nasce o pintinho.\n\n[animado] Resumindo: para ter pintinho, deixe o galo na mesma zona e o ovo longe da geladeira.\nQuantos pintinhos você já gelou sem saber?",
  "post": {
+    "pontos": ["Galinha e galo precisam estar na mesma Zona de Criação", "Um cruzamento deixa a galinha fecundada por 14 dias", "O ovo fertilizado choca sozinho em 21 dias", "Geladeira ligada tira a fertilização do ovo"],
   "redes": {
    "proximo": "a horta de julho que morre em agosto",
    "fixado": "Onde você guarda o ovo de chocar: ninho, chão ou bolso?",

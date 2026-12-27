@@ -2,7 +2,7 @@
 ep: 69
 tema: Ovo que não vira pintinho: galo na zona e ovo fora da geladeira
 responsavel: bruno
-status: aprovado
+status: final
 nicho: Animais e criação
 build: B42.22
 fatos: [ani-ovo, ani-ovo-na-hora, ani-zona-cruza, ani-zona-criacao, ani-fecunda-14, ani-ovo-descricao, ani-choca-sozinho, ani-ovo-frio, ani-ovo-nao-apodrece, anim-galinha-cria, ani-ovo-calor, ani-pintinho-idade, anim-cocho-racao, comida-ovo, ani-ovo-dia, anim-galinha-vida, ani-cocho, anim-galinha-idade-peso, anim-cercado-lento, anim-peru-cria, agr-mes-ruim-mata]
@@ -125,7 +125,7 @@ O `post.py` monta os 3 textos com estes blocos (vão para `post` no `ep69.ep.jso
 ## Capa
 - **Título (2 linhas):** NA GELADEIRA, / NÃO NASCE PINTINHO
 - **Pose:** de frente, olhando assustado para o ovo na palma. **Ícones:** `Item_Egg` grande e `Item_Chicken_Chick`; pintinho 3D ao lado. **Chip:** "21 DIAS PERDIDOS".
-- **Grupo:** RELÓGIO, `#7BE0AD`, arco de sol com marcas de hora.
+- **Grupo:** SEM FIM (trio EP67–69 da série), `#7FE0A8`, anéis em elo; EP69 é o da esquerda.
 
 ## Elenco do catálogo
 `*` = não aprovado ou fora do catálogo. Consulta de 25/12; repetir antes de montar e antes do final.
