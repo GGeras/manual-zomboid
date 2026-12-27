@@ -2,6 +2,7 @@
 import { video, PZ, scene, MUNDO, THREE, COR, sombras, umaLuz, L, PROPS, P, fica, vai, poe, fixo } from './longo/motor.js';
 import { pose } from './engine.js';
 import { linha, coreo } from './longo/luta.js';
+import { ruina, criaFauna } from './longo/apocalipse.js';
 import { cenaComodo, decora, patio, ITENS_COMODO } from './longo/interiores.js';
 import { zumbiDoTraje } from './extra/zumbis.js';
 
@@ -43,10 +44,28 @@ function porta(chave, l, i, j) {
   for (const z of [.04, -.04]) { for (const y of [.55, 1.55]) caixa(.66, .72, .012, friso, 0, y, z); caixa(.06, .06, .08, metal, .36, 1.05, z); }
   g.position.copy(P(l, i, j - .5)); sombras(g); umaLuz(g); scene.add(g); g.visible = false; fixo(chave, g, .2);
 }
+// um tipo de bicho por tomada, conforme o lugar; nunca com zumbi em cena
+let FAUNA = null;
+const FAUNA_DE = { rua: ['veado', null, 'rato'], carros: ['guaxinim', null, null], portao: ['veado', null, 'guaxinim'], casaSuburbio: ['guaxinim', 'rato', null], loja: ['rato', null, null, null], mercado: ['rato', null, null], garagem: [null, null, 'rato', null] };
+function fauna({ tm, k, l, s, f }) {
+  FAUNA.esconde(); const esp = FAUNA_DE[l]?.[k % FAUNA_DE[l].length]; if (!esp || tm.z || tm.folha || !tm.c) return;
+  const a = tm.al?.[0], alvo = Array.isArray(a) ? P(l, a[0], a[2]) : tm.a ? tm.a(l, s).p : null; if (alvo) FAUNA.mostra({ especie: esp, l, alvo, s, f, lado: k % 2 ? 1 : -1 });
+}
+
 async function monta() {
   porta('porta', 'casaSuburbio', 13, 11); porta('porta2', 'casaDentro', 9, 10);
   for (const l of ['garagem', 'mercado', 'casaDentro']) { const g = MUNDO.mesaRustica(MESA[0] + .5, MESA[1] + .5); sombras(g); umaLuz(g); L[l].raiz.add(g); }
   { const g = patio(L.carros); sombras(g); umaLuz(g); }
+  // cidade abandonada: mato rasgando o asfalto, entulho, carros queimados, trepadeira e janela pregada
+  const paredesDe = async n => (await (await fetch(`./assets/sandbox/${n}.cena.json`)).json()).paredes || [];
+  const RUINA = {
+    rua: { areas: [[2, 18.5, 40, 2.6], [2, 24.2, 40, 2.6]], matoEm: [[2, 18.2, 40, 1.8], [2, 25, 40, 2], [3, 21.6, 36, 2]], carros: [['car_carnormal_burnt', 6, 19, .3], ['car_pickupburnt', 24, 19.4, -2.9], ['car_suv_burnt', 33, 25.5, 1.2]], paredes: await paredesDe('rua') },
+    casaSuburbio: { areas: [[2, 2, 24, 4], [2, 14, 24, 5]], matoEm: [[1, 1, 28, 5], [1, 13, 28, 8], [1, 6, 4, 7]], carros: [['car_smallcar_burnt', 21, 16, .5]], paredes: await paredesDe('casaSuburbio') },
+    carros: { areas: [[2, 12.8, 26, 4.2]], matoEm: [[2, 5.4, 26, 1.6], [2, 13.5, 26, 3.5]] },
+    portao: { areas: [[2, 17.5, 26, 6]], matoEm: [[1, 14, 10, 3], [16, 14, 12, 3], [2, 17.5, 26, 5]], carros: [['car_van_burnt', 6, 21, 2.9]], paredes: [] },
+  };
+  for (const [l, o] of Object.entries(RUINA)) { const g = await ruina(L[l], { ...o, semente: l.length * 37 }); g.traverse(m => { if (m.isMesh && !m.isInstancedMesh) umaLuz(m); }); }
+  FAUNA = criaFauna(L);
   for (const l of Object.keys(COMODOS)) { const g = decora(l, L[l]); sombras(g); umaLuz(g); }
   BOLSAS.forEach(([k, n], i) => poe(k, n, 'loja', 8.4 + i * .92, 14.7, { ry: (i % 3 - 1) * .25 }));
   poe('sacola', 'plasticbag_ground', 'loja', 11.6, 14.1); poe('saco', 'garbagebag_ground', 'loja', 12.4, 14.0);
@@ -288,6 +307,9 @@ TOM.forEach((tm, i) => { if (tm.l !== 'casaDentro' || tm.folha || CAPS[i] > 4) r
 // de frente para a prateleira não cabe plano de rosto (a câmera entraria no móvel): um plano só
 TOM.forEach(tm => { if (tm.a?.saque) tm.umPlano = true; });
 
+// luz de abandono: céu fechado nos capítulos de tensão (caminho, porta, luta), sol baixo e quente nos outros
+TOM.forEach((tm, i) => { if (!['rua', 'carros', 'portao', 'casaSuburbio'].includes(tm.l) || tm.ceu) return; if ([4, 6, 7].includes(CAPS[i])) tm.ceu = 'dia-nublado'; else tm.h = 16.6; });
+
 // ---------- capítulos e mapa ----------
 const CAPITULOS = [['A SAÍDA', 'Item_Backpack'], ['A MOCHILA', 'Item_AliceBag'], ['O PESO', 'Item_Duffelbag'], ['A ARMA', 'Item_Crowbar'], ['O CAMINHO', 'Item_BootsARmy'],
   ['O CARRO', 'Item_CarKey'], ['A PORTA', 'Item_Door'], ['A LUTA', 'Item_DeadPerson_MaleZombie'], ['A VOLTA', 'Item_CarGastank'], ['A CONFERÊNCIA', 'Item_Map']];
@@ -313,7 +335,7 @@ await video({
   roupa: (tm, cap) => tm.r || (cap === 1 || cap === 3 ? 'saqueCasa' : 'saque'),
   clipes: ['s_idleplasticbag', 's_idle_bag', 's_walk_bag', 's_takerack', 's_loothigh', 's_unpackbox', 's_lootmid', 's_lootlow', 's_walk', 's_walksneak', 's_idlesneakflashlight', 's_idlegascan_refuelcar', 's_attackfloorbat', 'z_shovestagger_2m', 's_idlebat', 's_attackbat', 's_attackfloorstamp_bat', 's_walkbwdaimbat', 's_yawn', 's_wipe', 's_hitreact', 's_death', 's_breath2h', 's_shove', 's_run', 's_sitground_in', 's_sitground',
     'z_walk', 'z_idle', 'z_lunge', 'z_bite', 'z_staggerback', 'z_staggerbackfall', 'z_hitreact_headright', 'z_hitreact_uppercut', 'z_hitreact_flooronback', 'z_hitdeath_headtopbehind'],
-  duranteTomada: zumbis,
+  duranteTomada: o => { zumbis(o); fauna(o); },
   zonas: { loja: [[11, 14, 9]], mercado: [[11, 14, 9]], garagem: [[11, 14, 9]], vestiario: [[11, 14, 9]], casaSuburbio: [[13, 8.5, 2.5], [9, 9.5, 1.5]], portao: [[13, 14, 3], [13, 17, 3]], carros: [[14, 11, 12]], rua: [[13, 22.8, 7]] },
   flores: { carros: 160, portao: 260 },
   nos: NOS, mapa: { titulo: 'A SAÍDA PARA SAQUEAR', sub: 'PROJECT ZOMBOID · BUILD 42' },

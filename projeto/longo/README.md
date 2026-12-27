@@ -68,6 +68,7 @@ Saídas em `projeto/<saida>/` (padrão `out/longo/<id>/`): `rascunho.mp4`, `<nom
 | `conferir.mjs` | abre a página, passa por todas as tomadas e reprova objeto no ar ou afundado |
 | `luta.js` | coreografia: linha do tempo de clipes por corpo (golpe com reação), sangue e tranco de câmera |
 | `interiores.js` | cômodos cheios (loja, mercado, garagem, vestiário) e pátio de carros |
+| `apocalipse.js` | cidade abandonada (mato, rachaduras, entulho, carros queimados, janelas pregadas) e um bicho por plano |
 
 Do repo, também usados: `engine.js`, `pz.js`, `cenarios.js`, `colisao.js`, `pipeline/render_par.py`, `pipeline/colisoes.mjs`.
 

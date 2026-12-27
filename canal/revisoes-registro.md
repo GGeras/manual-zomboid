@@ -377,3 +377,4 @@ Primeiro 16:9. Bruno: "o melhor conteúdo criado no projeto inteiro". As regras 
 | longo saque | Klistro (26/12) | luta travada, clipe repetido no lugar e sem reação | motor | `longo/luta.js`: todo golpe com preparo, contato e reação. |
 | longo saque | Klistro (26/12) | interior pobre e piso sem textura | motor | `longo/interiores.js`: cômodos cheios, piso e lambril próprios. |
 | longo saque | Klistro (26/12) | fala corrida e modal difícil de ler | motor | manifesto `ritmo` e `respiro`; opção `calmo`. |
+| longo saque | Klistro (26/12) | cidade sem cara de abandono, sem animais, sacola mal segura | motor | `longo/apocalipse.js`; `pendura(..., true)` na mão secundária. |

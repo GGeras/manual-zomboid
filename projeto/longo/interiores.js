@@ -61,7 +61,7 @@ function estante(g, x, z, ry, { w = 1, h = 2, d = .42, niveis = 4, itens = [], t
   bloco(e, w, h, .02, cor('#2a2119'), 0, 0, -d / 2);
   for (let n = 0; n < niveis; n++) { const y = .08 + n * (h - .12) / niveis; bloco(e, w - .06, .035, d, mat, 0, y, 0);
     if (!itens.length) continue; const nome = itens[(n + semente) % itens.length]; let px = -w / 2 + .09 + tam / 2;
-    for (let i = 0; px < w / 2 - .06 - tam / 2 && i < 9; i++) { const s = semente * 31 + n * 7 + i; if (R(s) > .14) coisa(e, nome, tam * (.85 + R(s + 1) * .3), px, y + .036, (R(s + 2) - .5) * .06, (R(s + 3) - .5) * .7); px += tam * .92 + .03; } }
+    for (let i = 0; px < w / 2 - .06 - tam / 2 && i < 9; i++) { const s = semente * 31 + n * 7 + i; if (R(s) > .62) coisa(e, nome, tam * (.85 + R(s + 1) * .3), px, y + .036, (R(s + 2) - .5) * .06, (R(s + 3) - .5) * .7); px += tam * .92 + .03; } }
   bloco(e, w, .05, d + .02, mat, 0, h - .03, 0);
   return e;
 }
