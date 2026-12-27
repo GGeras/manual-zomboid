@@ -56,7 +56,7 @@ Vale para YouTube Shorts, Reels e TikTok: 1080x1920 (9:16), JPG. **Substitui o p
 - Herói: render 3D em 2x, brilho na cor do grupo. Ícones de item em "slot" de inventário; moodles sem slot.
 
 ## Títulos (2 linhas; desde o EP25 = primeira fala do roteiro)
-21 O MATO TEM / COMIDA · 22 SEU BRAÇO / CANSA DE BATER · 23 PEGAR TUDO / TE MATA · 24 SUA MÃO TREME / E VOCÊ ERRA · 25 ATÉ O TÉDIO / É PERIGOSO · 26 VOCÊ COME E / AINDA EMAGRECE · 27 UM ESPIRRO / CHAMA A HORDA. Os títulos 01–20 estão no doc 12 do projeto Claude.
+21 O MATO TEM / COMIDA · 22 SEU BRAÇO / CANSA DE BATER · 23 PEGAR TUDO / TE MATA · 24 SUA MÃO TREME / E VOCÊ ERRA · 25 ATÉ O TÉDIO / É PERIGOSO · 26 VOCÊ COME E / AINDA EMAGRECE · 27 UM ESPIRRO / CHAMA A HORDA.
 
 ## Poses (lições)
 - Pistola: arma a 90°, sem clarão, mira com uma mão, braço esquerdo baixo; zumbis a ~2 e ~3 de distância.
@@ -75,4 +75,4 @@ Vale para YouTube Shorts, Reels e TikTok: 1080x1920 (9:16), JPG. **Substitui o p
 Capa pronta para o render em outro PC: `referencias/capas/finais/epNN.jpg` (o `final.bat` copia para a pasta do vídeo). `oficiais/` é só para episódio publicado.
 
 ## Gerador
-O gerador (`capas/`, `capa3d.html`, `capa3d.js`) ainda **não está no repo**: sobe pelo PC do Jose (arquivos pesados/LFS). Geração, poses e títulos por episódio: doc 12 do projeto Claude até lá.
+O gerador está em `projeto/capas/`, `projeto/capa3d.html` e `projeto/capa3d.js`; passo a passo em `projeto/capas/README.md`.

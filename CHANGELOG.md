@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 - 2026-12-26 · bruno (Claude) · guia de gravação da voz própria (`canal/voz/gravacao-bruno.md`): textos curtos de treino por emoção e pronúncia, para clonagem.
+- 2026-12-27 · klistro (Claude) · ponteiros antigos corrigidos: volume (passagem do EP33 virou histórico) e gerador de capas (está no repo).
 - 2026-12-27 · klistro (Claude) · divisão de serviços: renderiza quem tem GPU (antes: Jose sem GPU, Bruno render).
 - 2026-12-27 · klistro (Claude) · nota lateral: segue em toda tomada, com no máximo 2 linhas do EP77 em diante (`gancho.py`, `decupagem.py`).
 - 2026-12-27 · klistro (Claude) · calendário: ritmo de 2 vídeos por dia (12h e 18h30), no lugar de 3 por semana.
