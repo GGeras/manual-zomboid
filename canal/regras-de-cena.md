@@ -232,7 +232,7 @@ Fonte única das regras de cena: 2D, 3D, dicas e curta. Substitui `qualidade-de-
 | comemoração, número bom | `s_emoteclap` |
 | alerta, "calma" | `s_emotestop` |
 | dor, ferida, alívio | `s_painarm`, `s_emotepainleftarm`, `s_emotewipeleftarm`, `s_emotewipebrow` |
-| despedida, chamada final | `s_emotewavehi` |
+| despedida, chamada final (só EP ≤ 66) | `s_emotewavehi` |
 
 ## O — Objetos e bichos
 | id | regra | critério | dono | checagem |
@@ -311,7 +311,7 @@ Fonte única das regras de cena: 2D, 3D, dicas e curta. Substitui `qualidade-de-
 | G3 (lacuna, olho-b) | Duração mínima de plano | ≥ 1,5 s por plano, salvo inserto declarado | DECUPAGEM + PORTÃO | `PLANO CURTO` (cortes do ensaio ou `scene > 0,1` no vídeo) |
 | G4 (§3a) | Corte com motivo | `transição` preenchida; muda lugar, tempo, assunto ou enquadramento; só depois de a ação terminar ou no meio do movimento | DECUPAGEM + PORTÃO + REVISOR-n | `TRANSIÇÃO SEM MOTIVO` (campo vazio ou `corte` sem motivo na ficha); `TRANSIÇÃO COM LUGAR ERRADO` ("do X ao Y" no `entra_de`/transição da ficha e do roteiro × lugar da T anterior e da T); item G4 (o motivo faz sentido) |
 | G5 (16 §1) | Causa antes do efeito | o que causa (golpe, mão, bicho) aparece antes ou no mesmo quadro do efeito (som, dano, reação) | MOTOR + PORTÃO + REVISOR-n | `som()`; `SOM FORA DO EVENTO`; item G5 (dano e reação) |
-| G6 (R11, 16 §7) | O último plano segura | nos últimos 30 quadros a câmera sobe (altura ≥ 1,5 × a do meio da tomada) e fica ≥ 1 s com a fala de fecho; sem corte no meio da última palavra; emote de despedida (P14), menos quando o vídeo fecha em luta (EP63, 24/12: o Bruno pediu o final em luta; a exceção no portão é do Claude) | DECUPAGEM + PORTÃO | `FECHO SEM SUBIR` (altura da câmera nos últimos 30 quadros, `saltos.mjs`; fim da última palavra (som da voz no mp3) a ≥ 1 s do fim do vídeo, `conferir_roteiro`) |
+| G6 (R11, 16 §7; Klistro 27/12) | O fim fecha o vídeo | **EP ≥ 67:** loop: o último quadro volta ao enquadramento do 1º (alvo < 2 m, altura ±25%, ângulo ±20°), sem subir a câmera nem acenar. **EP ≤ 66:** nos últimos 30 quadros a câmera sobe (≥ 1,5 × a do meio da tomada), com emote de despedida (P14), salvo fecho em luta. **Sempre:** ≥ 1 s depois da última palavra, sem corte no meio dela | DECUPAGEM + PORTÃO | `FECHO SEM LOOP`, `FECHO SEM SUBIR` (`saltos.mjs`); fim da voz a ≥ 1 s do fim do vídeo (`conferir_roteiro.py`) |
 
 ## V — Fidelidade ao jogo (números do jar e do `media/`, 20/12)
 | id | regra | critério | dono | checagem |

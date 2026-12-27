@@ -21,7 +21,7 @@ Checagens (cada uma nasceu de erro repetido; canal/portoes.md):
   j. FALA SEM MODAL (T2): fala com número ou item de nomes-ptbr (que está em itens.tsv) sem modal (cfg ou modais) nem sem_modal.
   k. NÍVEL A DEMAIS (T6): > 2 tomadas com modal A no vídeo; > 1 modal A/B na mesma fala. Modal sem nivel = DECUPAGEM INCOMPLETA.
   l. REAÇÃO FALTANDO (P14): fala/título com "não" sem s_emoteno/s_emotethumbsdown; "não sei" sem shrug/undecided; "calma/cuidado/atenção"
-     sem s_emotestop; dor/ferida sem emote de dor; última fala (chamada final) sem aceno (s_emotewavehi/bye). Só com o personagem em `quem`.
+     sem s_emotestop; dor/ferida sem emote de dor; última fala (chamada final) sem aceno (s_emotewavehi/bye; só EP ≤ 66). Só com o personagem em `quem`.
   m. AÇÃO REPETIDA (P15): o mesmo clipe principal (1ª ação que não é gesto) em 3+ tomadas seguidas.
   n. JANELA DE HORA (L18): última hora − 1ª > 4 h sem `passagem`; dia ↔ noite ida e volta (sempre). Noite = pôr do sol da estação − 1,1 h.
   o. FONTE MUDOU DE ESTADO (N7): a mesma fonte, no mesmo cenário, muda de acesa/apagada entre tomadas sem acende/apaga.
@@ -38,7 +38,7 @@ Checagens (cada uma nasceu de erro repetido; canal/portoes.md):
   v. NOME DA FALA FORA DA FICHA (D6): item de nomes-ptbr citado na fala sem estar em objetos/mão (nome do catálogo) nem na modal da T
      (texto do cfg ou da ficha, ou ícone do item numa célula).
   w. MODAL ESTÁTICA (T8): bloco de modal A/B (nível pela ficha; bloco de nível C fica fora) com ≥ 2 elementos que entram todos na mesma palavra.
-  x. FECHO SEM SUBIR (G6, parte do texto): fim da última palavra (som da voz no mp3; sem ffmpeg, PAL) a < 1 s do fim do vídeo, ou depois dele.
+  x. FECHO (G6, parte do texto): fim da última palavra (som da voz no mp3; sem ffmpeg, PAL) a < 1 s do fim do vídeo, ou depois dele.
   22/12 (explicação com exemplo visual, só EP >= 61; a parte da ficha roda também no decupagem.py, antes do cfg):
   y. FALA SEM EXEMPLO / EXEMPLO FORA DA FALA / EXEMPLO SEM LASTRO / EXEMPLO SÓ NA MODAL (D17); IDEIA DEMAIS NA TOMADA (D18);
      TERMO SEM EXPLICAÇÃO (D19); RECAPITULAÇÃO AUSENTE / LONGA / COM DADO NOVO / SEM O GANCHO (D20); COMPARAÇÃO SEM DOIS LADOS (T19).
@@ -576,7 +576,7 @@ def _na_cena(t):   # nomes do que está à vista na tomada, pela ficha
 # 22/12 (Bruno): explicação para quem nunca jogou (canal/roteiro.md §6b; regras-de-cena D21)
 EP_CLARA = 62
 com_S = lambda t: not t.get('quem') or 'S' in t.get('quem')
-def acoes_reacoes(TD, TXT, tit_de=lambda i: ''):   # também no decupagem.py (25/12): pega antes de montar
+def acoes_reacoes(TD, TXT, tit_de=lambda i: '', loop=False):   # loop (EP ≥ 67): o fecho volta ao 1º quadro, sem aceno   # também no decupagem.py (25/12): pega antes de montar
     """REAÇÃO FALTANDO (P14) e AÇÃO REPETIDA (P15), só com as fichas: [(tomada, mensagem)]"""
     out = []; E = lambda i, m: out.append((i, m)); N = len(TD)
     princ = []
@@ -590,7 +590,7 @@ def acoes_reacoes(TD, TXT, tit_de=lambda i: ''):   # também no decupagem.py (25
                 if re.search(pad, resto):
                     if not set(cl) & ok: E(i, f'REAÇÃO FALTANDO: a fala/título pede {nome} e a tomada não tem {" ou ".join(sorted(ok))} em acoes')
                     resto = re.sub(pad, ' ', resto)
-            if i == N - 1 and not set(cl) & ACENO and not any(c.startswith('s_attack') for c in cl):   # fecho em luta (Bruno 24/12, EP63): quem está lutando não para para acenar
+            if i == N - 1 and not loop and not set(cl) & ACENO and not any(c.startswith('s_attack') for c in cl):   # fecho em luta (Bruno 24/12, EP63): quem está lutando não para para acenar
                 E(i, f'REAÇÃO FALTANDO: última fala (chamada final) sem aceno de despedida ({" ou ".join(sorted(ACENO))}) em acoes')
         p = next((a.get('acao') for a in t.get('acoes') or [] if isinstance(a, dict) and not GESTO_CL.search(' '.join(clipes(a.get('acao'))))), None)
         princ.append((clipes(p)[0] if p else None) if not t.get('sem_acao') else None)
@@ -956,7 +956,8 @@ def main(nn, td=None):
         if len(g) > 1: E(i, f'NÍVEL A DEMAIS: {len(g)} modais A/B na mesma fala ({", ".join(sorted(x[0] + (":" + x[1] if x[1] else "") for x in g))}); máx 1 por fala')
 
     # l: REAÇÃO FALTANDO (P14) e m: AÇÃO REPETIDA (P15)
-    for i, msg in acoes_reacoes(TD, TXT, tit_de): E(i, msg)
+    import gancho
+    for i, msg in acoes_reacoes(TD, TXT, tit_de, gancho.vale(nn)): E(i, msg)
 
     # n: JANELA DE HORA (L18) e dia ↔ noite ida e volta
     hs = [(i, hora0(TD[i]), hora1(TD[i])) for i in range(N) if hora0(TD[i]) is not None]; novo_dia = set()
