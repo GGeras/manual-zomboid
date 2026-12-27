@@ -39,3 +39,4 @@ Só os **finais** entram nesta tabela.
 | ep64-cogumelo-venenoso | final | GitHub Release `ep64-final` (rascunho) | |
 | ep65-pratos-evoluidos | final | GitHub Release `ep65-final` (rascunho) | |
 | ep66-comida-estragando | final | GitHub Release `ep66-final` (rascunho) | |
+| ep69-ovo-pintinho | publicado | GitHub Release `ep69-final` (rascunho) | |
