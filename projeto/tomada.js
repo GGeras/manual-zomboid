@@ -1369,7 +1369,11 @@ const correcao = (alto) => { const { ps, pts } = pontosTela(), all = ps.concat(p
 // ZOOM MÁXIMO DO JOGO (V2): em cena com desenho do jogo, no máximo 362 px por unidade = vista de h ≥ 6,2 no setCam (altura da vista ≥ 6,2 × 0,86).
 // O kit nunca fecha além disso (nem a câmera da tomada × ESC, nem o soco de entrada, nem a correção do enquadramento); portão ZOOM ALÉM DO JOGO
 export const H_MIN = 5.0;   // 21/12: 6,2 do jogo × 0,807 (escala do jogo) = personagem do mesmo tamanho na tela de antes da escala (decisão (d))
-const limiteZoom = () => { const vh = (cam.top - cam.bottom) / cam.zoom, min = H_MIN * .86; if (vh >= min - 1e-6) return; const k = min / vh;
+// 27/12, Klistro (EP ≥ 70, "gancho MUITO fraco"): só na T0, e na volta ao 1º quadro (fim da última tomada), a câmera pode fechar até H_GANCHO
+export const H_GANCHO = 3.8;
+const hMin = () => { if (!(+NN >= 70 && +NN < 90) || !Q || Q.T < 0) return H_MIN; const fim = Q.T === (window.__CUTS || []).length - 1;
+  return Q.T === 0 ? H_GANCHO : fim ? H_MIN + (H_GANCHO - H_MIN) * sm((Q.lf - (Q.len - 45)) / 40) : H_MIN; };
+const limiteZoom = () => { const vh = (cam.top - cam.bottom) / cam.zoom, min = hMin() * .86; if (vh >= min - 1e-6) return; const k = min / vh;
   cam.left *= k; cam.right *= k; cam.top *= k; cam.bottom *= k; cam.updateProjectionMatrix(); };
 const aplica = ({ z, sx, sy }) => { if (z !== 1) { cam.left *= z; cam.right *= z; cam.top *= z; cam.bottom *= z; cam.updateProjectionMatrix(); } limiteZoom();
   const upp = (cam.top - cam.bottom) / cam.zoom / 1920, up = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion), rt = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion);
@@ -1406,10 +1410,10 @@ const suaveS = iv => { const r = Math.round(18 / PASSO), lim = (v, i) => clamp(v
 const curva = (k, len, roda) => { const key = k + ':' + len; if (ENS[key]) return ENS[key]; const alto = !!DECT(k).camera?.excecao, ls = [];
   for (let lf = 0; lf < len - 1; lf += PASSO) ls.push(lf); ls.push(len - 1);
   let Z, X, Y; ENSAIO = true;
-  try { const vmin = H_MIN * .86;
+  try {
     // o limite de zoom do jogo também é "o que cabe": abaixo dele a vista não fecha (limiteZoom)
-    Z = suaveZ(ls.map(lf => { roda(lf); const vh = (cam.top - cam.bottom) / cam.zoom; return Math.max(correcao(alto).z, vmin / vh); }));
-    const iv = ls.map((lf, i) => { roda(lf); const vh = (cam.top - cam.bottom) / cam.zoom; return faixa(Math.max(Z[i], vmin / vh)); });
+    Z = suaveZ(ls.map(lf => { roda(lf); const vh = (cam.top - cam.bottom) / cam.zoom; return Math.max(correcao(alto).z, hMin() * .86 / vh); }));
+    const iv = ls.map((lf, i) => { roda(lf); const vh = (cam.top - cam.bottom) / cam.zoom; return faixa(Math.max(Z[i], hMin() * .86 / vh)); });
     X = suaveS(iv.map(v => v.x)); Y = suaveS(iv.map(v => v.y)); } finally { ENSAIO = false; }
   return ENS[key] = ls.map((lf, i) => ({ lf, z: Z[i], sx: X[i], sy: Y[i] })); };
 const cr = (p0, p1, p2, p3, t) => { const t2 = t * t, t3 = t2 * t; return .5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3); };

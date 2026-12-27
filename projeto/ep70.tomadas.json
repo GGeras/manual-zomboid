@@ -135,6 +135,10 @@
      "palavra": "morre"
     }
    ],
+   "gancho_visual": {
+    "muda": "a fileira verde seca de uma vez e ele recua",
+    "palavra": "morre"
+   },
    "_bloco": [
     "acoes",
     "bicho_acao",

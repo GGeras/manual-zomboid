@@ -5,7 +5,7 @@
   {
    "T": 0,
    "titulo": "gancho · o segundo zumbi",
-   "fala": "Com dois zumbis na frente, a mordida fica três vezes mais provável. Mordida sempre passa o vírus.",
+   "fala": "Dois zumbis juntos triplicam a mordida. Mordida sempre passa o vírus.",
    "lugar": "cenario.rua:praca-calcada",
    "hora": [
     17.0,
@@ -19,7 +19,7 @@
     },
     {
      "acao": "animacao.s_shove_bat",
-     "palavra": "três",
+     "palavra": "triplicam",
      "alvo": "zumbi.08"
     },
     {
@@ -61,7 +61,7 @@
    ],
    "modais": [
     {
-     "palavra": "três",
+     "palavra": "triplicam",
      "numeros": [
       "3"
      ],
@@ -137,13 +137,17 @@
       "id": "zumbi.08"
      },
      {
-      "palavra": "três",
+      "palavra": "triplicam",
       "onde": "modal",
       "ve": "×1 → ×3"
      }
     ]
    },
    "termos": [],
+   "gancho_visual": {
+    "muda": "o segundo zumbi invade o quadro e agarra pelo outro lado",
+    "palavra": "dois"
+   },
    "_bloco": [
     "acoes",
     "bicho_acao",

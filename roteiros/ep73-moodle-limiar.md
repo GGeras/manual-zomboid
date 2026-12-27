@@ -135,6 +135,7 @@ Título do YouTube: `Esse ícone corta seu golpe no Project Zomboid (B42)`
 | duração | 4,8 s | estimada; a voz real manda |
 | som | `batSwing` taco na descida do 1º golpe; `zombiehit1` taco acerta o zumbi, que fica de pé; `batSwing` taco na descida do 2º golpe; `campfire` fogueira acesa no quadro | som com causa na cena |
 | modal | A · `Q.bloco` cel: FORÇA DO GOLPE, INTEIRA → METADE em "metade"; `H.moodle` `Status_DifficultyBreathing` no canto desde o quadro 0 | entra na palavra |
+| gancho visual | até 1,5 s: o taco acerta, o zumbi não cai e avança na cara dele; o ícone pulsa (em "corta"); quadro 0 de perto (h ≤ 4,8) e a câmera fecha ≥ 10% no estalo |
 | fato | combate-cansaco-dano, moodle-folego-limiar, moodle-icone | info-validada/ |
 
 ```tomada
@@ -159,7 +160,7 @@ Título do YouTube: `Esse ícone corta seu golpe no Project Zomboid (B42)`
  "transicao": {"tipo": "", "motivo": "1º quadro: o golpe no meio, sem abertura"},
  "fato": {"ids": ["combate-cansaco-dano", "moodle-folego-limiar", "moodle-icone"]},
  "exemplo": {"tipo": "causa", "partes": [{"palavra": "golpe", "onde": "animacao", "ve": "o taco acerta e o zumbi segue de pé"}, {"palavra": "metade", "onde": "modal", "ve": "INTEIRA → METADE"}]},
- "termos": []}
+ "termos": [], "gancho_visual": {"muda": "o taco acerta, o zumbi não cai e avança na cara dele; o ícone pulsa", "palavra": "corta"}}
 ```
 
 ### T1 · fácil · o nome do ícone

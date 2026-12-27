@@ -19,7 +19,7 @@ tomadas: aprovadas 27/12 (revisor)
 
 # EP74 — Dois zumbis, três vezes mais mordida · ROTEIRO v3
 
-**Gancho:** "Com dois zumbis na frente, a mordida fica três vezes mais provável."
+**Gancho:** "Dois zumbis juntos triplicam a mordida."
 **Virada (capa):** 1 ZUMBI: 14% · 2 ZUMBIS: 44% (de frente)
 **Regra prática:** empurre, recue e não deixe dois zumbis chegarem juntos.
 **Convite:** "Segue o Manual: no próximo, qual profissão vale os seus pontos."
@@ -30,7 +30,7 @@ Nota de 0 a 5 por coluna, máximo 25. **3 s** = quem nunca jogou entende; **só 
 
 | # | gancho | tipo | 3 s | só deste | 1º quadro | pergunta | verdade | soma |
 |---|---|---|---|---|---|---|---|---|
-| 1 | **Com dois zumbis na frente, a mordida fica três vezes mais provável.** | comparacao | 5 | 5 | 5 | 4 | 5 | **24** |
+| 1 | **Dois zumbis juntos triplicam a mordida.** | comparacao | 5 | 5 | 5 | 4 | 5 | **24** |
 | 2 | Um zumbi arranha. Dois juntos mordem muito mais. | comparacao | 5 | 5 | 5 | 4 | 4 | 23 |
 | 3 | Arranhão ou mordida? Quem decide é o segundo zumbi. | misterio | 4 | 5 | 4 | 5 | 4 | 22 |
 | 4 | Não encare a mordida de dois zumbis juntos. | erro | 5 | 5 | 5 | 3 | 4 | 22 |
@@ -119,7 +119,7 @@ Virada em 46% do texto; convite em 62%; a solução inteira vem depois dele.
 ### T0 · gancho · o segundo zumbi
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Com dois zumbis na frente, a mordida fica três vezes mais provável. Mordida sempre passa o vírus. | gancho · o segundo zumbi |
+| fala | Dois zumbis juntos triplicam a mordida. Mordida sempre passa o vírus. | gancho · o segundo zumbi |
 | lugar | `cenario.rua`*, calçada da praça (24,35), ao sul da rua | aberto, os dois zumbis cabem perto e grandes |
 | luz | 17 h 00; verão, sol a oeste, luz alaranjada e sombra longa para leste; sem fonte acesa | tarde de verão, a mesma no vídeo todo (fecha o loop) |
 | roupa | por cenário (P20), verão na praça, mesmo momento no vídeo todo: camiseta, jeans e bota do `guardaRoupa`, sem mochila; `efeito.marca_sangue_antebraco_e` do quadro 0 ao último, igual | personagem fixo das dicas |
@@ -132,11 +132,12 @@ Virada em 46% do texto; convite em 62%; a solução inteira vem depois dele.
 | transição | corte | o vídeo começa aqui, sem abertura |
 | duração | 7,2 s | 17 palavras |
 | som | `som.zumbis_zombierand1_wav`* zumbi.02 dá o bote; `som.zumbis_fzombierand1_wav`* zumbi.08 chega andando | som no quadro da ação |
-| modal | A · `Q.bloco` cel: MORDIDA (DE FRENTE): 1 ZUMBI ×1 → 2 ZUMBIS ×3, vermelho; entra em "três" | o dado na palavra em que é dito |
+| modal | A · `Q.bloco` cel: MORDIDA (DE FRENTE): 1 ZUMBI ×1 → 2 ZUMBIS ×3, vermelho; entra em "triplicam" | o dado na palavra em que é dito |
+| gancho visual | até 1,5 s: o segundo zumbi invade o quadro e agarra pelo outro lado (em "dois"); quadro 0 de perto (h ≤ 4,8) e a câmera fecha ≥ 10% no estalo |
 | fato | zum-ataque-grupo, zum-ataque-ferida, med-chance | info-validada/ |
 
 ```tomada
-{"fala": "Com dois zumbis na frente, a mordida fica três vezes mais provável. Mordida sempre passa o vírus.", "lugar": "cenario.rua:praca-calcada", "hora": [17.0, 17.02], "acoes": [{"acao": "animacao.s_bitedefend_bat", "alvo": "zumbi.02"}, {"acao": "animacao.s_shove_bat", "palavra": "três", "alvo": "zumbi.08"}, {"acao": "animacao.s_walkbwdaimbat", "palavra": "vírus", "alvo": "zumbi.02"}], "maos_inicio": {"R": "Base.BaseballBat", "L": null}, "quem": ["S", "zumbi.02", "zumbi.08"], "bicho_acao": null, "costas": false, "camera": {"tipo": "perto", "excecao": null}, "modais": [{"palavra": "três", "numeros": ["3"], "nivel": "A"}], "objetos": [{"id": "movel.trashcontainers_01_21", "onde": "28,34"}, {"id": "vegetacao.f_flowerbed_1_2", "onde": "20–24,31"}, {"id": "efeito.marca_sangue_antebraco_e", "onde": "antebraço esquerdo"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [{"id": "zombierand1", "causa": "zumbi.02 dá o bote"}, {"id": "fzombierand1", "causa": "zumbi.08 chega andando"}], "derivados": [{"numero": "3", "motivo": "três vezes: 44 ÷ 14 = 3,1"}, {"numero": "1", "motivo": "base da comparação"}, {"numero": "2", "motivo": "dois zumbis"}], "entra_de": "abertura", "transicao": {"tipo": "corte", "motivo": "o vídeo começa aqui, sem abertura"}, "notas": {"titulo": "PRAZO DO VÍRUS", "palavra": "vírus", "itens": [{"icone": "Mood_Zombified", "rotulo": "MATA EM", "valor": "2 A 3 DIAS", "fato": "med-knox-prazo"}, {"icone": "", "rotulo": "RESILIENTE", "valor": "PRAZO ×1,25", "fato": "med-knox-prazo"}]}, "exemplo": {"tipo": "causa", "partes": [{"palavra": "dois", "onde": "cena", "ve": "o segundo zumbi chega ao lado do primeiro", "id": "zumbi.08"}, {"palavra": "três", "onde": "modal", "ve": "×1 → ×3"}]}, "termos": []}
+{"fala": "Dois zumbis juntos triplicam a mordida. Mordida sempre passa o vírus.", "lugar": "cenario.rua:praca-calcada", "hora": [17.0, 17.02], "acoes": [{"acao": "animacao.s_bitedefend_bat", "alvo": "zumbi.02"}, {"acao": "animacao.s_shove_bat", "palavra": "triplicam", "alvo": "zumbi.08"}, {"acao": "animacao.s_walkbwdaimbat", "palavra": "vírus", "alvo": "zumbi.02"}], "maos_inicio": {"R": "Base.BaseballBat", "L": null}, "quem": ["S", "zumbi.02", "zumbi.08"], "bicho_acao": null, "costas": false, "camera": {"tipo": "perto", "excecao": null}, "modais": [{"palavra": "triplicam", "numeros": ["3"], "nivel": "A"}], "objetos": [{"id": "movel.trashcontainers_01_21", "onde": "28,34"}, {"id": "vegetacao.f_flowerbed_1_2", "onde": "20–24,31"}, {"id": "efeito.marca_sangue_antebraco_e", "onde": "antebraço esquerdo"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [{"id": "zombierand1", "causa": "zumbi.02 dá o bote"}, {"id": "fzombierand1", "causa": "zumbi.08 chega andando"}], "derivados": [{"numero": "3", "motivo": "três vezes: 44 ÷ 14 = 3,1"}, {"numero": "1", "motivo": "base da comparação"}, {"numero": "2", "motivo": "dois zumbis"}], "entra_de": "abertura", "transicao": {"tipo": "corte", "motivo": "o vídeo começa aqui, sem abertura"}, "notas": {"titulo": "PRAZO DO VÍRUS", "palavra": "vírus", "itens": [{"icone": "Mood_Zombified", "rotulo": "MATA EM", "valor": "2 A 3 DIAS", "fato": "med-knox-prazo"}, {"icone": "", "rotulo": "RESILIENTE", "valor": "PRAZO ×1,25", "fato": "med-knox-prazo"}]}, "exemplo": {"tipo": "causa", "partes": [{"palavra": "dois", "onde": "cena", "ve": "o segundo zumbi chega ao lado do primeiro", "id": "zumbi.08"}, {"palavra": "triplicam", "onde": "modal", "ve": "×1 → ×3"}]}, "termos": [], "gancho_visual": {"muda": "o segundo zumbi invade o quadro e agarra pelo outro lado", "palavra": "dois"}}
 ```
 
 ### T1 · fácil · três feridas
@@ -418,7 +419,7 @@ Virada em 46% do texto; convite em 62%; a solução inteira vem depois dele.
 ## Voz (ElevenLabs)
 Um parágrafo por degrau; pausa de 1,2 s entre parágrafos e 0,8 s dentro.
 
-[curioso] Com dois zumbis na frente, a mordida fica três vezes mais provável. Mordida sempre passa o vírus.
+[curioso] Dois zumbis juntos triplicam a mordida. Mordida sempre passa o vírus.
 
 [calmo] Um zumbi fere com arranhão, corte ou mordida. Cada um pode passar o vírus, que mata. No padrão do jogo, o arranhão passa o vírus sete vezes em cem. O corte, vinte e cinco. A mordida, cem.
 

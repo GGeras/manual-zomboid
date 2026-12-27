@@ -70,7 +70,7 @@ window.EP = {
     nota(12, "LEMBRE", A, [["Item_Potato", "BATATA EM JULHO", "CONDENADA", A], ["Item_Potato", "EM AGOSTO", "MÊS RUIM", A]], na(12, "Resumindo"));
     nota(13, "SEMENTE DA COLHEITA", A, [["Item_Potato", "SÓ SAI", "NA FLOR", A], ["Item_Potato", "PASSOU DISSO", "APODRECE", A]], na(13, "batata"));
 
-    b(0, { n: PT, titulo: 'BATATA DE JULHO', cor: R, at: na(0, 'julho') }, [{ muda: [{ n: PT, lab: 'PLANTA', val: 'JULHO', at: na(0, 'julho') }, { n: PT, lab: 'AGOSTO', val: 'MORTA', cor: R, at: na(0, 'agosto') }] }]);
+    b(0, { n: PT, titulo: 'BATATA DE JULHO', cor: R, at: 4 }, [{ muda: [{ n: PT, lab: 'PLANTA', val: 'JULHO', at: 4 }, { n: PT, lab: 'AGOSTO', val: 'MORTA', cor: R, at: na(0, 'agosto') }] }]);
     b(1, { n: PT, titulo: 'MODO APOCALIPSE', cor: A, at: na(1, 'nove') }, [{ frase: 'COMEÇA EM', cor: A, at: na(1, 'começa') }, { frase: '9 DE JULHO', cor: A, at: na(1, 'nove') }]);
     b(2, { n: PT, titulo: 'ÉPOCA DE PLANTIO', cor: V, at: na(2, 'meses') }, [{ frase: 'OS MESES CERTOS', cor: V, at: na(2, 'meses') }, { frase: 'FEVEREIRO A ABRIL', cor: A, at: na(2, 'fevereiro') }]);
     b(3, { n: PT, titulo: 'MENU SEMEAR', cor: A, at: na(3, 'Semear') }, [{ frase: 'SEMEAR: ACEITA EM JULHO', cor: A, at: na(3, 'Semear') }, { frase: 'PLANTIO: NÃO IMPEDE', cor: A, at: na(3, 'reclamar') }]);

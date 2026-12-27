@@ -7,7 +7,7 @@ nicho: Cidade e rua
 estacao: inverno
 build: B42.22
 fatos: [sbx-zumbi-igual, sbx-pico-dia, zum-padrao, sbx-predefinicao, sbx-saque-muda, zum-velocidade, combate-ataque-multiplo, combate-empurrao-derrubar, combate-golpes-acumulados, sbx-taco-alvos, combate-zumbi-caido, combate-costas-dano, sbx-pico-tamanho, sbx-ferimento, sbx-saque-igual, sono-cama-mult, barr-resistencia, zum-barricada-dano, barr-custo-tabua, barr-lados, barr-tabuas-soma, barr-ferr, barr-visao, barr-luz]
-gancho_tipo: misterio
+gancho_tipo: comparacao
 serie: Antes que seja tarde
 proximo: o preço de dormir no chão
 luz: noite de inverno na rua (21 h 00 → 22 h 25), exterior e, na solução, interior; lampião aceso perto dele em todas as tomadas; postes apagados
@@ -19,7 +19,7 @@ tomadas: aprovadas 27/12 (revisor)
 
 # EP76 — O mesmo zumbi, o pico mais cedo · ROTEIRO v3
 
-**Gancho:** "O Surto tem o mesmo zumbi do Apocalipse. Então o que chega mais cedo?"
+**Gancho:** "No Surto, o pico de zumbis chega antes."
 **Virada (capa):** no Surto, o pico de zumbis é no dia 20, oito dias antes.
 **Regra prática:** no Surto, feche a base antes do dia 20.
 **Convite:** "Segue o Manual: no próximo, o preço de dormir no chão."
@@ -30,7 +30,7 @@ Nota de 0 a 5 em cada coluna, máximo 25.
 
 | # | gancho | tipo | 3 s | só deste | 1º quadro | pergunta | verdade | soma |
 |---|---|---|---|---|---|---|---|---|
-| 1 | **O Surto tem o mesmo zumbi do Apocalipse. Então o que chega mais cedo?** | misterio | 5 | 5 | 4 | 5 | 5 | **24** |
+| 1 | **No Surto, o pico de zumbis chega antes.** | comparacao | 5 | 5 | 4 | 5 | 5 | **24** |
 | 2 | Tem uma data que o modo Surto adianta. | misterio | 4 | 5 | 3 | 5 | 5 | 22 |
 | 3 | O zumbi do Surto não é mais fraco. | contradicao | 5 | 5 | 4 | 3 | 5 | 22 |
 | 4 | Dois modos, o mesmo zumbi, duas datas diferentes. | comparacao | 4 | 4 | 4 | 4 | 5 | 21 |
@@ -111,13 +111,13 @@ Virada em 54% do texto; convite em 64%; a solução vem depois dele.
 ### T0 · gancho · o mesmo zumbi, na cara
 | campo | decisão | motivo |
 |---|---|---|
-| fala | O Surto tem o mesmo zumbi do Apocalipse. Então o que chega mais cedo? | mistério: o zumbi é igual, mas algo chega antes; a T6 responde |
+| fala | No Surto, o pico de zumbis chega antes. | perda de tempo: o pico vem antes; a T6 diz o dia |
 | lugar | `cenario.rua`*, ponto 1 | rua leste (42,0; 23,8), fora do furgão e longe do ponto do EP74 |
 | luz | 21 h 00; noite de inverno, exterior; `objeto.lantern_hurricane_handleupon` aceso a menos de 2 m dele; postes apagados | noite com fonte do jogo a ≤ 3 m (L9) |
 | roupa | `personagem.sobrevivente`, jaqueta verde, camiseta clara, jeans e bota marrom; sem chapéu e sem mochila | por cenário (P20): mesma noite, mesma roupa |
 | mão | `objeto.baseballbat` na direita | o item da ação |
 | animação | `animacao.s_shove_bat` → `animacao.s_walkbwdaimbat` → `animacao.s_attackbat`; rosto de susto | ação do jogo para o que a fala diz |
-| linha do tempo | 0 s: Z1 já a um palmo do rosto dele, grande no quadro; 0–1 s: ele empurra com o taco; 1–3 s: recua, mais dois zumbis aparecem atrás; 3–5,8 s: golpe no segundo em "cedo" | cada segundo com ação |
+| linha do tempo | 0 s: Z1 já a um palmo do rosto dele, grande no quadro; 0–1 s: ele empurra com o taco; 1–3 s: recua, mais dois zumbis aparecem atrás; 3–5,8 s: golpe no segundo em "antes" | cada segundo com ação |
 | animais | `zumbi.traje_waiter_diner_f` (Z1), `zumbi.traje_postal_m` (Z2) e `zumbi.traje_teacher_f` (Z3), andando pelo leste (`animacao.z_walk`) | nenhum bicho; os zumbis fazem o fundo vivo |
 | objetos | `objeto.lantern_hurricane_handleupon` (chão, 41.0,24.4); `veiculo.car_van_burnt` (l185 do mapa) | luz e referência do lugar |
 | chão | asfalto com neve e manchas (`clima.neve`, `clima.manchasNeve`) | inverno de verdade |
@@ -125,11 +125,12 @@ Virada em 54% do texto; convite em 64%; a solução vem depois dele.
 | transição | início do vídeo: sem abertura: o quadro 0 já é o zumbi na cara | continuidade |
 | duração | 5,8 s (14 palavras ÷ 2,6 + 0,4 s) | estimada; a voz real manda |
 | som | `som.jogo_b42_zombie_vocal_b_aggro_v2_01_ogg`* em: Z1 gemendo na cara dele; `som.combate_batswing_wav`* em: o taco; `som.combate_bathit_wav`* em: Z2 | som do jogo com causa à vista |
-| modal | B · `Q.bloco` (cel): "MESMO ZUMBI" em "mesmo zumbi" · "O QUE CHEGA ANTES?" em "cedo". Nota lateral em "Apocalipse": "NOS DOIS MODOS" · "TRANSMISSÃO: SANGUE E SALIVA" · "COGNIÇÃO: NAVEGAÇÃO BÁSICA" | o que a cena não diz sozinha |
+| modal | B · `Q.bloco` (cel): "PICO DE ZUMBIS" em "pico" · "QUANTOS DIAS ANTES?" em "antes". Nota lateral em "Surto": "NOS DOIS MODOS" · "TRANSMISSÃO: SANGUE E SALIVA" · "COGNIÇÃO: NAVEGAÇÃO BÁSICA" | o que a cena não diz sozinha |
+| gancho visual | até 1,5 s: o zumbi da cara é empurrado e três surgem atrás dele de uma vez (em "pico"); quadro 0 de perto (h ≤ 4,8) e a câmera fecha ≥ 10% no estalo |
 | fato | sbx-zumbi-igual, sbx-pico-dia | só info-validada/ |
 
 ```tomada
-{"fala": "O Surto tem o mesmo zumbi do Apocalipse. Então o que chega mais cedo?", "lugar": "cenario.rua:ponto 1", "hora": [21.0, 21.05], "acoes": [{"acao": "animacao.s_shove_bat", "alvo": "Z1@42.7,23.8", "de": 0}, {"acao": "animacao.s_walkbwdaimbat", "alvo": "recuo@42.0,23.8", "palavra": "Apocalipse"}, {"acao": "animacao.s_attackbat", "alvo": "Z2@42.7,23.8", "palavra": "cedo"}], "maos_inicio": {"R": "objeto.baseballbat", "L": null}, "quem": ["S", "Z1", "Z2", "Z3"], "bicho_acao": "Z1", "costas": false, "camera": {"tipo": "perto", "excecao": "gancho (C5): fechado no rosto e no zumbi; recua ao plano médio; é o quadro que a T11 repete"}, "modais": [{"palavra": "mesmo zumbi", "numeros": [], "nivel": "B"}, {"palavra": "cedo", "numeros": [], "nivel": "B"}], "notas": {"titulo": "NOS DOIS MODOS", "palavra": "Apocalipse", "itens": [{"icone": "Mood_Zombified", "rotulo": "TRANSMISSÃO", "valor": "SANGUE E SALIVA", "fato": "zum-padrao"}, {"icone": "Mood_Zombified", "rotulo": "COGNIÇÃO", "valor": "NAVEGAÇÃO BÁSICA", "fato": "zum-padrao"}]}, "objetos": [{"id": "objeto.lantern_hurricane_handleupon", "onde": "chão, 41.0,24.4", "estado": "aceso"}, {"id": "veiculo.car_van_burnt", "onde": "l185 do mapa"}], "fontes": [{"id": "lampiao", "acesa": true}], "primeiro_plano": "o zumbi na cara é o assunto do gancho (C5)", "passagem": null, "sons": [{"id": "som.jogo_b42_zombie_vocal_b_aggro_v2_01_ogg", "causa": "Z1 gemendo na cara dele"}, {"id": "som.combate_batswing_wav", "causa": "o taco"}, {"id": "som.combate_bathit_wav", "causa": "Z2"}], "derivados": [], "entra_de": "inicio", "transicao": {"tipo": "início do vídeo", "motivo": "sem abertura: o quadro 0 já é o zumbi na cara"}, "fato": {"ids": ["sbx-zumbi-igual", "sbx-pico-dia"]}, "exemplo": {"tipo": "mostra", "partes": [{"palavra": "mesmo zumbi", "onde": "cena", "ve": "o zumbi colado no rosto dele", "id": "Z1"}, {"palavra": "cedo", "onde": "modal", "ve": "O QUE CHEGA ANTES?"}]}, "termos": []}
+{"fala": "No Surto, o pico de zumbis chega antes.", "lugar": "cenario.rua:ponto 1", "hora": [21.0, 21.05], "acoes": [{"acao": "animacao.s_shove_bat", "alvo": "Z1@42.7,23.8", "de": 0}, {"acao": "animacao.s_walkbwdaimbat", "alvo": "recuo@42.0,23.8", "palavra": "zumbis"}, {"acao": "animacao.s_attackbat", "alvo": "Z2@42.7,23.8", "palavra": "antes"}], "maos_inicio": {"R": "objeto.baseballbat", "L": null}, "quem": ["S", "Z1", "Z2", "Z3"], "bicho_acao": "Z1", "costas": false, "camera": {"tipo": "perto", "excecao": "gancho (C5): fechado no rosto e no zumbi; recua ao plano médio; é o quadro que a T11 repete"}, "modais": [{"palavra": "pico", "numeros": [], "nivel": "B"}, {"palavra": "antes", "numeros": [], "nivel": "B"}], "notas": {"titulo": "NOS DOIS MODOS", "palavra": "Surto", "itens": [{"icone": "Mood_Zombified", "rotulo": "TRANSMISSÃO", "valor": "SANGUE E SALIVA", "fato": "zum-padrao"}, {"icone": "Mood_Zombified", "rotulo": "COGNIÇÃO", "valor": "NAVEGAÇÃO BÁSICA", "fato": "zum-padrao"}]}, "objetos": [{"id": "objeto.lantern_hurricane_handleupon", "onde": "chão, 41.0,24.4", "estado": "aceso"}, {"id": "veiculo.car_van_burnt", "onde": "l185 do mapa"}], "fontes": [{"id": "lampiao", "acesa": true}], "primeiro_plano": "o zumbi na cara é o assunto do gancho (C5)", "passagem": null, "sons": [{"id": "som.jogo_b42_zombie_vocal_b_aggro_v2_01_ogg", "causa": "Z1 gemendo na cara dele"}, {"id": "som.combate_batswing_wav", "causa": "o taco"}, {"id": "som.combate_bathit_wav", "causa": "Z2"}], "derivados": [], "entra_de": "inicio", "transicao": {"tipo": "início do vídeo", "motivo": "sem abertura: o quadro 0 já é o zumbi na cara"}, "fato": {"ids": ["sbx-zumbi-igual", "sbx-pico-dia"]}, "exemplo": {"tipo": "mostra", "partes": [{"palavra": "zumbis", "onde": "cena", "ve": "o zumbi colado no rosto e mais dois atrás", "id": "Z1"}, {"palavra": "antes", "onde": "modal", "ve": "QUANTOS DIAS ANTES?"}]}, "termos": [], "gancho_visual": {"muda": "o zumbi da cara é empurrado e três surgem atrás dele de uma vez", "palavra": "pico"}}
 ```
 
 ### T1 · fácil · o que é o Surto
@@ -397,7 +398,7 @@ Virada em 54% do texto; convite em 64%; a solução vem depois dele.
 ```
 
 ## Voz (ElevenLabs)
-[curioso] O Surto tem o mesmo zumbi do Apocalipse. Então o que chega mais cedo?
+[curioso] No Surto, o pico de zumbis chega antes.
 
 [calmo] Primeiro: os dois são pacotes de regras prontos do Novo Jogo. O zumbi é o mesmo. Velocidade, força e visão são iguais, e nenhum deles corre. Agora, a luta. No Apocalipse, cada golpe acerta só um zumbi. Já o Surto liga o Ataque Múltiplo com Armas. O Taco de Beisebol acerta até dois zumbis. No segundo, só metade do dano.
 

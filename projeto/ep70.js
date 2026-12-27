@@ -4,7 +4,7 @@ import { THREE, PZ, S, scene, U } from './engine.js';
 import { lamps } from './engine.js';
 import { camOn, sombras, umaLuz } from './cenarios.js';
 import { montarSandbox } from './cena.js';
-import { rodar, palavra, prepara, seq as seqKit, encosta, maos, hora, luz, som, cenario, sm, mundoDoJogo, poe, bichoDoJogo, PLANO, tamanho, TAM_K } from './tomada.js';
+import { rodar, palavra, prepara, seq as seqKit, encosta, maos, hora, luz, som, cenario, sm, mundoDoJogo, poe, bichoDoJogo, PLANO, tamanho, TAM_K, ESC } from './tomada.js';
 import { firme, contatos, cabeca } from './firme.js';
 const { lerp, clamp } = U;
 const ler = url => fetch(url, { cache: 'no-store' }).then(r => r.json());
@@ -27,7 +27,7 @@ const FILEIRAS = {};
 const fileira = (nome, z, cultura, estado, fase) => { const L = FILEIRAS[nome] = [];
   for (let x = 18; x <= 25; x++) { const uid = 'f_plant_' + nome + '_' + x, item = estado ? 'vegetacao.plantio_' + cultura + '_' + Math.min(6, fase) : 'vegetacao.vegetation_farming_01_1';
     CENA.objetos.push({ uid, item, categoria: 'vegetacao', x, z, andar: 0, rot: 0, w: 1, d: 1, ...(estado ? { anim: VEG[cultura].estados[estado][fase] } : {}) }); L.push(uid); } };
-fileira('batata_morta', 27, 'Potatoes', 'morto', 4); fileira('batata_arada', 27); fileira('batata_doente', 27, 'Potatoes', 'doente', 3); fileira('batata_morrendo', 27, 'Potatoes', 'morrendo', 4);
+fileira('batata_verde', 27, 'Potatoes', 'saudavel', 5); fileira('batata_morta', 27, 'Potatoes', 'morto', 4); fileira('batata_arada', 27); fileira('batata_doente', 27, 'Potatoes', 'doente', 3); fileira('batata_morrendo', 27, 'Potatoes', 'morrendo', 4);
 fileira('marco_verde', 29, 'Potatoes', 'saudavel', 5); fileira('marco_morta', 29, 'Potatoes', 'morto', 5);
 fileira('rab_arada', 25); fileira('rab_broto', 25, 'Radishes', 'saudavel', 1); fileira('rab_grande', 25, 'Radishes', 'saudavel', 5);
 CENA.objetos.push({ uid: 'mesa', item: 'movel.carpentry_02_21', categoria: 'movel', x: 26, z: 26, andar: 0, rot: 0, w: 1, d: 1 });   // mesa de sementes
@@ -95,14 +95,15 @@ for (const k of ['pbat', 'pcouve', 'couro']) { ITENS[k].position.z = P(0, TAMPO 
 window.__BM = BM;
 const M1 = naMesa('pbat'), M7 = naMesa('couro'), M11 = naMesa('pcouve'), MES = M1;
 const RAB = P(22.2, 24.1), BAT2 = P(19, 26.1), BAT3 = encosta('s_lootlow', P(21, 26.85, .32), { ry: .5, mao: 'R' }).p;
+const GANCHO = [4.7 / ESC, 3.9 / ESC];   // 27/12: quadro 0 de perto; fecha no estalo em que a fileira morre
 const PERTO = FE * 1.1, MEIO = FE * 1.45, ABERTO = FE * 1.9, ALTO = FE * 2.4;
 
 const TOMADAS = [
   // T0 gancho: fileira morta, pacote na mão; nega e baixa o polegar
-  (lf, f, len, c) => { hora(16.0, 16.05); fileiras('batata_morta', 'rab_arada'); (PECAS.f_plant_batata_morta_22 || []).forEach(o => { o.visible = false; }); mostra(MESA, 'pbat'); galinhaFora(lf);
-    seq(lf, f, BAT, FRENTE * .5, [[-12, 's_emoteno', { vel: .9, mis: 14 }], [Math.max(40, na(0, 'jogo') - 6), 's_emotethumbsdown', { vel: 1, mis: 16 }]]);
+  (lf, f, len, c) => { hora(16.0, 16.05); const q = na(0, 'morre'), viva = lf < q; fileiras(viva ? 'batata_verde' : 'batata_morta', 'rab_arada'); (PECAS['f_plant_batata_' + (viva ? 'verde' : 'morta') + '_22'] || []).forEach(o => { o.visible = false; }); mostra(MESA, 'pbat'); galinhaFora(lf);
+    seq(lf, f, BAT, FRENTE * .5, [PARADO, [Math.max(2, q - 6), 's_emoteno', { vel: 1.1, mis: 10 }], [Math.max(q + 30, na(0, 'jogo') - 6), 's_emotethumbsdown', { vel: 1, mis: 16 }]]);
     maos({ R: 'potatoseedbag_ground' });
-    camera(c, meio(BAT, P(21, 27), .35), zoom(lf, len, PERTO, PERTO * .94)); },
+    camera(c, meio(BAT, P(21, 27), .35), lerp(GANCHO[0], GANCHO[1], sm((lf - q + 10) / 20))); },
   // T1: pega o pacote de batata na mesa
   (lf, f, len, c) => { hora(16.1, 16.13); fileiras('batata_morta', 'rab_arada'); galinhaMesa(lf);
     const q = Math.max(46, na(1, 'jogo') + 8); mostra(MESA, lf < q ? ['pbat'] : []);
@@ -178,7 +179,7 @@ const TOMADAS = [
   (lf, f, len, c) => { hora(17.3, 17.35); fileiras('batata_morta', 'rab_grande'); (PECAS.f_plant_batata_morta_22 || []).forEach(o => { o.visible = false; }); mostra(MESA, 'pbat'); galinhaFora(lf);
     seq(lf, f, BAT, FRENTE * .5, [PARADO, [10, 's_emoteshrug', { vel: 1, mis: 16 }], [len - 30, 's_idle', { loop: true, mis: 16 }]]);
     maos({ R: 'potatoseedbag_ground' });
-    camera(c, meio(BAT, P(21, 27), .35), zoom(lf, len, PERTO * 1.08, PERTO)); },
+    camera(c, meio(BAT, P(21, 27), .35), lerp(PERTO, GANCHO[0], sm((lf - (len - 45)) / 40))); },
 ];
 rodar(TOMADAS.map((fn, i) => (lf, f, len, c) => { cabeca([{ de: -99, ate: 9999, cima: 6 }], lf); fn(lf, f, len, c); }), {
   antes: f => { MAPA.atualizar?.(f); mostra(); fileiras(); MESAS.forEach(o => { o.visible = true; }); H1.visible = COE.visible = false; } });

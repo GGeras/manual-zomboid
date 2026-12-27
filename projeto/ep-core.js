@@ -94,7 +94,7 @@ SC.forEach((s, k) => { if (s.red) { M.hide('#shade', s.f0); if (k + 1 < SC.lengt
 // quebrada empurra a 2ª para baixo); a 1ª linha cresce de 0,6 a 1 (nunca passa de 1); a 2ª desce de escala ≤ 1,15, menor quando o vão até a
 // vizinha ou a borda não deixa (nenhuma palavra encosta em outra durante a entrada). Mede com a fonte carregada (antes do 1º quadro).
 const TMARG = 40, TESC = 1.15, TQ = [];
-const T1 = (a, b, at, o = {}) => { TQ.push({ a, b, at: Math.max(at, TRANS), o }); };
+const T1 = (a, b, at, o = {}, ja) => { TQ.push({ a, b, at: Math.max(at, TRANS), o, ja }); };
 const tMede = (h, t, fs) => { const c = h.cloneNode(false); c.removeAttribute('id'); c.style.fontSize = fs + 'px'; c.style.visibility = 'hidden';
   t.split(/(\s+)/).filter(s => s.length).forEach(tk => { if (/^\s+$/.test(tk)) { c.appendChild(document.createTextNode(tk)); return; }
     const s = document.createElement('span'); s.textContent = tk; s.style.cssText = 'display:inline-block;white-space:pre'; c.appendChild(s); });
@@ -116,15 +116,15 @@ const tEsc = (m, esc) => m.map(w => { const lin = tLinhas(m).find(l => l.include
 let tPronto = false;
 const montaTitulos = () => { if (tPronto) return; tPronto = true;
   TQ.forEach(q => { const A = tEncaixa(q.a, 1); if (A.extra) q.b.style.setProperty('top', (parseFloat(getComputedStyle(q.b).top) + A.extra) + 'px', 'important');
-    M.words('#' + q.a.id, { at: q.at, mech: 'pop', gaps: 3, dist: .6, frames: 9, ease: 'snapSettle' });
-    if (q.b.textContent.trim()) { const B = tEncaixa(q.b, TESC); M.words('#' + q.b.id, { at: q.at + (q.o.d || 6), mech: 'pop', gaps: 3, dist: tEsc(B.m, TESC), frames: 10, ease: 'crashIn' }); } }); };
+    if (!q.ja) M.words('#' + q.a.id, { at: q.at, mech: 'pop', gaps: 3, dist: .6, frames: 9, ease: 'snapSettle' });
+    if (q.b.textContent.trim()) { const B = tEncaixa(q.b, TESC); if (!q.ja) M.words('#' + q.b.id, { at: q.at + (q.o.d || 6), mech: 'pop', gaps: 3, dist: tEsc(B.m, TESC), frames: 10, ease: 'crashIn' }); } }); };
 const tFontes = (document.fonts ? Promise.all([document.fonts.load('900 100px "Inter"').catch(() => 0), document.fonts.ready]) : Promise.resolve()).then(montaTitulos);
 { const s0 = window.__seek; if (s0) window.__seek = t => { montaTitulos(); return s0(t); }; }
 // h.cresce: linha ainda escondida (data-cresce) sai do fluxo em runtime/motion.js: visibility guardava o lugar dela e a caixa abria no tamanho final, com vazio preto (EP63, 23/12)
 titles.forEach((t, n) => { const at = Math.max(TRANS, (n === 0 || titles[n - 1].s !== t.s) ? Math.max(t.s.f0, C(t.i)) + (t.delay || 0) : C(t.i));
   const nxt = titles.slice(n + 1).find(u => u.s === t.s); const end = nxt ? C(nxt.i) : null;
   if (n > 0 && titles[n - 1].s === t.s) { M.show('#' + t.a.id, at); M.show('#' + t.b.id, at); }
-  T1(t.a, t.b, at, t);
+  T1(t.a, t.b, at, t, n === 0 && EP_N >= 70 && EP_N < 90);   // 27/12, Klistro: EP ≥ 70 o título do gancho já nasce inteiro no quadro 0
   if (end != null) { M.hide('#' + t.a.id, end); M.hide('#' + t.b.id, end); } });
 // ---- helpers de HUD ----
 const H = {

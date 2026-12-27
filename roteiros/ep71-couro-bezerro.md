@@ -19,7 +19,7 @@ tomadas: aprovadas 27/12 (revisor)
 
 # EP71 — Couro de bezerro: 6 ou 12 tiras · ROTEIRO v1
 
-**Gancho:** "Esta pele de bezerro rende seis tiras de couro. Ou doze."
+**Gancho:** "Pele de bezerro: seis tiras ou doze?"
 **Virada (capa):** tirando o pelo antes de curtir, a mesma pele de bezerro vira média e rende doze tiras
 **Regra prática:** tire o pelo antes de curtir.
 **Convite:** "Segue o Manual: no próximo, a bolsa que não ajuda dentro da mochila." (T7, depois da virada)
@@ -35,7 +35,7 @@ Nota de 0 a 5 em: 3 s (entende na hora) · só deste (não serve a outro vídeo)
 
 | # | gancho | tipo | 3 s | só deste | 1º quadro | pergunta | verdade | soma |
 |---|---|---|---|---|---|---|---|---|
-| 1 | **Esta pele de bezerro rende seis tiras de couro. Ou doze.** | comparacao | 5 | 5 | 5 | 5 | 5 | 25 |
+| 1 | **Pele de bezerro: seis tiras ou doze?** | comparacao | 5 | 5 | 5 | 5 | 5 | 25 |
 | 2 | Curtiu o couro de bezerro com pelo? Perdeu metade das tiras. | perda | 5 | 5 | 3 | 4 | 5 | 22 |
 | 3 | O barril aceita a pele de bezerro do jeito errado. | erro | 4 | 4 | 3 | 5 | 3 | 19 |
 | 4 | Sem o pelo, a pele de bezerro muda de tamanho. | contradicao | 4 | 5 | 3 | 4 | 5 | 21 |
@@ -116,7 +116,7 @@ Título do YouTube: `Couro de bezerro no Project Zomboid: 6 ou 12 tiras (B42)` (
 ### T0 · gancho · seis ou doze
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Esta pele de bezerro rende seis tiras de couro. Ou doze. Depende de um passo. | a ideia da tomada |
+| fala | Pele de bezerro: seis tiras ou doze? Depende de um passo. | a ideia da tomada |
 | lugar | `cenario.patioAbate`*, mesa do suporte@-3.1,7.5 | a mesa com 6 e 12 tiras é a pergunta montada |
 | luz | 9 h 00 → 9 h 03; exterior, verão; sol da manhã a leste, de lado, sombra média; sem fonte acesa | a hora só avança pela manhã |
 | roupa | camisa xadrez, calça jeans e botas de trabalho, sem chapéu e sem mochila | por cenário (P20): pátio no verão, igual no vídeo inteiro |
@@ -129,11 +129,12 @@ Título do YouTube: `Couro de bezerro no Project Zomboid: 6 ou 12 tiras (B42)` (
 | transição | início do vídeo: sem abertura, o quadro 0 já é a pele com 6 e 12 tiras | início do vídeo: sem abertura, o quadro 0 já é a pele com 6 e 12 tiras |
 | duração | 6,0 s | estimada a 2,5 palavras por segundo; a voz real manda |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* na causa "pássaros no pátio de manhã" | som só com causa |
-| modal | A · `Q.bloco` (cel), âmbar, no quadro 0: "6 OU 12?" em "Esta" · nota lateral em "bezerro": PELE POR TAMANHO: VACA E TOURO: PELE GRANDE (`cou-tamanhos`) · OVELHA E PORCO: PELE MÉDIA (`cou-tamanhos`) | cada peça entra na sua palavra; a nota traz o que a voz não diz |
+| modal | A · `Q.bloco` (cel), âmbar, no quadro 0: "6 OU 12?" em "Pele" · nota lateral em "bezerro": PELE POR TAMANHO: VACA E TOURO: PELE GRANDE (`cou-tamanhos`) · OVELHA E PORCO: PELE MÉDIA (`cou-tamanhos`) | cada peça entra na sua palavra; a nota traz o que a voz não diz |
+| gancho visual | até 1,5 s: as 6 tiras na mesa viram 12 num estalo, a pele erguida para a câmera (em "doze"); quadro 0 de perto (h ≤ 4,8) e a câmera fecha ≥ 10% no estalo |
 | fato | cou-bezerro | com pelo é pequena (6 tiras); sem pelo é média (12) |
 
 ```tomada
-{"fala": "Esta pele de bezerro rende seis tiras de couro. Ou doze. Depende de um passo.", "lugar": "cenario.patioAbate:mesa do suporte@-3.1,7.5", "hora": [9.0, 9.05], "acoes": [{"acao": "animacao.s_holding", "de": 0, "alvo": "camera"}], "maos_inicio": {"R": "objeto.leather_black_small", "L": null}, "quem": ["S", "objeto.leather_black_small"], "bicho_acao": null, "costas": false, "camera": {"tipo": "perto", "excecao": null, "texto": "perto: a pele nas mãos e o rosto; as 6 e as 12 tiras na frente"}, "modais": [{"palavra": "Esta", "numeros": ["6", "12"], "nivel": "A", "texto": "6 OU 12?"}], "notas": {"titulo": "PELE POR TAMANHO", "palavra": "bezerro", "itens": [{"icone": "Item_LeatherHide_CowBlack", "rotulo": "VACA E TOURO", "valor": "PELE GRANDE", "fato": "cou-tamanhos"}, {"icone": "Item_LeatherHide_SheepWhite", "rotulo": "OVELHA E PORCO", "valor": "PELE MÉDIA", "fato": "cou-tamanhos"}]}, "objetos": [{"id": "jogo:furniture_tables_high_01_12", "onde": "mesa@-4.1,7.5"}, {"id": "objeto.leatherstrips", "onde": "tampo@-4.1,7.3, 6 tiras soltas em fileira, contáveis"}, {"id": "objeto.leatherstrips", "onde": "tampo@-4.1,7.7, 12 tiras soltas em duas fileiras de 6, contáveis"}, {"id": "objeto.leather_black_small", "onde": "mão direita"}, {"id": "animal.sheep", "onde": "atrás da cerca, ao fundo", "estado": "pasta"}, {"id": "animal.hen", "onde": "chão@-5.2,8.4", "estado": "cisca"}], "sons": [{"id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg", "causa": "pássaros no pátio de manhã", "ambiente": true}], "derivados": [], "fato": {"ids": ["cou-bezerro"], "conta": "com pelo é pequena (6 tiras); sem pelo é média (12)"}, "transicao": {"tipo": "", "motivo": "início do vídeo: sem abertura, o quadro 0 já é a pele com 6 e 12 tiras"}, "entra_de": "inicio", "exemplo": {"tipo": "certo-errado", "partes": [{"palavra": "seis", "onde": "cena", "ve": "a pilha pequena de tiras na mesa", "id": "objeto.leatherstrips"}, {"palavra": "doze", "onde": "cena", "ve": "as doze tiras ao lado", "id": "objeto.leatherstrips"}]}, "termos": [], "reacoes": [{"tipo": "suspiro", "palavra": "passo"}]}
+{"fala": "Pele de bezerro: seis tiras ou doze? Depende de um passo.", "lugar": "cenario.patioAbate:mesa do suporte@-3.1,7.5", "hora": [9.0, 9.05], "acoes": [{"acao": "animacao.s_holding", "de": 0, "alvo": "camera"}], "maos_inicio": {"R": "objeto.leather_black_small", "L": null}, "quem": ["S", "objeto.leather_black_small"], "bicho_acao": null, "costas": false, "camera": {"tipo": "perto", "excecao": null, "texto": "perto: a pele nas mãos e o rosto; as 6 e as 12 tiras na frente"}, "modais": [{"palavra": "Pele", "numeros": ["6", "12"], "nivel": "A", "texto": "6 OU 12?"}], "notas": {"titulo": "PELE POR TAMANHO", "palavra": "bezerro", "itens": [{"icone": "Item_LeatherHide_CowBlack", "rotulo": "VACA E TOURO", "valor": "PELE GRANDE", "fato": "cou-tamanhos"}, {"icone": "Item_LeatherHide_SheepWhite", "rotulo": "OVELHA E PORCO", "valor": "PELE MÉDIA", "fato": "cou-tamanhos"}]}, "objetos": [{"id": "jogo:furniture_tables_high_01_12", "onde": "mesa@-4.1,7.5"}, {"id": "objeto.leatherstrips", "onde": "tampo@-4.1,7.3, 6 tiras soltas em fileira, contáveis"}, {"id": "objeto.leatherstrips", "onde": "tampo@-4.1,7.7, 12 tiras soltas em duas fileiras de 6, contáveis"}, {"id": "objeto.leather_black_small", "onde": "mão direita"}, {"id": "animal.sheep", "onde": "atrás da cerca, ao fundo", "estado": "pasta"}, {"id": "animal.hen", "onde": "chão@-5.2,8.4", "estado": "cisca"}], "sons": [{"id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg", "causa": "pássaros no pátio de manhã", "ambiente": true}], "derivados": [], "fato": {"ids": ["cou-bezerro"], "conta": "com pelo é pequena (6 tiras); sem pelo é média (12)"}, "transicao": {"tipo": "", "motivo": "início do vídeo: sem abertura, o quadro 0 já é a pele com 6 e 12 tiras"}, "entra_de": "inicio", "exemplo": {"tipo": "certo-errado", "partes": [{"palavra": "seis", "onde": "cena", "ve": "a pilha pequena de tiras na mesa", "id": "objeto.leatherstrips"}, {"palavra": "doze", "onde": "cena", "ve": "as doze tiras ao lado", "id": "objeto.leatherstrips"}]}, "termos": [], "reacoes": [{"tipo": "suspiro", "palavra": "passo"}], "gancho_visual": {"muda": "as 6 tiras na mesa viram 12 num estalo, a pele erguida para a câmera", "palavra": "doze"}}
 ```
 
 ### T1 · fácil · tirar a carne
@@ -413,7 +414,7 @@ Título do YouTube: `Couro de bezerro no Project Zomboid: 6 ou 12 tiras (B42)` (
 ```
 
 ## Voz (ElevenLabs)
-[curioso] Esta pele de bezerro rende seis tiras de couro. Ou doze. Depende de um passo.
+[curioso] Pele de bezerro: seis tiras ou doze? Depende de um passo.
 
 [calmo] Primeiro, o básico: tire a carne no Cavalete para Amaciar Couro. O pelo fica. No Barril de Tanino, curtir com mistura de cérebro faz couro. Até com pelo. Com pelo, o couro é pequeno. Seco no suporte, ele dá seis tiras.
 

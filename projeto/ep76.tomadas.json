@@ -5,7 +5,7 @@
   {
    "T": 0,
    "titulo": "gancho · o mesmo zumbi, na cara",
-   "fala": "O Surto tem o mesmo zumbi do Apocalipse. Então o que chega mais cedo?",
+   "fala": "No Surto, o pico de zumbis chega antes.",
    "lugar": "cenario.rua:ponto 1",
    "hora": [
     21.0,
@@ -21,12 +21,12 @@
     {
      "acao": "animacao.s_walkbwdaimbat",
      "alvo": "recuo@42.0,23.8",
-     "palavra": "Apocalipse"
+     "palavra": "zumbis"
     },
     {
      "acao": "animacao.s_attackbat",
      "alvo": "Z2@42.7,23.8",
-     "palavra": "cedo"
+     "palavra": "antes"
     }
    ],
    "sem_acao": "",
@@ -60,12 +60,12 @@
    ],
    "modais": [
     {
-     "palavra": "mesmo zumbi",
+     "palavra": "pico",
      "numeros": [],
      "nivel": "B"
     },
     {
-     "palavra": "cedo",
+     "palavra": "antes",
      "numeros": [],
      "nivel": "B"
     }
@@ -106,7 +106,7 @@
    ],
    "notas": {
     "titulo": "NOS DOIS MODOS",
-    "palavra": "Apocalipse",
+    "palavra": "Surto",
     "itens": [
      {
       "icone": "Mood_Zombified",
@@ -127,19 +127,23 @@
     "tipo": "mostra",
     "partes": [
      {
-      "palavra": "mesmo zumbi",
+      "palavra": "zumbis",
       "onde": "cena",
-      "ve": "o zumbi colado no rosto dele",
+      "ve": "o zumbi colado no rosto e mais dois atrás",
       "id": "Z1"
      },
      {
-      "palavra": "cedo",
+      "palavra": "antes",
       "onde": "modal",
-      "ve": "O QUE CHEGA ANTES?"
+      "ve": "QUANTOS DIAS ANTES?"
      }
     ]
    },
    "termos": [],
+   "gancho_visual": {
+    "muda": "o zumbi da cara é empurrado e três surgem atrás dele de uma vez",
+    "palavra": "pico"
+   },
    "_bloco": [
     "acoes",
     "bicho_acao",
