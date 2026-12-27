@@ -2,7 +2,7 @@
 ep: 69
 tema: Ovo que não vira pintinho: galo na zona e ovo fora da geladeira
 responsavel: bruno
-status: final
+status: publicado
 nicho: Animais e criação
 build: B42.22
 fatos: [ani-ovo, ani-ovo-na-hora, ani-zona-cruza, ani-zona-criacao, ani-fecunda-14, ani-ovo-descricao, ani-choca-sozinho, ani-ovo-frio, ani-ovo-nao-apodrece, anim-galinha-cria, ani-ovo-calor, ani-pintinho-idade, anim-cocho-racao, comida-ovo, ani-ovo-dia, anim-galinha-vida, ani-cocho, anim-galinha-idade-peso, anim-cercado-lento, anim-peru-cria, agr-mes-ruim-mata]
