@@ -1,0 +1,1947 @@
+{
+ "_ajuda": "Gerado de roteiros/ep76-apocalipse-surto.md por ferramentas/decupagem.py 76; o bloco ```tomada de cada ficha manda, a tabela completa o que ele não traz; à mão no json só o que o bloco não diz (o gerador não apaga). Lido pelo kit (tomada.js) e pelo ferramentas/conferir_roteiro.py (portão).",
+ "estacao": "inverno",
+ "tomadas": [
+  {
+   "T": 0,
+   "titulo": "gancho · o mesmo zumbi, na cara",
+   "fala": "O Surto tem o mesmo zumbi do Apocalipse. Então o que chega mais cedo?",
+   "lugar": "cenario.rua:ponto 1",
+   "hora": [
+    21.0,
+    21.05
+   ],
+   "luz": "21 h 00; noite de inverno, exterior; objeto.lantern_hurricane_handleupon aceso a menos de 2 m dele; postes apagados",
+   "acoes": [
+    {
+     "acao": "animacao.s_shove_bat",
+     "alvo": "Z1@42.7,23.8",
+     "de": 0
+    },
+    {
+     "acao": "animacao.s_walkbwdaimbat",
+     "alvo": "recuo@42.0,23.8",
+     "palavra": "Apocalipse"
+    },
+    {
+     "acao": "animacao.s_attackbat",
+     "alvo": "Z2@42.7,23.8",
+     "palavra": "cedo"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.baseballbat",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "Z1",
+    "Z2",
+    "Z3"
+   ],
+   "bicho_acao": "Z1",
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": "gancho (C5): fechado no rosto e no zumbi; recua ao plano médio; é o quadro que a T11 repete",
+    "texto": "perto: gancho (C5): fechado no rosto e no zumbi; recua ao plano médio; é o quadro que a T11 repete"
+   },
+   "objetos": [
+    {
+     "id": "objeto.lantern_hurricane_handleupon",
+     "onde": "chão, 41.0,24.4",
+     "estado": "aceso"
+    },
+    {
+     "id": "veiculo.car_van_burnt",
+     "onde": "l185 do mapa"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "mesmo zumbi",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "cedo",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_zombie_vocal_b_aggro_v2_01_ogg",
+     "causa": "Z1 gemendo na cara dele"
+    },
+    {
+     "id": "som.combate_batswing_wav",
+     "causa": "o taco"
+    },
+    {
+     "id": "som.combate_bathit_wav",
+     "causa": "Z2"
+    }
+   ],
+   "entra_de": "inicio",
+   "fato": {
+    "ids": [
+     "sbx-zumbi-igual",
+     "sbx-pico-dia"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "início do vídeo",
+    "motivo": "sem abertura: o quadro 0 já é o zumbi na cara"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "NOS DOIS MODOS",
+    "palavra": "Apocalipse",
+    "itens": [
+     {
+      "icone": "Mood_Zombified",
+      "rotulo": "TRANSMISSÃO",
+      "valor": "SANGUE E SALIVA",
+      "fato": "zum-padrao"
+     },
+     {
+      "icone": "Mood_Zombified",
+      "rotulo": "COGNIÇÃO",
+      "valor": "NAVEGAÇÃO BÁSICA",
+      "fato": "zum-padrao"
+     }
+    ]
+   },
+   "primeiro_plano": "o zumbi na cara é o assunto do gancho (C5)",
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "mesmo zumbi",
+      "onde": "cena",
+      "ve": "o zumbi colado no rosto dele",
+      "id": "Z1"
+     },
+     {
+      "palavra": "cedo",
+      "onde": "modal",
+      "ve": "O QUE CHEGA ANTES?"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 1,
+   "titulo": "fácil · o que é o Surto",
+   "fala": "Primeiro: os dois são pacotes de regras prontos do Novo Jogo.",
+   "lugar": "cenario.rua:ponto 1",
+   "hora": [
+    21.1,
+    21.15
+   ],
+   "luz": "21 h 06; noite de inverno, exterior; objeto.lantern_hurricane_handleupon aceso a menos de 2 m dele; postes apagados",
+   "acoes": [
+    {
+     "acao": "animacao.s_walkbwdaimbat",
+     "alvo": "recuo@41.4,23.8",
+     "de": 0
+    },
+    {
+     "acao": "animacao.s_attackfloorbat",
+     "alvo": "Z2@42.2,23.8",
+     "palavra": "pacotes"
+    },
+    {
+     "acao": "animacao.s_walkbwdaimbat",
+     "alvo": "recuo@40.9,23.4",
+     "palavra": "Novo Jogo"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.baseballbat",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "Z1",
+    "Z2",
+    "Z3"
+   ],
+   "bicho_acao": "Z2",
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "medio"
+   },
+   "objetos": [
+    {
+     "id": "objeto.lantern_hurricane_handleupon",
+     "onde": "chão, 41.0,24.4",
+     "estado": "aceso"
+    },
+    {
+     "id": "objeto.doll",
+     "onde": "l230 do mapa, ao fundo"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "pacotes de regras",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "Novo Jogo",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.personagem_pz_footsteps_concrete_01_wav",
+     "causa": "o pé dele"
+    },
+    {
+     "id": "som.combate_bathit_wav",
+     "causa": "Z2"
+    }
+   ],
+   "entra_de": "T0.fim",
+   "fato": {
+    "ids": [
+     "sbx-predefinicao"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "a luta continua no mesmo ponto"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "SAQUE NO SURTO",
+    "palavra": "pacotes",
+    "itens": [
+     {
+      "icone": "Item_Hammer",
+      "rotulo": "FERRAMENTAS",
+      "valor": "APARECEM MAIS",
+      "fato": "sbx-saque-muda"
+     },
+     {
+      "icone": "Item_Book",
+      "rotulo": "LIVROS DE HABILIDADE",
+      "valor": "APARECEM MAIS",
+      "fato": "sbx-saque-muda"
+     }
+    ]
+   },
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "termo",
+    "partes": [
+     {
+      "palavra": "pacotes de regras",
+      "onde": "modal",
+      "ve": "os cartões SURTO e APOCALIPSE lado a lado"
+     },
+     {
+      "palavra": "Novo Jogo",
+      "onde": "modal",
+      "ve": "NOVO JOGO embaixo dos dois"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 2,
+   "titulo": "fácil · o zumbi é o mesmo",
+   "fala": "O zumbi é o mesmo. Velocidade, força e visão são iguais, e nenhum deles corre.",
+   "lugar": "cenario.rua:ponto 2",
+   "hora": [
+    21.2,
+    21.25
+   ],
+   "luz": "21 h 12; noite de inverno, exterior; objeto.lantern_hurricane_handleupon aceso a menos de 2 m dele; postes apagados",
+   "acoes": [
+    {
+     "acao": "animacao.s_shove_bat",
+     "alvo": "Z1@43.2,20.7",
+     "de": 0
+    },
+    {
+     "acao": "animacao.s_walkbwdaimbat",
+     "alvo": "recuo@41.8,21.0",
+     "palavra": "corre"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.baseballbat",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "Z1",
+    "Z2",
+    "Z3"
+   ],
+   "bicho_acao": "Z1",
+   "costas": false,
+   "camera": {
+    "tipo": "alto",
+    "excecao": null,
+    "texto": "alto"
+   },
+   "objetos": [
+    {
+     "id": "veiculo.car_van_burnt",
+     "onde": "l185 do mapa"
+    },
+    {
+     "id": "objeto.lantern_hurricane_handleupon",
+     "onde": "chão, 42.6,20.2",
+     "estado": "aceso"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Velocidade",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "força",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "visão",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_zombie_vocal_b_aggro_v2_03_ogg",
+     "causa": "Z1"
+    },
+    {
+     "id": "som.combate_batswing_wav",
+     "causa": "o taco"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "sbx-zumbi-igual"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "outro ponto da rua e outros três zumbis"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "PASSO DO ZUMBI",
+    "palavra": "corre",
+    "itens": [
+     {
+      "icone": "Mood_Zombified",
+      "rotulo": "METADE",
+      "valor": "CAMBALEANTE RÁPIDO",
+      "fato": "zum-velocidade"
+     },
+     {
+      "icone": "Mood_Zombified",
+      "rotulo": "OUTRA METADE",
+      "valor": "CAMBALEANTE",
+      "fato": "zum-velocidade"
+     }
+    ]
+   },
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "zumbi",
+      "onde": "cena",
+      "ve": "os três zumbis no mesmo passo",
+      "id": "Z1"
+     },
+     {
+      "palavra": "força",
+      "onde": "modal",
+      "ve": "célula MESMA FORÇA"
+     },
+     {
+      "palavra": "corre",
+      "onde": "cena",
+      "ve": "os três andam, nenhum dispara",
+      "id": "Z2"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 3,
+   "titulo": "médio · um golpe, um zumbi",
+   "fala": "Agora, a luta. No Apocalipse, cada golpe acerta só um zumbi.",
+   "lugar": "cenario.rua:ponto 4",
+   "hora": [
+    21.35,
+    21.4
+   ],
+   "luz": "21 h 21; noite de inverno, exterior; objeto.lantern_hurricane_handleupon aceso a menos de 2 m dele; postes apagados",
+   "acoes": [
+    {
+     "acao": "animacao.s_walkbwdaimbat",
+     "alvo": "recuo@43.6,21.2",
+     "de": 0
+    },
+    {
+     "acao": "animacao.s_attackbat",
+     "alvo": "Z1@44.4,21.0",
+     "palavra": "acerta"
+    },
+    {
+     "acao": "animacao.s_shove_bat",
+     "alvo": "Z2@44.3,21.4",
+     "palavra": "só"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.baseballbat",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "Z1",
+    "Z2",
+    "Z3"
+   ],
+   "bicho_acao": "Z1",
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "medio"
+   },
+   "objetos": [
+    {
+     "id": "objeto.lantern_hurricane_handleupon",
+     "onde": "chão, 43.2,22.0",
+     "estado": "aceso"
+    },
+    {
+     "id": "objeto.garbagebag_ground",
+     "onde": "44.6,19.6"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "um zumbi",
+     "numeros": [
+      "1"
+     ],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.combate_batswing_wav",
+     "causa": "o taco"
+    },
+    {
+     "id": "som.combate_bathit_wav",
+     "causa": "Z1"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "combate-ataque-multiplo"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "o assunto muda para o golpe; ponto com espaço para o taco"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "DICAS DE LUTA",
+    "palavra": "golpe",
+    "itens": [
+     {
+      "icone": "Item_BaseballBat",
+      "rotulo": "ZUMBI CAMBALEANDO",
+      "valor": "EMPURRE E ELE CAI",
+      "fato": "combate-empurrao-derrubar"
+     },
+     {
+      "icone": "Item_BaseballBat",
+      "rotulo": "4º GOLPE NO MESMO ZUMBI",
+      "valor": "DANO ×3",
+      "fato": "combate-golpes-acumulados"
+     }
+    ]
+   },
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "golpe",
+      "onde": "animacao",
+      "ve": "o taco passa pela dupla"
+     },
+     {
+      "palavra": "um zumbi",
+      "onde": "cena",
+      "ve": "só o primeiro cai; o segundo continua de pé",
+      "id": "Z2"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 4,
+   "titulo": "médio · um golpe, dois zumbis",
+   "fala": "Já o Surto liga o Ataque Múltiplo com Armas. O Taco de Beisebol acerta até dois zumbis. No segundo, só metade do dano.",
+   "lugar": "cenario.rua:ponto 4",
+   "hora": [
+    21.45,
+    21.5
+   ],
+   "luz": "21 h 27; noite de inverno, exterior; objeto.lantern_hurricane_handleupon aceso a menos de 2 m dele; postes apagados",
+   "acoes": [
+    {
+     "acao": "animacao.s_walkbwdaimbat",
+     "alvo": "recuo@43.2,21.2",
+     "de": 0
+    },
+    {
+     "acao": "animacao.s_attackbat02_hit",
+     "alvo": "Z1@44.3,21.2",
+     "palavra": "até dois"
+    },
+    {
+     "acao": "animacao.s_walkbwdaimbat",
+     "alvo": "recuo@43.0,21.2",
+     "palavra": "segundo"
+    },
+    {
+     "acao": "animacao.s_attackbat",
+     "alvo": "Z2@44.0,21.3",
+     "palavra": "metade"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.baseballbat",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "Z1",
+    "Z2",
+    "Z3"
+   ],
+   "bicho_acao": "Z2",
+   "costas": false,
+   "camera": {
+    "tipo": "alto",
+    "excecao": null,
+    "texto": "alto"
+   },
+   "objetos": [
+    {
+     "id": "objeto.lantern_hurricane_handleupon",
+     "onde": "chão, 43.2,22.0",
+     "estado": "aceso"
+    },
+    {
+     "id": "objeto.garbagebag_ground",
+     "onde": "44.6,19.6"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Ataque Múltiplo",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "até dois",
+     "numeros": [
+      "2"
+     ],
+     "nivel": "B"
+    },
+    {
+     "palavra": "metade",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "dano",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.combate_batswing_wav",
+     "causa": "o taco"
+    },
+    {
+     "id": "som.combate_bathit_wav",
+     "causa": "Z1"
+    },
+    {
+     "id": "som.jogo_b42_zombie_vocal_b_aggro_v2_05_ogg",
+     "causa": "Z2"
+    }
+   ],
+   "entra_de": "T3.fim",
+   "fato": {
+    "ids": [
+     "combate-ataque-multiplo",
+     "sbx-taco-alvos"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "mesma rua, outra dupla chega"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "ONDE BATER",
+    "palavra": "Surto",
+    "itens": [
+     {
+      "icone": "Item_BaseballBat",
+      "rotulo": "ZUMBI NO CHÃO",
+      "valor": "MIRE NA CABEÇA",
+      "fato": "combate-zumbi-caido"
+     },
+     {
+      "icone": "Item_BaseballBat",
+      "rotulo": "PEGANDO DE COSTAS",
+      "valor": "DANO ×1,5",
+      "fato": "combate-costas-dano"
+     }
+    ]
+   },
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "Ataque Múltiplo",
+      "onde": "modal",
+      "ve": "a opção LIGADA no Surto"
+     },
+     {
+      "palavra": "até dois",
+      "onde": "animacao",
+      "ve": "um golpe e os dois reagem"
+     },
+     {
+      "palavra": "metade",
+      "onde": "cena",
+      "ve": "o segundo cambaleia e não cai",
+      "id": "Z2"
+     },
+     {
+      "palavra": "dano",
+      "onde": "modal",
+      "ve": "2º ZUMBI: METADE DO DANO"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 5,
+   "titulo": "extra · o que é o pico",
+   "fala": "Só que a partida tem um dia de pico. Nele, o jogo quer metade a mais de zumbis que no começo.",
+   "lugar": "cenario.rua:ponto 7",
+   "hora": [
+    21.7,
+    21.75
+   ],
+   "luz": "21 h 42; noite de inverno, exterior; objeto.lantern_hurricane_handleupon aceso a menos de 2 m dele; postes apagados",
+   "acoes": [
+    {
+     "acao": "animacao.s_shove_bat",
+     "alvo": "Z1@44.4,21.6",
+     "de": 0
+    },
+    {
+     "acao": "animacao.s_walkbwdaimbat",
+     "alvo": "recuo@43.0,21.6",
+     "palavra": "metade a mais"
+    },
+    {
+     "acao": "animacao.s_shove_bat",
+     "alvo": "Z2@43.8,21.6",
+     "palavra": "começo"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.baseballbat",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "Z1",
+    "Z2",
+    "Z3",
+    "Z4",
+    "Z5",
+    "Z6"
+   ],
+   "bicho_acao": "Z1",
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "medio"
+   },
+   "objetos": [
+    {
+     "id": "objeto.lantern_hurricane_handleupon",
+     "onde": "chão, 42.8,21.4",
+     "estado": "aceso"
+    },
+    {
+     "id": "veiculo.car_van_burnt",
+     "onde": "l185 do mapa"
+    },
+    {
+     "id": "veiculo.car_ambulance_burnt",
+     "onde": "l186 do mapa"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "dia de pico",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "metade a mais",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "começo",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_zombie_vocal_b_aggro_v2_03_ogg",
+     "causa": "Z1"
+    },
+    {
+     "id": "som.combate_batswing_wav",
+     "causa": "o taco"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "sbx-pico-tamanho"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "a horda chega à frente da casa: abre o problema"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "FERIMENTOS NO SURTO",
+    "palavra": "zumbis",
+    "itens": [
+     {
+      "icone": "Item_Bandage",
+      "rotulo": "GRAVIDADE DOS FERIMENTOS",
+      "valor": "BAIXA",
+      "fato": "sbx-ferimento"
+     },
+     {
+      "icone": "Item_Bandage",
+      "rotulo": "CORTE E ARRANHÃO",
+      "valor": "METADE DO TEMPO DE CURA",
+      "fato": "sbx-ferimento"
+     }
+    ]
+   },
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "antes-depois",
+    "partes": [
+     {
+      "palavra": "metade a mais",
+      "onde": "cena",
+      "ve": "aos quatro zumbis se juntam mais dois",
+      "id": "Z5"
+     },
+     {
+      "palavra": "começo",
+      "onde": "modal",
+      "ve": "COMEÇO ao lado de PICO"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 6,
+   "titulo": "extra · VIRADA: o pico chega antes",
+   "fala": "No Apocalipse, esse pico é no dia vinte e oito. No Surto, é no dia vinte: oito dias antes.",
+   "lugar": "cenario.rua:ponto 7",
+   "hora": [
+    21.8,
+    21.85
+   ],
+   "luz": "21 h 48; noite de inverno, exterior; objeto.lantern_hurricane_handleupon aceso a menos de 2 m dele; postes apagados",
+   "acoes": [
+    {
+     "acao": "animacao.s_walkbwdaimbat",
+     "alvo": "recuo@42.4,21.6",
+     "de": 0
+    },
+    {
+     "acao": "animacao.s_attackbat",
+     "alvo": "Z1@43.3,21.6",
+     "palavra": "vinte e oito"
+    },
+    {
+     "acao": "animacao.s_walkbwdaimbat",
+     "alvo": "recuo@42.0,21.4",
+     "palavra": "No Surto"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.baseballbat",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "Z1",
+    "Z2",
+    "Z3",
+    "Z4",
+    "Z5",
+    "Z6"
+   ],
+   "bicho_acao": "Z1",
+   "costas": false,
+   "camera": {
+    "tipo": "sobe",
+    "excecao": null,
+    "texto": "sobe"
+   },
+   "objetos": [
+    {
+     "id": "objeto.lantern_hurricane_handleupon",
+     "onde": "chão, 42.8,21.4",
+     "estado": "aceso"
+    },
+    {
+     "id": "veiculo.car_van_burnt",
+     "onde": "l185 do mapa"
+    },
+    {
+     "id": "veiculo.car_ambulance_burnt",
+     "onde": "l186 do mapa"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "vinte e oito",
+     "numeros": [
+      "28"
+     ],
+     "nivel": "A"
+    },
+    {
+     "palavra": "dia vinte:",
+     "numeros": [
+      "20"
+     ],
+     "nivel": "A"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_zombie_vocal_b_aggro_v2_05_ogg",
+     "causa": "Z2"
+    },
+    {
+     "id": "som.combate_batswing_wav",
+     "causa": "o taco"
+    },
+    {
+     "id": "som.combate_bathit_wav",
+     "causa": "Z1"
+    }
+   ],
+   "entra_de": "T5.fim",
+   "fato": {
+    "ids": [
+     "sbx-pico-dia"
+    ]
+   },
+   "derivados": [
+    {
+     "numero": "8",
+     "motivo": "28 − 20, sbx-pico-dia"
+    }
+   ],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "mesma rua, a horda termina de chegar"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "SAQUE IGUAL",
+    "palavra": "antes",
+    "itens": [
+     {
+      "icone": "Item_Bandage",
+      "rotulo": "REMÉDIO E MUNIÇÃO",
+      "valor": "IGUAIS NOS DOIS",
+      "fato": "sbx-saque-igual"
+     },
+     {
+      "icone": "Item_TinnedSoup",
+      "rotulo": "COMIDA",
+      "valor": "IGUAL NOS DOIS",
+      "fato": "sbx-saque-igual"
+     }
+    ]
+   },
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "numero",
+    "partes": [
+     {
+      "palavra": "vinte e oito",
+      "onde": "modal",
+      "ve": "contador do APOCALIPSE de 0 ao DIA 28"
+     },
+     {
+      "palavra": "dia vinte:",
+      "onde": "modal",
+      "ve": "contador do SURTO de 0 ao DIA 20, vermelho"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 7,
+   "titulo": "convite · o preço de dormir no chão",
+   "fala": "Segue o Manual: no próximo, o preço de dormir no chão.",
+   "lugar": "cenario.rua:ponto 7",
+   "hora": [
+    21.9,
+    21.95
+   ],
+   "luz": "21 h 54; noite de inverno, exterior; objeto.lantern_hurricane_handleupon aceso a menos de 2 m dele; postes apagados",
+   "acoes": [
+    {
+     "acao": "animacao.s_shove_bat",
+     "alvo": "Z2@42.8,21.4",
+     "de": 0
+    },
+    {
+     "acao": "animacao.s_runbat",
+     "alvo": "casa@43.2,19.0",
+     "palavra": "próximo"
+    },
+    {
+     "acao": "animacao.s_walkbwdaimbat",
+     "alvo": "porta@43.5,15.0",
+     "palavra": "chão"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.baseballbat",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "Z2",
+    "Z7",
+    "Z8"
+   ],
+   "bicho_acao": "Z2",
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "medio"
+   },
+   "objetos": [
+    {
+     "id": "objeto.lantern_hurricane_handleupon",
+     "onde": "mão do caminho até a porta, 43.0,17.0",
+     "estado": "aceso"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Manual",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "dormir no chão",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_zombie_vocal_b_aggro_v2_01_ogg",
+     "causa": "Z7"
+    },
+    {
+     "id": "som.personagem_pz_footsteps_concrete_01_wav",
+     "causa": "a corrida dele"
+    }
+   ],
+   "entra_de": "T6.fim",
+   "fato": {
+    "ids": [
+     "sono-cama-mult"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "os da frente chegam: foge para a casa"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "BARRICADA",
+    "palavra": "Segue",
+    "itens": [
+     {
+      "icone": "Item_Plank",
+      "rotulo": "UMA TÁBUA",
+      "valor": "1.000 DE VIDA",
+      "fato": "barr-resistencia"
+     },
+     {
+      "icone": "Item_Plank",
+      "rotulo": "UM ZUMBI SOZINHO",
+      "valor": "JÁ GASTA",
+      "fato": "zum-barricada-dano"
+     }
+    ]
+   },
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "Manual",
+      "onde": "modal",
+      "ve": "ANTES QUE SEJA TARDE"
+     },
+     {
+      "palavra": "chão",
+      "onde": "cena",
+      "ve": "o chão diante da porta da casa",
+      "id": "lugar"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 8,
+   "titulo": "solução · o material",
+   "fala": "Então barrique portas e janelas. Leve um martelo, tábuas e dois pregos para cada uma.",
+   "lugar": "cenario.rua:ponto 9",
+   "hora": [
+    22.0,
+    22.05
+   ],
+   "luz": "22 h 00; noite de inverno, interior da casa; objeto.lantern_hurricane_handleupon aceso a menos de 2 m dele; postes apagados",
+   "acoes": [
+    {
+     "acao": "animacao.s_walk",
+     "alvo": "porta@43.5,13.2",
+     "de": 0
+    },
+    {
+     "acao": "animacao.s_hammer",
+     "alvo": "porta@43.5,13.8",
+     "palavra": "martelo",
+     "larga": {
+      "item": "objeto.plank",
+      "mao": "L",
+      "onde": "porta"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.w_hammer",
+    "L": "objeto.plank"
+   },
+   "quem": [
+    "S",
+    "Z2",
+    "Z7",
+    "Z8"
+   ],
+   "bicho_acao": "Z2",
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "medio"
+   },
+   "objetos": [
+    {
+     "id": "objeto.plank",
+     "onde": "mão esquerda → porta, 43.5,13.8"
+    },
+    {
+     "id": "objeto.toolbox_ground",
+     "onde": "piso, 42.4,12.6"
+    },
+    {
+     "id": "objeto.lantern_hurricane_handleupon",
+     "onde": "piso, 44.8,12.0",
+     "estado": "aceso"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "martelo",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "tábuas",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "dois pregos",
+     "numeros": [
+      "2"
+     ],
+     "nivel": "B",
+     "texto": "2 PREGOS"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.casa_e_construcao_hammernail_wav",
+     "causa": "o martelo dele"
+    },
+    {
+     "id": "som.jogo_b42_object_barricade_plank_hit_01_ogg",
+     "causa": "zumbi batendo na porta"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "barr-custo-tabua"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "da rua para dentro da casa: a base"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "POR LADO",
+    "palavra": "janelas",
+    "itens": [
+     {
+      "icone": "Item_Plank",
+      "rotulo": "CABEM ATÉ",
+      "valor": "4 TÁBUAS",
+      "fato": "barr-lados"
+     },
+     {
+      "icone": "Item_Plank",
+      "rotulo": "O DANO GASTA",
+      "valor": "UMA TÁBUA POR VEZ",
+      "fato": "barr-tabuas-soma"
+     }
+    ]
+   },
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "passo",
+    "partes": [
+     {
+      "palavra": "martelo",
+      "onde": "cena",
+      "ve": "o martelo na mão",
+      "id": "objeto.w_hammer"
+     },
+     {
+      "palavra": "tábuas",
+      "onde": "cena",
+      "ve": "a tábua encostada na porta",
+      "id": "objeto.plank"
+     },
+     {
+      "palavra": "dois pregos",
+      "onde": "modal",
+      "ve": "2 PREGOS"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 9,
+   "titulo": "solução · o comando",
+   "fala": "Clique com o botão direito na porta ou janela e escolha Barricar, Tábuas.",
+   "lugar": "cenario.rua:ponto 9",
+   "hora": [
+    22.1,
+    22.15
+   ],
+   "luz": "22 h 06; noite de inverno, interior da casa; objeto.lantern_hurricane_handleupon aceso a menos de 2 m dele; postes apagados",
+   "acoes": [
+    {
+     "acao": "animacao.s_hammer",
+     "alvo": "porta@43.5,13.8",
+     "de": 0
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.w_hammer",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "Z2",
+    "Z7",
+    "Z8"
+   ],
+   "bicho_acao": "Z7",
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto"
+   },
+   "objetos": [
+    {
+     "id": "objeto.plank",
+     "onde": "pregada na porta, 43.5,13.8"
+    },
+    {
+     "id": "objeto.toolbox_ground",
+     "onde": "piso, 42.4,12.6"
+    },
+    {
+     "id": "objeto.lantern_hurricane_handleupon",
+     "onde": "piso, 44.8,12.0",
+     "estado": "aceso"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "botão direito",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "Barricar",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.casa_e_construcao_hammernail_wav",
+     "causa": "o martelo dele"
+    },
+    {
+     "id": "som.jogo_b42_object_barricade_plank_hit_01_ogg",
+     "causa": "zumbi batendo na porta"
+    }
+   ],
+   "entra_de": "T8.fim",
+   "fato": {
+    "ids": [
+     "barr-ferr"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "a obra continua"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "FRESTAS",
+    "palavra": "porta",
+    "itens": [
+     {
+      "icone": "Item_Plank",
+      "rotulo": "COM 3 TÁBUAS",
+      "valor": "NÃO SE VÊ FORA",
+      "fato": "barr-visao"
+     },
+     {
+      "icone": "Item_Plank",
+      "rotulo": "COM 2 TÁBUAS",
+      "valor": "AINDA SE VÊ",
+      "fato": "barr-visao"
+     }
+    ]
+   },
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "passo",
+    "partes": [
+     {
+      "palavra": "porta",
+      "onde": "cena",
+      "ve": "a porta com a tábua",
+      "id": "objeto.plank"
+     },
+     {
+      "palavra": "Barricar",
+      "onde": "modal",
+      "ve": "BARRICAR (TÁBUAS)"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 10,
+   "titulo": "fecho · resumo",
+   "fala": "Resumindo: no Surto, barrique a casa antes do dia vinte. Quer mais tempo? Escolha Apocalipse.",
+   "lugar": "cenario.rua:ponto 9",
+   "hora": [
+    22.2,
+    22.25
+   ],
+   "luz": "22 h 12; noite de inverno, interior da casa; objeto.lantern_hurricane_handleupon aceso a menos de 2 m dele; postes apagados",
+   "acoes": [
+    {
+     "acao": "animacao.s_walkbwdnoaim1hand",
+     "alvo": "recuo@43.4,12.0",
+     "de": 0
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.w_hammer",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "Z2",
+    "Z7",
+    "Z8"
+   ],
+   "bicho_acao": "Z8",
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "medio"
+   },
+   "objetos": [
+    {
+     "id": "objeto.plank",
+     "onde": "pregada na porta, 43.5,13.8"
+    },
+    {
+     "id": "objeto.toolbox_ground",
+     "onde": "piso, 42.4,12.6"
+    },
+    {
+     "id": "objeto.lantern_hurricane_handleupon",
+     "onde": "piso, 44.8,12.0",
+     "estado": "aceso"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Surto",
+     "numeros": [
+      "20"
+     ],
+     "nivel": "B"
+    },
+    {
+     "palavra": "Apocalipse",
+     "numeros": [],
+     "nivel": "B"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_object_barricade_plank_hit_01_ogg",
+     "causa": "zumbi batendo na porta"
+    }
+   ],
+   "entra_de": "T9.fim",
+   "fato": {
+    "ids": [
+     "sbx-pico-dia",
+     "sbx-predefinicao"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "ele se afasta para ver a porta pronta"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "À NOITE",
+    "palavra": "casa",
+    "itens": [
+     {
+      "icone": "Item_Sheet",
+      "rotulo": "COM LUZ ACESA",
+      "valor": "FECHE A CORTINA",
+      "fato": "barr-luz"
+     },
+     {
+      "icone": "Item_Sheet",
+      "rotulo": "PELA JANELA",
+      "valor": "ZUMBI TE VÊ",
+      "fato": "barr-luz"
+     }
+    ]
+   },
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "recap",
+    "partes": [
+     {
+      "palavra": "Surto",
+      "onde": "cena",
+      "ve": "a porta fechada com tábuas",
+      "id": "objeto.plank"
+     },
+     {
+      "palavra": "Apocalipse",
+      "onde": "modal",
+      "ve": "MAIS TEMPO: APOCALIPSE"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 11,
+   "titulo": "fecho · pergunta que volta ao 1º quadro",
+   "fala": "E você, vai encarar o Surto ou o Apocalipse?",
+   "lugar": "cenario.rua:ponto 1",
+   "hora": [
+    22.4,
+    22.45
+   ],
+   "luz": "22 h 24; noite de inverno, exterior; objeto.lantern_hurricane_handleupon aceso a menos de 2 m dele; postes apagados",
+   "acoes": [
+    {
+     "acao": "animacao.s_walkbwdaimbat",
+     "alvo": "recuo@42.0,23.8",
+     "de": 0
+    },
+    {
+     "acao": "animacao.s_shove_bat",
+     "alvo": "Z1@42.7,23.8",
+     "palavra": "Apocalipse"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.baseballbat",
+    "L": null
+   },
+   "quem": [
+    "S",
+    "Z1",
+    "Z2",
+    "Z3"
+   ],
+   "bicho_acao": "Z1",
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto"
+   },
+   "objetos": [
+    {
+     "id": "objeto.lantern_hurricane_handleupon",
+     "onde": "chão, 41.0,24.4",
+     "estado": "aceso"
+    },
+    {
+     "id": "veiculo.car_van_burnt",
+     "onde": "l185 do mapa"
+    }
+   ],
+   "modais": [],
+   "sem_modal": "pergunta, sem dado",
+   "sons": [
+    {
+     "id": "som.jogo_b42_zombie_vocal_b_aggro_v2_01_ogg",
+     "causa": "Z1 gemendo na cara dele"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": []
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "volta à rua, ao ponto do 1º quadro, para o vídeo recomeçar sem emenda"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "MAIS SAQUE NO SURTO",
+    "palavra": "Apocalipse",
+    "itens": [
+     {
+      "icone": "Item_Bag_Schoolbag",
+      "rotulo": "GERADORES",
+      "valor": "DEIXAM DE SER RAROS",
+      "fato": "sbx-saque-muda"
+     },
+     {
+      "icone": "Item_Pot",
+      "rotulo": "UTENSÍLIOS DE COZINHA",
+      "valor": "APARECEM BEM MAIS",
+      "fato": "sbx-saque-muda"
+     }
+    ]
+   },
+   "primeiro_plano": "o zumbi na cara é o assunto do gancho (C5)",
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "Surto",
+      "onde": "cena",
+      "ve": "o mesmo zumbi do 1º quadro chegando",
+      "id": "Z1"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sem_modal",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  }
+ ]
+}
