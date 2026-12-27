@@ -710,9 +710,16 @@ def didatica_tela(TD, TXT, modais):
                 if m.get('de') is not None and not tem(m['de'], ditos): out.append((i, f'NÚMERO PARADO: o contador parte de {fmt(m["de"])}, que a voz não disse (cfg linha {m["linha"]}): partir de 0 ou do valor já dito'))
     return out
 
-def main(nn):
-    TXT, EP, modais, titulos, nao = ler_cfg(nn)
-    man = json.load(open(os.path.join(PROJ, f'ep{nn}.ep.json'), encoding='utf-8'))
+def main(nn, td=None):
+    """td = tomadas em memória (decupagem.py, 27/12): modo CEDO, só o que não precisa de cena, voz nem tempos. Sem cfg, a fala vem das fichas."""
+    cedo = td is not None
+    tem_cfg = os.path.exists(os.path.join(PROJ, f'ep{nn}.cfg.js'))
+    if cedo and not tem_cfg:
+        TXT, modais, titulos, nao = [str(t.get('fala') or '') for t in td], [], [], []
+        EP = dict(OFF=.1, T=[], END=0, PAL=None, pausas=[], cauda=24)
+    else: TXT, EP, modais, titulos, nao = ler_cfg(nn)
+    mj = os.path.join(PROJ, f'ep{nn}.ep.json')
+    man = json.load(open(mj, encoding='utf-8')) if os.path.exists(mj) or not cedo else {}
     ns = os.path.join(PROJ, 'audio', f'ns{nn}.json'); VOZ = json.load(open(ns, encoding='utf-8')) if os.path.exists(ns) else TXT
     rot = sorted(glob.glob(os.path.join(RAIZ, 'roteiros', f'ep{int(nn):02d}-*.md')) + glob.glob(os.path.join(RAIZ, 'roteiros', f'ep{nn}-*.md')))
     fm = {}
@@ -723,6 +730,7 @@ def main(nn):
     FJ = json.load(open(os.path.join(PROJ, 'pipeline', 'fatos.json'), encoding='utf-8'))['fatos']
     tj = os.environ.get('PZ_TOMADAS') or os.path.join(PROJ, f'ep{nn}.tomadas.json'); TOM = json.load(open(tj, encoding='utf-8')) if os.path.exists(tj) else None
     if isinstance(TOM, dict): TOM = TOM.get('tomadas', [])
+    if cedo: TOM = td
     F, C, DUR, fim = tempos(EP); N = len(TXT)
     ini_s = lambda i: C(i) / FPS if i < len(F) else 0
     erros, avisos = [], []
@@ -734,7 +742,7 @@ def main(nn):
         if (TXT[i] or '').strip() != (VOZ[i] or '').strip(): A(i, f'TXT do cfg ≠ fala da voz (ns{nn}.json): "{TXT[i]}" × "{VOZ[i]}"')
     for x in nao: A(None, f'MODAL NÃO LIDA pelo portão (conferir à mão): {x}')
 
-    if int(re.sub(r'\D', '', str(nn)) or 0) >= 64:
+    if int(re.sub(r'\D', '', str(nn)) or 0) >= 64:   # traço sem pontos: só texto do cfg
         for i, msg in tracos_sem_pontos(modais): E(i, msg)
     # a + b: modais e títulos × fala
     for m in modais + titulos:
@@ -774,7 +782,7 @@ def main(nn):
             if any(sa(q) in sa(t) for t in textos): E(i, f'TERMO PROIBIDO ({pid}, info-validada/_nao-usar.md): "{q}"')
 
     # d: voz antes do fim da abertura
-    vo = os.path.join(PROJ, man.get('vo', f'audio/n{nn}.mp3')); iv = inicio_voz(vo) if os.path.exists(vo) else None
+    vo = os.path.join(PROJ, man.get('vo', f'audio/n{nn}.mp3')); iv = inicio_voz(vo) if os.path.exists(vo) and not cedo else None
     pal0 = EP['T'][0] + EP['PAL'][0][0] if EP.get('PAL') and EP['PAL'][0] else None
     prim = iv if iv is not None else pal0
     # 21/12: a voz pode começar no fim exato da abertura (OFF); erro é falar POR CIMA dela (antes do OFF, folga de 1 quadro)
@@ -784,7 +792,9 @@ def main(nn):
 
     # gancho, convite e vídeo sem abertura (Bruno 25/12; EP ≥ 67; ferramentas/gancho.py)
     import gancho
-    if gancho.vale(nn):
+    if cedo:
+        for i, msg in gancho.conferir(nn, TXT[:N]): E(i, msg)
+    elif gancho.vale(nn):
         ld = lambda x: open(os.path.join(PROJ, f'ep{nn}{x}'), encoding='utf-8').read() if os.path.exists(os.path.join(PROJ, f'ep{nn}{x}')) else ''
         for i, msg in gancho.conferir(nn, TXT[:N]) + gancho.da_montagem(nn, ld('.js'), ld('.cfg.js'), prim): E(i, msg)
 
@@ -803,7 +813,7 @@ def main(nn):
 
     # e1: explicação clara (EP ≥ 62): sem pausa longa, palavra vaga ou frase longa
     if eh_clara(nn):
-        for i, p in enumerate(man.get('pausas', [])[:-1]):
+        for i, p in enumerate([] if cedo else man.get('pausas', [])[:-1]):
             if p > 1.2: E(i, f'PAUSA LONGA: {fmt(p)} s depois da fala (máx 1,2 s entre degraus, 0,8 s dentro; sobrou tempo = falta explicação)')
         for i, msg in clareza(TXT[:N]): E(i, msg)
 
@@ -811,7 +821,7 @@ def main(nn):
     dv, fonte = duracao_audio(vo) if os.path.exists(vo) else None, 'mp3'
     if dv is None and EP.get('END'): dv, fonte = float(EP['END']), 'END do cfg'
     dmin = 62 if gancho.vale(nn) else 60   # 25/12: vídeo pronto sempre acima de 1 min (recompensa do TikTok), sem os 2 s da abertura
-    if dv is not None and not dmin <= dv <= 75:
+    if not cedo and dv is not None and not dmin <= dv <= 75:
         E(None, f'DURAÇÃO FORA DE {dmin}–75 s: voz com {dv:.1f} s ({fonte}; {"falta bloco" if dv < dmin else "cortar uma dica inteira antes da voz"})')
     for i in range(N):
         pal = len(re.findall(r'[\wÀ-ÿ]+', TXT[i] or ''))
@@ -837,7 +847,7 @@ def main(nn):
     # g: decupagem legível
     if TOM is None:
         E(None, f'DECUPAGEM INCOMPLETA: sem projeto/ep{nn}.tomadas.json (python ferramentas/decupagem.py {nn}, depois completar à mão)')
-    else:
+    elif not cedo:   # no modo cedo o decupagem.py já lista os campos que faltam
         if len(TOM) != N: E(None, f'DECUPAGEM INCOMPLETA: {len(TOM)} tomada(s) no tomadas.json para {N} fala(s)')
         for i, t in enumerate(TOM[:N]):
             falta = []
@@ -852,9 +862,10 @@ def main(nn):
 
     # h: sons × causa. Com sfxDaCena (kit), os sons de ação saem da cena no quadro do evento (sons_cena.mjs) e a causa visível
     # é conferida no inspect (SOM SEM CAUSA NO QUADRO): aqui só os de ambiente do ep.json contam
-    CENA = bool(man.get('sfxDaCena')) or bool(re.search(r'sfxDaCena\s*:\s*true', open(os.path.join(PROJ, f'ep{nn}.cfg.js'), encoding='utf-8').read()))
+    CFG = open(os.path.join(PROJ, f'ep{nn}.cfg.js'), encoding='utf-8').read() if tem_cfg else ''
+    CENA = cedo or bool(man.get('sfxDaCena')) or bool(re.search(r'sfxDaCena\s*:\s*true', CFG))   # cedo: som se mede na cena
     usados = {}
-    for e in man.get('sfx', []):
+    for e in [] if cedo else man.get('sfx', []):
         o = e[3] if len(e) > 3 else {}
         if CENA and not ('ate' in o or str(e[0]).startswith('ambient') or o.get('ambiente')): continue
         try: t = quando(e[1], F, C, DUR)
@@ -899,7 +910,7 @@ def main(nn):
     # y, z: explicação com exemplo visual (D17–D20, T19, T20), EP >= 61
     if tem_didatica(nn):
         if any(TD):
-            for i, msg in didatica(TD, TXT) + didatica_tela(TD, TXT, modais): E(i, msg)
+            for i, msg in didatica(TD, TXT) + (didatica_tela(TD, TXT, modais) if tem_cfg else []): E(i, msg)   # a tela só existe com o cfg
         else: E(None, 'FALA SEM EXEMPLO: sem ficha legível para conferir D17–D20, T19 e T20')
 
     # i: SÍMBOLO SEM SENTIDO (T17), no texto de modal e título
@@ -1069,7 +1080,7 @@ def main(nn):
     tom_de = lambda t: max([k for k in range(min(N, len(F))) if C(k) / FPS <= t + 1e-6] or [0])
     NOITE_AMB, DIA_AMB = re.compile(r'cricket|owl|windynight', re.I), re.compile(r'daybird|daywoods|windyday', re.I)
     amb = []
-    for e in man.get('sfx', []):
+    for e in [] if cedo else man.get('sfx', []):
         o = e[3] if len(e) > 3 and isinstance(e[3], dict) else {}
         if not ('ate' in o or str(e[0]).lower().startswith('ambient') or o.get('ambiente') or NOITE_AMB.search(str(e[0]))): continue
         try: t0 = quando(e[1], F, C, DUR); t1 = quando(o['ate'], F, C, DUR) if 'ate' in o else t0 + (fim_audivel(str(e[0])) or 1.0)
@@ -1086,7 +1097,7 @@ def main(nn):
             elif DIA_AMB.search(e[0]) and eh_noite(h, est, -.5):
                 E(k, f'AMBIENTE FORA DA HORA: {e[0]} (dia) na T{k} às {fmt(h)} h, à noite')
     laco = sorted((a, b) for a, b, _, at in amb if at)
-    if N and len(F) >= N:
+    if not cedo and N and len(F) >= N:
         ini_v, fim_v, cur = C(0) / FPS, fim(N - 1) / FPS, C(0) / FPS
         if not laco: E(None, 'AMBIENTE FORA DA HORA: nenhuma trilha de ambiente (cama "ate" no ep.json) no vídeo')
         for a, b in laco + [(fim_v, fim_v)]:
@@ -1095,16 +1106,16 @@ def main(nn):
             cur = max(cur, b)
 
     # s: SOM CRUZA O CORTE e SOM SEM VARIANTE (S4)
-    SC = [int(x) for x in re.findall(r'\{ at: (\d+)', open(os.path.join(PROJ, f'ep{nn}.cfg.js'), encoding='utf-8').read())][1:]
+    SC = [int(x) for x in re.findall(r'\{ at: (\d+)', CFG)][1:]
     cortes_cena = sorted(C(k) / FPS for k in SC if k < len(F))   # trava do build.py: corta o sfx na troca de CENA (scenes), não de tomada
     sons = []; velho = False
-    for e in man.get('sfx', []):
+    for e in [] if cedo else man.get('sfx', []):
         o = e[3] if len(e) > 3 and isinstance(e[3], dict) else {}
         if 'ate' in o or str(e[0]).lower().startswith('ambient') or o.get('ambiente'): continue
         if CENA: continue
         try: sons.append((quando(e[1], F, C, DUR), str(e[0]), o))
         except (KeyError, IndexError, TypeError): pass
-    if CENA:
+    if CENA and not cedo:
         sj = glob.glob(os.path.join(PROJ, 'out', f'Video {nn} - *', 'sons.json'))
         fontes_js = [os.path.join(PROJ, x) for x in (f'ep{nn}.js', f'ep{nn}.cfg.js', 'tomada.js')]
         velho = sj and max((os.path.getmtime(x) for x in fontes_js if os.path.exists(x)), default=0) > os.path.getmtime(sj[0])
@@ -1214,7 +1225,7 @@ def main(nn):
             todo = ' '.join(f'{k} {v[0]} {v[1]}' for k, v in lin.items()) + ' ' + tit
             for n in sorted({int(x) for x in re.findall(r'\bT(\d+)\b', todo)}):
                 if n >= N: E(i, f'T INEXISTENTE: a ficha da {nome} cita "T{n}" e o vídeo tem T0–T{N - 1} (corrigir a referência na tabela)')
-            anim_t = {x for x in IDS(lin.get('animação', lin.get('animacao', ('', '')))[0]) if x.startswith('animacao.')}
+            anim_t = {x for x in IDS(lin.get('animação', lin.get('animacao', ('', '')))[0]) if x.startswith('animacao.') and not x.startswith('animacao.z_')}   # clipe de zumbi não entra em acoes
             anim_b = {str(a.get('acao') or '') for a in t.get('acoes') or [] if isinstance(a, dict) and str(a.get('acao') or '').startswith('animacao.')}
             if anim_t and anim_b and anim_t != anim_b:
                 E(i, f'TABELA × DECUPAGEM: animação da tabela {", ".join(sorted(anim_t))} × acoes da decupagem {", ".join(sorted(anim_b))} (alinhar a tabela ao ep{nn}.tomadas.json)')
@@ -1225,8 +1236,9 @@ def main(nn):
                 if re.match(r'\s*vazi[ao]', mt, re.I) and na_mao:
                     E(i, f'TABELA × DECUPAGEM: a tabela diz mão "{mt[:40]}" e a decupagem tem {", ".join(sorted(na_mao))} na mão (maos_inicio/pega)')
                 elif ids_t:
-                    so_b = {x for x in (str(v) for v in mi.values() if v) if x not in ids_t}
-                    so_t = {x for x in ids_t if x not in na_mao}
+                    from sequencia import mesmo   # objeto.x e Base.X são o mesmo item
+                    so_b = {x for x in (str(v) for v in mi.values() if v) if not any(x == y or mesmo(x, y) for y in ids_t)}
+                    so_t = {x for x in ids_t if not any(x == y or mesmo(x, y) for y in na_mao)}
                     if so_b or so_t: E(i, 'TABELA × DECUPAGEM: mão da tabela × decupagem — ' + '; '.join(x for x in (so_b and 'na mão só na decupagem: ' + ', '.join(sorted(so_b)), so_t and 'na mão só na tabela: ' + ', '.join(sorted(so_t))) if x))
             md_mod = lin.get('modal', ('', ''))[0]
             # 21/12 (4ª revisão do EP60 R-2): "=" na modal da tabela ("SEM BÔNUS = DEZENAS") e título da tabela × titles do cfg
@@ -1239,7 +1251,7 @@ def main(nn):
                     lt = [v for m in titulos if m['i'] == i for c in ('a', 'b') for v in [m['txt'].get(c)] if v]; cfg_t = ' / '.join(lt)
                     norm = lambda x: re.sub(r'[\s/·]+', ' ', x).strip().upper()
                     if cfg_t and norm(tt) not in {norm(cfg_t)} | {norm(x) for x in lt}: E(i, f'TABELA × DECUPAGEM: o título da tabela da {nome} é "{tt.strip()}" e o da tela (titles do cfg) é "{cfg_t}" (alinhar a tabela ao cfg)')
-            if md_mod and t.get('modais'):
+            if md_mod and t.get('modais') and tem_cfg:
                 # só o texto da modal entre aspas; a palavra de entrada ("em "um quilo"") e o que vem de outra tomada ("da T0") ficam fora
                 n_t = {fmt(v) for q in re.findall(r'(?<!em )(?<!na palavra )"([^"]+)"(?! da T\d)|(?<!em )“([^”]+)”(?! da T\d)', md_mod) for v in numeros(q[0] or q[1])}
                 n_b = {fmt(v) for m in t.get('modais') or [] if isinstance(m, dict) for v in [float(x) for x in m.get('numeros') or [] if re.match(r'^[\d.]+$', str(x))] + numeros(str(m.get('texto') or ''))}
@@ -1273,7 +1285,7 @@ def main(nn):
         for msg in aa: A(None, msg)
 
     # PADRÃO DE QUALIDADE (Bruno 22/12, régua = EP61; canal/padrao-de-qualidade.md): 60 quadros e sol que o cenário inteiro sente
-    if nn.isdigit() and 62 <= int(nn) < 90 and os.path.exists(f'{PROJ}/ep{nn}.js'):
+    if not cedo and nn.isdigit() and 62 <= int(nn) < 90 and os.path.exists(f'{PROJ}/ep{nn}.js'):
         c_, j_ = (re.sub(r'(?m)//.*$', '', open(f'{PROJ}/ep{nn}{x}', encoding='utf-8').read()) if os.path.exists(f'{PROJ}/ep{nn}{x}') else '' for x in ('.cfg.js', '.js'))
         mf = re.search(r'(?m)^\s*fps:\s*(\d+)', c_)
         if mf and mf[1] != '60': E(None, f'FORA DO PADRÃO: fps {mf[1]} no cfg (o final é 60: apagar a linha)')
@@ -1300,6 +1312,7 @@ def main(nn):
     for a in avisos: print('AVISO roteiro:', a)
     for a in aceitos: print(a)
     for e in final: print('ERRO roteiro:', e)
+    if cedo: print(f'roteiro EP{nn} (cedo, sem cena): {len(final)} erro(s), {len(avisos)} aviso(s)' + (' -> corrigir antes de montar' if final else ' -> ok')); return 1 if final else 0
     print(f'roteiro EP{nn}: {len(modais)} modais + {len(titulos)} títulos lidos, {len(final)} erro(s), {len(avisos)} aviso(s)' + (' -> REPROVADO' if final else ' -> ok'))
     return 1 if final else 0
 

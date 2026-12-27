@@ -36,6 +36,8 @@ Por que mudou: a regra em prosa não segurou o erro (bicho sob a modal 18×, cab
 Mudança no kit ou no núcleo em episódio com outro aberto: `regressao.py NN antes` / `depois` no outro (só nesse caso).
 
 ## 3b. Todo ajuste vira barreira (Klistro, 26/12)
+**O `decupagem.py` roda cedo tudo o que não precisa da cena** (27/12): `conferir_roteiro.py` em modo cedo (ficha, texto, ação × mão × lugar, hora, fonte, transição, tabela × decupagem, inventário). Ficam para o `revisar.py` o que depende de tempo, voz, som, tela ou câmera (ritmo, duração, pausa, ambiente, plano repetido, corte, mão no gesto). Portão novo de texto entra no `conferir_roteiro.py` e já vale nos dois.
+
 A barreira fica o mais cedo possível: **roteiro** (segundos) → **kit** (não deixa errar) → **portão** no Chrome (minutos) → **revisor** (token) → pedido do dono (render).
 | o erro é… | onde fica a regra |
 |---|---|
