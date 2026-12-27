@@ -22,7 +22,7 @@ Regra do Jose (27/11/2026). Vale para todo episódio.
 - Mudou o lugar: atualizar o registro (episódio e o que entrou).
 - Detalhe pedido pelo Jose vira **herança**: entra abaixo na mesma entrega e já vem ligado no próximo rascunho. Só sai se o roteiro exigir.
 - Ao travar: anotar data, commit e foto em `referencias/lugares/`.
-- Premissa a confirmar: luz, clima, câmera e personagens seguem o roteiro; cenário e objetos ficam fixos.
+- Luz, clima, câmera e personagens seguem o roteiro; cenário e objetos ficam fixos (Klistro, 27/12).
 
 ## Registro
 | lugar | código atual | episódios | status | próximo passo |

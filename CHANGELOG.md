@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 - 2026-12-26 · bruno (Claude) · live: estilo HUD mais minimalista (`live/cena.css`): vidro escuro sem textura, rótulos pequenos, contadores num bloco só, nome da webcam dentro do quadro; mesmas informações. Tamanhos por importância (chat, contadores e webcam maiores) e layout 9:16 próprio, com o jogo na largura toda (montar o OBS de novo).
+- 2026-12-27 · klistro (Claude) · lugares: confirmado que cenário e objetos são fixos; luz, clima, câmera e personagens seguem o roteiro.
 - 2026-12-27 · klistro (Claude) · ponteiros antigos corrigidos: volume (passagem do EP33 virou histórico) e gerador de capas (está no repo).
 - 2026-12-27 · klistro (Claude) · divisão de serviços: renderiza quem tem GPU (antes: Jose sem GPU, Bruno render).
 - 2026-12-27 · klistro (Claude) · nota lateral: segue em toda tomada, com no máximo 2 linhas do EP77 em diante (`gancho.py`, `decupagem.py`).
