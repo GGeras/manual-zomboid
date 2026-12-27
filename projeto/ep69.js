@@ -22,7 +22,7 @@ CENA.objetos = CENA.objetos.filter(o => !/^(animal|personagem|zumbi)\./.test(o.i
 // bancadas de desenho viram mesa 3D (item em cima assenta no tampo, como no EP68); o cesto sai de trás dele na roça
 CENA.objetos.forEach(o => { if (['l9', 'l10', 'l14'].includes(o.uid)) o.item = 'movel.carpentry_02_21'; if (o.uid === 'l253') Object.assign(o, { x: 43.6, z: 13.4 }); });
 // lenha e peças soltas na frente da cozinha, e o que ficava na mesa sem tampo
-CENA.objetos = CENA.objetos.filter(o => !['l31', 'l33', 'l34', 'l20', 'l21', 'l257'].includes(o.uid) && !(/lantern_hurricane/.test(o.item) && o.x < 20));
+CENA.objetos = CENA.objetos.filter(o => !['l5', 'l6', 'l7', 'l31', 'l33', 'l34', 'l20', 'l21', 'l257'].includes(o.uid) && !(/lantern_hurricane/.test(o.item) && o.x <= 20));
 CENA.objetos.forEach(o => { if (o.item === 'vegetacao.plantio_Potatoes_6') o.item = 'vegetacao.plantio_Potatoes_4'; });
 const extra = (uid, item, x, z) => CENA.objetos.push({ uid, item, categoria: item.split('.')[0], x, z, andar: 0, rot: 0, w: 1, d: 1 });
 extra('e69fardo', 'objeto.haybale_ground', 43.4, 26.4);
@@ -83,7 +83,7 @@ const naTela = (Z, lf, k0 = 0) => Z.forEach((z, i) => { const x = 37.6 + i * 2.6
 const naJanela = lf => { zumbiEm(JANELA[0], P(11.7, .7), 0, [[-20, 'z_doorbang'], [70, 'z_doorbang'], [160, 'z_doorbang']], { fundo: true }); zumbiEm(JANELA[1], P(12.5, .6), 0, [[30, 'z_doorbang'], [120, 'z_doorbang']], { fundo: true }); };
 
 umaLuz(C.G); sombras(C.G); sombras(S.g); umaLuz(S.g);
-mundoDoJogo(C.G, CENA.objetos, catalogo); cenario(C.G); luz({ estacao: 'verão', sol: .72, solForte: true, ganho: 1.1 });
+mundoDoJogo(C.G, CENA.objetos, catalogo); cenario(C.G); luz({ estacao: 'verão', sol: .72, solForte: true, ganho: .95 });
 lamps.forEach(l => { l.intensity = 0; l.visible = false; });
 lampiao(ITENS.lamp, { id: 'objeto.lamp', desde: 0 });
 
@@ -91,7 +91,8 @@ lampiao(ITENS.lamp, { id: 'objeto.lamp', desde: 0 });
 const SOIS = scene.children.filter(l => l.isDirectionalLight), dentro = () => SOIS.forEach(l => { l.castShadow = false; });
 const FRENTE = Math.PI / 4, { fechado: FE } = PLANO;
 const PERTO = FE, MEIO = FE * 1.35, ABERTO = FE * 1.8, LONGE = FE * 2.5;
-const camera = (c, p, h, sy = .46) => camOn(c, p.x, p.z, h, sy);
+// salto de tomada deixava a malha do personagem com o esqueleto do quadro anterior (sumia no 1º quadro): atualizar antes de desenhar
+const camera = (c, p, h, sy = .46) => { camOn(c, p.x, p.z, h, sy); S.g.updateMatrixWorld(true); S.g.traverse(o => { if (o.isSkinnedMesh) { o.computeBoundingSphere?.(); o.skeleton.update(); } }); };
 const zoom = (lf, len, a, b) => a * Math.pow(b / a, sm(lf / len));
 const meio = (a, b, k = .5) => a.clone().lerp(b, k);
 const vira = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * sm(clamp(k));
@@ -119,12 +120,11 @@ const TOMADAS = [
     seq(lf, f, E.p, E.r, [[0, 's_emoteundecided', { vel: .9 }], [t, 's_walk', { loop: true, vel: .5 }], [t + 30, 's_idle', { loop: true, mis: 14 }]]);
     maos({ L: 'egg' });
     vai(H1, 'hen', P(39, 26.9), P(38.4, 27.5), 0, len, lf); vai(GALO, 'rooster', P(36.2, 27.8), P(36.8, 27.2), 0, len, lf); vai(H2, 'hen', P(40.4, 26.2), P(39.4, 26.4), 0, len, lf);
-    som('animal_chicken_foley_idle_peck_01', { q: 20, causa: H1, motivo: 'a galinha cisca', db: -20 });
     camera(c, meio(E.p, P(37.9, 28), .2 * sm(lf / len)), zoom(lf, len, PERTO * .82, PERTO * 1.12), .48); },
   // T1: guarda o ovo, coleta um do ninho; galinha sozinha × galinha com galo
-  (lf, f, len, c) => { hora(7.35, 7.4); const g = 20, q = Math.max(g + 40, na(1, 'galinha') + 16), ts = na(1, 'cruzou') - 8, p = PE('s_lootmid', 37.0, 27.45, .65, Math.PI * .75, 'R');
-    mostra(BASE, lf < q ? ['ninho1'] : [], 'ninho2', 'fenoNinho');
-    seq(lf, f, p, lf < q ? vira(FRENTE, Math.PI * .75, (lf - q + 26) / 14) : vira(Math.PI * .75, FRENTE, (lf - q - 14) / 20), [PARADO, ...pega('Loot', q, P(37.0, 27.45, .65), 'R', { q0: 40, segura: 14 }), [q + 34, 's_emoteundecided', { vel: 1, mis: 14 }], [Math.min(Math.max(q + 70, ts), len - 64), 's_emoteyes', { vel: 1.1, mis: 14 }]]);
+  (lf, f, len, c) => { hora(7.35, 7.4); const g = 20, q = Math.max(g + 40, na(1, 'galinha') + 16), ts = na(1, 'cruzou') - 8, p = PE('s_lootmid', 37.0, 27.45, .72, Math.PI * .75, 'R');
+    mostra(BASE, PENAS, lf < q ? ['ninho1'] : [], 'ninho2', 'fenoNinho');
+    seq(lf, f, p, lf < q ? vira(FRENTE, Math.PI * .75, (lf - q + 26) / 14) : vira(Math.PI * .75, FRENTE, (lf - q - 14) / 20), [PARADO, ...pega('Loot', q, P(37.0, 27.45, .72), 'R', { q0: 40, segura: 14 }), [q + 34, 's_emoteundecided', { vel: 1, mis: 14 }], [Math.min(Math.max(q + 70, ts), len - 64), 's_emoteyes', { vel: 1.1, mis: 14 }]]);
     maos({ L: 'egg' }, [{ q: g, mao: 'L', larga: 'egg' }, { q, mao: 'R', pega: 'egg' }]);
     H2.visible = false; H1.visible = false; vai(GALO, 'rooster', P(41.2, 26), P(39.9, 26.1), 20, len - 20, lf);
     som('player_farming_grab_eggs_start_01', { q, causa: 'S', motivo: 'coleta o ovo do ninho', db: -16 });
@@ -137,10 +137,10 @@ const TOMADAS = [
     poe(GALO, galo, ry(galo, b), 'rooster_idle', lf * .6); cisca(H1, 'hen', 41.3, 28.3, galo, lf); cisca(H2, 'hen', 38.6, 30.4, galo, lf, 40);
     MZ.opacity = .85 * sm((lf - na(2, 'Zona de Criação') + 6) / 12);
     naTela(CERCA, lf);
-    som('player_pet_chicken_02', { q: t1 + 20, causa: 'S', motivo: 'o carinho no galo', db: -16 }); som('zombierand2', { q: 70, causa: CERCA[0].g, motivo: 'zumbis na tela', db: -24 });
+    som('player_pet_chicken_02', { q: t1 + 20, causa: 'S', motivo: 'o carinho no galo', db: -16 }); 
     camera(c, P(40, 29.4), zoom(lf, len, LONGE * 1.22, LONGE * 1.18), .57); },
   // T3: pega feno no fardo, leva ao cocho, olha o ovo velho
-  (lf, f, len, c) => { hora(7.75, 7.82); const q1 = 30, q2 = 142, w0 = 60, w1 = q2 - 15, t3 = 178;
+  (lf, f, len, c) => { hora(7.75, 7.82); const q1 = 30, q2 = 142, w0 = 60, w1 = q2 - 15, t3 = 196;
     const hay = P(43.2, 26.9), A = P(42.65, 27.2), B = P(40.35, 26.7), D = P(41.5, 27.9), OLHA = P(42.6, 28.8), rA = ry(A, hay), rB = ry(B, P(41.1, 26.3));
     mostra(BASE, 'boneca', lf < q1 ? ['feno'] : [], lf >= q2 ? ['fenoCocho'] : [], 'ninho2', 'ovoVelho', 'ovoChao', 'ovoSo');
     let p = A, r = vira(rA, FRENTE, (lf - q1 - 10) / 18);
@@ -149,9 +149,9 @@ const TOMADAS = [
     seq(lf, f, p, r, [[-10, 's_forage', { loop: true, vel: .9 }], [q1 + 8, 's_idle', { loop: true, mis: 22 }], [w0, 's_walk', { loop: true, vel: .9, mis: 14 }],
       [w1, 's_lootlow', { mis: 28 }], [q2 + 16, 's_idle', { loop: true, mis: 30 }]]);
     maos({}, [{ q: q1, mao: 'R', pega: 'haytuft' }, { q: q2, mao: 'R', larga: 'haytuft' }]);
-    H1.visible = false; cisca(GALO, 'rooster', 41.9, 25.8, P(41, 26), lf); H2.visible = false;
-    naTela(CERCA, lf, 200);
-    som('animal_chicken_foley_idle_peck_02', { q: q2 + 46, causa: H1, motivo: 'as aves comem', db: -18 });
+    H1.visible = false; cisca(GALO, 'rooster', 41.5, 26.1, P(41, 26), lf); H2.visible = false;
+    naTela(CERCA, lf, 200); zumbiAnda(CERCA[0], P(45.3, 24.6), P(45.3, 29.4), lf, .02, 0);
+    som('animal_chicken_foley_idle_peck_02', { q: q2 + 46, causa: GALO, motivo: 'as aves comem', db: -18 });
     camera(c, meio(p, P(41.5, 27.6), .35), zoom(lf, len, ABERTO * .85, ABERTO * .85)); },
   // T4: pega o ovo do chão e examina contra o sol
   (lf, f, len, c) => { hora(7.98, 8.03); const q = 30, p = P(39.9, 27.95), r0 = ry(p, P(39.9, 27.4)), ts = na(4, 'Fertilizado') + 24;
@@ -180,7 +180,7 @@ const TOMADAS = [
     seq(lf, f, E.p, E.r, [PARADO, ...pega('Loot', q, P(13.85, 2.7, .85), 'R', { q0: 36, segura: 8 }), [ts, 's_emotespooked', { vel: 1.6, mis: 14 }]]);
     maos({}, [{ q: g, mao: 'R', pega: 'egg' }, { q, mao: 'R', larga: 'egg' }]);
     BICHOS.forEach(b => b.visible = false); naJanela(lf);
-    som('object_container_fridge_door_open_01', { q: q - 8, causa: 'S', motivo: 'abre a geladeira', db: -14 }); som('zombierand3', { q: 60, causa: JANELA[0].g, motivo: 'zumbis na janela', db: -24 });
+    som('object_container_fridge_door_open_01', { q: q - 8, causa: 'S', motivo: 'abre a geladeira', db: -14 }); 
     camera(c, meio(E.p, P(13.2, 2.4), .4), zoom(lf, len, MEIO * .82, MEIO * .8)); },
   // T7: convite na roça
   (lf, f, len, c) => { hora(8.7, 8.75); const a = P(45.6, 17.6), b = P(45.6, 16.3), t0 = 64, t1 = t0 + 58, ts = Math.max(t1 + 14, na(7, 'agosto') - 4);
@@ -198,7 +198,7 @@ const TOMADAS = [
     maos({}, [{ q, mao: 'L', pega: 'egg' }]);
     BICHOS.forEach(b => b.visible = false); naJanela(lf);
     som('object_container_fridge_door_open_02', { q: q0, causa: 'S', motivo: 'abre o freezer', db: -14 });
-    camera(c, meio(p, P(13.2, 2.4), .3), zoom(lf, len, MEIO * 1.02, MEIO * .92)); },
+    camera(c, meio(p, P(13.2, 2.4), .3), zoom(lf, len, MEIO * .84, MEIO * .76)); },
   // T9: ovo de comer na geladeira; o de chocar fica com ele
   (lf, f, len, c) => { hora(9.0, 9.05); const p = PE('s_lootmid', 13.85, 2.7, .85, Math.PI / 2 + .25, 'L'), q = 34, g = Math.max(q + 30, na(9, 'chocar') - 14), k = g + Math.max(50, na(9, 'fertilizado') - g);
     dentro(); mostra(COZ);
@@ -207,7 +207,7 @@ const TOMADAS = [
     maos({ L: 'egg' }, [{ q, mao: 'L', larga: 'egg' }, { q: g, mao: 'R', pega: 'egg' }, { q: k, mao: 'R', larga: 'egg' }]);
     BICHOS.forEach(b => b.visible = false); naJanela(lf + 40);
     som('object_container_fridge_transfer_items_01', { q, causa: 'S', motivo: 'o ovo entra na geladeira', db: -16 });
-    camera(c, meio(p, P(13.2, 2.4), .35), zoom(lf, len, MEIO * 1.65, MEIO * 1.62), .6); },
+    camera(c, meio(p, P(13.2, 2.4), .35), zoom(lf, len, MEIO * 1.22, MEIO * 1.2), .52); },
   // T10: nasceu: acaricia o pintinho, os outros chegam
   (lf, f, len, c) => { hora(9.2, 9.25); const t1 = 40, a = P(39.6, 28.7), pin = P(41.2, 27.5), b = P(40.6, 27.9), E = passo(lf, a, b, t1, ry(b, pin));
     mostra(BASE, 'ninho1'); cabeca([{ de: t1, ate: 9999, cima: 22 }], lf);
@@ -215,8 +215,8 @@ const TOMADAS = [
     maos({});
     poe(P1, pin, ry(pin, b), 'chick_idle', lf * .7); cisca(P2, 'chick', 41.6, 26.9, pin, lf, 30); cisca(P3, 'chick', 41.8, 28.1, pin, lf, 55);
     cisca(H1, 'hen', 39.6, 26.4, pin, lf); H2.visible = GALO.visible = false;
-    naTela(CERCA2, lf, 120);
-    som('player_pet_chicken_02', { q: t1 + 24, causa: 'S', motivo: 'o carinho no pintinho', db: -18 }); som('zombierand1', { q: 80, causa: CERCA2[0].g, motivo: 'zumbis na tela', db: -26 });
+    naTela(CERCA2, lf, 120); zumbiAnda(CERCA2[0], P(45.3, 24.8), P(45.3, 29.6), lf, .02, 0);
+    som('player_pet_chicken_02', { q: t1 + 24, causa: 'S', motivo: 'o carinho no pintinho', db: -18 });
     camera(c, meio(E.p, pin, .42), zoom(lf, len, PERTO * 1.55, PERTO * 1.45)); },
   // T11: anda com os pintinhos atrás, passa pelo galo, chega ao galinheiro e dá positivo
   (lf, f, len, c) => { hora(9.35, 9.4); const a = P(38.4, 28.2), b = P(40.8, 29.1), t1 = 100, E = passo(lf, a, b, t1, FRENTE);
@@ -226,7 +226,7 @@ const TOMADAS = [
     [P1, P2, P3].forEach((g, i) => cisca(g, 'chick', 39.2 + i * .5, 29.8 + (i % 2) * .4, b, lf, i * 30));
     poe(GALO, P(40.8, 27.6), ry(P(40.8, 27.6), E.p), 'rooster_idle', lf * .6); cisca(H1, 'hen', 37.6, 29.6, b, lf); cisca(H2, 'hen', 39.4, 30.4, b, lf, 40);
     naTela(CERCA2, lf, 220);
-    som('zombierand1', { q: 50, causa: CERCA2[0].g, motivo: 'zumbis na tela', db: -26 });
+
     camera(c, meio(E.p, P(39, 28.4), .4), zoom(lf, len, LONGE * 1.22, LONGE * 1.18)); },
   // T12: acena, tira um ovo do bolso e volta à pose do 1º quadro; a câmera sobe
   (lf, f, len, c) => { hora(9.5, 9.55); const p = P(37.7, 28.8), q = Math.max(36, na(12, 'gelou') - 10);

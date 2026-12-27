@@ -24,7 +24,7 @@ window.EP = {
   visual: { itens: ['Shirt_Lumberjack', 'Trousers_Denim', 'Shoes_Wellies'], gasto: { sujeira: .2 } },
   sfxDaCena: true,
   itens: [],
-  vivo: { cor: 1.1, contraste: 1.04, brilho: 1.12 },
+  vivo: { cor: 1.1, contraste: 1.04, brilho: 1.07 },
   OFF: 0.1, cauda: 24,
   pausas: [0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.1],
   T: [0.0, 4.2, 10.95, 17.27, 24.36, 28.66, 34.37, 39.49, 44.89, 49.96, 56.45, 60.97, 66.79], END: 70.13,
@@ -56,7 +56,7 @@ window.EP = {
     const b = (k, h, linhas) => { const p = linhas[0], c0 = (p.cel || p.conta || p.muda || p.lados || p.lista || [p])[0]; if (c0.at > h.at + 4) h.at = c0.at - 4; else c0.at = h.at + 4; h.cresce = true; const id = Q.bloco(k, h, linhas); if (k + 1 < NF) esconde(id, fr(k + 1, 0)); return id; };
     // notas laterais: o que a voz e a modal não dizem; saem no corte
     const nota = (k, titulo, itens, at, cor = A) => Q.notas(k, { titulo, cor, itens, at: at ?? ini(k) + 12, ate: k + 1 < NF ? fr(k + 1, 0) : null });
-    nota(0, 'OVO DE COMER', [[OV, 'CALORIAS', '63', B], [OV, 'FOME', '−7', V]], na(0, 'E o erro'));
+    nota(0, 'OVO DE COMER', [[OV, 'CALORIAS', '63', B], [OV, 'FOME', '−7', V]], na(0, 'E o erro') - 15);
     nota(1, 'POSTURA', [[GA, 'CADA GALINHA', '1 OVO POR DIA', B], [GL, 'UM GALO ATENDE', 'VÁRIAS', V]], na(1, 'galo'));
     nota(2, 'ZONEAMENTO', [[ZN, 'O ÍCONE FICA', 'NO TOPO, À ESQ.', B], [ZN, 'ZONAS ENCOSTADAS', 'VALEM POR UMA', A]], na(2, 'galinha'));
     nota(3, 'NO COCHO', [[TU, 'VALE CAPIM', 'FENO OU GRAMA', V], [GA, 'TAMBÉM COME', 'INSETOS', B], ['Item_WaterDrop', 'ÁGUA', 'EM OUTRO COCHO', A]], na(3, 'catorze'));
@@ -70,7 +70,7 @@ window.EP = {
     nota(11, 'DENTRO DA ZONA', [[ZN, 'COCHO, GALINHEIRO', 'FICAM DENTRO', V], [ZN, 'MENOS DE 40 QUADR.', 'CRESCE MENOS', R]], na(11, 'zona'));
     nota(12, 'OVO DE PERU', [['Item_Egg_Turkey', 'CHOCA EM', '28 DIAS', B], ['Item_Egg_Turkey', 'PERUS CRUZAM', 'ABRIL E MAIO', A]], na(12, 'pintinhos'));
 
-    b(0, { n: OV, titulo: 'ESSE OVO', cor: R, at: na(0, 'ovo') }, [{ cel: [{ n: OV, lab: 'OVO', at: na(0, 'ovo') }, { s: '✗', cor: R, at: na(0, 'nunca') }, { n: PI, lab: 'PINTINHO', at: na(0, 'virar') }], max: 340 }]);
+    b(0, { n: OV, titulo: 'ESSE OVO', cor: R, at: na(0, 'ovo') }, [{ cel: [{ n: OV, lab: 'OVO', at: na(0, 'ovo') }, { s: '✗', cor: R, at: na(0, 'nunca') }, { n: PI, lab: 'PINTINHO', at: na(0, 'vai') }], max: 340 }]);
     b(1, { n: OV, titulo: 'QUAL OVO CHOCA', cor: A, at: na(1, 'sem galo') }, [{ lados: [{ certo: false, n: GA, lab: 'SEM GALO', val: 'DE COMER', at: na(1, 'sem galo') }, { certo: true, n: GL, lab: 'FERTILIZADO', val: 'PINTINHO', at: na(1, 'fertilizado') }] }]);
     b(2, { n: ZN, titulo: 'ZONA DE CRIAÇÃO', cor: A, at: na(2, 'Zona de Criação') }, [{ cel: [{ n: GL, lab: 'GALO + GALINHA', val: 'MESMA ZONA', cor: V, at: na(2, 'Zona de Criação') }], max: 360 }, { frase: 'ÍCONE ZONEAMENTO → ADICIONAR ZONA', cor: B, fs: 30, at: na(2, 'marca') }]);
     b(3, { n: GL, titulo: '1 CRUZAMENTO', cor: V, at: na(3, 'cruzamento') }, [{ conta: [{ n: OV, lab: 'VALE', de: 0, ate: 14, un: 'DIAS', cor: V, fr: 22, at: na(3, 'catorze') }] }, { frase: 'BOTADO ANTES: COMUM', cor: R, at: na(3, 'fertilizado') }]);

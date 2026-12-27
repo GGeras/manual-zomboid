@@ -245,6 +245,9 @@
     },
     {
      "id": "objeto.porteira_ferro"
+    },
+    {
+     "id": "objeto.chicken_feather"
     }
    ],
    "modais": [
@@ -435,7 +438,7 @@
      "nivel": "B"
     },
     {
-     "palavra": "Zoneamento",
+     "palavra": "marca",
      "numeros": [],
      "nivel": "B"
     }
@@ -498,7 +501,7 @@
       "ve": "o contorno da área acende no chão"
      },
      {
-      "palavra": "Zoneamento",
+      "palavra": "marca",
       "onde": "modal",
       "ve": "ÍCONE ZONEAMENTO → ADICIONAR ZONA"
      }
@@ -648,7 +651,7 @@
      "nivel": "B"
     },
     {
-     "palavra": "antes",
+     "palavra": "fertilizado",
      "numeros": [],
      "nivel": "B"
     }
@@ -718,7 +721,7 @@
       "id": "objeto.egg"
      },
      {
-      "palavra": "antes",
+      "palavra": "fertilizado",
       "onde": "modal",
       "ve": "BOTADO ANTES: COMUM"
      }
@@ -826,7 +829,7 @@
      "nivel": "B"
     },
     {
-     "palavra": "Fertilizado",
+     "palavra": "em diante",
      "numeros": [],
      "nivel": "B"
     }
@@ -885,7 +888,7 @@
       "ve": "DO 6º DIA EM DIANTE"
      },
      {
-      "palavra": "Fertilizado",
+      "palavra": "em diante",
       "onde": "modal",
       "ve": "DESCRIÇÃO: FERTILIZADO"
      }
@@ -1219,7 +1222,7 @@
      "nivel": "A"
     },
     {
-     "palavra": "minutos",
+     "palavra": "fertilização",
      "numeros": [],
      "nivel": "A"
     }
@@ -1292,12 +1295,12 @@
       "id": "movel.appliances_refrigeration_01_0"
      },
      {
-      "palavra": "fertilização",
+      "palavra": "acaba",
       "onde": "animacao",
       "ve": "ele recua assustado diante da porta"
      },
      {
-      "palavra": "poucos minutos",
+      "palavra": "fertilização",
       "onde": "modal",
       "ve": "SEM FERTILIZAÇÃO · POUCOS MINUTOS DE JOGO"
      }
@@ -1573,7 +1576,7 @@
      "nivel": "B"
     },
     {
-     "palavra": "nunca",
+     "palavra": "resolve",
      "numeros": [],
      "nivel": "B"
     }
@@ -1651,7 +1654,7 @@
       "id": "objeto.egg"
      },
      {
-      "palavra": "nunca",
+      "palavra": "resolve",
       "onde": "modal",
       "ve": "TIROU → NÃO VOLTA"
      }
@@ -1979,7 +1982,7 @@
      "causa": "zumbis na tela do cercado"
     }
    ],
-   "entra_de": "corte (volta ao cercado; as aves andaram)",
+   "entra_de": "corte (os pintinhos nasceram; as aves andaram)",
    "fato": {
     "ids": [
      "anim-galinha-cria"
@@ -2140,7 +2143,7 @@
      "nivel": "B"
     },
     {
-     "palavra": "longe",
+     "palavra": "zona",
      "numeros": [],
      "nivel": "B"
     }
@@ -2205,7 +2208,7 @@
       "id": "animal.rooster"
      },
      {
-      "palavra": "longe da geladeira",
+      "palavra": "zona",
       "onde": "modal",
       "ve": "OVO LONGE DA GELADEIRA ✓"
      }

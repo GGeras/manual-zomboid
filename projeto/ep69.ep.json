@@ -279,6 +279,66 @@
    33.8,
    "SPRITE PIXELADO",
    "porteira na borda de baixo do quadro, escurecida e fora do assunto"
+  ],
+  [
+   34.3,
+   56.45,
+   "OBJETO NO CAMINHO",
+   "a caixa do portão é a do desenho do móvel, maior que o móvel; nos quadros ele fica na frente da geladeira e do fogão"
+  ],
+  [
+   34.3,
+   56.45,
+   "PERSONAGEM ATRAVESSANDO MÓVEL",
+   "a caixa do portão é a do desenho do móvel, maior que o móvel; nos quadros ele fica na frente da geladeira e do fogão"
+  ],
+  [
+   34.3,
+   56.45,
+   "PERSONAGEM MAIS ESCURO",
+   "camisa e jeans escuros contra o piso xadrez branco: ele lê bem no quadro"
+  ],
+  [
+   0,
+   66.8,
+   "TANGENTE NA CABEÇA",
+   "borda de móvel ou cerca atrás da cabeça no cenário pequeno; o rosto lê inteiro"
+  ],
+  [
+   4.2,
+   10.9,
+   "MUNDO PARADO",
+   "manhã no cercado: aves ciscando e o personagem em ação"
+  ],
+  [
+   20.8,
+   21.4,
+   "DE COSTAS NA FALA-CHAVE",
+   "ele atravessa até o cocho com o feno na mão; o rosto aparece em perfil e vira para a câmera logo depois"
+  ],
+  [
+   24.0,
+   24.6,
+   "NADA NOVO NA TELA",
+   "o personagem chega ao cocho, põe o feno e vira para o ovo velho no chão"
+  ],
+  [
+   17.3,
+   24.3,
+   "MUNDO PARADO",
+   "manhã no cercado: galo ciscando e o personagem andando com o feno"
+  ],
+  [
+   56.4,
+   60.0,
+   "MUNDO PARADO",
+   "o foco é o pintinho nascido e o carinho; os outros chegam em seguida"
+  ],
+  [
+   49.9,
+   56.45,
+   "VAZIO PRETO",
+   "lado de fora da casa em corte, no alto, sob o título; o assunto ocupa o centro"
   ]
  ]
 }
