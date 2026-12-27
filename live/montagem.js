@@ -1,5 +1,5 @@
 // Monta no OBS a coleção de cenas inteira. Pode rodar de novo: o que já existe é mantido (câmera e jogo escolhidos ficam), só posição e molduras são refeitas.
-window.montaObs = async (obs, { estilo, vertical, base, diz }) => {
+window.montaObs = async (obs, { vertical, base, diz }) => {
   const P = (t, d) => obs.pede(t, d), VAI = async (t, d) => { try { return await P(t, d); } catch (e) { diz(e.message, true); return null; } };
   const W = vertical ? 1080 : 1920, H = vertical ? 1920 : 1080, COL = vertical ? 'Manual Zomboid Vertical' : 'Manual Zomboid';
   const v = await P('GetVersion'), win = v.platform === 'windows' || /windows/i.test(v.platformDescription || '');
@@ -14,7 +14,7 @@ window.montaObs = async (obs, { estilo, vertical, base, diz }) => {
   const CENAS = vertical ? [['verticalespera', '1 Em breve'], ['vertical', '2 Jogo']] : window.CENAS;
   const existentes = new Set((await P('GetSceneList')).scenes.map(s => s.sceneName));
   const entradas = new Set((await P('GetInputList')).inputs.map(i => i.inputName));
-  const url = c => new URL(`cena.html?cena=${c}&estilo=${estilo}`, base).href;
+  const url = c => new URL(`cena.html?cena=${c}`, base).href;
 
   async function poe(cena, nome, tipo, cfg, caixa) {
     if (!tipo) return null;
@@ -29,10 +29,10 @@ window.montaObs = async (obs, { estilo, vertical, base, diz }) => {
   }
   for (const [c, nome] of CENAS) {
     if (!existentes.has(nome)) await VAI('CreateScene', { sceneName: nome });
-    const g = c === 'vertical' ? window.GEO[estilo].vertical || window.GEO.vertical : window.GEO[estilo][c] || {}, ordem = [];
-    // de baixo para cima. No HUD e no misto o jogo ocupa a tela toda, então a câmera vai por cima dele; nos outros, por baixo, e a moldura esconde a sobra
+    const g = window.GEO[c] || {}, ordem = [];
+    // de baixo para cima: o jogo ocupa a tela, então a câmera vai por cima dele
     const cam = async () => g.cam && ordem.push(await poe(nome, 'Câmera', T.cam, {}, g.cam)), jogo = async () => g.jogo && ordem.push(await poe(nome, 'Jogo', T.jogo, win ? { capture_mode: 'any_fullscreen' } : {}, g.jogo));
-    if (['hud', 'misto'].includes(estilo) && !vertical) { await jogo(); await cam(); } else { await cam(); await jogo(); }
+    await jogo(); await cam();
     if (['embreve', 'volto', 'fim', 'verticalespera'].includes(c)) await poe(nome, 'Música de espera', T.musica, { is_local_file: true, looping: true, local_file: caminho(new URL('../projeto/assets/music/where_is_everyone.ogg', base)) });
     ordem.push(await poe(nome, 'Moldura ' + nome, T.web, { url: url(c), width: W, height: H, shutdown: true, reroute_audio: true, css: '' }, [0, 0, W, H]));
     const ids = ordem.filter(x => x != null); for (const id of ids) await VAI('SetSceneItemIndex', { sceneName: nome, sceneItemId: id, sceneItemIndex: (await P('GetSceneItemList', { sceneName: nome })).sceneItems.length - 1 });
