@@ -6,7 +6,7 @@ _(convertido de `00 Referencias/10 Roteiro, Voz e Publicacao/03 Modelo de Descri
 MODELO DE DESCRIÇÕES POR PLATAFORMA   (o instrucoes.txt de cada vídeo já vem preenchido neste formato)
 
 O MESMO VÍDEO E A MESMA CAPA nas 3 plataformas. Muda só o texto.
-REGRA (27/11): Instagram é a rede principal; texto e gancho escrito ADAPTADOS a cada rede;
+Modelo abaixo: só até o EP66. Do EP67 em diante YouTube e TikTok são as principais (seção final). Texto ADAPTADO a cada rede;
 gancho de surpresa ou perda concreta, nunca "5 regras". Ver canal/regras-conteudo-redes.md.
 
 YOUTUBE SHORTS  — objetivo: ser achado na busca

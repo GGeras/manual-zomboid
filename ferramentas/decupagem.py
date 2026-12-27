@@ -17,7 +17,7 @@ import sys, os, re, json, glob
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PROJ = os.path.join(RAIZ, 'projeto')
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from conferir_roteiro import numeros, ler_cfg, sa, didatica, tem_didatica, eh_clara, clareza, acoes_reacoes
+from conferir_roteiro import numeros, ler_cfg, sa
 
 ID = re.compile(r'`((?:animal|animacao|cenario|objeto|movel|veiculo|som|efeito|clima|vegetacao|camera|acao|personagem|modelo|textura|zumbi|jogo)[.:][\w.:-]+)`')
 GESTO = re.compile(r'emote|thumbs|wave|shrug|nod|clap|salute')
@@ -240,19 +240,13 @@ def main(nn, refazer=False, saida=None):
     for d in out:
         f = faltando(d); tot += len(f)
         if f: print(f'T{d["T"]}: falta ' + ', '.join(f))
-    if eh_clara(nn):
-        for i, msg in clareza([d.get('fala') or '' for d in out]): print('ERRO clareza:', f'T{i} · {msg}')
     import gancho
-    for i, msg in gancho.conferir(nn, [d.get('fala') or '' for d in out]): print('ERRO gancho:', f'T{i} · {msg}' if i is not None else msg)
     if gancho.vale(nn):
-        for i, msg in gancho.notas(out): print('ERRO nota:', f'T{i} · {msg}')
-        for i, msg in acoes_reacoes(out, [d.get('fala') or '' for d in out]): print('ERRO ação:', f'T{i} · {msg}')
-    import armadilhas
-    ae, aa = armadilhas.conferir(nn)
-    for msg in aa: print('AVISO armadilha:', msg)
-    for msg in ae: print('ERRO armadilha:', msg)
-    if tem_didatica(nn):
-        for i, msg in didatica(out, [d.get('fala') or '' for d in out]): print('ERRO didática:', f'T{i} · {msg}' if i is not None else msg)
+        for i, msg in gancho.notas(out, nn=nn): print('ERRO nota:', f'T{i} · {msg}')
+    # todo portão que não precisa da cena (27/12; canal/portoes.md §3b): o mesmo conferir_roteiro.py, em modo cedo
+    import conferir_roteiro
+    try: conferir_roteiro.main(str(nn), td=out)
+    except Exception as x: print(f'ERRO roteiro: portões cedo não rodaram ({type(x).__name__}: {x})')
     nb = sum(1 for d in out if d.get('_bloco'))
     print(f'decupagem EP{nn}: {len(out)} tomadas ({nb} com bloco tomada) -> {os.path.relpath(dest, RAIZ) if not saida else dest} ({tot} campo(s) faltando)')
 

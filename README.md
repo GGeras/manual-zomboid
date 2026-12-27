@@ -29,7 +29,7 @@ Dados validados do jogo, roteiros, padrões do canal, referências e a pipeline 
 - `python ferramentas/validar.py --gerar` transforma as tabelas validadas no `projeto/pipeline/fatos.json`. O build dos vídeos recusa fato que não esteja lá.
 
 ### Status dos roteiros
-`rascunho` → `validado` (fatos ok) → `aprovado` (Jose aprovou a prévia) → `final` (renderizado) → `publicado` (no ar; não reeditar).
+`rascunho` → `validado` (fatos ok) → `aprovado` (portões e revisores sem erro) → `final` (renderizado) → `publicado` (no ar; não reeditar).
 
 ---
 

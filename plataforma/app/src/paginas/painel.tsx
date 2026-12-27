@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import { Fita } from '../componentes/fita'
 import { Carregando, Erro, Secao, Selo } from '../componentes/ui'
 import { useEpisodios } from '../dados'
-import { STATUS_INFO, contarPorStatus, dataCurta, filaDePostagem, ordenar, proximasPostagens, rotulo } from '../dominio'
+import { STATUS_INFO, contarPorStatus, dataCurta, filaDePostagem, horaCurta, ordenar, proximasPostagens, rotulo } from '../dominio'
 import { STATUS, type Episodio } from '../tipos'
 
 const RESERVA_MINIMA = 3 // canal/calendario-postagem.md
@@ -58,14 +58,14 @@ function Postagens({ eps }: { eps: Episodio[] }) {
         {dias.map((d, i) => {
           const e = fila[i]
           return (
-            <li key={d.toISOString()} className="grid grid-cols-[92px_1fr] items-baseline gap-3">
-              <span className="font-mono text-sm font-bold">{dataCurta(d)}</span>
+            <li key={d.toISOString()} className="grid grid-cols-[136px_1fr] items-baseline gap-3">
+              <span className="font-mono text-sm font-bold">{dataCurta(d)} {horaCurta(d)}</span>
               {e ? <Chip e={e} /> : <span className="text-sm text-apagado">sem final pronto</span>}
             </li>
           )
         })}
       </ol>
-      <p className="mt-4 text-xs text-apagado">Sugestão pela ordem dos episódios. Seg, qua e sex, 18h–20h.</p>
+      <p className="mt-4 text-xs text-apagado">Sugestão pela ordem dos episódios. Todo dia, 12h e 18h30.</p>
     </>
   )
 }

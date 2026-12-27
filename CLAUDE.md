@@ -54,7 +54,7 @@ Ler este arquivo, `README.md` e `COLABORACAO.md` antes de trabalhar.
 
     **Cenário por nicho** (Jose, 08/12): cada cenário tem nichos/usos marcados pelo Jose na Central (Mapas) → `canal/cenarios-nichos.json`/`.md` (`python plataforma/scripts/catalogo_central.py --nichos` atualiza). Todo roteiro leva `nicho:` no cabeçalho. Antes do rascunho: `python ferramentas/cenario_para.py "<nicho>"`. Usar o cenário do nicho; **sem cenário adaptado** (Bruno, 21/12: não para o vídeo): usar o cenário aprovado mais próximo do tema, ou montar o lugar com malha e sprite do jogo, e registrar em `canal/lugares-de-gravacao.md` como "novo, revisar na Central". O `validar.py` avisa.
 
-13. **Volume** (Jose, 04/12): vídeo inteiro em -16 LUFS (mín -17, máx -15), pico -1,5 dBTP, música -33 LUFS (nunca acima). Números em `canal/padrao-audio.md`; o `build.py` aplica. Ajustes pendentes com o Claude do Bruno: `canal/passagem-ep33.md`.
+13. **Volume** (Jose, 04/12): vídeo inteiro em -16 LUFS (mín -17, máx -15), pico -1,5 dBTP, música -33 LUFS (nunca acima). Números em `canal/padrao-audio.md`; o `build.py` aplica.
 
 14. **Malha original do jogo + textura do jogo = regra absoluta** (Jose, 07/12): a melhor qualidade do projeto até agora, e gasta pouco token porque já existe no jogo. Todo objeto, modelo, animal e veículo novo sai de `media/models_X` (`.x`, `.fbx`) com a textura de `media/textures`, pelo pipeline (`pipeline/pz/add_meshes.py`, `add_worlditems.py`, `add_animais.py`). Nada de caixa, cor chapada ou forma refeita à mão quando o jogo tem a malha. **Vale para qualquer tipo do catálogo** (cenários, clima, efeitos, telas, animais, veículos, objetos): sempre que der para replicar o que o jogo já tem (malha, textura, sprite, som, clipe), isso tem prioridade sobre criar do zero. Sem malha 3D no jogo (móveis, eletrodomésticos: são sprites): caixa 3D com o sprite do jogo, salva no catálogo.
 
@@ -120,4 +120,4 @@ Evita versão velha, resultado errado e conflito.
 4. **Depois do merge**: voltar à main e `git pull`; apagar a branch e a linha dela em `ferramentas/branches.txt`.
 5. Checkout/worktree com a main parado e atrás do `origin/main` é erro: atualizar antes de usar. Se tiver mudança local não commitada, commitar numa branch ou avisar o dono; nunca descartar.
 6. Trabalho só no PC não existe: commit + push da branch no fim de cada sessão.
-7. **Divisão de serviços** (Bruno, 15/12): sem GPU = Jose (LFS, lotes do catálogo, dados, Central, PRs de dados e docs); com GPU (render) = Bruno, que sobe as próprias prévias. Lista e passagem de lote: `COLABORACAO.md` seção 2.
+7. **Divisão de serviços** (Klistro, 27/12): renderiza quem tem GPU, e sobe as próprias prévias. Lista e passagem de lote: `COLABORACAO.md` seção 2.

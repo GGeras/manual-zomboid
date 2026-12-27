@@ -1,5 +1,7 @@
 # Catálogo de elementos e animações — briefing para o Claude Code (03/12/2026)
 
+> Histórico: briefing já cumprido. Vale o `CLAUDE.md` (regras 14 e 16) e `projeto/catalogo/README.md`.
+
 ## Objetivo
 Tela que lista todos os elementos e animações do canal, para corrigir e validar antes do uso.
 Vídeos futuros reutilizam os validados, gastando menos token.

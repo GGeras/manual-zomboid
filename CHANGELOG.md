@@ -3,6 +3,15 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 - 2026-12-26 · klistro (Claude) · EP70 (horta de julho): roteiro novo no formato sem abertura (14 tomadas), decupagem, cenas (`ep70.js`, `ep70.cfg.js`), voz provisória e nome "Apocalipse" em `nomes-ptbr.md`; prévia e revisão automática aprovada com exceções declaradas em `ep70.ep.json`; `pipeline/tela.mjs` passa a honrar os "aceitos", como o cabeçalho prometia.
+- 2026-12-27 · klistro (Claude) · lugares: confirmado que cenário e objetos são fixos; luz, clima, câmera e personagens seguem o roteiro.
+- 2026-12-27 · klistro (Claude) · ponteiros antigos corrigidos: volume (passagem do EP33 virou histórico) e gerador de capas (está no repo).
+- 2026-12-27 · klistro (Claude) · divisão de serviços: renderiza quem tem GPU (antes: Jose sem GPU, Bruno render).
+- 2026-12-27 · klistro (Claude) · nota lateral: segue em toda tomada, com no máximo 2 linhas do EP77 em diante (`gancho.py`, `decupagem.py`).
+- 2026-12-27 · klistro (Claude) · calendário: ritmo de 2 vídeos por dia (12h e 18h30), no lugar de 3 por semana.
+- 2026-12-27 · klistro (Claude) · voz do ElevenLabs: 1 versão por texto (antes 2), para não gastar crédito em dobro.
+- 2026-12-27 · klistro (Claude) · EP ≥ 67: o vídeo termina em loop (volta ao 1º quadro), sem câmera subindo nem aceno: G6, roteiro, `FECHO SEM LOOP` no `saltos.mjs`.
+- 2026-12-27 · klistro (Claude) · revisão das regras: ids P30/P31 repetidos (viraram P40/P41), ritmo máximo 3,2 em todos os docs, `notas` no modelo de roteiro (faltava; o portão exigia), zoom e textura no revisor de câmera e textos antigos (Instagram principal, roupa fixa, abertura, critérios velhos) corrigidos ou marcados como histórico.
+- 2026-12-27 · klistro (Claude) · `decupagem.py` roda todos os portões do roteiro que não precisam de cena (`conferir_roteiro.py` em modo cedo); `TABELA × DECUPAGEM` deixa de acusar `objeto.x` × `Base.X` e clipe de zumbi.
 - 2026-12-26 · klistro (Claude) · EP72: roteiro "Bolsa dentro da mochila" com 14 tomadas, decupagem e 2 fatos novos (moc-dentro, moc-exemplo-dentro), conferidos no jar B42.23. Sem montagem, voz nem render; conferir_roteiro.py roda quando houver o cfg
 - 2026-12-26 · klistro (Claude) · EP71: roteiro "Couro de bezerro: 6 ou 12 tiras" com 13 tomadas, decupagem e 5 fatos novos de couro. Sem montagem, voz nem render; conferir no jogo a troca de tamanho em Remover Pelo (cou-bezerro)
 - 2026-12-26 · klistro (Claude) · vídeo final do EP ≥ 67 desenhado em 1,5x e reduzido no ffmpeg (`engine.js`, `render.mjs`); entrega segue 1080×1920. Por quê: menos serrilhado, pedido do Klistro; o render fica mais lento.
