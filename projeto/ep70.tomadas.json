@@ -285,7 +285,7 @@
       "ve": "ele pega o pacote de batata na mesa"
      },
      {
-      "palavra": "julho",
+      "palavra": "nove",
       "onde": "modal",
       "ve": "9 DE JULHO"
      }
@@ -1314,8 +1314,8 @@
     "itens": [
      {
       "icone": "Item_Radish",
-      "rotulo": "AGOSTO",
-      "valor": "NÃO IDEAL",
+      "rotulo": "RABANETE",
+      "valor": "AGOSTO",
       "fato": "agr-mes-rabanete"
      },
      {
@@ -1633,8 +1633,8 @@
      },
      {
       "icone": "Item_Potato",
-      "rotulo": "ABRIL",
-      "valor": "NÃO IDEAL",
+      "rotulo": "ÉPOCA",
+      "valor": "FEV. A ABRIL",
       "fato": "bat-meses"
      }
     ]
@@ -1653,7 +1653,7 @@
       "ve": "MARÇO: MELHOR MÊS"
      },
      {
-      "palavra": "antes de agosto",
+      "palavra": "colha",
       "onde": "modal",
       "ve": "COLHA ANTES DE AGOSTO"
      }
@@ -1798,7 +1798,7 @@
     "itens": [
      {
       "icone": "Item_Cabbage",
-      "rotulo": "AGRIC. 0",
+      "rotulo": "CONDENADA",
       "valor": "55%",
       "fato": "agr-risco-sorteio"
      },

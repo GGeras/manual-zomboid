@@ -37,11 +37,11 @@ window.EP = {
     { i: 3, a: "O JOGO", b: "DEIXA PLANTAR", col: 'red', size: 88 },
     { i: 4, a: "NASCE", b: "CONDENADA", col: 'red', size: 104 },
     { i: 5, a: "AGOSTO:", b: "MÊS RUIM", col: 'red', size: 104 },
-    { i: 6, a: "NO MÊS RUIM", b: "ELA MORRE", col: 'red', size: 104 },
+    { i: 6, a: "NO MÊS RUIM", b: "QUASE SEMPRE", col: 'red', size: 104 },
     { i: 7, a: "O PRÓXIMO", b: "É O COURO", col: 'yellow', size: 104 },
     { i: 8, a: "EM JULHO:", b: "RABANETE", col: 'green', size: 104 },
     { i: 9, a: "MELHOR", b: "MÊS", col: 'green', size: 104 },
-    { i: 10, a: "BATATA", b: "SÓ EM MARÇO", col: 'green', size: 88 },
+    { i: 10, a: "BATATA:", b: "MELHOR EM MARÇO", col: 'green', size: 80 },
     { i: 11, a: "LEIA OS", b: "PACOTES", col: 'yellow', size: 104 },
     { i: 12, a: "RESUMINDO", b: "JULHO E MARÇO", col: 'green', size: 88 },
     { i: 13, a: "PASSOU DE", b: "AGOSTO?", col: 'yellow', size: 104 },
@@ -62,25 +62,25 @@ window.EP = {
     nota(4, "PLANTA CONDENADA", A, [["Item_Potato", "GANHA SAÚDE", "PELA METADE", A], ["Item_Potato", "NASCE COM", "37 A 43", A]], na(4, "saúde"));
     nota(5, "DEPOIS DE AGOSTO", A, [["Item_Potato", "BATATA RUIM", "ATÉ JANEIRO", A], ["Item_Potato", "NOV. E DEZ.", "NADA SE PLANTA", A]], na(5, "agosto"));
     nota(6, "QUEM RESISTE", A, [["Item_Carrots", "CENOURA", "DA FASE 4", A], ["Item_Cabbage", "COUVE", "DA FASE 3", A]], na(6, "planta"));
-    nota(7, "NO INVERNO", A, [["Item_Cabbage", "AO AR LIVRE", "SÓ FORTES", A], ["Item_Cabbage", "REPOLHO", "AGUENTA FRIO", A]], na(7, "Manual"));
-    nota(8, "ATENÇÃO", A, [["Item_Radish", "AGOSTO", "NÃO IDEAL", A], ["Item_Radish", "MÊS RUIM", "SET. A JAN.", A]], na(8, "julho"));
+    nota(7, "NO INVERNO", A, [["Item_Cabbage", "REPOLHO", "AGUENTA FRIO", A]], na(7, "Manual"));
+    nota(8, "DESFAVORÁVEL", A, [["Item_Radish", "RABANETE", "AGOSTO", A], ["Item_Radish", "MÊS RUIM", "SET. A JAN.", A]], na(8, "julho"));
     nota(9, "RABANETE DE JULHO", A, [["Item_Radish", "NASCE COM", "57 A 63", A], ["Item_Radish", "COLHE EM", "CERCA DE 30 DIAS", A]], na(9, "Mês"));
-    nota(10, "GUARDANDO", A, [["Item_Potato", "SEMENTE", "NÃO VENCE", A], ["Item_Potato", "ABRIL", "NÃO IDEAL", A]], na(10, "batata"));
-    nota(11, "MÊS DESFAVORÁVEL", A, [["Item_Cabbage", "AGRIC. 0", "55%", A], ["Item_Cabbage", "CADA NÍVEL", "−5 PONTOS", A]], na(11, "pacotes"));
+    nota(10, "GUARDANDO", A, [["Item_Potato", "SEMENTE", "NÃO VENCE", A], ["Item_Potato", "ÉPOCA", "FEV. A ABRIL", A]], na(10, "batata"));
+    nota(11, "MÊS DESFAVORÁVEL", A, [["Item_Cabbage", "CONDENADA", "55%", A], ["Item_Cabbage", "CADA NÍVEL", "−5 PONTOS", A]], na(11, "pacotes"));
     nota(12, "LEMBRE", A, [["Item_Potato", "BATATA EM JULHO", "CONDENADA", A], ["Item_Potato", "EM AGOSTO", "MÊS RUIM", A]], na(12, "Resumindo"));
     nota(13, "SEMENTE DA COLHEITA", A, [["Item_Potato", "SÓ SAI", "NA FLOR", A], ["Item_Potato", "PASSOU DISSO", "APODRECE", A]], na(13, "batata"));
 
     b(0, { n: PT, titulo: 'BATATA DE JULHO', cor: R, at: na(0, 'julho') }, [{ muda: [{ n: PT, lab: 'PLANTA', val: 'JULHO', at: na(0, 'julho') }, { n: PT, lab: 'AGOSTO', val: 'MORTA', cor: R, at: na(0, 'agosto') }] }]);
-    b(1, { n: PT, titulo: 'MODO APOCALIPSE', cor: A, at: na(1, 'nove') }, [{ frase: 'COMEÇA EM 9 DE', cor: A, at: na(1, 'nove') }, { frase: 'JULHO', cor: A, at: na(1, 'julho') }]);
-    b(2, { n: SD, titulo: 'ÉPOCA DE PLANTIO', cor: V, at: na(2, 'meses') }, [{ frase: 'OS MESES CERTOS', cor: V, at: na(2, 'meses') }, { frase: 'FEVEREIRO A ABRIL', cor: A, at: na(2, 'fevereiro') }]);
-    b(3, { n: PT, titulo: 'MENU SEMEAR', cor: A, at: na(3, 'Semear') }, [{ lista: [{ n: PT, txt: 'SEMEAR: ACEITA EM JULHO', ok: true, at: na(3, 'Semear') }, { n: PT, txt: 'PLANTIO: NÃO IMPEDE', ok: true, at: na(3, 'reclamar') }] }]);
+    b(1, { n: PT, titulo: 'MODO APOCALIPSE', cor: A, at: na(1, 'nove') }, [{ frase: 'COMEÇA EM', cor: A, at: na(1, 'começa') }, { frase: '9 DE JULHO', cor: A, at: na(1, 'nove') }]);
+    b(2, { n: PT, titulo: 'ÉPOCA DE PLANTIO', cor: V, at: na(2, 'meses') }, [{ frase: 'OS MESES CERTOS', cor: V, at: na(2, 'meses') }, { frase: 'FEVEREIRO A ABRIL', cor: A, at: na(2, 'fevereiro') }]);
+    b(3, { n: PT, titulo: 'MENU SEMEAR', cor: A, at: na(3, 'Semear') }, [{ frase: 'SEMEAR: ACEITA EM JULHO', cor: A, at: na(3, 'Semear') }, { frase: 'PLANTIO: NÃO IMPEDE', cor: A, at: na(3, 'reclamar') }]);
     b(4, { n: PT, titulo: 'FORA DA ÉPOCA', cor: A, at: na(4, 'condenada') }, [{ frase: 'CONDENADA', cor: A, at: na(4, 'condenada') }, { frase: 'PERDE SAÚDE MAIS DEPRESSA', cor: R, at: na(4, 'perde saúde') }]);
-    b(5, { n: PT, titulo: 'AGOSTO', cor: R, at: na(5, 'agosto') }, [{ frase: 'AGOSTO', cor: R, at: na(5, 'agosto') }, { frase: 'MÊS RUIM DA BATATA', cor: R, at: na(5, 'mês ruim') }]);
-    b(6, { n: PT, titulo: 'MÊS RUIM', cor: R, at: na(6, 'dois') }, [{ frase: 'MORTA EM MENOS DE 2 DIAS', cor: R, at: na(6, 'dois') }, { frase: 'MESMO PLANTADA NA ÉPOCA', cor: R, at: na(6, 'certa') }]);
+    b(5, { n: PT, titulo: 'AGOSTO', cor: R, at: na(5, 'agosto') }, [{ frase: 'MÊS RUIM DA BATATA', cor: R, at: na(5, 'mês ruim') }]);
+    b(6, { n: PT, titulo: 'MÊS RUIM', cor: R, at: na(6, 'dois') }, [{ frase: 'PLANTADA EM MARÇO', cor: V, at: na(6, 'planta') }, { frase: 'QUASE SEMPRE MORRE', cor: R, at: na(6, 'quase') }, { frase: 'EM MENOS DE 2 DIAS', cor: R, at: na(6, 'dois') }]);
     b(7, { n: 'Item_LeatherStrips', titulo: 'RENDA O DOBRO', cor: A, at: na(7, 'bezerro') }, [{ lados: [{ certo: false, n: 'Item_LeatherStrips', lab: 'COM PELO', val: 'RENDE MENOS', at: na(7, 'bezerro') }, { certo: true, n: 'Item_LeatherStrips', lab: 'SEM PELO', val: 'O DOBRO', at: na(7, 'pelo') }] }]);
     b(8, { n: RB, titulo: 'EM JULHO', cor: V, at: na(8, 'Are') }, [{ frase: 'ARAR A TERRA', cor: V, at: na(8, 'Are') }, { frase: '→ SEMEAR: RABANETE', cor: V, at: na(8, 'Semear') }]);
     b(9, { n: RB, titulo: 'MELHOR MÊS', cor: V, at: na(9, 'saúde') }, [{ frase: 'MAIS SAÚDE', cor: V, at: na(9, 'saúde') }]);
-    b(10, { n: PT, titulo: 'BATATA', cor: V, at: na(10, 'março') }, [{ frase: 'MARÇO: MELHOR MÊS', cor: V, at: na(10, 'março') }, { frase: 'COLHA ANTES DE AGOSTO', cor: A, at: na(10, 'antes') }]);
+    b(10, { n: PT, titulo: 'BATATA', cor: V, at: na(10, 'março') }, [{ frase: 'MARÇO: MELHOR MÊS', cor: V, at: na(10, 'março') }, { frase: 'COLHA ANTES DE AGOSTO', cor: A, at: na(10, 'colha') }]);
     b(11, { n: SD, titulo: 'PACOTES DE SEMENTES', cor: A, at: na(11, 'batata') }, [{ frase: 'BATATA · RABANETE · COUVE · ALFACE', cor: A, at: na(11, 'batata') }, { frase: 'ENSINAM A ÉPOCA', cor: V, at: na(11, 'ensinam') }]);
     b(12, { n: RB, titulo: 'RESUMO', cor: V, at: na(12, 'rabanete') }, [{ lista: [{ n: RB, txt: 'JULHO: RABANETE', ok: true, at: na(12, 'rabanete') }, { n: PT, txt: 'MARÇO: BATATA', ok: true, at: na(12, 'março') }] }]);
     // T13: sem modal (a pergunta fica com a voz e a fileira morta)
