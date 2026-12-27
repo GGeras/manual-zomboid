@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-27 · klistro (Claude) · longo "saque": móveis do jogo (modelo 3D com a arte do jogo, como nos Shorts) na casa e nos cômodos; luz e sombra neles. Por quê: ambientação abaixo dos Shorts.
 - 2026-12-27 · klistro (Claude) · longo "saque", 3º lote: ruína mais forte (paredes feridas, carros encardidos, mais mato), placa inteira, luta sem corpos amontoados, modais e planos parados ajustados.
 - 2026-12-27 · klistro (Claude) · longo "saque", 2º lote: cidade em apocalipse e animais ao fundo (`longo/apocalipse.js`), loot escasso, sacola e saco na mão secundária, ninguém congela no fim do golpe.
 - 2026-12-27 · klistro (Claude) · longo "saque": execução refeita a pedido: lutas coreografadas com zumbi que reage (`longo/luta.js`), loja, mercado, garagem, vestiário e pátio cheios de itens (`longo/interiores.js`), cenas de saque nas prateleiras, objetos presos à mesa e à mão (portão novo no `conferir.mjs`: objeto no ar), fala mais calma (`ritmo`, `respiro`) e modais limpos (`calmo`). Ainda sem render.

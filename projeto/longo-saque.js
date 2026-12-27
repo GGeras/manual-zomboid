@@ -3,7 +3,7 @@ import { video, PZ, scene, MUNDO, THREE, COR, sombras, umaLuz, L, PROPS, P, fica
 import { pose } from './engine.js';
 import { linha, coreo } from './longo/luta.js';
 import { ruina, criaFauna } from './longo/apocalipse.js';
-import { cenaComodo, decora, patio, ITENS_COMODO } from './longo/interiores.js';
+import { cenaComodo, decora, preparaArte, patio, ITENS_COMODO } from './longo/interiores.js';
 import { zumbiDoTraje } from './extra/zumbis.js';
 
 const { R, V: Vd, A, B, Az } = COR;
@@ -24,7 +24,7 @@ const portaoCena = { largura: 30, profundidade: 26, pisos: chao(30, 26, (x, z) =
   objetos: [obj('veiculo.car_van', 20, 19, { rot: 1, cor: 'azul' }), ...arvores([[3, 3, 'americanlinden_xl'], [10, 2, 'virginiapine_jumbo'], [21, 3, 'dogwood_jumbo'], [2, 17, 'riverbirch_jumbo'], [26, 10, 'canadianhemlock_jumbo']])] };
 // cômodos de saque (longo/interiores.js): o mesmo miolo (i 5..17, j 10..19) em todos
 const COMODOS = { loja: { piso: 'madeira', parede: 'bege' }, mercado: { piso: 'cozinha', parede: 'branca_rodape' }, garagem: { piso: 'concreto', parede: 'tijolo' }, vestiario: { piso: 'cozinha', parede: 'verde_claro' } };
-const MAPAS = [{ nome: 'casaDentro' }, { nome: 'casaSuburbio' }, { nome: 'rua' }, { nome: 'carros', cena: carrosCena }, { nome: 'portao', cena: portaoCena }, ...Object.entries(COMODOS).map(([nome, c]) => ({ nome, cena: cenaComodo(c) }))].map(m => ({ ...m, pavimento: true }));
+const MAPAS = [{ nome: 'casaDentro' }, { nome: 'casaSuburbio' }, { nome: 'rua' }, { nome: 'carros', cena: carrosCena }, { nome: 'portao', cena: portaoCena }, ...Object.entries(COMODOS).map(([nome, c]) => ({ nome, cena: cenaComodo(c) }))].map(m => ({ ...m, pavimento: true, arte: true }));
 
 // ---------- itens do jogo ----------
 const TAMANHOS = { alice_pack_ground: .62, bighikingbag_ground: .62, hikingbag_ground: .5, duffelbag_ground: .66, schoolbag_ground: .44, plasticbag_ground: .34, garbagebag_ground: .55, craftedframepack_lrg_grnd: .72,
@@ -66,6 +66,7 @@ async function monta() {
   };
   for (const [l, o] of Object.entries(RUINA)) { const g = await ruina(L[l], { ...o, semente: l.length * 37 }); g.traverse(m => { if (m.isMesh && !m.isInstancedMesh) umaLuz(m); }); }
   FAUNA = criaFauna(L);
+  await preparaArte();
   for (const l of Object.keys(COMODOS)) { const g = decora(l, L[l]); sombras(g); umaLuz(g); }
   BOLSAS.forEach(([k, n], i) => poe(k, n, 'loja', 8.4 + i * .92, 14.7, { ry: (i % 3 - 1) * .25 }));
   poe('sacola', 'plasticbag_ground', 'loja', 11.6, 14.1); poe('saco', 'garbagebag_ground', 'loja', 12.4, 14.0);

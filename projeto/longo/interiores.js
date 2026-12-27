@@ -4,6 +4,7 @@
 // cenaComodo() = o mapa (piso e paredes); decora() = o recheio, depois de o mapa montado. Coordenadas locais do mapa: fundo em z = z0, lado em x = x0.
 import { THREE } from '../engine.js';
 import { item } from './motor.js';
+import { comLuz } from './mundo.js';
 
 const R = n => { const v = Math.sin(n * 91.7 + 17.3) * 43758.5453; return v - Math.floor(v); };
 export function cenaComodo({ x0 = 5, z0 = 10, w = 12, d = 9, piso = 'madeira', parede = 'bege', W = 30, H = 28, janelas = [] }) {
@@ -54,15 +55,23 @@ function quadro(g, w, h, x, y, z, ry, semente, titulo) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: t })); m.position.set(x, y, z); m.rotation.y = ry; g.add(m);
   bloco(g, w + .06, .03, .03, cor('#3a2a1a'), x, y + h / 2, z, ry); bloco(g, w + .06, .03, .03, cor('#3a2a1a'), x, y - h / 2 - .03, z, ry);
 }
-// estante de parede/gôndola: nivel = nomes dos itens que ela alterna
-function estante(g, x, z, ry, { w = 1, h = 2, d = .42, niveis = 4, itens = [], tam = .24, mat, semente = 1 }) {
-  const e = new THREE.Group(); e.position.set(x, 0, z); e.rotation.y = ry; g.add(e);
-  for (const s of [-1, 1]) bloco(e, .05, h, d, mat, s * (w / 2 - .025));
-  bloco(e, w, h, .02, cor('#2a2119'), 0, 0, -d / 2);
-  for (let n = 0; n < niveis; n++) { const y = .08 + n * (h - .12) / niveis; bloco(e, w - .06, .035, d, mat, 0, y, 0);
-    if (!itens.length) continue; const nome = itens[(n + semente) % itens.length]; let px = -w / 2 + .09 + tam / 2;
-    for (let i = 0; px < w / 2 - .06 - tam / 2 && i < 9; i++) { const s = semente * 31 + n * 7 + i; if (R(s) > .62) coisa(e, nome, tam * (.85 + R(s + 1) * .3), px, y + .036, (R(s + 2) - .5) * .06, (R(s + 3) - .5) * .7); px += tam * .92 + .03; } }
-  bloco(e, w, .05, d + .02, mat, 0, h - .03, 0);
+// MÓVEIS COM A ARTE DO JOGO (27/12, Klistro: realismo dos Shorts): modelo 3D de assets/tiles/moveis3d.json. `tabuas` = altura das prateleiras do modelo,
+// `z` = centro delas, `fundo` = quanto o modelo passa atrás do centro. preparaArte() carrega antes de decora().
+const ARTE = { prateleira: { s: 'furniture_shelving_01_44', tabuas: [.15, .6, 1.1, 1.61], w: .9, z: -.2, fundo: .42 },
+  gondola: { s: 'location_shop_generic_01_1', tabuas: [.12, .48, .82], w: 1.02, z: .03, fundo: .4 },
+  balcao: { s: 'fixtures_counters_01_13', w: 1.03, h: .87, d: .6, z: -.16 },
+  armario: { s: 'furniture_storage_02_0', fundo: .41 } };
+export async function preparaArte() {
+  const { movel3d } = await import('../cena.js');
+  for (const a of Object.values(ARTE)) { const g = await movel3d(a.s); if (!g) throw new Error('interiores: sem modelo 3D de ' + a.s); a.modelo = comLuz(g); }
+}
+const movelJogo = (g, a, x, y, z, ry = 0) => { const o = a.modelo.clone(); o.position.set(x, y, z); o.rotation.y = ry; o.traverse(m => { if (m.isMesh) m.castShadow = m.receiveShadow = true; }); g.add(o); return o; };
+// estante de parede ou gôndola do jogo, com os itens nas prateleiras; (x, z) = centro, com o fundo a .21 atrás dele
+function estante(g, x, z, ry, { tipo = 'prateleira', itens = [], tam = .24, semente = 1 }) {
+  const a = ARTE[tipo], e = new THREE.Group(); e.position.set(x, 0, z); e.rotation.y = ry; g.add(e);
+  const recuo = a.fundo - .21; movelJogo(e, a, 0, 0, recuo);
+  a.tabuas.forEach((y, n) => { if (!itens.length) return; const nome = itens[(n + semente) % itens.length]; let px = -a.w / 2 + .09 + tam / 2;
+    for (let i = 0; px < a.w / 2 - .06 - tam / 2 && i < 9; i++) { const s = semente * 31 + n * 7 + i; if (R(s) > .45) coisa(e, nome, tam * (.85 + R(s + 1) * .3), px, y + .022, recuo + a.z + (R(s + 2) - .5) * .08, (R(s + 3) - .5) * .7); px += tam * .92 + .03; } });
   return e;
 }
 const caixaPapelao = (g, x, y, z, s, ry, semente) => { const m = pintada('#b08a58', semente, c => { c.fillStyle = 'rgba(90,60,30,.55)'; c.fillRect(108, 0, 40, 256); c.strokeStyle = 'rgba(60,40,20,.6)'; c.lineWidth = 6; c.strokeRect(3, 3, 250, 250); });
@@ -93,13 +102,19 @@ function sujeira(g, x0, z0, w, d, semente) {
 }
 // luz da janela do lado direito: facho inclinado no ar + mancha no chão
 function sol(g, x0, z0, w, d) { for (let z = z0 + 1; z < z0 + d; z += 3) { poca(g, x0 + w - 1.4, .045, z + .5, 1.3, 'rgba(255,226,170,', .26); } }
-function mesaBaixa(g, x, z, w, d, h, mat) { bloco(g, w, .06, d, mat, x, h - .06, z); for (const a of [-1, 1]) for (const b of [-1, 1]) bloco(g, .07, h - .06, .07, mat, x + a * (w / 2 - .08), 0, z + b * (d / 2 - .08)); }
+function mesaBaixa(g, x, z, w, d, h, mat) {
+  if (h > .7) {   // balcão: os do jogo em fila, na altura pedida
+    const a = ARTE.balcao, aoX = w >= d, n = Math.max(1, Math.round((aoX ? w : d) / a.w)), p = (aoX ? w : d) / n;
+    for (let i = 0; i < n; i++) { const t = -(n - 1) * p / 2 + i * p, o = movelJogo(g, a, x + (aoX ? t : a.z), 0, z - (aoX ? a.z : -t), aoX ? 0 : -Math.PI / 2); o.scale.set(p / a.w, h / a.h, (aoX ? d : w) / a.d); }
+    return;
+  }
+  bloco(g, w, .06, d, mat, x, h - .06, z); for (const a of [-1, 1]) for (const b of [-1, 1]) bloco(g, .07, h - .06, .07, mat, x + a * (w / 2 - .08), 0, z + b * (d / 2 - .08)); }
 
 const RECHEIO = {
   // o miolo (i 7..14, j 12..16) fica livre: é onde o personagem anda e onde o episódio põe o que a fala mostra
   loja(g, { x0, z0, w, d }) {
     const mad = pintada('#7c5a36', 3), metal = pintada('#59626a', 7);
-    for (let i = 0; i < w - 1; i++) estante(g, x0 + 1 + i, z0 + .32, 0, { mat: mad, semente: i, tam: i % 3 ? .26 : .34, itens: i % 3 === 0 ? ['hikingbag_ground', 'schoolbag_ground', 'duffelbag_ground'] : i % 3 === 1 ? ['lantern_hurricane', 'handtorch', 'canteenclay_ground'] : ['firstaidkit_camping', 'lunchbox_ground', 'matchbox'] });
+    for (let i = 0; i < w - 1; i++) estante(g, x0 + 1 + i, z0 + .32, 0, { semente: i, tam: i % 3 ? .26 : .34, itens: i % 3 === 0 ? ['hikingbag_ground', 'schoolbag_ground', 'duffelbag_ground'] : i % 3 === 1 ? ['lantern_hurricane', 'handtorch', 'canteenclay_ground'] : ['firstaidkit_camping', 'lunchbox_ground', 'matchbox'] });
     for (let i = 0; i < 3; i++) arara(g, x0 + .75, z0 + 2 + i * 1.7, Math.PI / 2, i * 3);
     mesaBaixa(g, x0 + w - 1.6, z0 + 3.2, 1.0, 2.2, .92, mad); coisa(g, 'cashbox', .3, x0 + w - 1.6, .92, z0 + 2.5, -Math.PI / 2); coisa(g, 'radioblack_ground', .3, x0 + w - 1.6, .92, z0 + 3.3, -1.8); coisa(g, 'lantern_propane', .34, x0 + w - 1.6, .92, z0 + 4);
     coisa(g, 'greentent', 2.0, x0 + w - 1.9, .02, z0 + 6.4, -.5); coisa(g, 'alice_pack_ground', .6, x0 + w - 3.2, .02, z0 + 1.2, .3); coisa(g, 'bighikingbag_ground', .6, x0 + 1.9, .02, z0 + 1.15, -.2);
@@ -110,9 +125,9 @@ const RECHEIO = {
   },
   mercado(g, { x0, z0, w, d }) {
     const metal = pintada('#8b9299', 11), branco = pintada('#d9d5c8', 13);
-    for (let i = 0; i < w - 1; i++) estante(g, x0 + 1 + i, z0 + .32, 0, { mat: metal, semente: i, tam: .2, itens: [['canclosedcorn', 'canclosedpeas', 'canclosedsoup'], ['cereal', 'chips', 'chips2'], ['popbottleworld', 'juicebottle_orangejuice', 'milkbottle'], ['macandcheese', 'canclosedtomatoes', 'jarfoodtomatoes_ground']][i % 4] });
-    for (let k = 0; k < 2; k++) for (let j = 0; j < 3; j++) estante(g, x0 + 1.1, z0 + 2.2 + j * 1.05 + k * 3.4, Math.PI / 2, { mat: branco, h: 1.5, niveis: 3, semente: j + k * 3, itens: ['canclosedchilli', 'canclosedpotatoes', 'chips3', 'popcanred'], tam: .2 });
-    for (let j = 0; j < 3; j++) estante(g, x0 + w - 1.0, z0 + 2.4 + j * 1.05, -Math.PI / 2, { mat: metal, h: 1.3, niveis: 3, semente: j + 7, itens: ['beercansixpack', 'bleachbottle', 'mayojar_ground'], tam: .24 });
+    for (let i = 0; i < w - 1; i++) estante(g, x0 + 1 + i, z0 + .32, 0, { semente: i, tam: .2, itens: [['canclosedcorn', 'canclosedpeas', 'canclosedsoup'], ['cereal', 'chips', 'chips2'], ['popbottleworld', 'juicebottle_orangejuice', 'milkbottle'], ['macandcheese', 'canclosedtomatoes', 'jarfoodtomatoes_ground']][i % 4] });
+    for (let k = 0; k < 2; k++) for (let j = 0; j < 3; j++) estante(g, x0 + 1.1, z0 + 2.2 + j * 1.05 + k * 3.4, Math.PI / 2, { tipo: 'gondola', semente: j + k * 3, itens: ['canclosedchilli', 'canclosedpotatoes', 'chips3', 'popcanred'], tam: .2 });
+    for (let j = 0; j < 3; j++) estante(g, x0 + w - 1.0, z0 + 2.4 + j * 1.05, -Math.PI / 2, { tipo: 'gondola', semente: j + 7, itens: ['beercansixpack', 'bleachbottle', 'mayojar_ground'], tam: .24 });
     mesaBaixa(g, x0 + w - 2.2, z0 + 6.6, 1.8, .8, .9, pintada('#4a5a4a', 4)); coisa(g, 'cashbox', .3, x0 + w - 2.5, .9, z0 + 6.6, 3.1); coisa(g, 'paperbag_ground', .28, x0 + w - 1.8, .9, z0 + 6.55);
     for (const [x, z, n] of [[x0 + 2.4, z0 + 1.4, 'producebox_large'], [x0 + 3.1, z0 + 1.3, 'producebox_medium'], [x0 + w - 1.6, z0 + 1.3, 'producebox_extralarge']]) coisa(g, n, .6, x, .02, z, R(x));
     for (let i = 0; i < 16; i++) coisa(g, ['canopen', 'dentedcan', 'popcandiet', 'paperbag_ground'][i % 4], .14, x0 + 1.8 + R(i + 3) * (w - 3.6), .02, z0 + 1.2 + R(i + 9) * .9, R(i) * 6);
@@ -124,7 +139,7 @@ const RECHEIO = {
     ['hammer', 'gardensawground', 'hacksawground', 'crowbar', 'lugwrench', 'hammer', 'gardensawground'].forEach((n, i) => { const o = coisa(g, n, n === 'crowbar' ? .7 : .45, x0 + 4.2 + i * .47, 1.55 + (i % 2) * .18, z0 + .2); o.rotation.set(Math.PI / 2, 0, i % 2 ? .25 : -.2); });
     mesaBaixa(g, x0 + 5.6, z0 + .62, 3.2, .75, .92, mad);
     for (let i = 0; i < 9; i++) coisa(g, ['painttinred_ground', 'jarglass_ground', 'nailsbox', 'painttinblue_ground', 'blowtorchground'][i % 5], .2, x0 + 4.2 + i * .34, .92, z0 + .5 + R(i) * .2, R(i + 4) * 6);
-    for (const i of [0, 1, 2, 8, 9, 10]) if (i < w - 1) estante(g, x0 + 1 + i, z0 + .34, 0, { mat: metal, semente: i, tam: .26, itens: [['painttinwhite_ground', 'painttinred_ground', 'painttinblue_ground'], ['boxofjars', 'nailsbox', 'jarglass_ground'], ['jerrycan', 'bleachbottle', 'propanetank']][i % 3] });
+    for (const i of [0, 1, 2, 8, 9, 10]) if (i < w - 1) estante(g, x0 + 1 + i, z0 + .34, 0, { semente: i, tam: .26, itens: [['painttinwhite_ground', 'painttinred_ground', 'painttinblue_ground'], ['boxofjars', 'nailsbox', 'jarglass_ground'], ['jerrycan', 'bleachbottle', 'propanetank']][i % 3] });
     for (let i = 0; i < 4; i++) caixaPapelao(g, x0 + .7, i > 2 ? .43 : 0, z0 + 2 + (i % 3) * .8, .6, R(i) * .6 - .3, i);
     for (let i = 0; i < 4; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(.3, .12, 10, 22), cor('#17181a')); t.rotation.x = Math.PI / 2; t.position.set(x0 + w - .8, .13 + i * .22, z0 + 1.2); t.castShadow = true; g.add(t); }
     coisa(g, 'jerrycan', .46, x0 + w - 1.5, .02, z0 + 1.1, .4); coisa(g, 'jerrycan', .46, x0 + w - 1.5, .02, z0 + 1.55, -.2); coisa(g, 'propanetank', .6, x0 + 1, .02, z0 + 5.4);
@@ -132,10 +147,8 @@ const RECHEIO = {
     quadro(g, .8, .6, x0 + 9, 2.2, z0 + .09, 0, 2, 'MECÂNICA');
   },
   vestiario(g, { x0, z0, w, d }) {
-    const azul = pintada('#3d5a72', 29), escuro = cor('#1c2a36'), mad = pintada('#8a6a44', 31);
-    for (let i = 0; i < (w - 1) * 2; i++) { const x = x0 + .75 + i * .5, aberto = i === 7 || i === 11; bloco(g, .47, 1.95, .45, azul, x, 0, z0 + .34);
-      if (aberto) { bloco(g, .41, 1.8, .02, escuro, x, .08, z0 + .575); bloco(g, .03, 1.85, .42, azul, x - .235, .06, z0 + .77); coisa(g, 'schoolbag_ground', .34, x, .08, z0 + .5); }
-      else { for (let k = 0; k < 3; k++) bloco(g, .24, .016, .01, escuro, x, 1.6 + k * .055, z0 + .575); bloco(g, .035, .09, .02, cor('#c9ced3'), x + .15, 1.0, z0 + .575); } }
+    const mad = pintada('#8a6a44', 31);
+    for (let i = 0; i < w - 1; i++) { const x = x0 + 1 + i; movelJogo(g, ARTE.armario, x, 0, z0 + .32 + ARTE.armario.fundo - .21); if (i === 3 || i === 5) coisa(g, 'schoolbag_ground', .36, x + .25, .02, z0 + 1.0, i); }
     for (const x of [x0 + 3.5, x0 + 8.5]) { mesaBaixa(g, x, z0 + 1.9, 1.8, .36, .46, mad); coisa(g, 'schoolbag_ground', .4, x - .4, .46, z0 + 1.9, .3); }
     for (let i = 0; i < 3; i++) quadro(g, .8, .55, x0 + 2.5 + i * 3.4, 2.28, z0 + .09, 0, i + 1, ['ESCOLA', 'AVISOS', 'MULDRAUGH'][i]);
     for (const [x, z] of [[x0 + 3.5, z0 + 2.8], [x0 + 8.5, z0 + 2.8]]) luminaria(g, x, z);

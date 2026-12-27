@@ -117,7 +117,7 @@ export async function video(R) {
   for (const def of R.mapas) {
     const nome = def.nome, c = typeof def.cena === 'object' ? def.cena : await ler(def.cena || `./assets/sandbox/${nome}.cena.json`);
     def.ajusta?.(c);
-    const m = await MUNDO.montaMapa(c, CAT, { fora: def.fora, semMata: def.semMata, semente: nome.length * 31 });
+    const m = await MUNDO.montaMapa(c, CAT, { arte: def.arte, fora: def.fora, semMata: def.semMata, semente: nome.length * 31 });
     const O = def.origem || { x: X[nome], z: Z0 };
     const pav = new Set(def.pavimento ? c.pisos.filter(p => !p.andar && MUNDO.ehPavimento(p.tex)).map(p => p.x + ',' + p.z) : []);
     if (def.pavimento) MUNDO.pavimento(c, m.raiz);

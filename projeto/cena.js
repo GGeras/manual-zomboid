@@ -122,7 +122,7 @@ const cobertos = cena => { const W = cena.largura, H = cena.profundidade, muro =
     if (a >= -1 && b >= -1 && a <= W && b <= H && d[k(a, b)] && !muro.has(m.join())) { d[k(a, b)] = 0; fila.push([a, b]); } }
   return d.some(v => v) ? { d, w: W + 2, h: H + 2 } : null; };
 let malhas3d = null;   // malha lisa (pipeline/pz/malhas3d.py; 23/12): cone, correio, bueiro, hidrante, poste, arbustos e mesa de piquenique no lugar das caixas
-async function movel3d(sprite) {
+export async function movel3d(sprite) {
   const d = await (moveis3d ||= fetch(new URL('./assets/tiles/moveis3d.json', import.meta.url)).then(r => r.json()));
   const item = d.itens[sprite];
   if (!item) return null;

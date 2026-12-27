@@ -360,11 +360,14 @@ export function toco(x, z, r = .34, h = .42) {
   const t = cil(r * 1.12, r, h, M.casca, 0, 0, 0, 14), c = new THREE.Mesh(new THREE.CircleGeometry(r, 18), M.toco); c.rotation.x = -Math.PI / 2; c.position.y = h + .002;
   const g = grupo(t, c, [0, 1.3, 2.5, 3.9, 5.1].map(a => entre(V(Math.cos(a) * r * 2.1, 0, Math.sin(a) * r * 2.1), V(Math.cos(a) * r * .7, h * .42, Math.sin(a) * r * .7), r * .2, M.casca, 6))); g.position.set(x, 0, z); g.userData.uid = 'toco'; return g;
 }
-export function pecasDoMapa(objetos, raiz, solidos, anima) {
+// a arte do sprite já traz o volume desenhado: a emissão segura a cor e o sol e a sombra entram por cima
+export const comLuz = g => { g.traverse(m => { if (m.isMesh) m.material = new THREE.MeshLambertMaterial({ map: m.material.map, alphaTest: .5, side: THREE.DoubleSide, emissive: '#ffffff', emissiveMap: m.material.map, emissiveIntensity: .28 }); }); return g; };
+export function pecasDoMapa(objetos, raiz, solidos, anima, arte) {
   for (const o of objetos) {
     const it = o.item, rot = o.rot || 0, gira = rot % 2 ? [o.d || 1, o.w || 1] : [o.w || 1, o.d || 1], cx = o.x + gira[0] / 2, cz = o.z + gira[1] / 2;
     let g = null;
     if (/^movel\.camping_04_(48|112)/.test(it)) { const n = /112/.test(it) ? 'greentent' : 'bluetent'; if (PZ.hasMesh(n)) { g = grupo(itemJogo(n, 3.4)); } }
+    else if (arte?.has(o)) g = arte.get(o);
     else if (it.startsWith('movel.')) g = grupo(movel(it, o.w || 1, o.d || 1));
     else if (it === 'objeto.cocho_comida' || it === 'objeto.cocho_agua') { g = grupo(cocho(it.endsWith('agua'))); if (rot % 2) g.rotation.y = Math.PI / 2; }
     else if (it === 'objeto.galinheiro') g = grupo(galinheiro());
@@ -577,7 +580,11 @@ export async function montaMapa(cena, CAT, o = {}) {
     else if (c?.como === 'animal') { const a = PZ.animalPZ(c.malha, 1.94 * c.escala, c.raca || null); a.userData.uid = it; a.position.set(cx, ob.y || 0, cz); a.rotation.set(0, Math.PI - (ob.rot || 0) * Math.PI / 2, 0); raiz.add(a); bichos.push({ o: a, clip: c.clips + '_idle', esp: c.clips, x: cx, z: cz, rot: a.rotation.y, fase: R(cx * 3 + cz) * 90 }); ocupa.push([cx, cz, .5]); }
     else if (c?.como === 'veiculo') { await PZ.loadVeiculos([c.tipo]); const v = PZ.vehicle(c.tipo, ob.cor || 'vermelho', {}); v.userData.uid = it; v.position.set(cx, ob.y || 0, cz); v.rotation.set(0, Math.PI / 2 - (ob.rot || 0) * Math.PI / 2, 0); raiz.add(v); solidos.add(v.clone()); ocupa.push([cx, cz, 2.2]); }
   }
-  pecasDoMapa(moveis, raiz, solidos);
+  // o.arte (27/12, Klistro: realismo dos Shorts): móvel com a arte do jogo (o movel3d de cena.js), com luz e sombra; sem modelo, fica o de movel()
+  const arte = new Map();
+  if (o.arte) { const { movel3d } = await import('../cena.js');
+    for (const ob of moveis) { if (!ob.item.startsWith('movel.')) continue; const g = await movel3d(CAT[ob.item]?.cena?.sprite || ob.item.slice(6)); if (g) arte.set(ob, comLuz(g)); } }
+  pecasDoMapa(moveis, raiz, solidos, null, arte);
   paredes(cena.paredes || [], raiz, solidos);
   pisosDeDentro(cena, ter, raiz, solidos);
   const alt = (x, z) => ter.altura(x, z);
