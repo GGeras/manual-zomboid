@@ -1,5 +1,5 @@
 # Capas v5 (Manual Zomboid) — gerador
-Doc completo: projeto claude.ai, `claude/12-capas-v4-blocos-de-3.md`.
+Padrão: `canal/padrao-capas.md`.
 1. Cena 3D do episódio: função em `SC` de `../capa3d.js` (pose, zumbis, objeto). `capa3d.html` usa `window.__PR = 2`.
 2. `bash capas/r3d.sh NN` → `capas/r3d/NN.png` + `capas/meta/NN.txt`.
 3. Novo ícone: `python3 capas/prep_icones.py Item_Nome ...` (pixel ampliado 12x em `capas/ic/`; moodles com fundo do jogo).
