@@ -208,6 +208,30 @@
    24,
    "NÃO OLHA O ASSUNTO: T3",
    "ele olha o sulco à frente; a mão semeia 25 cm ao lado da cabeça, quase embaixo dela, e o ângulo medido abre por isso"
+  ],
+  [
+   0,
+   80,
+   "MODAL ANTES DA PALAVRA",
+   "a palavra-chave fecha a fala: a peça entra até 1,2 s antes para ficar 2 s na tela; a correção de verdade é reescrever a fala antes da voz real"
+  ],
+  [
+   32,
+   40,
+   "PRIMEIRO PLANO GRANDE",
+   "a fileira de março fica entre ele e a câmera (12–13%, máx 12%): só os pés cobertos, rosto e mãos livres"
+  ],
+  [
+   0,
+   80,
+   "OBJETO NO CAMINHO: pé do personagem dentro de carpentry_02_21",
+   "a caixa do sprite da mesa é maior que o tampo (borda medida em z 25,54): ele está fora do tampo, só a mão passa por cima"
+  ],
+  [
+   0,
+   80,
+   "PERSONAGEM ATRAVESSANDO MÓVEL: carpentry_02_21",
+   "a caixa do sprite da mesa é maior que o tampo (borda medida em z 25,54): ele está fora do tampo, só a mão passa por cima"
   ]
  ]
 }

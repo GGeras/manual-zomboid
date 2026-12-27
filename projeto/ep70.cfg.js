@@ -62,7 +62,7 @@ window.EP = {
     nota(4, "PLANTA CONDENADA", A, [["Item_Potato", "GANHA SAÚDE", "PELA METADE", A], ["Item_Potato", "NASCE COM", "37 A 43", A]], na(4, "saúde"));
     nota(5, "DEPOIS DE AGOSTO", A, [["Item_Potato", "BATATA RUIM", "ATÉ JANEIRO", A], ["Item_Potato", "NOV. E DEZ.", "NADA SE PLANTA", A]], na(5, "agosto"));
     nota(6, "QUEM RESISTE", A, [["Item_Carrots", "CENOURA", "DA FASE 4", A], ["Item_Cabbage", "COUVE", "DA FASE 3", A]], na(6, "planta"));
-    nota(7, "NO INVERNO", A, [["Item_Cabbage", "AO AR LIVRE", "RESISTENTES", A], ["Item_Cabbage", "REPOLHO", "AGUENTA FRIO", A]], na(7, "Manual"));
+    nota(7, "NO INVERNO", A, [["Item_Cabbage", "AO AR LIVRE", "SÓ FORTES", A], ["Item_Cabbage", "REPOLHO", "AGUENTA FRIO", A]], na(7, "Manual"));
     nota(8, "ATENÇÃO", A, [["Item_Radish", "AGOSTO", "NÃO IDEAL", A], ["Item_Radish", "MÊS RUIM", "SET. A JAN.", A]], na(8, "julho"));
     nota(9, "RABANETE DE JULHO", A, [["Item_Radish", "NASCE COM", "57 A 63", A], ["Item_Radish", "COLHE EM", "CERCA DE 30 DIAS", A]], na(9, "Mês"));
     nota(10, "GUARDANDO", A, [["Item_Potato", "SEMENTE", "NÃO VENCE", A], ["Item_Potato", "ABRIL", "NÃO IDEAL", A]], na(10, "batata"));

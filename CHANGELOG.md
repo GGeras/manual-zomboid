@@ -2,7 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
-- 2026-12-26 · klistro (Claude) · EP70 (horta de julho): roteiro novo no formato sem abertura (14 tomadas), decupagem, cenas (`ep70.js`, `ep70.cfg.js`), voz provisória e nome "Apocalipse" em `nomes-ptbr.md`; prévia com avisos dos portões.
+- 2026-12-26 · klistro (Claude) · EP70 (horta de julho): roteiro novo no formato sem abertura (14 tomadas), decupagem, cenas (`ep70.js`, `ep70.cfg.js`), voz provisória e nome "Apocalipse" em `nomes-ptbr.md`; prévia e revisão automática aprovada com exceções declaradas em `ep70.ep.json`; `pipeline/tela.mjs` passa a honrar os "aceitos", como o cabeçalho prometia.
 - 2026-12-26 · klistro (Claude) · EP72: roteiro "Bolsa dentro da mochila" com 14 tomadas, decupagem e 2 fatos novos (moc-dentro, moc-exemplo-dentro), conferidos no jar B42.23. Sem montagem, voz nem render; conferir_roteiro.py roda quando houver o cfg
 - 2026-12-26 · klistro (Claude) · EP71: roteiro "Couro de bezerro: 6 ou 12 tiras" com 13 tomadas, decupagem e 5 fatos novos de couro. Sem montagem, voz nem render; conferir no jogo a troca de tamanho em Remover Pelo (cou-bezerro)
 - 2026-12-26 · klistro (Claude) · vídeo final do EP ≥ 67 desenhado em 1,5x e reduzido no ffmpeg (`engine.js`, `render.mjs`); entrega segue 1080×1920. Por quê: menos serrilhado, pedido do Klistro; o render fica mais lento.

@@ -31,11 +31,10 @@ fileira('batata_morta', 27, 'Potatoes', 'morto', 4); fileira('batata_arada', 27)
 fileira('marco_verde', 29, 'Potatoes', 'saudavel', 5); fileira('marco_morta', 29, 'Potatoes', 'morto', 5);
 fileira('rab_arada', 25); fileira('rab_broto', 25, 'Radishes', 'saudavel', 1); fileira('rab_grande', 25, 'Radishes', 'saudavel', 5);
 CENA.objetos.push({ uid: 'mesa', item: 'movel.carpentry_02_21', categoria: 'movel', x: 26, z: 26, andar: 0, rot: 0, w: 1, d: 1 });   // mesa de sementes
+// o uid das plantas diz "plant": os portões reconhecem planta pelo nome (só "l90" fazia a folha contar como poste na tangente da cabeça)
+CENA.objetos.forEach(o => { if (/^vegetacao\.plantio_/.test(o.item) && !String(o.uid).startsWith('f_')) o.uid = 'plant_' + o.uid; });
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 }), C = MAPA.C;
 const P = (x, z, y = 0) => new THREE.Vector3(X0 + x + .5, y, Z0 + z + .5);
-// o ladrilho da planta leva o id do catálogo no nó: os portões leem "planta" pelo nome (só o uid fazia a folha contar como poste)
-const VEGID = new Map(CENA.objetos.filter(o => /^vegetacao\.plantio_/.test(o.item)).map(o => [o.uid, o.item]));
-scene.traverse(o => { const it = VEGID.get(o.userData.uid); if (it) o.userData.item = it; });
 C.G.updateMatrixWorld(true);
 const RAIO = new THREE.Raycaster();
 const topo = (x, z, max = 1.3) => { RAIO.set(P(x, z, max), new THREE.Vector3(0, -1, 0)); const h = RAIO.intersectObject(C.G, true).find(i => i.object.visible && i.object.isMesh); return h ? Math.max(0, h.point.y) : 0; };
