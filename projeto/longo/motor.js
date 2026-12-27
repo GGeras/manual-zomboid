@@ -9,6 +9,7 @@ import { vestidoCom } from '../extra/zumbis.js';
 import { rain } from '../sets.js';
 import { medidor } from '../colisao.js';
 import { criaModais, quandoDito, COR } from './modal.js';
+import { criaImpactos } from './luta.js';
 import { criaElenco, criaDiretor, atuar, viveBichos } from './dir.js';
 
 export { THREE, PZ, scene, MUNDO, COR, sombras, umaLuz };
@@ -136,11 +137,22 @@ export async function video(R) {
       MUNDO.capinzal(m.ter, m.veg, livreV, { semente: n.length * 7 }); MUNDO.floresSoltas(m.ter, m.veg, livreV, R.flores?.[n] ?? 620, n.length); if (m.ter.temAgua) MUNDO.margemViva(m.ter, m.veg, { livre: livreV }); } }
 
   // ---------- o personagem (o do canal, sempre o mesmo rosto; a roupa muda com o cenário) ----------
+  const PENDURADOS = new Set(), PV3 = new THREE.Vector3();
+  function penduraMao(h, mao, ry) {
+    for (const o of Object.values(mao)) { const q = o.userData.pendura; if (!q || !o.visible) continue;
+      h.pz.bones.Bip01_Prop1.getWorldPosition(PV3);
+      // para fora do corpo (lado direito dele) a metade da espessura, para não entrar na coxa
+      o.position.set(PV3.x - Math.cos(ry) * q.meio * .6, Math.max(0, PV3.y - q.alt + .04), PV3.z + Math.sin(ry) * q.meio * .6); o.rotation.y = ry + q.giro; }
+  }
   const monta = h => {
     const mao = {}, naMao = (k, obj) => { PZ.attach(h, 'Bip01_Prop1', obj); obj.visible = false; mao[k] = obj; return obj; };
-    const naMaoItem = (k, n, lado) => { const g = item(n, lado); g.children[0].position.set(0, 0, 0); const c = new THREE.Group(); c.add(g); g.scale.setScalar(1 / 1.94); return naMao(k, c); };
+    // pega = fração da altura do item que fica na mão (0 = pela base; .45 = pelo meio, ex.: garrafa)
+    const naMaoItem = (k, n, lado, pega = 0) => { const g = item(n, lado), d = g.children[0]; const alt = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()).y; d.position.y -= pega * alt; const c = new THREE.Group(); c.add(g); g.scale.setScalar(1 / 1.94); return naMao(k, c); };
+    // bolsa/galão: fica no MUNDO, em pé, com a alça na mão (penduraMao() por quadro); o lado comprido acompanha o passo
+    const pendura = (k, n, lado) => { const g = item(n, lado), cx = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()); g.userData.pendura = { alt: cx.y, giro: cx.x > cx.z ? Math.PI / 2 : 0, meio: Math.min(cx.x, cx.z) / 2 };
+      scene.add(g); g.visible = false; mao[k] = g; PENDURADOS.add(g); return g; };
     const vara = () => { const r = PZ.propMesh('fishingrod_modern'); r.position.set(.0655, -.0649, -.0605); r.quaternion.set(.2025, .1487, .525, .8132); naMao('vara', r); };   // encaixe medido no EP49
-    if (R.maos) R.maos(h, { naMao, naMaoItem, vara, PZ });
+    if (R.maos) R.maos(h, { naMao, naMaoItem, pendura, vara, PZ });
     else { naMao('pa', PZ.propMesh('w_trowel')); naMao('regador', PZ.propMesh('w_wateringcan')); naMaoItem('faca', 'huntingknife', .3); naMaoItem('martelo', 'hammer', .32); vara(); }
     return mao;
   };
@@ -160,7 +172,7 @@ export async function video(R) {
 
   // ---------- luz e céu (look.js: uma luz só para tudo) ----------
   const LOOK = criaLook({ THREE, renderer, scene, camera: camP, W, H, hemi, sun });
-  const VIDA = criaVida(scene);
+  const VIDA = criaVida(scene), IMPACTOS = criaImpactos(scene);
   let HOMEM = null, ULTIMO = null;
   if (TOM.length !== FALAS.length) console.error(`longo: ${TOM.length} tomadas para ${FALAS.length} falas`);
   if (CAPS.length !== FALAS.length) console.error(`longo: ${CAPS.length} capítulos marcados para ${FALAS.length} falas`);
@@ -190,7 +202,7 @@ export async function video(R) {
   notas.forEach((n, i) => { const p = notas[i + 1]; n.ate = p && p.cap === n.cap ? p.em : fimDe(CAPS.lastIndexOf(n.cap)); });
   const capIni = []; CAPS.forEach((c, k) => { if (capIni[c] === undefined) capIni[c] = k; });
   const temPainel = c => notas.some(n => n.cap === c);
-  const MOD = criaModais({ painel: $('painel'), grande: $('grande'), caps: CAP_NOME.map((nome, c) => ({ nome, icone: CAP_IC[c] })), notas, voz });
+  const MOD = criaModais({ painel: $('painel'), grande: $('grande'), caps: CAP_NOME.map((nome, c) => ({ nome, icone: CAP_IC[c] })), notas, voz, calmo: R.calmo });
 
   // nós do mapa de capítulos (capítulo 0 = abertura, sem página); o capítulo c abre com 3,2 s de mapa
   const PASSO = R.nos?.length > 1 ? Math.min(190, 1520 / (R.nos.length - 1)) : 0;
@@ -281,6 +293,7 @@ export async function video(R) {
     for (const [n, x] of Object.entries(L)) x.G.visible = n === l;
     for (const o of Object.values(PROPS)) o.visible = false;
     for (const e of Object.values(ELENCO)) e.h.g.visible = false;
+    for (const o of PENDURADOS) o.visible = false;
     BOIA.visible = false; LINHA.visible = false; for (const [o, quando] of AVULSOS) o.visible = !!quando(tm);
     itens(k, s, u);
     if (fundo) { for (const n of fundo[6] || []) PROPS[n].visible = true; R.noFundo?.({ tm, l, s, f }); }
@@ -291,9 +304,10 @@ export async function video(R) {
     if (tm.a) {
       elenco = ELENCO[roupaDe(tm, CAPS[k])]; const h = elenco.h;
       ator = atuar({ PZ, pose, h, mao: elenco.mao, base: tm.a(l, s), s, k, dur, gancho: gancho(tm, k), t });
-      h.g.updateMatrixWorld(true); cab = h.pz.bones.Bip01_Head.getWorldPosition(new THREE.Vector3()); HOMEM = h; ULTIMO = ator;
+      h.g.updateMatrixWorld(true); penduraMao(h, elenco.mao, ator.ry); cab = h.pz.bones.Bip01_Head.getWorldPosition(new THREE.Vector3()); HOMEM = h; ULTIMO = ator;
     }
     R.duranteTomada?.({ tm, k, l, s, u, f, dur });
+    IMPACTOS.atualiza(l, tm.impactos, s);
     if (tm.boia) {
       const puxa = ator?.clip === 's_fishingpull_centre', b = P(l, tm.boia[0], tm.boia[1], -.07 + Math.sin(t * 4.2) * .012 - (puxa ? .03 + Math.sin(t * 17) * .025 : 0));
       if (puxa) { b.x += Math.sin(t * 5) * .14; b.z += Math.cos(t * 3.7) * .1; }
@@ -307,6 +321,7 @@ export async function video(R) {
       const atorEm = tm.a ? uu => { const b = tm.a(l, uu * dur); return { ...b, alturaCab: alturaCab(b.clip) }; } : () => null;
       const r = DIR.enquadra({ k, u, t, atorEm, ator: ator && { ...ator }, cab });
       if (desloca > 1) camP.setViewOffset(W, H, -desloca, 0, W, H); else camP.clearViewOffset();
+      const tr = IMPACTOS.tranco(tm.impactos, s); r.olho.y += tr; r.olho.x += tr * .6; r.alvo.y += tr * .4;
       livre(r.olho, r.alvo, r.fov); alvo = r.alvo;
       const perto = ator && Math.hypot(ator.p.x - r.alvo.x, ator.p.z - r.alvo.z) < 2.6;
       LOOK.camera(camP, r.alvo, { foco: perto ? r.olho.distanceTo(cab) : r.olho.distanceTo(r.alvo), dof: r.dof });
@@ -333,6 +348,7 @@ export async function video(R) {
     for (const [n, x] of Object.entries(L)) x.G.visible = n === l;
     for (const o of Object.values(PROPS)) { o.visible = false; const b = BASE.get(o); if (b) { o.position.y = b.y; o.scale.setScalar(b.s); } }
     for (const e of Object.values(ELENCO)) e.h.g.visible = false;
+    for (const o of PENDURADOS) o.visible = false;
     for (const [o] of AVULSOS) o.visible = false;
     BOIA.visible = false; LINHA.visible = false; ANEL.visible = false; VIDA.grupo.visible = false; rain(0, 0, 0, 0); DIR.repoe(l);
     mostra.forEach(n => { PROPS[n].visible = true; });
@@ -350,6 +366,17 @@ export async function video(R) {
   window.__colide = t => { quadro(t); const k = tomadaEm(t), tm = TOM[k];
     if (tm.folha || $('folha').style.opacity > .9) return { k, corpo: {}, camera: [] };
     return { k, ...medir({ h: tm.a ? HOMEM : null, raizes: [L[tm.l].solidos, ...Object.values(PROPS), ...AVULSOS.map(a => a[0])], camera: camP }) }; };
+  // portão do apoio (longo/conferir.mjs): objeto em cena tem de encostar no que está embaixo dele (chão, mesa, móvel)
+  const RA = new THREE.Raycaster(), CA = new THREE.Box3(), BAIXO = V(0, -1, 0);
+  window.__apoio = t => { quadro(t); const k = tomadaEm(t), tm = TOM[k], maus = []; if (!L[tm.l] || tm.folha) return maus;
+    scene.updateMatrixWorld(true);
+    for (const [nome, o] of Object.entries(PROPS)) { if (!o.visible || FIXOS.has(nome)) continue;
+      CA.setFromObject(o); const meio = CA.getCenter(new THREE.Vector3()), base = CA.min.y;
+      RA.set(V(meio.x, base + .3, meio.z), BAIXO); RA.far = 3;
+      const alvos = []; L[tm.l].raiz.traverse(m => { if (m.isMesh && !m.isInstancedMesh && m.visible) alvos.push(m); });
+      const hit = RA.intersectObjects(alvos, false)[0], folga = base - (hit ? hit.point.y : 0);
+      if (folga > .05 || folga < -.06) maus.push({ k, nome, folga: +folga.toFixed(2) }); }
+    return maus; };
   // portão de retenção (longo/eventos.mjs): caixas das modais e do personagem na tela, para acusar modal por cima, cabeça cortada e ação repetida
   window.__eventos = t => { quadro(t); const tm = TOM[tomadaEm(t)], op = id => +$(id).style.opacity;
     const caixa = e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round); };

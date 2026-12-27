@@ -373,3 +373,7 @@ Primeiro 16:9. Bruno: "o melhor conteúdo criado no projeto inteiro". As regras 
 | EP68 | autorrevisão | perna dentro da mesa ao pôr o item | pontual | tampo 8 cm ao sul; o portão `CORPO DENTRO DO ALVO` já mede. |
 | EP68 | autorrevisão | árvore grande perto saía pixelada | armadilha | `arvore-grande-perto`. |
 | EP68 | autorrevisão | plantas pulavam quadro sim, quadro não a 60 fps | motor | `ep3d.js` mantém a inclinação do vento no meio quadro. |
+| longo saque | Klistro (26/12) | item em cena no ar ou afundado na mesa e na mão | portão | `conferir.mjs` reprova (`__apoio`); bolsa pendurada pela alça no `motor.js`. |
+| longo saque | Klistro (26/12) | luta travada, clipe repetido no lugar e sem reação | motor | `longo/luta.js`: todo golpe com preparo, contato e reação. |
+| longo saque | Klistro (26/12) | interior pobre e piso sem textura | motor | `longo/interiores.js`: cômodos cheios, piso e lambril próprios. |
+| longo saque | Klistro (26/12) | fala corrida e modal difícil de ler | motor | manifesto `ritmo` e `respiro`; opção `calmo`. |

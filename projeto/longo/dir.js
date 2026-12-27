@@ -45,6 +45,10 @@ CICLOS.s_fishingidle = CICLOS.s_fishidle;
 export function atuar({ PZ, pose, h, mao, base, s, k, dur, gancho, t }) {
   for (const o of Object.values(mao)) o.visible = false;
   let ry = base.ry, olhar = 0, mix = null, clip, fr, loop = true, segMao = base.mao;
+  if (base.direto) {   // coreografia (luta.js): o quadro já vem pronto; sem rotina de gestos nem respiro por cima
+    h.olharY = 0; pose(h, { x: base.p.x, z: base.p.z, ry, clip: base.direto }); PZ.apoiar(h, 0);
+    if (segMao && mao[segMao]) mao[segMao].visible = true; return { ...base, mao: segMao };
+  }
   if (base.clip === 's_walk') { clip = 's_walk'; fr = s * FPS; }
   else {
     const tau = base.t ?? s, chegou = base.t != null;

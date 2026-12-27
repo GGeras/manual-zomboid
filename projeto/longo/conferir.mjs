@@ -19,8 +19,10 @@ try {
   await p.goto(pathToFileURL(path.resolve(pagina)).href);
   await Promise.race([p.waitForFunction(() => window.__pronto === true, null, { timeout: 240000 }), quebrou]);   // erro durante a montagem: não espera os 4 min
   const meios = await p.evaluate(() => window.__CUTS.map((c, i, l) => (c + (l[i + 1] ?? window.__duration * 30)) / 60));
-  for (let i = 0; i < meios.length; i += 20) await p.evaluate(ts => ts.forEach(t => window.__seek(t)), meios.slice(i, i + 20));
+  const soltos = [];
+  for (let i = 0; i < meios.length; i += 20) soltos.push(...await p.evaluate(ts => ts.flatMap(t => window.__apoio ? window.__apoio(t) : (window.__seek(t), [])), meios.slice(i, i + 20)));   // passa por todas as tomadas uma vez só
   const d = await p.evaluate(() => window.__duration);
+  for (const m of soltos) erros.add(`objeto ${m.folga > 0 ? 'no ar' : 'afundado'}: "${m.nome}" na tomada ${m.k} (${m.folga} m)`);
   console.log(`conferir: ${meios.length} tomadas, ${d.toFixed(1)} s`);
 } catch (e) { abriu = false; erros.add('a página não ficou pronta: ' + String(e.message).split('\n')[0]); }
 await b.close();

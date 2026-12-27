@@ -65,7 +65,9 @@ Saídas em `projeto/<saida>/` (padrão `out/longo/<id>/`): `rascunho.mp4`, `<nom
 | `comum.py` | lê o manifesto e os padrões |
 | `voz.py` · `voz_real.py` · `alinhar_voz.py` · `palavras.py` | voz provisória, voz real, tempo das palavras |
 | `som.py` | trilha e legenda a partir do `som.json` |
-| `conferir.mjs` | abre a página e passa por todas as tomadas |
+| `conferir.mjs` | abre a página, passa por todas as tomadas e reprova objeto no ar ou afundado |
+| `luta.js` | coreografia: linha do tempo de clipes por corpo (golpe com reação), sangue e tranco de câmera |
+| `interiores.js` | cômodos cheios (loja, mercado, garagem, vestiário) e pátio de carros |
 
 Do repo, também usados: `engine.js`, `pz.js`, `cenarios.js`, `colisao.js`, `pipeline/render_par.py`, `pipeline/colisoes.mjs`.
 
