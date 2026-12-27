@@ -365,9 +365,9 @@ Primeiro 16:9. Bruno: "o melhor conteúdo criado no projeto inteiro". As regras 
 ## 26/12/2026 — EP68 (conserva que nasce podre), ajustes do Klistro
 | episódio | quem | ajuste | decisão | o que mudou |
 |---|---|---|---|---|
-| EP68 | Klistro | personagem corria deslizando e andava de costas | portão | P30: `PASSO CORRIDO` e `ANDA DE COSTAS` no `saltos.mjs`. |
+| EP68 | Klistro | personagem corria deslizando e andava de costas | portão | P40: `PASSO CORRIDO` e `ANDA DE COSTAS` no `saltos.mjs`. |
 | EP68 | Klistro | "repense tudo na casa" | regra | A22: cômodo em uso. |
-| EP68 | Klistro | como ele segura os objetos (pote deitado) | kit | P31: `potesEmPe` no `tomada.js`. |
+| EP68 | Klistro | como ele segura os objetos (pote deitado) | kit | P41: `potesEmPe` no `tomada.js`. |
 | EP68 | autorrevisão | aceno com o pote na mão levava o pote ao rosto | armadilha | `aceno-com-item`. |
 | EP68 | autorrevisão | item em balcão sem tampo flutuava para o portão | armadilha | `balcao-sem-tampo` (já em #418). |
 | EP68 | autorrevisão | perna dentro da mesa ao pôr o item | pontual | tampo 8 cm ao sul; o portão `CORPO DENTRO DO ALVO` já mede. |

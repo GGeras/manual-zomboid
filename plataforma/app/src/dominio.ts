@@ -28,17 +28,17 @@ export function contarPorStatus(eps: Episodio[]): Record<Status, number> {
   return c
 }
 
-/** Dias de postagem do canal (canal/calendario-postagem.md): segunda, quarta e sexta, a partir das 18h. */
-export const DIAS_POSTAGEM = [1, 3, 5]
-export const HORA_POSTAGEM = 18
+/** Horários de postagem do canal (canal/calendario-postagem.md): todo dia, 12h e 18h30 (hora, minuto). */
+export const HORARIOS_POSTAGEM = [[12, 0], [18, 30]] as const
 
 export function proximasPostagens(agora: Date, n: number): Date[] {
   const out: Date[] = []
   const d = new Date(agora)
-  d.setHours(HORA_POSTAGEM, 0, 0, 0)
-  if (d <= agora) d.setDate(d.getDate() + 1)
   while (out.length < n) {
-    if (DIAS_POSTAGEM.includes(d.getDay())) out.push(new Date(d))
+    for (const [h, m] of HORARIOS_POSTAGEM) {
+      d.setHours(h, m, 0, 0)
+      if (d > agora && out.length < n) out.push(new Date(d))
+    }
     d.setDate(d.getDate() + 1)
   }
   return out
@@ -49,3 +49,5 @@ export const filaDePostagem = (eps: Episodio[]) => ordenar(eps).filter((e) => e.
 
 export const dataCurta = (d: Date) =>
   d.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' }).replace('.', '')
+
+export const horaCurta = (d: Date) => d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })

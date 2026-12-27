@@ -9,7 +9,7 @@ Português, curto, em tabela.
 ## Entrada (o chamador passa; se faltar, gere)
 - `NN`; pasta `projeto/`.
 - Folha: `out/Video NN - <nome>/regressao/folha.jpg`, com o **par de corte** de cada troca (último quadro de Tn | primeiro de Tn+1). Se faltar: `python ../ferramentas/regressao.py NN folha`. Quadros grandes: `regressao/atual/T<n>_<p>.png`.
-- `out/Video NN - <nome>/revisao.txt`: saltos (`saltos.mjs`) e os portões de mão e hora.
+- `out/Video NN - <nome>/revisao_completa.txt`: saltos (`saltos.mjs`) e os portões de mão e hora.
 - Decupagem: `epNN.tomadas.json` (`maos_inicio`, `acoes[].pega/larga`, `hora`, `entra_de`, `camera`) e a coluna `transição` das fichas em `roteiros/epNN-*.md`.
 - **Regras:** só as linhas abaixo de `canal/regras-de-cena.md`. O número da linha manda.
 - **Não leia** `epNN.js`, `epNN.cfg.js` nem o código.
@@ -24,7 +24,7 @@ N1, N2, N6 e L3 já são barrados (`ITEM SUMIU NO CORTE`, `KIT: mãos mudaram en
 
 **2. Linhas com `*` (confira até o portão existir):**
 - Cada par de corte: N4 (porta, item gasto, bicho, objeto no mesmo estado e lugar ± 5 cm), N5 (mesma roupa no mesmo momento; troca só quando muda o cenário), N7 (vela, lampião, fogueira no mesmo estado no mesmo lugar), O2 (nada pisca, some ou troca de lugar), G1 (só vídeo 3D: mesmo lado do eixo), G2 (no mesmo lugar: tamanho ≥ 25% ou centro ≥ 30% da largura diferente), G3 (plano ≥ 1,5 s), G4 (`transição` preenchida).
-- Vídeo inteiro: D3 (mesmo plano em no máximo 2 tomadas do vídeo), L18 (uma janela de hora, ≤ 4 h, sem dia ↔ noite ida e volta), G6 (o fim sobe e segura ≥ 1 s com a fala de fecho).
+- Vídeo inteiro: D3 (mesmo plano em no máximo 2 tomadas do vídeo), L18 (uma janela de hora, ≤ 4 h, sem dia ↔ noite ida e volta), G6 (EP ≥ 67: o fim volta ao enquadramento do 1º quadro; EP ≤ 66: sobe e segura ≥ 1 s com a fala de fecho).
 
 Responda sim (cumpre o número da linha) ou o achado (o que muda entre os dois quadros). Não invente critério fora da linha.
 

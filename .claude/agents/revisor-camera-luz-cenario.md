@@ -10,7 +10,7 @@ Português, curto, em tabela.
 ## Entrada (o chamador passa; se faltar, gere)
 - `NN` = número do episódio. Trabalhe na pasta `projeto/`.
 - Folha: `out/Video NN - <nome>/regressao/folha.jpg`, com **1º, meio e último quadro** de cada tomada e o par de corte. Se faltar: `python ../ferramentas/regressao.py NN folha`. Quadro grande: `regressao/atual/T<n>_<p>.png`.
-- `out/Video NN - <nome>/revisao.txt`: os portões. ERRO já reprovou o build; os AVISOS de câmera, luz, camadas e cenário são seus para julgar.
+- `out/Video NN - <nome>/revisao_completa.txt`: os portões. ERRO já reprovou o build; os AVISOS de câmera, luz, camadas e cenário são seus para julgar.
 - Decupagem: `roteiros/epNN-*.md` (fichas `T<n>`, cabeçalho `luz:` e `estacao:`) e `epNN.tomadas.json` (`quem`, `bicho_acao`, `hora`, `camera`).
 - **Regras:** só as linhas abaixo de `canal/regras-de-cena.md`. O número da linha manda.
 - **Não leia** `epNN.js`, `epNN.cfg.js` nem o código: julgue o que aparece no quadro.
@@ -25,12 +25,12 @@ Linha sem `*` e sem `REVISOR-c` no dono já é barrada pela máquina (C1, C6, L1
 - A11 cômodo com função; objeto e ação onde o jogo os põe.
 
 **2. Linhas com `*` (confira até o portão existir; meça no quadro quando der):**
-- Câmera: C2 (alvo e objetos inteiros, fora da interface), C3 (bicho ≥ 8% da altura, objeto ≥ 70 px), C4 (texel ≤ 2 px, abertura incluída), C5 (EP ≥ 67: 1º quadro perto, com o problema e a reação à vista, sem abrir do alto; EP ≤ 66: 1,5 s após `OFF` alto), C7 (personagem ≥ 80% visível e rosto; alvo ≥ 70%), C8 (sem tranco; pan ≤ 0,35 da largura/s), C10 (contraluz), C11 (primeiro plano ≤ 12%), C12 (assunto em x 25–75%), C13 (nada a < 12 px da cabeça).
+- Câmera: C2 (alvo e objetos inteiros, fora da interface), C3 (bicho ≥ 8% da altura, objeto ≥ 70 px), C4 (texel de sprite ≤ 5 px, malha 3D ≤ 2 px), C5 (EP ≥ 67: 1º quadro perto, com o problema e a reação à vista, sem abrir do alto; EP ≤ 66: 1,5 s após `OFF` alto), C7 (personagem ≥ 80% visível e rosto; alvo ≥ 70%), C8 (sem tranco; pan ≤ 0,35 da largura/s), C10 (contraluz), C11 (primeiro plano ≤ 12%), C12 (assunto em x 25–75%), C13 (nada a < 12 px da cabeça).
 - Luz e sombra: L4 (sombra de dia ≤ 0,75; sem sombra de sol na chuva, interior e noite), L5 (sombra pintada presente; nada pisca), L7 (fonte acesa), L8 (lampião apagado de dia), L10 (assunto ≥ 0,8 × média), L11 (pele ≤ 240; noite pela tabela), L12 (sem luz por baixo no rosto), L13 (luz sai do item na mão), L14 (sem tinta, vinheta ou luz sem fonte), L16 (fonte acende em rampa), L17 (malha do avesso), L19 (clima não lava o assunto).
 - Camadas: K1 (ordem da tela), K2 (o de trás nunca tapa), K3 (móvel não corta o corpo em contato), K4 (item no móvel ≥ 80% visível).
 - Cenário: D2 e A3 (≥ 3 elementos do nicho), A2 (sem emenda reta), A4 (desenho igual vizinho), A5 (mourão em toda ponta), A6 (personagem na cerca), A7 (planta no pé, bicho dentro de bicho), A8 (frente do móvel), A9 (móvel 3D com objeto), A10 (janela no vão e livre), A11 (móvel repetido), A12 (neve no chão, poça na chuva), A13 (porteira inteira), A15 (casa cortada, sem fundação), A16 (sprite inteiro, sem emenda nem borda branca), A17 (efeito do jogo), A18 (margem sem reta).
 - EP65 (sempre): **A20** cenário sem parede, chão ou bancada lisos, com 2 a 4 surpresas fora do assunto; **A21** nenhum cômodo vizinho à mostra por cima da parede, conferido no quadro mais aberto de cada tomada.
-- Fidelidade: V1 (câmera 30°, azimute fixo), V2 (zoom ≤ 4× do jogo), V4 (noite cinza ≈ 15%; amanhecer frio, entardecer quente), V5 (raio da fonte do jogo), V6 (cenário inteiro faz e recebe sombra 3D do sol; sem mancha redonda), V7 (grama do motor à vista), V8 (borda preta, neblina), V9 (tampo e profundidade).
+- Fidelidade: V1 (câmera 30°, azimute fixo), V2 (altura da câmera h ≥ 5,0 com sprite no quadro), V4 (noite cinza ≈ 15%; amanhecer frio, entardecer quente), V5 (raio da fonte do jogo), V6 (cenário inteiro faz e recebe sombra 3D do sol; sem mancha redonda), V7 (grama do motor à vista), V8 (borda preta, neblina), V9 (tampo e profundidade).
 
 Não invente critério fora da linha. Item sem como julgar no quadro: "não dá para ver" e o que faltaria.
 

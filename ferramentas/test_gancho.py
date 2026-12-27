@@ -20,7 +20,10 @@ class T(unittest.TestCase):
         F = {'a': 1, 'b': 1}; ln = lambda r, f='a': {'rotulo': r, 'valor': '1', 'fato': f}
         T = lambda **n: [{'fala': 'O ovo gelado', 'notas': {'titulo': 'OVO', 'palavra': 'ovo', 'itens': [ln('X'), ln('Y', 'b')], **n}}]
         s.assertEqual(G.notas(T(), F), [])
-        for ruim in ([{'fala': 'x'}], T(itens=[ln('X')]), T(itens=[ln('X'), ln('Y', 'inventado')]), T(palavra='galo'), T() + T()): s.assertTrue(G.notas(ruim, F), ruim)
+        s.assertEqual(G.notas(T(itens=[ln('X')]), F), [])
+        tres = T(itens=[ln('X'), ln('Y', 'b'), ln('Z')])
+        s.assertTrue(G.notas(tres, F)); s.assertEqual(G.notas(tres, F, nn='76'), [])
+        for ruim in ([{'fala': 'x'}], T(itens=[]), T(itens=[ln('X'), ln('Y', 'inventado')]), T(palavra='galo'), T() + T()): s.assertTrue(G.notas(ruim, F), ruim)
     def test_resumo(s):
         s.tem('RESUMO SEM ORDEM', BOM[:-1] + ['Resumindo: galo na mesma zona e ovo longe da geladeira.'])
         s.assertFalse(any('RESUMO' in m for _, m in G.do_roteiro(70, BOM[:-1] + ['Resumindo: deixe o galo na zona.'], CAB, TXT)))

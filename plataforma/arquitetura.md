@@ -60,7 +60,7 @@ flowchart LR
 ### Telas
 | tela | o que mostra |
 |---|---|
-| **Painel** | episódios por status (quadro), próximas postagens (seg/qua/sex), últimos alertas, tarefas abertas |
+| **Painel** | episódios por status (quadro), próximas postagens (12h e 18h30, todo dia), últimos alertas, tarefas abertas |
 | **Episódios** | lista + ficha: status, responsável, build, fatos, prévias (v1, v2...), final + capa, vídeo no YouTube, métricas |
 | **Prévias e finais** | linha do tempo de entregas, com player do Drive e filtro por episódio/pessoa |
 | **Ao vivo** | feed do projeto em tempo real (prévias, finais, pushes e PRs, tarefas), sem depender do Slack |
