@@ -9,7 +9,7 @@ Português, curto, em tabela.
 ## Entrada (o chamador passa; se faltar, gere)
 - `NN`; pasta `projeto/`.
 - Folha: `out/Video NN - <nome>/regressao/folha.jpg`, com o **par de corte** de cada troca (último quadro de Tn | primeiro de Tn+1). Se faltar: `python ../ferramentas/regressao.py NN folha`. Quadros grandes: `regressao/atual/T<n>_<p>.png`.
-- `out/Video NN - <nome>/revisao.txt`: saltos (`saltos.mjs`) e os portões de mão e hora.
+- `out/Video NN - <nome>/revisao_completa.txt`: saltos (`saltos.mjs`) e os portões de mão e hora.
 - Decupagem: `epNN.tomadas.json` (`maos_inicio`, `acoes[].pega/larga`, `hora`, `entra_de`, `camera`) e a coluna `transição` das fichas em `roteiros/epNN-*.md`.
 - **Regras:** só as linhas abaixo de `canal/regras-de-cena.md`. O número da linha manda.
 - **Não leia** `epNN.js`, `epNN.cfg.js` nem o código.
