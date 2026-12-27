@@ -17,7 +17,7 @@ const catalogo = Object.fromEntries((await ler('./catalogo/catalogo.json')).iten
 const CENA = await ler('./assets/sandbox/horta.cena.json');
 delete CENA.clima; delete CENA.camera; CENA.encaixe = true;
 // saem os bichos (entram pelo kit) e o que a ficha tira: forcado, cesto, maçãs, corniso e as árvores grandes de perto
-CENA.objetos = CENA.objetos.filter(o => !/^(animal|personagem|zumbi)\./.test(o.item) && !['l167', 'l168', 'l204', 'l205', 'l209', 'l210', 'l233', 'l221', 'l86'].includes(o.uid) && o.z !== 31);
+CENA.objetos = CENA.objetos.filter(o => !/^(animal|personagem|zumbi)\./.test(o.item) && !['l167', 'l168', 'l204', 'l205', 'l209', 'l210', 'l233', 'l221', 'l86', 'fencing_01_120', 'l124', 'l125', 'l126', 'l127'].includes(o.uid) && o.z !== 31);
 CENA.objetos.forEach(o => { if (o.uid === 'l166') Object.assign(o, { x: 26.2, z: 23 }); });   // enxada fora do caminho dele
 // as fileiras que mudam de estado saem do mapa e entram por estado (uma cópia por estado, ligada por tomada)
 const trecho = (z) => o => o.z === z && o.x >= 18 && o.x <= 25;
@@ -25,7 +25,7 @@ CENA.objetos = CENA.objetos.filter(o => !(/^vegetacao\.plantio_/.test(o.item) &&
 const VEG = (await import('./assets/tiles/vegetacao.js')).default.plantio;
 const FILEIRAS = {};
 const fileira = (nome, z, cultura, estado, fase) => { const L = FILEIRAS[nome] = [];
-  for (let x = 18; x <= 25; x++) { const uid = 'f_' + nome + '_' + x, item = estado ? 'vegetacao.plantio_' + cultura + '_' + Math.min(6, fase) : 'vegetacao.vegetation_farming_01_1';
+  for (let x = 18; x <= 25; x++) { const uid = 'f_plant_' + nome + '_' + x, item = estado ? 'vegetacao.plantio_' + cultura + '_' + Math.min(6, fase) : 'vegetacao.vegetation_farming_01_1';
     CENA.objetos.push({ uid, item, categoria: 'vegetacao', x, z, andar: 0, rot: 0, w: 1, d: 1, ...(estado ? { anim: VEG[cultura].estados[estado][fase] } : {}) }); L.push(uid); } };
 fileira('batata_morta', 27, 'Potatoes', 'morto', 4); fileira('batata_arada', 27); fileira('batata_doente', 27, 'Potatoes', 'doente', 3); fileira('batata_morrendo', 27, 'Potatoes', 'morrendo', 4);
 fileira('marco_verde', 29, 'Potatoes', 'saudavel', 5); fileira('marco_morta', 29, 'Potatoes', 'morto', 5);
@@ -33,6 +33,9 @@ fileira('rab_arada', 25); fileira('rab_broto', 25, 'Radishes', 'saudavel', 1); f
 CENA.objetos.push({ uid: 'mesa', item: 'movel.carpentry_02_21', categoria: 'movel', x: 26, z: 26, andar: 0, rot: 0, w: 1, d: 1 });   // mesa de sementes
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 }), C = MAPA.C;
 const P = (x, z, y = 0) => new THREE.Vector3(X0 + x + .5, y, Z0 + z + .5);
+// o ladrilho da planta leva o id do catálogo no nó: os portões leem "planta" pelo nome (só o uid fazia a folha contar como poste)
+const VEGID = new Map(CENA.objetos.filter(o => /^vegetacao\.plantio_/.test(o.item)).map(o => [o.uid, o.item]));
+scene.traverse(o => { const it = VEGID.get(o.userData.uid); if (it) o.userData.item = it; });
 C.G.updateMatrixWorld(true);
 const RAIO = new THREE.Raycaster();
 const topo = (x, z, max = 1.3) => { RAIO.set(P(x, z, max), new THREE.Vector3(0, -1, 0)); const h = RAIO.intersectObject(C.G, true).find(i => i.object.visible && i.object.isMesh); return h ? Math.max(0, h.point.y) : 0; };
@@ -60,7 +63,7 @@ const mostra = (...l) => { const on = new Set(l.flat()); for (const [k, g] of Ob
 const bicho = m => { const g = bichoDoJogo(m); umaLuz(g); return g; };
 const H1 = bicho('A_hen'), COE = bicho('A_rabbit'); COE.scale.setScalar(1.3);
 const galinhaFora = (lf, x = 24.6, z = 24) => poe(H1, P(x, z), 1.2, 'hen_eat', lf * .8);
-const galinhaMesa = lf => poe(H1, P(27.6, 23.6), .6, 'hen_eat', lf * .8);
+const galinhaMesa = lf => poe(H1, P(31, 21), .6, 'hen_eat', lf * .8);
 const coelho = lf => poe(COE, P(15.5, 24), 1.6, 'rabbit_eat', lf * .8);
 
 umaLuz(C.G); sombras(C.G); sombras(S.g); umaLuz(S.g);
@@ -84,18 +87,19 @@ const na = (k, w) => palavra(k, w);
 
 // pontos de pé
 const BAT = P(21, 26.1);
+const TAMPO = 25.54;   // borda de cá do tampo (medida por raio: a caixa do sprite é maior que o tampo)
 const BM = (() => { const b = new THREE.Box3(); scene.traverse(o => { if (o.userData.uid === 'mesa') b.expandByObject(o, true); }); return b; })();
-const naMesa = uid => { const p = encosta('s_lootmid', EM(uid), { ry: 0, mao: 'R' }).p; p.z = Math.min(p.z, BM.min.z - .24); return p; };
+const naMesa = uid => { const p = encosta('s_lootmid', EM(uid), { ry: 0, mao: 'R' }).p; p.z = Math.min(p.z, P(0, TAMPO).z - .2); return p; };
 // os pacotes ficam na beira do tampo, ao alcance da mão
-for (const k of ['pbat', 'pcouve', 'couro']) { ITENS[k].position.z += BM.min.z + .1 - ITENS[k].position.z; ITENS[k].updateMatrixWorld(true); }
+for (const k of ['pbat', 'pcouve', 'couro']) { ITENS[k].position.z = P(0, TAMPO + .12).z; ITENS[k].updateMatrixWorld(true); }
 window.__BM = BM;
 const M1 = naMesa('pbat'), M7 = naMesa('couro'), M11 = naMesa('pcouve'), MES = M1;
-const RAB = P(22.2, 24.1), BAT2 = P(19, 26.1), BAT3 = encosta('s_lootlow', P(21, 26.85, .32), { ry: 0, mao: 'R' }).p;
+const RAB = P(22.2, 24.1), BAT2 = P(19, 26.1), BAT3 = encosta('s_lootlow', P(21, 26.85, .32), { ry: .5, mao: 'R' }).p;
 const PERTO = FE * 1.1, MEIO = FE * 1.45, ABERTO = FE * 1.9, ALTO = FE * 2.4;
 
 const TOMADAS = [
   // T0 gancho: fileira morta, pacote na mão; nega e baixa o polegar
-  (lf, f, len, c) => { hora(16.0, 16.05); fileiras('batata_morta', 'rab_arada'); mostra(MESA, 'pbat'); galinhaFora(lf);
+  (lf, f, len, c) => { hora(16.0, 16.05); fileiras('batata_morta', 'rab_arada'); (PECAS.f_plant_batata_morta_22 || []).forEach(o => { o.visible = false; }); mostra(MESA, 'pbat'); galinhaFora(lf);
     seq(lf, f, BAT, FRENTE * .5, [[-12, 's_emoteno', { vel: .9, mis: 14 }], [Math.max(40, na(0, 'jogo') - 6), 's_emotethumbsdown', { vel: 1, mis: 16 }]]);
     maos({ L: 'potatoseedbag_ground' });
     camera(c, meio(BAT, P(21, 27), .35), zoom(lf, len, PERTO, PERTO * .94)); },
@@ -104,7 +108,7 @@ const TOMADAS = [
     const q = Math.max(46, na(1, 'jogo') + 8); mostra(MESA, lf < q ? ['pbat'] : []);
     seq(lf, f, MES, 0, [PARADO, ...pega('Loot', q, EM('pbat'), 'R', { q0: 30, segura: 14 })]);
     maos({}, [{ q, mao: 'R', pega: 'potatoseedbag_ground' }]);
-    camera(c, meio(MES, P(26, 26), .5), zoom(lf, len, ABERTO, ABERTO * .94)); },
+    camera(c, meio(MES, P(26, 26), .5), zoom(lf, len, ABERTO * 1.08, ABERTO * 1.04)); },
   // T2: lê o pacote
   (lf, f, len, c) => { hora(16.2, 16.25); fileiras('batata_morta', 'rab_arada'); mostra(MESA); galinhaMesa(lf);
     seq(lf, f, MES, lerp(0, FRENTE * .5, sm(lf / 16)), [[0, 's_lookphoto', { loop: true, vel: .7 }]]);
@@ -114,24 +118,24 @@ const TOMADAS = [
   // T3: semeia na terra arada (vista do alto)
   (lf, f, len, c) => { hora(16.3, 16.35); fileiras('batata_arada', 'rab_arada'); mostra(MESA, 'pbat'); galinhaFora(lf);
     const q = Math.max(36, na(3, 'terra') - 2);
-    seq(lf, f, BAT3, 0, [...pega('Loot:low', q, P(21, 26.85, .32), 'R', { segura: 60 })]);
+    seq(lf, f, BAT3, .5, [...pega('Loot:low', q, P(21, 26.85, .32), 'R', { segura: 60 })]);
     maos({});
     som('player_farming_sow_seeds_01', { q, causa: 'S', motivo: 'a semente cai na terra arada', db: -14 });
-    camera(c, meio(BAT3, P(21.5, 27), .5), zoom(lf, len, ALTO, ALTO * .94)); },
+    camera(c, meio(BAT3, P(21.5, 27), .5), zoom(lf, len, ALTO * 1.26, ALTO * 1.22)); },
   // T4: os brotos doentes
   (lf, f, len, c) => { hora(16.4, 16.43); fileiras('batata_doente', 'rab_arada'); mostra(MESA, 'pbat'); galinhaFora(lf);
     seq(lf, f, BAT2, FRENTE * .5, [[-8, 's_emoteundecided', { vel: .9, mis: 14 }]]);
     maos({});
-    camera(c, meio(BAT2, P(19, 27), .45), zoom(lf, len, PERTO * 1.04, PERTO * .96)); },
+    camera(c, P(18.7, 26.1), zoom(lf, len, PERTO * 1.04, PERTO)); },
   // T5: agosto, mês ruim
   (lf, f, len, c) => { hora(16.5, 16.52); fileiras('batata_morrendo', 'rab_arada'); mostra(MESA, 'pbat'); galinhaFora(lf);
     seq(lf, f, BAT2, FRENTE, [PARADO, [Math.max(8, na(5, 'agosto') - 14), 's_emotethumbsdown', { vel: 1.1, mis: 14 }]]);
     maos({});
-    camera(c, meio(BAT2, P(20, 27), .4), zoom(lf, len, ABERTO, ABERTO * .95)); },
+    camera(c, meio(BAT2, P(20, 27), .4), zoom(lf, len, ABERTO * 1.16, ABERTO * 1.12)); },
   // T6: anda pela fileira de março, que morre em "dois"
   (lf, f, len, c) => { hora(16.6, 16.68); const q = na(6, 'dois'), t1 = Math.min(len - 90, na(6, 'certa') - 20);
     fileiras('batata_morrendo', lf < q ? 'marco_verde' : 'marco_morta', 'rab_arada'); mostra(MESA, 'pbat'); galinhaFora(lf);
-    const a = P(19, 28.05), b = P(22.6, 28.05), p = a.clone().lerp(b, clamp(lf / t1));
+    const a = P(19, 28.4), b = P(22.6, 28.4), p = a.clone().lerp(b, clamp(lf / t1));
     seq(lf, f, p, lf < t1 ? Math.PI / 2 : lerp(Math.PI / 2, FRENTE * .5, sm((lf - t1) / 16)), [[0, 's_walk', { loop: true, vel: .9 }], [t1, 's_idle', { loop: true, mis: 14 }], [Math.min(len - 66, Math.max(t1 + 16, na(6, 'certa') - 20)), 's_emoteshrug', { vel: 1.1, mis: 14 }]]);
     maos({});
     camera(c, meio(p, P(p.x - X0 - .5, 29), .3), zoom(lf, len, ABERTO, ABERTO * .94)); },
@@ -140,7 +144,7 @@ const TOMADAS = [
     const q = Math.max(44, na(7, 'bezerro') - 4); mostra(MESA, lf < q ? ['couro'] : []);
     seq(lf, f, M7, 0, [PARADO, ...pega('Loot', q, EM('couro'), 'R', { q0: 30, segura: 24 })]);
     maos({}, [{ q, mao: 'R', pega: 'leatherstrips' }]);
-    const k = sm(lf / len); camera(c, meio(P(26, 26), M7, k), lerp(ALTO, PERTO * 1.15, k)); },
+    const k = sm(lf / len); camera(c, meio(P(26, 26), M7, k), lerp(ALTO * 1.15, ABERTO * 1.12, k)); },
   // T8: ara a terra e semeia rabanete
   (lf, f, len, c) => { hora(16.85, 16.9); const q = na(8, 'Are') + 24; fileiras('batata_morta', ...(lf >= q ? ['rab_arada'] : [])); mostra('rabchao'); coelho(lf); semMesa();
     seq(lf, f, RAB, 0, [[-20, 's_dig_trowel', { loop: true, vel: .9 }]]);
@@ -149,15 +153,15 @@ const TOMADAS = [
     camera(c, meio(RAB, P(22.2, 25), .5), zoom(lf, len, MEIO * 1.2, MEIO * 1.14)); },
   // T9: brotos verdes, polegar para cima
   (lf, f, len, c) => { hora(16.92, 16.96); fileiras('batata_morta', 'rab_broto'); mostra('rabchao'); coelho(lf); semMesa();
-    seq(lf, f, RAB, FRENTE * .5, [PARADO, [Math.max(6, na(9, 'saúde') - 30), 's_thumbsup', { vel: 1, mis: 16 }]]);
+    seq(lf, f, RAB, lerp(0, FRENTE * .5, sm(lf / 16)), [PARADO, [Math.max(6, na(9, 'saúde') - 30), 's_thumbsup', { vel: 1, mis: 16 }]]);
     maos({});
     camera(c, meio(RAB, P(22.2, 25), .4), zoom(lf, len, PERTO, PERTO * .95)); },
   // T10: guarda o pacote de batata na mesa e confirma
   (lf, f, len, c) => { hora(17.0, 17.05); fileiras('batata_morta', 'rab_broto'); galinhaMesa(lf);
     const q = Math.max(34, na(10, 'março') + 4); mostra(MESA, lf >= q ? ['pbat'] : []);
-    seq(lf, f, MES, 0, [PARADO, ...pega('Loot', q, EM('pbat'), 'R', { q0: 36, segura: 6 }), [Math.min(len - 62, Math.max(q + 30, na(10, 'colha') - 10)), 's_emoteyes', { vel: 1, mis: 16 }]]);
+    seq(lf, f, MES, 0, [PARADO, ...pega('Loot', q, EM('pbat'), 'R', { q0: 36, segura: 10 }), [Math.min(len - 62, Math.max(q + 30, na(10, 'colha') - 10)), 's_emoteyes', { vel: 1.4, mis: 16 }], [len - 18, 's_idle', { loop: true, mis: 14 }]]);
     maos({ R: 'potatoseedbag_ground' }, [{ q, mao: 'R', larga: 'potatoseedbag_ground' }]);
-    camera(c, meio(MES, P(26, 26), .4), zoom(lf, len, MEIO * 1.1, MEIO)); },
+    camera(c, meio(MES, P(26, 26), .4), zoom(lf, len, MEIO * 1.05, MEIO * 1.02)); },
   // T11: pega o pacote de couve e lê
   (lf, f, len, c) => { hora(17.1, 17.15); fileiras('batata_morta', 'rab_broto'); galinhaMesa(lf);
     const q = 34, ql = Math.max(q + 30, na(11, 'couve')); mostra(MESA.filter(u => !(u === 'pcouve' && lf >= q)), 'pbat');
@@ -174,7 +178,7 @@ const TOMADAS = [
   (lf, f, len, c) => { hora(17.3, 17.35); fileiras('batata_morta', 'rab_grande'); mostra(); galinhaFora(lf); semMesa();
     seq(lf, f, BAT, FRENTE, [PARADO, [10, 's_emotewavehi', { vel: 1, mis: 16 }]]);
     maos({});
-    const k = sm((lf - len * .3) / (len * .6)); camera(c, meio(BAT, P(19, 27), k), lerp(PERTO * 1.1, ALTO, k)); },
+    const k = sm((lf - len * .3) / (len * .6)); camera(c, meio(P(20.8, 26.5), P(19, 27), k), lerp(MEIO * 1.06, ALTO * 1.32, k)); },
 ];
 rodar(TOMADAS.map((fn, i) => (lf, f, len, c) => { cabeca([{ de: -99, ate: 9999, cima: 6 }], lf); fn(lf, f, len, c); }), {
   antes: f => { MAPA.atualizar?.(f); mostra(); fileiras(); MESAS.forEach(o => { o.visible = true; }); H1.visible = COE.visible = false; } });

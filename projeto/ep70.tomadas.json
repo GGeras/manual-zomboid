@@ -494,7 +494,7 @@
     {
      "acao": "Lua:ISSeedActionNew",
      "de": 0,
-     "alvo": "terra_arada@21,27"
+     "alvo": "terra_arada@21,26.85"
     }
    ],
    "sem_acao": "",
@@ -572,7 +572,7 @@
     "itens": [
      {
       "icone": "Item_Potato",
-      "rotulo": "AGRICULTURA",
+      "rotulo": "AGRIC.",
       "valor": "NÍVEL 6",
       "fato": "agr-menu-sem-aviso"
      },
@@ -603,7 +603,7 @@
     {
      "termo": "Semear",
      "explica": "o menu Semear planta a batata",
-     "mostra": "objeto.potatoseedbag_ground"
+     "mostra": "modal"
     }
    ],
    "_bloco": [
@@ -976,7 +976,7 @@
      "ambiente": true
     }
    ],
-   "entra_de": "corte: outra fileira, a de batata plantada em março, já em agosto",
+   "entra_de": "corte: outra fileira, a de batata plantada em março, já em agosto; ele chega andando",
    "fato": {
     "ids": [
      "agr-mes-ruim-mata"
@@ -1148,7 +1148,7 @@
      "ambiente": true
     }
    ],
-   "entra_de": "corte: andou da fileira de batata de março à mesa",
+   "entra_de": "corte: chega à mesa, vindo da fileira de batata de março",
    "fato": {
     "ids": [
      "cou-bezerro"
@@ -1169,7 +1169,7 @@
      {
       "icone": "Item_Cabbage",
       "rotulo": "AO AR LIVRE",
-      "valor": "SÓ RESISTENTES",
+      "valor": "RESISTENTES",
       "fato": "agr-inverno"
      },
      {
@@ -1314,8 +1314,8 @@
     "itens": [
      {
       "icone": "Item_Radish",
-      "rotulo": "DESFAVORÁVEL",
-      "valor": "AGOSTO",
+      "rotulo": "AGOSTO",
+      "valor": "NÃO IDEAL",
       "fato": "agr-mes-rabanete"
      },
      {
@@ -1435,7 +1435,7 @@
      "ambiente": true
     }
    ],
-   "entra_de": "corte: já semeado: ele de pé",
+   "entra_de": "corte: já semeado, volta a ficar de pé na fileira",
    "fato": {
     "ids": [
      "agr-melhor-mes-saude"
@@ -1607,7 +1607,7 @@
      "ambiente": true
     }
    ],
-   "entra_de": "corte: voltou à mesa com o pacote de batata",
+   "entra_de": "corte: chega à mesa com o pacote de batata",
    "fato": {
     "ids": [
      "bat-meses"
@@ -1634,7 +1634,7 @@
      {
       "icone": "Item_Potato",
       "rotulo": "ABRIL",
-      "valor": "DESFAVORÁVEL",
+      "valor": "NÃO IDEAL",
       "fato": "bat-meses"
      }
     ]
@@ -1798,8 +1798,8 @@
     "itens": [
      {
       "icone": "Item_Cabbage",
-      "rotulo": "AGRICULTURA 0",
-      "valor": "55% CONDENADAS",
+      "rotulo": "AGRIC. 0",
+      "valor": "55%",
       "fato": "agr-risco-sorteio"
      },
      {
@@ -2081,7 +2081,7 @@
      {
       "icone": "Item_Potato",
       "rotulo": "SÓ SAI",
-      "valor": "FLORESCENDO",
+      "valor": "NA FLOR",
       "fato": "sem-estagio"
      },
      {

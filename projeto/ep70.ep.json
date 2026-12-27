@@ -184,6 +184,30 @@
    80,
    "ASSUNTO TAPADO: personagem com 3/5",
    "os pés ficam atrás da mesa ou das plantas baixas, como no jogo; rosto e mãos livres"
+  ],
+  [
+   47.5,
+   48.6,
+   "PISCA",
+   "a terra aparece arada quando a pá termina, de um quadro para o outro, como no jogo"
+  ],
+  [
+   0,
+   80,
+   "CORPO DENTRO DO ALVO: T",
+   "a caixa do sprite da mesa é maior que o tampo: ele fica fora do tampo (borda em z 25,54) e só a mão passa por cima"
+  ],
+  [
+   57,
+   58,
+   "SALTO NO CORTE: T10",
+   "só a inclinação da cabeça muda (21°) no corte entre guardar um pacote e pegar o outro, com o plano mudando"
+  ],
+  [
+   17,
+   24,
+   "NÃO OLHA O ASSUNTO: T3",
+   "ele olha o sulco à frente; a mão semeia 25 cm ao lado da cabeça, quase embaixo dela, e o ângulo medido abre por isso"
   ]
  ]
 }
