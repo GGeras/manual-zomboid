@@ -87,7 +87,7 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
     const vis = m.raiz.children.filter(o => /^parede_(?!cerca)/.test(o.userData.uid || '')), sol = m.solidos.children.filter(o => /^parede_(?!cerca)/.test(o.userData.uid || ''));
     paredes[nome] = vis.map((o, i) => { const x = o.position.x + m.O.x, z = o.position.z + m.O.z, deLado = Math.abs(o.rotation.y) > .1; return { vis: o, sol: sol[i], a: [x, z], b: deLado ? [x, z + 1] : [x + 1, z] }; });
     m.solidosRaio = []; m.solidos.updateMatrixWorld(true);
-    m.solidos.children.forEach(o => { if (!/^parede_|mourao/.test(o.userData.uid || '')) o.traverse(x => { if (x.isMesh) m.solidosRaio.push(x); }); });
+    m.solidos.children.forEach(o => { if (!/^parede_|mourao/.test(o.userData.uid || '')) { const caixa = new THREE.Box3().setFromObject(o).expandByScalar(.3); o.traverse(x => { if (x.isMesh) { x.userData.caixa = caixa; m.solidosRaio.push(x); } }); } });
   }
   const tapadoPorArvore = (m, olho, alvo) => { const d = olho.distanceTo(alvo), n = Math.ceil(d / .5); for (const a of m.arvores) { const s = a.s || 1, x = a.x + m.O.x, z = a.z + m.O.z;
       if (Math.hypot(x - (olho.x + alvo.x) / 2, z - (olho.z + alvo.z) / 2) > d / 2 + 3 * s) continue;
@@ -95,7 +95,7 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
         const h = Math.hypot(px - x, pz - z); if ((h < 1.75 * s && py > 1.15 * s && py < 6.2 * s) || (h < .3 * s && py < 1.6 * s)) return true; } }
     return false; };
   const tapadoPorPeca = (m, olho, alvo) => { const dir = alvo.clone().sub(olho), d = dir.length(); RC.set(olho, dir.divideScalar(d)); RC.near = 0; RC.far = Math.max(0, d - .55);
-    if (RC.intersectObjects(m.solidosRaio, false).length) return true;
+    if (RC.intersectObjects(m.solidosRaio, false).some(h => !h.object.userData.caixa?.containsPoint(alvo))) return true;
     for (const e of [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]]) { RC.set(olho, V(...e)); RC.far = .3; if (RC.intersectObjects(m.solidosRaio, false).length) return true; } return false; };
 
   const comprime = (el, d) => d > 9 ? Math.min(el, 8 + (el - 8) * .4) : d > 4.5 ? Math.min(el, 8 + (el - 8) * .55) : d > 3 ? el * .82 : el;
@@ -105,7 +105,7 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
 
   // tipos de plano: (u da tomada, ul do plano, ator, cabeça) -> { alvo, az, el, dist, fov, dof }
   const PLANOS = {
-    tomada: (tm, u) => { const q = sm(u * .92 + .04), [a, b] = tm.c, dist = a[2] * Math.pow(b[2] / a[2], q); return { alvo: alvoTomada(tm, q, tm._ator), az: lerp(a[0], b[0], q), el: comprime(lerp(a[1], b[1], q), dist), dist, fov: dist > 4.5 ? 40 : 36 }; },
+    tomada: (tm, u) => { const q = sm(u * .92 + .04), [a, b] = tm.c; let dist = a[2] * Math.pow(b[2] / a[2], q); if (tm.a && dist > 4.6) dist = 4.6 + (dist - 4.6) * .4; return { alvo: alvoTomada(tm, q, tm._ator), az: lerp(a[0], b[0], q), el: comprime(lerp(a[1], b[1], q), dist), dist, fov: dist > 4.5 ? 40 : 36 }; },
     baixa: (tm, u, e, at) => ({ alvo: V(at.p.x, .95, at.p.z), az: tm.c[1][0] + 34 + 16 * e, el: 5, dist: lerp(4.0, 3.2, e), fov: 46, dof: .35 }),
     rosto: (tm, u, e, at, cab) => ({ alvo: V(at.p.x, 1.45, at.p.z).lerp(cab, .7), az: at.ry / D2R + lerp(42, 20, e), el: 6, dist: lerp(2.05, 1.65, e), fov: 31, dof: 1 }),
     ombro: (tm, u, e, at, cab) => ({ alvo: V(at.p.x + Math.sin(at.ry) * .9, Math.max(.3, cab.y * .45), at.p.z + Math.cos(at.ry) * .9), az: at.ry / D2R + 180 + lerp(-38, -22, e), el: 24, dist: lerp(2.7, 2.2, e), fov: 40, dof: .55 }),

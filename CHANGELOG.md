@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-27 · klistro (Claude) · longo "saque": ações de pegar (vai até o objeto e leva na mão), câmera sem ângulo de cima nos carros e personagem maior, painel a 80%, luz dos interiores sem manchas. Por quê: qualidade abaixo dos Shorts.
 - 2026-12-27 · klistro (Claude) · longo "saque": móveis do jogo (modelo 3D com a arte do jogo, como nos Shorts) na casa e nos cômodos; luz e sombra neles. Por quê: ambientação abaixo dos Shorts.
 - 2026-12-27 · klistro (Claude) · longo "saque", 3º lote: ruína mais forte (paredes feridas, carros encardidos, mais mato), placa inteira, luta sem corpos amontoados, modais e planos parados ajustados.
 - 2026-12-27 · klistro (Claude) · longo "saque", 2º lote: cidade em apocalipse e animais ao fundo (`longo/apocalipse.js`), loot escasso, sacola e saco na mão secundária, ninguém congela no fim do golpe.

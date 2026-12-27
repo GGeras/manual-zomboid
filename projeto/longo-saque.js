@@ -1,5 +1,5 @@
 // VÍDEO LONGO 16:9 — "A saída para saquear". Roteiro e fontes: roteiros/longo-saque.md. Aqui só entram DADOS (motor: longo/motor.js).
-import { video, PZ, scene, MUNDO, THREE, COR, sombras, umaLuz, L, PROPS, P, fica, vai, poe, fixo } from './longo/motor.js';
+import { video, PZ, scene, MUNDO, THREE, COR, sombras, umaLuz, L, PROPS, P, fica, vai, pega, poe, fixo } from './longo/motor.js';
 import { pose } from './engine.js';
 import { linha, coreo } from './longo/luta.js';
 import { ruina, criaFauna } from './longo/apocalipse.js';
@@ -316,6 +316,14 @@ TOM.forEach((tm, i) => { if (!['rua', 'carros', 'portao', 'casaSuburbio'].includ
 for (const k of [3, 70, 75, 76, 95, 98, 109, 125]) if (TOM[k]?.c) TOM[k].c = TOM[k].c.map(([a, e, d]) => [a, e, d * 1.3]);
 for (const k of [14, 42, 49, 65]) if (TOM[k]) TOM[k].umPlano = false;
 for (const k of [80, 81, 82]) if (TOM[k]) TOM[k].umPlano = true;   // de cara para a porta: o plano de rosto entraria nela
+
+// interações (27/12, ações dos Shorts): ele vai até o objeto da fala, alcança e leva na mão
+for (const [chave, de] of [['bEscola', [10.5, 13.6]], ['bArmacao', [12.6, 13.7]], ['bViagem', [9.2, 15.6]], ['peca', [10.5, 11.4]], ['chave', [7.0, 13.6]]]) {
+  const tm = TOM.find(t => t.a && !t.a.saque && !t.a.pega && t.p && (Array.isArray(t.p) ? t.p : []).includes(chave) && /s_loot|s_idle\b/.test(String(t.a(t.l, 0, 1.9)?.clip)) && !t.a(t.l, 0, 1.9).mao);
+  if (tm) { tm.a = pega(chave, de); tm.umPlano = true; } else console.warn('longo-saque: sem tomada para pegar', chave);
+}
+
+if (TOM[3]?.a) TOM[3].al = ['a', 1.1];   // ele ficava atrás do painel, na borda do quadro
 
 // paradas apontadas pelo conferir.mjs
 for (const k of [0, 4, 15, 21, 22, 24, 26, 48, 70, 76, 115, 118]) if (TOM[k]?.a) TOM[k].entra = true;

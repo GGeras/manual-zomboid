@@ -36,6 +36,28 @@ export const vai = (a, b, depois = {}, o = {}) => (l, t) => { const de = PV(l, a
   if (t < dur) { const p = de.clone().lerp(ate, t / dur); return { p, ry: RY(de, ate), clip: 's_walk', ...o }; }
   return { p: ate, ry: depois.olha ? RY(ate, PV(l, depois.olha)) : depois.ry ?? RY(de, ate), clip: depois.clip || 's_idle', t: t - dur, ...o, ...(depois.mao ? { mao: depois.mao } : {}) }; };
 
+// INTERAÇÃO (27/12, Klistro: ações dos Shorts no longo; o faz/encosta/maos do tomada.js): a: pega('chave', [i, j]) → anda até onde a mão do clipe
+// do jogo cai em cima do objeto, se abaixa ou alcança conforme a altura, e no quadro do contato o objeto sai do lugar e fica na mão.
+// A posição da mão é medida no próprio boneco do vídeo (CONTATO), em qualquer escala.
+let CONTATO = null;
+const PEGA_Q = { s_lootlow: ['R', 19], s_lootmid: ['L', 46], s_loothigh: ['L', 48] };
+export const clipePega = (g, o = {}) => { const y = g.position.y + (o.alt ?? .1); return y < .55 ? 's_lootlow' : y < 1.2 ? 's_lootmid' : 's_loothigh'; };
+export const pega = (chave, de, o = {}) => Object.assign((l, s) => {
+  const g = PROPS[chave], d0 = PV(l, de);
+  if (!g || !CONTATO) return { p: d0, ry: o.ry ?? 0, clip: 's_lootlow' };   // antes de os objetos e o boneco existirem (variaTomadas)
+  const clip = clipePega(g, o), [mao, q] = PEGA_Q[clip], c = CONTATO[clip];
+  // de perfil para quem chega: a frente do corpo aponta para o objeto, no rumo da caminhada
+  const ry = o.ry ?? Math.atan2(g.position.x - d0.x, g.position.z - d0.z), cs = Math.cos(ry), sn = Math.sin(ry);
+  const p = V(g.position.x - (c.x * cs + c.z * sn), 0, g.position.z - (-c.x * sn + c.z * cs));
+  const dist = d0.distanceTo(p), ida = dist > .15 ? dist / VEL.s_walk : 0;
+  if (s < ida) return { p: d0.clone().lerp(p, s / ida), ry: Math.atan2(p.x - d0.x, p.z - d0.z), clip: 's_walk', t: s };
+  const f = (s - ida) * 30 * .85, n = PZ.clipLen(clip), pegou = f >= q ? chave : null, sobra = (f - (n - 1)) / 30;
+  const spec = sobra <= 0 ? [clip, f, false, null, s - ida < .35 && ida ? ['s_walk', s * 30, true, 1 - (s - ida) / .35] : null]
+    : ['s_idle', sobra * 30, true, null, sobra < .35 ? [clip, n - 1, false, 1 - sobra / .35] : null];
+  if (!spec[4]) spec.length = 3;
+  return { p, ry, clip: sobra <= 0 ? clip : 's_idle', direto: spec, pegou, mao: pegou };
+}, { pega: chave, peDe: o });
+
 // Terceira tomada seguida no mesmo ponto (27/12, Klistro: takes repetidos): o ator anda até um ponto ao lado e faz o gesto lá.
 // Só gesto parado com a câmera presa nele: ação ligada a porta, mesa ou carro fica no lugar.
 function variaTomadas(TOM) {
@@ -70,7 +92,7 @@ export function item(n, lado) {
   return g;
 }
 export function poe(chave, n, l, i, j, o = {}) {
-  const g = item(n, o.lado); g.position.copy(P(l, i, j, o.y ?? .02)); g.rotation.y = o.ry || 0; sombras(g); umaLuz(g); scene.add(g); g.visible = false; PROPS[chave] = g; return g;
+  const g = item(n, o.lado); g.position.copy(P(l, i, j, o.y ?? .02)); g.rotation.y = o.ry || 0; sombras(g); umaLuz(g); scene.add(g); g.visible = false; g.userData.item = [n, o.lado]; PROPS[chave] = g; return g;
 }
 // peça FIXA (bicho grande, carcaça): já está no lugar, sem cair na tomada nem anel; raio = clareira que o mato deixa em volta
 const FIXOS = new Set(), RAIO = {};
@@ -123,7 +145,7 @@ export async function video(R) {
   [...scene.children].forEach(c => { if (!c.isLight) c.visible = false; });
   const CAT = Object.fromEntries((await ler('./catalogo/catalogo.json')).itens.map(i => [i.id, i]));
   await PZ.addClips('s_lootlow', 's_lootmid', 's_walk', 's_idle', 's_dig_trowel', 's_water_waterincan', 's_thumbsup', 's_emoteno', 's_emoteshrug', 's_emoteyes', 's_emotewavehi', 's_making',
-    's_fishingidle', 's_fishingcast', 's_fishingpull_centre', 's_fishingstrike', 's_idlechopfood', 's_idlepour_cookingpot', 's_idlepour_bowl', 's_idlehammer_surface', 's_idlemaking_surface', 's_emotewipebrow', 's_emotewipehead', 's_petchicken', 's_dig_hoe', 's_idlerake', 's_water_gardenspray', 's_idlecrafttyinglow', ...(R.clipes || []));
+    's_fishingidle', 's_fishingcast', 's_fishingpull_centre', 's_fishingstrike', 's_idlechopfood', 's_idlepour_cookingpot', 's_idlepour_bowl', 's_idlehammer_surface', 's_idlemaking_surface', 's_emotewipebrow', 's_emotewipehead', 's_petchicken', 's_dig_hoe', 's_idlerake', 's_water_gardenspray', 's_idlecrafttyinglow', 's_loothigh', ...(R.clipes || []));
   X = R.lugares; Z0 = R.z0 ?? 500;
   if (R.varia) variaTomadas(TOM);
   await R.antes?.();
@@ -177,6 +199,8 @@ export async function video(R) {
     const vara = () => { const r = PZ.propMesh('fishingrod_modern'); r.position.set(.0655, -.0649, -.0605); r.quaternion.set(.2025, .1487, .525, .8132); naMao('vara', r); };   // encaixe medido no EP49
     if (R.maos) R.maos(h, { naMao, naMaoItem, pendura, vara, PZ });
     else { naMao('pa', PZ.propMesh('w_trowel')); naMao('regador', PZ.propMesh('w_wateringcan')); naMaoItem('faca', 'huntingknife', .3); naMaoItem('martelo', 'hammer', .32); vara(); }
+    for (const tm of TOM) { const k = tm.a?.pega, g = k && PROPS[k]; if (!g || mao[k]) continue;
+      const o = pendura(k, ...g.userData.item, PEGA_Q[clipePega(g, tm.a.peDe)][0] === 'L'), q = o.userData.pendura; if (q.alt < .3) q.alt *= .5; }
     return mao;
   };
   for (const l of Object.values(L)) sombras(l.G);
@@ -266,6 +290,9 @@ export async function video(R) {
   // ---------- direção: figurino, rotina e câmera (dir.js) ----------
   const roupaDe = R.roupa || ((tm, cap) => tm.r || (tm.rain ? 'chuva' : R.roupas?.[cap] || 'horta'));
   const ELENCO = await criaElenco({ PZ, scene, vestidoCom, sombras, umaLuz, monta, usadas: [...new Set(TOM.filter(t => t.a).map(t => roupaDe(t, CAPS[TOM.indexOf(t)])))] });
+  { const h = Object.values(ELENCO)[0]?.h;   // onde a mão cai no contato de cada clipe de pegar (boneco na origem, de frente para +z)
+    if (h) { CONTATO = {}; for (const [clip, [mao, q]] of Object.entries(PEGA_Q)) { pose(h, { x: 0, z: 0, ry: 0, clip: [clip, q, false] }); PZ.apoiar(h, 0); h.g.updateMatrixWorld(true);
+      CONTATO[clip] = h.pz.bones['Bip01_' + mao + '_Hand'].getWorldPosition(new THREE.Vector3()); } } }
   const DIR = criaDiretor({ THREE, L, P, TOM, V, durDe, ...(R.direcao || {}) });
   const gancho = (tm, k) => tm.n?.length ? QUANDO[k][0] / durDe(k) : tm.g ? QUANDO_G[k] / durDe(k) : .35;
 
@@ -322,11 +349,13 @@ export async function video(R) {
     if (fundo) { for (const n of fundo[6] || []) PROPS[n].visible = true; R.noFundo?.({ tm, l, s, f }); }
     const ceu = tm.ceu || 'dia-limpo', hora = ceu === 'entardecer' && tm.h < 17.2 ? 17.6 : tm.h;
     const luz = LOOK.luz(hora, ceu); LOOK.agua(m.agua);
+    if (m.interior) { hemi.intensity *= .62; sun.intensity *= .85; }
     viveBichos(PZ, m, f, t);
     let ator = null, cab = null, elenco = null;
     if (tm.a) {
       elenco = ELENCO[roupaDe(tm, CAPS[k])]; const h = elenco.h;
       ator = atuar({ PZ, pose, h, mao: elenco.mao, base: tm.a(l, s), s, k, dur, gancho: gancho(tm, k), t });
+      if (ator.pegou) { PROPS[ator.pegou].visible = false; ANEL.visible = false; }
       h.g.updateMatrixWorld(true); penduraMao(h, elenco.mao, ator.ry); cab = h.pz.bones.Bip01_Head.getWorldPosition(new THREE.Vector3()); HOMEM = h; ULTIMO = ator;
     }
     R.duranteTomada?.({ tm, k, l, s, u, f, dur });
@@ -358,7 +387,7 @@ export async function video(R) {
   function quadro(t) {
     t = clamp(t, 0, window.__duration);
     const k = tomadaEm(t), s = t - T[k];
-    painel(k, t); desloca = 310 * (temPainel(CAPS[k]) && !TOM[k].folha ? 1 : 0);
+    painel(k, t); desloca = 248 * (temPainel(CAPS[k]) && !TOM[k].folha ? 1 : 0);
     const folhaOp = folhas(k, s, t);
     cenario(k, s, t); draw();
     grande(k, s, folhaOp > .5); $('ver').style.opacity = folhaOp > .5 ? 0 : .72; $('vinheta').style.opacity = folhaOp > .5 ? 1 : .55;

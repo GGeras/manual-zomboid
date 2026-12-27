@@ -10,7 +10,7 @@ Saída: uma linha por achado "NÍVEL  mm:ss–mm:ss  REGRA  mensagem". Sai com 1
   AVISO = trecho fraco (o entregue também tem alguns): é o que o próximo vídeo precisa superar.
 
 Contrato de layout (o que o portão reconhece na tela; mudou a modal, mude aqui e na regra LM):
-  painel 640 px em (44,44), faixa de categoria no topo do cartão, contador N/M no canto; número grande embaixo (faixa em y≈805);
+  painel de 512 px (640 com zoom .8) em (44,44), faixa de categoria no topo do cartão, contador N/M no canto; número grande embaixo (faixa em y≈805);
   folha 2D = página de papel no centro; fim com preto.
 --eventos (opcional, gancho da página, ver o doc §Gancho): caixas das modais e do personagem, para medir se a modal o tampa.
 """
@@ -25,7 +25,7 @@ import numpy as np
 
 FPS = 10                      # amostras por segundo
 W, H = 480, 270               # quadro inteiro reduzido (1/4)
-PW, PH = 320, 380             # recorte do painel (640×760 em 44,44) a 1/2
+PW, PH = 320, 380             # recorte do painel (512×608 em 44,44: 640 px com zoom .8)
 
 # ---------- limites: (AVISO, ERRO). Segundos, salvo quando dito. Calibrados no entregue de 25/12 (doc §Medidas): ----------
 # ERRO fica logo acima do pior trecho dele (não reprova o que foi aprovado); AVISO é a meta do próximo vídeo.
@@ -81,7 +81,7 @@ def medir(video):
         sys.exit(f'ERRO  vídeo {w}×{h}: o portão é só para 16:9')
     pre = f'fps={FPS}' + ('' if (w, h) == (1920, 1080) else ',scale=1920:1080')
     filtro = (f'[0:v]{pre},split=2[a][b];[a]scale={W}:{H}:flags=area,pad={W}:{PH}[x];'
-              f'[b]crop=640:760:44:44,scale={PW}:{PH}:flags=area[y];[x][y]hstack=inputs=2,format=rgb24[o]')
+              f'[b]crop=512:608:44:44,scale={PW}:{PH}:flags=area[y];[x][y]hstack=inputs=2,format=rgb24[o]')
     cmd = ['ffmpeg', '-v', 'error', '-hwaccel', 'auto', '-i', video, '-filter_complex', filtro, '-map', '[o]', '-f', 'rawvideo', '-']
     tam = (W + PW) * PH * 3
     s = {k: [] for k in ('d', 'dt', 'lum', 'painel', 'num', 'folha', 'tag', 'hist')}

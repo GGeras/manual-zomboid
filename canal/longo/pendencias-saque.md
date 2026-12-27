@@ -40,3 +40,9 @@ Conferir por fotos: `node longo/fotos.mjs longo-saque.html <pasta> 0 4 14`.
 - Móveis e prateleiras com a arte do jogo (etapa 1).
 - `conferir.mjs` avisa ator parado, mesmo ponto e quadro vazio; `varia` e `entra` no `motor.js` corrigem. Medido: 0 parado, 0 repetido, 1 "vazio" (tomada 23, mapa de capítulo).
 - Falta: levar `faz`/`encosta`/`maos` de `tomada.js` (etapa 2 completa), câmera (tomadas 77 e 112–115 sem ângulo livre), luz (manchas ovais escuras no piso da loja, causa não achada).
+
+## Feito em 27/12 (2ª parte; só fotos, sem render)
+- Ações: `pega()` no `motor.js` (vai até o objeto, abaixa ou alcança, leva na mão), em 5 tomadas.
+- Câmera: o próprio carro ou mesa não conta mais como obstáculo (fim do "sem ângulo livre" nos carros); planos abertos com o personagem maior; painel a 80%.
+- Luz: manchas do piso com borda macia; luminárias iluminam e o céu pesa menos nos interiores.
+- Falta conferir em vídeo: movimento das 5 ações, tempo de render com as luzes novas, `retencao_longo.py` com o painel menor.

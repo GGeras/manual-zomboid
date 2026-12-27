@@ -16,7 +16,7 @@ Módulos: direção (`longo/dir.js`), mundo (`longo/mundo.js`), look (`longo/loo
 | LC6 | Parede entre a câmera e o assunto some (parede móvel). A cerca fica. | olhar os planos internos | revisor: revisor-camera-luz-cenario | vídeo 1: cozinha |
 | LC7 | Profundidade: cada capítulo tem plano aberto com primeiro plano, assunto e fundo (relevo ou horizonte). Plano distante desce a câmera. | 1 plano assim por capítulo na folha | revisor: revisor-camera-luz-cenario | 25/12: "falta dimensão no vídeo" |
 | LC8 | Quando ele se levanta, a câmera sobe e abre: a cabeça não sai do quadro. | folha de quadros | revisor: revisor-camera-luz-cenario | vídeo 1 |
-| LC9 | Com o painel lateral, o assunto fica no meio da área livre (quadro deslocado 310 px). | assunto nunca atrás do painel | revisor: revisor-camera-luz-cenario | vídeo 1 |
+| LC9 | Com o painel lateral, o assunto fica no meio da área livre (quadro deslocado 248 px). | assunto nunca atrás do painel | revisor: revisor-camera-luz-cenario | vídeo 1 |
 | LC10 | Entre falas, corte seco. Capítulo abre com o mapa por 3,2 s sobre o mundo vivo. O fim apaga em 1 s. | ver os cortes de capítulo | manual | vídeo 1 |
 
 Tipos de plano (distância em quadrados):

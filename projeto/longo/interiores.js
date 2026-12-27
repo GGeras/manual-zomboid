@@ -35,7 +35,7 @@ function pisoFino(g, tipo, x0, z0, w, d) {
       x.fillStyle = 'rgba(40,34,26,.8)'; for (let i = 0; i <= 8; i++) { x.fillRect(i * 128 - 2, 0, 4, 1024); x.fillRect(0, i * 128 - 2, 1024, 4); } grao(7000, .07); }
   else { x.fillStyle = '#6c6a64'; x.fillRect(0, 0, 1024, 1024); grao(22000, .09); x.fillStyle = 'rgba(20,18,15,.7)'; x.fillRect(510, 0, 4, 1024); x.fillRect(0, 510, 1024, 4);
       x.strokeStyle = 'rgba(25,22,18,.55)'; x.lineWidth = 2; for (let i = 0; i < 7; i++) { let px = R(i + 61) * 1024, py = R(i + 67) * 1024; x.beginPath(); x.moveTo(px, py); for (let k = 0; k < 7; k++) { px += R(i * 9 + k) * 90 - 30; py += R(i * 7 + k) * 90 - 45; x.lineTo(px, py); } x.stroke(); } }
-  for (let i = 0; i < 16; i++) { const px = R(i + 71) * 1024, py = R(i + 73) * 1024, r = 30 + R(i + 79) * 110, gr = x.createRadialGradient(px, py, 0, px, py, r); gr.addColorStop(0, 'rgba(25,16,6,.3)'); gr.addColorStop(1, 'rgba(25,16,6,0)'); x.fillStyle = gr; x.fillRect(px - r, py - r, r * 2, r * 2); }
+  for (let i = 0; i < 16; i++) { const px = R(i + 71) * 1024, py = R(i + 73) * 1024, r = 30 + R(i + 79) * 110, gr = x.createRadialGradient(px, py, 0, px, py, r); gr.addColorStop(0, 'rgba(25,16,6,.13)'); gr.addColorStop(1, 'rgba(25,16,6,0)'); x.fillStyle = gr; x.fillRect(px - r, py - r, r * 2, r * 2); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(w / 3.2, d / 3.2);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshLambertMaterial({ map: t })); m.rotation.x = -Math.PI / 2; m.position.set(x0 + w / 2, .019, z0 + d / 2); m.receiveShadow = true; g.add(m);
 }
@@ -86,7 +86,8 @@ function luminaria(g, x, z, y = 2.45, raio = 2.2) {
   bloco(g, .02, .35, .02, cor('#222'), x, y - .05, z);
   const cupula = new THREE.Mesh(new THREE.ConeGeometry(.22, .18, 16, 1, true), cor('#2e3b36', { side: THREE.DoubleSide })); cupula.position.set(x, y - .1, z); g.add(cupula);
   const lamp = new THREE.Mesh(new THREE.SphereGeometry(.07, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 2.5, 1.5) })); lamp.position.set(x, y - .17, z); g.add(lamp);
-  poca(g, x, .04, z, raio, 'rgba(255,190,110,', .22);
+  poca(g, x, .04, z, raio, 'rgba(255,190,110,', .16);
+  const L = new THREE.PointLight('#ffbe76', 7, 6.5, 1.6); L.position.set(x, y - .3, z); g.add(L);
 }
 let BRILHO = null;
 function poca(g, x, y, z, raio, rgb, a) {   // luz no chão: plano somado, sem custo de luz de verdade
@@ -94,10 +95,13 @@ function poca(g, x, y, z, raio, rgb, a) {   // luz no chão: plano somado, sem c
   if (!BRILHO.has(rgb)) { const c = document.createElement('canvas'); c.width = c.height = 128; const q = c.getContext('2d'), gr = q.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, rgb + '1)'); gr.addColorStop(.55, rgb + '.4)'); gr.addColorStop(1, rgb + '0)'); q.fillStyle = gr; q.fillRect(0, 0, 128, 128); BRILHO.set(rgb, new THREE.CanvasTexture(c)); }
   const m = new THREE.Mesh(new THREE.PlaneGeometry(raio * 2, raio * 2), new THREE.MeshBasicMaterial({ map: BRILHO.get(rgb), transparent: true, opacity: a, depthWrite: false, blending: THREE.AdditiveBlending })); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.userData.semLuz = true; g.add(m);
 }
+let MACIA = null;   // borda que some (27/12: as manchas de borda dura viravam ovais escuras no piso)
+function macia() { if (MACIA) return MACIA; const c = document.createElement('canvas'); c.width = c.height = 64; const q = c.getContext('2d'), gr = q.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,.8)'); gr.addColorStop(.5, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = gr; q.fillRect(0, 0, 64, 64); return MACIA = new THREE.CanvasTexture(c); }
 function sujeira(g, x0, z0, w, d, semente) {
-  const papel = cor('#8f866f', { side: THREE.DoubleSide }), mancha = new THREE.MeshLambertMaterial({ color: '#2b1d10', transparent: true, opacity: .16, depthWrite: false });
+  const papel = cor('#8f866f', { side: THREE.DoubleSide }), mancha = new THREE.MeshLambertMaterial({ color: '#2b1d10', map: macia(), transparent: true, opacity: .14, depthWrite: false });
   for (let i = 0; i < 20; i++) { const x = x0 + .3 + R(semente + i) * (w - .6), z = z0 + .5 + R(semente + i + .5) * (d - .8);
-    if (i < 9) { const m = new THREE.Mesh(new THREE.CircleGeometry(.12 + R(i + semente) * .35, 10), mancha); m.rotation.x = -Math.PI / 2; m.position.set(x, .024 + i * .0002, z); g.add(m); }
+    if (i < 9) { const m = new THREE.Mesh(new THREE.CircleGeometry(.2 + R(i + semente) * .45, 20), mancha); m.rotation.x = -Math.PI / 2; m.position.set(x, .024 + i * .0002, z); g.add(m); }
     else { const m = new THREE.Mesh(new THREE.PlaneGeometry(.05 + R(i) * .08, .04 + R(i + 1) * .05), papel); m.rotation.set(-Math.PI / 2, 0, R(i + 2) * 6); m.position.set(x, .033, z); g.add(m); } }
 }
 // luz da janela do lado direito: facho inclinado no ar + mancha no chão
@@ -173,7 +177,7 @@ export function patio(L) {
 export function decora(tipo, L, o = {}) {
   const c = { x0: 5, z0: 10, w: 12, d: 9, ...o }, g = new THREE.Group(); g.userData.uid = 'comodo_' + tipo;
   pisoFino(g, PISO[tipo][0], c.x0, c.z0, c.w, c.d); lambril(g, c.x0, c.z0, c.w, c.d, pintada(PISO[tipo][1], 41)); RECHEIO[tipo](g, c); sujeira(g, c.x0, c.z0, c.w, c.d, tipo.length * 13); sol(g, c.x0, c.z0, c.w, c.d);
-  L.raiz.add(g); return g;
+  L.interior = true; L.raiz.add(g); return g;
 }
 export const ITENS_COMODO = ['hikingbag_ground', 'schoolbag_ground', 'duffelbag_ground', 'lantern_hurricane', 'handtorch', 'canteenclay_ground', 'firstaidkit_camping', 'lunchbox_ground', 'matchbox', 'cashbox', 'radioblack_ground', 'lantern_propane', 'greentent', 'alice_pack_ground', 'bighikingbag_ground',
   'canclosedcorn', 'canclosedpeas', 'canclosedsoup', 'cereal', 'chips', 'chips2', 'chips3', 'popbottleworld', 'juicebottle_orangejuice', 'milkbottle', 'macandcheese', 'canclosedtomatoes', 'jarfoodtomatoes_ground', 'canclosedchilli', 'canclosedpotatoes', 'popcanred', 'beercansixpack', 'bleachbottle', 'mayojar_ground', 'paperbag_ground', 'producebox_large', 'producebox_medium', 'producebox_extralarge', 'canopen', 'dentedcan', 'popcandiet',
