@@ -242,7 +242,7 @@ def main(nn, refazer=False, saida=None):
         if f: print(f'T{d["T"]}: falta ' + ', '.join(f))
     import gancho
     if gancho.vale(nn):
-        for i, msg in gancho.notas(out): print('ERRO nota:', f'T{i} · {msg}')
+        for i, msg in gancho.notas(out, nn=nn): print('ERRO nota:', f'T{i} · {msg}')
     # todo portão que não precisa da cena (27/12; canal/portoes.md §3b): o mesmo conferir_roteiro.py, em modo cedo
     import conferir_roteiro
     try: conferir_roteiro.main(str(nn), td=out)
