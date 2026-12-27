@@ -7,7 +7,7 @@
 import { THREE, PZ, S, U } from './engine.js';
 import { ik, gira } from './empunhar.js';
 import MODELS from './assets/pz/models.js';
-import { aposPose, maoEm } from './tomada.js';
+import { aposPose, maoEm, remostra } from './tomada.js';
 const sm = t => { t = U.clamp(t); return t * t * (3 - 2 * t); }, PERNA = /Thigh|Calf|Foot|Toe/, _a = new THREE.Vector3(), wp = (B, n) => new THREE.Vector3().setFromMatrixPosition(B[n].matrixWorld), wq = b => b.getWorldQuaternion(new THREE.Quaternion());
 let CT = [], CAB = [], LF = 0, DENTRO = false; const AVISO = new Set();
 export function contatos(l, lf) { CT = l; LF = lf; }
@@ -49,7 +49,7 @@ const pose = h => { if (DENTRO || h !== S || !h.clip) return; const PEGAS = {}; 
     const q1 = wq(hb).slerp(q, p.w); gira(hb, q1.clone().multiply(wq(hb).invert())); for (const [k, d] of g.d) { B[k].quaternion.slerp(d, p.w); B[k].updateMatrix(); } hb.children.forEach(x => x.updateMatrixWorld(true));
     for (let n = 0; n < 2; n++) { const pal = wp(B, hb.name).add(wp(B, 'Bip01_' + L + '_Finger1')).multiplyScalar(.5), T = wp(B, hb.name).addScaledVector(pal.negate().add(p.alvo), n ? sm((p.w - .6) / .4) : p.w); leva(B, L, T); gira(hb, q1.clone().multiply(wq(hb).invert())); }
     const falta = wp(B, hb.name).add(wp(B, 'Bip01_' + L + '_Finger1')).multiplyScalar(.5).distanceTo(p.alvo); if (p.w > .98 && falta > .05 && !AVISO.has('prende' + L + LF)) { AVISO.add('prende' + L + LF); console.warn('FIRME: a mão não alcança a pegada', L, 'quadro', LF, falta.toFixed(2), 'm', 'em x', p.alvo.x.toFixed(1), 'z', p.alvo.z.toFixed(1)); } }
-  segura(h); };
+  segura(h); remostra(h); };
 // punho: a mão do jogo rodopia ao mexer nas coisas (até 41° num quadro): o giro dela em volta da média do clipe fica em `amp`.
 // O clipe é trocado na memória da página (não por AJUSTE_CLIP): na passagem de um clipe para outro o motor lê o clipe cru, e o punho saltava até 70° no quadro da troca
 const FEITO = new Set(), QN = () => new THREE.Quaternion();
