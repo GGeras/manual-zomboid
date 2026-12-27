@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-27 · klistro (Claude) · gancho dos 3 s (EP70 em diante): 1ª frase até 8 palavras, título inteiro no quadro 0, problema de perto e algo mudando até 1,5 s (D25, C9, `GANCHO FRACO`, `GANCHO PARADO`); cena do EP70 refeita na T0 e falas de 71, 74, 75 e 76 trocadas. Por quê: Klistro achou o gancho muito fraco.
 - 2026-12-26 · klistro (Claude) · EP70 (horta de julho): roteiro novo no formato sem abertura (14 tomadas), decupagem, cenas (`ep70.js`, `ep70.cfg.js`), voz provisória e nome "Apocalipse" em `nomes-ptbr.md`; prévia e revisão automática aprovada com exceções declaradas em `ep70.ep.json`; `pipeline/tela.mjs` passa a honrar os "aceitos", como o cabeçalho prometia. Depois: achados dos 4 revisores de cena corrigidos e fim em loop (regra G6, main até o PR 433).
 - 2026-12-27 · klistro (Claude) · EP71 a EP76: roteiros nas regras novas (loop no fim, nota de 1 a 2 linhas já do EP71, portões do roteiro sem erro, revisor-roteiro); EP73 a EP76 reescritos no formato novo (gancho, convite, sem abertura, inventário do cenário); EP77 anotado na pauta. Sem montagem, voz nem render.
 - 2026-12-27 · klistro (Claude) · EP69: final 1080×1920 (70 s, voz ElevenLabs), capa v5 (grupo SEM FIM), pontos da legenda do Instagram e release em rascunho `ep69-final`. Por quê: pedido do Klistro.
