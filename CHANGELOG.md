@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-27 · klistro (Claude) · EP70: áudios da voz real no repo (`n70*.mp3`) e render final. Por quê: pedido do Klistro.
 - 2026-12-27 · klistro (Claude) · EP70: voz real do ElevenLabs (58 s; vídeo 68 s; `audio/n70.tempos.txt`, original em `audio/n70_elevenlabs_original.mp3`), tomadas ajustadas aos tempos, roteiro aprovado.
 - 2026-12-27 · klistro (Claude) · EP70: cenários mais variados e takes com propósito (casa, milharal, bancada com composteiras, canteiros de tomate e repolho), gancho mantido. Por quê: ritmo e retenção.
 - 2026-12-27 · klistro (Claude) · gancho dos 3 s (EP70 em diante): 1ª frase até 8 palavras, título inteiro no quadro 0, problema de perto e algo mudando até 1,5 s (D25, C9, `GANCHO FRACO`, `GANCHO PARADO`); cena do EP70 refeita na T0 e falas de 71, 74, 75 e 76 trocadas. Por quê: Klistro achou o gancho muito fraco.
