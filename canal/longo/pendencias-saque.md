@@ -25,3 +25,13 @@ Falta para o final: estes itens, `colisoes`, revisor-retencao, voz real (só com
 - Nas 130 tomadas (contagem pelo código): 15 com o personagem no mesmo ponto `[10.5, 13.6]`, 30 parado ou só gesto, 24 sem personagem.
 - Nenhum portão do longo mede quadro vazio, lugar repetido ou ator parado (`retencao_longo.py` só mede tempo).
 - Proposta ao retomar: usar os lugares aprovados dos Shorts (`cenarios.js` e catálogo) no lugar das salas geradas; portão no `conferir.mjs` para os três casos; cada take com ação ou objeto da fala.
+
+## Diagnóstico de custo e qualidade (27/12)
+Medido na thread (26–27/12): US$ 19,49 estimados; leitura de cache 75,9 M, gravação 2,25 M, saída 0,31 M tokens (~63% / 24% / 13% do custo). Por etapa não foi medido.
+Plano aprovado pelo Klistro ("aplique as qualidades dos Shorts de realismo"), nesta ordem:
+1. Cenário: `movel.*` usa o modelo 3D com a arte do jogo (`movel3d` de `cena.js`, como nos Shorts) em vez de `movel()` de `longo/mundo.js`; libera essa parte da regra 18 do `CLAUDE.md`. Depois trocar as salas de `longo/interiores.js`.
+2. Animação e interação: levar `faz`, `encosta`, `maos`, `seq` de `tomada.js` para o kit longo.
+3. Câmera: planos com nome no kit, sem números soltos por tomada.
+4. Luz e sombra: sol pelas janelas e sombra nos interiores.
+5. Portão: ator parado, lugar e plano repetidos, quadro vazio.
+Conferir por fotos: `node longo/fotos.mjs longo-saque.html <pasta> 0 4 14`.
