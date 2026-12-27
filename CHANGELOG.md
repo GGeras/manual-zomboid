@@ -2,7 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
-- 2026-12-26 · klistro (Claude) · EP70 (horta de julho): roteiro novo no formato sem abertura (14 tomadas), decupagem, cenas (`ep70.js`, `ep70.cfg.js`), voz provisória e nome "Apocalipse" em `nomes-ptbr.md`; prévia e revisão automática aprovada com exceções declaradas em `ep70.ep.json`; `pipeline/tela.mjs` passa a honrar os "aceitos", como o cabeçalho prometia.
+- 2026-12-26 · klistro (Claude) · EP70 (horta de julho): roteiro novo no formato sem abertura (14 tomadas), decupagem, cenas (`ep70.js`, `ep70.cfg.js`), voz provisória e nome "Apocalipse" em `nomes-ptbr.md`; prévia e revisão automática aprovada com exceções declaradas em `ep70.ep.json`; `pipeline/tela.mjs` passa a honrar os "aceitos", como o cabeçalho prometia. Depois: achados dos 4 revisores de cena corrigidos e fim em loop (regra G6, main até o PR 433).
 - 2026-12-27 · klistro (Claude) · lugares: confirmado que cenário e objetos são fixos; luz, clima, câmera e personagens seguem o roteiro.
 - 2026-12-27 · klistro (Claude) · ponteiros antigos corrigidos: volume (passagem do EP33 virou histórico) e gerador de capas (está no repo).
 - 2026-12-27 · klistro (Claude) · divisão de serviços: renderiza quem tem GPU (antes: Jose sem GPU, Bruno render).
