@@ -8,7 +8,7 @@ Não há mais zips: código, assets e voz já estão aqui. Instalação e regras
 Os fatos (`pipeline/fatos.json`) são GERADOS a partir de `info-validada/` — nunca edite o json à mão.
 
 ## Fluxo de um episódio novo (NN)  — v3 (14/11/2026)
-1. **Roteiro**: procurar os fatos em `pipeline/fatos.json` (e a lista `nao_usar`); fato novo → conferir na PZwiki (anotar build B41/B42) e cadastrar. Escrever com tags de emoção. Jose gera a voz (2 versões) → `audio/nN.mp3`.
+1. **Roteiro**: procurar os fatos em `pipeline/fatos.json` (e a lista `nao_usar`); fato novo → conferir no código do jogo (`CLAUDE.md` 3) e cadastrar. Escrever com tags de emoção. Jose gera a voz (1 versão) → `audio/nN.mp3`.
 2. Frases em `audio/nsN.json` → `python3 pipeline/check_vo.py audio/nN.mp3 audio/nsN.json` (tempos `T`/`END` + avisos: tag lida em voz alta, alinhamento fraco, pausa longa). Se avisar alinhamento fraco, corrigir `T` pelas pausas (`silencedetect`).
 3. `python3 pipeline/novo_ep.py NN "Nome"` → `epNN.ep.json` + `epNN.html`. Preencher no manifesto: `fatos` (ids), `musica`, `sfx` (um som por ação, no frame do impacto), `post` (capa = v5, `canal/padrao-capas.md`), `roteiro`.
 4. Escrever `epNN.cfg.js` (HUD) e `epNN.js` (cenas). Reusar `sets.js` (casa em corte, rio, fogueira, chuva, coletor, itens) e a animação v3 (abaixo).
