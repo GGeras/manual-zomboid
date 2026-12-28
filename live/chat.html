@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Chat ao vivo</title>
+<style>
+body{margin:0;background:#16130f;color:#e8dcc4;font:15px/1.4 sans-serif;height:100vh;display:flex;flex-direction:column}
+#estado{padding:4px 10px;font-size:12px;border-bottom:1px solid #352c23}
+ul{margin:0;padding:0 10px;list-style:none;flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+li{padding:3px 0;overflow-wrap:anywhere;flex:none}small{color:#ffb020;margin-right:6px}b{margin-right:6px}
+</style></head><body>
+<div id="estado">conectando</div><ul id="lista"></ul>
+<script src="rede.js"></script>
+<script>
+// Janela de chat só para quem faz a live: chat.html#<ID da sessão do Social Stream Ninja>
+const ninja = new window.Ninja(location.hash.slice(1)), $ = i => document.getElementById(i);
+ninja.on('estado', () => { $('estado').textContent = ninja.pronto ? 'conectado: esperando mensagens' : ninja.erro || 'conectando'; });
+ninja.on('chat', m => { const li = document.createElement('li'); for (const [t, x] of [['small', m.plataforma], ['b', m.nome], ['span', m.texto]]) li.appendChild(document.createElement(t)).textContent = x; $('lista').append(li); while ($('lista').children.length > 40) $('lista').firstChild.remove(); });
+if (ninja.sessao) ninja.liga(); else $('estado').textContent = 'falta o ID da sessão no endereço';
+</script>
+</body></html>
