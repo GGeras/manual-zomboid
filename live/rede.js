@@ -66,6 +66,23 @@
     fala(plataforma, message) { return this.pede('SendMessage', { platform: plataforma, message, bot: true, internal: true }); }
   };
 
+  // Social Stream Ninja: chat de todas as redes num canal só (no app: "remote API control" e "Send chat messages to API server").
+  const sessaoNinja = window.sessaoNinja = t => { const s = String(t || '').trim(), m = s.match(/[?&]session=([\w-]+)/); return m ? m[1] : /^[\w-]+$/.test(s) ? s : ''; };
+  window.Ninja = class extends Ligacao {
+    constructor(sessao) { super(''); this.troca(sessao); }
+    troca(sessao) { this.sessao = sessaoNinja(sessao); this.url = `wss://io.socialstream.ninja/join/${this.sessao}/4`; this.pronto = false; this.erro = ''; if (this.ws) { this.ws.onclose = this.ws.onmessage = this.ws.onopen = null; this.ws.close(); this.ws = null; } }
+    liga() { if (!this.sessao) return; super.liga(); if (this.ws) this.ws.onopen = () => this.entrou(); }
+    async recebe(m) { const chat = window.traduzNinja(m); if (chat) this.emite('chat', chat); }
+  };
+  const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+  // a mensagem pode vir em HTML (emotes): vira texto puro, com o nome do emote no lugar da imagem
+  const puro = h => String(h).replace(/<img\b[^>]*?\balt="([^"]*)"[^>]*>/gi, ' $1 ').replace(/<[^>]*>/g, '').replace(/&(#x?[\da-f]+|\w+);/gi, (t, e) => e[0] !== '#' ? ENT[e] ?? t : String.fromCodePoint(Math.min(0x10ffff, parseInt(e.slice(e[1] === 'x' ? 2 : 1), e[1] === 'x' ? 16 : 10) || 32))).replace(/\s+/g, ' ').trim();
+  window.traduzNinja = m => {
+    if (!m || !m.chatname || !m.chatmessage || m.event || m.private) return null;
+    const texto = m.textonly ? String(m.chatmessage) : puro(m.chatmessage);
+    return texto ? { plataforma: String(m.type || '').toLowerCase(), nome: String(m.chatname), texto, bot: !!m.bot, mod: !!(m.moderator || m.admin) } : null;
+  };
+
   // Evento do Streamer.bot → { chat } ou { alerta }. Leitura tolerante: cada plataforma dá nomes diferentes aos campos.
   window.traduzEvento = ({ fonte, tipo, dados: d }) => {
     const m = d.message && typeof d.message === 'object' ? d.message : {}, u = d.user && typeof d.user === 'object' ? d.user : {};

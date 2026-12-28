@@ -4,7 +4,7 @@
   const $ = i => document.getElementById(i), SLOT = { realm: 'OBS_WEBSOCKET_DATA_REALM_GLOBAL', slotName: 'manual-zomboid' };
   const estado = { dia: 1, mortes: 0, objetivo: CFG.objetivo, fim: 0, humor: null, enquete: null, nomes: [], inicio: 0, marcas: [] };
   const historico = []; let cenaAtual = '', pronto = false;
-  const obs = new window.Obs(SEG.obs.url, SEG.obs.senha), bot = new window.Bot(SEG.streamerbot.url, SEG.streamerbot.senha);
+  const obs = new window.Obs(SEG.obs.url, SEG.obs.senha), bot = new window.Bot(SEG.streamerbot.url, SEG.streamerbot.senha), ninja = new window.Ninja(localStorage.getItem('mz-ninja'));
   const diz = (t, erro) => { const l = document.createElement('li'); l.textContent = `${new Date().toLocaleTimeString('pt-BR')} ${t}`; if (erro) l.className = 'erro'; $('log').prepend(l); while ($('log').children.length > 80) $('log').lastChild.remove(); };
   const emite = mz => { if (obs.pronto) obs.pede('BroadcastCustomEvent', { eventData: { mz } }).catch(e => diz(e.message, true)); };
   let guarda; function muda(n) { Object.assign(estado, n); desenha(); emite({ tipo: 'estado', estado }); clearTimeout(guarda); guarda = setTimeout(salva, 400); }
@@ -24,7 +24,7 @@
     $('dia').textContent = estado.dia; $('mortes').textContent = estado.mortes; if (document.activeElement !== $('objetivo')) $('objetivo').value = estado.objetivo;
     $('marcas').replaceChildren(...estado.marcas.slice(0, 30).map(m => { const l = document.createElement('li'); l.textContent = `${m.t} · ${m.quem}`; return l; }));
     [...$('cenas').children].forEach(b => b.classList.toggle('no', b.dataset.n === cenaAtual));
-    for (const [id, l, n] of [['lobs', obs, 'OBS'], ['lbot', bot, 'Streamer.bot (chat)']]) { $(id).classList.toggle('ok', l.pronto); $(id).lastChild.textContent = l.pronto ? n + ' conectado' : `${n}: ${l.erro || 'conectando'}`; }
+    for (const [id, l, n] of [['lobs', obs, 'OBS'], ['lbot', bot, 'Streamer.bot (alertas e bot)'], ['lninja', ninja, 'Social Stream Ninja (chat)']]) { $(id).classList.toggle('ok', l.pronto); $(id).lastChild.textContent = l.pronto ? n + ' conectado' : `${n}: ${l === ninja && !ninja.sessao ? 'não configurado' : l.erro || 'conectando'}`; }
   }
   const botao = (pai, t, fn, n) => { const b = document.createElement('button'); b.textContent = t; b.onclick = fn; if (n) b.dataset.n = n; $(pai).append(b); };
   window.CENAS.forEach(([k, n]) => botao('cenas', n, () => cena(k), n));
@@ -45,11 +45,16 @@
   bot.on('estado', desenha).on('evento', ev => {
     if (cru++ < 3) diz(`Recebido ${ev.fonte}.${ev.tipo}: ${JSON.stringify(ev.dados).slice(0, 300)}`);
     const r = window.traduzEvento(ev); if (!r) return; if (r.alerta) return alerta(r.alerta);
-    const m = { tipo: 'chat', ...r.chat }; plataforma = m.plataforma; historico.push(m); if (historico.length > 25) historico.shift(); emite(m); if (m.bot) return;   // fala do próprio bot aparece, mas não conta como gente
+    if (!ninja.pronto) conversa(r.chat);   // com o Ninja ligado o chat vem só dele, para não repetir
+  });
+  function conversa(chat) {
+    const m = { tipo: 'chat', ...chat }; if (['twitch', 'youtube'].includes(m.plataforma)) plataforma = m.plataforma; historico.push(m); if (historico.length > 25) historico.shift(); emite(m); if (m.bot) return;   // fala do próprio bot aparece, mas não conta como gente
     if (!estado.nomes.includes(m.nome)) muda({ nomes: [...estado.nomes, m.nome].slice(-300) });
     motor.chat(m);
-  });
+  }
+  ninja.on('estado', desenha).on('chat', conversa);
+  $('salvaninja').onclick = () => { const s = window.sessaoNinja($('ninja').value); if ($('ninja').value.trim() && !s) return diz('Cole o link da doca do Social Stream Ninja (ou o ID da sessão).', true); localStorage.setItem('mz-ninja', s); $('ninja').value = ''; ninja.troca(s); ninja.liga(); desenha(); diz(s ? 'Chat do Social Stream Ninja salvo.' : 'Social Stream Ninja desligado.'); };
   let trocou = 0;
   setInterval(() => { motor.tique(); if (CFG.trocaAoZerar && cenaAtual === nomeCena('embreve') && estado.fim && Date.now() > estado.fim && trocou !== estado.fim) { trocou = estado.fim; cena('jogo'); } }, 1000);
-  desenha(); obs.liga(); bot.liga();
+  desenha(); obs.liga(); bot.liga(); ninja.liga();
 }
