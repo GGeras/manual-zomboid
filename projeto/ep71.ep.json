@@ -117,6 +117,15 @@
   }
  },
  "aceitos": [
+ [4.9, 15.1, "OBJETO NO CAMINHO: pé do personagem dentro de crafted_05_7", "a mão precisa tocar a pele (cavalete) e a boca do barril: o pé fica junto da base; conferido nos quadros, não atravessa a peça"],
+ [4.9, 15.1, "PERSONAGEM ATRAVESSANDO MÓVEL: crafted_05_7", "a mão precisa tocar a pele (cavalete) e a boca do barril: o pé fica junto da base; conferido nos quadros, não atravessa a peça"],
+ [24.8, 38.1, "OBJETO NO CAMINHO: pé do personagem dentro de crafted_05_7", "a mão precisa tocar a pele (cavalete) e a boca do barril: o pé fica junto da base; conferido nos quadros, não atravessa a peça"],
+ [24.8, 38.1, "PERSONAGEM ATRAVESSANDO MÓVEL: crafted_05_7", "a mão precisa tocar a pele (cavalete) e a boca do barril: o pé fica junto da base; conferido nos quadros, não atravessa a peça"],
+ [42.7, 47.6, "OBJETO NO CAMINHO: pé do personagem dentro de crafted_05_7", "a mão precisa tocar a pele (cavalete) e a boca do barril: o pé fica junto da base; conferido nos quadros, não atravessa a peça"],
+ [42.7, 47.6, "PERSONAGEM ATRAVESSANDO MÓVEL: crafted_05_7", "a mão precisa tocar a pele (cavalete) e a boca do barril: o pé fica junto da base; conferido nos quadros, não atravessa a peça"],
+ [0, 5, "FORA DO TAMANHO: leatherstrips", "no tamanho do jogo as 6 e 12 tiras viram uma chapa no tampo; reduzidas para dar para contar"],
+ [19, 25, "FORA DO TAMANHO: leatherstrips", "no tamanho do jogo as 6 e 12 tiras viram uma chapa no tampo; reduzidas para dar para contar"],
+ [57.5, 67.5, "FORA DO TAMANHO: leatherstrips", "no tamanho do jogo as 6 e 12 tiras viram uma chapa no tampo; reduzidas para dar para contar"],
  [
   0,
   5,
