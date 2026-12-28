@@ -1,0 +1,120 @@
+{
+ "_ajuda": "EP71. Prévia: ferramentas/previa.bat 71",
+ "num": 71,
+ "nome": "Couro de bezerro 6 ou 12 tiras",
+ "vo": "audio/n71.mp3",
+ "vo_db": 1.5,
+ "musica": "where_is_everyone",
+ "musica_lufs": -33,
+ "sfx": [
+  [
+   "ambientoutsidedaybirds",
+   {
+    "f": 0,
+    "dt": 0
+   },
+   -32,
+   {
+    "ate": {
+     "c": 12,
+     "k": 1
+    },
+    "fin": 0.8,
+    "fout": 1
+   }
+  ]
+ ],
+ "pausas": [
+  0.55,
+  0.4,
+  0.4,
+  1.35,
+  0.6,
+  1.1,
+  0.8,
+  0.8,
+  0.5,
+  0.4,
+  1.0,
+  0.5,
+  0.1
+ ],
+ "fatos": [
+  "cou-bezerro",
+  "cou-tamanhos",
+  "cou-estacoes",
+  "cou-estacoes-fazer",
+  "cou-curtir-com-pelo",
+  "cou-mistura",
+  "cou-curtimento",
+  "cou-secar",
+  "cou-tiras",
+  "cou-muitas-pecas",
+  "cou-mochila",
+  "cou-pelo-antes",
+  "cou-bezerro-saco",
+  "cou-bezerro-chapeu",
+  "cou-jaqueta",
+  "cou-curtir-igual",
+  "cou-secar-chuva",
+  "mat-tiras-de-couro",
+  "cou-raspadeira",
+  "cou-raspadeira-fazer",
+  "cou-saco",
+  "cou-pecas-saco",
+  "cou-so-gancho",
+  "aba-gancho-quem",
+  "cou-luvas-calca"
+ ],
+ "roteiro": "[curioso] Essa pele de bezerro rende seis tiras. Ou doze. Depende de um passo.\n\n[calmo] Primeiro, o básico: tire a carne no Cavalete para Amaciar Couro. O pelo fica. No Barril de Tanino, curtir com mistura de cérebro faz couro. Até com pelo. Com pelo, o couro é pequeno. Seco no suporte, ele dá seis tiras.\n\n[sério] Só que, depois de curtido, o pelo não sai mais. Ficam seis tiras. Tire o pelo antes de curtir, e a mesma pele vira média. Couro médio rende doze tiras. E tem mais: gasta a mesma mistura de cérebro e seca no mesmo tempo.\n\nSegue o Manual: no próximo, a bolsa que não ajuda dentro da mochila.\n\n[confiante] Para tirar o pelo, leve uma raspadeira ao cavalete e escolha Remover Pelo. Mas tem um detalhe: couro médio pede outro suporte de secagem. Monte o médio. E o couro médio faz o Saco de Pele, com Costura um, a habilidade de costurar.\n\n[animado] Resumindo: tire o pelo antes de curtir. São doze tiras em vez de seis. Sua pele de bezerro vai dar seis tiras ou doze?",
+ "post": {
+  "titulo": "Couro de bezerro no Project Zomboid: 6 ou 12 tiras (B42)",
+  "sem_sufixo": true,
+  "pergunta": "Você curte o couro de bezerro com pelo ou sem pelo?",
+  "pontos": [
+   "Com pelo, a pele de bezerro dá couro pequeno: 6 tiras",
+   "Sem pelo, a mesma pele vira média: 12 tiras",
+   "Depois de curtido, o pelo não sai mais",
+   "Couro médio pede o suporte de secagem médio"
+  ],
+  "redes": {
+   "proximo": "a bolsa que não ajuda dentro da mochila",
+   "fixado": "Você curte o couro de bezerro com pelo ou sem pelo?",
+   "playlist": "Renda o dobro",
+   "relacionado": "o vídeo anterior da série (EP70, horta de julho)",
+   "instagram": {
+    "abre": "Project Zomboid: a pele de bezerro rende 6 tiras de couro. Ou 12, se você tirar o pelo.",
+    "envio": "Manda pra quem cria vaca na base.",
+    "hashtags": [
+     "jogosdefazenda",
+     "projectzomboidbuild42"
+    ]
+   },
+   "tiktok": {
+    "busca": "Project Zomboid: como tirar 12 tiras do couro de bezerro.",
+    "hashtags": [
+     "jogosdefazenda",
+     "projectzomboidbuild42"
+    ]
+   }
+  },
+  "youtube": {
+   "resumo": "Como tirar o dobro de Tiras de Couro da pele de bezerro no Project Zomboid: remova o pelo antes de curtir e ela vira couro médio. Veja o que muda no barril, no suporte e o que o couro médio faz.",
+   "tags": [
+    "couro project zomboid",
+    "couro de bezerro project zomboid",
+    "tiras de couro project zomboid",
+    "como curtir couro project zomboid",
+    "remover pelo project zomboid",
+    "saco de pele project zomboid",
+    "couro project zomboid build 42",
+    "projeto zomboid couro"
+   ],
+   "hashtags": [
+    "jogosdefazenda",
+    "projectzomboidbuild42"
+   ]
+  }
+ },
+ "aceitos": []
+}

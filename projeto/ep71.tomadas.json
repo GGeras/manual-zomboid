@@ -5,7 +5,7 @@
   {
    "T": 0,
    "titulo": "gancho · seis ou doze",
-   "fala": "Esta pele de bezerro rende seis tiras de couro. Ou doze. Depende de um passo.",
+   "fala": "Essa pele de bezerro rende seis tiras. Ou doze. Depende de um passo.",
    "lugar": "cenario.patioAbate:mesa do suporte@-3.1,7.5",
    "hora": [
     9.0,
@@ -58,9 +58,8 @@
      "estado": "pasta"
     },
     {
-     "id": "animal.hen",
-     "onde": "chão@-5.2,8.4",
-     "estado": "cisca"
+     "id": "movel.crafted_05_74",
+     "onde": "-3, 8.8 (cenário do pátio, ao fundo)"
     }
    ],
    "modais": [
@@ -135,7 +134,7 @@
    "reacoes": [
     {
      "tipo": "suspiro",
-     "palavra": "passo"
+     "palavra": "Depende"
     }
    ],
    "_bloco": [
@@ -213,9 +212,8 @@
      "onde": "mesa@-4.1,2.3"
     },
     {
-     "id": "animal.hen",
-     "onde": "chão@-5.2,4.4",
-     "estado": "cisca"
+     "id": "movel.crafted_05_73",
+     "onde": "-3, 6.2 (cenário do pátio, ao fundo)"
     }
    ],
    "modais": [
@@ -364,6 +362,10 @@
      "id": "animal.hen",
      "onde": "chão@-5.2,5.6",
      "estado": "cisca"
+    },
+    {
+     "id": "movel.crafted_05_74",
+     "onde": "-3, 8.8 (cenário do pátio, ao fundo)"
     }
    ],
    "modais": [
@@ -525,9 +527,12 @@
      "onde": "tampo@-4.1,5.3"
     },
     {
-     "id": "animal.hen",
-     "onde": "chão@-5.2,5.8",
-     "estado": "cisca"
+     "id": "movel.crafted_05_73",
+     "onde": "-3, 6.2 (cenário do pátio, ao fundo)"
+    },
+    {
+     "id": "movel.crafted_05_74",
+     "onde": "-3, 8.8 (cenário do pátio, ao fundo)"
     }
    ],
    "modais": [
@@ -558,7 +563,7 @@
      "causa": "a tesoura cortando o couro"
     }
    ],
-   "entra_de": "passagem: o couro secou",
+   "entra_de": "passagem (corte): o couro secou",
    "fato": {
     "ids": [
      "cou-tiras"
@@ -683,9 +688,8 @@
      "onde": "tampo@-4.1,7.5, as 6 tiras cortadas na T3, ao lado da outra pele"
     },
     {
-     "id": "animal.hen",
-     "onde": "chão@-5.2,9.6",
-     "estado": "cisca"
+     "id": "movel.crafted_05_73",
+     "onde": "-3, 6.2 (cenário do pátio, ao fundo)"
     }
    ],
    "modais": [
@@ -854,6 +858,10 @@
      "id": "animal.hen",
      "onde": "chão@-5.2,4.4",
      "estado": "cisca"
+    },
+    {
+     "id": "movel.crafted_05_73",
+     "onde": "-3, 6.2 (cenário do pátio, ao fundo)"
     }
    ],
    "modais": [
@@ -1024,6 +1032,10 @@
      "id": "animal.hen",
      "onde": "chão@-5.2,6.8",
      "estado": "cisca"
+    },
+    {
+     "id": "movel.crafted_05_74",
+     "onde": "-3, 8.8 (cenário do pátio, ao fundo)"
     }
    ],
    "modais": [
@@ -1032,12 +1044,6 @@
      "numeros": [],
      "nivel": "B",
      "texto": "MESMA MISTURA"
-    },
-    {
-     "palavra": "tempo",
-     "numeros": [],
-     "nivel": "B",
-     "texto": "MESMO TEMPO"
     }
    ],
    "sem_modal": "",
@@ -1092,11 +1098,6 @@
       "onde": "cena",
       "ve": "o barril e a tigela de mistura",
       "id": "movel.crafted_05_73"
-     },
-     {
-      "palavra": "tempo",
-      "onde": "modal",
-      "ve": "MESMO TEMPO"
      }
     ]
    },
@@ -1178,6 +1179,10 @@
      "id": "animal.hen",
      "onde": "chão@-5.2,3.2",
      "estado": "cisca"
+    },
+    {
+     "id": "movel.crafted_05_73",
+     "onde": "-3, 6.2 (cenário do pátio, ao fundo)"
     }
    ],
    "modais": [
@@ -1322,9 +1327,8 @@
      "onde": "tampo@-4.1,2.3"
     },
     {
-     "id": "animal.hen",
-     "onde": "chão@-5.2,4.4",
-     "estado": "cisca"
+     "id": "movel.crafted_05_73",
+     "onde": "-3, 6.2 (cenário do pátio, ao fundo)"
     }
    ],
    "modais": [
@@ -1436,7 +1440,7 @@
    "luz": "10 h 01 → 10 h 05; exterior, verão; sol da manhã de lado, sombra média; sem fonte acesa",
    "acoes": [
     {
-     "acao": "Build",
+     "acao": "BuildKneeling",
      "de": 0,
      "alvo": "suporte@-3,8.8"
     }
@@ -1480,6 +1484,10 @@
      "id": "animal.hen",
      "onde": "chão@-5.2,9.8",
      "estado": "cisca"
+    },
+    {
+     "id": "movel.crafted_05_73",
+     "onde": "-3, 6.2 (cenário do pátio, ao fundo)"
     }
    ],
    "modais": [
@@ -1637,9 +1645,8 @@
      "onde": "tampo@-4.1,2.6"
     },
     {
-     "id": "animal.hen",
-     "onde": "chão@-5.2,3.2",
-     "estado": "cisca"
+     "id": "movel.crafted_05_73",
+     "onde": "-3, 6.2 (cenário do pátio, ao fundo)"
     }
    ],
    "modais": [
@@ -1670,7 +1677,7 @@
      "causa": "a agulha no couro"
     }
    ],
-   "entra_de": "passagem: o couro médio secou",
+   "entra_de": "passagem (corte): o couro médio secou",
    "fato": {
     "ids": [
      "cou-saco"
@@ -1801,9 +1808,12 @@
      "onde": "mão direita"
     },
     {
-     "id": "animal.hen",
-     "onde": "chão@-5.2,5.8",
-     "estado": "cisca"
+     "id": "movel.crafted_05_73",
+     "onde": "-3, 6.2 (cenário do pátio, ao fundo)"
+    },
+    {
+     "id": "movel.crafted_05_74",
+     "onde": "-3, 8.8 (cenário do pátio, ao fundo)"
     }
    ],
    "modais": [
@@ -1963,14 +1973,13 @@
      "estado": "pasta"
     },
     {
-     "id": "animal.hen",
-     "onde": "chão@-5.2,8.4",
-     "estado": "cisca"
-    },
-    {
      "id": "objeto.leather_black_small",
      "onde": "mão direita",
      "estado": "com pelo"
+    },
+    {
+     "id": "movel.crafted_05_74",
+     "onde": "-3, 8.8 (cenário do pátio, ao fundo)"
     }
    ],
    "modais": [],

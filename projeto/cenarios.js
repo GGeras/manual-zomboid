@@ -1545,7 +1545,7 @@ export function oficinaMetal(x0, z0, o = {}) {
 // 3 mesas furniture_tables_high_01_12 com as ferramentas do jogo em cima (malhas do jogo, regra 14). O EP39 continua com a cópia dele (aprovado).
 // Use: const FZ = fazenda(-10, 75), PA = patioAbate(FZ). Devolve { C, W, JS, ST, JM, IM, MESAS, HOOK, assenta, pendura, ESC_VACA }.
 const _pv = new THREE.Vector3(), _pb = new THREE.Box3(), _ps = new THREE.Vector3();
-export function patioAbate(FZ, o = {}) {   // o.estrado = false: chão de terra batida, sem o piso de madeira (EP55)
+export function patioAbate(FZ, o = {}) {   // o.estrado = false: chão de terra batida, sem o piso de madeira (EP55); o.mesasVazias: o episódio põe os itens; o.m3d: mesas em 3D, portão A9 (EP71)
   const C = FZ.C, W = (i, j) => C.at(i, j);
   { const A = W(-6.6, -.6), B = W(-.4, 11.2), x0 = Math.min(A.x, B.x), x1 = Math.max(A.x, B.x), z0 = Math.min(A.z, B.z), z1 = Math.max(A.z, B.z);   // pátio limpo: sem capim, flor e arbusto na faixa
     C.G.traverse(o => { if (o === C.G || !(o.isMesh || o.isSprite)) return; _pb.setFromObject(o); if (_pb.isEmpty()) return; if (/^(fencing|fixtures_doors_fences)/.test((o.userData && o.userData.tile) || '')) return;
@@ -1556,7 +1556,7 @@ export function patioAbate(FZ, o = {}) {   // o.estrado = false: chão de terra 
   const JS = { gancho: 1.0, cavalete: 3.6, balde: 6.2, suporte: 8.8 }, JM = [2.3, 4.9, 7.5], IM = -4.1;
   const ST = { gancho: W(-3, JS.gancho), cavalete: W(-3, JS.cavalete), balde: W(-3, JS.balde), suporte: W(-3, JS.suporte) };
   C.obj('crafted_05_76', -3, JS.cavalete, { w: .6, d: .6 }); C.obj('crafted_05_73', -3, JS.balde, { w: .5, d: .5 }); C.obj('crafted_05_74', -3, JS.suporte, { w: .9, d: .9 });
-  const MESAS = JM.map(j => C.obj('furniture_tables_high_01_12', IM, j, { w: .8, d: .8 }));
+  const MESAS = JM.map(j => C.obj('furniture_tables_high_01_12', IM, j, { w: .8, d: .8, m3d: o.m3d }));
   const ESC_MESA = { bowlground: .55, bowlbraintan: .55, animalbrain: 1, cuttingboard_wood_ground: .7, cow_skull: .7, bones_ground: .7, rolledhide_large: .6, twine: .5 };
   const TOPO = me => me.userData.h * .95, DEITA = { bowlground: -Math.PI / 2, bowlbraintan: -Math.PI / 2 };
   const NA_MESA = [
@@ -1566,7 +1566,7 @@ export function patioAbate(FZ, o = {}) {   // o.estrado = false: chão de terra 
   window.__TILES = window.__TILES || [];
   window.__TILES.push((async () => { try { const IDX = (await import('./assets/pz/itens/_index.js')).default, cats = [...new Set(NA_MESA.map(([, n]) => IDX[n] && IDX[n].cat).filter(Boolean))];
     for (const c of cats) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
-    NA_MESA.forEach(([m, n, di, dj, ry]) => { if (!PZ.hasMesh(n)) return; const it = PZ.itemModel(n, (PZ.MODELS.mesh[n] || {}).tex || n, window.__JOGO ? PZ.ESCALA_JOGO : 1.94 * (ESC_MESA[n] || 1)), g = new THREE.Group(); it.rotation.x = DEITA[n] || 0; g.add(it); g.rotation.y = ry; g.updateMatrixWorld(true);
+    NA_MESA.forEach(([m, n, di, dj, ry]) => { if (o.mesasVazias || !PZ.hasMesh(n)) return; const it = PZ.itemModel(n, (PZ.MODELS.mesh[n] || {}).tex || n, window.__JOGO ? PZ.ESCALA_JOGO : 1.94 * (ESC_MESA[n] || 1)), g = new THREE.Group(); it.rotation.x = DEITA[n] || 0; g.add(it); g.rotation.y = ry; g.updateMatrixWorld(true);
       const bb = new THREE.Box3().setFromObject(it); it.position.y -= bb.min.y; g.position.set(IM + .01 + di * .4, TOPO(MESAS[m]), JM[m] + .05 + dj * .4); C.G.add(g); });
   } catch (e) { console.warn('patioAbate mesas:', e); } })());
   // animal do jogo com a pose final do clipe (quadro 1 dos clipes de 2 quadros: *_dead, *_onhook) ASSENTADO: o ponto mais baixo da malha fica em yMin

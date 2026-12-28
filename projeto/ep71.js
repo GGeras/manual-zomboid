@@ -1,0 +1,142 @@
+// EP 71 — Couro de bezerro: 6 ou 12 tiras — cenas 3D. Roteiro: roteiros/ep71-couro-bezerro.md; decupagem: ep71.tomadas.json (13 tomadas).
+// Lugar: o pátio do couro da fazenda (patioAbate): gancho, cavalete, barril e suporte numa fila (i = -3) e três mesas atrás (i = -4,1). Manhã de verão.
+// Ele fica atrás da estação (lado oeste) e olha para +x, de três quartos para a câmera; o que está na mão e a estação aparecem sem ele tapar.
+import { THREE, PZ, S, scene, U } from './engine.js';
+import { fazenda, patioAbate, PISO, camOn, sombras, umaLuz } from './cenarios.js';
+import { rodar, prepara, seq, maos, mostra as palma, hora, luz, som, cenario, sm, poe, bichoDoJogo, tamanho, TAM_K, PLANO } from './tomada.js';
+const { lerp, clamp } = U;
+const DEC = (await fetch('./ep71.tomadas.json', { cache: 'no-store' }).then(r => r.json())).tomadas;
+
+[...scene.children].forEach(c => { if (!c.isLight) c.visible = false; });
+prepara('s_idle', 's_walk', 's_holding', 's_making', 's_tanbucket', 's_hammer_kneel', 's_sewing', 's_emoteundecided', 's_emoteno', 's_emoteyes', 's_thumbsup');
+
+const FZ = fazenda(-10, 75), PA = patioAbate(FZ, { mesasVazias: true, m3d: true }), { C, W, JS, JM, IM, MESAS, HOOK } = PA;
+HOOK.visible = false;   // o gancho de abate não entra neste episódio
+const P = (i, j, y = 0) => { const p = W(i, j); return new THREE.Vector3(p.x, y, p.z); };
+C.G.updateMatrixWorld(true);
+// o gado do fundo entrava cortado pela borda do quadro
+C.G.children.filter(o => { let a = false; o.traverse(m => { if (m.isSkinnedMesh) a = true; }); return a; }).forEach(o => { o.visible = false; });
+// borda terra × grama quebrada e mourão nas pontas soltas da cerca
+[[-4, -1], [-7, 6], [1, 5], [4, 7]].forEach(([i, j]) => C.chao(PISO.terra, i, j, i, j, { y: .031, seed: 5 }));
+[[2, 6], [2, 8], [-11, 0]].forEach(([i, j]) => C.mourao('fencing_01_19', i, j));
+// suportes: o pequeno (crafted_05_74) já vem no pátio; o médio (108 + 109) entra no lugar dele na T9
+const SUP_P = C.G.children.filter(o => o.userData.tile === 'crafted_05_74');
+const SUP_M = C.junto([['crafted_05_108', 0, 0], ['crafted_05_109', 1, 0]], -4, JS.suporte);   // um ladrilho para trás: não passa na frente dele
+const RAIO = new THREE.Raycaster();
+const topo = (i, j, max = 1.5) => { RAIO.set(P(i, j, max), new THREE.Vector3(0, -1, 0)); const h = RAIO.intersectObject(C.G, true).find(o => o.object.visible && o.object.isMesh); return h ? Math.max(0, h.point.y) : 0; };
+const MESA_Y = topo(IM, JM[1]);
+
+// ---------- itens (malhas do jogo) ----------
+const NOMES = ['leather_black_small', 'leather_crude_medium', 'leather_crudetainted_medium', 'leatherstrips', 'fleshingtool', 'fleshing_tool_bone', 'crudeleatherbag_ground', 'roupa_bag_hidesack_rhand', 'bowlbraintan', 'needle', 'twine', 'awl_leather', 'scissors', 'huntingknife', 'hammer'];
+const IDX = (await import('./assets/pz/itens/_index.js')).default;
+for (const c of new Set(NOMES.map(n => IDX[n]?.cat).filter(Boolean))) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
+const ITENS = {};
+const poeItem = (uid, malha, i, j, o = {}) => { if (!PZ.hasMesh(malha)) { console.warn('EP71 sem malha', malha); return; }
+  const m = PZ.itemModel(malha, (PZ.MODELS.mesh[malha] || {}).tex || malha), g = new THREE.Group(), t = new THREE.Box3().setFromObject(m, true).getSize(new THREE.Vector3());
+  // o saco vestido não tem medida de chão no jogo: tamanho da mochila de couro ao lado
+  const alvo = (tamanho(malha) && tamanho(malha) * TAM_K) || (malha === 'roupa_bag_hidesack_rhand' ? .3 : 0); if (alvo) m.scale.multiplyScalar(alvo / Math.max(t.x, t.y, t.z));
+  g.add(m); g.rotation.y = (o.giro || 0) * Math.PI / 180; scene.add(g); g.position.copy(P(i, j)); g.updateMatrixWorld(true);
+  g.position.y += (o.y ?? MESA_Y) - new THREE.Box3().setFromObject(g, true).min.y; g.userData.uid = uid; g.userData.item = malha; umaLuz(g); sombras(g); g.visible = false; ITENS[uid] = g; return g; };
+// tiras soltas contáveis, deitadas no comprimento da mesa: maço de 6; 12 = dois maços um sobre o outro (mais alto e mais cheio)
+const tiras = (uid, n, i, j, g = 0) => { for (let k = 0; k < n; k++) { const l = Math.floor(k / 6); poeItem(uid + k, 'leatherstrips', i + ((k % 6) - 2.5) * .068 + l * .034, j, { y: MESA_Y + l * .008, giro: g }).userData.dentro = true; } };
+const T = (uid, n) => Array.from({ length: n }, (_, k) => uid + k);
+tiras('g6', 6, IM, 7.24, 14); tiras('g12', 12, IM, 7.76, -8); tiras('t6', 6, IM, 5.14); tiras('m6', 6, IM, 4.64, 14); tiras('m12', 12, IM, 5.16, -8); tiras('p12', 12, IM, 2.3);
+poeItem('tigela', 'bowlbraintan', IM, 4.9);
+poeItem('seco', 'leather_black_small', IM, 4.9); poeItem('faca', 'huntingknife', IM, 4.55);
+poeItem('mochila', 'crudeleatherbag_ground', IM, 2.05); poeItem('saco', 'roupa_bag_hidesack_rhand', IM, 2.6); poeItem('sacoNovo', 'roupa_bag_hidesack_rhand', IM, 2.3);
+poeItem('medioMesa', 'leather_crudetainted_medium', IM, 2.3); poeItem('barbante', 'twine', IM, 1.9); poeItem('furador', 'awl_leather', IM, 2.75); poeItem('rasp2', 'fleshingtool', IM, 2.6);
+const noTopo = (uid, malha, i, j) => poeItem(uid, malha, i, j, { y: topo(i, j) });
+noTopo('cavPelo', 'leather_black_small', -3, JS.cavalete); noTopo('cavLisa', 'leather_crude_medium', -3, JS.cavalete);
+noTopo('supPelo', 'leather_black_small', -3, JS.suporte); ITENS.supPelo.userData.semApoio = true;   // amarrada no quadro do suporte poeItem('encostado', 'leather_crudetainted_medium', -2.55, JS.suporte - .7, { y: 0 }); poeItem('barbanteChao', 'twine', -2.5, JS.suporte + .65, { y: 0 });
+const mostra = (...l) => { const V = new Set(l.flat()); for (const [k, g] of Object.entries(ITENS)) g.visible = V.has(k); };
+
+// ---------- bichos ----------
+const bicho = (m, raca) => { const g = bichoDoJogo(m, raca); umaLuz(g); return g; };
+const GAL = bicho('A_hen'), OVE = bicho('A_sheep');
+const ry = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
+const cisca = (i, j, olha, lf) => poe(GAL, P(i, j), ry(P(i, j), olha), 'hen' + (Math.floor(lf / 75) % 2 ? '_idle' : '_eat'), lf * .7);
+
+umaLuz(C.G); sombras(C.G); sombras(S.g); umaLuz(S.g); cenario(C.G); luz({ estacao: 'verão', sol: .72, solForte: true, ganho: .95 });
+
+// quatro tamanhos de plano (> 25% entre eles); o mais fechado fica acima do limite do desenho do chão
+const { fechado: FE } = PLANO, PERTO = FE * 1.12, MEIO = FE * 1.56, ABERTO = FE * 2.1;
+// alvo da câmera: mesas olhadas por trás (i = -4,9) e estações pela frente (i = -2,8): as duas fileiras nunca dão o mesmo plano
+const VM = j => P(-5.4, j), VE = j => P(-3.3, j);
+const zoom = (lf, len, a, b) => a * Math.pow(b / a, sm(lf / len));
+const meio = (a, b, k = .5) => a.clone().lerp(b, k);
+const camera = (c, p, h, sy = .46) => { camOn(c, p.x, p.z, h, sy); S.g.updateMatrixWorld(true); S.g.traverse(o => { if (o.isSkinnedMesh) o.skeleton.update(); }); };
+const LESTE = Math.PI / 2, FRENTE = Math.PI / 4;
+// ele atrás da mesa (j) e atrás da estação (j)
+const AM = j => P(IM - .62, j), AE = j => P(-3.66, j), M = j => P(IM, j), E = j => P(-3, j);
+const horas = k => hora(...DEC[k].hora);
+const para = (s, a, b) => s.map(([t, n, o]) => [t, n, { loop: true, mis: 14, ...o }]);
+const toca = (id, q, causa, motivo, db = -16) => som(id, { q, causa, motivo, db });
+
+const TOMADAS = [
+  // T0 gancho: a pele erguida ao lado do rosto, 6 e 12 tiras na mesa; a câmera fecha
+  (lf, f, len, c) => { const p = AM(7.55); mostra(T('g6', 6), T('g12', 12));
+    seq(lf, f, p, FRENTE + .2, [[0, 's_emoteundecided', { vel: .7 }], [len - 50, 's_idle', { loop: true, mis: 16 }]]);
+    maos({ R: 'leather_black_small' }); palma({ mao: 'R', alt: .2 });
+    poe(OVE, P(-7.4, 9.5), ry(P(-7.4, 9.5), p), 'sheep_eat', lf * .6);
+    camera(c, VM(7.55), zoom(lf, len, PERTO * 1.02, PERTO * .99), .47); },
+  // T1: raspa a carne no cavalete
+  (lf, f, len, c) => { const p = AE(JS.cavalete); mostra('cavPelo');
+    seq(lf, f, p, LESTE, [[0, 's_making', { loop: true }]]); maos({ R: 'fleshingtool' });
+    toca('scrapingWood', 20, 'S', 'a raspadeira passa na pele');
+    camera(c, VE(JS.cavalete), zoom(lf, len, MEIO * 1.01, MEIO * .99)); },
+  // T2: a pele com pelo entra no barril
+  (lf, f, len, c) => { const p = AE(JS.balde); mostra('tigela');
+    seq(lf, f, p, LESTE, [[0, 's_tanbucket', { loop: true }]]); maos({ R: 'leather_black_small' }); cisca(-5.2, 5.6, p, lf);
+    camera(c, VE(JS.balde), zoom(lf, len, MEIO * 1.01, MEIO * .99), .5); },
+  // T3: corta o couro seco em tiras
+  (lf, f, len, c) => { const p = AM(4.9), q = Math.round(len * .6); mostra('seco', 'faca', lf >= q ? T('t6', 6) : []);
+    seq(lf, f, p, LESTE - .25, [[0, 's_making', { loop: true }]]); maos({ R: 'scissors' });
+    camera(c, VM(4.9), zoom(lf, len, PERTO * 1.02, PERTO * .99), .48); },
+  // T4: a outra pele, curtida com pelo, no suporte; ele nega
+  (lf, f, len, c) => { const p = AE(JS.suporte); mostra('supPelo', T('g6', 6));
+    seq(lf, f, p, FRENTE, [[0, 's_idle', { loop: true }], [14, 's_emoteno', { vel: 1 }], [len - 40, 's_idle', { loop: true, mis: 16 }]]);
+    maos({ R: 'fleshingtool' });
+    camera(c, VE(JS.suporte), zoom(lf, len, MEIO * 1.01, MEIO * .99)); },
+  // T5: a virada: raspa o pelo, a pele muda e as tiras vão a 12
+  (lf, f, len, c) => { const p = AE(JS.cavalete), v = Math.round(len * .42); mostra(lf < v ? 'cavPelo' : 'cavLisa', lf >= Math.round(len * .66) ? T('p12', 12) : []);
+    seq(lf, f, p, LESTE - .2, [[0, 's_making', { loop: true }], [len - 84, 's_emoteyes', { mis: 16 }]]);
+    maos({ R: 'fleshingtool' }); cisca(-5.2, 4.4, p, lf); toca('scrapingWood', 16, 'S', 'a raspadeira tira o pelo');
+    camera(c, VE(JS.cavalete), zoom(lf, len, PERTO * 1.02, PERTO * .99)); },
+  // T6: a pele média no barril: mesma mistura
+  (lf, f, len, c) => { const p = AE(JS.balde); mostra('tigela');
+    seq(lf, f, p, LESTE, [[0, 's_tanbucket', { loop: true }]]); maos({ R: 'leather_crude_medium' }); cisca(-5.2, 6.8, p, lf);
+    camera(c, VE(JS.balde), zoom(lf, len, ABERTO * .99, ABERTO * 1.01), .5); },
+  // T7: convite, com a mochila e a bolsa na mesa
+  (lf, f, len, c) => { const p = AM(2.3); mostra('mochila', 'saco');
+    seq(lf, f, p, FRENTE + .15, [[0, 's_idle', { loop: true }], [10, 's_thumbsup', {}], [len - 40, 's_idle', { loop: true, mis: 16 }]]);
+    maos({}); cisca(-5.2, 3.2, p, lf);
+    camera(c, VM(2.3), zoom(lf, len, MEIO * 1.01, MEIO * .99)); },
+  // T8: o passo: raspadeira de osso no cavalete
+  (lf, f, len, c) => { const p = AE(JS.cavalete); mostra('cavPelo', 'rasp2');
+    seq(lf, f, p, LESTE, [[0, 's_making', { loop: true }]]); maos({ R: 'fleshing_tool_bone' });
+    toca('scrapingWood', 18, 'S', 'a raspadeira na pele');
+    camera(c, VE(JS.cavalete), zoom(lf, len, MEIO * 1.01, MEIO * .99)); },
+  // T9: monta o suporte médio
+  (lf, f, len, c) => { const p = P(-2.55, JS.suporte - .75), q = Math.round(len * .7); mostra('encostado', 'barbanteChao');
+    SUP_P.forEach(o => { o.visible = false; }); SUP_M.visible = lf >= q;
+    seq(lf, f, p, -.2, [[0, 's_hammer_kneel', { loop: true }]]); maos({ R: 'hammer' });
+    toca('PZ_Hammer', 20, 'S', 'o martelo monta o suporte');
+    camera(c, VE(JS.suporte), zoom(lf, len, ABERTO * 1.01, ABERTO * .99)); },
+  // T10: o couro médio vira o Saco de Pele
+  (lf, f, len, c) => { const p = P(IM - .8, 2.12), q = Math.round(len * .5); mostra(lf < q ? 'medioMesa' : 'sacoNovo', 'barbante', 'furador');
+    seq(lf, f, p, LESTE - .25, [[0, 's_sewing', { loop: true }]]); maos({ R: 'needle' });
+    camera(c, P(-5.0, 2.3), zoom(lf, len, PERTO * 1.02, PERTO * .99), .48); },
+  // T11: resumo: 6 de um lado, 12 do outro
+  (lf, f, len, c) => { const p = AM(4.9); mostra(T('m6', 6), T('m12', 12));
+    seq(lf, f, p, FRENTE + .2, [[0, 's_idle', { loop: true }], [Math.round(len * .5), 's_emoteyes', {}], [len - 30, 's_idle', { loop: true, mis: 14 }]]);
+    maos({ R: 'fleshingtool' });
+    camera(c, VM(4.9), zoom(lf, len, PERTO * 1.02, PERTO * .99)); },
+  // T12: a pergunta, com a pele de novo na mão e o enquadramento do quadro 0 (o vídeo recomeça sem emenda)
+  (lf, f, len, c) => { const p = AM(7.55); mostra(T('g6', 6), T('g12', 12));
+    seq(lf, f, p, FRENTE + .2, [[0, 's_idle', { loop: true }], [10, 's_emoteundecided', { vel: .7 }], [len - 34, 's_idle', { loop: true, mis: 16 }]]);
+    maos({ R: 'leather_black_small' }); palma({ mao: 'R', alt: .2 }); poe(OVE, P(-7.4, 9.5), ry(P(-7.4, 9.5), p), 'sheep_eat', lf * .6);
+    camera(c, VM(7.55), zoom(lf, len, PERTO * .99, PERTO * 1.02), .47); },
+];
+rodar(TOMADAS.map((fn, k) => (lf, f, len, c) => { horas(k); fn(lf, f, len, c); }), {
+  antes: () => { C.show(); mostra([]); GAL.visible = OVE.visible = false; SUP_M.visible = false; SUP_P.forEach(o => { o.visible = true; }); } });
+window.__E71 = { THREE, S, scene, PZ, C, P, ITENS, topo };
