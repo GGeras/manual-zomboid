@@ -122,6 +122,13 @@ ul{list-style:none}
 .com-video .moldura::before{content:"";position:absolute;inset:0;z-index:1;background:rgba(5,6,10,.45)}
 .morte>:not(.meu){position:relative;z-index:1}.morte .meu{filter:brightness(.62)}
 .meu.verticalespera{transform:scale(1.18);transform-origin:50% 0}
+/* contagem compacta: os dois personagens do vídeo ficam à vista */
+.c-embreve.com-video .veu{background:linear-gradient(transparent 70%,rgba(6,8,16,.45))}
+.c-embreve.com-video .titulo{left:auto;right:28px;top:400px;width:310px;padding:18px 22px;gap:6px}
+.c-embreve.com-video .titulo .sobre{font-size:24px}.c-embreve.com-video .titulo .linha,.c-embreve.com-video .titulo .chamada{font-size:23px}
+.c-embreve.com-video .relogio{font-size:100px}.c-embreve.com-video .relogio.texto{font-size:64px}
+.c-verticalespera.com-video .titulo{left:40px;top:286px;width:640px;padding:20px 28px;gap:6px}
+.c-verticalespera.com-video .relogio{font-size:136px}.c-verticalespera.com-video .relogio.texto{font-size:96px}
 .com-video .fogo{display:none}
 
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
