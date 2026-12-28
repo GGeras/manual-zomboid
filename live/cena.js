@@ -33,11 +33,11 @@
   if (geo.jogo && vert) caixa(el('borda-jogo'), geo.jogo);
   if (geo.cam) { const c = el('cam'); caixa(c, geo.cam); barra(c, 'Sobrevivente'); }
   // vídeo do canal em fundos/<cena>.mp4 (ou .webm) fica no lugar do fundo de fábrica; sem arquivo, nada muda
-  function meuFundo(pai, fogo) {
-    const v = el('meu', pai, null, 'video'); v.muted = v.autoplay = v.loop = v.playsInline = true;
-    for (const ext of ['mp4', 'webm']) el('', v, null, 'source').src = `fundos/${cena}.${ext}`;
+  function meuFundo(pai, fogo, nome = cena) {
+    const v = el('meu', pai, null, 'video'); v.classList.add(nome); v.muted = v.autoplay = v.loop = v.playsInline = true;
+    for (const ext of ['mp4', 'webm']) el('', v, null, 'source').src = `fundos/${nome}.${ext}`;
     v.lastChild.onerror = () => v.remove();
-    v.onplaying = () => { if (fogo) fogo.hidden = true; };
+    v.onplaying = () => { palco.classList.add('com-video'); if (fogo) fogo.hidden = true; };
   }
   function barra(pai, t) { const b = el('barra', pai); el('', b, t, 'b'); return b; }
   function painel(cls, titulo) { const p = el('j ' + cls); barra(p, titulo); return el('corpo', p); }
@@ -112,7 +112,7 @@
   function proximo() { const a = alertas.shift(); if (!a) { ocupado = false; return; } ocupado = true; const q = E.alerta; q.replaceChildren(); img(J + (ICONE[a.categoria] || ICONE.inscrito), '', q); const t = el('t', q); el('', t, a.nome, 'b'); el('', t, a.frase, 'span'); if (a.texto) el('', t, a.texto.slice(0, 90), 'em');
     q.hidden = false; reinicia(q); som(a.categoria === 'raid' ? 'Jogo B42/zombie_vocal_B_aggro_V2_01.ogg' : 'Jogo B42/object_barricade_plank_place_begin_01.ogg'); setTimeout(() => { q.hidden = true; setTimeout(proximo, 400); }, 6000); }
   let fimMorte;
-  function morte(m) { const q = E.morte; q.replaceChildren(); img(J + 'moodles/Mood_Dead.png', '', q); el('grande', q, 'Morte nº ' + m.n); el('sobre', q, m.dia === 1 ? 'Durou 1 dia. Erro anotado no manual.' : `Durou ${m.dia} dias. Erro anotado no manual.`); q.hidden = false; reinicia(q); som('Zumbis/zombiebite.wav'); clearTimeout(fimMorte); fimMorte = setTimeout(() => { q.hidden = true; }, 5500); }
+  function morte(m) { const q = E.morte; q.replaceChildren(); meuFundo(q, null, vert ? 'morte-vertical' : 'morte'); img(J + 'moodles/Mood_Dead.png', '', q); el('grande', q, 'Morte nº ' + m.n); el('sobre', q, m.dia === 1 ? 'Durou 1 dia. Erro anotado no manual.' : `Durou ${m.dia} dias. Erro anotado no manual.`); q.hidden = false; reinicia(q); som('Zumbis/zombiebite.wav'); clearTimeout(fimMorte); fimMorte = setTimeout(() => { q.hidden = true; }, 5500); }
   const reinicia = e => { e.classList.remove('entra'); void e.offsetWidth; e.classList.add('entra'); };
   let nd = Math.floor(Math.random() * CFG.dicas.length);
   const trocaDica = () => { if (E.dica) { nd = (nd + 1) % CFG.dicas.length; E.dica.textContent = CFG.dicas[nd][1]; } };

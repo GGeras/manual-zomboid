@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-28 · bruno (Claude) · live: painéis do HUD com título vermelho e ícones do jogo; vídeo de fundo também na tela de Morri.
 - 2026-12-28 · bruno (Claude) · live: vídeo de fundo próprio por cena em `live/fundos/` (opcional).
 - 2026-12-27 · bruno (Claude) · live: **Montar** deixa o OBS em 720p30 (antes 1080p60, pesado para o upload da live).
 - 2026-12-26 · bruno (Claude) · guia de gravação da voz própria (`canal/voz/gravacao-bruno.md`): textos curtos de treino por emoção e pronúncia, para clonagem.

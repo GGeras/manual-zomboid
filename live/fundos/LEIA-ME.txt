@@ -7,4 +7,7 @@ conversa.mp4        Conversa      1920x1080
 verticalespera.mp4  9:16 Em breve 1080x1920
 vertical.mp4        9:16 Jogo     1080x1920
 
+morte.mp4           Tela de Morri 1920x1080
+morte-vertical.mp4  9:16 Morri    1080x1920
+
 Cena sem arquivo continua com o fundo de fábrica. Os vídeos não vão para o git.
