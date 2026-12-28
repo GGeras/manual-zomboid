@@ -28,7 +28,7 @@
   0.55,
   0.4,
   0.4,
-  1.35,
+  1.2,
   0.6,
   1.1,
   0.8,
@@ -66,7 +66,7 @@
   "aba-gancho-quem",
   "cou-luvas-calca"
  ],
- "roteiro": "[curioso] Essa pele de bezerro rende seis tiras. Ou doze. Depende de um passo.\n\n[calmo] Primeiro, o básico: tire a carne no Cavalete para Amaciar Couro. O pelo fica. No Barril de Tanino, curtir com mistura de cérebro faz couro. Até com pelo. Com pelo, o couro é pequeno. Seco no suporte, ele dá seis tiras.\n\n[sério] Só que, depois de curtido, o pelo não sai mais. Ficam seis tiras. Tire o pelo antes de curtir, e a mesma pele vira média. Couro médio rende doze tiras. E tem mais: gasta a mesma mistura de cérebro e seca no mesmo tempo.\n\nSegue o Manual: no próximo, a bolsa que não ajuda dentro da mochila.\n\n[confiante] Para tirar o pelo, leve uma raspadeira ao cavalete e escolha Remover Pelo. Mas tem um detalhe: couro médio pede outro suporte de secagem. Monte o médio. E o couro médio faz o Saco de Pele, com Costura um, a habilidade de costurar.\n\n[animado] Resumindo: tire o pelo antes de curtir. São doze tiras em vez de seis. Sua pele de bezerro vai dar seis tiras ou doze?",
+ "roteiro": "[curioso] Essa pele de bezerro rende seis tiras. Ou doze. Depende de um passo.\n[calmo] Primeiro, o básico: tire a carne no Cavalete para Amaciar Couro. O pelo fica.\nNo Barril de Tanino, curtir com mistura de cérebro faz couro. Até com pelo.\nCom pelo, o couro é pequeno. Seco no suporte, ele dá seis tiras.\n[sério] Só que, depois de curtido, o pelo não sai mais. Ficam seis tiras.\nTire o pelo antes de curtir, e a mesma pele vira média. Couro médio rende doze tiras.\nE tem mais: gasta a mesma mistura de cérebro e seca no mesmo tempo.\nSegue o Manual: no próximo, a bolsa que não ajuda dentro da mochila.\nPara tirar o pelo, leve uma raspadeira ao cavalete e escolha Remover Pelo.\nMas tem um detalhe: couro médio pede outro suporte de secagem. Monte o médio.\nE o couro médio faz o Saco de Pele, com Costura um, a habilidade de costurar.\nResumindo: tire o pelo antes de curtir. São doze tiras em vez de seis.\nSua pele de bezerro vai dar seis tiras ou doze?",
  "post": {
   "titulo": "Couro de bezerro no Project Zomboid: 6 ou 12 tiras (B42)",
   "sem_sufixo": true,
@@ -116,5 +116,24 @@
    ]
   }
  },
- "aceitos": []
+ "aceitos": [
+ [
+  0,
+  5,
+  "SPRITE REPETIDO: item leatherstrips",
+  "as 12 tiras no chão da mesa são o assunto do vídeo (6 com pelo × 12 sem pelo)"
+ ],
+ [
+  30,
+  33.2,
+  "SPRITE REPETIDO: item leatherstrips",
+  "as 12 tiras no chão da mesa são o assunto do vídeo (6 com pelo × 12 sem pelo)"
+ ],
+ [
+  57.5,
+  67.5,
+  "SPRITE REPETIDO: item leatherstrips",
+  "as 12 tiras no chão da mesa são o assunto do vídeo (6 com pelo × 12 sem pelo)"
+ ]
+]
 }

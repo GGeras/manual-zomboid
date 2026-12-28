@@ -272,7 +272,8 @@ export function enfeita(C, [i0, j0, i1, j1], o = {}) { const n = o.n || 60, sd =
   for (let g = 0; g < n; g++) { const gi = i0 + R7(sd + g) * (i1 - i0), gj = j0 + R7(sd + g + 500) * (j1 - j0), k = 2 + Math.floor(R7(sd + g + 900) * 4);
     for (let q = 0; q < k; q++) { const i = gi + (R7(sd + g * 7 + q + 1300) - .5) * 1.6, j = gj + (R7(sd + g * 7 + q + 1700) - .5) * 1.6; if (livre(i, j)) continue;
       const t = R7(sd + g * 7 + q + 2100), nm = t < .62 ? CAPIM[(g * 3 + q) % CAPIM.length] : t < .9 ? RASTEIRA[(g + q * 5) % RASTEIRA.length] : 'd_generic_1_' + [46, 48, 51, 52, 53, 80, 81][(g + q) % 7];
-      const m = C.placa(nm, i, j, { fz: .3 }); m.scale.multiplyScalar(.75 + R7(sd + g + q + 2500) * .5); if (R7(sd + g + q + 2900) < .5) m.scale.x *= -1; } }
+      const m = C.placa(nm, i, j, { fz: .3 }); m.userData.tile = nm; m.scale.multiplyScalar(.75 + R7(sd + g + q + 2500) * .5); if (R7(sd + g + q + 2900) < .5) m.scale.x *= -1;
+      if (o.esc) { const e = o.esc(i, j); m.scale.multiplyScalar(e); m.position.y -= Math.max(0, m.geometry.parameters.height / 2 - .354) * (e - 1) * -1; } } }   // o.esc(i, j): menor (nítido no plano fechado; baixo na frente da câmera), com o pé no chão
   if (o.folhas) for (let g = 0; g < o.folhas; g++) { const i = Math.round(i0 + R7(sd + g + 3300) * (i1 - i0)), j = Math.round(j0 + R7(sd + g + 3700) * (j1 - j0)); if (!livre(i, j)) C.chao('d_floorleaves_1_' + [0, 1, 2, 4, 5, 6, 8, 9][g % 8], i, j, i, j, { y: .016 }); }
 }
 export function borda(C, [i0, j0, i1, j1], o = {}) { const sd = o.seed || 3, passo = o.passo || 2.2, aberto = o.aberto || (() => false);
