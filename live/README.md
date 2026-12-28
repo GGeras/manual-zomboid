@@ -46,3 +46,5 @@ Textos, tempos de espera, avisos automáticos e dicas: `config.js`. Dica nova le
 | `arte/` | cena da fogueira e zumbis (do 3D do canal) |
 
 **A confirmar na primeira ligação real:** os campos do chat (o painel mostra os 3 primeiros eventos no Registro).
+
+**Som das cenas:** cada cenário toca o próprio ambiente (tabela `SONS` em `cena.js`); não há música. Depois de atualizar, clique em Montar de novo para tirar a antiga “Música de espera”.

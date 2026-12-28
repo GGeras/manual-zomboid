@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- live: cada cenário ganhou som próprio (fogueira, grilos, vento e coruja do jogo) no lugar da música única.
 - 2026-12-28 · bruno (Claude) · live: painéis do HUD com título vermelho e ícones do jogo; vídeo de fundo também na tela de Morri.
 - 2026-12-28 · bruno (Claude) · live: vídeo de fundo próprio por cena em `live/fundos/` (opcional).
 - 2026-12-27 · bruno (Claude) · live: **Montar** deixa o OBS em 720p30 (antes 1080p60, pesado para o upload da live).

@@ -15,6 +15,16 @@
   palco.className = `c-${cena}${vert ? ' vertical' : ''}${espera ? ' espera' : ''}`;
   Object.assign(palco.style, { width: W + 'px', height: H + 'px' });
 
+  // som ambiente de cada cenário, só com sons do jogo (volume de 0 a 1); a coruja canta de vez em quando
+  const AMB = 'Ambiente e Clima/', FOGUEIRA = AMB + 'PZ_Fire.wav', GRILOS = AMB + 'Cricket_Single_Chirp_Consta_1.wav', GRILO_PERTO = AMB + 'Cricket_Single_Close_Reverb.wav', VENTO = AMB + 'ambientOutsideWindyNight.ogg';
+  const SONS = {
+    embreve: [[FOGUEIRA, .7], [GRILOS, .45], [VENTO, .35]],        // acampamento, um de guarda na mata
+    verticalespera: [[FOGUEIRA, .7], [GRILOS, .45]],
+    volto: [[FOGUEIRA, .4], [GRILO_PERTO, .6]],                     // descanso olhando as estrelas
+    fim: [[GRILOS, .6], [VENTO, .5], [FOGUEIRA, .15]],              // fogueira longe, noite aberta
+    conversa: [[FOGUEIRA, .5], [GRILOS, .2]],                       // perto do fogo, baixo para a voz
+  };
+
   // ---------- montagem ----------
   const E = {};   // peças que mudam
   if (demo) {     // faz o papel do jogo e da câmera, que no OBS ficam por baixo da moldura
@@ -112,6 +122,10 @@
   function proximo() { const a = alertas.shift(); if (!a) { ocupado = false; return; } ocupado = true; const q = E.alerta; q.replaceChildren(); img(J + (ICONE[a.categoria] || ICONE.inscrito), '', q); const t = el('t', q); el('', t, a.nome, 'b'); el('', t, a.frase, 'span'); if (a.texto) el('', t, a.texto.slice(0, 90), 'em');
     q.hidden = false; reinicia(q); som(a.categoria === 'raid' ? 'Jogo B42/zombie_vocal_B_aggro_V2_01.ogg' : 'Jogo B42/object_barricade_plank_place_begin_01.ogg'); setTimeout(() => { q.hidden = true; setTimeout(proximo, 400); }, 6000); }
   let fimMorte;
+  function ambiente() {
+    for (const [n, v] of SONS[cena] || []) { const a = new Audio(J + 'sfx/' + n); a.loop = true; a.volume = v; a.play().catch(() => {}); }
+    if (cena === 'volto' || cena === 'fim') { const coruja = () => setTimeout(() => { som(AMB + 'PZ_Owl_01.wav'); coruja(); }, 25000 + Math.random() * 35000); coruja(); }
+  }
   function morte(m) { const q = E.morte; q.replaceChildren(); meuFundo(q, null, vert ? 'morte-vertical' : 'morte'); img(J + 'moodles/Mood_Dead.png', '', q); el('grande', q, 'Morte nº ' + m.n); el('sobre', q, m.dia === 1 ? 'Durou 1 dia. Erro anotado no manual.' : `Durou ${m.dia} dias. Erro anotado no manual.`); q.hidden = false; reinicia(q); som('Zumbis/zombiebite.wav'); clearTimeout(fimMorte); fimMorte = setTimeout(() => { q.hidden = true; }, 5500); }
   const reinicia = e => { e.classList.remove('entra'); void e.offsetWidth; e.classList.add('entra'); };
   let nd = Math.floor(Math.random() * CFG.dicas.length);
@@ -128,6 +142,7 @@
     if (!calmo) setInterval(() => chat(fala()), 3600);
     addEventListener('message', e => { if (e.data && e.data.mz) recebe(e.data.mz); });
   } else {
+    ambiente();
     const c = SEG.obs || { url: 'ws://127.0.0.1:4455' }, obs = new window.Obs(c.url, c.senha);
     obs.on('CustomEvent', d => { if (d.mz) recebe(d.mz); });
     obs.on('pronto', async () => { const r = await obs.pede('GetPersistentData', { realm: 'OBS_WEBSOCKET_DATA_REALM_GLOBAL', slotName: 'manual-zomboid' }).catch(() => ({})); if (r.slotValue) aplica(r.slotValue); obs.pede('BroadcastCustomEvent', { eventData: { mz: { tipo: 'ola' } } }).catch(() => {}); });

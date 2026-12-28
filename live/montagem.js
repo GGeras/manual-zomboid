@@ -9,7 +9,7 @@ window.montaObs = async (obs, { vertical, base, diz }) => {
   await VAI('SetVideoSettings', { baseWidth: W, baseHeight: H, outputWidth: W * 2 / 3, outputHeight: H * 2 / 3, fpsNumerator: 30, fpsDenominator: 1 });   // sai em 720p30: é o que o upload de ~3,8 Mbps aguenta
 
   const tipos = (await P('GetInputKindList', { unversioned: false })).inputKinds, acha = (...n) => n.map(x => tipos.find(t => t === x || t.replace(/_v\d+$/, '') === x)).find(Boolean);
-  const T = { web: acha('browser_source'), jogo: acha(...(win ? ['game_capture', 'monitor_capture'] : ['xcomposite_input', 'xshm_input', 'screen_capture'])), cam: acha(...(win ? ['dshow_input'] : ['v4l2_input', 'av_capture_input'])), musica: acha('ffmpeg_source') };
+  const T = { web: acha('browser_source'), jogo: acha(...(win ? ['game_capture', 'monitor_capture'] : ['xcomposite_input', 'xshm_input', 'screen_capture'])), cam: acha(...(win ? ['dshow_input'] : ['v4l2_input', 'av_capture_input'])) };
   if (!T.web) diz('Este OBS não tem a fonte Navegador: as molduras não entram.', true);
   const CENAS = vertical ? [['verticalespera', '1 Em breve'], ['vertical', '2 Jogo']] : window.CENAS;
   const existentes = new Set((await P('GetSceneList')).scenes.map(s => s.sceneName));
@@ -33,12 +33,11 @@ window.montaObs = async (obs, { vertical, base, diz }) => {
     // de baixo para cima: o jogo ocupa a tela, então a câmera vai por cima dele
     const cam = async () => g.cam && ordem.push(await poe(nome, 'Câmera', T.cam, {}, g.cam)), jogo = async () => g.jogo && ordem.push(await poe(nome, 'Jogo', T.jogo, win ? { capture_mode: 'any_fullscreen' } : {}, g.jogo));
     await jogo(); await cam();
-    if (['embreve', 'volto', 'fim', 'verticalespera'].includes(c)) await poe(nome, 'Música de espera', T.musica, { is_local_file: true, looping: true, local_file: caminho(new URL('../projeto/assets/music/where_is_everyone.ogg', base)) });
     ordem.push(await poe(nome, 'Moldura ' + nome, T.web, { url: url(c), width: W, height: H, shutdown: true, reroute_audio: true, css: '' }, [0, 0, W, H]));
     const ids = ordem.filter(x => x != null); for (const id of ids) await VAI('SetSceneItemIndex', { sceneName: nome, sceneItemId: id, sceneItemIndex: (await P('GetSceneItemList', { sceneName: nome })).sceneItems.length - 1 });
     diz('Cena pronta: ' + nome);
   }
-  if (entradas.has('Música de espera')) await VAI('SetInputVolume', { inputName: 'Música de espera', inputVolumeDb: -8 });
+  if (entradas.has('Música de espera')) await VAI('RemoveInput', { inputName: 'Música de espera' });   // o som de cada cena agora sai da própria moldura
   // microfone: sem ruído, sem grito estourado
   const mic = (await P('GetSpecialInputs')).mic1;
   if (mic) { const tem = (await P('GetSourceFilterList', { sourceName: mic })).filters.map(f => f.filterName);
@@ -51,5 +50,4 @@ window.montaObs = async (obs, { vertical, base, diz }) => {
   const vazias = (await P('GetSceneList')).scenes.map(s => s.sceneName).filter(n => !CENAS.some(c => c[1] === n));   // só a cena vazia que o OBS cria sozinho
   for (const n of vazias) if (!existentes.has(n) || /^(Scene|Cena)$/.test(n)) if (!(await P('GetSceneItemList', { sceneName: n })).sceneItems.length) await VAI('RemoveScene', { sceneName: n });
   diz('OBS montado. Falta escolher a webcam na fonte Câmera.');
-  function caminho(u) { const p = decodeURIComponent(u.pathname); return win ? p.replace(/^\//, '') : p; }
 };
