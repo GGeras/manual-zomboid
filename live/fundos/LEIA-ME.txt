@@ -1,0 +1,10 @@
+Vídeos de fundo da live (MP4 ou WebM, sem som, em loop).
+
+embreve.mp4         Em breve      1920x1080
+volto.mp4           Já volto      1920x1080
+fim.mp4             Fim           1920x1080
+conversa.mp4        Conversa      1920x1080
+verticalespera.mp4  9:16 Em breve 1080x1920
+vertical.mp4        9:16 Jogo     1080x1920
+
+Cena sem arquivo continua com o fundo de fábrica. Os vídeos não vão para o git.

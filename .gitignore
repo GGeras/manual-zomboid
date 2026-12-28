@@ -52,3 +52,5 @@ projeto/ep*.voz.js
 
 # live: senhas do OBS e do Streamer.bot
 live/config.local.js
+live/fundos/*
+!live/fundos/LEIA-ME.txt

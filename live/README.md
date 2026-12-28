@@ -42,6 +42,7 @@ Textos, tempos de espera, avisos automáticos e dicas: `config.js`. Dica nova le
 | `montagem.js` | monta as cenas no OBS |
 | `rede.js`, `comandos.js` | conexões; motor dos comandos |
 | `teste.mjs` | `node live/teste.mjs`: comandos, senha, eventos e dicas |
+| `fundos/` | seus vídeos de fundo por cena (`embreve.mp4`, `volto.mp4`…; ver `fundos/LEIA-ME.txt`) |
 | `arte/` | cena da fogueira e zumbis (do 3D do canal) |
 
 **A confirmar na primeira ligação real:** os campos do chat (o painel mostra os 3 primeiros eventos no Registro).

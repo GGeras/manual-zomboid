@@ -24,13 +24,21 @@
   if (fundo) {
     const f = el('fundo'); f.style.backgroundImage = `url(arte/${fundo}.jpg)`;
     E.fogo = el('fogo', f); caixa(E.fogo, FOGO[fundo]); const [, , w, h] = FOGO[fundo];
-    E.fogo.style.backgroundImage = `url(arte/${fundo}-fogo.webp)`; E.fogo.tam = [w, h]; el('veu', f);
+    E.fogo.style.backgroundImage = `url(arte/${fundo}-fogo.webp)`; E.fogo.tam = [w, h]; meuFundo(f, E.fogo); el('veu', f);
   } else if (cena === 'conversa' || vert) {   // moldura opaca com buracos onde o jogo e a câmera aparecem
     const m = el('moldura'); const furo = ([x, y, w, h]) => `M${x} ${y}V${y + h}H${x + w}V${y}Z`;
     m.style.clipPath = `path(evenodd,'M0 0H${W}V${H}H0Z${Object.values(geo).map(furo).join('')}')`;
+    meuFundo(m);
   }
   if (geo.jogo && vert) caixa(el('borda-jogo'), geo.jogo);
   if (geo.cam) { const c = el('cam'); caixa(c, geo.cam); barra(c, 'Sobrevivente'); }
+  // vídeo do canal em fundos/<cena>.mp4 (ou .webm) fica no lugar do fundo de fábrica; sem arquivo, nada muda
+  function meuFundo(pai, fogo) {
+    const v = el('meu', pai, null, 'video'); v.muted = v.autoplay = v.loop = v.playsInline = true;
+    for (const ext of ['mp4', 'webm']) el('', v, null, 'source').src = `fundos/${cena}.${ext}`;
+    v.lastChild.onerror = () => v.remove();
+    v.onplaying = () => { if (fogo) fogo.hidden = true; };
+  }
   function barra(pai, t) { const b = el('barra', pai); el('', b, t, 'b'); return b; }
   function painel(cls, titulo) { const p = el('j ' + cls); barra(p, titulo); return el('corpo', p); }
 

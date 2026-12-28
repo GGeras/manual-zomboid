@@ -34,6 +34,7 @@ ul{list-style:none}
 /* ---------- telas de espera ---------- */
 .fundo{inset:0;background-size:cover}
 .fogo{position:absolute}
+.meu{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .veu{position:absolute;inset:0}
 .c-embreve .veu{background:linear-gradient(90deg,transparent 48%,rgba(6,8,16,.72) 74%)}
 .c-volto .veu{background:linear-gradient(90deg,rgba(6,8,16,.78) 20%,transparent 58%)}
