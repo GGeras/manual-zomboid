@@ -75,7 +75,10 @@ def som(nome, k, atraso=0.0, v=-30, max_s=3.0):
     p = acha(nome)
     if not p: return
     a = le(p)[:int(max_s * SR)]; pico = np.abs(a).max() or 1
-    poe(fade(a * (db(v + 12) / pico), .02, .15), T[k] + atraso)
+    # o trecho mais forte manda (som comprimido, como sirene, não estoura só porque o pico é igual ao de um golpe)
+    w = int(.4 * SR); m2 = (a ** 2).mean(1)
+    rms = float(np.sqrt(max((m2[i:i + w].mean() for i in range(0, max(1, len(m2) - w + 1), w // 4)), default=0))) or 1e-6
+    poe(fade(a * min(db(v + 12) / pico, db(v) / rms), .02, .15), T[k] + atraso)
 # sons por fala (pelo começo do texto)
 def K(comeco):
     k = [i for i, f in enumerate(falas) if f.startswith(comeco)]

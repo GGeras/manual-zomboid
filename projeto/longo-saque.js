@@ -72,7 +72,7 @@ async function monta() {
   poe('sacola', 'plasticbag_ground', 'loja', 11.6, 14.1); poe('saco', 'garbagebag_ground', 'loja', 13.3, 14.4);
   poe('colete', 'chestrig_ground', 'loja', 10.2, 14.7); poe('transversal', 'satchel_military_ground', 'loja', 11.1, 14.7); poe('pochete', 'fannypack_ground', 'loja', 12.9, 14.6);
   ARMAS.forEach(([k, n], i) => poe(k, n, 'garagem', MESA[0], MESA[1] - .24 + i * .12, { y: TMESA, ry: n === 'fireaxe' ? Math.PI / 2 : 0 }));
-  poe('fita', 'ducttape', 'garagem', MESA[0] - .2, MESA[1] + .28, { y: TMESA }); poe('cola', 'glue', 'garagem', MESA[0] + .06, MESA[1] + .28, { y: TMESA }); poe('colam', 'woodglue', 'garagem', MESA[0] + .3, MESA[1] + .38, { y: TMESA });
+  poe('fita', 'ducttape', 'garagem', MESA[0] - .2, MESA[1] + .28, { y: TMESA }); poe('cola', 'glue', 'garagem', MESA[0] + .06, MESA[1] + .28, { y: TMESA }); poe('colam', 'woodglue', 'garagem', MESA[0] + .3, MESA[1] + .28, { y: TMESA });
   poe('lanterna', 'handtorch', 'garagem', MESA[0] - .35, MESA[1] + .05, { y: TMESA }); poe('agua', 'waterbottlefull', 'mercado', MESA[0] + .15, MESA[1], { y: TMESA }); poe('pao', 'bread', 'mercado', MESA[0] + .5, MESA[1], { y: TMESA });
   // de volta em casa (cap. 8): a mesma mesa, na cozinha
   poe('agua2', 'waterbottlefull', 'casaDentro', MESA[0] + .15, MESA[1], { y: TMESA }); poe('pao2', 'bread', 'casaDentro', MESA[0] + .5, MESA[1], { y: TMESA });
@@ -179,7 +179,7 @@ const TOM = [
   RU({ a: anda([6, 22.6], [10, 22.6], 's_walksneak', .8, { mao: 'peca', fim: 's_idle' }), z: [[20, 22.4, 'z_idle', { ry: PI / 2 }]], c: [[58, 14, 6], [40, 12, 4.6]], al: ['a', .8], n: [k('Item_Map', 'SEM CHAMAR ATENÇÃO', 'Zumbi ouve e vê', A, .5)] }),
   RU({ a: anda([4, 23.6], [14, 23.6], 's_run', 3.0), c: [[14, 34, 9], [-14, 30, 7.4]], al: ['a', .9], g: ['14', 'QUADRADOS: PASSO NA CORRIDA RÁPIDA', R, .5, 'Item_BootsARmy'] }),
   RU({ a: anda([6, 22.6], [12, 22.6], 's_run', 1.6), c: [[70, 14, 5.4], [46, 12, 4.4]], al: ['a', .85], n: [k('Item_BootsARmy', 'CORRENDO', '11 quadrados', R, .1), k('Item_BootsARmy', 'ANDANDO', '7 quadrados', A, .45), k('Item_BootsARmy', 'AGACHADO', '4 quadrados', Vd, .75)] }),
-  D({ a: vai([8.4, 15.6], [12, 15.6], { clip: 's_idle' }), c: [[30, 30, 5], [6, 26, 4]], al: ['a', .7], n: [k('Item_Door', 'DENTRO DE CASA', 'Alcance cai pela metade', Vd, .2)] }),
+  D({ a: vai([8.4, 15.6], [12, 15.6], { clip: 's_idle' }), c: [[30, 30, 5], [6, 26, 4]], al: ['a', .7], g: ['½', 'DENTRO DE CASA, O ALCANCE', Vd, .35, 'Item_Door'] }),
   RU({ a: anda([8, 22.6], [11, 22.6], 's_walksneak', .7), z: [[19, 22.4, 'z_idle', { ry: -PI / 2 }]], c: [[36, 20, 5.6], [12, 18, 4.4]], al: ['a', .7], n: [k('Item_DeadPerson_MaleZombie', 'HABILIDADE', 'Furtividade', B, .1), k('Item_DeadPerson_MaleZombie', 'FURTIVIDADE MAIOR', 'Menos notam', Vd, .6)] }),
   RU({ a: fica([11, 22.6], PI / 2, 's_idle'), z: [[14.6, 22.6]], c: [[0, 20, 6], [24, 18, 4.8]], al: [[12.8, .9, 22.6]], n: [k('Item_DeadPerson_MaleZombie', 'PERTO, EM PÉ, ANDANDO', 'Menos de 5: chance triplica', R, .5)] }),
   RU({ a: anda([11, 22.6], [12.6, 23.4], 's_walksneak', .5), z: [[15.6, 22.2, 'z_idle', { ry: -PI / 2 }]], c: [[-30, 22, 4.6], [-6, 20, 3.8]], al: ['a', .7], n: [k('Item_BootsARmy', 'PERTO DELES', 'Ande agachado', Vd, .3)] }),
@@ -211,13 +211,13 @@ const TOM = [
   S({ a: fica([13, 9.5], 0, 's_shove'), c: [[126, 16, 3.8], [148, 14, 3.0]], al: ['a', 1.0], n: [k('Item_Door', 'FORÇA 5', '6% por tentativa', A, .15), k('Item_Door', 'FORÇA 8 EM DIANTE', '20% por tentativa', Vd, .6)] }),
   S({ a: fica([13, 9.55], 0, 's_thumbsup'), c: [[196, 12, 3.2], [172, 10, 2.6]], al: ['a', 1.15], n: [k('Item_Door', 'LADRÃO', 'Soma 20 pontos', Vd, .3)] }),
   S({ a: fica([13, 9.7], 0, 's_attack2h', { mao: 'peca' }), z: [[22, 4, 'z_walk', { para: [15.6, 8.8], vel: .9 }]], c: [[150, 24, 8], [130, 20, 6]], al: [[14, .9, 9]], g: ['20', 'QUADRADOS: PORTA DERRUBADA', R, .5, 'Item_Door'] }),
-  S({ a: fica([10, 10.1], 0, 's_attack1h', { mao: 'peca' }), c: [[214, 18, 4.4], [192, 16, 3.4]], al: ['a', 1.0], n: [k('Item_DrinkingGlass', 'JANELA QUEBRADA', '10 quadrados, metade da porta', A, .3)] }),
+  S({ a: fica([10, 10.1], 0, 's_attack1h', { mao: 'peca' }), umPlano: true, c: [[214, 18, 4.4], [192, 16, 3.4]], al: ['a', 1.0], n: [k('Item_DrinkingGlass', 'JANELA QUEBRADA', '10 quadrados, metade da porta', A, .3)] }),
   S({ a: fica([8.4, 10.0], 0, 's_idle'), c: [[206, 14, 3.6], [180, 12, 2.8]], al: [[8.6, 1.1, 10.8]], n: [k('Item_DrinkingGlass', 'VIDRO SIMPLES', 'Metade da vida do duplo', B, .4)] }),
   S({ a: fica([13, 9.2], .9, 's_emoteshrug'), c: [[140, 18, 5], [160, 16, 4]], al: ['a', 1.0], n: [k('Item_Door', 'ESCOLHA', 'Insistir ou fazer barulho', A, .3)] }),
   S({ a: vai([13, 9.8], [8.6, 9.8], { clip: 's_lootmid', ry: 0 }), c: [[190, 18, 6], [216, 16, 4.8]], al: ['a', .9], n: [k('Item_Door', 'OUTRA ENTRADA', 'Teste portas e janelas', Vd, .3)] }),
   D({ h: 11, a: fica([9.4, 11.0], PI, 's_lootmid'), c: [[30, 22, 4.4], [8, 18, 3.4]], al: ['a', 1.0], p: ['porta2'], n: [k('Item_Door', 'LÁ DENTRO', 'Feche a porta atrás de você', A, .35)] }),
   D({ h: 11, a: fica([9.4, 11.4], PI, 's_idle'), z: [[9.4, 9.0, 'z_idle', { ry: 0 }], [8.6, 8.7, 'z_idle', { ry: .3 }]], p: ['porta2'], c: [[88, 40, 5.4], [66, 36, 4.6]], al: [[9.4, .8, 10]], n: [k('Item_Door', 'PORTA COMUM', 'Um não quebra · dois ou mais, sim', R, .35)] }),
-  D({ h: 11.5, a: fica([15.5, 7], PI / 2, 's_lootlow'), c: [[-14, 32, 3.8], [-40, 28, 3.0]], al: ['a', .6], n: [k('Item_Backpack', 'NO APOCALIPSE', 'O que você tira não volta', Vd, .4)] }),
+  D({ h: 11.5, a: fica([15.5, 7], PI / 2, 's_lootlow'), umPlano: true, c: [[-14, 32, 3.8], [-40, 28, 3.0]], al: ['a', .6], n: [k('Item_Backpack', 'NO APOCALIPSE', 'O que você tira não volta', Vd, .4)] }),
   D({ h: 11.5, a: fica([15.5, 7], PI, 's_lootmid'), c: [[24, 36, 4.6], [-6, 32, 3.8]], al: ['a', .8], n: [k('Item_Map', 'FICOU PARA TRÁS', 'Anote e volte com espaço', B, .3)] }),
   D({ h: 12, a: fica([12.1, 13.6], 0, 's_lootlow'), r: 'saque', c: [[44, 30, 4], [20, 26, 3.2]], al: [[12, .4, 14.4]], p: ['bMilitar', 'bArmacao', 'sacola'], n: [k('Item_AliceBag', 'ENCHA PRIMEIRO', 'A mochila vestida', Vd, .25)] }),
   // 7 — a luta: coreografada (longo/luta.js). Cada golpe tem preparo, contato e reação no mesmo quadro; quem cai fica no chão.

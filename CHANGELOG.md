@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 29/12 (longo saque): alarme do carro com o som de carro do jogo, sirene fora; golpe de som medido pelo trecho mais forte (não estoura); correções da v6 (cartas, mesa, takes 85 e 91).
 - 2026-12-29 · klistro (Claude) · longo "saque" (depois do v5): atravessamentos de 17 para 2 leves de câmera, dicas divididas nos trechos sem informação nova, armas viradas na mesa, caminho sem cortar carros. Por quê: portões do v5 (retenção e colisões).
 - 2026-12-29 · klistro (Claude) · longo "saque": o quadro desvia do painel (modal não cobre o personagem: 17 casos → 1 curto) e sobe quando a cabeça sai (17 → 3); objetos pegos pelo lado direito com plano mais aberto; `eventos.mjs` mede só a geometria (~4 min sem placa). Por quê: defeitos da prévia e render pausado.
 - 2026-12-29 · klistro (Claude) · longo "saque": ele age em toda tomada (pega o objeto da fala, caminha até o carro) e reage com gesto quando a dica entra. Por quê: pedido de realismo, ação e reação todo momento.

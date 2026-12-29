@@ -140,15 +140,9 @@
    "db": -26
   },
   {
-   "som": "burgalarm.ogg",
+   "som": "vehicle_car_alarm_01.wav",
    "fala": "O som alcanç",
    "em": 0.3,
-   "db": -24
-  },
-  {
-   "som": "vehicle_siren_alarm.wav",
-   "fala": "Porta que já",
-   "em": 0.2,
    "db": -24
   },
   {
