@@ -44,7 +44,7 @@ const PEGA_Q = { s_lootlow: ['R', 19], s_lootmid: ['L', 46], s_loothigh: ['L', 4
 export const clipePega = (g, o = {}) => { const y = g.position.y + (o.alt ?? .1); return y < .55 ? 's_lootlow' : y < 1.2 ? 's_lootmid' : 's_loothigh'; };
 export const pega = (chave, de, o = {}) => Object.assign((l, s) => {
   const g = PROPS[chave], d0 = PV(l, de);
-  if (!g || !CONTATO) return { p: d0, ry: o.ry ?? 0, clip: 's_lootlow' };   // antes de os objetos e o boneco existirem (variaTomadas)
+  if (!g?.userData.item || !CONTATO) return { p: d0, ry: o.ry ?? 0, clip: 's_lootlow' };   // antes de os objetos e o boneco existirem (variaTomadas)
   const clip = clipePega(g, o), [mao, q] = PEGA_Q[clip], c = CONTATO[clip];
   // de perfil para quem chega: a frente do corpo aponta para o objeto, no rumo da caminhada
   const ry = o.ry ?? Math.atan2(g.position.x - d0.x, g.position.z - d0.z), cs = Math.cos(ry), sn = Math.sin(ry);
@@ -199,7 +199,7 @@ export async function video(R) {
     const vara = () => { const r = PZ.propMesh('fishingrod_modern'); r.position.set(.0655, -.0649, -.0605); r.quaternion.set(.2025, .1487, .525, .8132); naMao('vara', r); };   // encaixe medido no EP49
     if (R.maos) R.maos(h, { naMao, naMaoItem, pendura, vara, PZ });
     else { naMao('pa', PZ.propMesh('w_trowel')); naMao('regador', PZ.propMesh('w_wateringcan')); naMaoItem('faca', 'huntingknife', .3); naMaoItem('martelo', 'hammer', .32); vara(); }
-    for (const tm of TOM) { const k = tm.a?.pega, g = k && PROPS[k]; if (!g || mao[k]) continue;
+    for (const tm of TOM) { const k = tm.a?.pega, g = k && PROPS[k]; if (!g?.userData.item || mao[k]) continue;
       const o = pendura(k, ...g.userData.item, PEGA_Q[clipePega(g, tm.a.peDe)][0] === 'L'), q = o.userData.pendura; if (q.alt < .3) q.alt *= .5; }
     return mao;
   };
@@ -354,7 +354,7 @@ export async function video(R) {
     let ator = null, cab = null, elenco = null;
     if (tm.a) {
       elenco = ELENCO[roupaDe(tm, CAPS[k])]; const h = elenco.h;
-      ator = atuar({ PZ, pose, h, mao: elenco.mao, base: tm.a(l, s), s, k, dur, gancho: gancho(tm, k), t });
+      ator = atuar({ PZ, pose, h, mao: elenco.mao, base: tm.a(l, s), s, k, dur, gancho: gancho(tm, k), t, reacoes: (tm.n || []).map((n, i) => [QUANDO[k][i], Object.keys(COR).find(c => COR[c] === n[3])]) });
       if (ator.pegou) { PROPS[ator.pegou].visible = false; ANEL.visible = false; }
       h.g.updateMatrixWorld(true); penduraMao(h, elenco.mao, ator.ry); cab = h.pz.bones.Bip01_Head.getWorldPosition(new THREE.Vector3()); HOMEM = h; ULTIMO = ator;
     }

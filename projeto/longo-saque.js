@@ -323,6 +323,20 @@ for (const [chave, de] of [['bEscola', [10.5, 13.6]], ['bArmacao', [12.6, 13.7]]
   if (tm) { tm.a = pega(chave, de); tm.umPlano = true; } else console.warn('longo-saque: sem tomada para pegar', chave);
 }
 
+// AÇÃO EM TODO TAKE (29/12, Klistro): tomada sem ele ganha ele. Objeto da fala no quadro: vem por trás (do lado oposto à câmera), abaixa e pega.
+// Carro ou lugar: caminha até perto e mexe no que a fala mostra.
+TOM.forEach(tm => {
+  if (tm.a || tm.folha || tm.z || !tm.c || !Array.isArray(tm.al)) return;
+  const al = Array.isArray(tm.al[0]) ? tm.al[0] : tm.al; if (al[0] === 'a') return;
+  const az = tm.c[0][0] * Math.PI / 180, em = (giro, d) => [al[0] + Math.sin(az + giro) * d, al[2] + Math.cos(az + giro) * d];
+  const p = Array.isArray(tm.p) ? tm.p.filter(n => !/^porta/.test(n)) : [];
+  if (p.length) { const chave = tm.n?.length === p.length ? p[p.length - 1] : p[0]; tm.a = pega(chave, em(Math.PI + .7, 1.7)); }
+  else tm.a = vai(em(1.6, 4), em(1.05, 3), { olha: [al[0], al[2]], clip: 's_lootmid' });
+  tm.umPlano = true;
+});
+
+if (TOM[125]?.a) TOM[125].al = ['a', 1.1];
+for (const k of [65, 86, 102]) if (TOM[k]?.c) TOM[k].c = TOM[k].c.map(([a, e, d]) => [a, e, d * 1.35]);   // cabeça cortada ou costas coladas na câmera
 if (TOM[3]?.a) TOM[3].al = ['a', 1.1];   // ele ficava atrás do painel, na borda do quadro
 
 // paradas apontadas pelo conferir.mjs

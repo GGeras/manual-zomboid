@@ -42,7 +42,17 @@ const CICLOS = {
 };
 CICLOS.s_fishingidle = CICLOS.s_fishidle;
 // quadro do personagem na tomada: base = o que a decupagem pediu (tm.a); depois de chegar, a rotina
-export function atuar({ PZ, pose, h, mao, base, s, k, dur, gancho, t }) {
+// REAÇÃO (29/12, Klistro: "realismo, ação e reação, todo momento"): quando a dica entra na fala, ele reage com o gesto do jogo que casa com a
+// cor dela (vermelho nega, âmbar limpa o suor ou dá de ombros, verde aprova, neutro faz que sim). Só por cima de quem está parado ou gesticulando.
+const REAGE = { R: ['s_emoteno', 's_emotewipebrow'], A: ['s_emoteshrug', 's_emotewipehead'], V: ['s_thumbsup', 's_emoteyes'], B: ['s_emoteyes', 's_emoteshrug'] };
+function reacaoEm(PZ, reacoes, tau, k) {
+  for (let i = reacoes.length - 1; i >= 0; i--) {
+    const [em, cor] = reacoes[i], clip = (REAGE[cor] || REAGE.B)[(k + i) % 2], n = PZ.MODELS.clips[clip]?.n; if (!n) continue;
+    const dt = tau - em, len = (n - 1) / FPS / VEL_CLIPE; if (dt >= 0 && dt < len + .3) return { clip, fr: dt * FPS * VEL_CLIPE, w: sm(dt / .25) * (1 - sm((dt - len) / .3)) };
+  }
+  return null;
+}
+export function atuar({ PZ, pose, h, mao, base, s, k, dur, gancho, t, reacoes = [] }) {
   for (const o of Object.values(mao)) o.visible = false;
   let ry = base.ry, olhar = 0, mix = null, clip, fr, loop = true, segMao = base.mao;
   if (base.direto) {   // coreografia (luta.js): o quadro já vem pronto; sem rotina de gestos nem respiro por cima
@@ -71,6 +81,8 @@ export function atuar({ PZ, pose, h, mao, base, s, k, dur, gancho, t }) {
     if (mix && !PZ.MODELS.clips[mix[0]]) mix = null;
     if (!PZ.MODELS.clips[clip]) clip = 's_idle';
   }
+  const r = /^s_(idle$|emote|thumbs)/.test(base.clip) && reacaoEm(PZ, reacoes, s, k);
+  if (r && r.w > 0) { mix = [clip, fr, loop, 1 - r.w]; clip = r.clip; fr = r.fr; loop = false; }
   h.olharY = olhar + Math.sin(t * 1.7) * .035;
   pose(h, { x: base.p.x, z: base.p.z, ry, clip: mix ? [clip, fr, loop, null, mix] : [clip, fr, loop] });
   PZ.apoiar(h, 0);
