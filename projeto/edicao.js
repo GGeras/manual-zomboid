@@ -1,7 +1,7 @@
 // TESTE (29/12): "edição dinâmica" do Manual Minecraft (canal/regras-de-video.md de lá) aplicada por cima de um episódio pronto.
 // Liga só com ?edi=<variante> na URL (abertura | cortes | guias | chicote | seguir). Sem o parâmetro nada muda em nenhum vídeo.
 // O close é da câmera do jogo (setViewOffset na ortográfica): o 3D é redesenhado em resolução cheia, a interface fica parada.
-import { THREE, cam, cv, S } from './engine.js';
+import { THREE, cam, cv, S, scene } from './engine.js';
 
 const Q0 = new URLSearchParams(location.search), VAR = Q0.get('edi'), CANAL = Q0.has('canal');   // &canal = mesmas técnicas com a identidade do canal
 if (VAR) {
@@ -32,8 +32,8 @@ if (VAR) {
       plano(2.9, 3.9, 1.5, 'rosto', 800); plano(3.9, 5.4, .72, 'corpo', 820);
     }
     if (VAR === 'cortes') {   // T8: cada corte com motivo (o que a fala cita, reação, lugar); close e amplo alternados; câmera quase parada
-      plano(T(8), T(8, 5), .75, 'corpo', 820); plano(T(8, 5), T(8, 8), CANAL ? 2.6 : 2.3, CANAL ? 'maos' : 'chao', CANAL ? 1000 : 900); plano(T(8, 8), T(8, 11), 2.2, 'rosto', 860);
-      plano(T(8, 11), T(8, 12), 1, 'corpo'); plano(T(8, 12), T(9), 2.6, 'maos', 980); plano(T(9), T(9) + 1.4, .7, 'corpo', 820); plano(T(9) + 1.4, T(10), 2.2, 'rosto', 860);
+      plano(T(8), T(8, 5), .75, 'corpo', 820); plano(T(8, 5), CANAL ? T(8) + 3.1 : T(8, 8), CANAL ? 2.2 : 2.3, CANAL ? 'maos' : 'chao', CANAL ? 1050 : 900); plano(CANAL ? T(8) + 3.1 : T(8, 8), T(8, 11), 2.2, 'rosto', 860);
+      plano(T(8, 11), T(8, 12), 1, 'corpo'); plano(T(8, 12), T(9), CANAL ? 2.2 : 2.6, 'maos', CANAL ? 1050 : 980); plano(T(9), T(9) + 1.4, .7, 'corpo', 820); plano(T(9) + 1.4, T(10), 2.2, 'rosto', 860);
     }
     if (VAR === 'guias') {   // T8–T9: sem corte; palavra que estala, seta no que a fala cita e cartão DICA (fato da própria fala seguinte)
       palavra(T(8, 6), .8, 'ARAR', { gira: -5, ic: 'Item_HandShovel' }); seta(T(8, 6), T(8, 8), 'chao');
@@ -59,21 +59,33 @@ if (VAR) {
   const foco = document.createElement('canvas'); foco.width = L; foco.height = A; foco.style.cssText = 'position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none;display:none'; cv.after(foco); const fc = foco.getContext('2d');
   let onde = null;   // depois do draw(): copia o 3D desfocado em volta do assunto
   window.__edicaoDepois = () => { foco.style.display = onde ? 'block' : 'none'; if (!onde) return; const [x, y] = onde;
-    fc.globalCompositeOperation = 'source-over'; fc.clearRect(0, 0, L, A); fc.filter = 'blur(9px) brightness(.72)'; fc.drawImage(cv, -24, -24, L + 48, A + 48); fc.filter = 'none';
+    fc.globalCompositeOperation = 'source-over'; fc.clearRect(0, 0, L, A); fc.filter = 'blur(7px) brightness(.82)'; fc.drawImage(cv, -24, -24, L + 48, A + 48); fc.filter = 'none';
     fc.globalCompositeOperation = 'destination-in'; fc.save(); fc.translate(x, y); fc.scale(1, 1.25);
     const m = fc.createRadialGradient(0, 0, 290, 0, 0, 640); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(1, '#000'); fc.fillStyle = m; fc.fillRect(-2 * L, -2 * A, 4 * L, 4 * A); fc.restore(); };
   // passagem: o item do próximo assunto atravessa a lente e a cena troca por trás dele
   const voa = el('position:fixed;left:0;top:0;width:540px;height:540px;z-index:28;display:none;image-rendering:pixelated;background:center/contain no-repeat;filter:blur(3px) drop-shadow(0 30px 40px rgba(0,0,0,.65))');
   const PROX = ['Item_Seeds_Radish', 'Item_Radish', 'Item_Potato'];
-  // marcador no chão (no lugar da seta): anel no quadrado em que ele está mexendo
-  const anel = el('position:fixed;z-index:1;display:none;width:300px;height:150px;margin:-75px 0 0 -150px;border:9px solid #8fe04a;border-radius:50%;box-shadow:0 0 26px #8fe04a,inset 0 0 26px #8fe04a80');
+  // marcação no chão (no lugar da seta): o quadrado do cursor do jogo, em 3D, no ladrilho em que ele mexe; o personagem passa por cima
+  const quad = new THREE.Group(), mat = op => new THREE.MeshBasicMaterial({ color: 0x8fe04a, transparent: true, opacity: op, depthWrite: false });
+  const chapa = (w, d, x, z, op) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat(op)); m.rotation.x = -Math.PI / 2; m.position.set(x, 0, z); m.renderOrder = 5; m.userData.base = op; quad.add(m); };
+  chapa(.96, .96, 0, 0, .22);   // miolo
+  for (const [i, j] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) { chapa(.34, .08, i * .33, j * .46, 1); chapa(.08, .34, i * .46, j * .33, 1); }   // quinas
+  quad.visible = false; scene.add(quad);
+  const marca = s => { const q = setas.find(q => s >= q.a && s < q.b); quad.visible = !!q; if (!q) return;
+    const m = ALVO.maos(), f = mola((s - q.a) / .3); quad.position.set(Math.floor(m.x) + .5, .05, Math.floor(m.z) + .5);
+    quad.scale.setScalar(1.7 - .7 * f); quad.children.forEach(c => { c.material.opacity = c.userData.base * Math.min(1, (s - q.a) / .12) * suave((q.b - s) / .15) * (.82 + .18 * Math.sin((s - q.a) * 10)); }); };
   const semente = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
-  // terra que salta das mãos a cada cavada
-  const terra = s => { if (!(s > T(8, 5) - .01 && s < T(9))) return; const [x, y] = tela(ALVO.maos()), z = (planos.find(q => s >= q.a && s < q.b)?.z ?? 1) / 2.4;
-    for (let k = 0; k < 40; k++) { const t0 = T(8, 5) + k * .32; const d = s - t0; if (d < 0 || d > .55) continue;
-      for (let i = 0; i < 22; i++) { const r = semente(k * 31 + i), r2 = semente(k * 17 + i * 7 + 3), vx = (r - .5) * 620, vy = -(260 + r2 * 430), tam = (18 + r2 * 30) * z;
-        g.fillStyle = ['#6b4423', '#8a5a2e', '#4a2f18', '#a8784a'][i % 4]; g.globalAlpha = 1 - suave((d - .35) / .2);
-        g.fillRect(x + vx * d * z, y + 60 * z + (vy * d + 1500 * d * d) * z, tam, tam); } } g.globalAlpha = 1; };
+  // terra que salta no golpe da pá: tempos medidos na animação (mão no chão nos quadros 1295, 1349 e 1406 do EP70)
+  const GOLPES = [.78, 2.57, 4.47];
+  const terra = s => { const [x, y] = tela(ALVO.maos()), z = (planos.find(q => s >= q.a && s < q.b)?.z ?? 1) / 2.2;
+    GOLPES.forEach((gp, k) => { const d = s - T(8) - gp; if (d < 0 || d > .7) return;
+      const po = lim(d / .7); const r0 = (40 + 150 * suave(po)) * z, grad = g.createRadialGradient(x, y + 40 * z, 0, x, y + 40 * z, r0);
+      grad.addColorStop(0, `rgba(150,110,70,${.5 * (1 - po)})`); grad.addColorStop(1, 'rgba(150,110,70,0)'); g.fillStyle = grad; g.fillRect(x - r0, y + 40 * z - r0, 2 * r0, 2 * r0);   // poeira
+      for (let i = 0; i < 26; i++) { const r = semente(k * 31 + i), r2 = semente(k * 17 + i * 7 + 3), vx = (r - .5) * 520, vy = -(180 + r2 * 520), tam = (5 + semente(i + k * 5) * 11) * z;
+        const px = x + vx * d * z, py = y + 40 * z + (vy * d + 1400 * d * d) * z;
+        g.fillStyle = ['#5c3a1e', '#7a5130', '#3f2814', '#946b43'][i % 4]; g.globalAlpha = 1 - suave((d - .45) / .25);
+        g.beginPath(); for (let v = 0; v < 5; v++) { const a = v / 5 * 6.283 + d * 9 * (r - .5) + i, rr = tam * (.6 + .6 * semente(i * 11 + v)); g.lineTo(px + Math.cos(a) * rr, py + Math.sin(a) * rr); } g.fill(); } });
+    g.globalAlpha = 1; };
   const TX = CANAL ? '<img src="./assets/logo/icone-132.png" style="height:110px"><div style="font:800 28px/1 var(--mono);letter-spacing:4px;color:#e0263f;margin-top:8px">MANUAL ZOMBOID</div><div style="margin-top:14px;font-size:72px">SEGUE O MANUAL</div><div style="margin-top:12px;font:800 34px/1.2 var(--mono)"><img src="./assets/items/Item_Leather.png" style="height:54px;vertical-align:middle;margin-right:12px">A SEGUIR: PELE DE BEZERRO</div>' : 'QUER MAIS HORTA<br>TESTADA ASSIM?';
   const TX2 = CANAL ? TX : 'VOCÊ É<br>DO TIME!';
   if (CANAL) { cartao.style.top = '1110px'; cartao.style.border = '3px solid rgba(239,229,207,.4)'; cartao.style.background = '#0e0c0c'; cartao.style.borderTop = '10px solid #e0263f'; cartao.querySelector('.tx').innerHTML = TX; }
@@ -99,7 +111,7 @@ if (VAR) {
       let n = -1, f = 0; chicotes.forEach((t, i) => { const v = (s - t + .19) / .38; if (v > 0 && v < 1) { n = i; f = v; } });
       voa.style.display = n < 0 ? 'none' : 'block';
       if (n >= 0) { const u = f - .5, x = 270 - u * 2300 * (0.35 + 2.2 * u * u), esc = 1.55 - 1.6 * u * u; voa.style.backgroundImage = `url(./assets/items/${PROX[n % 3]}.png)`; voa.style.transform = `translate(${x}px, ${690 + u * 260}px) rotate(${-40 * u}deg) scale(${esc})`; }
-      anel.style.display = 'none'; setas.forEach(q => { q.e.style.display = 'none'; if (s >= q.a && s < q.b) { const m = ALVO.maos(); m.y = 0; const [x, y] = tela(m); anel.style.display = 'block'; anel.style.left = x + 'px'; anel.style.top = y + 'px'; anel.style.transform = `scale(${mola((s - q.a) / .25) * (1 + .06 * Math.sin(s * 11))})`; } });
+      marca(s);
     }
     // em close, a ficha lateral sai da frente
     document.querySelectorAll('[data-tela="ficha"]').forEach(e => { e.style.visibility = p && p.z > 1.3 || CANAL && [...dicas.map(d => [d.a, d.b]), ...(VAR === 'guias' ? palavras.map(w => [w.t, w.t + w.dur]) : [])].some(([a, b]) => s >= a && s < b) ? 'hidden' : ''; });
