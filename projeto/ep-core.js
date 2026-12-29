@@ -132,7 +132,7 @@ const H = {
   moodle(k, icon, tag, at, ok = false, off = null, top = 640, nivel = 3) { const k0 = k, s = SC[k].sec, id = nid('m'), tid = nid('mt');
     const pz = icon.startsWith('pz:'), m = el('div', 'moodle ' + (pz ? 'pz' : ok ? 'mood-ok' : 'mood-bad'), pz ? pzMoodle(icon.slice(3), ok, nivel) : svgIcon(icon), s, `top:${top}px`); m.id = id;
     const t = el('div', 'mtag', tag, s, `top:${top + 152}px;color:${ok ? 'var(--green)' : 'var(--red2)'}`); t.id = tid;
-    M.enter('#' + id, { at, frames: 9, ease: 'crashIn', from: { scale: 2.4, rotation: -12 } }); M.enter('#' + tid, { at: at + 4, frames: 8, from: { y: 20 } });
+    if (at >= 0) { M.enter('#' + id, { at, frames: 9, ease: 'crashIn', from: { scale: 2.4, rotation: -12 } }); M.enter('#' + tid, { at: at + 4, frames: 8, from: { y: 20 } }); }   // at < 0: já aceso no quadro 0 (gancho)
     M.kf('#' + id, 'rotation', [[at + 12, 0], [at + 15, -6], [at + 18, 6], [at + 21, 0]]);
     { const k = [[at + 22, 1]]; const endF = off != null ? off : SC[k_end(k0)].f1; for (let f = at + 22; f < Math.min(endF, at + 400); f += 18) k.push([f + 9, 1.07, 'softInOut'], [f + 18, 1, 'softInOut']); M.kf('#' + id, 'scale', k); }
     if (off != null) { M.hide('#' + id, off); M.hide('#' + tid, off); } return id; },
