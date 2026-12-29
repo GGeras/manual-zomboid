@@ -10,7 +10,7 @@ const { lerp, clamp } = U;
 const ler = url => fetch(url, { cache: 'no-store' }).then(r => r.json());
 
 [...scene.children].forEach(c => { if (!c.isLight) c.visible = false; });
-prepara('s_idlebat', 's_walkbwdnoaimbat', 's_walknoaimbat', 's_bitedefend_bat', 's_shove_bat', 's_walkbwdaimbat', 's_walkaimbat', 's_hitreact_01', 's_attackbat', 's_emotepainleftarm', 's_emotewipeleftarm', 's_emoteno', 's_emoteshrug', 's_turn180r', 's_runbat', 's_thumbsup', 's_painarm', 'MedicalCheck');
+prepara('s_idlebat', 's_walkbwdnoaimbat', 's_walknoaimbat', 's_idleaimbat', 's_walkbwdaimbatslow', 's_shove_bat', 's_walkbwdaimbat', 's_walkaimbat', 's_hitreact_01', 's_attackbat', 's_emotepainleftarm', 's_emotewipeleftarm', 's_emoteno', 's_emoteshrug', 's_turn180r', 's_runbat', 's_thumbsup', 's_painarm', 'MedicalCheck');
 
 // ---------- lugar ----------
 const catalogo = Object.fromEntries((await ler('./catalogo/catalogo.json')).itens.map(i => [i.id, i]));
@@ -77,7 +77,7 @@ const seq = (lf, f, p, r, segs, o = {}) => seqKit(lf, f, p, r, segs, { novo: tru
 const na = (k, w) => palavra(k, w);
 const BAT = { R: 'baseballbat' };
 const ARMA = () => maos(BAT);
-firme({ s_shove_bat: 2, s_attackbat: 2, s_bitedefend_bat: 2, s_emoteno: 2, s_thumbsup: 2 }, {}, []);
+firme({ s_shove_bat: 2, s_attackbat: 2, s_emoteno: 2, s_thumbsup: 2 }, {}, []);
 const grita = (id, q, z, motivo, db = -16) => som(id, { q, causa: z.g, motivo, db });
 
 // pontos de pé (ficha): a praça; cada luta num trecho diferente dela
@@ -100,7 +100,7 @@ const Z2P = de(CALCADA, FR + .1, .98);
 
 const TOMADAS = [
   // T0 gancho (29/12, Klistro: "sem lógica"): guarda → taco acerta o 1º zumbi → recua em guarda com os dois vindo → 2º golpe derruba o 1º.
-  // Só clipes limpos do jogo (o s_bitedefend_bat dobrava as pernas e inclinava o corpo para trás)
+  // Só clipes limpos do jogo: guarda, golpe, recuo
   (lf, f, len, c) => { hora(17.0, 17.02); const q = na(0, 'segundo'), H1 = 18, H2 = 84;
     const p = de(CALCADA, FR, -V * (Math.max(0, Math.min(lf, H2 - 8) - (H1 + 14)) + Math.max(0, lf - (H2 + 16)))), z1 = de(Z2P, FR, -.42 * sm((lf - H1 - 26) / 34));
     zumbiEm(Z['02'], z1, olha(z1, CALCADA), [[-24, 'z_bite_start'], [H1, 'z_shovestagger_2m'], [H2, 'z_death']], { fundo: true }); pontos(z1);
@@ -140,9 +140,9 @@ const TOMADAS = [
   // T5 virada: os três no quadro, do alto
   (lf, f, len, c) => { hora(17.12, 17.14); const q14 = na(5, 'catorze'), qd = na(5, 'dois'), q44 = na(5, 'quarenta');
     const ry = FR, a = P(29.5, 36.6), p = recua(a, ry, Math.min(lf, q14), .006), b = recua(a, ry, q14, .006), z1 = de(b, ry + .15, 1.0), z2 = de(b, ry + 1.05, 1.4);
-    zumbiEm(Z['05'], z1, olha(z1, b), [[q14 - 14, 'z_bite_start'], [q14 + 14, 'z_bite_defended'], [q44 + 8, 'z_death']]);
+    zumbiEm(Z['05'], z1, olha(z1, b), [[q14 - 14, 'z_bite_start'], [q14 + 2, 'z_shovestagger_2m'], [q44 + 8, 'z_death']]);
     zumbiEm(Z['12'], z2, olha(z2, b), [[q14 - 10, 'z_bite_start'], [qd + 8, 'z_shovestagger_2m']], { recua: .55 });
-    seq(lf, f, p, ry, [ANDA, [q14, 's_bitedefend_bat', { vel: .8, mis: 14 }], [qd, 's_shove_bat', { mis: 10 }], [q44, 's_attackbat', { mis: 18 }]]); ARMA();
+    seq(lf, f, p, ry, [ANDA, [q14 - 8, 's_shove_bat', { mis: 14 }], [qd, 's_shove_bat', { mis: 10 }], [q44, 's_attackbat', { mis: 18 }]]); ARMA();
     grita('zombierand3', q14 - 12, Z['05'], 'zumbi.05 dá o bote'); som('batSwing', { q: q44 + 3, causa: 'S', motivo: 'o taco desce', db: -18 }); som('bathit', { q: q44 + 8, causa: 'S', motivo: 'o taco acerta o zumbi.05', db: -15 });
     camera(c, meio(b, z1, .5), zoom(lf, len, ALTO, ALTO * .92)); },
   // T6: três juntos: recua, vira e corre
@@ -189,12 +189,14 @@ const TOMADAS = [
     seq(lf, f, p, lf < qt ? ry : lerp(ry, CAM, sm((lf - qt) / 18)), [[0, 's_emoteno', { vel: 1.5 }], [32, AIM, { loop: true, vel: .7, mis: 16 }], [qd - 4, 's_shove_bat', { mis: 18 }]]); ARMA(); margem(p, 1.2);
     grita('zombierand1', 52, Z['02'], 'zumbi.02 chega andando', -20);
     camera(c, meio(a, de(a, ry, 1.0), .6), zoom(lf, len, PERTO * 1.24, PERTO * 1.18), 1.05); },
-  // T12: pergunta; volta ao enquadramento do quadro 0
-  (lf, f, len, c) => { hora(17.3, 17.31);
-    zumbiEm(Z['02'], Z2P, olha(Z2P, CALCADA), [[-24, 'z_bite_start'], [14, 'z_bite_defended']], { fundo: true }); pontos(Z2P); margem(CALCADA);
-    seq(lf, f, CALCADA, FR, [[-12, 's_bitedefend_bat', { vel: .7 }], [len - 26, 's_bitedefend_bat', { vel: .7, mis: 14 }]]); ARMA();
-    grita('zombierand1', 8, Z['02'], 'zumbi.02 dá o bote');
-    camera(c, meio(CALCADA, Z2P, .5), GANCHO[0], .55, .5); },
+  // T12: pergunta; o zumbi.02 avança, ele recua em guarda e para na pose do quadro 0, com o bote
+  (lf, f, len, c) => { hora(17.3, 17.31); cabeca([{ de: -99, ate: 9999, cima: 34 }], lf);
+    const t = len - 30, off = .003 * Math.max(0, t - lf), p = de(CALCADA, FR, off), z = de(Z2P, FR, off);
+    if (lf < t) zumbiAnda(Z['02'], de(Z2P, FR, .003 * t), Z2P, lf, .003, 0); else zumbiEm(Z['02'], Z2P, olha(Z2P, CALCADA), [[t - 4, 'z_bite_start']], { fundo: true });
+    pontos(z); margem(CALCADA);
+    seq(lf, f, p, FR, [[-12, 's_walkbwdaimbatslow', { loop: true }], [t, 's_idleaimbat', { loop: true, mis: 14 }]]); ARMA();
+    grita('zombierand1', 8, Z['02'], 'zumbi.02 avança');
+    camera(c, meio(CALCADA, Z2P, .5), GANCHO[0] * .9, .4, .5); },
 ];
 rodar(TOMADAS.map(fn => (lf, f, len, c) => { cabeca([{ de: -99, ate: 9999, cima: 4 }], lf); fn(lf, f, len, c); }), {
   antes: f => { MAPA.atualizar?.(f); lista.forEach(z => { z.g.visible = false; }); } });

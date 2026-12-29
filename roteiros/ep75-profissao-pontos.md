@@ -407,6 +407,35 @@ Título do YouTube: `Alfaiate ou Soldador no Project Zomboid? (B42)`
 {"fala": "E você, pagaria quatro pontos para soldar essa porta?", "lugar": "cenario.ferroVelho:porta da frente do escritório", "hora": [9.54, 9.6], "acoes": [{"acao": "animacao.s_blowtorch", "alvo": "porta@33.5,12.0"}], "maos_inicio": {"R": "objeto.w_blowtorch", "L": "objeto.metalsheet"}, "quem": ["S"], "camera": {"tipo": "perto", "excecao": null}, "modais": [], "sem_modal": "nenhum: pergunta ao público", "objetos": [{"id": "objeto.metalsheet", "onde": "mão esquerda, encostada na porta da frente do escritório"}, {"id": "objeto.w_blowtorch", "onde": "mão direita"}, {"id": "objeto.scrapmetal", "onde": "chão, 32.4,13.0"}, {"id": "objeto.toolbox_ground", "onde": "chão, 34.6,12.9"}, {"id": "animal.rat-white", "onde": "beira da parede, ao fundo"}], "sons": [{"id": "thump1", "causa": "porta treme"}, {"id": "welding_loop_01", "causa": "objeto.w_blowtorch"}], "entra_de": "corte", "notas": {"titulo": "ZERO PONTOS", "palavra": "quatro", "itens": [{"icone": "profession_lumberjack", "rotulo": "Lenhador custa", "valor": "0", "fato": "criacao-pontos-v2"}, {"icone": "profession_lumberjack", "rotulo": "Vem com", "valor": "Machado 2", "fato": "criacao-pontos-v2"}]}, "exemplo": "nenhum: pergunta ao público, sem dado", "termos": [], "bicho_acao": null, "costas": false, "fontes": [], "primeiro_plano": null, "passagem": null, "derivados": [], "luz": "; maçarico no chão apagado"}
 ```
 
+## Animação (plano por tomada)
+
+Vale em toda tomada (regras T25 a T27):
+- Toda animação tem causa e efeito: algo acontece, ele reage, algo muda.
+- Golpe: taco arma, acerta, zumbi reage no mesmo quadro, com o som junto.
+- Corpo que anda usa clipe de andar (pé não escorrega).
+- Proibido: clipe que dobra o corpo (`s_bitedefend_bat`), item ou mão no rosto, textura ou roupa furando, atravessar zumbi ou móvel, ficar parado sem motivo, ficha em cima do personagem.
+- Último quadro volta à pose e à câmera do quadro 0 (loop).
+
+| T | o que acontece (causa → efeito) | não pode acontecer |
+|---|---|---|
+| T0 | solda a chapa; a porta treme e ele cede um nada | faísca fora da ponta do maçarico |
+| T1 | anda até a caixa e pega a chave | chave na mão antes de abaixar |
+| T2 | devolve a chave e gesticula de frente | chave flutuando |
+| T3 | pega o pano e costura a jaqueta | costurar sem agulha na mão |
+| T4 | põe a chapa na porta lateral e solda | chapa atravessar a porta |
+| T5 | entra andando e começa a costurar | costurar andando |
+| T6 | larga pano e agulha, nega, pega o maçarico | item sumir sem ser largado |
+| T7 | anda para o escritório | deslizar |
+| T8 | solda, troca pela chave, o zumbi chega e leva o golpe | zumbi cair antes do golpe |
+| T9 | mexe no capô com a chave | corpo dentro do carro |
+| T10 | volta à porta e pega maçarico e chapa | chapa aparecer pronta na mão |
+| T11 | solda na porta, como no quadro 0 | terminar em outra pose |
+
+### Conferir no render (ainda acontece hoje)
+- T5: cabeça baixa por 2 s (só o cabelo aparece).
+- T8: parado 3 s sem ação.
+- Arbusto fica quadriculado de perto em T0.
+
 ## Voz (ElevenLabs)
 [curioso] Começar sabendo soldar custa quatro pontos. O Alfaiate dá dois.
 
