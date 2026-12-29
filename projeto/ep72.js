@@ -24,10 +24,9 @@ const MESAS = [7.27, 7.81, 8.35].map(i => KC.obj('furniture_tables_high_01_12', 
 const P = (x, z) => { const v = K(x, z); return new THREE.Vector3(v.x, 0, v.z); };
 // loot miúdo do chão da sala: disputa o olho com as bolsas
 const some = () => KC.G.traverse(o => { if (/radio|book_coffee|beerbottle|tincanempty/i.test(String(o.userData.uid || o.userData.item || ''))) o.visible = false; });
-// loot largado na sala (malhas do jogo), dos lados do caminho: o tapete liso parecia cenário vazio (dono, 29/12)
-[['waterbottle', 1.7, 2.6, .3], ['waterbottle', 1.85, 2.75, 1.4], ['waterbottle', 4.7, 1.5, 2.2], ['cigarettepack', 3.1, 2.9, .8], ['cigarettepack', 3.3, 3.0, 2.0],
-  ['waterbottle', 4.8, 3.3, .5], ['cigarettepack', 2.0, 4.6, 2.6], ['waterbottle', 3.4, 5.0, 1.1], ['waterbottle', 1.6, 1.2, .4]].forEach(([n, x, z, ry]) => {
-  const g = n === 'waterbottle' ? PZ.itemModel(n, n) : PZ.propMesh(n === 'carddeck' ? n : 'cigpack', n); g.position.copy(P(x, z)); g.position.y = .045; g.rotation.y = ry; KC.G.add(g); });
+// sala cheia: caixote de mantimentos e mesa baixa dos lados do caminho (o tapete liso parecia cenário vazio; dono, 29/12)
+KC.obj('carpentry_02_116', 1.2, 2.7, { w: .8, d: .8 });
+KC.obj('furniture_tables_low_01_13', 1.5, 4.3, { w: .96, d: .96 });
 KC.show(); KC.G.updateMatrixWorld(true);
 const Y = new THREE.Box3().setFromObject(MESAS[0], true).max.y;   // tampo medido na malha
 const ITENS = {};
@@ -110,7 +109,7 @@ const trilha = (lf, pts, r0) => { let k = 0; while (k + 1 < pts.length - 1 && lf
   const [a, A] = pts[k], [b, B] = pts[k + 1], antes = k ? rumo(k - 1) : (r0 ?? rumo(0));
   return { p: A.clone().lerp(B, clamp((lf - a) / (b - a))), r: ang(antes, rumo(k), sm((lf - a) / 14)) }; };
 // a câmera nunca para: cada tomada aproxima ou afasta devagar (dono, 29/12: "vídeo morto")
-const media = (lf, pts, r0) => { const v = P(0, 0).set(0, 0, 0); for (let k = -24; k <= 24; k += 6) v.add(trilha(Math.max(0, lf + k), pts, r0).p); return v.multiplyScalar(1 / 9); };
+const media = (lf, pts, r0) => { const v = P(0, 0).set(0, 0, 0); for (let k = -24; k <= 24; k += 6) v.add(trilha(Math.max(0, lf + k), pts, r0).p); const len = pts[pts.length - 1][0], w = sm(lf / 30) * sm((len - lf) / 30); return trilha(lf, pts, r0).p.clone().lerp(v.multiplyScalar(1 / 9), w); };
 const vai = (c, alvo, lf, len, a, b) => camera(c, alvo, zoom(lf, len, a, b));
 
 const ida = (lf, len) => sm(lf / 34) * (1 - sm((lf - len + 40) / 34));
