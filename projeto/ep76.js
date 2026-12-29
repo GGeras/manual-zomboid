@@ -72,7 +72,7 @@ const fixa = (c, Lh, lf, len, h, sy, dx) => { const m = Lh.centro(len >> 1, .55)
 const cam = (c, Lh, lf, h, sy, dx) => { let x = 0, z = 0; for (let j = -18; j <= 18; j += 6) { const m = Lh.centro(Math.max(0, lf + j), .55); x += m.x / 7; z += m.z / 7; } camera(c, x, z, h, sy, dx); };
 const bate = (f, a, t) => zumbiEm(a, t, Math.PI, [[((f % 70) - 70), 'z_doorbang']], { fundo: true });
 const somLuta = (g, l, z) => { if (g.tipo === 'gesto') return; som('batSwing', { q: l, causa: 'S', motivo: 'o taco', db: -18 }); if (g.tipo !== 'empurra') som('batHit', { q: l + 2, causa: z.g || z, motivo: 'o zumbi atingido', db: -16 }); };
-const gemido = (z, q, n = '01') => som('jogo_b42_zombie_vocal_b_aggro_v2_' + n + '_ogg', { q, causa: z.g || z, motivo: 'o zumbi gemendo', db: -18 });
+const gemido = (z, q, n = '01') => som('zombie_vocal_B_aggro_V2_' + n, { q, causa: z.g || z, motivo: 'o zumbi gemendo', db: -18 });
 [LA, LB, LC, LD].forEach(Lh => { Lh.plano; });
 
 const p8 = P(38.2, 10.05);
@@ -105,19 +105,19 @@ const TOMADAS = [
     const tq = Math.max(40, palavra(8, 'martelo') - 4), a = P(40.2, 10.6), b = P(38.2, 10.05), p = a.clone().lerp(b, clamp(lf / (tq - 4)));
     seq(lf, f, p, -Math.PI / 2, [[0, 's_walk', { loop: true, vel: .8 }], [tq - 4, 's_hammer', { loop: true, vel: .8, mis: 12 }]], { novo: true, semGesto: true });
     const pregada = lf >= palavra(8, 'tábuas'); PLANK(pregada ? 1 : 0); maos({ R: 'hammer', L: pregada ? null : 'plank' });
-    for (let q = tq + 8; q < len - 10; q += 26) som('casa_e_construcao_hammernail_wav', { q, causa: 'S', motivo: 'o martelo dele', db: -12 });
-    som('jogo_b42_object_barricade_plank_hit_01_ogg', { q: len - 30, causa: porta[0], motivo: 'zumbi batendo lá fora', db: -16 });
+    for (let q = tq + 8; q < len - 10; q += 26) som('hammernail', { q, causa: 'S', motivo: 'o martelo dele', db: -12 });
+    som('object_barricade_plank_hit_01', { q: len - 30, causa: porta[0], motivo: 'zumbi batendo lá fora', db: -16 });
     camera(c, p.x + .2, p.z + .1, zoom(lf, len, MEIO * 1.25, MEIO * 1.2), .52, 0); },
   // T9: o comando no menu, ele segue pregando
   (lf, f, len, c) => { hora(22.1, 22.15); lamp('F'); PLANK(1);
     seq(lf, f, P(38.2, 10.05), -Math.PI / 2, [[-30, 's_hammer', { loop: true, vel: .8 }]], { semGesto: true }); maos({ R: 'hammer' });
-    for (let q = 6; q < len; q += 26) som('casa_e_construcao_hammernail_wav', { q, causa: 'S', motivo: 'o martelo dele', db: -12 });
+    for (let q = 6; q < len; q += 26) som('hammernail', { q, causa: 'S', motivo: 'o martelo dele', db: -12 });
     camera(c, p8.x + .2, p8.z + .1, zoom(lf, len, PERTO, PERTO * .92), .52, .35); },
   // T10 resumo: afasta para ver a porta pronta
   (lf, f, len, c) => { hora(22.2, 22.25); lamp('F'); PLANK(2);
     const k = clamp(lf / 50), p = P(38.2, 10.05).lerp(P(39.8, 10.4), sm(k));
     seq(lf, f, p, -Math.PI / 2, [[0, 's_walkbwdnoaim1hand', { loop: true, vel: .8 }], [50, 's_idle', { loop: true, mis: 14 }], [90, 's_emoteyes', { mis: 14 }], [138, 's_emotewipebrow', { mis: 14 }]], { semGesto: true }); maos({ R: 'hammer' });
-    som('jogo_b42_object_barricade_plank_hit_01_ogg', { q: 24, causa: porta[0], motivo: 'zumbi batendo lá fora', db: -14 });
+    som('object_barricade_plank_hit_01', { q: 24, causa: porta[0], motivo: 'zumbi batendo lá fora', db: -14 });
     camera(c, P(39.4, 10.3).x, P(39.4, 10.3).z, zoom(lf, len, MEIO * 1.05, ABERTO), .52); },
   // T11: volta ao 1º quadro
   (lf, f, len, c) => { hora(22.4, 22.45); lamp('A');
