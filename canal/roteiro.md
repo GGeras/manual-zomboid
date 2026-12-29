@@ -18,6 +18,7 @@ Regras de cena (o que a ficha decide): `canal/regras-de-cena.md`. Portões e rev
 - 1 frase, fato de `info-validada/`, com o número na tela na mesma hora. Nada de lista.
 - **Gancho próprio do vídeo** (Bruno, 25/12; EP ≥ 67; portão `ferramentas/gancho.py`):
   - **Forte nos 3 primeiros segundos** (Klistro, 27/12; EP ≥ 70; D25/C9): 1ª frase até 8 palavras; título inteiro no quadro 0; problema grande e de perto (h ≤ 4,8, pode ir a 3,8 só na T0 e na volta do loop); até 1,5 s algo muda na imagem (estado, golpe, bicho entrando) com a câmera fechando ≥ 10%. O bloco da T0 declara `"gancho_visual": {"muda", "palavra"}`, com a palavra na 1ª frase.
+  - **Ação e perda** (Klistro, 29/12; EP ≥ 71; D26): o quadro 0 mostra uma ação com alvo (golpe, bicho, pote que estraga) ou a perda já visível, e algo muda até 1 s; personagem parado segurando item não serve. Título em frase completa que diz a perda ("Sua batata vai morrer", não "Sua batata de julho"). A ficha lateral da T0 entra só aos 3 s e, entre 1,5 e 3,5 s, o enquadramento muda.
   - **Sem abertura.** O vídeo começa no gancho: 1ª palavra em até 0,4 s, `OFF: 0.1`, sem logo e sem "Noite na mata".
   - **Só serve para este vídeo:** a 1ª frase traz o item ou a ação do tema. Se couber em outro episódio, está errado. Proibido "você sabia", "nesse vídeo", "fica até o final", "ninguém te conta".
   - **Entendido em 3 s por quem nunca jogou:** 1ª frase até 12 palavras; T0 até 20.

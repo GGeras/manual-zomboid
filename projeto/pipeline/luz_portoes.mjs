@@ -506,6 +506,9 @@ await page.evaluate(async CFG => {
       for (let y = q[1]; y < q[3]; y++) for (let x = q[0]; x < q[2]; x++) { const p = y * W2 + x; a += Y(P1, p); b += Y(C0, p); n++; } return b / n < 8 ? null : a / b; };
     if (o.cena) { const cen = razao(PAT.centro) ?? 1, ruins = Object.entries(PAT).filter(([k]) => k !== 'centro').map(([k, q]) => [k, razao(q)]).filter(([, r]) => r != null && r < .8 * cen);
       if (ruins.length) out.push(`VINHETA: canto ${ruins.map(([k, r]) => k + ' ' + f2(r / cen)).join(', ')} × centro (canto ≥ 0,8 × centro; sem vinheta nem degradê CSS nas dicas)`); }
+    // IMAGEM ESCURA (L20, Klistro 29/12; EP ≥ 71): dia, exterior, sem clima: a faixa da cena (y 27% a 64%) como se vê, sem o degradê do título
+    if (o.dia) { let s = 0, e = 0, n = 0; for (let y = 260; y < 614; y++) for (let x = 0; x < 540; x++) { const v = Y(P1, y * W2 + x); s += v; if (v < 40) e++; n++; }
+      if (s / n < 70 || e / n > .2) out.push(`IMAGEM ESCURA: brilho médio ${Math.round(s / n)} (mín 70) e ${Math.round(100 * e / n)}% quase preto (máx 20%) na faixa da cena`); }
     // CLIMA NA FRENTE (L19): véu sobre a máscara do personagem e contraste com o fundo imediato
     if (o.f2 && visS()) { const P2 = await deco(o.f2), I = passeId(), ms = marca(I.lista, [S.g]), M = new Uint8Array(N); let n = 0, d = 0, s2 = 0;
       for (let p = 0; p < N; p++) if (ms[I.ids[p]]) { M[p] = 1; n++; d += Math.abs(Y(P1, p) - Y(P2, p)); s2 += Y(P2, p); }
@@ -548,7 +551,7 @@ for (let i = 0; i < T.length; i++) { const a = Ci(i) + 2, z = Math.min(Ci(i + 1)
     if (meio) { await page.evaluate(t => window.__seek(t), t);
       try { const pr = await page.evaluate(() => window.__LP.antesFoto()); const f1 = (await page.screenshot({ type: 'jpeg', quality: 92 })).toString('base64'); let f2 = null;
         if (pr.clima) { await page.evaluate(() => window.__LP.semClima()); f2 = (await page.screenshot({ type: 'jpeg', quality: 92 })).toString('base64'); await page.evaluate(() => window.__LP.comClima()); }
-        (await page.evaluate(o => window.__LP.depoisFoto(o), { f1, f2, cena: pr.cena })).forEach(m => add(t, i, m)); } catch (e) { add(t, i, 'PORTÃO NÃO RODOU (luz_portoes foto): ' + String(e).slice(0, 140)); } } }
+        (await page.evaluate(o => window.__LP.depoisFoto(o), { f1, f2, cena: pr.cena, dia: +ep >= 71 && !cd.interior && !cd.clima && !/noite|madrugada/i.test(cd.rotulo + ' ' + (cd.luzTxt || '')) })).forEach(m => add(t, i, m)); } catch (e) { add(t, i, 'PORTÃO NÃO RODOU (luz_portoes foto): ' + String(e).slice(0, 140)); } } }
   // L16 LUZ PULOU: todo quadro da tomada (o 1º quadro é corte e não compara com a anterior)
   const f0 = Math.max(Ci(i), Math.ceil(ABRE * 30) + 1), f1 = Math.min(Ci(i + 1), DURF);
   if (f1 - f0 > 1 && !fora((f0 + f1) / 60)) { try { (await page.evaluate(([a, b]) => window.__LP.pulos(a, b), [f0, f1])).forEach(p => add(p.f / 30, i, `LUZ PULOU: ${p.nome} ${String(p.i0).replace('.', ',')} → ${String(p.i1).replace('.', ',')} em 1 quadro (salto > 50%; acende/apaga só em rampa de 3–10 quadros)`)); }

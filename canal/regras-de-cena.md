@@ -94,7 +94,8 @@ Fonte única das regras de cena: 2D, 3D, dicas e curta. Substitui `qualidade-de-
 | D22 (Bruno, 22/12) | Ordem lógica e emoção | situação → o que acontece e por quê → o que fazer; o novato responde só ouvindo o que é, onde, o que muda e o que fazer; a marca de emoção combina com a frase | REVISOR-r | — |
 | D23 (Bruno, 25/12) | Gancho próprio do vídeo (EP ≥ 67) | 1ª frase ≤ 12 palavras, com palavra do tema; T0 ≤ 20; tipo diferente do vídeo anterior; 5 candidatos com nota (`roteiro.md` §2) | PORTÃO + REVISOR-r | `GANCHO LONGO`, `GANCHO GENÉRICO`, `GANCHO SEM TIPO`, `GANCHO REPETIDO`, `GANCHO SEM TESTE`, `TEXTO FORA DO TEMPO` (`gancho.py`) |
 | D24 (Bruno, 25/12) | Um convite, com motivo, no pico (EP ≥ 67) | "Segue o Manual:" + o próximo da série, 6 a 14 palavras, entre 50% e 85% do texto, com a solução completa depois; nenhum outro pedido na voz (`roteiro.md` §3b) | PORTÃO + REVISOR-r | `CONVITE AUSENTE`, `CONVITE REPETIDO`, `CONVITE FORA DO PONTO`, `CONVITE SEM MOTIVO`, `PEDIDO DEMAIS NA FALA` (`gancho.py`) |
-| D25 (Klistro, 27/12) | Gancho forte nos 3 s (EP ≥ 70) | 1ª frase ≤ 8 palavras; T0 com `gancho_visual {muda, palavra}` na 1ª frase; título inteiro no quadro 0; EP ≥ 71: nos 3 s só título e um bloco, ficha lateral depois, letra maior | MOTOR + DECUPAGEM + PORTÃO | `GANCHO FRACO`, `GANCHO PARADO` (`gancho.py`) |
+| D26 (Klistro, 29/12) | Gancho limpo e com plano novo (EP ≥ 71) | ficha lateral da T0 só aos 3 s, com letra 14% maior; entre 1,5 s e 3,5 s o enquadramento muda (corte, altura ±15% ou alvo ≥ 1 m) | MOTOR + PORTÃO | `limpo()` (`ep-core.js`); `GANCHO SEM PLANO NOVO` (`saltos.mjs`) |
+| D25 (Klistro, 27/12) | Gancho forte nos 3 s (EP ≥ 70) | 1ª frase ≤ 8 palavras; T0 com `gancho_visual {muda, palavra}` na 1ª frase; título inteiro no quadro 0 | MOTOR + DECUPAGEM + PORTÃO | `GANCHO FRACO`, `GANCHO PARADO` (`gancho.py`) |
 
 ## C — Câmera e enquadramento
 | id | regra | critério | dono | checagem |
@@ -134,6 +135,7 @@ Fonte única das regras de cena: 2D, 3D, dicas e curta. Substitui `qualidade-de-
 | L17 (R24, perdida) | Malha do avesso | 0 malha com > 20% dos triângulos contra a normal | MOTOR + PORTÃO | `geomEspelho`; `MALHA DO AVESSO` (normais na carga) |
 | L18 (olho-a) | Uma janela de hora por vídeo | hora da última tomada − hora da 1ª ≤ 4 h sempre (`passagem` só libera o salto entre duas tomadas dentro das 4 h, nunca o total); cabeçalho `luz: … (A h → B h)` = hora da 1ª e da última tomada (± 15 min); nunca dia ↔ noite ida e volta | DECUPAGEM + PORTÃO | `JANELA DE HORA` (`hora` do `tomadas.json`) |
 | L19 (olho-a) | Clima nunca na frente do assunto | névoa, chuva e neve não lavam o assunto: véu ≤ 20% sobre a máscara do personagem; contraste personagem × fundo imediato ≥ 1,4:1, ou o mesmo do quadro sem o clima (queda ≤ 0,05) | MOTOR + PORTÃO | `CLIMA NA FRENTE` (quadro com e sem a camada de clima, diferença na máscara) |
+| L20 (Klistro, 29/12) | Imagem clara (EP ≥ 71) | dia, exterior, sem clima: faixa da cena com brilho médio ≥ 70 e ≤ 20% quase preto; curva gamma 0,8 e degradê leve | MOTOR + PORTÃO | `IMAGEM ESCURA` (`luz_portoes.mjs`) |
 | L20 (Bruno 23/12) | Nada pisca no vídeo | porta, objeto e boneco nunca vão e voltam entre quadros seguidos; conferir ajuste em quadros SEGUIDOS do vídeo (amostra espaçada esconde) | MOTOR + PORTÃO | `ep3d.js` (devolve o quadro depois do meio quadro); `PISCA NO VÍDEO` |
 
 ## K — Camadas (ordem de desenho e HUD)

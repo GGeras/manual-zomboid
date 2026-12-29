@@ -352,29 +352,32 @@ Object.defineProperty(H, 'modal', { configurable: true, get() {
   //   receita(k, { ing: [[ícone, quantidade, NOME]], res: ícone, nome: 'ARMADILHA<br>DE CAIXA', req: ['SERRA + MARTELO', 'ARMADILHAS 2'], at, ate })
   // 21/12 (portão tela.mjs, FICHA FORA DA ZONA): zona fixa x 40–300, y 560–960; ingrediente numa linha (ícone ×N NOME); alta demais, some o '+'
   // e depois o ícone do resultado (ajustaFicha); ainda alta = aviso TELA no console e erro no portão (cortar ingrediente ou requisito no cfg)
-  const receita = (k, r) => { const quando = [], em = (at, h) => { if (at == null) return h; const i = nid('mr'); quando.push([i, at]); return `<div id="${i}">${h}</div>`; };   // cada peça pode ter a palavra dela: [ícone, n, NOME, at] e resAt
+  const receita = (k, r) => { const quando = [], em = (at, h) => { if (at == null) return h; at = limpo(k, at); const i = nid('mr'); quando.push([i, at]); return `<div id="${i}">${h}</div>`; };   // cada peça pode ter a palavra dela: [ícone, n, NOME, at] e resAt
     const um = ([ic, q, n]) => `<div style="display:grid;grid-template-columns:46px 1fr;column-gap:10px;align-items:center;height:50px;padding:0 4px">${img(ic, 44)}<div style="min-width:0;text-align:left;font:800 28px/1 var(--mono)">${cabe(`<b style="font:900 34px/1 Inter,sans-serif">×${q}</b> ${n}`)}</div></div>`;
     const req = (r.req || []).map(t => `<div style="margin-top:6px;font:800 28px/1 var(--mono)">${cabe(t)}</div>`).join('');
     const id = caixa(k, `<div style="margin-bottom:6px;font:800 28px/1 var(--mono);color:${A}">RECEITA</div>` + r.ing.map((g, i) => em(g[3], (i ? '<div data-opc="1" style="font:900 28px/24px Inter,sans-serif">+</div>' : '') + um(g))).join('') +
       em(r.resAt, `<div style="margin:0 0 2px;font:900 30px/1 Inter,sans-serif;color:${V}">↓</div><div style="margin:0 6px;padding:6px 4px 8px;border:3px solid ${V};border-radius:10px"><div data-opc="2">${img(r.res, 48)}</div><div style="margin-top:4px;font:900 28px/1.1 Inter,sans-serif;color:${V}">${cabe(r.nome)}</div></div>`) + req,
-      r.at, `left:40px;top:560px;width:260px;padding:10px 6px;border-color:${V}`); document.getElementById(id).dataset.tela = 'ficha'; quando.forEach(([i, at]) => M.kf('#' + i, 'opacity', [[at, 0], [at + 7, 1, 'softLand']])); if (r.ate != null) esconde(id, r.ate); return id; };
+      limpo(k, r.at), `left:40px;top:560px;width:260px;padding:10px 6px;border-color:${V}`); document.getElementById(id).dataset.tela = 'ficha'; quando.forEach(([i, at]) => M.kf('#' + i, 'opacity', [[at, 0], [at + 7, 1, 'softLand']])); if (r.ate != null) esconde(id, r.ate); return id; };
   // FICHA LATERAL (EP51/52): ícone + rótulo + valor. No máximo 1 ficha na tela junto da modal: a ficha nova tira a anterior do mesmo take.
-  const fichas = {};
-  const ficha = (k, f) => { const ic = /^(Mood|Status)_/.test(f.n) ? `<div style="width:74px;margin:0 auto;padding:6px 0;background:url(./assets/moodles/_Moodles_BGsolid.png) center/contain no-repeat">${img(f.n, 62)}</div>` : img(f.n, 62);
+  const fichas = {}, EPN = +(/ep(\d+)\.html$/.exec(location.pathname)?.[1] || 0);
+  // GANCHO LIMPO (Klistro, 29/12; EP ≥ 71; D26): na T0 a ficha lateral só entra aos 3 s; antes disso, só título e imagem (e a modal de baixo)
+  const limpo = (k, at) => k === 0 && EPN >= 71 && EPN < 900 ? Math.max(at, 90) : at;
+  const ficha = (k, f) => { f = { ...f, at: limpo(k, f.at) }; const ic = /^(Mood|Status)_/.test(f.n) ? `<div style="width:74px;margin:0 auto;padding:6px 0;background:url(./assets/moodles/_Moodles_BGsolid.png) center/contain no-repeat">${img(f.n, 62)}</div>` : img(f.n, 62);
     const id = caixa(k, `${ic}<div style="margin-top:6px">${cabe(f.lab)}</div>${f.val ? `<div style="margin-top:6px;font:900 ${f.nota ? 34 : 30}px/1 Inter,sans-serif;color:${f.cor}">${cabe(f.val)}</div>` : ''}${(f.nota || []).map((t, i) => `<div style="margin-top:${i ? 4 : 8}px;font:800 28px/1.1 var(--mono)">${cabe(t)}</div>`).join('')}`,   // nota: linhas curtas com o dado extra da tomada (Bruno, 25/12)
       f.at, `left:40px;top:560px;width:260px;padding:10px 6px 12px;border-color:${f.cor}`); document.getElementById(id).dataset.tela = 'ficha'; if (fichas[k]) esconde(fichas[k], f.at); fichas[k] = id; if (f.ate != null) esconde(id, f.ate); return id; };
   // NOTAS LATERAIS (Bruno 25/12, EP66: "modais laterais com mais dicas/dados de cada take"): título + 2 a 4 linhas (ícone · rótulo · valor) na zona da
   // ficha; completa a fala com dado validado que a voz não diz, nunca repete a modal de baixo. Uma por tomada, no lugar da ficha/receita.
   //   notas(k, { titulo: 'PODRE EM', cor: A, itens: [[ícone, 'FRANGO', '4 DIAS', cor, at?]], at, ate })
-  const notas = (k, n) => { (window.__NOTAS ||= []).push(k);
-    // 29/12 (Klistro): EP ≥ 71 a ficha do gancho só entra depois de 3 s (nos 3 s: título e um bloco) e a letra é maior
-    const G = EP_N >= 71 && EP_N < 90, L = G ? 1.14 : 1, px = v => Math.round(v * L); if (G && k === 0) n = { ...n, at: Math.max(n.at, 91), ate: n.ate == null ? null : Math.max(n.ate, 165) };   // fica 2 s: passa um pouco do 1º corte   // T16: o portão da casa confere uma por tomada
+  const notas = (k, n) => { (window.__NOTAS ||= []).push(k);   // T16: o portão da casa confere uma por tomada
+    n = { ...n, at: limpo(k, n.at) };
+    // 29/12 (Klistro): EP ≥ 71 a letra da ficha é 14% maior; a da T0 passa um pouco do 1º corte para ficar 2 s sem adiantar a entrada
+    const G = EPN >= 71 && EPN < 900, px = v => Math.round(v * (G ? 1.14 : 1)); if (G && k === 0 && n.ate != null) n.ate = Math.max(n.ate, 165);
     const cor = n.cor || A, ps = n.itens.map(() => nid('mn'));
     const id = caixa(k, `<div style="padding:0 0 6px;font:800 ${px(28)}px/1 var(--mono);color:${cor}">${cabe(n.titulo)}</div>` + n.itens.map(([ic, lab, val, c], i) =>
       `<div id="${ps[i]}" style="display:grid;grid-template-columns:44px 1fr;column-gap:7px;align-items:center;padding:7px 0;border-top:2px solid rgba(239,229,207,.18)">${!ic ? '<i></i>' : /^(Mood|Status)_/.test(ic) ? `<div style="width:44px;padding:3px 0;background:url(./assets/moodles/_Moodles_BGsolid.png) center/contain no-repeat">${img(ic, 38)}</div>` : img(ic, 44)}<div style="min-width:0;text-align:left">` +
       (lab ? `<div style="font:800 ${px(28)}px/1 var(--mono);color:${B}">${cabe(lab)}</div>` : '') + (val ? `<div style="margin-top:${lab ? 5 : 0}px;font:900 ${px(30)}px/1 Inter,sans-serif;color:${c || cor}">${cabe(val)}</div>` : '') + '</div></div>').join(''),
       n.at, `left:40px;top:560px;width:260px;padding:10px 8px 6px;border-color:${cor}`); document.getElementById(id).dataset.tela = 'ficha';
-    ps.forEach((p, i) => { const a = n.itens[i][4] ?? n.at + 5 + i * 7; M.kf('#' + p, 'opacity', [[a, 0], [a + 7, 1, 'softLand']]); }); if (n.ate != null) esconde(id, n.ate); return id; };
+    ps.forEach((p, i) => { const a = limpo(k, n.itens[i][4] ?? n.at + 5 + i * 7); M.kf('#' + p, 'opacity', [[a, 0], [a + 7, 1, 'softLand']]); }); if (n.ate != null) esconde(id, n.ate); return id; };
   // traço do personagem com os pontos ao lado (Bruno 24/12, T22): −N vermelho = custa, +N verde = devolve. Uso: { frase: Q.traco('trait_herbalist', 'HERBALISTA', -4), at }
   const traco = (n, nome, pts, un = 'PONTOS') => `<div style="display:flex;align-items:center;gap:14px">${n ? img(n, 50) : ''}<div style="color:${B}">${nome}</div><div style="color:${pts < 0 ? R : V}">${pts < 0 ? '−' : '+'}${Math.abs(pts)}${un ? ' ' + un : ''}</div></div>`;
   const Q = { traco, V, A, R, B, ICO, receita, ficha, notas, TOPO, FUNDO, fr, img, caixa, conta, card, sinal, fila, linha, dias, bloco, num, selo, esconde, tituloAlto,

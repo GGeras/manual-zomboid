@@ -4,6 +4,8 @@ Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima.
 
 - 2026-12-29 · klistro (Claude) · EP71: gancho novo (quadro 0 de perto, 12 das 18 tiras somem, plano médio em "Ou doze"), título "com pelo você perde metade", sons de tesoura e costura do jogo, números do resumo na palavra, voz do ElevenLabs no LFS; EP ≥ 71 a ficha do gancho só entra depois de 3 s e com letra maior (`ep-core.js`). Por quê: plano de gráfico e gancho do Klistro.
 - 2026-12-28 · klistro (Claude) · EP71 (pele de bezerro: 6 ou 12 tiras): voz do ElevenLabs (1 geração, SIM do Klistro) e 13 cenas montadas no pátio do couro; `patioAbate` ganhou `mesasVazias` e `m3d` (mesas 3D). Os .mp3 ficam fora do git (nuvem não sobe LFS).
+- 2026-12-29 · klistro (Claude) · Gráficos e gancho, EP ≥ 71: sulcos da horta sem corte em serra, cena mais clara (gamma 0,8 e degradê leve, portão `IMAGEM ESCURA`), ficha lateral da T0 só aos 3 s e plano novo até 3,5 s (`GANCHO SEM PLANO NOVO`), título com a perda. Por quê: retenção aos 3 s; plano aprovado pelo Klistro.
+- 2026-12-29 · klistro (Claude) · `branches.txt`: tirada a linha do EP70 (PR 436 mesclado).
 - 2026-12-27 · klistro (Claude) · EP70: final 1080×1920 (71 s, voz ElevenLabs), capa v5 (grupo RENDE MAIS) e release em rascunho `ep70-final`; 3 tempos de palavra acertados pela voz no `ep70.cfg.js`. Por quê: pedido do Klistro.
 - 2026-12-27 · klistro (Claude) · EP70: áudios da voz real no repo (`n70*.mp3`) e render final. Por quê: pedido do Klistro.
 - 2026-12-27 · klistro (Claude) · EP70: voz real do ElevenLabs (58 s; vídeo 68 s; `audio/n70.tempos.txt`, original em `audio/n70_elevenlabs_original.mp3`), tomadas ajustadas aos tempos, roteiro aprovado.

@@ -15,6 +15,14 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NoToneMapping;
 // EP.vivo = { cor, contraste, brilho } (EP61): cor da cena 3D mais viva no episódio inteiro; modais e textos não mudam. A luz da hora segue mandando
 if (window.EP && window.EP.vivo) { const v = window.EP.vivo; cv.style.filter = `saturate(${v.cor ?? 1}) contrast(${v.contraste ?? 1}) brightness(${v.brilho ?? 1})`; }
+// IMAGEM CLARA (Klistro, 29/12; EP ≥ 71; L20): a cena saía com brilho médio de 50 a 70 e 1/4 quase preta. Curva gamma na cena 3D (levanta a
+// sombra, não estoura o claro) e degradê do título e do rodapé mais leve (ep.css #main.claro). Capa e publicados ficam como estavam
+if (PAGINA >= 71 && PAGINA < 900 && !window.CAPA) { document.getElementById('main').classList.add('claro');
+  document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute"><filter id="claro" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="gamma" exponent=".8"/><feFuncG type="gamma" exponent=".8"/><feFuncB type="gamma" exponent=".8"/></feComponentTransfer></filter></svg>');
+  // clima, calor e portões trocam cv.style.filter: a curva entra sempre no fim, e quem lê o filtro não a vê
+  const st = cv.style, base = st.filter;
+  Object.defineProperty(st, 'filter', { configurable: true, get: () => st.getPropertyValue('filter').replace(/\s*url\(["']?#claro["']?\)/, ''), set: v => st.setProperty('filter', ((v || '') + ' url(#claro)').trim()) });
+  st.filter = base; }
 // modelos originais do jogo (EP.pz = true no cfg do episódio): personagens, veículos e ícones de itens
 const PZ = (window.EP && window.EP.pz) ? await import('./pz.js') : null;
 if (PZ) { await PZ.ready; await PZ.loadIcons(window.EP.itens || []); await PZ.loadVeiculos(window.EP.veiculos || []); }
