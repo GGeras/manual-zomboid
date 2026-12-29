@@ -100,7 +100,7 @@ export function criaModais({ painel, grande, caps, notas, voz, calmo = false }) 
     painel({ t, cap, op, t0 }) {
       painel.style.opacity = op; if (op <= 0) return;
       const e = mola((t - t0) / .55); painel.style.transform = `translate(${(1 - e) * -70}px, ${(1 - e) * 14}px) scale(${1 + (1 - e) * .05})`;
-      if (cap !== capAtual) { capAtual = cap; selo.innerHTML = img(caps[cap].icone, 54); sobre.textContent = 'CAPÍTULO ' + cap; titulo.textContent = caps[cap].nome; pedacos.forEach((p, c) => { p.g.style.display = c === cap ? 'flex' : 'none'; }); }
+      if (cap !== capAtual) { capAtual = cap; selo.innerHTML = img(caps[cap].icone, 54); sobre.textContent = cap ? 'CAPÍTULO ' + cap : 'ABERTURA'; titulo.textContent = caps[cap].nome; pedacos.forEach((p, c) => { p.g.style.display = c === cap ? 'flex' : 'none'; }); }
       const meus = notas.filter(n => n.cap === cap && t >= n.em), atual = meus[meus.length - 1], antes = meus.slice(-1 - VAGAS, -1).reverse(), total = notas.filter(n => n.cap === cap).length;
       const d0 = atual ? t - atual.em : 9, cor = atual ? atual.cor : COR.B, v0 = voz(t);
       tag.textContent = `${meus.length}/${total}`; tag.style.transform = `scale(${1 + .28 * Math.max(0, 1 - d0 / .35)})`;

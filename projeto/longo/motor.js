@@ -260,7 +260,8 @@ export async function video(R) {
       notas.push({ cap: CAPS[k], em, ic: icone(ic), r, v, cor, barra, fala });
       return em - T[k];
     });
-    if (t.g) { const dito = t.g[3] < .05 ? null : quandoDito(fala, [t.g[0], t.g[1]]); QUANDO_G[k] = dito != null && dito - T[k] < dur - 1.2 ? Math.max(.1, dito - T[k] - .2) : t.g[3] * dur; }
+    if (t.g) { const dito = t.g[3] < .05 ? null : quandoDito(fala, [t.g[0], t.g[1]]); QUANDO_G[k] = dito != null && dito - T[k] < dur - 1.2 ? Math.max(.1, dito - T[k] - .2) : t.g[3] * dur;
+      QUANDO_G[k] = Math.max(.1, Math.min(QUANDO_G[k], dur - 1.9)); }   // número grande sempre com tempo de ler (LM12)
   });
   notas.sort((a, b) => a.em - b.em);
   notas.forEach((n, i) => { const p = notas[i + 1]; n.ate = p && p.cap === n.cap ? p.em : fimDe(CAPS.lastIndexOf(n.cap)); });
@@ -273,7 +274,7 @@ export async function video(R) {
   const NOS = (R.nos || []).map((n, i) => [...n, 960 - PASSO * (R.nos.length - 1) / 2 + i * PASSO, i % 2 ? 400 : 710]);
   const temMapa = c => c >= 1 && c <= NOS.length;
   function painel(k, t) {
-    const c = CAPS[k], t0 = T[capIni[c]] + (temMapa(c) ? 3.2 : .3), fim = fimDe(CAPS.lastIndexOf(c)), folhaK = TOM[k].folha;
+    const c = CAPS[k], t0 = Math.max(T[capIni[c]] + (temMapa(c) ? 3.2 : .3), notas.find(n => n.cap === c)?.em ?? 0), fim = fimDe(CAPS.lastIndexOf(c)), folhaK = TOM[k].folha;
     const op = !folhaK && temPainel(c) && notas.some(n => n.cap === c && t >= n.em) ? sm((t - t0) / .25) * (1 - sm((t - (fim - .4)) / .35)) : 0;
     MOD.painel({ t, cap: c, op, t0 });
   }
