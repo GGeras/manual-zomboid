@@ -101,14 +101,15 @@ const RF = ry(F, ZF);
 const gancho = (c, lf, a, b, len) => camera(c, meio(F, ZF, .5), lerp(a, b, sm(lf / len)), .47);
 const olha = () => expr({ olha: 'camera', peso: .8 });
 const TOMADAS = [
-  // T0 gancho: o taco já descendo, o zumbi balança e não cai; 2º golpe em "golpe"
-  (lf, f, len, c) => { const q = Math.max(30, na(0, 'golpe') - 8), h1 = 5;
-    zumbiEm(Z05, ZF, ry(ZF, F), [[h1, 'z_hit'], [q + 8, 'z_hitleft']], { fundo: true });
-    seq(lf, f, F, RF, [[0, 's_attackbat01_hitb', { q0: 4, vel: .9 }], [22, 's_walkbwdaimbat', { loop: true, vel: .5, mis: 8 }], [q, 's_attackbat02_hit', { vel: 1, mis: 8 }]]);
+  // T0 gancho (29/12, Klistro: "sem lógica"): dois golpes limpos e o zumbi não cai: cambaleia, volta andando e continua de pé
+  (lf, f, len, c) => { const h1 = 13, h2 = Math.max(52, na(0, 'golpe'));
+    zumbiEm(Z05, ZF, ry(ZF, F), [[h1, 'z_shovestagger_2m'], [h2, 'z_shovestagger_2m']], { fundo: true, recua: .4 });
+    const p = F.clone().add(new THREE.Vector3(-Math.sin(RF), 0, -Math.cos(RF)).multiplyScalar(.28 * (sm((lf - h1 - 18) / 26) - sm((lf - h2 + 7) / 16))));
+    seq(lf, f, p, RF, [[-12, 's_idleaimbat', { loop: true }], [h1 - 7, 's_attackbat', { vel: .9, mis: 5 }], [h1 + 18, 's_walkbwdaimbatslow', { loop: true, mis: 12 }], [h2 - 7, 's_attackbat', { vel: .9, mis: 8 }], [h2 + 18, 's_idleaimbat', { loop: true, mis: 14 }]]);
     maos({ R: 'baseballbat' });
-    toca('batSwing', 1, 'S', 'taco na descida do 1º golpe'); toca('zombiehit1', h1 + 1, Z05.g, 'o taco acerta o zumbi, que fica de pé', -13); toca('batSwing', q + 3, 'S', 'taco na descida do 2º golpe');
-    const k = impacto(lf, [h1, q + 8], ZF, { dir: RF });
-    camera(c, meio(F, ZF, .5), lerp(GANCHO[0], GANCHO[1], sm(lf / 36)) * .84 * k, .47); },
+    [h1, h2].forEach((t, i) => { toca('batSwing', t - 5, 'S', 'taco na descida do golpe ' + (i + 1)); toca('zombiehit1', t + 1, Z05.g, 'o taco acerta o zumbi, que fica de pé', -13); });
+    const k = impacto(lf, [h1, h2], ZF, { dir: RF });
+    camera(c, meio(p, ZF, .58), lerp(GANCHO[0], GANCHO[1], sm(lf / 36)) * .9 * k, .47); },
   // T1: empurra (o zumbi cai vivo), recua e puxa o ar curvado
   (lf, f, len, c) => { const q = 8, r = na(1, 'moodle'), p = F.clone().lerp(P(18.3, 20.9), sm((lf - r) / 40));
     if (lf < q + 6) zumbiEm(Z05, ZF, ry(ZF, F)); else caido(Z05, ZF, ry(ZF, F), 'z_shovefall', lf - q - 6);

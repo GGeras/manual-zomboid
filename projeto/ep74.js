@@ -99,16 +99,18 @@ const margem = (p, d = .92) => quem(new THREE.Vector3(p.x - d * .71, 1.2, p.z + 
 const Z2P = de(CALCADA, FR + .1, .98);
 
 const TOMADAS = [
-  // T0 gancho: bote preso no taco, de perto; o segundo zumbi invade em "segundo"
-  (lf, f, len, c) => { hora(17.0, 17.02); const q = na(0, 'segundo'), q3 = na(0, 'triplica');
-    const p = CALCADA; const z1 = lf < q3 + 10 ? Z2P : de(Z2P, FR, .2 * sm((lf - q3 - 10) / 14));
-    zumbiEm(Z['02'], z1, olha(z1, CALCADA), [[-24, 'z_bite_start'], [14, 'z_bite_defended'], [q3 + 8, 'z_shovestagger_2m']], { fundo: true }); pontos(z1);
-    const chega = de(CALCADA, FR + 1.05, 1.0), longe = de(chega, FR + 1.05, .45);
-    if (lf >= q - 2) { if (lf < q + 10) zumbiAnda(Z['08'], longe, chega, lf - (q - 2), .05, 1); else zumbiEm(Z['08'], chega, olha(chega, CALCADA), [[q + 14, 'z_bite_start']], { fundo: true }); }
-    seq(lf, f, p, FR, [[-12, 's_bitedefend_bat', { vel: .7 }], [q3, 's_shove_bat', { mis: 10 }]]); ARMA();
+  // T0 gancho (29/12, Klistro: "sem lógica"): guarda → taco acerta o 1º zumbi → recua em guarda com os dois vindo → 2º golpe derruba o 1º.
+  // Só clipes limpos do jogo (o s_bitedefend_bat dobrava as pernas e inclinava o corpo para trás)
+  (lf, f, len, c) => { hora(17.0, 17.02); const q = na(0, 'segundo'), H1 = 18, H2 = 84;
+    const p = de(CALCADA, FR, -V * (Math.max(0, Math.min(lf, H2 - 8) - (H1 + 14)) + Math.max(0, lf - (H2 + 16)))), z1 = de(Z2P, FR, -.42 * sm((lf - H1 - 26) / 34));
+    zumbiEm(Z['02'], z1, olha(z1, CALCADA), [[-24, 'z_bite_start'], [H1, 'z_shovestagger_2m'], [H2, 'z_death']], { fundo: true }); pontos(z1);
+    const chega = de(CALCADA, FR + 1.05, 1.15), longe = de(chega, FR + 1.05, .6);
+    if (lf >= q - 2) { if (lf < q + 30) zumbiAnda(Z['08'], longe, chega, lf - (q - 2), .02, 1); else if (lf < H2) zumbiEm(Z['08'], chega, olha(chega, p), [[q + 40, 'z_bite_start']], { fundo: true }); else zumbiAnda(Z['08'], chega, de(chega, olha(chega, p), 1), lf - H2, V, 1); }
+    seq(lf, f, p, FR, [[-12, 's_idleaimbat', { loop: true }], [H1 - 7, 's_attackbat', { vel: .9, mis: 5 }], [H1 + 14, 's_walkbwdaimbatslow', { loop: true, mis: 12 }], [H2 - 7, 's_attackbat', { vel: .9, mis: 8 }], [H2 + 16, 's_walkbwdaimbatslow', { loop: true, mis: 14 }]]); ARMA();
     grita('zombierand1', 2, Z['02'], 'zumbi.02 dá o bote'); grita('fzombierand1', q, Z['08'], 'zumbi.08 chega andando');
-    const k = impacto(lf, [14, q3 + 8], Z2P);
-    camera(c, meio(p, Z2P, .5), lerp(GANCHO[0], GANCHO[1], sm(lf / 36)) * .88 * lerp(1, 1.25, sm((lf - 36) / 66)) * k, .4, .5); },
+    [[H1, 'zumbi.02'], [H2, 'zumbi.02 cai']].forEach(([t, m]) => { som('batSwing', { q: t - 5, causa: 'S', motivo: 'o taco desce', db: -18 }); som('bathit', { q: t, causa: Z['02'].g, motivo: 'o taco acerta o ' + m, db: -15 }); });
+    const k = impacto(lf, [H1, H2], Z2P);
+    camera(c, meio(p, Z2P, .5), lerp(GANCHO[0], GANCHO[1], sm(lf / 36)) * .9 * lerp(1, 1.18, sm((lf - 36) / 66)) * k, .4, .5); },
   // T1: um zumbi: arranha, é empurrado e leva o taco
   (lf, f, len, c) => { hora(17.02, 17.04); const qa = na(1, 'arranhão'), qc = na(1, 'corte'), qv = na(1, 'vírus');
     const ry = FR, p = recua(CAMINHO, ry, lf, .0025), z = de(CAMINHO, ry, .95);

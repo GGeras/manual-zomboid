@@ -59,8 +59,8 @@ const L = P;
 // apr: de que lado cada zumbi chega (só no último passo), para não pisar no corpo do anterior
 const reto = (n, g) => o => g(o).map(([t, k, x], i) => { const v = (window.__APR || APR)[n]?.[i]; return [t, k, { ang: 0, ...(v ? { ang: v[0], ...(v[1] != null ? { apr: v[1] } : {}) } : {}), ...x }]; });
 // [ang, apr] por golpe (achados por busca: nenhum zumbi de pé sobre o caído)
-const APR = {"A": [null, null, [0.9, 1.2], [-0.7, -1.2]], "B": [null, [-0.35, 1.2], [0, 0.6]], "C": [null, [0, 0.6], [0.7, 1.8], [0.7, 1.2], [0.35, -0.6], [1.0, 1.8], [-1.0, 1.8]], "D": [null, [-1.0, -1.2], [0, -0.6], [0.7, -0.6], [-0.7, 0.6], [0, -1.2]]};
-const LA = horda({ tomadas: [0, 1], p0: L(42.2, 23.8), rumo: Math.PI * .58, zumbis: ZA, golpes: reto('A', ({ q }) => [[7, 'empurra'], [45, 'chao'], [q(0, 'menos'), 'mata'], [q(1, 'Novo Jogo'), 'mata']]) });
+const APR = {"A": [null, [1.3, 0.7], [0.9, 1.2], [-0.7, -1.2]], "B": [null, [-0.35, 1.2], [0, 0.6]], "C": [null, [0, 0.6], [0.7, 1.8], [0.7, 1.2], [0.35, -0.6], [1.0, 1.8], [-1.0, 1.8]], "D": [null, [-1.0, -1.2], [0, -0.6], [0.7, -0.6], [-0.7, 0.6], [0, -1.2]]};
+const LA = horda({ tomadas: [0, 1], p0: L(42.2, 23.8), rumo: Math.PI * .58, zumbis: ZA, golpes: reto('A', ({ q }) => [[12, 'mata'], [52, 'mata'], [q(1, 'Novo Jogo'), 'mata']]) });
 const LB = horda({ tomadas: [2], p0: L(43.8, 21.2), rumo: Math.PI * .62, zumbis: ZB, golpes: reto('B', ({ q, fim }) => [[10, 'empurra'], [q(2, 'Velocidade') + 20, 'mata'], [q(2, 'corre'), 'mata']]) });
 const LC = horda({ tomadas: [3, 4], p0: L(44.0, 21.2), rumo: Math.PI * .55, zumbis: ZC, golpes: reto('C', ({ q, ini }) => [[ini(3) + 12, 'empurra'], [q(3, 'acerta'), 'mata'], [q(3, 'um'), 'empurra'], [q(4, 'Ataque'), 'bate'], [q(4, 'até dois'), 'mata'], [q(4, 'segundo'), 'volta'], [q(4, 'metade'), 'mata']]) });
 const LD = horda({ tomadas: [5, 6], p0: L(43.6, 21.8), rumo: Math.PI * .58, zumbis: ZD, golpes: reto('D', ({ q, fim }) => [[9, 'empurra'], [q(5, 'começo'), 'empurra'], [q(6, 'vinte e oito'), 'mata'], [q(6, 'No Surto'), 'empurra'], [fim + 50, 'mata'], [fim + 110, 'mata']]) });
@@ -80,8 +80,8 @@ const p8 = P(38.2, 10.05);
 const TOMADAS = [
   // T0 gancho: o zumbi na cara; empurra, recua, golpe em "menos"
   (lf, f, len, c) => { hora(21.0, 21.05); lamp('A'); LA.cena(lf, f); maos({ R: 'baseballbat' }); gemido(ZA[0], 2);
-    const k = impacto(lf, [7, 45], ZA[0].g.position, { soco: .09 });
-    cam(c, LA, lf, (lf < 40 ? lerp(FE * .96, FE * .82, sm((lf - 6) / 34)) : lerp(FE * .82, FE * 1.25, sm((lf - 44) / 70))) * .74 * k, .46, lerp(.12, .42, sm(lf / 40))); },
+    const k = impacto(lf, 12, ZA[0].g.position) * impacto(lf, 52, ZA[1].g.position);
+    cam(c, LA, lf, (lf < 46 ? lerp(FE * 1.1, FE * .92, sm(lf / 40)) : lerp(FE * .92, FE * 1.2, sm((lf - 50) / 50))) * .8 * k, .46, lerp(.02, -.18, sm((lf - 20) / 80))); },
   // T1: a luta continua; os dois cartões e NOVO JOGO
   (lf, f, len, c) => { hora(21.1, 21.15); lamp('A'); LA.cena(lf, f); maos({ R: 'baseballbat' }); cam(c, LA, lf, zoom(lf, len, FE * 1.75, FE * 1.68), .46); },
   // T2: três zumbis no mesmo passo, câmera alta
