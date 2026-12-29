@@ -330,7 +330,7 @@ export async function video(R) {
     ANEL.visible = false;
     for (const n of vis) { const o = PROPS[n]; if (!o || FIXOS.has(n)) { if (o) o.visible = true; continue; }
       const b = BASE.get(o), e = ENTRA[k][n], d = e === undefined ? 9 : s - e; o.visible = d > 0; if (!o.visible) continue;
-      o.scale.setScalar(b.s * Math.max(.001, volta(d / .42))); o.position.y = b.y + (1 - clamp(d / .34)) ** 2 * .24; }
+      o.scale.setScalar(b.s * Math.max(.001, volta(d / .42))); o.position.y = b.y + (1 - clamp(d / .34)) ** 2 * .24; o.userData.entrando = d < .34; }
     // anel de destaque: um item por linha do painel
     if (Array.isArray(tm.p) && tm.n) { const alvos = tm.n.length === tm.p.length ? tm.p : tm.p.length === 1 ? [tm.p[0]] : null; if (!alvos) return;
       let i = -1; tm.n.forEach((n, j) => { if (s >= QUANDO[k][j]) i = j; }); if (i < 0) return;
@@ -468,7 +468,7 @@ export async function video(R) {
   const RA = new THREE.Raycaster(), CA = new THREE.Box3(), BAIXO = V(0, -1, 0);
   // pés do personagem no instante t (portão do andar no conferir.mjs: pé que desliza e andar sem sair do lugar)
   window.__pes = t => { window.__SEMDESENHO = true; HOMEM = null; quadro(t); window.__SEMDESENHO = false; const tm = TOM[tomadaEm(t)]; if (!HOMEM || !tm.a || tm.folha) return null; HOMEM.g.updateMatrixWorld(true);
-    const v = n => HOMEM.pz.bones[n].getWorldPosition(new THREE.Vector3()).toArray(); return { t, k: tomadaEm(t), p: HOMEM.g.position.toArray(), pe: [v('Bip01_L_Foot'), v('Bip01_R_Foot')], anda: andante(ULTIMO?.clip) }; };
+    const v = n => HOMEM.pz.bones[n].getWorldPosition(new THREE.Vector3()).toArray(); return { t, k: tomadaEm(t), p: HOMEM.g.position.toArray(), pe: [v('Bip01_L_Foot'), v('Bip01_R_Foot')], anda: andante(ULTIMO?.clip), corre: /run|sprint/.test(ULTIMO?.clip || '') }; };
   // SOM NO QUADRO (29/12, Klistro: "sincronização do andar, bater, reagir"): golpe no quadro do contato e passo quando o pé toca o chão.
   // [segundo no vídeo, tipo] — longo/golpes.mjs grava em <saida>/golpes.json e o som.py põe o som do jogo em cada um. R.piso = { lugar: tipo }.
   const PISOS = { casaDentro: 'madeira', loja: 'madeira', portao: 'grama', casaSuburbio: 'grama', ...R.piso };
@@ -484,7 +484,8 @@ export async function video(R) {
     return r.sort((a, b) => a[0] - b[0]).map(([t, q]) => [+t.toFixed(3), q]); };
   window.__apoio = t => { quadro(t); const k = tomadaEm(t), tm = TOM[k], maus = []; if (!L[tm.l] || tm.folha) return maus;
     scene.updateMatrixWorld(true);
-    for (const [nome, o] of Object.entries(PROPS)) { if (!o.visible || FIXOS.has(nome)) continue;
+    // item no ar de propósito (entrando, voando para a mochila, pulinho da dica) não é objeto solto
+    for (const [nome, o] of Object.entries(PROPS)) { if (!o.visible || FIXOS.has(nome) || o.userData.voando || o.userData.entrando) continue;
       CA.setFromObject(o); const meio = CA.getCenter(new THREE.Vector3()), base = CA.min.y;
       RA.set(V(meio.x, base + .3, meio.z), BAIXO); RA.far = 3;
       const alvos = []; L[tm.l].raiz.traverse(m => { if (m.isMesh && !m.isInstancedMesh && m.visible) alvos.push(m); });

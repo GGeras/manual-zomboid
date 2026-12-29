@@ -388,7 +388,7 @@ const faz = (...passos) => coreo(passos.map(p => ({ mistura: .25, loop: true, ry
 const curva = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 // o objeto sai do lugar, sobe em arco e entra no destino (some ao chegar)
 function voa(chave, destino, s, em, dura = .55, alto = .9) {
-  const o = PROPS[chave]; if (!o || s < em) return; const b = lembra(o), q = curva((s - em) / dura);
+  const o = PROPS[chave]; if (!o || s < em) return; const b = lembra(o), q = curva((s - em) / dura); o.userData.voando = true;
   if (s > em + dura) { o.visible = false; return; }
   o.position.lerpVectors(b.p, destino, q); o.position.y += Math.sin(q * PI) * alto; o.rotation.set(b.r.x + q * 3, b.r.y + q * 5, b.r.z); o.scale.multiplyScalar(1 - .5 * q * q);
 }

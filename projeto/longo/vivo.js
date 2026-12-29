@@ -4,7 +4,7 @@
 const curva = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 const ORIG = new Map();
 export const lembra = o => { if (!ORIG.has(o)) ORIG.set(o, { p: o.position.clone(), r: o.rotation.clone(), s: o.scale.clone() }); return ORIG.get(o); };
-export const repoe = () => { for (const [o, b] of ORIG) { o.position.copy(b.p); o.rotation.copy(b.r); o.scale.copy(b.s); } };
+export const repoe = () => { for (const [o, b] of ORIG) { o.position.copy(b.p); o.rotation.copy(b.r); o.scale.copy(b.s); o.userData.voando = false; } };
 
 // planos: [fração final, giro de rumo, soma de altura, fator de distância] a partir do plano da tomada
 export function cortes(tm, dur) {
@@ -23,7 +23,8 @@ const PARADO = /^s_(idle$|emoteshrug|thumbsup|emotewipebrow|lootlow|lootmid)/;
 function ronda(a, clips) {
   return Object.assign((l, s, e) => {
     const q = a(l, s, e); if (!PARADO.test(q.clip) || q.direto) return q;
-    const agir = 2.1, n = Math.floor(s / agir), r = s - n * agir;
+    // quem chegou andando conta o tempo desde a chegada: contando do começo da tomada, o corpo virava de uma vez no passo final
+    const agir = 2.1, tp = q.veio != null && q.t != null ? q.t : s, n = Math.floor(tp / agir), r = tp - n * agir;
     if (!n) return q;
     // no mesmo lugar: troca de gesto e vira o corpo um pouco (andar só quando há aonde ir)
     const k = curva(r / .5), antes = [0, .45, -.35][(n - 1) % 3], agora = [0, .45, -.35][n % 3];
@@ -45,10 +46,10 @@ export function anima(TOM, de = 0) {
   });
 }
 
-// o item que a dica cita salta, gira e assenta (tomada com vários itens: um por vez)
+// o item que a dica cita dá um pulinho e cresce (tomada com vários itens: um por vez); alto ou girando parecia solto do chão
 export function salta({ tm, s, dur }, PROPS) {
   if (!tm.auto || !Array.isArray(tm.p) || !tm.n) return;
   const itens = tm.p.filter(n => PROPS[n]?.userData.item);
   itens.slice(0, 4).forEach((n, i) => { const o = PROPS[n], d = (s - (i + .35) * dur / Math.min(4, itens.length)) / .7; if (d <= 0 || d >= 1 || !o.visible) return;
-    lembra(o); const arco = Math.sin(d * Math.PI); o.position.y += arco * .45; o.rotation.y += curva(d) * Math.PI * 2; });
+    lembra(o); const arco = Math.sin(d * Math.PI); o.position.y += arco * .09; o.scale.multiplyScalar(1 + .14 * arco); o.userData.voando = true; });
 }

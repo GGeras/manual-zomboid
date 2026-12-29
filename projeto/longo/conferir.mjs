@@ -47,7 +47,7 @@ try {
       const q = por[z.k] ??= { pe: 0, np: 0, parado: 0, max: 0 }, v = Math.hypot(z.p[0] - a.p[0], z.p[2] - a.p[2]) / passo;
       q.parado = v < .2 ? q.parado + passo : 0; q.max = Math.max(q.max, q.parado);
       // o pé mais parado dos dois é o de apoio; correr tem fase no ar (não conta)
-      if (v < 2) { const fv = n => Math.hypot(z.pe[n][0] - a.pe[n][0], z.pe[n][2] - a.pe[n][2]) / passo; q.pe += Math.min(fv(0), fv(1)); q.np++; } }
+      if (v < 2 && !z.corre) { const fv = n => Math.hypot(z.pe[n][0] - a.pe[n][0], z.pe[n][2] - a.pe[n][2]) / passo; q.pe += Math.min(fv(0), fv(1)); q.np++; } }
     for (const [k, q] of Object.entries(por)) { if (q.max > .5) erros.add(`andar: tomada ${k}: anda sem sair do lugar por ${q.max.toFixed(1)} s`); if (q.np > 8 && q.pe / q.np > .8) erros.add(`andar: tomada ${k}: pé de apoio deslizando a ${(q.pe / q.np).toFixed(2)} m/s`); }
     console.log(`conferir: andar medido em ${Object.keys(por).length} tomada(s): ${Object.entries(por).map(([k, q]) => k + '=' + (q.np ? (q.pe / q.np).toFixed(2) : '-')).join(' ')}`);
   }
