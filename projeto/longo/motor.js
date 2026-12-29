@@ -11,6 +11,8 @@ import { medidor } from '../colisao.js';
 import { criaModais, quandoDito, COR } from './modal.js';
 import { criaImpactos } from './luta.js';
 import { criaElenco, criaDiretor, atuar, viveBichos } from './dir.js';
+import { contato, sombraDeCorpo, passada } from './realismo.js';
+import { criaEdicao } from './edicao.js';
 
 export { THREE, PZ, scene, MUNDO, COR, sombras, umaLuz };
 const { clamp, lerp, face } = U, sm = t => { t = clamp(t); return t * t * (3 - 2 * t); };
@@ -214,6 +216,15 @@ export async function video(R) {
     return mao;
   };
   for (const l of Object.values(L)) sombras(l.G);
+  // nada solto: dentro de casa o sol entra (parede não faz sombra no cômodo inteiro) e todo objeto apoiado ganha sombra de contato
+  for (const [nome, m] of Object.entries(L)) {
+    if (m.interior || nome === 'casaDentro') m.raiz.traverse(o => { let q = o, parede = false; while (q) { if (/^parede_/.test(q.userData.uid || '')) parede = true; q = q.parent; } if (parede && o.isMesh) o.castShadow = false; });
+    const pecas = []; m.raiz.traverse(o => { if (/^(veiculo|movel|objeto)\./.test(o.userData.uid || '') || /^comodo_/.test(o.parent?.userData.uid || '') || o.parent?.userData.uid === 'ruina' && !o.isMesh) pecas.push(o); });
+    for (const o of pecas) contato(o, { chao: true, op: /^veiculo/.test(o.userData.uid || '') ? .66 : .48 });
+    for (const b of m.bichos || []) contato(b.o, { op: .4 });
+  }
+  for (const [k, o] of Object.entries(PROPS)) if (o.userData.item) contato(o, { op: .5 }); else if (!/^porta/.test(k)) contato(o, { op: .45, chao: true });
+  const sombraHomem = sombraDeCorpo(scene);
   sombras(S.g); S.g.visible = false;
 
   // boia, linha de pesca e anel de destaque do item que a fala cita
@@ -360,15 +371,17 @@ export async function video(R) {
     if (fundo) { for (const n of fundo[6] || []) PROPS[n].visible = true; R.noFundo?.({ tm, l, s, f }); }
     const ceu = tm.ceu || 'dia-limpo', hora = ceu === 'entardecer' && tm.h < 17.2 ? 17.6 : tm.h;
     const luz = LOOK.luz(hora, ceu); LOOK.agua(m.agua);
-    if (m.interior) { hemi.intensity *= .62; sun.intensity *= .85; }
+    if (m.interior) { hemi.intensity *= .55; sun.intensity *= 1.0; }
     viveBichos(PZ, m, f, t);
     let ator = null, cab = null, elenco = null;
     if (tm.a) {
       elenco = ELENCO[roupaDe(tm, CAPS[k])]; const h = elenco.h;
-      ator = atuar({ PZ, pose, h, mao: elenco.mao, base: tm.a(l, s), s, k, dur, gancho: gancho(tm, k), t, reacoes: (tm.n || []).map((n, i) => [QUANDO[k][i], Object.keys(COR).find(c => COR[c] === n[3])]) });
+      const base = tm.a(l, s), andou = passada(x => tm.a(l, x), s);
+      ator = atuar({ PZ, pose, h, mao: elenco.mao, base: { ...base, dist: andou.dist, vel: andou.vel }, s, k, dur, gancho: gancho(tm, k), t, reacoes: (tm.n || []).map((n, i) => [QUANDO[k][i], Object.keys(COR).find(c => COR[c] === n[3])]) });
       if (ator.pegou) { PROPS[ator.pegou].visible = false; ANEL.visible = false; }
       h.g.updateMatrixWorld(true); penduraMao(h, elenco.mao, ator.ry); cab = h.pz.bones.Bip01_Head.getWorldPosition(new THREE.Vector3()); HOMEM = h; ULTIMO = ator;
     }
+    sombraHomem(tm.a ? elenco.h : null);
     R.duranteTomada?.({ tm, k, l, s, u, f, dur });
     IMPACTOS.atualiza(l, tm.impactos, s);
     if (tm.boia) {
@@ -402,9 +415,26 @@ export async function video(R) {
     painel(k, t); desloca = 248 * (temPainel(CAPS[k]) && !TOM[k].folha ? 1 : 0);
     const folhaOp = folhas(k, s, t);
     cenario(k, s, t); draw();
+    scene.updateMatrixWorld(); camP.updateMatrixWorld(); ED.quadro(folhaOp > .5 ? [] : FX[k], s, pontoDe);
     grande(k, s, folhaOp > .5); $('ver').style.opacity = folhaOp > .5 ? 0 : .72; $('vinheta').style.opacity = folhaOp > .5 ? 1 : .55;
     $('preto').style.opacity = sm((t - (window.__duration - 1.0)) / .9);
   }
+
+  // ---------- montagem (edicao.js): efeitos próprios da tomada (R.edicao: [[começo da fala, parte|null, [efeitos]]]) ou a variação automática ----------
+  const ED = criaEdicao({ gl: cv, camera: camP, W, H });
+  const PALAVRAS = k => VOZ.palavras[k];
+  const FX = TOM.map((tm, k) => {
+    const proprio = tm.ed ? tm.ed : (R.edicao || []).filter(([ini]) => FALAS[k].startsWith(ini)).flatMap(x => x[1]);
+    const base = tm.ed ? [] : ED.auto({ k, tm, dur: durDe(k), quando: QUANDO[k], quandoG: QUANDO_G[k], abreCapitulo: temMapa(CAPS[k]) && k === capIni[CAPS[k]] });
+    return [...base, ...ED.prepara(proprio, PALAVRAS(k), T[k], durDe(k))];
+  });
+  for (const [ini] of R.edicao || []) if (!FALAS.some(f => f.startsWith(ini))) console.error(`longo: montagem sem fala: "${ini}"`);
+  const OSSO = { mochila: 'Bip01_Spine1', cabeca: 'Bip01_Head', pes: 'Bip01_Pelvis' };
+  const pontoDe = alvo => {
+    if (Array.isArray(alvo)) return P(...alvo);
+    if (OSSO[alvo]) { if (!HOMEM?.g.visible) return null; const p = HOMEM.pz.bones[OSSO[alvo]].getWorldPosition(new THREE.Vector3()); if (alvo === 'pes') p.y = 0; return p; }
+    const o = PROPS[alvo]; return o?.visible ? new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()) : null;
+  };
 
   // ---------- fotos aéreas (câmera externa) para o mapa ----------
   function tira({ id, l, i, y, j, az, el, dist, hora = 11, mostra = [], antes }) {
@@ -424,7 +454,7 @@ export async function video(R) {
     VIDA.grupo.visible = true;
   }
 
-  window.__seek = quadro; window.__TOMS = TOM;
+  window.__seek = quadro; window.__TOMS = TOM; window.__cena = { scene, sun, camP, renderer, T, PZ, pose, THREE, ELENCO };
   // conferência de colisão (pipeline/colisoes.mjs)
   const medir = medidor(THREE);
   window.__colide = t => { window.__SEMDESENHO = true; quadro(t); window.__SEMDESENHO = false; scene.updateMatrixWorld(true); const k = tomadaEm(t), tm = TOM[k];

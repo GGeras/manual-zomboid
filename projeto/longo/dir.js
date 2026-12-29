@@ -1,6 +1,7 @@
 // longo/dir.js (kit) — direção do vídeo longo (25/12, rascunho 3): figurino por cena, rotina de ações (o personagem nunca fica no mesmo gesto),
 // planos de câmera variados (o da decupagem + um segundo/terceiro ângulo), parede móvel de cinema e bichos vivos. Tudo função do tempo.
 import { cortes as planosAuto } from './vivo.js';
+import { NATURAL } from './realismo.js';
 const clamp = (t, a = 0, b = 1) => Math.max(a, Math.min(b, t)), sm = t => { t = clamp(t); return t * t * (3 - 2 * t); }, lerp = (a, b, t) => a + (b - a) * t;
 const D2R = Math.PI / 180, FPS = 30, VEL_CLIPE = .85;
 
@@ -60,7 +61,11 @@ export function atuar({ PZ, pose, h, mao, base, s, k, dur, gancho, t, reacoes = 
     h.olharY = 0; pose(h, { x: base.p.x, z: base.p.z, ry, clip: base.direto }); PZ.apoiar(h, 0);
     if (segMao && mao[segMao]) mao[segMao].visible = true; return { ...base, mao: segMao };
   }
-  if (base.clip === 's_walk') { clip = 's_walk'; fr = s * FPS; }
+  // anda: o quadro vem da distancia (o pe nao patina); parado no lugar nunca roda clipe de andar
+  const passos = c => (base.dist ?? 0) * FPS / NATURAL[c] % Math.max(1, PZ.clipLen(c) - 1);
+  const movel = NATURAL[base.clip] && (base.vel ?? 1) >= .12;
+  if (NATURAL[base.clip] && !movel) base = { ...base, clip: 's_idle' };
+  if (movel) { clip = base.clip === 's_run' && base.vel < 2 ? 's_walk' : base.clip; fr = passos(clip); }
   else {
     const tau = base.t ?? s, chegou = base.t != null;
     let seq, ini = 0;
@@ -77,7 +82,7 @@ export function atuar({ PZ, pose, h, mao, base, s, k, dur, gancho, t, reacoes = 
     clip = seg.clipe; loop = !seg.uma; fr = dt * FPS * VEL_CLIPE;
     ry = base.ry + lerp(ant?.vira || 0, seg.vira || 0, q); olhar = lerp(ant?.olhar || 0, seg.olhar || 0, q);
     if (ant && dt < .35) mix = [ant.clipe, (ant.dur + dt) * FPS * VEL_CLIPE, !ant.uma, 1 - sm(dt / .35)];
-    else if (!ant && chegou && dt < .35) mix = ['s_walk', (s) * FPS, true, 1 - sm(dt / .35)];
+    else if (!ant && chegou && dt < .35) mix = ['s_walk', passos('s_walk'), true, 1 - sm(dt / .35)];
     segMao = seg.semMao ? null : seg.mao || base.mao;
     if (mix && !PZ.MODELS.clips[mix[0]]) mix = null;
     if (!PZ.MODELS.clips[clip]) clip = 's_idle';
@@ -232,7 +237,7 @@ export function viveBichos(PZ, m, f, t) {
       const ang = i => b.fase * 7 + i * 2.1, ponto = i => [b.x + Math.cos(ang(i)) * .55, b.z + Math.sin(ang(i)) * .55], A = ponto(volta), B = ponto(volta + 1), dur = 2.2;
       if (fase < dur) { const q = sm(fase / dur); b.o.position.set(lerp(A[0], B[0], q), 0, lerp(A[1], B[1], q)); b.o.rotation.y = Math.atan2(B[0] - A[0], B[1] - A[1]); clip = b.esp + '_walk'; }
       else { b.o.position.set(B[0], 0, B[1]); b.o.rotation.y = Math.atan2(B[0] - A[0], B[1] - A[1]) + Math.sin(t * .7 + b.fase) * .4; if (tem(b.esp + '_eat') && fase > 3) clip = b.esp + '_eat'; }
-    } else { const alt = volta % 3; if (alt === 1 && tem(b.esp + '_eat')) clip = b.esp + '_eat'; else if (alt === 2 && tem(b.esp + '_idle2')) clip = b.esp + '_idle2'; }
+    } else { if (/_(walk|run)$/.test(clip)) clip = b.esp + '_idle'; const alt = volta % 3; if (alt === 1 && tem(b.esp + '_eat')) clip = b.esp + '_eat'; else if (alt === 2 && tem(b.esp + '_idle2')) clip = b.esp + '_idle2'; }
     if (tem(clip)) PZ.animalClip(b.o, clip, f * .8 + b.fase * 30, true);
   }
 }

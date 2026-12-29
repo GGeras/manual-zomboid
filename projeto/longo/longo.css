@@ -79,3 +79,28 @@ html, body, #main { margin: 0; padding: 0; width: 1920px; height: 1080px; overfl
 #grande .g-barra i { display: block; height: 100%; transform-origin: left center; }
 #ver { position: absolute; z-index: 12; right: 40px; top: 40px; font: 700 22px/1 var(--mono); letter-spacing: 2px; color: #efe5cf; opacity: .72; padding: 8px 12px; border: 2px solid rgba(239,229,207,.4); border-radius: 6px; background: rgba(13,11,11,.5); }
 #preto { position: absolute; inset: 0; z-index: 40; background: #000; opacity: 0; pointer-events: none; }
+/* montagem (longo/edicao.js) */
+#ed { position: absolute; inset: 0; z-index: 8; pointer-events: none; overflow: hidden; }
+#gl { transform-origin: 50% 50%; }
+.ed-cinema { position: absolute; left: 0; right: 0; height: 74px; background: #000; } .ed-cinema.c { top: 0; } .ed-cinema.b { bottom: 0; }
+.ed-sangue { position: absolute; inset: 0; background: radial-gradient(62% 62% at 50% 50%, rgba(150,0,0,0) 45%, rgba(170,8,8,.78) 100%); }
+.ed-fatia { position: absolute; left: -100px; right: -100px; background: linear-gradient(90deg, rgba(255,40,80,.55), rgba(40,220,255,.5)); mix-blend-mode: screen; }
+.ed-palavra { position: absolute; white-space: nowrap; font: 900 150px/1 Inter, sans-serif; letter-spacing: -.02em; text-shadow: -4px -4px 0 #14110d, 4px -4px 0 #14110d, -4px 4px 0 #14110d, 4px 4px 0 #14110d, 0 12px 0 #14110d, 0 24px 40px rgba(0,0,0,.7); }
+.ed-palavra i { display: block; height: 14px; margin-top: 8px; border-radius: 4px; transform-origin: left center; box-shadow: 0 8px 0 #14110d; }
+.ed-carimbo { position: absolute; white-space: nowrap; font: 900 104px/1 Inter, sans-serif; letter-spacing: 6px; padding: 22px 40px; border: 12px solid; border-radius: 22px; background: rgba(16,8,8,.55); text-shadow: 0 6px 20px rgba(0,0,0,.8); }
+.ed-passos { position: absolute; left: 0; right: 0; bottom: 96px; display: flex; justify-content: center; gap: 14px; }
+.ed-passos span { font: 900 30px/1 Inter, sans-serif; padding: 16px 22px; border-radius: 10px; border: 3px solid rgba(239,229,207,.35); background: rgba(14,11,10,.72); color: rgba(239,229,207,.55); }
+.ed-passos span.feito { color: #14110d; background: #efe5cf; border-color: #efe5cf; }
+.ed-passos span.agora { color: #14110d; background: #ffb020; border-color: #ffb020; box-shadow: 0 0 36px rgba(255,176,32,.75); }
+.ed-svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; filter: drop-shadow(0 3px 4px rgba(0,0,0,.8)); }
+.ed-etiqueta { position: absolute; white-space: nowrap; font: 900 40px/1 Inter, sans-serif; padding: 18px 26px; border: 5px solid; border-radius: 12px; color: #efe5cf; background: rgba(14,11,10,.9); box-shadow: 0 16px 36px rgba(0,0,0,.55); }
+.ed-mira { position: absolute; } .ed-mira i { position: absolute; width: 26%; height: 26%; border: 0 solid #ffd86a; filter: drop-shadow(0 2px 3px rgba(0,0,0,.85)); }
+.ed-mira i:nth-child(1) { left: 0; top: 0; border-left-width: 6px; border-top-width: 6px; } .ed-mira i:nth-child(2) { right: 0; top: 0; border-right-width: 6px; border-top-width: 6px; }
+.ed-mira i:nth-child(3) { left: 0; bottom: 0; border-left-width: 6px; border-bottom-width: 6px; } .ed-mira i:nth-child(4) { right: 0; bottom: 0; border-right-width: 6px; border-bottom-width: 6px; }
+.ed-compara { position: absolute; right: 44px; bottom: 56px; width: 600px; box-sizing: border-box; padding: 24px 28px 14px; border: 3px solid rgba(239,229,207,.4); border-radius: 16px; background: rgba(16,13,12,.9); box-shadow: 0 24px 50px rgba(0,0,0,.6); }
+.ed-compara b { display: block; font: 800 24px/1.2 var(--mono); letter-spacing: 3px; color: #b9ab8c; margin-bottom: 16px; }
+.ed-compara .l { display: grid; grid-template-columns: 190px 1fr 120px; align-items: center; gap: 12px; margin-bottom: 14px; }
+.ed-compara span { font: 900 26px/1.1 Inter, sans-serif; } .ed-compara em { display: block; height: 24px; border-radius: 6px; background: rgba(239,229,207,.12); overflow: hidden; } .ed-compara em i { display: block; height: 100%; }
+.ed-compara strong { font: 900 34px/1 Inter, sans-serif; text-align: right; white-space: nowrap; }
+.ed-conta { position: absolute; font: 900 230px/.9 Inter, sans-serif; text-align: center; text-shadow: -4px -4px 0 #14110d, 4px -4px 0 #14110d, -4px 4px 0 #14110d, 4px 4px 0 #14110d, 0 12px 0 #14110d, 0 24px 40px rgba(0,0,0,.7); font-variant-numeric: tabular-nums; }
+.ed-conta small { display: block; margin-top: 16px; font: 900 40px/1 Inter, sans-serif; color: #efe5cf; text-shadow: 0 4px 12px rgba(0,0,0,.9); }

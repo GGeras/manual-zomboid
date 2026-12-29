@@ -69,25 +69,25 @@
   },
   {
    "som": "PZ_PutInBag.wav",
-   "fala": "No Project Z",
+   "fala": "Três zumbis ",
    "em": 0.3,
    "db": -22
   },
   {
    "som": "PZ_OpenBag.wav",
-   "fala": "Dentro da Mo",
+   "fala": "No Project Z",
    "em": 0.2,
    "db": -22
   },
   {
    "som": "PZ_OpenBag.wav",
-   "fala": "Antes de sai",
+   "fala": "Pegar não ba",
    "em": 0.3,
    "db": -22
   },
   {
    "som": "PZ_PutInBag.wav",
-   "fala": "Vestida nas ",
+   "fala": "Nas costas o",
    "em": 0.4,
    "db": -22
   },
@@ -105,13 +105,13 @@
   },
   {
    "som": "melee_whoosh_axe_heavy_01.ogg",
-   "fala": "A Katana, só",
+   "fala": "A Katana imp",
    "em": 0.5,
    "db": -20
   },
   {
    "som": "sledgehammer.wav",
-   "fala": "No fôlego, a",
+   "fala": "No fôlego é ",
    "em": 0.5,
    "db": -20
   },
@@ -123,31 +123,31 @@
   },
   {
    "som": "bathit.wav",
-   "fala": "E não conte ",
+   "fala": "Não espere v",
    "em": 0.6,
    "db": -20
   },
   {
    "som": "PZ_DuctTape.wav",
-   "fala": "Já o Machado",
+   "fala": "O Machado de",
    "em": 0.6,
    "db": -20
   },
   {
    "som": "zombie_vocal_B_aggro_V2_01.ogg",
-   "fala": "Na rua, de s",
+   "fala": "De sapato, n",
    "em": 1.0,
    "db": -26
   },
   {
    "som": "vehicle_car_alarm_01.wav",
-   "fala": "O som alcanç",
+   "fala": "O toque alca",
    "em": 0.3,
    "db": -24
   },
   {
    "som": "object_barricade_plank_hit_01.ogg",
-   "fala": "Forçar a por",
+   "fala": "Forçar depen",
    "em": 0.5,
    "db": -20
   },
@@ -159,7 +159,7 @@
   },
   {
    "som": "object_barricade_plank_break_01.ogg",
-   "fala": "Arrombar que",
+   "fala": "Perdeu a pac",
    "em": 0.6,
    "db": -18
   },
@@ -171,67 +171,67 @@
   },
   {
    "som": "object_fence_wood_thump_low_damage_02.ogg",
-   "fala": "Um zumbi soz",
+   "fala": "Porta comum ",
    "em": 1.2,
    "db": -22
   },
   {
    "som": "zombie_vocal_B_aggro_V2_03.ogg",
-   "fala": "O primeiro i",
+   "fala": "Antes de bat",
    "em": 0.6,
    "db": -24
   },
   {
    "som": "bathit.wav",
-   "fala": "O sono enfra",
+   "fala": "O sono estra",
    "em": 0.6,
    "db": -22
   },
   {
    "som": "melee_whoosh_axe_heavy_03.ogg",
-   "fala": "Empurre prim",
+   "fala": "Ele chegou p",
    "em": 0.5,
    "db": -22
   },
   {
    "som": "PZ_HeadSmash_01.wav",
-   "fala": "No chão, pis",
+   "fala": "Com ele caíd",
    "em": 0.8,
    "db": -22
   },
   {
    "som": "PZ_HeadSmash_01.wav",
-   "fala": "No caído, mi",
+   "fala": "Vai de arma?",
    "em": 0.8,
    "db": -22
   },
   {
    "som": "bathit.wav",
-   "fala": "Pelas costas",
+   "fala": "De pé, pegue",
    "em": 0.6,
    "db": -22
   },
   {
    "som": "zombie_vocal_B_aggro_V2_05.ogg",
-   "fala": "No padrão, c",
+   "fala": "Lembra do co",
    "em": 0.6,
    "db": -24
   },
   {
    "som": "PZ_PutInBag.wav",
-   "fala": "O Chevalier ",
+   "fala": "No Chevalier",
    "em": 0.5,
    "db": -22
   },
   {
    "som": "PZ_GetWater.wav",
-   "fala": "Passando no ",
+   "fala": "Passou num p",
    "em": 0.4,
    "db": -24
   },
   {
    "som": "PZ_PutInBag.wav",
-   "fala": "Dentro, desc",
+   "fala": "Portão fecha",
    "em": 0.4,
    "db": -22
   }

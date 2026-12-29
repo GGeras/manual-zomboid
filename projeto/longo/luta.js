@@ -8,6 +8,7 @@
 //         clipe do jogo anda: cambaleio, queda), quadro?: começa neste quadro }
 import { THREE, PZ } from '../engine.js';
 import { P } from './motor.js';
+import { NATURAL } from './realismo.js';
 const clamp = (t, a = 0, b = 1) => Math.max(a, Math.min(b, t)), sm = t => { t = clamp(t); return t * t * (3 - 2 * t); };
 const FPS = 30;
 const n = c => (PZ.MODELS.clips[c] || {}).n || 2;
@@ -27,15 +28,16 @@ export function linha(segs, o = {}) {
     for (let i = 0; i < segs.length; i++) {
       const g = segs[i], prox = segs[i + 1], atual = !prox || s < prox.em, t = (atual ? s : prox.em) - g.em;
       if (g.de) { const a = P(l, g.de[0], g.de[1]); x = a.x; z = a.z; }
-      let px = x, pz = z, mira = g.ry;
+      let px = x, pz = z, mira = g.ry, andou = null;
       if (g.olha) { const o = P(l, g.olha[0], g.olha[1]); mira = Math.atan2(o.x - x, o.z - z); }
       if (g.para) {
         const b = P(l, g.para[0], g.para[1]), dist = Math.hypot(b.x - x, b.z - z), dur = g.dur || dist / (g.anda || 1), q = clamp(t / dur);
         px = x + (b.x - x) * q; pz = z + (b.z - z) * q;
+        if (NATURAL[g.clip]) andou = dist * q * FPS / NATURAL[g.clip] % Math.max(1, n(g.clip) - 1);
         if (mira === undefined && dist > .05) mira = Math.atan2(b.x - x, b.z - z);
       }
       if (mira === undefined) mira = ry;
-      const f = quadro(g, t);
+      const f = andou ?? quadro(g, t);
       if (g.raiz) { const d = raiz(g.clip, f, escala); px += Math.sin(mira) * d; pz += Math.cos(mira) * d; }
       const dur = g.mistura ?? .22, q = i ? sm(t / dur) : 1;
       if (atual) {
@@ -44,10 +46,10 @@ export function linha(segs, o = {}) {
         const fim = !g.loop && !FICA.test(g.clip) && (t * FPS * (g.vel || 1) + (g.quadro || 0)) - (n(g.clip) - 1);
         if (fim > 0) { const base = g.clip.startsWith('z_') ? 'z_idle' : o.guarda || 's_idle', w = sm(fim / FPS / .35);
           return { x: px, z: pz, ry: i ? giro(ry, mira, q) : mira, spec: [base, (fim + i * 17) % (n(base) - 1), true, null, [g.clip, n(g.clip) - 1, false, 1 - w]], clip: base }; }
-        if (ant && q < 1) spec.push(null, [ant.clip, quadro(ant, ant.ate + Math.max(0, t)), !!ant.loop, 1 - q]);
+        if (ant && q < 1) spec.push(null, [ant.clip, ant.andou ?? quadro(ant, ant.ate + Math.max(0, t)), !!ant.loop, 1 - q]);
         return { x: px, z: pz, ry: i ? giro(ry, mira, q) : mira, spec, clip: g.clip };
       }
-      x = px; z = pz; ry = mira; ant = { ...g, ate: t };
+      x = px; z = pz; ry = mira; ant = { ...g, ate: t, andou };
     }
   };
 }

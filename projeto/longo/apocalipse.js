@@ -3,6 +3,7 @@
 // pregadas. criaFauna(): um bicho por vez, ao fundo do plano, só nas tomadas sem zumbi. Tudo determinístico.
 import { THREE, PZ } from '../engine.js';
 import { item, scene } from './motor.js';
+import { contato, NATURAL } from './realismo.js';
 
 const R = n => { const v = Math.sin(n * 57.31 + 4.7) * 43758.5453; return v - Math.floor(v); };
 const lam = (c, o = {}) => new THREE.MeshLambertMaterial({ color: c, ...o });
@@ -82,26 +83,21 @@ export async function ruina(L, { areas = [], matoEm = areas, paredes = [], carro
   L.raiz.add(g); return g;
 }
 
-// um bicho por tomada, ao fundo (do lado oposto ao da câmera), andando devagar ou comendo
-const BICHO = { veado: { malha: 'A_doe', clipe: 'doe', s: 1.94, longe: 4.2, passo: .35 }, guaxinim: { malha: 'A_raccoon', clipe: 'raccoon', s: 1.94, longe: 3.6, passo: .3 }, rato: { malha: 'A_rat', clipe: 'rat', s: 1.94, longe: 2.2, passo: .55 } };
+// um bicho por tomada, ao fundo (do lado oposto ao do primeiro plano da tomada). Lugar FIXO no mundo: não escorrega junto com a câmera.
+// Anda 3,2 s na velocidade da própria passada (o quadro vem da distância) e depois come ou fica parado.
+const BICHO = { veado: { malha: 'A_doe', clipe: 'doe', s: 1.94, longe: 4.6 }, guaxinim: { malha: 'A_raccoon', clipe: 'raccoon', s: 1.94, longe: 3.8 }, rato: { malha: 'A_rat', clipe: 'rat', s: 1.94, longe: 2.4 } };
 export function criaFauna(L) {
-  const feitos = new Map(), F = new THREE.Vector3(), D = new THREE.Vector3();
-  let atual = null;
-  // a posição sai da câmera DESTE quadro (o diretor pode ter escolhido outro ângulo): sempre atrás do assunto, um pouco de lado
-  scene.onBeforeRender = (r, sc, cam) => {
-    if (!atual || !cam.isPerspectiveCamera) return;
-    const { o, e, alvo, s, lado } = atual, ciclo = s % 7, d = (Math.floor(s / 7) * 3.2 + Math.min(ciclo, 3.2)) * e.passo;
-    F.set(alvo.x - cam.position.x, 0, alvo.z - cam.position.z).normalize(); D.set(-F.z, 0, F.x);
-    const k = lado * (e.longe * .3 - d * .4);
-    o.position.set(alvo.x + F.x * e.longe + D.x * k, 0, alvo.z + F.z * e.longe + D.z * k); o.rotation.y = Math.atan2(-D.x * lado, -D.z * lado); o.updateMatrixWorld(true);
-  };
+  const feitos = new Map();
   return {
-    esconde() { atual = null; for (const o of feitos.values()) o.visible = false; },
-    mostra({ especie, l, alvo, s, f, lado = 1 }) {
+    esconde() { for (const o of feitos.values()) o.visible = false; },
+    mostra({ especie, l, alvo, s, az = 0, lado = 1 }) {
       const e = BICHO[especie], k = l + especie; let o = feitos.get(k);
-      if (!o) { o = PZ.animalPZ(e.malha, e.s); o.traverse(m => { if (m.isMesh) m.castShadow = true; }); scene.add(o); feitos.set(k, o); }
-      o.visible = true; atual = { o, e, alvo: alvo.clone(), s, lado };
-      const clip = e.clipe + (s % 7 < 3.2 ? '_walk' : '_eat'), tem = PZ.MODELS.clips[clip] ? clip : e.clipe + '_idle'; if (PZ.MODELS.clips[tem]) PZ.animalClip(o, tem, f * .8, true);
+      if (!o) { o = PZ.animalPZ(e.malha, e.s); o.traverse(m => { if (m.isMesh) m.castShadow = m.receiveShadow = true; }); contato(o, { op: .42 }); scene.add(o); feitos.set(k, o); }
+      const a = az * Math.PI / 180, fx = -Math.sin(a), fz = -Math.cos(a), dx = -fz * lado, dz = fx * lado;   // f = para o fundo · d = de lado
+      const anda = e.clipe + '_walk', v = NATURAL[anda], t = Math.min(s, 3.2), d = v * t;
+      o.visible = true; o.position.set(alvo.x + fx * e.longe + dx * (d - 1.6), 0, alvo.z + fz * e.longe + dz * (d - 1.6)); o.rotation.y = Math.atan2(dx, dz); o.updateMatrixWorld(true);
+      if (s < 3.2) PZ.animalClip(o, anda, d * 30 / v, true);
+      else { const c = PZ.MODELS.clips[e.clipe + '_eat'] ? e.clipe + '_eat' : e.clipe + '_idle'; PZ.animalClip(o, PZ.MODELS.clips[c] ? c : e.clipe + '_idle2', (s - 3.2) * 24, true); }
     },
   };
 }

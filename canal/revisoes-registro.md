@@ -381,3 +381,7 @@ Primeiro 16:9. Bruno: "o melhor conteúdo criado no projeto inteiro". As regras 
 | longo saque | revisão do v3 (27/12) | ruína fraca, placa cortada, corpos amontoados, modal sobre o personagem | motor | `apocalipse.js` (feridas, encardir); câmera mais aberta nas modais; segundo plano nos parados. |
 | EP70 | Klistro | takes vazios e repetitivos (ritmo e retenção) | pontual | Tomadas espalhadas pelo lugar (milharal, casa, bancada, composteiras, tomates); vira regra se voltar. |
 | longo saque | defeitos da prévia (29/12) | modal sobre o personagem e cabeça cortada | motor | `dir.js`: o quadro desvia do painel e acompanha a cabeça; medido por `eventos.mjs`. |
+| longo saque | Klistro (29/12, v7) | objetos e carros soltos, sem sombra | motor | `longo/realismo.js` (sombra de contato); parede de cômodo não faz sombra; sol dos interiores mais forte. |
+| longo saque | Klistro (29/12, v7) | guaxinim deslizando; personagem anda sem sair do lugar | motor | bicho com lugar fixo no mundo; quadro do andar pela distância (`NATURAL` em `realismo.js`); parado não anda. |
+| longo saque | Klistro (29/12, v7) | início fraco, edição só com modal | motor | `longo/edicao.js`: efeitos por tomada e variação automática; abertura a frio. |
+| longo saque | Klistro (29/12, v7) | roteiro ruim e redundante na abertura | pontual | Roteiro reescrito (abertura "Três zumbis atacam juntos"). |
