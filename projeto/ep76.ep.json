@@ -180,6 +180,36 @@
    78.1,
    "SPRITE PIXELADO: Mesh",
    "placas de neve com borda suave: textura difusa de propósito"
+  ],
+  [
+   2.9,
+   4,
+   "GIRO SEM PASSO",
+   "luta contínua do kit horda: ele se vira para o zumbi que chega do outro lado, sem sair do lugar"
+  ],
+  [
+   37,
+   37.5,
+   "SALTO NO CORTE",
+   "luta contínua do kit horda: o corpo vira para o próximo zumbi no corte T5→T6"
+  ],
+  [
+   7,
+   42.5,
+   "ROSTO TAPADO PELO ITEM",
+   "o taco cruza o rosto um instante no golpe do próprio jogo (SwingAnim = Bat)"
+  ],
+  [
+   7,
+   50,
+   "PRIMEIRO PLANO GRANDE",
+   "zumbi da horda chegando pela frente: é o perigo da cena; o rosto dele segue à vista"
+  ],
+  [
+   34,
+   37,
+   "ASSUNTO TAPADO",
+   "zumbi caído cobre só os pés; rosto e taco à vista"
   ]
  ],
  "sfx": [
