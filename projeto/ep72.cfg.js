@@ -36,7 +36,7 @@ window.EP = {
     { i: 3, a: "BOLSA", b: "CHEIA", col: 'yellow', size: 104 },
     { i: 4, a: "ELA", b: "ALIVIA", col: 'green', size: 104 },
     { i: 5, a: "E DENTRO", b: "DA MOCHILA?", col: 'yellow', size: 88 },
-    { i: 6, a: "QUASE", b: "CHEIA", col: 'red', size: 104 },
+    { i: 6, a: "NADA", b: "A MAIS", col: 'red', size: 104 },
     { i: 7, a: "O PRÓXIMO", b: "É O ÍCONE", col: 'yellow', size: 104 },
     { i: 8, a: "SEGURE", b: "NA MÃO", col: 'green', size: 104 },
     { i: 9, a: "MOCHILA", b: "LIVRE", col: 'green', size: 104 },
@@ -52,19 +52,19 @@ window.EP = {
       const seg = E.PAL[i] && E.PAL[i][w] != null ? E.PAL[i][w] : p / t.length * fal;
       return Math.max(ini(i), Math.min(fr(i, 0) + Math.round(seg * 30) - 2, fr(i, 0) + dur(i) - 30)); };
     const b = (k, h, linhas) => { const p = linhas[0], c0 = (p.cel || p.conta || p.muda || p.lados || p.lista || [p])[0]; if (c0.at > h.at + 4) h.at = c0.at - 4; else c0.at = h.at + 4; h.cresce = true; const id = Q.bloco(k, h, linhas); const ats = [h.at]; (function v(o) { if (Array.isArray(o)) o.forEach(v); else if (o && typeof o === 'object') { if (o.at != null) ats.push(o.at); Object.values(o).forEach(v); } })(linhas); if (k + 1 < NF) esconde(id, Math.max(fr(k + 1, 0), Math.max(...ats) + 62)); return id; };
-    Q.notas(0, { titulo: "ONDE ACHAR", cor: A, itens: [["Item_AliceBag", "LOJA DE CAMPING", "MOCHILA MILITAR", A], ["Item_Duffelbag", "LOJA DE CAMPING", "BOLSA DE VIAGEM", A]], at: na(0, "mochila"), ate: fr(1, 0) });
-    Q.notas(1, { titulo: "MOCHILA MILITAR", cor: A, itens: [["Item_AliceBag", "VAZIA PESA", "2", A], ["Item_Duffelbag", "NA CORRIDA", "×0,94", A]], at: na(1, "Mochila"), ate: fr(2, 0) });
-    Q.notas(2, { titulo: "MOCHILA MILITAR", cor: A, itens: [["Item_AliceBag", "ALIVIA", "85%", A], ["Item_Duffelbag", "VAZIA E VESTIDA", "SENTE 0,6", A]], at: na(2, "mochila"), ate: fr(3, 0) });
-    Q.notas(3, { titulo: "BOLSA DE VIAGEM", cor: A, itens: [["Item_Duffelbag", "ALIVIA", "65%", A], ["Item_Duffelbag", "NA CORRIDA", "×0,95", A]], at: na(3, "cheia"), ate: fr(4, 0) });
-    Q.notas(4, { titulo: "QUANDO ALIVIA", cor: A, itens: [["Item_Duffelbag", "NO INVENTÁRIO", "NÃO ALIVIA", A], ["Item_Duffelbag", "A BOLSA EM SI", "PESA 30% DELA", A]], at: na(4, "alivia"), ate: fr(5, 0) });
-    Q.notas(5, { titulo: "LENTIDÃO DA MILITAR", cor: A, itens: [["Item_AliceBag", "VAZIA", "−0,06", A], ["Item_Duffelbag", "CHEIA", "−0,09", A]], at: na(5, "dentro"), ate: fr(6, 0) });
-    Q.notas(6, { titulo: "NA MOCHILA", cor: A, itens: [["Item_Duffelbag", "SOBRAM", "9 DE PESO", A], ["Item_Duffelbag", "OCUPA", "BOLSA + ITENS", A]], at: na(6, "Guardada"), ate: fr(7, 0) });
-    Q.notas(7, { titulo: "VALE SABER", cor: A, itens: [["Item_Duffelbag", "VAZIA, DENTRO", "OCUPA SÓ 1", A], ["Item_AliceBag", "CHEIA E VESTIDA", "PESA 4,8", A]], at: na(7, "Segue"), ate: fr(8, 0) });
-    Q.notas(8, { titulo: "NA MÃO", cor: A, itens: [["Item_Duffelbag", "QUALQUER MÃO", "ALIVIA", A], ["Item_Duffelbag", "A BOLSA VAZIA", "SENTE 0,3", A]], at: na(8, "mochila"), ate: fr(9, 0) });
-    Q.notas(9, { titulo: "SEPARADAS", cor: A, itens: [["Item_Duffelbag", "ESPAÇO TOTAL", "46", A], ["Item_AliceBag", "UMA NA OUTRA", "SÓ 28", A]], at: na(9, "mochila"), ate: fr(10, 0) });
-    Q.notas(10, { titulo: "A BOLSA SOZINHA", cor: A, itens: [["Item_Duffelbag", "NA MÃO", "PESA 6,6", A], ["Item_AliceBag", "O RESTO", "É A MOCHILA", A]], at: na(10, "peso"), ate: fr(11, 0) });
-    Q.notas(11, { titulo: "VELOCIDADE", cor: A, itens: [["Item_Duffelbag", "CHEIA TIRA", "1,5 VEZES A VAZIA", A], ["Item_Duffelbag", "CADA BOLSA", "TIRA A SUA", A]], at: na(11, "lento"), ate: fr(12, 0) });
-    Q.notas(12, { titulo: "CAPACIDADE", cor: A, itens: [["Item_AliceBag", "MOCHILA MILITAR", "CABE 28", A], ["Item_Duffelbag", "BOLSA DE VIAGEM", "CABE 18", A]], at: na(12, "bolsa"), ate: fr(13, 0) });
+    Q.notas(0, { titulo: "ONDE ACHAR", cor: A, itens: [["Item_AliceBag", "LOJA DE CAMPING", "MOCHILA MILITAR", A], ["Item_Duffelbag", "LOJA DE CAMPING", "BOLSA DE VIAGEM", A]], at: fr(0, 0) + 20, ate: fr(1, 0) });
+    Q.notas(1, { titulo: "MOCHILA MILITAR", cor: A, itens: [["Item_AliceBag", "VAZIA PESA", "2", A], ["Item_AliceBag", "NA CORRIDA", "×0,94", A]], at: fr(1, 0) + 8, ate: fr(2, 0) });
+    Q.notas(2, { titulo: "MOCHILA MILITAR", cor: A, itens: [["Item_AliceBag", "ALIVIA", "85%", A], ["Item_AliceBag", "VAZIA E VESTIDA", "SENTE 0,6", A]], at: fr(2, 0) + 8, ate: fr(3, 0) });
+    Q.notas(3, { titulo: "BOLSA DE VIAGEM", cor: A, itens: [["Item_Duffelbag", "ALIVIA", "65%", A], ["Item_Duffelbag", "NA CORRIDA", "×0,95", A]], at: fr(3, 0) + 8, ate: fr(4, 0) });
+    Q.notas(4, { titulo: "QUANDO ALIVIA", cor: A, itens: [["Item_Duffelbag", "NO INVENTÁRIO", "NÃO ALIVIA", A], ["Item_Duffelbag", "A BOLSA EM SI", "PESA 30% DELA", A]], at: fr(4, 0) + 8, ate: fr(5, 0) });
+    Q.notas(5, { titulo: "LENTIDÃO DA MILITAR", cor: A, itens: [["Item_AliceBag", "VAZIA", "−0,06", A], ["Item_AliceBag", "CHEIA", "−0,09", A]], at: fr(5, 0) + 8, ate: fr(6, 0) });
+    Q.notas(6, { titulo: "NA MOCHILA", cor: A, itens: [["Item_Duffelbag", "SOBRAM", "9 DE PESO", A], ["Item_Duffelbag", "OCUPA", "BOLSA + ITENS", A]], at: na(6, "dezenove"), ate: fr(7, 0) });
+    Q.notas(7, { titulo: "VALE SABER", cor: A, itens: [["Item_Duffelbag", "VAZIA, DENTRO", "OCUPA SÓ 1", A], ["Item_AliceBag", "CHEIA E VESTIDA", "PESA 4,8", A]], at: fr(7, 0) + 8, ate: fr(8, 0) });
+    Q.notas(8, { titulo: "NA MÃO", cor: A, itens: [["Item_Duffelbag", "QUALQUER MÃO", "ALIVIA", A], ["Item_Duffelbag", "A BOLSA VAZIA", "SENTE 0,3", A]], at: fr(8, 0) + 8, ate: fr(9, 0) });
+    Q.notas(9, { titulo: "SEPARADAS", cor: A, itens: [["Item_Duffelbag", "ESPAÇO TOTAL", "46", A], ["Item_AliceBag", "UMA NA OUTRA", "SÓ 28", A]], at: fr(9, 0) + 8, ate: fr(10, 0) });
+    Q.notas(10, { titulo: "A BOLSA SOZINHA", cor: A, itens: [["Item_Duffelbag", "NA MÃO", "PESA 6,6", A], ["Item_AliceBag", "O RESTO", "É A MOCHILA", A]], at: fr(10, 0) + 8, ate: fr(11, 0) });
+    Q.notas(11, { titulo: "VELOCIDADE", cor: A, itens: [["Item_Duffelbag", "CHEIA TIRA", "1,5 VEZES A VAZIA", A], ["Item_Duffelbag", "CADA BOLSA", "TIRA A SUA", A]], at: fr(11, 0) + 8, ate: fr(12, 0) });
+    Q.notas(12, { titulo: "CAPACIDADE", cor: A, itens: [["Item_AliceBag", "MOCHILA MILITAR", "CABE 28", A], ["Item_Duffelbag", "BOLSA DE VIAGEM", "CABE 18", A]], at: fr(12, 0) + 8, ate: fr(13, 0) });
     Q.notas(13, { titulo: "NA MOCHILA", cor: A, itens: [["Item_Duffelbag", "VAZIA DENTRO", "SOBRAM 27", A], ["Item_AliceBag", "CHEIA FORA", "MOCHILA INTEIRA", A]], at: na(13, "bolsa"), ate: null });
     b(0, { n: "Item_Duffelbag", titulo: "BOLSA CHEIA DENTRO", cor: R, at: 4 }, [{ frase: "BOLSA CHEIA DENTRO", cor: R, at: 4 }, { frase: "E O ESPAÇO?", cor: R, at: na(0, "engoliu") }]);
     b(1, { n: "Item_AliceBag", titulo: "MOCHILA MILITAR: COSTAS", cor: A, at: na(1, "Mochila Militar") }, [{ frase: "MOCHILA MILITAR: COSTAS", cor: A, at: na(1, "Mochila Militar") }, { frase: "BOLSA DE VIAGEM: ACHADA", cor: A, at: na(1, "Bolsa de Viagem") }]);

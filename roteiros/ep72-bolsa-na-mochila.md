@@ -12,7 +12,7 @@ proximo: o ícone que corta a força do golpe
 luz: manhã de verão (10 h → 10 h 50), interior, sol pela janela sobre a mesa; abajur apagado
 estacao: verão
 acao: guardar, vestir e segurar bolsas (Lua:ISInventoryTransferAction → Lua:ISWearClothing → Lua:ISEquipWeaponAction)
-destaque: nível A na T0 (BOLSA CHEIA / DENTRO, vermelho) e na T6 (19 DE 28, vermelho); o resto B em verde e osso
+destaque: nível A na T0 (BOLSA CHEIA / DENTRO, vermelho) e na T6 (NADA A MAIS, vermelho); o resto B em verde e osso
 variacoes: objeto.bag_duffel, objeto.bag_alice
 tomadas: aprovadas 27/12 (revisor)
 ---
@@ -119,7 +119,7 @@ Título do YouTube: `Bolsa dentro da mochila no Project Zomboid: não faça (B42
 - Paredes: janela com cortina e armários da cozinha.
 - Fora: grama, cerca e árvores pela janela; um zumbi passa na janela na T2 e na T11.
 - Vivo: zumbi do lado de fora e luz da manhã.
-- Surpresa: nenhum: o repo não tem a malha do urso de pelúcia; a surpresa é a bolsa dentro da mochila.
+- Surpresa: urso de pelúcia sentado numa cadeira (`objeto.toybear`, T1); a fala não cita.
 - Não entra: o preparo do quarto (`preparado: false`, para não repetir as bolsas), as 2 cadeiras do lado sul da mesa, baralho e cigarros do tampo, abajur aceso e tábuas nas janelas.
 
 ## Decupagem
@@ -176,7 +176,7 @@ Título do YouTube: `Bolsa dentro da mochila no Project Zomboid: não faça (B42
 | mão | vazias; abre a Bolsa de Viagem que está na mesa; mochila já nas costas | o item da ação na mão |
 | animação | `Loot` (abre a bolsa achada) | 0–2 s: de lado, a mochila à mostra nas costas; 2–4 s: para diante da bolsa na mesa; 4–6,4 s: abre a boca dela |
 | animais | nenhum: interior, sem bicho | o assunto são as bolsas |
-| objetos | `objeto.bag_alice` (nas costas); `objeto.bag_duffel` (tampo da mesa da cozinha, fechada, à direita); `objeto.canclosedcorn` (tampo da mesa da cozinha, latas fechadas) | o que a fala cita fica à vista |
+| objetos | `objeto.bag_alice` (nas costas); `objeto.bag_duffel` (tampo da mesa da cozinha, fechada, à direita); `objeto.canclosedcorn` (tampo da mesa da cozinha, latas fechadas); `objeto.toybear` (cadeira ao lado, sentado) | o que a fala cita fica à vista |
 | chão | piso de cozinha e tapete da sala | casaDentro |
 | câmera | medio: corpo inteiro, de lado quando veste | plano diferente da fala anterior |
 | transição | corte: volta ao momento em que achou a bolsa, com a mochila já nas costas | volta ao momento em que achou a bolsa, com a mochila já nas costas |
@@ -186,7 +186,7 @@ Título do YouTube: `Bolsa dentro da mochila no Project Zomboid: não faça (B42
 | fato | nenhum: situação, sem dado novo | situação, sem dado novo |
 
 ```tomada
-{"fala": "Você já usa uma Mochila Militar nas costas e achou uma Bolsa de Viagem.", "lugar": "cenario.casaDentro:mesa da cozinha (7,5; 4)", "hora": [10.06, 10.1], "acoes": [{"acao": "Loot", "alvo": "objeto.bag_duffel@7.9,4", "de": 0}], "maos_inicio": {"R": null, "L": null}, "quem": ["S", "objeto.bag_alice", "objeto.bag_duffel"], "bicho_acao": null, "costas": false, "camera": {"tipo": "medio", "excecao": null}, "modais": [{"palavra": "Mochila Militar", "numeros": [], "nivel": "B", "texto": "MOCHILA MILITAR: COSTAS"}, {"palavra": "Bolsa de Viagem", "numeros": [], "nivel": "C", "texto": "BOLSA DE VIAGEM: ACHADA"}], "notas": {"titulo": "MOCHILA MILITAR", "palavra": "Mochila", "itens": [{"icone": "Item_AliceBag", "rotulo": "VAZIA PESA", "valor": "2", "fato": "moc-tabela"}, {"icone": "", "rotulo": "NA CORRIDA", "valor": "×0,94", "fato": "moc-tabela"}]}, "objetos": [{"id": "objeto.bag_alice", "onde": "nas costas"}, {"id": "objeto.bag_duffel", "onde": "tampo da mesa da cozinha, fechada, à direita"}, {"id": "objeto.canclosedcorn", "onde": "tampo da mesa da cozinha, latas fechadas"}], "fontes": [{"id": "luminaria", "acesa": false, "apagada": "dia, sol pela janela"}], "sons": [{"id": "itens_e_comida_pz_openbag_wav", "causa": "a bolsa sendo aberta"}], "entra_de": "corte", "transicao": {"tipo": "corte", "motivo": "volta ao momento em que achou a bolsa, com a mochila já nas costas"}, "fato": {"ids": []}, "derivados": [], "exemplo": {"tipo": "mostra", "partes": [{"palavra": "Mochila Militar", "onde": "cena", "ve": "a mochila nas costas", "id": "objeto.bag_alice"}, {"palavra": "Bolsa de Viagem", "onde": "animacao", "ve": "ele abre a bolsa na mesa"}]}, "termos": []}
+{"fala": "Você já usa uma Mochila Militar nas costas e achou uma Bolsa de Viagem.", "lugar": "cenario.casaDentro:mesa da cozinha (7,5; 4)", "hora": [10.06, 10.1], "acoes": [{"acao": "Loot", "alvo": "objeto.bag_duffel@7.9,4", "de": 0}], "maos_inicio": {"R": null, "L": null}, "quem": ["S", "objeto.bag_alice", "objeto.bag_duffel"], "bicho_acao": null, "costas": false, "camera": {"tipo": "medio", "excecao": null}, "modais": [{"palavra": "Mochila Militar", "numeros": [], "nivel": "B", "texto": "MOCHILA MILITAR: COSTAS"}, {"palavra": "Bolsa de Viagem", "numeros": [], "nivel": "C", "texto": "BOLSA DE VIAGEM: ACHADA"}], "notas": {"titulo": "MOCHILA MILITAR", "palavra": "Mochila", "itens": [{"icone": "Item_AliceBag", "rotulo": "VAZIA PESA", "valor": "2", "fato": "moc-tabela"}, {"icone": "", "rotulo": "NA CORRIDA", "valor": "×0,94", "fato": "moc-tabela"}]}, "objetos": [{"id": "objeto.bag_alice", "onde": "nas costas"}, {"id": "objeto.bag_duffel", "onde": "tampo da mesa da cozinha, fechada, à direita"}, {"id": "objeto.canclosedcorn", "onde": "tampo da mesa da cozinha, latas fechadas"}, {"id": "objeto.toybear", "onde": "cadeira ao lado, sentado"}], "fontes": [{"id": "luminaria", "acesa": false, "apagada": "dia, sol pela janela"}], "sons": [{"id": "itens_e_comida_pz_openbag_wav", "causa": "a bolsa sendo aberta"}], "entra_de": "corte", "transicao": {"tipo": "corte", "motivo": "volta ao momento em que achou a bolsa, com a mochila já nas costas"}, "fato": {"ids": []}, "derivados": [], "exemplo": {"tipo": "mostra", "partes": [{"palavra": "Mochila Militar", "onde": "cena", "ve": "a mochila nas costas", "id": "objeto.bag_alice"}, {"palavra": "Bolsa de Viagem", "onde": "animacao", "ve": "ele abre a bolsa na mesa"}]}, "termos": []}
 ```
 
 ### T2 · fácil · o limite de vinte e oito
@@ -495,7 +495,7 @@ Título do YouTube: `Bolsa dentro da mochila no Project Zomboid: não faça (B42
 | luz | 10 h 36 → 10 h 38; interior; verão; sol pela janela sobre a mesa; abajur apagado | casa de dia (pauta) |
 | roupa | camiseta cinza, calça jeans e tênis; sem casaco e sem chapéu; a única mochila em cena é a Mochila Militar, quando ele a veste | por cenário (P20): igual no vídeo inteiro |
 | mão | Bolsa de Viagem na direita | o item da ação na mão |
-| animação | `animacao.s_emotewipebrow` (limpa a testa com a mão livre) | 0–2 s: o braço com a bolsa pesa, o ombro desce; 2–5 s: limpa a testa com a mão esquerda; 5–8 s: olha a bolsa na mão |
+| animação | `animacao.s_emoteno` (nega com a cabeça) | o preço é ruim |
 | animais | nenhum: interior, sem bicho | o assunto são as bolsas |
 | objetos | `objeto.bag_duffel` (mão direita, puxando o ombro para baixo); `objeto.bag_alice` (nas costas) | o que a fala cita fica à vista |
 | chão | piso de cozinha e tapete da sala | casaDentro |
@@ -510,7 +510,7 @@ Título do YouTube: `Bolsa dentro da mochila no Project Zomboid: não faça (B42
 {"fala": "Só que você sente mais peso. Guardada, você sentia três vírgula quarenta e cinco. Na mão, sente sete vírgula dois.",
  "lugar": "cenario.casaDentro:janela da sala (3; 1,5)",
  "hora": [10.6, 10.64],
- "acoes": [{"acao": "animacao.s_emotewipebrow", "alvo": "camera", "palavra": "peso"}],
+ "acoes": [{"acao": "animacao.s_emoteno", "alvo": "camera", "palavra": "peso"}],
  "maos_inicio": {"R": "objeto.bag_duffel", "L": null},
  "quem": ["S", "objeto.bag_duffel", "objeto.bag_alice"],
  "bicho_acao": null,
@@ -656,6 +656,6 @@ Título do YouTube: `Bolsa dentro da mochila no Project Zomboid: não faça (B42
 - Onde achar mochila: camping e armário escolar (`moc-onde`).
 
 ## Pendências (não param o vídeo; Jose/Bruno veem depois)
-- Catálogo sem chave nesta sessão: conferir `objeto.bag_alice`, `objeto.bag_duffel`, `objeto.canclosedcorn`, `objeto.waterbottlefull`, os clipes e os sons (`*`) antes de montar.
+- Catálogo sem chave nesta sessão: conferir `objeto.bag_alice`, `objeto.bag_duffel`, `objeto.canclosedcorn`, `objeto.waterbottlefull`, `objeto.toybear`, os clipes e os sons (`*`) antes de montar.
 - A mochila vestida é exceção do "sem mochila" (`EP.visual` com a Mochila Militar só neste episódio).
 - O convite depende do EP73 entregar o ícone que corta a força do golpe (fato de base: `combate-panico-dano`); o roteiro do EP73 ainda está no formato antigo.

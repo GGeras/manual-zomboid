@@ -212,6 +212,10 @@
     {
      "id": "objeto.canclosedcorn",
      "onde": "tampo da mesa da cozinha, latas fechadas"
+    },
+    {
+     "id": "objeto.toybear",
+     "onde": "cadeira ao lado, sentado"
     }
    ],
    "modais": [
@@ -1581,7 +1585,7 @@
    "luz": "10 h 36 → 10 h 38; interior; verão; sol pela janela sobre a mesa; abajur apagado",
    "acoes": [
     {
-     "acao": "animacao.s_emotewipebrow",
+     "acao": "animacao.s_emoteno",
      "alvo": "camera",
      "palavra": "peso"
     }
