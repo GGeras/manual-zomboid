@@ -1,5 +1,6 @@
 // longo/dir.js (kit) — direção do vídeo longo (25/12, rascunho 3): figurino por cena, rotina de ações (o personagem nunca fica no mesmo gesto),
 // planos de câmera variados (o da decupagem + um segundo/terceiro ângulo), parede móvel de cinema e bichos vivos. Tudo função do tempo.
+import { cortes as planosAuto } from './vivo.js';
 const clamp = (t, a = 0, b = 1) => Math.max(a, Math.min(b, t)), sm = t => { t = clamp(t); return t * t * (3 - 2 * t); }, lerp = (a, b, t) => a + (b - a) * t;
 const D2R = Math.PI / 180, FPS = 30, VEL_CLIPE = .85;
 
@@ -134,6 +135,7 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
     if (tm.folha || !tm.c) return null;
     // planos escritos na tomada: tm.planos = [{ ate: fração, c: [de, para], al }] (cortes e ângulos escolhidos à mão)
     if (tm.planos) return tm.planos.map((q, i, l) => ({ u0: i ? l[i - 1].ate : 0, u1: q.ate ?? 1, tipo: 'escrito', c: q.c, al: q.al || tm.al }));
+    if (tm.auto) return planosAuto(tm, durDe(k)).map((q, i, l) => ({ u0: i ? l[i - 1].ate : 0, u1: q.ate, tipo: 'escrito', c: q.c, al: tm.al }));
     const dur = durDe(k), n = tm.umPlano ? 1 : dur >= 8 ? 3 : dur >= 4.3 ? 2 : 1;
     const cortes = n === 3 ? [0, .38, .69, 1] : n === 2 ? [0, .54, 1] : [0, 1];
     const grande = !tm.a && ampla(tm);

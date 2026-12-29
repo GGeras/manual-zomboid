@@ -79,7 +79,7 @@ def main():
 
     # 5. render (pedaços iguais são reaproveitados)
     mp4 = pasta(f"{c['saida']}/{c['nome_saida']}-final.mp4" if final else f"{c['saida']}/rascunho.mp4")
-    ops = ['--fps', '60', '--crf', '24'] if final else ['--scale', '0.4444', '--fps', '15', '--preset', 'veryfast', '--crf', '28']
+    ops = ['--fps', '60', '--crf', '24'] if final else ['--scale', '0.4444', '--fps', os.environ.get('LONGO_FPS', '15'), '--preset', 'veryfast', '--crf', '28']
     saindo = mp4[:-4] + '.novo.mp4' if final and os.path.isfile(mp4) else mp4   # final entregue nunca é sobrescrito
     if roda([py, 'pipeline/render_par.py', c['pagina'], saindo, '--audio', f"{c['saida']}/trilha.wav"] + ops): parar('o render falhou (log ao lado do mp4).')
     if saindo != mp4:

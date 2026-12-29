@@ -2,6 +2,7 @@
 import { video, PZ, scene, MUNDO, THREE, COR, sombras, umaLuz, L, PROPS, P, fica, vai, pega, poe, fixo } from './longo/motor.js';
 import { pose } from './engine.js';
 import { linha, coreo } from './longo/luta.js';
+import { anima, salta, lembra, repoe } from './longo/vivo.js';
 import { ruina, criaFauna } from './longo/apocalipse.js';
 import { cenaComodo, decora, preparaArte, patio, ITENS_COMODO } from './longo/interiores.js';
 import { zumbiDoTraje } from './extra/zumbis.js';
@@ -384,8 +385,6 @@ const LJ = o => ({ l: 'loja', h: 10, entra: false, tremor: 2.2, ...o }), aqui = 
 // CENA VIVA (29/12, Klistro: "tudo parado, parece um powerpoint"): objeto que se mexe, porta que abre, carro que sai; tudo função do tempo
 const faz = (...passos) => coreo(passos.map(p => ({ mistura: .25, loop: true, ry: 0, de: HEROI, ...p })));
 const curva = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
-const ORIG = new Map();
-const lembra = o => { if (!ORIG.has(o)) ORIG.set(o, { p: o.position.clone(), r: o.rotation.clone(), s: o.scale.clone() }); return ORIG.get(o); };
 // o objeto sai do lugar, sobe em arco e entra no destino (some ao chegar)
 function voa(chave, destino, s, em, dura = .55, alto = .9) {
   const o = PROPS[chave]; if (!o || s < em) return; const b = lembra(o), q = curva((s - em) / dura);
@@ -393,8 +392,8 @@ function voa(chave, destino, s, em, dura = .55, alto = .9) {
   o.position.lerpVectors(b.p, destino, q); o.position.y += Math.sin(q * PI) * alto; o.rotation.set(b.r.x + q * 3, b.r.y + q * 5, b.r.z); o.scale.multiplyScalar(1 - .5 * q * q);
 }
 function vivo(o) {
-  for (const [obj, b] of ORIG) { obj.position.copy(b.p); obj.rotation.copy(b.r); obj.scale.copy(b.s); }
-  o.tm.vivo?.(o);
+  repoe();
+  o.tm.vivo?.(o); salta(o, PROPS);
 }
 // os itens do monte entram na mochila um atrás do outro
 const guarda = (ini, passo) => ({ s }) => { const boca = P('loja', HEROI[0] + .75, HEROI[1] + .15, .55); monte.forEach((n, i) => voa(n, boca, s, ini + i * passo));
@@ -427,13 +426,15 @@ const ABERTURA = [
   S({ parte: 'entrar', r: 'saque', umPlano: true, a: coreo([{ em: 0, clip: 's_lootmid', de: [13, 11.2], ry: PI }, { em: .35, clip: 's_walk', loop: true, de: [13, 11.2], para: [13, 9.6], anda: 1.7 }]), vivo: abre(.15), p: ['porta'], c: [[34, 14, 3.4], [12, 12, 2.7]], al: ['a', 1.1] }),
   RU({ h: 16.5, parte: 'lutar', r: 'saque', umPlano: true, a: coreo([{ em: 0, clip: 's_attackbat', de: [11, 22.8], ry: LESTE }], { mao: 'peca' }), impactos: [[.45, 12.0, 22.8, 1.6]],
     z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [12.4, 22.8], para: [12, 22.8], anda: .8, ry: OESTE }, { em: .45, clip: 'z_staggerbackfall', raiz: true, mistura: .1 }] }], c: [[-18, 8, 3.8], [4, 8, 3.2]], al: [[11.7, 1, 22.8]] }),
-  PO({ parte: 'voltar', r: 'saque', umPlano: true, a: vai([13, 19], [13, 15], { clip: 's_idle' }), c: [[200, 16, 6], [184, 12, 4.6]], al: ['a', 1.0] }),
+  PO({ parte: .853, r: 'saque', umPlano: true, a: vai([13, 19], [13, 15], { clip: 's_idle' }), c: [[200, 16, 6], [184, 12, 4.6]], al: ['a', 1.0] }),
   // fala 4: a conferência antes do portão
   PO({ r: 'saque', vento: 2.2, tremor: 2, a: coreo([{ em: 0, clip: 's_walk', loop: true, de: [13, 17.6], para: [13, 15.2], anda: 1.25 }, { em: 1.9, clip: 's_emotewipebrow', de: [13, 15.2], ry: PI, mistura: .3 }, { em: 3.5, clip: 's_walk', loop: true, de: [13, 15.2], para: [13, 13.8], anda: .7, mistura: .3 }]), z: [[5, 20.5, 'z_walk', { para: [12, 19.5], vel: .7 }], [21, 21, 'z_walk', { para: [15, 19.8], vel: .6 }]], n: [k('Item_Door', 'NO FIM', 'Conferência antes do portão', A, .4)], al: [[13, 1, 14.4]],
     planos: [{ ate: .38, c: [[26, 10, 2.4], [10, 8, 2.0]], al: ['a', 1.4] }, { ate: .7, c: [[196, 14, 3.4], [178, 10, 2.8]], al: ['a', 1.2] }, { c: [[30, 18, 7], [8, 16, 5]], al: [[13, 1, 14.4]] }] }),
 ];
 for (const tm of ABERTURA) if (tm.planos) { tm.c = tm.planos[0].c; tm.al ??= tm.planos[0].al; }
 TOM.splice(0, 5, ...ABERTURA);
+anima(TOM, ABERTURA.length);
+TOM[36].auto = false;   // o corte de perto entrava na prateleira
 
 await video({
   varia: true,

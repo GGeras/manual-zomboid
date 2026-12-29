@@ -424,7 +424,7 @@ export async function video(R) {
     VIDA.grupo.visible = true;
   }
 
-  window.__seek = quadro;
+  window.__seek = quadro; window.__TOMS = TOM;
   // conferência de colisão (pipeline/colisoes.mjs)
   const medir = medidor(THREE);
   window.__colide = t => { window.__SEMDESENHO = true; quadro(t); window.__SEMDESENHO = false; scene.updateMatrixWorld(true); const k = tomadaEm(t), tm = TOM[k];
