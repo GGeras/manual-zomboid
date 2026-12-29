@@ -2,7 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
-- 2026-12-29 · klistro (Claude) · TESTE de edição dinâmica do Manual Minecraft no Zomboid (projeto/edicao.js, liga só com ?edi=abertura|cortes|guias|chicote|seguir; EP70 como base). Por quê: Klistro quer ver cada técnica antes de adotar.
+- 2026-12-29 · klistro (Claude) · TESTE de edição dinâmica do Manual Minecraft no Zomboid (projeto/edicao.js, liga só com ?edi=abertura|cortes|guias|chicote|seguir, mais &canal para a identidade do canal; EP70 como base). Por quê: Klistro quer ver cada técnica antes de adotar.
 - 2026-12-29 · klistro (Claude) · EP73: coreografia refeita (lutas, sentar no banco, loop); portões de movimento de 106 erros para 0. Por quê: taco no rosto e trancos.
 - 2026-12-29 · klistro (Claude) · EP73 a EP76: plano de animação por tomada em cada roteiro (o que acontece e o que não pode); EP74 sem o clipe que distorcia (T0, T5, T12) e loop refeito; armadilha `bote-dobra-pernas`. Por quê: Klistro vai testar cada um no render.
 - 2026-12-29 · klistro (Claude) · EP73 a EP76: acabamento de realismo (luz, sombra nítida e de contato, cintura da roupa sem aro oco); regra T27. Por quê: Klistro viu textura bugada no EP75 e pediu mais realismo.
