@@ -361,6 +361,10 @@ GRUPOS.append(dict(nome="RENDE MAIS", cor="#F2A65A", fundo=("#130a03", "#3a2410"
     dict(ep="70", l1="BATATA EM JULHO", l2="MORRE EM AGOSTO", slot=2, ordem=0, area=(30, 600, 1050, 1235), res=[(30, 1370, 1050, 1530)],
          els=[("ic", "Item_Potato", 160, -8, "tl", None), ("ic", "Item_Radish", 160, 10, "tr", None),
               ("chip", "PLANTE RABANETE", 72, 6, "br", None)]),
+    # EP71 Couro de bezerro: centro. Gancho = título do vídeo (cou-curtir-com-pelo, cou-tiras); chip = a virada (cou-pelo-antes)
+    dict(ep="71", l1="COM PELO VOCÊ", l2="PERDE METADE", slot=1, ordem=1, area=(30, 600, 1050, 1235), res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_LeatherStrips", 170, -8, "tl", None), ("ic", "Item_Scissors", 160, 10, "tr", None),
+              ("chip", "6 OU 12 TIRAS", 72, 6, "br", None)]),
 ]))
 GRUPOS.append(dict(nome="TEASER", cor="#FF8A2A", fundo=("#0d0603", "#2e1407"), marca="DIÁRIO", eps=[
     # Teaser "Diário de sobrevivente" (10/12): capa avulsa, fora dos grupos de 3; no lugar do EP vai NOVO / 3D (anuncia os vídeos em 3D)

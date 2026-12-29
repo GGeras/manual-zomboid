@@ -2,7 +2,7 @@
 ep: 71
 tema: Couro de bezerro: 6 ou 12 tiras
 responsavel: klistro
-status: validado
+status: aprovado
 nicho: Couro
 build: B42.22
 fatos: [cou-bezerro, cou-tamanhos, cou-estacoes, cou-estacoes-fazer, cou-curtir-com-pelo, cou-mistura, cou-curtimento, cou-secar, cou-tiras, cou-muitas-pecas, cou-mochila, cou-pelo-antes, cou-bezerro-saco, cou-bezerro-chapeu, cou-jaqueta, cou-curtir-igual, cou-secar-chuva, mat-tiras-de-couro, cou-raspadeira, cou-raspadeira-fazer, cou-saco, cou-pecas-saco, cou-so-gancho, aba-gancho-quem, cou-luvas-calca]
