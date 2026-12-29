@@ -1140,7 +1140,7 @@
       "fato": "sbx-saque-igual"
      },
      {
-      "icone": "Item_TinnedSoup",
+      "icone": "Item_Bread",
       "rotulo": "COMIDA",
       "valor": "IGUAL NOS DOIS",
       "fato": "sbx-saque-igual"
@@ -1902,7 +1902,7 @@
     "palavra": "Apocalipse",
     "itens": [
      {
-      "icone": "Item_Bag_Schoolbag",
+      "icone": "Item_Backpack",
       "rotulo": "GERADORES",
       "valor": "DEIXAM DE SER RAROS",
       "fato": "sbx-saque-muda"

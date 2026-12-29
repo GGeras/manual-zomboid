@@ -1,0 +1,179 @@
+{
+ "_ajuda": "EP76. Prévia: ferramentas/previa.bat 76",
+ "num": 76,
+ "nome": "Apocalipse ou Surto",
+ "vo": "audio/n76.mp3",
+ "vo_db": 1.5,
+ "musica": "where_is_everyone",
+ "musica_lufs": -33,
+ "pausas": [
+  0.9,
+  0.7,
+  0.9,
+  0.8,
+  0.9,
+  0.9,
+  1.2,
+  1.1,
+  0.8,
+  0.8,
+  1.0,
+  0.1
+ ],
+ "fatos": [
+  "sbx-zumbi-igual",
+  "sbx-pico-dia",
+  "zum-padrao",
+  "sbx-predefinicao",
+  "sbx-saque-muda",
+  "zum-velocidade",
+  "combate-ataque-multiplo",
+  "combate-empurrao-derrubar",
+  "combate-golpes-acumulados",
+  "sbx-taco-alvos",
+  "combate-zumbi-caido",
+  "combate-costas-dano",
+  "sbx-pico-tamanho",
+  "sbx-ferimento",
+  "sbx-saque-igual",
+  "sono-cama-mult",
+  "barr-resistencia",
+  "zum-barricada-dano",
+  "barr-custo-tabua",
+  "barr-lados",
+  "barr-tabuas-soma",
+  "barr-ferr",
+  "barr-visao",
+  "barr-luz"
+ ],
+ "roteiro": "[curioso] No Surto: mesmo zumbi, oito dias a menos.\n\n[calmo] Primeiro: Apocalipse e Surto são pacotes prontos do Novo Jogo. O zumbi é o mesmo. Velocidade, força e visão são iguais, e nenhum deles corre. Agora, a luta. No Apocalipse, cada golpe acerta só um zumbi. Já o Surto liga o Ataque Múltiplo com Armas. O Taco de Beisebol acerta até dois zumbis. No segundo, só metade do dano.\n\n[sério] Só que a partida tem um dia de pico. Nele, o jogo quer metade a mais de zumbis que no começo. No Apocalipse, esse pico é no dia vinte e oito. No Surto, é no dia vinte: oito dias antes. Segue o Manual: no próximo, o preço de dormir no chão.\n\n[confiante] Então barrique portas e janelas. Leve um martelo, tábuas e dois pregos para cada uma. Clique com o botão direito na porta ou janela e escolha Barricar, Tábuas.\n\n[animado] Resumindo: no Surto, barrique a casa antes do dia vinte. Quer mais tempo? Escolha Apocalipse. E você, vai encarar o Surto ou o Apocalipse?",
+ "capa": {
+  "t": 3.0,
+  "zoom": 1.15,
+  "pos": "50% 55%",
+  "tint": "rgba(0,0,0,.15)",
+  "linhas": [
+   [
+    "NO SURTO O PICO",
+    "osso"
+   ],
+   [
+    "CHEGA DIA 20",
+    "amarelo"
+   ]
+  ]
+ },
+ "post": {
+  "titulo": "Apocalipse ou Surto no Project Zomboid: o que muda (B42)",
+  "sem_sufixo": true,
+  "pergunta": "Você fecha a base antes ou depois do dia 20?",
+  "youtube": {
+   "resumo": "Apocalipse ou Surto no Project Zomboid: o que fica igual no zumbi, o que muda no golpe, o dia do pico em cada modo e como barricar a base.",
+   "tags": [
+    "project zomboid apocalipse ou surto",
+    "modo surto",
+    "modo apocalipse",
+    "sandbox project zomboid",
+    "pico de zumbis",
+    "como barricar",
+    "ataque múltiplo",
+    "project zomboid b42"
+   ],
+   "hashtags": [
+    "jogodezumbi",
+    "jogosdesobrevivencia"
+   ]
+  },
+  "redes": {
+   "proximo": "o preço de dormir no chão",
+   "fixado": "Qual modo você joga: Apocalipse ou Surto?",
+   "playlist": "Antes que seja tarde",
+   "relacionado": "",
+   "instagram": {
+    "abre": "Project Zomboid: no Surto o zumbi é o mesmo, mas o pico chega antes.",
+    "envio": "Manda pra quem escolheu o Surto achando o zumbi mais fraco.",
+    "hashtags": [
+     "jogodezumbi",
+     "jogosdesobrevivencia",
+     "projectzomboidbase"
+    ]
+   },
+   "tiktok": {
+    "busca": "Project Zomboid: Apocalipse ou Surto, o que muda.",
+    "hashtags": [
+     "jogodezumbi",
+     "jogosdesobrevivencia"
+    ]
+   }
+  },
+  "gancho": "No Surto: mesmo zumbi, oito dias a menos."
+ },
+ "aceitos": [
+  [
+   0,
+   80,
+   "MÃO NO ROSTO",
+   "golpe, empurrão e recuo de taco do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   0,
+   80,
+   "TRANCO: mão",
+   "golpe, empurrão e recuo de taco do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   0,
+   80,
+   "TRANCO: pelve",
+   "golpe, empurrão e recuo de taco do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   0,
+   80,
+   "TRANCO: pé",
+   "pisada do próprio clipe do jogo (s_walk / golpe): o pé assenta no asfalto em um quadro"
+  ],
+  [
+   0,
+   80,
+   "SPRITE PIXELADO",
+   "textura original do jogo (carro 512 px, zumbi 256 px), de fundo; aumentar seria inventar textura"
+  ],
+  [
+   51,
+   58,
+   "ROSTO ESCONDIDO",
+   "martelando: a cabeça baixa é o clipe s_hammer do jogo"
+  ],
+  [
+   4,
+   23,
+   "SALTO NO CORTE",
+   "mesma luta contínua (kit horda): o corpo gira acompanhando o golpe enquanto a câmera muda de plano"
+  ],
+  [
+   0,
+   80,
+   "PLANO REPETIDO",
+   "luta contínua no mesmo trecho da rua (ficha: mesmo ponto); a altura da câmera alterna e a horda muda a cada plano"
+  ],
+  [
+   58,
+   72,
+   "SALTO NO CORTE",
+   "o rosto vira 20° ao começar o passo para trás depois de pregar"
+  ],
+  [
+   58,
+   66,
+   "PRIMEIRO PLANO GRANDE",
+   "paredes e móveis da casa na altura do jogo; rosto e mãos ficam livres"
+  ],
+  [
+   22,
+   32,
+   "ASSUNTO TAPADO",
+   "zumbis caídos cobrem só os pés; rosto e taco à vista"
+  ]
+ ]
+}
