@@ -70,6 +70,7 @@
  "post": {
   "titulo": "Couro de bezerro no Project Zomboid: 6 ou 12 tiras (B42)",
   "sem_sufixo": true,
+  "gancho": "Essa pele de bezerro rende seis tiras de couro. Ou doze, se você tirar o pelo antes.",
   "pergunta": "Você curte o couro de bezerro com pelo ou sem pelo?",
   "pontos": [
    "Com pelo, a pele de bezerro dá couro pequeno: 6 tiras",
