@@ -3,7 +3,7 @@
 import { THREE, PZ, S, scene, U, lamps } from './engine.js';
 import { camOn, sombras, umaLuz } from './cenarios.js';
 import { montarSandbox } from './cena.js';
-import { rodar, palavra, prepara, seq as seqKit, maos, hora, luz, som, cenario, sm, mundoDoJogo, zumbiEm, zumbiAnda, quem, tamanho, TAM_K, ESC, PLANO } from './tomada.js';
+import { rodar, palavra, prepara, seq as seqKit, maos, hora, luz, som, cenario, sm, mundoDoJogo, zumbiEm, zumbiAnda, impacto, quem, tamanho, TAM_K, ESC, PLANO } from './tomada.js';
 import { horda } from './combate.js';
 import { firme, cabeca } from './firme.js';
 const { lerp, clamp } = U;
@@ -101,13 +101,14 @@ const Z2P = de(CALCADA, FR + .1, .98);
 const TOMADAS = [
   // T0 gancho: bote preso no taco, de perto; o segundo zumbi invade em "segundo"
   (lf, f, len, c) => { hora(17.0, 17.02); const q = na(0, 'segundo'), q3 = na(0, 'triplica');
-    const p = CALCADA; margem(p); const z1 = lf < q3 + 10 ? Z2P : de(Z2P, FR, .2 * sm((lf - q3 - 10) / 14));
+    const p = CALCADA; const z1 = lf < q3 + 10 ? Z2P : de(Z2P, FR, .2 * sm((lf - q3 - 10) / 14));
     zumbiEm(Z['02'], z1, olha(z1, CALCADA), [[-24, 'z_bite_start'], [14, 'z_bite_defended'], [q3 + 8, 'z_shovestagger_2m']], { fundo: true }); pontos(z1);
     const chega = de(CALCADA, FR + 1.05, 1.0), longe = de(chega, FR + 1.05, .45);
     if (lf >= q - 2) { if (lf < q + 10) zumbiAnda(Z['08'], longe, chega, lf - (q - 2), .05, 1); else zumbiEm(Z['08'], chega, olha(chega, CALCADA), [[q + 14, 'z_bite_start']], { fundo: true }); }
     seq(lf, f, p, FR, [[-12, 's_bitedefend_bat', { vel: .7 }], [q3, 's_shove_bat', { mis: 10 }]]); ARMA();
     grita('zombierand1', 2, Z['02'], 'zumbi.02 dá o bote'); grita('fzombierand1', q, Z['08'], 'zumbi.08 chega andando');
-    camera(c, meio(p, Z2P, .5), lerp(GANCHO[0], GANCHO[1], sm(lf / 36)) * lerp(1, 1.3, sm((lf - 36) / 66)), .55, .5); },
+    const k = impacto(lf, [14, q3 + 8], Z2P);
+    camera(c, meio(p, Z2P, .5), lerp(GANCHO[0], GANCHO[1], sm(lf / 36)) * .88 * lerp(1, 1.25, sm((lf - 36) / 66)) * k, .4, .5); },
   // T1: um zumbi: arranha, é empurrado e leva o taco
   (lf, f, len, c) => { hora(17.02, 17.04); const qa = na(1, 'arranhão'), qc = na(1, 'corte'), qv = na(1, 'vírus');
     const ry = FR, p = recua(CAMINHO, ry, lf, .0025), z = de(CAMINHO, ry, .95);

@@ -347,6 +347,7 @@ Object.defineProperty(H, 'modal', { configurable: true, get() {
       html += '</div>'; });
     if (h.cresce && linhas.length > 1) html += '</div>'; cresce();
     el('div', null, html, SC[k].sec, QUADRO + `left:140px;top:${top}px;width:800px;padding:12px 22px 14px;border-radius:12px;border-color:${h.cor ? cor + '99' : 'rgba(239,229,207,.45)'}`).id = id;
+    if (k === 0 && EPN >= 73 && EPN < 900) document.getElementById(id).style.setProperty('display', 'none', 'important');   // T26 (Klistro, 29/12): gancho sem modal, a cena usa a tela
     document.getElementById(id).dataset.tela = 'modal'; if (linhas.some(L => L.lados || L.muda || L.conta || L.lista)) document.getElementById(id).dataset.did = '1';
     agenda({ id, k, at: h.at, grupo: id, tipo: 'cab', fn: a => M.enter('#' + id, { at: a, frames: 9, ease: 'snapSettle', from: { y: 30, scale: 1.1 } }) }); ent.forEach(agenda); return id; };
   // número que conta dentro de um texto: Q.num(id) no html + Q.conta('#'+id, at, de, ate)

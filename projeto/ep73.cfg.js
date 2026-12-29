@@ -63,7 +63,7 @@ window.EP = {
     nota(10, "CRÍTICO", [["Status_DifficultyBreathing", "SEM FÔLEGO", "−5 DE CHANCE"], ["Status_HeavyLoad", "CARGA PESADA", "−5 DE CHANCE"]].map((v, j) => [...v, j ? V : B]), na(10, "descanse"));
     nota(11, "OUTRO QUE CORTA", [["Mood_Panicked", "PÂNICO NÍVEL 2", "−0,2 NO GOLPE"], ["Mood_Stressed", "ESTRESSE NÍVEL 2", "−0,2 NO GOLPE"]].map((v, j) => [...v, j ? V : B]), na(11, "ícone"));
     const FO = 'Status_DifficultyBreathing', SO = 'Mood_Sleepy', FM = 'Status_Hunger', SD = 'Status_Thirst';
-    H.moodle(0, 'pz:' + FO, '', -40, false, null, 620, 1);
+    H.moodle(0, 'pz:' + FO, '', -40, false, null, 1330, 1);
     H.moodle(11, 'pz:' + FO, '', fr(11, 0), false, null, 620, 1);
     b(0, { n: 'Item_BaseballBat', titulo: 'FORÇA DO GOLPE', cor: R, at: na(0, 'golpe') - 20 }, [{ muda: [{ n: 'Item_BaseballBat', lab: 'GOLPE', val: 'INTEIRA', at: na(0, 'golpe') - 20 }, { n: 'Item_BaseballBat', lab: 'GOLPE', val: 'METADE', cor: R, at: na(0, 'metade') }] }]);
     b(1, { n: 'Item_BaseballBat', titulo: 'SEM FÔLEGO', cor: A, at: na(1, 'Sem Fôlego') }, [{ frase: 'MOODLE: COMO O PERSONAGEM ESTÁ', cor: A, fs: 34, at: na(1, 'aviso') }]);

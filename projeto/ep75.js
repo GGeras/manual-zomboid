@@ -7,7 +7,7 @@ import { camOn, sombras, umaLuz } from './cenarios.js';
 import { montarSandbox } from './cena.js';
 import { porta3d } from './portas3d.js';
 import MOVEIS from './assets/tiles/moveis.js';
-import { rodar, palavra, prepara, seq as seqKit, maos, hora, luz, som, cenario, sm, mundoDoJogo, poe, andaBicho, bichoDoJogo, quem, PLANO, tamanho, TAM_K, ESC } from './tomada.js';
+import { rodar, palavra, prepara, seq as seqKit, maos, hora, luz, som, cenario, sm, mundoDoJogo, poe, solda, andaBicho, bichoDoJogo, quem, PLANO, tamanho, TAM_K, ESC } from './tomada.js';
 import { zumbiDoTraje } from './extra/zumbis.js';
 import { firme, cabeca } from './firme.js';
 const { lerp, clamp } = U;
@@ -133,7 +133,8 @@ const TOMADAS = [
   // T0: a porta treme; ele segura a chapa no corpo
   (lf, f, len, c) => { hora(9.0, 9.04); mostra(FRENTE_ITENS); rato(lf, [W(35.6, 12.45), W(37.4, 12.6)]);
     const q = na(0, 'custa'); gola(lf, len, f, c, [6, q, q + 34, q + 68, q + 102]);
-    camera(c, meio(PORTA_P, W(33.6, 12.0), .5), lerp(gancho[0] * 1.03, gancho[1], sm((lf - 6) / 36)) * lerp(1, 1.3, sm((lf - 50) / 30)), .5, .36); },
+    S.g.updateMatrixWorld(true); const m = S.pz.bones.Bip01_R_Hand.getWorldPosition(new THREE.Vector3()); solda(lf, m.add(new THREE.Vector3(0, .24, 0)).lerp(new THREE.Vector3(FRENTE_P.x ?? m.x, m.y, FRENTE_P.z ?? m.z), .35));
+    camera(c, meio(PORTA_P, W(33.6, 12.0), .5), lerp(gancho[0] * 1.03, gancho[1], sm((lf - 6) / 36)) * .84 * lerp(1, 1.3, sm((lf - 50) / 30)), .2, .42); },
   // T1: chega à caixa; pega a chave em "trabalho" e mostra
   (lf, f, len, c) => { hora(9.04, 9.09); const q = na(1, 'trabalho'), t1 = Math.max(44, Math.min(na(1, 'personagem') + 8, q - 30)), a = CX.clone().add(new THREE.Vector3(.85, 0, .47)), p = andar(lf, a, CX, t1); mostra(CAIXA, lf < q + 8 ? ['chave'] : []); rato(lf, [W(25.3, 16.4), W(25.7, 16.2)]);
     const ry = lf < t1 ? rumo(a, CX) : lerp(rumo(a, CX), Math.PI / 3, sm((lf - t1) / 14));

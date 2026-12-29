@@ -3,7 +3,7 @@
 import { THREE, PZ, S, Z, scene, U, lamps, pose, cam } from './engine.js';
 import { camOn, sombras, umaLuz, enfeita } from './cenarios.js';
 import { montarSandbox } from './cena.js';
-import { rodar, palavra, prepara, seq as seqKit, encosta, maos, hora, luz, som, cenario, sm, mundoDoJogo, zumbiEm, poe, bichoDoJogo, lampiao, maoEm, tamanho, TAM_K, expr, ESC, PLANO } from './tomada.js';
+import { rodar, palavra, prepara, seq as seqKit, encosta, maos, hora, luz, som, cenario, sm, mundoDoJogo, zumbiEm, impacto, poe, bichoDoJogo, lampiao, maoEm, tamanho, TAM_K, expr, ESC, PLANO } from './tomada.js';
 import { firme, contatos, cabeca } from './firme.js';
 import { zumbiDoTraje } from './extra/zumbis.js';
 const { lerp, clamp } = U;
@@ -103,11 +103,12 @@ const olha = () => expr({ olha: 'camera', peso: .8 });
 const TOMADAS = [
   // T0 gancho: o taco já descendo, o zumbi balança e não cai; 2º golpe em "golpe"
   (lf, f, len, c) => { const q = Math.max(30, na(0, 'golpe') - 8), h1 = 5;
-    zumbiEm(Z05, ZF, ry(ZF, F), [[h1, 'z_hit'], [q + 8, 'z_hitleft']]);
+    zumbiEm(Z05, ZF, ry(ZF, F), [[h1, 'z_hit'], [q + 8, 'z_hitleft']], { fundo: true });
     seq(lf, f, F, RF, [[0, 's_attackbat01_hitb', { q0: 4, vel: .9 }], [22, 's_walkbwdaimbat', { loop: true, vel: .5, mis: 8 }], [q, 's_attackbat02_hit', { vel: 1, mis: 8 }]]);
     maos({ R: 'baseballbat' });
     toca('batSwing', 1, 'S', 'taco na descida do 1º golpe'); toca('zombiehit1', h1 + 1, Z05.g, 'o taco acerta o zumbi, que fica de pé', -13); toca('batSwing', q + 3, 'S', 'taco na descida do 2º golpe');
-    gancho(c, lf, GANCHO[0], GANCHO[1], 36); },
+    const k = impacto(lf, [h1, q + 8], ZF, { dir: RF });
+    camera(c, meio(F, ZF, .5), lerp(GANCHO[0], GANCHO[1], sm(lf / 36)) * .84 * k, .47); },
   // T1: empurra (o zumbi cai vivo), recua e puxa o ar curvado
   (lf, f, len, c) => { const q = 8, r = na(1, 'moodle'), p = F.clone().lerp(P(18.3, 20.9), sm((lf - r) / 40));
     if (lf < q + 6) zumbiEm(Z05, ZF, ry(ZF, F)); else caido(Z05, ZF, ry(ZF, F), 'z_shovefall', lf - q - 6);

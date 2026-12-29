@@ -258,7 +258,7 @@ const INI = await page.evaluate(async ({ TOM }) => {
     const pelve = Sv ? pS('Bip01_Pelvis') : null;
     const meio = tipo === 'meio';
     // gancho de perto (C9, EP ≥ 70): na T0 e na volta ao 1º quadro (última tomada) o problema enche o quadro: sprite até 6,6 px por texel e 1 elemento do lugar bastam
-    const epn = +(/ep(\d+)\.html/.exec(location.pathname) || [])[1], perto = epn >= 70 && epn < 90 && (k === 0 || k === (window.__CUTS || []).length - 1), MINL = perto ? 1 : 3, MAXPX = perto ? 6.6 : 5;
+    const epn = +(/ep(\d+)\.html/.exec(location.pathname) || [])[1], perto = epn >= 70 && epn < 90 && (k === 0 || k === (window.__CUTS || []).length - 1), MINL = perto ? 1 : 3, MAXPX = perto ? (epn >= 73 ? 9 : 6.6) : 5, MAX3D = perto && epn >= 73 ? 3.2 : 2; /* T26: gancho do EP73 em diante mais perto (pedido de 29/12) */
     const G = (nm, fn) => { const t0 = performance.now(); try { fn(); } catch (e) { add(`PORTÃO NÃO RODOU (${nm}): ${String(e).slice(0, 120)}`); } const P = window.__g4perf = window.__g4perf || {}; P[nm] = (P[nm] || 0) + performance.now() - t0; };
 
     // C7 + K2: personagem (5 raios; rosto sempre) e mãos (só ordem de desenho)
@@ -691,7 +691,7 @@ const INI = await page.evaluate(async ({ TOM }) => {
         let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let i = 0; i < P.count; i += st) { T[0].fromBufferAttribute(P, i); if (o.isSkinnedMesh) o.applyBoneTransform(i, T[0]); T[0].applyMatrix4(o.matrixWorld); px(T[0], s); if (s[2] > 1 || s[2] < -1) continue;
           x0 = Math.min(x0, s[0]); x1 = Math.max(x1, s[0]); y0 = Math.min(y0, s[1]); y1 = Math.max(y1, s[1]); }
         if (x1 < x0 || x1 < 0 || x0 > 1080 || y1 < 0 || y0 > 1920) return null; return { r: Math.max(x1 - x0, y1 - y0) / Math.max(tx.w * Math.abs(tx.mp.repeat.x), tx.hh * Math.abs(tx.mp.repeat.y)) }; };
-      const pior = new Map(), nota = (nm, r, sp) => { if (r <= (sp ? MAXPX : 2)) return; const v = pior.get(nm); if (!v || r > v.r) pior.set(nm, { r, sp }); };
+      const pior = new Map(), nota = (nm, r, sp) => { if (r <= (sp ? MAXPX : MAX3D)) return; const v = pior.get(nm); if (!v || r > v.r) pior.set(nm, { r, sp }); };
       // desenho do jogo: ladrilho (userData.tile) ou textura de assets/tiles (vegetação e placa do Sandbox vêm só com o uid)
       const src = o => { const t = tex(o), im = t && t.mp.image; return (im && im.src) || ''; }, ehDesenho = o => !!flag(o, 'tile') || /\/assets\/tiles\//.test(src(o));
       const ZG = new Map((E.Z || []).filter(z => z && z.g).map(z => [z.g, z])), zumbi = o => { for (let p = o; p; p = p.parent) if (ZG.has(p)) return ZG.get(p); return null; };
