@@ -6,14 +6,20 @@ const ORIG = new Map();
 export const lembra = o => { if (!ORIG.has(o)) ORIG.set(o, { p: o.position.clone(), r: o.rotation.clone(), s: o.scale.clone() }); return ORIG.get(o); };
 export const repoe = () => { for (const [o, b] of ORIG) { o.position.copy(b.p); o.rotation.copy(b.r); o.scale.copy(b.s); o.userData.voando = false; } };
 
-// planos: [fração final, giro de rumo, soma de altura, fator de distância] a partir do plano da tomada
-export function cortes(tm, dur) {
-  const [a, b] = tm.c, v = (q, az, el, d) => [q[0] + az, Math.max(5, Math.min(62, q[1] + el)), q[2] * d];
-  const aberto = { ate: 1, c: [v(a, -12, 4, 1.12), v(b, 8, 0, .92)] };
-  if (dur < 3) return [aberto];
-  const perto = { c: [v(a, 52, -12, .72), v(b, 34, -14, .62)] }, outro = { c: [v(a, -58, -4, .95), v(b, -34, -8, .78)] };
-  if (dur < 5.5) return [{ ...aberto, ate: .52 }, { ...perto, ate: 1 }];
-  return [{ ...aberto, ate: .36 }, { ...perto, ate: .68 }, { ...outro, ate: 1 }];
+// CÂMERA DE CINEMA (29/12, Klistro: "meio tontura"; "takes mais longe, duração melhor, o cenário nos ângulos"): o primeiro plano é sempre
+// aberto, um movimento só por plano (avanço lento, sem girar em volta), corte só quando a tomada é longa e sempre do mesmo lado da ação.
+// planos: { ate: fração, c: [[az, altura, distância] de, para] } a partir do plano da tomada. novo = primeira tomada no lugar; k varia o ângulo.
+export function cortes(tm, dur, { novo = false, k = 0 } = {}) {
+  const [a, b] = tm.c, az = (a[0] + b[0]) / 2, el = (a[1] + b[1]) / 2, d = Math.sqrt(a[2] * b[2]);
+  const q = (giro, alt, dist) => [az + giro, Math.max(4, Math.min(58, alt)), d * dist];
+  // altura do plano aberto: a da tomada, rasante (céu e telhados) ou de cima (o desenho do lugar)
+  const alto = d < 2.6 ? el : [el, Math.max(6, el - 11), Math.min(38, el + 11)][k % 3];
+  const geral = novo && d >= 2.6 ? { c: [q(-3, el + 8, 1.55), q(3, el + 4, 1.28)] } : { c: [q(-2.5, alto, 1.16), q(2.5, alto, 1.02)] };
+  if (dur < 4.5) return [{ ...geral, ate: 1 }];
+  const lado = k % 2 ? 1 : -1, medio = { c: [q(32 * lado, el + 6, .9), q(32 * lado, el + 6, .82)] };
+  if (dur < 8.5) return [{ ...geral, ate: .55 }, { ...medio, ate: 1 }];
+  const baixo = { c: [q(-24 * lado, el - 9, 1.02), q(-24 * lado, el - 9, 1.1)] };
+  return [{ ...geral, ate: .4 }, { ...medio, ate: .71 }, { ...baixo, ate: 1 }];
 }
 
 const ACOES = { loja: ['s_lootmid', 's_lootlow'], mercado: ['s_loothigh', 's_lootmid'], garagem: ['s_lootmid', 's_idlemaking_surface'], vestiario: ['s_loothigh', 's_lootlow'],
@@ -39,7 +45,7 @@ export function anima(TOM, de = 0) {
   TOM.forEach((tm, k) => {
     if (k < de || tm.folha || !tm.c) return;
     if (!tm.planos) tm.auto = true;
-    tm.tremor ??= 1.8;
+    tm.tremor ??= 1;
     const fora = AO_LONGE[tm.l]; if (fora) tm.vento ??= 2;
     if (fora && !tm.z && k % 2 === 0) tm.z = fora.map(([x0, z0, x1, z1], i) => [x0 + (k % 7), z0, 'z_walk', { para: [x1, z1], vel: .5 + .1 * i }]);
     if (tm.a && !tm.a.pega && !tm.a.saque && !tm.entra && ACOES[tm.l]) tm.a = ronda(tm.a, ACOES[tm.l]);

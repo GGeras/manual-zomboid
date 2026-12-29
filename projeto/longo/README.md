@@ -69,6 +69,8 @@ Saídas em `projeto/<saida>/` (padrão `out/longo/<id>/`): `rascunho.mp4`, `<nom
 | `luta.js` | coreografia: linha do tempo de clipes por corpo (golpe com reação), sangue e tranco de câmera |
 | `interiores.js` | cômodos cheios com móveis do jogo (`preparaArte()` antes de `decora()`) e pátio de carros; `arte: true` no mapa dá a mesma arte aos móveis da Sandbox |
 | `apocalipse.js` | cidade abandonada (mato, rachaduras, entulho, carros queimados, janelas pregadas) e um bicho por tomada, andando onde a câmera vê (passo pela distância) |
+| `vivo.js` | planos automáticos (aberto primeiro, corte só em tomada longa), ator em ronda, item citado salta |
+| `telhado.js` · `cidade.js` | telhado das casas do mapa (achadas pelas paredes); casas vizinhas e postes com fios ao fundo (`R.cidade`) |
 | `contato.js` | sombra de contato em carro, móvel, objeto, pessoa e bicho (nada fica solto do chão) |
 | `passo.js` · `golpes.mjs` | passada de cada clipe (o pé não desliza) e o quadro do contato; golpe e passo saem com o som do jogo no instante certo |
 | `edicao.js` | edição por cima do quadro: tarja, zoom no golpe e no número, chicote na troca de lugar, clarão, vinheta de mordida, rebobinar e etiquetas nos objetos |

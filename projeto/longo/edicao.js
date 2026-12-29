@@ -48,9 +48,9 @@ export function criaEdicao({ THREE, main, gl, camera }) {
     quadro(q) {
       const { t, s } = q;
       const soco = Math.max(0, ...(q.socos || []).map(x => pulso(s - x)), ...(q.golpes || []).map(x => pulso(s - x) * .8));
-      const ch = q.chicote || 0, ach = Math.abs(ch), escala = 1 + .045 * soco + .12 * ach, desl = ch * 110;
+      const ch = q.chicote || 0, ach = Math.abs(ch), escala = 1 + .018 * soco + .035 * ach, desl = ch * 36;
       gl.style.transform = soco || ach ? `translateX(${desl.toFixed(1)}px) scale(${escala.toFixed(4)})` : '';
-      const filtros = []; if (ach > .02) filtros.push(`blur(${(ach * 16).toFixed(1)}px)`); if (q.rebobina) filtros.push('saturate(.3) contrast(1.22) brightness(1.08)');
+      const filtros = []; if (ach > .02) filtros.push(`blur(${(ach * 5).toFixed(1)}px)`); if (q.rebobina) filtros.push('saturate(.3) contrast(1.22) brightness(1.08)');
       gl.style.filter = filtros.join(' ');
       clarao.style.opacity = Math.max(0, ...(q.golpes || []).map(x => s >= x && s < x + .14 ? .42 * (1 - (s - x) / .14) : 0)).toFixed(3);
       dano.style.opacity = Math.max(0, ...(q.mordidas || []).map(x => s >= x ? .95 * Math.exp(-(s - x) * 2.2) : 0)).toFixed(3);
