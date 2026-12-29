@@ -84,7 +84,9 @@ const fl = el('div', null, null, main, 'position:absolute;inset:0;background:#ff
 M.kf('#cutflash', 'opacity', [[0, 0]].concat(...SC.slice(1).map(s => [[s.f0 - 1, 0], [s.f0, s.red ? .0 : ((window.__JOGO || (window.EP && window.EP.sfxDaCena)) ? .15 : .55)], [s.f0 + 5, 0, 'softLand']])));
 // vinheta de cor (perigo / infecção) controlada pelo episódio
 const vg = el('div', null, null, main, 'position:absolute;inset:0;pointer-events:none;opacity:0'); vg.id = 'vig';
-if (window.EP && window.EP.versao) el('div', 'ver', window.EP.versao, main);   // class versao: selo discreto da build do jogo
+if (window.EP && window.EP.versao) { const v = el('div', 'ver', window.EP.versao, main); v.id = 'verselo';   // selo discreto da build do jogo
+  // T25 (Klistro, 29/12; EP ≥ 73): nos 3 s do gancho só título, imagem e modal; o selo entra depois
+  const e = +(/ep(\d+)\.html$/.exec(location.pathname)?.[1] || 0); if (e >= 73 && e < 900) M.kf('#verselo', 'opacity', [[89, 0], [96, .72, 'softLand']]); }
 if (COM_ABERTURA) { const sc = el('div', null, null, main, 'position:absolute;inset:0;pointer-events:none;background:radial-gradient(110% 80% at 50% 50%,rgba(255,30,50,.0) 20%,rgba(200,0,20,.85) 100%)'); sc.id = 'scarefx';
   M.kf('#scarefx', 'opacity', [[0, 0], [8, 0], [9, 1], [24, .25, 'softLand'], [window.__INTRO, 0]]); const ifl = el('div', null, null, main, 'position:absolute;inset:0;background:#fff;pointer-events:none;mix-blend-mode:overlay;opacity:0'); ifl.id = 'introflash'; M.kf('#introflash', 'opacity', [[0, 0], [window.__INTRO - 1, 0], [window.__INTRO, .6], [window.__INTRO + 5, 0, 'softLand']]); }
 SC.forEach((s, k) => { if (s.red) { M.hide('#shade', s.f0); if (k + 1 < SC.length) M.show('#shade', s.f1); } });
@@ -132,7 +134,7 @@ const H = {
   moodle(k, icon, tag, at, ok = false, off = null, top = 640, nivel = 3) { const k0 = k, s = SC[k].sec, id = nid('m'), tid = nid('mt');
     const pz = icon.startsWith('pz:'), m = el('div', 'moodle ' + (pz ? 'pz' : ok ? 'mood-ok' : 'mood-bad'), pz ? pzMoodle(icon.slice(3), ok, nivel) : svgIcon(icon), s, `top:${top}px`); m.id = id;
     const t = el('div', 'mtag', tag, s, `top:${top + 152}px;color:${ok ? 'var(--green)' : 'var(--red2)'}`); t.id = tid;
-    M.enter('#' + id, { at, frames: 9, ease: 'crashIn', from: { scale: 2.4, rotation: -12 } }); M.enter('#' + tid, { at: at + 4, frames: 8, from: { y: 20 } });
+    if (at >= 0) { M.enter('#' + id, { at, frames: 9, ease: 'crashIn', from: { scale: 2.4, rotation: -12 } }); M.enter('#' + tid, { at: at + 4, frames: 8, from: { y: 20 } }); }   // at < 0: já aceso no quadro 0 (gancho)
     M.kf('#' + id, 'rotation', [[at + 12, 0], [at + 15, -6], [at + 18, 6], [at + 21, 0]]);
     { const k = [[at + 22, 1]]; const endF = off != null ? off : SC[k_end(k0)].f1; for (let f = at + 22; f < Math.min(endF, at + 400); f += 18) k.push([f + 9, 1.07, 'softInOut'], [f + 18, 1, 'softInOut']); M.kf('#' + id, 'scale', k); }
     if (off != null) { M.hide('#' + id, off); M.hide('#' + tid, off); } return id; },
@@ -195,7 +197,8 @@ Object.defineProperty(H, 'modal', { configurable: true, get() {
   // corte da cena). Regras: nada antes do fim da transição (TRANS) nem do começo da cena; o corpo entra junto ou até 0,5 s depois do cabeçalho
   // (o cabeçalho espera o 1º item); toda peça fica ≥ 2 s na tela antes da saída (se a fala não dá, entra antes da palavra); sinal (→ × + = ✕)
   // entra junto do elemento da direita (até 2 quadros depois). Chamada depois do flush (episódio que monta modal fora do extras) entra na hora.
-  const AG = [], SAI = {}, QMIN = 60, QVAZ = 15; let agora = false;
+  // T25 (EP ≥ 73): a caixa da modal não fica vazia na tela (cabeçalho no máximo 4 quadros antes do 1º item)
+  const AG = [], SAI = {}, QMIN = 60, QVAZ = +(/ep(\d+)\.html$/.exec(location.pathname)?.[1] || 0) >= 73 ? 4 : 15; let agora = false;
   const agenda = e => { e.pedido = e.at; if (agora) e.fn(Math.max(e.at ?? 0, TRANS)); else AG.push(e); return e; };
   flushModal = () => { if (agora) return; agora = true;
     const fimCena = k => (SC[k].f1 < 1e8 ? SC[k].f1 : Math.round(DUR * FPS)), saida = e => Math.min(SAI[e.grupo] ?? 1e9, fimCena(e.k)), lo = e => Math.max(SC[e.k].f0, TRANS);
@@ -229,8 +232,14 @@ Object.defineProperty(H, 'modal', { configurable: true, get() {
     if (f.offsetHeight > 400) console.warn(`TELA: ficha/receita ${f.id} com ${f.offsetHeight} px de altura (zona 400): cortar ingrediente ou requisito`); });
   // bloco com linha didática (lados, muda, conta, lista) cabe na faixa y 1285–1545
   const altoDid = () => document.querySelectorAll('[data-did]').forEach(b => { if (b.offsetHeight > 262) console.warn(`TELA: modal ${b.id} com ${b.offsetHeight} px de altura (faixa y 1285–1545): encurtar lab/val da linha didática`); });
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { ajusta(); ajustaFicha(); altoDid(); });
-  { const s0 = window.__seek; let ok = 0; if (s0) window.__seek = t => { if (!ok) { ok = 1; ajusta(); ajustaFicha(); } return s0(t); }; }   // de novo no 1º quadro: modais criados depois das fontes (ficha do EP57) também cabem
+  // T25 (EP ≥ 73): texto da modal maior no celular: amplia até 1,2× o que ainda cabe na faixa (262 px de altura, 750 de largura)
+  const amplia = () => { if (!(EPN >= 73 && EPN < 900)) return; document.querySelectorAll('[data-tela="modal"]').forEach(b => { if (b.dataset.z || !b.offsetHeight) return;
+    const linhas = [...b.querySelectorAll('div')].filter(d => d.style.justifyContent === 'center' && d.style.display === 'flex');
+    const larg = Math.max(1, ...linhas.map(d => [...d.children].reduce((a, c) => a + c.offsetWidth, 0)));
+    const z = Math.min(1.2, 258 / b.offsetHeight, 750 / larg); b.dataset.z = z.toFixed(3); if (z < 1.04) return;
+    const w = document.createElement('div'); w.style.zoom = z.toFixed(3); while (b.firstChild) w.appendChild(b.firstChild); b.appendChild(w); }); };
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { amplia(); ajusta(); ajustaFicha(); altoDid(); });
+  { const s0 = window.__seek; let ok = 0; if (s0) window.__seek = t => { if (!ok) { ok = 1; amplia(); ajusta(); ajustaFicha(); } return s0(t); }; }   // de novo no 1º quadro: modais criados depois das fontes (ficha do EP57) também cabem
   // cartão: { n: id do item ('Base.X') ou ícone ('Item_X'), lab, val (número ou texto; ou Q.SIM/Q.NAO), cor, lcor, borda, img, at, de/ate/fmt/fr (contador) }
   const card = (k, c, left, top, w) => { const vid = nid('mv'), txt = typeof c.val === 'string' && !/^[\d.,–]+( DIAS?| H| XP)?$/.test(c.val);
     const id = caixa(k, (c.n ? img(c.n, c.img) : '') + (c.lab ? `<div style="margin-top:6px;color:${c.lcor || B}">${cabe(c.lab)}</div>` : '') +   // sem rótulo: sem a linha vazia (Bruno 15/12)
@@ -338,6 +347,7 @@ Object.defineProperty(H, 'modal', { configurable: true, get() {
       html += '</div>'; });
     if (h.cresce && linhas.length > 1) html += '</div>'; cresce();
     el('div', null, html, SC[k].sec, QUADRO + `left:140px;top:${top}px;width:800px;padding:12px 22px 14px;border-radius:12px;border-color:${h.cor ? cor + '99' : 'rgba(239,229,207,.45)'}`).id = id;
+    if (k === 0 && EPN >= 73 && EPN < 900) document.getElementById(id).style.setProperty('display', 'none', 'important');   // T26 (Klistro, 29/12): gancho sem modal, a cena usa a tela
     document.getElementById(id).dataset.tela = 'modal'; if (linhas.some(L => L.lados || L.muda || L.conta || L.lista)) document.getElementById(id).dataset.did = '1';
     agenda({ id, k, at: h.at, grupo: id, tipo: 'cab', fn: a => M.enter('#' + id, { at: a, frames: 9, ease: 'snapSettle', from: { y: 30, scale: 1.1 } }) }); ent.forEach(agenda); return id; };
   // número que conta dentro de um texto: Q.num(id) no html + Q.conta('#'+id, at, de, ate)
@@ -369,11 +379,14 @@ Object.defineProperty(H, 'modal', { configurable: true, get() {
   // ficha; completa a fala com dado validado que a voz não diz, nunca repete a modal de baixo. Uma por tomada, no lugar da ficha/receita.
   //   notas(k, { titulo: 'PODRE EM', cor: A, itens: [[ícone, 'FRANGO', '4 DIAS', cor, at?]], at, ate })
   const notas = (k, n) => { (window.__NOTAS ||= []).push(k);   // T16: o portão da casa confere uma por tomada
+    if (k === 0 && EPN >= 73 && EPN < 900) return nid('mq');   // T25: gancho sem nota lateral (um foco por vez)
     n = { ...n, at: limpo(k, n.at) };
+    // T25 (Klistro, 29/12; EP ≥ 73): um dado por nota, em letra grande (2 a 4 linhas miúdas não são lidas no celular)
+    const grande = EPN >= 73 && EPN < 900; if (grande) n.itens = n.itens.slice(0, 1);
     const cor = n.cor || A, ps = n.itens.map(() => nid('mn'));
     const id = caixa(k, `<div style="padding:0 0 6px;font:800 28px/1 var(--mono);color:${cor}">${cabe(n.titulo)}</div>` + n.itens.map(([ic, lab, val, c], i) =>
-      `<div id="${ps[i]}" style="display:grid;grid-template-columns:44px 1fr;column-gap:7px;align-items:center;padding:7px 0;border-top:2px solid rgba(239,229,207,.18)">${!ic ? '<i></i>' : /^(Mood|Status)_/.test(ic) ? `<div style="width:44px;padding:3px 0;background:url(./assets/moodles/_Moodles_BGsolid.png) center/contain no-repeat">${img(ic, 38)}</div>` : img(ic, 44)}<div style="min-width:0;text-align:left">` +
-      (lab ? `<div style="font:800 28px/1 var(--mono);color:${B}">${cabe(lab)}</div>` : '') + (val ? `<div style="margin-top:${lab ? 5 : 0}px;font:900 30px/1 Inter,sans-serif;color:${c || cor}">${cabe(val)}</div>` : '') + '</div></div>').join(''),
+      `<div id="${ps[i]}" style="display:grid;grid-template-columns:${grande ? '1fr' : '44px 1fr'};column-gap:7px;align-items:center;padding:7px 0;border-top:2px solid rgba(239,229,207,.18)">${!ic ? '<i></i>' : /^(Mood|Status)_/.test(ic) ? `<div style="width:44px;padding:3px 0;background:url(./assets/moodles/_Moodles_BGsolid.png) center/contain no-repeat">${img(ic, 38)}</div>` : img(ic, 44)}<div style="min-width:0;text-align:${grande ? 'center' : 'left'}">` +
+      (lab ? `<div style="font:800 ${grande ? 30 : 28}px/1.05 var(--mono);color:${B}">${cabe(lab)}</div>` : '') + (val ? `<div style="margin-top:${lab ? 5 : 0}px;font:900 ${grande ? 42 : 30}px/1 Inter,sans-serif;color:${c || cor}">${cabe(val)}</div>` : '') + '</div></div>').join(''),
       n.at, `left:40px;top:560px;width:260px;padding:10px 8px 6px;border-color:${cor}`); document.getElementById(id).dataset.tela = 'ficha';
     ps.forEach((p, i) => { const a = limpo(k, n.itens[i][4] ?? n.at + 5 + i * 7); M.kf('#' + p, 'opacity', [[a, 0], [a + 7, 1, 'softLand']]); }); if (n.ate != null) esconde(id, n.ate); return id; };
   // traço do personagem com os pontos ao lado (Bruno 24/12, T22): −N vermelho = custa, +N verde = devolve. Uso: { frase: Q.traco('trait_herbalist', 'HERBALISTA', -4), at }

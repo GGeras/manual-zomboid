@@ -5,7 +5,7 @@
   {
    "T": 0,
    "titulo": "gancho · o mesmo zumbi, na cara",
-   "fala": "No Surto, o pico de zumbis chega antes.",
+   "fala": "No Surto: mesmo zumbi, oito dias a menos.",
    "lugar": "cenario.rua:ponto 1",
    "hora": [
     21.0,
@@ -21,12 +21,12 @@
     {
      "acao": "animacao.s_walkbwdaimbat",
      "alvo": "recuo@42.0,23.8",
-     "palavra": "zumbis"
+     "palavra": "zumbi"
     },
     {
      "acao": "animacao.s_attackbat",
      "alvo": "Z2@42.7,23.8",
-     "palavra": "antes"
+     "palavra": "menos"
     }
    ],
    "sem_acao": "",
@@ -60,13 +60,15 @@
    ],
    "modais": [
     {
-     "palavra": "pico",
+     "palavra": "zumbi",
      "numeros": [],
      "nivel": "B"
     },
     {
-     "palavra": "antes",
-     "numeros": [],
+     "palavra": "menos",
+     "numeros": [
+      "8"
+     ],
      "nivel": "B"
     }
    ],
@@ -92,7 +94,12 @@
      "sbx-pico-dia"
     ]
    },
-   "derivados": [],
+   "derivados": [
+    {
+     "numero": "8",
+     "motivo": "28 − 20 dias até o pico"
+    }
+   ],
    "transicao": {
     "tipo": "início do vídeo",
     "motivo": "sem abertura: o quadro 0 já é o zumbi na cara"
@@ -105,12 +112,12 @@
     }
    ],
    "notas": {
-    "titulo": "NOS DOIS MODOS",
+    "titulo": "IGUAL EM AMBOS",
     "palavra": "Surto",
     "itens": [
      {
       "icone": "Mood_Zombified",
-      "rotulo": "TRANSMISSÃO",
+      "rotulo": "TRANSMITE",
       "valor": "SANGUE E SALIVA",
       "fato": "zum-padrao"
      },
@@ -127,22 +134,22 @@
     "tipo": "mostra",
     "partes": [
      {
-      "palavra": "zumbis",
+      "palavra": "zumbi",
       "onde": "cena",
       "ve": "o zumbi colado no rosto e mais dois atrás",
       "id": "Z1"
      },
      {
-      "palavra": "antes",
+      "palavra": "oito",
       "onde": "modal",
-      "ve": "QUANTOS DIAS ANTES?"
+      "ve": "8 DIAS A MENOS ATÉ O PICO"
      }
     ]
    },
    "termos": [],
    "gancho_visual": {
     "muda": "o zumbi da cara é empurrado e três surgem atrás dele de uma vez",
-    "palavra": "pico"
+    "palavra": "zumbi"
    },
    "_bloco": [
     "acoes",
@@ -172,7 +179,7 @@
   {
    "T": 1,
    "titulo": "fácil · o que é o Surto",
-   "fala": "Primeiro: os dois são pacotes de regras prontos do Novo Jogo.",
+   "fala": "Apocalipse e Surto são pacotes prontos do Novo Jogo.",
    "lugar": "cenario.rua:ponto 1",
    "hora": [
     21.1,
@@ -227,7 +234,7 @@
    ],
    "modais": [
     {
-     "palavra": "pacotes de regras",
+     "palavra": "pacotes prontos",
      "numeros": [],
      "nivel": "B"
     },
@@ -272,7 +279,7 @@
     "itens": [
      {
       "icone": "Item_Hammer",
-      "rotulo": "FERRAMENTAS",
+      "rotulo": "FERRAMENTA",
       "valor": "APARECEM MAIS",
       "fato": "sbx-saque-muda"
      },
@@ -289,12 +296,12 @@
     "tipo": "termo",
     "partes": [
      {
-      "palavra": "pacotes de regras",
+      "palavra": "pacotes prontos",
       "onde": "modal",
       "ve": "os cartões SURTO e APOCALIPSE lado a lado"
      },
      {
-      "palavra": "Novo Jogo",
+      "palavra": "prontos",
       "onde": "modal",
       "ve": "NOVO JOGO embaixo dos dois"
      }
@@ -590,7 +597,7 @@
     "itens": [
      {
       "icone": "Item_BaseballBat",
-      "rotulo": "ZUMBI CAMBALEANDO",
+      "rotulo": "CAMBALEIA",
       "valor": "EMPURRE E ELE CAI",
       "fato": "combate-empurrao-derrubar"
      },
@@ -797,15 +804,15 @@
       "ve": "um golpe e os dois reagem"
      },
      {
+      "palavra": "segundo",
+      "onde": "modal",
+      "ve": "2º ZUMBI: METADE DO DANO"
+     },
+     {
       "palavra": "metade",
       "onde": "cena",
       "ve": "o segundo cambaleia e não cai",
       "id": "Z2"
-     },
-     {
-      "palavra": "dano",
-      "onde": "modal",
-      "ve": "2º ZUMBI: METADE DO DANO"
      }
     ]
    },
@@ -967,15 +974,15 @@
     "tipo": "antes-depois",
     "partes": [
      {
+      "palavra": "pico",
+      "onde": "modal",
+      "ve": "COMEÇO ao lado de PICO"
+     },
+     {
       "palavra": "metade a mais",
       "onde": "cena",
       "ve": "aos quatro zumbis se juntam mais dois",
       "id": "Z5"
-     },
-     {
-      "palavra": "começo",
-      "onde": "modal",
-      "ve": "COMEÇO ao lado de PICO"
      }
     ]
    },
@@ -1133,7 +1140,7 @@
       "fato": "sbx-saque-igual"
      },
      {
-      "icone": "Item_TinnedSoup",
+      "icone": "Item_Bread",
       "rotulo": "COMIDA",
       "valor": "IGUAL NOS DOIS",
       "fato": "sbx-saque-igual"
@@ -1632,7 +1639,7 @@
       "id": "objeto.plank"
      },
      {
-      "palavra": "Barricar",
+      "palavra": "escolha",
       "onde": "modal",
       "ve": "BARRICAR (TÁBUAS)"
      }
@@ -1783,7 +1790,7 @@
       "id": "objeto.plank"
      },
      {
-      "palavra": "Apocalipse",
+      "palavra": "Quer",
       "onde": "modal",
       "ve": "MAIS TEMPO: APOCALIPSE"
      }
@@ -1895,7 +1902,7 @@
     "palavra": "Apocalipse",
     "itens": [
      {
-      "icone": "Item_Bag_Schoolbag",
+      "icone": "Item_Backpack",
       "rotulo": "GERADORES",
       "valor": "DEIXAM DE SER RAROS",
       "fato": "sbx-saque-muda"

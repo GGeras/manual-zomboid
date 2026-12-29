@@ -10,11 +10,11 @@ Pedido do Bruno: temas que mais renderam, com informação nova; EP70 a 72 como 
 | 69 | Comida que não acaba | Por que o ovo não vira pintinho | Esse ovo nunca vai virar pintinho. | misterio | cercado e cozinha, começo da manhã | a horta de julho que morre em agosto | roteiro completo |
 | 70 | Renda o dobro | O mês errado mata a horta | Sua batata de julho morre em agosto. | perda | horta, fim de tarde | a pele que rende o dobro sem pelo | anotado |
 | 71 | Renda o dobro | Couro de bezerro: 6 ou 12 tiras | Pele de bezerro: 6 tiras ou 12? | comparacao | fazenda, pátio do couro | a bolsa que não ajuda dentro da mochila | anotado |
-| 72 | Renda o dobro | Bolsa dentro da mochila | Não guarde uma bolsa dentro da mochila. | erro | casa, dia | o ícone que corta a força do golpe | anotado |
-| 73 | Antes que seja tarde | Os ícones que já estão custando | Esse ícone aceso corta seu golpe pela metade. | perda | mata, noite | arranhão × mordida | roteiro no formato novo |
-| 74 | Antes que seja tarde | Arranhão, corte e mordida | Dois zumbis juntos triplicam a mordida. | comparacao | praça, fim de tarde | qual profissão vale os seus pontos | roteiro no formato novo |
-| 75 | Antes que seja tarde | Profissão e pontos | O Alfaiate dá pontos, o Soldador tira | contradicao | ferro-velho, manhã | Apocalipse ou Surto, o que muda no jogo | roteiro no formato novo |
-| 76 | Antes que seja tarde | Apocalipse ou Surto | No Surto, o pico de zumbis chega antes | comparacao | rua, noite | o preço de dormir no chão | roteiro no formato novo |
+| 72 | Renda o dobro | Bolsa dentro da mochila | Essa bolsa extra engoliu sua mochila. | contradicao | casa, dia | o ícone que corta a força do golpe | anotado |
+| 73 | Antes que seja tarde | Os ícones que já estão custando | Esse ícone rouba metade do seu golpe. | perda | mata, noite | arranhão × mordida | roteiro no formato novo |
+| 74 | Antes que seja tarde | Arranhão, corte e mordida | Esse segundo zumbi triplica a mordida. | comparacao | praça, fim de tarde | qual profissão vale os seus pontos | roteiro no formato novo |
+| 75 | Antes que seja tarde | Profissão e pontos | Começar sabendo soldar custa quatro pontos. | perda | ferro-velho, manhã | Apocalipse ou Surto, o que muda no jogo | roteiro no formato novo |
+| 76 | Antes que seja tarde | Apocalipse ou Surto | No Surto: mesmo zumbi, oito dias a menos. | contradicao | rua, noite | o preço de dormir no chão | roteiro no formato novo |
 | 77 | — | O preço de dormir no chão (`sono-cama-mult`) | — | — | — | — | anotado |
 
 - **Por que esta ordem:** EP65 e EP66 são na cozinha, então o coelho abre fora dela. O pote é o tema nº 1 do TikTok. O ovo responde ao comentário "galinhas que não dão pintinho". Os vídeos de fazenda ficam separados.

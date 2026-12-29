@@ -1,0 +1,225 @@
+{
+ "_ajuda": "EP75. Prévia: ferramentas/previa.bat 75",
+ "num": 75,
+ "nome": "Nenhum traço dá Soldagem",
+ "vo": "audio/n75.mp3",
+ "vo_db": 1.5,
+ "musica": "where_is_everyone",
+ "musica_lufs": -33,
+ "sfx": [
+  [
+   "ambientoutsidedaybirds",
+   {
+    "f": 0,
+    "dt": 0
+   },
+   -32,
+   {
+    "ate": {
+     "c": 11,
+     "k": 1
+    },
+    "fin": 0.8,
+    "fout": 1
+   }
+  ]
+ ],
+ "pausas": [
+  0.6,
+  0.5,
+  0.6,
+  0.5,
+  0.6,
+  0.5,
+  0.2,
+  0.5,
+  0.6,
+  0.5,
+  0.6,
+  0.1
+ ],
+ "fatos": [
+  "criacao-pontos-v2",
+  "criacao-saldo-negativo",
+  "perso-profissao-pontos",
+  "prof-soldador",
+  "prof-mecanico",
+  "traco-sem-soldagem",
+  "traco-costureiro",
+  "cost-tempo-nivel",
+  "barr-custo-metal"
+ ],
+ "roteiro": "[curioso] Começar sabendo soldar custa quatro pontos. O Alfaiate dá dois.\n[calmo] Ao criar o personagem, você tem um saldo de pontos. Escolha a profissão, o trabalho antigo dele. Ela traz habilidade pronta.\nJá os traços são qualidades e defeitos. Qualidade gasta ponto do saldo, defeito devolve.\nO Alfaiate traz Costura quatro, a habilidade de remendar roupa. E os dois pontos dele entram no saldo.\nO Soldador traz Soldagem quatro, o trabalho em metal. Um exemplo é barricar porta, ou seja, reforçar com Chapa de Aço.\n[sério] Só que Costura tem outro caminho: o traço Costureiro dá Costura um.\nJá Soldagem, nenhum traço dá. Na criação, ela só vem de profissão.\n[confiante] Segue o Manual: no próximo, Apocalipse ou Surto, o que muda no jogo.\nPara Soldagem alta, escolha o Soldador. O Mecânico custa o mesmo, mas traz Mecânica quatro, para carro.\nEle também começa com Soldagem um, bem abaixo do quatro do Soldador.\n[confiante] Resumindo: escolha pelo uso e pague quatro pontos só se precisar.\n[animado] E você, pagaria quatro pontos para soldar essa porta?",
+ "post": {
+  "titulo": "Alfaiate ou Soldador no Project Zomboid? (B42)",
+  "sem_sufixo": true,
+  "pergunta": "Você pagaria 4 pontos para começar com Soldagem 4?",
+  "youtube": {
+   "resumo": "Como escolher a profissão no Project Zomboid: pontos e habilidades de Alfaiate, Soldador e Mecânico, e qual habilidade nenhum traço dá na criação do personagem.",
+   "tags": [
+    "profissão project zomboid",
+    "melhor profissão project zomboid",
+    "soldador project zomboid",
+    "alfaiate project zomboid",
+    "mecânico project zomboid",
+    "como criar personagem project zomboid",
+    "traços project zomboid",
+    "project zomboid build 42"
+   ],
+   "hashtags": [
+    "jogosdesobrevivencia",
+    "projectzomboidbuild42"
+   ]
+  },
+  "gancho": "Começar sabendo soldar custa quatro pontos. O Alfaiate dá dois.",
+  "redes": {
+   "proximo": "Apocalipse ou Surto, o que muda no jogo",
+   "fixado": "Você pagaria 4 pontos para começar com Soldagem 4?",
+   "playlist": "Antes que seja tarde",
+   "relacionado": "EP74, arranhão, corte e mordida (anterior da série)",
+   "instagram": {
+    "abre": "Project Zomboid: nenhum traço dá Soldagem. Na criação, só a profissão.",
+    "envio": "Manda pra quem gasta pontos sem olhar a habilidade.",
+    "hashtags": [
+     "jogosdesobrevivencia",
+     "projectzomboidbuild42"
+    ]
+   },
+   "tiktok": {
+    "busca": "Project Zomboid: qual profissão escolher para começar?",
+    "hashtags": [
+     "jogosdesobrevivencia",
+     "projectzomboidbuild42"
+    ]
+   }
+  }
+ },
+ "aceitos": [
+  [
+   0,
+   3.22,
+   "TÍTULO REPETE A MODAL",
+   "gancho da T0: o número é o próprio gancho; o título diz a perda completa (D26)"
+  ],
+  [
+   30.05,
+   50.74,
+   "MODAL COM NÚMERO NÃO FALADO: 4 em \"TRAÇO COSTUREIRO",
+   "o custo do traço acompanha o nome dele (T22); fato traco-costureiro"
+  ],
+  [
+   55.92,
+   67.53,
+   "ROSTO TAPADO PELO ITEM",
+   "a chave passa na frente do rosto só no golpe (0,1 s), é o movimento do jogo"
+  ],
+  [
+   0,
+   95.29,
+   "PEÇA FALTANDO: Porta (industry_trucks_01_3",
+   "cercado de chapa do cenário ferroVelho: painel repetido, não porta"
+  ],
+  [
+   0,
+   95.29,
+   "OBJETO TOMBADO: metalsheet",
+   "chapa encostada/presa na porta, de propósito (barricada de metal)"
+  ],
+  [
+   0,
+   95.29,
+   "OBJETO NA PAREDE: metalsheet",
+   "chapa presa na porta (barricada de metal)"
+  ],
+  [
+   58.65,
+   61.98,
+   "ITEM VIRADO NA MÃO: T8 mão R — wrench",
+   "golpe do jogo (s_attack1h2): a chave gira no arco do golpe"
+  ],
+  [
+   58.65,
+   61.98,
+   "MÃO NO ROSTO: T8",
+   "golpe do jogo: a chave passa perto do rosto só no armar do golpe"
+  ],
+  [
+   2.14,
+   70.72,
+   "MODAL ANTES DA PALAVRA",
+   "2ª linha da mesma frase que está sendo dita: entra até 1,1 s antes para ficar 2 s legível antes do corte"
+  ],
+  [
+   0,
+   1.07,
+   "DIREÇÃO DO SPRITE: cena (500.5,500.5): furniture_storage_02_2",
+   "móvel do cenário ferroVelho aprovado, fora do quadro em todas as tomadas"
+  ],
+  [
+   68.55,
+   72.86,
+   "OBJETO AFUNDANDO: metalsheet",
+   "chapa encostada em pé na porta: a borda de baixo apoia no chão"
+  ],
+  [
+   75.01,
+   76.1,
+   "SALTO NO CORTE: T10→T11",
+   "volta ao enquadramento do 1º quadro para o loop: só o giro da cabeça muda"
+  ],
+  [
+   78.26,
+   80.29,
+   "NADA NOVO NA TELA",
+   "fecho do loop: o quadro volta ao 1º e fica parado para emendar"
+  ],
+  [
+   38.12,
+   70.72,
+   "CHÃO LISO",
+   "pátio de concreto do ferro-velho: o chão aberto é o próprio cenário; mato e sucata ao redor"
+  ],
+  [
+   4.3,
+   6.32,
+   "PERSONAGEM MAIS ESCURO QUE O FUNDO",
+   "1º passo da tomada contra a parede clara do escritório; legível (brilho 57)"
+  ],
+  [
+   59.76,
+   60.87,
+   "NADA NOVO NA TELA",
+   "a ação segue: o zumbi entra andando e o zoom fecha devagar"
+  ],
+  [
+   53.18,
+   56.43,
+   "PERSONAGEM MAIS ESCURO QUE O FUNDO",
+   "andando no contraluz do pátio na chamada final; legível pela silhueta"
+  ],
+  [
+   59.76,
+   60.87,
+   "TANGENTE NA CABEÇA: borda de veiculo.car_taxi",
+   "um instante enquanto ele se abaixa na roda"
+  ],
+  [
+   64.19,
+   65.3,
+   "TANGENTE NA CABEÇA: borda de industry_trucks_01_35",
+   "1º quadro da tomada: a cerca de chapa passa atrás enquanto a câmera assenta"
+  ],
+  [
+   64.19,
+   70.72,
+   "TANGENTE NA CABEÇA: borda de industry_trucks_01_35",
+   "cerca de chapa ao fundo do pátio, atrás dele enquanto mexe no motor"
+  ],
+  [
+   64.19,
+   70.72,
+   "SPRITE REPETIDO: industry_trucks_01_35",
+   "cerca de chapa do pátio do ferro-velho (mapa aprovado), em plano mais aberto"
+  ]
+ ]
+}

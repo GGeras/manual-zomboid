@@ -73,7 +73,7 @@ Um tema central por vídeo; os 3 degraus são partes do mesmo sistema. A dica qu
 8. **Inventário do cenário** (§8.2) preenchido antes das fichas.
 
 ## 6. Escrita didática
-1. **Ponte em cada troca de degrau** ("Primeiro, o básico", "Agora, como usar", "Agora, o detalhe"). Dentro do degrau, conector (então, também, já, mas, e se). Cada fala responde à pergunta que a anterior deixou.
+1. **Ponte em cada troca de degrau** ("Agora, como usar", "Agora, o detalhe"). **Sem preâmbulo depois do gancho** (Klistro, 29/12; EP ≥ 73): a 2ª fala paga ou agrava o gancho; nada de "Primeiro, o básico". Dentro do degrau, conector (então, também, já, mas, e se). Cada fala responde à pergunta que a anterior deixou.
 2. **Termo do jogo explicado na 1ª vez**, em palavras simples, só com o que está em `info-validada/`.
 3. **Frase completa**, com sujeito e verbo. Nada telegráfico nem lista falada.
 4. **Número só de `info-validada/`**; sem número na tabela, qualitativo.
@@ -187,6 +187,9 @@ Cenário vazio, pobre ou com coisa fora de lugar voltou nos EP62, 63, 65, 66 e 6
 - Não entra: <o que o mapa traz e sai: atrapalha o caminho ou contradiz a fala>
 ```
 Zona sem nada: `nenhum: motivo`. Portão: `CENÁRIO SEM INVENTÁRIO` (`ferramentas/armadilhas.py`).
+
+### 8.3 Animação (EP ≥ 73; Klistro, 29/12: "personagem distorcendo ou sem lógica")
+Seção `## Animação (plano por tomada)`: uma linha por tomada com o que acontece (causa → efeito) e o que não pode acontecer, mais a lista "Conferir no render". Modelo: `roteiros/ep74-arranhao-corte-mordida.md`.
 
 ## 9. Modelo para copiar (`roteiros/epNN-tema.md`)
 ````markdown

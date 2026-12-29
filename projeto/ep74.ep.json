@@ -1,0 +1,238 @@
+{
+ "_ajuda": "EP74. Prévia: ferramentas/previa.bat 74",
+ "num": 74,
+ "nome": "Dois zumbis, três vezes mais mordida",
+ "vo": "audio/n74.mp3",
+ "vo_db": 1.5,
+ "musica": "the_zombie_threat",
+ "musica_lufs": -33,
+ "sfx": [
+  [
+   "ambientoutsidedaybirds",
+   {
+    "f": 0,
+    "dt": 0
+   },
+   -32,
+   {
+    "ate": {
+     "c": 12,
+     "k": 1
+    },
+    "fin": 0.8,
+    "fout": 1
+   }
+  ]
+ ],
+ "pausas": [
+  0.8,
+  0.7,
+  1.2,
+  0.7,
+  0.7,
+  1.2,
+  1.2,
+  0.7,
+  0.7,
+  0.05,
+  0.8,
+  0.7,
+  0.1
+ ],
+ "fatos": [
+  "zum-ataque-ferida",
+  "zum-ataque-grupo",
+  "zum-ataque-costas",
+  "zum-ataque-onde",
+  "zum-arrastar",
+  "med-chance",
+  "med-knox-prazo",
+  "med-knox-painel",
+  "med-knox-mal-estar",
+  "med-mordida-inicio",
+  "cost-defesa",
+  "combate-pisao",
+  "combate-empurrao",
+  "combate-empurrao-derrubar",
+  "combate-costas-dano"
+ ],
+ "roteiro": "[curioso] Esse segundo zumbi triplica a mordida. Mordida sempre passa o vírus.\n\n[calmo] Um zumbi fere com arranhão, corte ou mordida. Cada um pode passar o vírus, que mata.\nNo padrão do jogo, o arranhão passa o vírus sete vezes em cem. O corte, vinte e cinco. A mordida, cem.\n\n[sério] Só que não há cura, e a aba Saúde não mostra se o vírus pegou.\nMas o que faz um ataque virar mordida? O que decide é quantos zumbis atacam você.\nCom um só, de frente, catorze em cada cem ferimentos são mordida. Com dois juntos, quarenta e quatro.\nCom três atacando juntos, você é derrubado e morre na hora.\n\n[confiante] Segue o Manual: no próximo, qual profissão vale os seus pontos.\nCom a barra de espaço, empurre o zumbi antes do outro chegar.\nSe ele cambalear, outro empurrão derruba sempre.\nRecue e bata em um por vez. Vigie as costas: ali um zumbi dá trinta e nove mordidas em cem ferimentos.\n\n[animado] Resumindo: por trás ou em dupla, vem mais mordida. Não deixe chegar assim.\nE você, quantos zumbis encara de uma vez?",
+ "post": {
+  "titulo": "Mordida: o erro com 2 zumbis no Project Zomboid (B42)",
+  "sem_sufixo": true,
+  "pergunta": "Quantos zumbis você encara de uma vez?",
+  "youtube": {
+   "resumo": "Como evitar mordida no Project Zomboid: a chance de cada ferida passar o vírus, o que muda com dois ou três zumbis juntos ou pelas costas e como usar o empurrão antes que seja tarde.",
+   "tags": [
+    "mordida project zomboid",
+    "arranhão project zomboid",
+    "vírus zumbi project zomboid",
+    "como lutar project zomboid",
+    "empurrar zumbi",
+    "dois zumbis",
+    "iniciante b42"
+   ],
+   "hashtags": [
+    "jogodezumbi"
+   ]
+  },
+  "redes": {
+   "proximo": "qual profissão vale os seus pontos",
+   "fixado": "O que mais pega você: um zumbi de surpresa ou dois de frente?",
+   "playlist": "Antes que seja tarde",
+   "relacionado": "EP73, o ícone que corta o golpe (anterior da série)",
+   "instagram": {
+    "abre": "Project Zomboid: dois zumbis juntos e a mordida fica três vezes mais provável.",
+    "envio": "Manda pra quem encara dois zumbis de uma vez.",
+    "hashtags": [
+     "jogodezumbi",
+     "projectzomboidbuild42"
+    ]
+   },
+   "tiktok": {
+    "busca": "Project Zomboid: como não levar mordida de zumbi.",
+    "hashtags": [
+     "jogodezumbi",
+     "projectzomboidbuild42"
+    ]
+   }
+  },
+  "gancho": "Esse segundo zumbi triplica a mordida no Project Zomboid.",
+  "tags": [
+   "pzdicas",
+   "projectzomboidbr",
+   "dicasdejogos",
+   "survivalgame"
+  ],
+  "pontos": [
+   "Mordida sempre passa o vírus",
+   "Arranhão 7%, corte 25%, mordida 100%",
+   "Um zumbi de frente: 14% de mordida",
+   "Dois juntos: 44%",
+   "Empurre e não deixe dois chegarem juntos"
+  ]
+ },
+ "aceitos": [
+  [0, 3, "TÍTULO REPETE A MODAL", "gancho da T0: o número é o próprio gancho; o título diz a perda completa (D26)"],
+  [
+   0,
+   80.82,
+   "MÃO NO ROSTO",
+   "golpe e guarda do taco do próprio jogo (s_attackbat, s_shove_bat, s_bitedefend_bat): o braço passa junto à cabeça, como no jogo"
+  ],
+  [
+   0,
+   80.82,
+   "TRANCO: mão",
+   "clipe de golpe do próprio jogo (empurrão, taco): o impacto é seco em 1 quadro, como no jogo"
+  ],
+  [
+   1.89,
+   2.83,
+   "PÉ ESCORREGANDO",
+   "clipe de golpe do próprio jogo (empurrão, taco): o impacto é seco em 1 quadro, como no jogo"
+  ],
+  [
+   42.69,
+   43.71,
+   "TRANCO: pé",
+   "clipe de golpe do próprio jogo (empurrão, taco): o impacto é seco em 1 quadro, como no jogo"
+  ],
+  [
+   6.5,
+   6.8,
+   "CABEÇA AOS TRANCOS",
+   "clipe de golpe do próprio jogo (empurrão, taco): o impacto é seco em 1 quadro, como no jogo"
+  ],
+  [
+   17.61,
+   19.2,
+   "EXPRESSÃO CURTA",
+   "a expressão de susto dura 19 de 20 quadros até o corte"
+  ],
+  [
+   0,
+   12.79,
+   "KIT: PARADO AO LADO DO ZUMBI T0",
+   "s_bitedefend_bat e s_hitreact_01 são a defesa e a reação do próprio jogo com o zumbi em cima dele: não é personagem parado"
+  ],
+  [
+   0,
+   12.79,
+   "KIT: PARADO AO LADO DO ZUMBI T1",
+   "s_bitedefend_bat e s_hitreact_01 são a defesa e a reação do próprio jogo com o zumbi em cima dele: não é personagem parado"
+  ],
+  [
+   70.74,
+   90.82,
+   "KIT: PARADO AO LADO DO ZUMBI T12",
+   "s_bitedefend_bat e s_hitreact_01 são a defesa e a reação do próprio jogo com o zumbi em cima dele: não é personagem parado"
+  ],
+  [
+   30.2,
+   40.43,
+   "KIT: PARADO AO LADO DO ZUMBI T5",
+   "s_bitedefend_bat é a defesa do próprio jogo com os dois zumbis em cima dele: não é personagem parado"
+  ],
+  [
+   0,
+   5.7,
+   "SPRITE PIXELADO",
+   "close do gancho (h ≤ 4,8 exigido pelo portão do gancho): a textura da malha do jogo é pequena"
+  ],
+  [
+   70.2,
+   78.2,
+   "SPRITE PIXELADO",
+   "mesmo quadro do gancho (loop): textura pequena da malha do jogo"
+  ],
+  [
+   37.7,
+   39.72,
+   "PRIMEIRO PLANO GRANDE",
+   "1 de 60 raios: o ombro de um dos três zumbis do cerco cruza a frente dele no instante em que a fala é 'três juntos'"
+  ],
+  [
+   57.3,
+   60.21,
+   "ROSTO TAPADO PELO ITEM",
+   "é o golpe do taco do próprio jogo (s_attackbat): o taco passa na frente do rosto no balanço"
+  ],
+  [
+   6.3,
+   6.8,
+   "CABEÇA AOS TRANCOS",
+   "reação do próprio jogo à pancada (s_hitreact_01): a cabeça vira seco"
+  ],
+  [
+   61.08,
+   62.52,
+   "NADA NOVO NA TELA",
+   "ele gira 144° para encarar o zumbi que vem pelas costas, na fala 'vigie as costas': a ação é a novidade (o portão só conta elemento e câmera)"
+  ],
+  [
+   71.4,
+   72.4,
+   "NADA NOVO NA TELA",
+   "fim do resumo: o zumbi empurrado ainda cambaleia na tela; a tomada corta em seguida para a pergunta final"
+  ],
+  [
+   59.15,
+   60.6,
+   "PÉ ESCORREGANDO",
+   "3,01 cm num único quadro (máx 3,00) no giro para o zumbi das costas"
+  ],
+  [
+   16.5,
+   17.5,
+   "MODAL ANTES DA PALAVRA",
+   "o contador da mordida entra 0,4 s antes de 'mordida, cem' e sobe de 25 a 100 enquanto a voz diz o número; precisa ficar 2 s na tela"
+  ],
+  [
+   59.5,
+   66,
+   "QUEM CORTADO NA BORDA",
+   "o zumbi que vem pelas costas entra andando pela borda direita; cabeça e tronco visíveis, assunto da fala é o personagem vigiar as costas"
+  ]
+ ]
+}

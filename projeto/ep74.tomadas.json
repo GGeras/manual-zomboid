@@ -5,7 +5,7 @@
   {
    "T": 0,
    "titulo": "gancho · o segundo zumbi",
-   "fala": "Dois zumbis juntos triplicam a mordida. Mordida sempre passa o vírus.",
+   "fala": "Esse segundo zumbi triplica a mordida. Mordida sempre passa o vírus.",
    "lugar": "cenario.rua:praca-calcada",
    "hora": [
     17.0,
@@ -14,12 +14,12 @@
    "luz": "17 h 00; verão, sol a oeste, luz alaranjada e sombra longa para leste; sem fonte acesa",
    "acoes": [
     {
-     "acao": "animacao.s_bitedefend_bat",
+     "acao": "animacao.s_attackbat",
      "alvo": "zumbi.02"
     },
     {
      "acao": "animacao.s_shove_bat",
-     "palavra": "triplicam",
+     "palavra": "triplica",
      "alvo": "zumbi.08"
     },
     {
@@ -43,7 +43,7 @@
    "camera": {
     "tipo": "perto",
     "excecao": null,
-    "texto": "perto: quadro 0: os dois zumbis grandes, o bote no taco e a cara dele; sem abrir do alto"
+    "texto": "perto: quadro 0: um zumbi enorme, o golpe no zumbi e a cara dele; o segundo entra em \"segundo\", de frente; sem abrir do alto"
    },
    "objetos": [
     {
@@ -61,7 +61,7 @@
    ],
    "modais": [
     {
-     "palavra": "triplicam",
+     "palavra": "triplica",
      "numeros": [
       "3"
      ],
@@ -131,13 +131,13 @@
     "tipo": "causa",
     "partes": [
      {
-      "palavra": "dois",
+      "palavra": "segundo",
       "onde": "cena",
       "ve": "o segundo zumbi chega ao lado do primeiro",
       "id": "zumbi.08"
      },
      {
-      "palavra": "triplicam",
+      "palavra": "triplica",
       "onde": "modal",
       "ve": "×1 → ×3"
      }
@@ -145,8 +145,8 @@
    },
    "termos": [],
    "gancho_visual": {
-    "muda": "o segundo zumbi invade o quadro e agarra pelo outro lado",
-    "palavra": "dois"
+    "muda": "o segundo zumbi entra no quadro pela frente e agarra",
+    "palavra": "segundo"
    },
    "_bloco": [
     "acoes",
@@ -189,6 +189,11 @@
      "alvo": "zumbi.08"
     },
     {
+     "acao": "animacao.s_painarm",
+     "palavra": "arranhão",
+     "alvo": "-"
+    },
+    {
      "acao": "animacao.s_shove_bat",
      "palavra": "corte",
      "alvo": "zumbi.08"
@@ -227,6 +232,10 @@
     {
      "id": "efeito.marca_sangue_antebraco_e",
      "onde": "antebraço esquerdo"
+    },
+    {
+     "id": "movel.furniture_seating_outdoor_01_0",
+     "onde": "19,33"
     }
    ],
    "modais": [
@@ -376,7 +385,7 @@
    ],
    "sem_acao": "",
    "maos_inicio": {
-    "R": "Base.BaseballBat",
+    "R": null,
     "L": null
    },
    "quem": [
@@ -432,12 +441,7 @@
     }
    ],
    "sem_modal": "",
-   "sons": [
-    {
-     "id": "zombierand3",
-     "causa": "zumbi.13 vem da rua"
-    }
-   ],
+   "sons": [],
    "entra_de": "corte",
    "fato": {
     "ids": [
@@ -459,14 +463,14 @@
     "itens": [
      {
       "icone": "Status_InjuredMinor",
-      "rotulo": "JÁ VEM",
-      "valor": "SANGRANDO",
+      "rotulo": "JÁ CHEGA",
+      "valor": "SANGRA",
       "fato": "med-mordida-inicio"
      },
      {
       "icone": "",
-      "rotulo": "E COM FERIDA",
-      "valor": "INFECCIONADA",
+      "rotulo": "FERIDA",
+      "valor": "INFECTADA",
       "fato": "med-mordida-inicio"
      }
     ]
@@ -519,7 +523,7 @@
   {
    "T": 3,
    "titulo": "médio · o vírus não avisa",
-   "fala": "Só que a aba Saúde não mostra se o vírus pegou. E não há cura.",
+   "fala": "Só que não há cura, e a aba Saúde não mostra se o vírus pegou.",
    "lugar": "cenario.rua:praca-mesa",
    "hora": [
     17.07,
@@ -528,19 +532,19 @@
    "luz": "17 h 04; verão, sol a oeste, luz alaranjada e sombra longa para leste; sem fonte acesa",
    "acoes": [
     {
-     "acao": "MedicalCheck",
-     "palavra": "Saúde",
-     "alvo": "antebraço esquerdo"
-    },
-    {
      "acao": "animacao.s_emoteno",
      "palavra": "cura",
      "alvo": "camera"
+    },
+    {
+     "acao": "MedicalCheck",
+     "palavra": "Saúde",
+     "alvo": "antebraço esquerdo"
     }
    ],
    "sem_acao": "",
    "maos_inicio": {
-    "R": "Base.BaseballBat",
+    "R": null,
     "L": null
    },
    "quem": [
@@ -573,12 +577,12 @@
    ],
    "modais": [
     {
-     "palavra": "Saúde",
+     "palavra": "cura",
      "numeros": [],
      "nivel": "B"
     },
     {
-     "palavra": "cura",
+     "palavra": "Saúde",
      "numeros": [],
      "nivel": "B"
     }
@@ -602,7 +606,7 @@
    "fontes": [],
    "primeiro_plano": null,
    "notas": {
-    "titulo": "DEPOIS DE PEGAR",
+    "titulo": "SE FOR O VÍRUS",
     "palavra": "pegou",
     "itens": [
      {
@@ -623,14 +627,14 @@
     "tipo": "mostra",
     "partes": [
      {
-      "palavra": "Saúde",
-      "onde": "modal",
-      "ve": "ABA SAÚDE: NADA"
-     },
-     {
       "palavra": "cura",
       "onde": "modal",
       "ve": "SEM CURA"
+     },
+     {
+      "palavra": "Saúde",
+      "onde": "modal",
+      "ve": "ABA SAÚDE: NADA"
      }
     ]
    },
@@ -709,6 +713,10 @@
     {
      "id": "efeito.marca_sangue_antebraco_e",
      "onde": "antebraço esquerdo"
+    },
+    {
+     "id": "movel.furniture_seating_outdoor_01_0",
+     "onde": "19,33"
     }
    ],
    "modais": [
@@ -806,7 +814,7 @@
    "luz": "17 h 07; verão, sol a oeste, luz alaranjada e sombra longa para leste; sem fonte acesa",
    "acoes": [
     {
-     "acao": "animacao.s_bitedefend_bat",
+     "acao": "animacao.s_shove_bat",
      "palavra": "catorze",
      "alvo": "zumbi.05"
     },
@@ -850,6 +858,14 @@
     {
      "id": "efeito.marca_sangue_antebraco_e",
      "onde": "antebraço esquerdo"
+    },
+    {
+     "id": "movel.furniture_seating_outdoor_01_0",
+     "onde": "19,33"
+    },
+    {
+     "id": "vegetacao.f_flowerbed_1_2",
+     "onde": "20–24,31"
     }
    ],
    "modais": [
@@ -885,7 +901,7 @@
      "causa": "taco acerta zumbi.05"
     }
    ],
-   "entra_de": "T4.fim",
+   "entra_de": "corte",
    "fato": {
     "ids": [
      "zum-ataque-ferida",
@@ -895,8 +911,8 @@
    },
    "derivados": [],
    "transicao": {
-    "tipo": "mistura",
-    "motivo": "continua da T4"
+    "tipo": "corte",
+    "motivo": "outro trecho da calçada, os dois de frente"
    },
    "passagem": null,
    "fontes": [],
@@ -975,11 +991,6 @@
      "alvo": "zumbi.14"
     },
     {
-     "acao": "animacao.s_turn180r",
-     "palavra": "três",
-     "alvo": "-"
-    },
-    {
      "acao": "animacao.s_runbat",
      "palavra": "juntos",
      "alvo": "caminho norte@25.5,30"
@@ -1015,6 +1026,10 @@
     {
      "id": "efeito.marca_sangue_antebraco_e",
      "onde": "antebraço esquerdo"
+    },
+    {
+     "id": "movel.furniture_seating_outdoor_01_0",
+     "onde": "19,33"
     }
    ],
    "modais": [
@@ -1119,7 +1134,7 @@
    "luz": "17 h 10; verão, sol a oeste, luz alaranjada e sombra longa para leste; sem fonte acesa",
    "acoes": [
     {
-     "acao": "animacao.s_thumbsup",
+     "acao": "animacao.s_emoteyes",
      "palavra": "Segue",
      "alvo": "camera"
     }
@@ -1155,6 +1170,22 @@
     {
      "id": "efeito.marca_sangue_antebraco_e",
      "onde": "antebraço esquerdo"
+    },
+    {
+     "id": "movel.carpentry_01_32",
+     "onde": "14,32"
+    },
+    {
+     "id": "objeto.firstaidkit_camping",
+     "onde": "mesa 14.3,32"
+    },
+    {
+     "id": "objeto.bandage",
+     "onde": "mesa 13.8,32.1"
+    },
+    {
+     "id": "movel.trashcontainers_01_21",
+     "onde": "28,34"
     }
    ],
    "modais": [
@@ -1226,7 +1257,7 @@
   {
    "T": 8,
    "titulo": "solução · empurre antes",
-   "fala": "Antes do outro chegar, empurre o zumbi com a barra de espaço.",
+   "fala": "Com a barra de espaço, empurre o zumbi antes do outro chegar.",
    "lugar": "cenario.rua:praca-calcada",
    "hora": [
     17.2,
@@ -1248,7 +1279,7 @@
    "quem": [
     "S",
     "zumbi.00",
-    "zumbi.04"
+    "zumbi.06"
    ],
    "bicho_acao": null,
    "costas": false,
@@ -1269,11 +1300,19 @@
     {
      "id": "efeito.marca_sangue_antebraco_e",
      "onde": "antebraço esquerdo"
+    },
+    {
+     "id": "vegetacao.f_flowerbed_1_2",
+     "onde": "20–24,31"
+    },
+    {
+     "id": "movel.furniture_seating_outdoor_01_0",
+     "onde": "19,33"
     }
    ],
    "modais": [
     {
-     "palavra": "espaço",
+     "palavra": "barra",
      "numeros": [],
      "nivel": "B"
     }
@@ -1398,6 +1437,14 @@
     {
      "id": "efeito.marca_sangue_antebraco_e",
      "onde": "antebraço esquerdo"
+    },
+    {
+     "id": "vegetacao.f_flowerbed_1_2",
+     "onde": "20–24,31"
+    },
+    {
+     "id": "movel.furniture_seating_outdoor_01_0",
+     "onde": "19,33"
     }
    ],
    "modais": [
@@ -1409,7 +1456,7 @@
    ],
    "sem_modal": "",
    "sons": [],
-   "entra_de": "T8.fim",
+   "entra_de": "corte",
    "fato": {
     "ids": [
      "combate-empurrao-derrubar"
@@ -1418,8 +1465,8 @@
    },
    "derivados": [],
    "transicao": {
-    "tipo": "mistura",
-    "motivo": "continua da T8"
+    "tipo": "corte",
+    "motivo": "outro trecho da calçada, visto do alto"
    },
    "passagem": null,
    "fontes": [],
@@ -1496,17 +1543,12 @@
     {
      "acao": "animacao.s_walkbwdaimbat",
      "palavra": "recue",
-     "alvo": "zumbi.00"
+     "alvo": "zumbi.07"
     },
     {
      "acao": "animacao.s_attackbat",
      "palavra": "bata",
-     "alvo": "zumbi.00"
-    },
-    {
-     "acao": "animacao.s_turn180r",
-     "palavra": "costas",
-     "alvo": "zumbi.04"
+     "alvo": "zumbi.07"
     }
    ],
    "sem_acao": "",
@@ -1516,8 +1558,8 @@
    },
    "quem": [
     "S",
-    "zumbi.00",
-    "zumbi.04"
+    "zumbi.07",
+    "zumbi.06"
    ],
    "bicho_acao": null,
    "costas": false,
@@ -1538,6 +1580,26 @@
     {
      "id": "efeito.marca_sangue_antebraco_e",
      "onde": "antebraço esquerdo"
+    },
+    {
+     "id": "movel.furniture_seating_outdoor_01_0",
+     "onde": "19,33"
+    },
+    {
+     "id": "vegetacao.f_flowerbed_1_2",
+     "onde": "20–24,31"
+    },
+    {
+     "id": "movel.carpentry_01_32",
+     "onde": "14,32"
+    },
+    {
+     "id": "objeto.firstaidkit_camping",
+     "onde": "mesa 14.3,32"
+    },
+    {
+     "id": "objeto.bandage",
+     "onde": "mesa 13.8,32.1"
     }
    ],
    "modais": [
@@ -1558,10 +1620,10 @@
     },
     {
      "id": "bathit",
-     "causa": "taco acerta zumbi.00"
+     "causa": "taco acerta zumbi.07"
     }
    ],
-   "entra_de": "T9.fim",
+   "entra_de": "corte",
    "fato": {
     "ids": [
      "zum-ataque-costas",
@@ -1572,12 +1634,16 @@
    "derivados": [
     {
      "numero": "14",
-     "motivo": "de frente, já dito na T5"
+     "motivo": "a chance de frente, já dita na T5"
+    },
+    {
+     "numero": "1",
+     "motivo": "um zumbi"
     }
    ],
    "transicao": {
-    "tipo": "mistura",
-    "motivo": "continua da T9"
+    "tipo": "corte",
+    "motivo": "outro trecho da calçada"
    },
    "passagem": null,
    "fontes": [],
@@ -1587,7 +1653,7 @@
     "palavra": "bata",
     "itens": [
      {
-      "icone": "Item_BaseballBat",
+      "icone": "",
       "rotulo": "ZUMBI DE LADO OU COSTAS",
       "valor": "DANO ×1,5",
       "fato": "combate-costas-dano"
@@ -1648,7 +1714,7 @@
   {
    "T": 11,
    "titulo": "fecho · resumo",
-   "fala": "Resumindo: não deixe dois chegarem juntos, nem um por trás.",
+   "fala": "Resumindo: por trás ou em dupla, vem mais mordida. Não deixe chegar assim.",
    "lugar": "cenario.rua:praca-calcada",
    "hora": [
     17.23,
@@ -1657,14 +1723,14 @@
    "luz": "17 h 14; verão, sol a oeste, luz alaranjada e sombra longa para leste; sem fonte acesa",
    "acoes": [
     {
-     "acao": "animacao.s_shove_bat",
-     "palavra": "dois",
-     "alvo": "zumbi.02"
+     "acao": "animacao.s_emoteno",
+     "palavra": "Resumindo",
+     "alvo": "camera"
     },
     {
-     "acao": "animacao.s_emoteno",
-     "palavra": "trás",
-     "alvo": "camera"
+     "acao": "animacao.s_shove_bat",
+     "palavra": "dupla",
+     "alvo": "zumbi.02"
     }
    ],
    "sem_acao": "",
@@ -1696,27 +1762,31 @@
     {
      "id": "efeito.marca_sangue_antebraco_e",
      "onde": "antebraço esquerdo"
+    },
+    {
+     "id": "movel.furniture_seating_outdoor_01_0",
+     "onde": "19,33"
     }
    ],
    "modais": [
     {
-     "palavra": "dois",
-     "numeros": [
-      "2"
-     ],
+     "palavra": "trás",
+     "numeros": [],
      "nivel": "B"
     },
     {
-     "palavra": "trás",
-     "numeros": [],
+     "palavra": "dupla",
+     "numeros": [
+      "2"
+     ],
      "nivel": "B"
     }
    ],
    "sem_modal": "",
    "sons": [
     {
-     "id": "fzombierand1",
-     "causa": "zumbi.08 chega andando"
+     "id": "zombierand1",
+     "causa": "zumbi.02 chega andando"
     }
    ],
    "entra_de": "corte",
@@ -1736,7 +1806,7 @@
    "fontes": [],
    "primeiro_plano": null,
    "notas": {
-    "titulo": "DE LADO TAMBÉM",
+    "titulo": "1 ZUMBI, DE LADO",
     "palavra": "trás",
     "itens": [
      {
@@ -1757,14 +1827,14 @@
     "tipo": "recap",
     "partes": [
      {
-      "palavra": "dois",
-      "onde": "animacao",
-      "ve": "ele empurra um"
-     },
-     {
       "palavra": "trás",
       "onde": "modal",
       "ve": "PELAS COSTAS riscado"
+     },
+     {
+      "palavra": "dupla",
+      "onde": "animacao",
+      "ve": "ele empurra um"
      }
     ]
    },
@@ -1805,7 +1875,7 @@
    "luz": "17 h 15; verão, sol a oeste, luz alaranjada e sombra longa para leste; sem fonte acesa",
    "acoes": [
     {
-     "acao": "animacao.s_bitedefend_bat",
+     "acao": "animacao.s_idleaimbat",
      "palavra": "quantos",
      "alvo": "zumbi.02"
     }
@@ -1817,8 +1887,7 @@
    },
    "quem": [
     "S",
-    "zumbi.02",
-    "zumbi.08"
+    "zumbi.02"
    ],
    "bicho_acao": null,
    "costas": false,
@@ -1849,15 +1918,15 @@
      "causa": "zumbi.02 dá o bote"
     }
    ],
-   "entra_de": "T11.fim",
+   "entra_de": "corte",
    "fato": {
     "ids": [],
     "conta": "chamada"
    },
    "derivados": [],
    "transicao": {
-    "tipo": "mistura",
-    "motivo": "loop com a T0"
+    "tipo": "corte",
+    "motivo": "volta ao enquadramento do quadro 0"
    },
    "passagem": null,
    "fontes": [],
