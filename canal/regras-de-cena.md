@@ -283,6 +283,7 @@ Fonte única das regras de cena: 2D, 3D, dicas e curta. Substitui `qualidade-de-
 | T24 (Bruno 24/12, EP65) | Categoria se mostra com variedade | fala de categoria ("ingrediente", "ferramenta", "arma") mostra 3 a 5 exemplos de tipos diferentes na modal e na cena (carne, peixe, legume, ovo, lata), nunca só o item do exemplo; cada um conferido no jogo | DECUPAGEM + REVISOR-f | item T24 |
 | T25 (Klistro, 29/12; EP ≥ 73) | Tela legível no celular e um foco por vez | gancho: título (frase com a perda e o número), imagem e modal; selo da build só aos 3 s; T0 sem nota lateral; caixa de modal sem ficar vazia; nota lateral com 1 dado em letra de 42 px; modal ampliada até 1,2× | MOTOR | `notas()`, `bloco()`, `amplia()` (`ep-core.js`) |
 | T26 (Klistro, 29/12; EP ≥ 73) | Gancho com cara de cena, não de diagrama | T0 sem modal; câmera até h 2,75 (sprite até 9 px por texel, malha até 3,2); golpe com estalo e sangue pequeno (`impacto`); solda com fagulha e clarão (`solda`); sem soco de zoom (vira tranco) | MOTOR | `hMin`, `impacto`, `solda` (`tomada.js`); `cena_portoes.mjs`; `saltos.mjs` |
+| T27 (Klistro, 29/12; EP ≥ 73) | Luz e sombra realistas, roupa sem defeito | tom Neutral (rosto sem estourar), sol mais marcado, sombra 4096 em ±10 m e de contato nos pés; tronco por fora do cós (sem aro oco); sujeira da roupa ≤ 0,1 de perto | MOTOR | `acabamento()` (`tomada.js`) |
 
 ## S — Som e voz
 | id | regra | critério | dono | checagem |

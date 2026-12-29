@@ -19,7 +19,7 @@ window.TXT = TXT;
 const NF = TXT.length;
 window.EP = {
   pz: true, versao: 'BUILD 42.22',
-  visual: { itens: ['Shirt_Lumberjack', 'Trousers_Denim', 'Shoes_WorkBoots'], gasto: { sujeira: .35 } },
+  visual: { itens: ['Shirt_Lumberjack', 'Trousers_Denim', 'Shoes_WorkBoots'], gasto: { sujeira: .06 } },
   sfxDaCena: true,
   itens: [],
   vivo: { cor: 1.1, contraste: 1.04, brilho: 1.12 },

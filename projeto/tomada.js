@@ -28,7 +28,7 @@
 //   cenario(raiz)                                       monta __cercas e __plantas do lugar (uma vez)
 //   expr({ olha, peso, respira })                       camada de expressão (sempre ligada): troca o olhar automático neste quadro
 //   PLANO.fechado/medio/aberto/geral                    alturas de câmera (h do camOn) a × 1,41: o corte sempre muda o plano (G2/D3)
-import { THREE, PZ, pose, S, scene, cam, setCam, prop, U, ground, gotas, hitFx, burst, flashAt } from './engine.js';
+import { THREE, PZ, pose, S, scene, cam, setCam, prop, U, ground, gotas, hitFx, burst, flashAt, renderer, sun, hemi } from './engine.js';
 import { run } from './ep3d.js';
 import { luzDoJogo } from './cenarios.js';
 import { WALL_H } from './tiles.js';
@@ -1352,6 +1352,32 @@ export function solda(lf, p) { if (!FAG.length) for (let i = 0; i < 70; i++) { c
   FAG.forEach((m, i) => { const vida = 8 + (i % 7), idade = (lf + i * 3.7) % vida, k = Math.floor((lf + i * 3.7) / vida) * 31 + i, t = idade / 30, a = aleat(k) * 6.283, v = .6 + aleat(k + 1) * 1.6, up = aleat(k + 2) * 1.8 - .3;
     const pos = tt => new THREE.Vector3(p.x + Math.cos(a) * v * tt, p.y + up * tt - 4.9 * tt * tt, p.z + Math.sin(a) * v * tt); m.visible = true; m.position.copy(pos(t)); m.lookAt(pos(t + .02)); m.scale.z = 1 - idade / vida * .6; });
   flashAt(p.x, p.y, p.z, '#bfe0ff', 3.6 + 2.2 * Math.abs(Math.sin(lf * 2.3) * Math.sin(lf * .9)), 4, 'efeito.clarao_solda'); }
+// ACABAMENTO DE REALISMO (T27, Klistro 29/12, EP ≥ 73): tom sem estourar o rosto, sol mais marcado, sombra nítida e de contato nos pés, verso da
+// tronco por fora do cós (aparecia um aro claro na cintura) e desenho do mapa sem serrilhado de perto
+const ACAB_T = { mats: new WeakSet(), texs: new WeakSet(), discos: [], tex: null };
+function discoSombra(i) { if (!ACAB_T.tex) { const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'), g = x.createRadialGradient(256, 256, 16, 256, 256, 256);
+    g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(.55, 'rgba(0,0,0,.28)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 512, 512); ACAB_T.tex = new THREE.CanvasTexture(c); }
+  let d = ACAB_T.discos[i]; if (!d) { d = ACAB_T.discos[i] = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: ACAB_T.tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+    d.rotation.x = -Math.PI / 2; d.userData.uid = 'efeito.sombra_contato'; d.renderOrder = 1; scene.add(d); } return d; }
+function acabamento() { if (!(+NN >= 73 && +NN < 90)) return;
+  renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.16;
+  sun.intensity *= 1.12; hemi.intensity *= 1.3;
+  const sc = sun.shadow.camera; if (sc.right !== 10) { Object.assign(sc, { left: -10, right: 10, top: 10, bottom: -10 }); sc.updateProjectionMatrix(); sun.shadow.mapSize.set(4096, 4096); sun.shadow.map?.dispose(); sun.shadow.map = null; } sun.shadow.radius = 2;
+  const dele = new Set(CORPO_MATS());
+  // tronco um pouco mais largo sob o cós: o cós aberto da calça aparecia como um aro claro e oco em volta da cintura
+  const corpo = S.pz.meshes?.body; if (corpo && !corpo.userData.folgou) { corpo.userData.folgou = true; const g = corpo.geometry = corpo.geometry.clone(), P = g.attributes.position, N = g.attributes.normal, I = g.attributes.skinIndex, W = g.attributes.skinWeight;
+    g.computeBoundingBox(); const k = g.boundingBox.getSize(new THREE.Vector3()).length() * .007, nomes = corpo.skeleton.bones.map(b => b.name);
+    for (let v = 0; v < P.count; v++) { let w = 0; for (let c = 0; c < 4; c++) if (/Spine/.test(nomes[I.getComponent(v, c)] || '')) w += W.getComponent(v, c);
+      if (w > .25) { const e = k * Math.min(1, w); P.setXYZ(v, P.getX(v) + N.getX(v) * e, P.getY(v) + N.getY(v) * e, P.getZ(v) + N.getZ(v) * e); } } P.needsUpdate = true; }
+  scene.traverse(o => { if (!o.isMesh || !o.material || Array.isArray(o.material)) return; const m = o.material;
+    if (o.isSkinnedMesh) { if (!ACAB_T.mats.has(m)) { ACAB_T.mats.add(m); m.userData.em0 = m.emissiveIntensity;
+          }
+      if (m.emissive && !dele.has(m)) m.emissiveIntensity = m.userData.em0 * .6; return; }
+    const t = m.map; if (!t || ACAB_T.texs.has(t) || t.magFilter !== THREE.NearestFilter) return; ACAB_T.texs.add(t); t.magFilter = THREE.LinearFilter; t.anisotropy = 8; t.needsUpdate = true; });
+  dele.forEach(a => { a.emissiveIntensity = Math.min(.45, a.emissiveIntensity) * .65; });   // luzNoCorpo repõe a cada quadro: não acumula
+  const corpos = []; if (S.g.visible) corpos.push(S.pz.bones.Bip01_Pelvis); (Q._zumbis || []).forEach(z => { if (z.g.visible) { const p = z.g.getObjectByName('Bip01_Pelvis'); corpos.push(p || z.g); } });
+  S.g.updateMatrixWorld(true); corpos.forEach((b, i) => { const d = discoSombra(i), p = b.getWorldPosition(new THREE.Vector3()), k = Math.max(0, 1 - Math.max(0, p.y - .9)); d.visible = true; d.position.set(p.x, .014, p.z); d.scale.setScalar(.95 + .25 * (1 - k)); });
+  for (let i = corpos.length; i < ACAB_T.discos.length; i++) ACAB_T.discos[i].visible = false; }
 export const apagaSolda = () => FAG.forEach(m => { m.visible = false; });
 export function quem(...l) { const T = ctxT(); l.forEach(o => { if (!o) return; (T._quem3d ??= []).push(o); if (o.uuid) T.quem.push(o.uuid); }); }
 // objetos da ficha (decupagem `objetos`, ex.: 'objeto.cooler_ground') visíveis a ≤ 4 m dele entram no `quem` sozinhos (21/12: o episódio não
@@ -1524,7 +1550,7 @@ export function rodar(shots, o = {}) { SHOTS = shots; RO = o; pisoSemCostura();
     if (!o.semEnquadra) { const C = naCurva(curva(k, len, roda), lf); if (Q.lf !== lf) roda(lf); aplica(C);
       Q.enquadra = { dy: +C.sy.toFixed(1), dh: +C.z.toFixed(3) }; }
     ground.visible = false;   // grama de reserva do motor: nunca no quadro (a borda é o mapa ou a neblina do jogo; portão GRAMA DO MOTOR)
-    luzDoQuadro(); checaParado(Q, k); checaPisa(Q, k); plantas(); o.depois?.(f, k); publica(k, f);   // depois: o que projeta na tela com a câmera final (seta sobre objeto)
+    luzDoQuadro(); acabamento(); checaParado(Q, k); checaPisa(Q, k); plantas(); o.depois?.(f, k); publica(k, f);   // depois: o que projeta na tela com a câmera final (seta sobre objeto)
   }));
 }
 const esconde = () => { PONTA_ALVO = null; DUP.forEach(o => { o.visible = true; }); DUP = []; ESCONDE.forEach(f => f()); for (const k in MAO) MAO[k].g.visible = false; for (const k in CHAO) CHAO[k].visible = false; BICHOS.forEach(b => { if (!BV.has(b.g)) b.g.visible = false; }); BV = new Set(); IKV = null; S.posClip = null; S.camadas = null; };

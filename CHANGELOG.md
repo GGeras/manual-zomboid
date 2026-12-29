@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-29 · klistro (Claude) · EP73 a EP76: acabamento de realismo (luz, sombra nítida e de contato, cintura da roupa sem aro oco); regra T27. Por quê: Klistro viu textura bugada no EP75 e pediu mais realismo.
 - 2026-12-29 · klistro (Claude) · EP73, 74 e 76: gancho com ação de causa e efeito (guarda, golpe limpo, reação do zumbi); sai o s_bitedefend_bat, que distorcia o personagem. Por quê: Klistro viu animação bugada e sem lógica.
 - 2026-12-29 · klistro (Claude) · EP73 a EP76: execução dos 4 s iniciais refeita (câmera perto, sem modal no gancho, golpe com impacto, solda com fagulha); regra T26. Por quê: Klistro achou animação, distância e realismo fracos.
 - 2026-12-29 · klistro (Claude) · EP73 a EP76: revisão de boas práticas (título do gancho com a perda completa, gancho sem nota lateral nem selo, nota com 1 dado grande, modal ampliada, sem preâmbulo na 2ª fala; EP74 e EP75 com plano novo até 3,5 s); regra T25. Junta os PRs #442 a #446. Por quê: pedido do Klistro.
