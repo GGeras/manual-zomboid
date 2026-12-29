@@ -14,6 +14,9 @@ Ler este arquivo, `README.md` e `COLABORACAO.md` antes de trabalhar.
   3. **Medir cedo:** montadas T0 e T1, rodar `node pipeline/saltos.mjs NN <início> <fim>` (segundos, em `projeto/`) e corrigir no kit antes de montar as outras.
   4. **Fechar o ciclo:** ajuste pedido vira portão, linha em `armadilhas.json`, kit ou item de revisor, no mesmo trabalho (`canal/portoes.md` §3b).
 
+- **Nuvem × placa** (Klistro, 29/12): episódio novo sai do cenário base (`python pipeline/novo_ep.py NN "Nome"`), acerta na nuvem com `python ferramentas/rapido.py NN`, e o PC só roda `previa.bat`/`final.bat` (`canal/portoes.md` §2b).
+- **Limite de 2 revisões** (Klistro, 29/12): depois de 2 revisões completas, sai a prévia com a lista do que sobrou (`sobrou.txt`), sem continuar zerando. Roteiro e voz continuam barrando; o final exige APROVADA.
+
 - **Régua de qualidade = EP61** (Bruno, 22/12): todo vídeo novo entrega pelo menos o que está em `canal/padrao-de-qualidade.md` (60 fps, sombra só 3D, ação contínua, fala × ação × tela juntas). Ler antes de montar.
 
 ## 1. Nunca inventar dados do jogo

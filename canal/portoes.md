@@ -18,7 +18,7 @@ Por que mudou: a regra em prosa não segurou o erro (bicho sob a modal 18×, cab
 ## 2. Fluxo do episódio
 1. **Roteiro + decupagem** (`canal/roteiro.md`) → **`revisor-roteiro`** + `conferir_roteiro.py` sem ERRO → `tomadas: aprovadas DD/MM (revisor)` → `decupagem.py NN`. Sem parada para ok humano.
 2. **Montar só com o kit** (`projeto/tomada.js`). Falta algo no kit: entra no kit.
-3. **Portões:** `revisar.py NN` até **APROVADA**. Relatório curto (erros e contagem) em `out/Video NN - Nome/revisao.txt`; tudo, com os avisos e os motivos, em `revisao_completa.txt`.
+3. **Portões:** `revisar.py NN` até **APROVADA** ou, depois de 2 revisões completas, prévia com a lista do que sobrou (Klistro, 29/12; só a prévia). Relatório curto (erros e contagem) em `out/Video NN - Nome/revisao.txt`; tudo, com os avisos e os motivos, em `revisao_completa.txt`.
 4. **Revisores** (1ª prévia e antes do final; em ajuste, só as tomadas que mudaram), em paralelo, sobre a folha `python ../ferramentas/regressao.py NN folha`: **1º, meio e último quadro** de cada tomada + o **par de corte** (último de Tn | 1º de Tn+1).
    - `revisor-camera-luz-cenario` (Rc), `revisor-personagem-objetos` (Rp), `revisor-fala-e-tela` (Rf), `revisor-continuidade` (Rn).
    - Achado = ajuste, feito sem perguntar, pelo ciclo da seção 3.
@@ -26,6 +26,20 @@ Por que mudou: a regra em prosa não segurou o erro (bicho sob a modal 18×, cab
 6. **Ajuste do Bruno ou do Jose** (quando vier, depois da entrega): ciclo da seção 3 + linha em `canal/revisoes-registro.md`. Erro que volta: portão (se mede) ou item de revisor (se não mede), no mesmo dia, e linha nova no mapa da seção 4.
 7. **Voz nova** (provisória ou real): tudo preso à palavra se move sozinho (`palavra()`); rodar `revisar.py` e os revisores no vídeo inteiro (a regressão não se aplica).
 8. **Final** + capa + release em rascunho, sem esperar ok, quando o pedido inclui o final: o aprovador são os passos 3 e 4 (`regras-de-cena.md`, decisão (b)). Episódio fora do pedido não ganha final.
+
+## 2b. Nuvem (CPU) × PC com placa (Klistro, 29/12: mais velocidade e qualidade)
+| onde | etapa | por quê |
+|---|---|---|
+| Nuvem | roteiro, fatos, decupagem, `validar.py` | script, segundos |
+| Nuvem | voz provisória (Piper) | processador (o Qwen, com o timbre do Tygas, só no PC NVIDIA) |
+| Nuvem | montar as cenas a partir do cenário base (`novo_ep.py`) | texto e código |
+| Nuvem | `python ferramentas/rapido.py NN` (saltos, cena, carga, casa) a cada ajuste | contas e raios, quase sem desenho: cerca de 30 s |
+| PC | `previa.bat NN` (revisão completa + prévia) e `final.bat NN` | desenham quadro a quadro. EP70 na nuvem: luz 702 s, tela 446 s, quadro 394 s, vivo 164 s (revisão inteira 12 min, contra uns 3,5 min no PC) |
+| Nuvem | revisores, textos por rede, CHANGELOG, PR | não usam placa; no final, ao mesmo tempo que o render |
+
+Ordem: acertar na nuvem até o `rapido.py` zerar → commit e push → no PC, um `previa.bat` só → corrigir o lote na nuvem → PC de novo. O `rapido.py` não aprova nada. Um episódio por vez no PC.
+
+O cenário base (`cenarios.js` `cenarioBase`, modelo em `projeto/modelo/`) já passa nos portões de chão liso, vazio preto, mundo parado, luz, cena e movimento.
 
 ## 3. Ciclo de ajuste
 1. **Todos** os ajustes da lista de uma vez, **no kit** (erro que pode voltar) ou na tomada do episódio (pontual). Ficha da tomada atualizada junto, e `decupagem.py NN` de novo.

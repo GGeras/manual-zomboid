@@ -26,4 +26,10 @@ f = f'ep{ep}.ep.json'
 if os.path.exists(f): sys.exit(f + ' já existe')
 json.dump(man, open(f, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 os.system(f'{sys.executable} mkhtml.py {ep}')
-print('criado:', f, f'ep{ep}.html', '| faltam: ep%s.cfg.js (tempos/títulos/HUD) e ep%s.js (cenas 3D) - copie de um episódio parecido' % (ep, ep))
+# cenas e tempos partem do modelo (29/12): cenário base que já passa nos portões de chão, vazio, mundo vivo e luz de dia
+for fim in ('js', 'cfg.js', 'tomadas.json'):
+    d = f'ep{ep}.{fim}'
+    if not os.path.exists(d):
+        t = open(f'modelo/ep.{fim}', encoding='utf-8').read().replace('@NN@', ep).replace('@NOME@', nome)
+        open(d, 'w', encoding='utf-8', newline='\n').write(t)
+print('criado:', f, f'ep{ep}.html e ep{ep}.js/.cfg.js/.tomadas.json (cenário base) | trocar falas, lugar e tomadas pelos da decupagem')
