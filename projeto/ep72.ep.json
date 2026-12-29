@@ -1,0 +1,137 @@
+{
+ "_ajuda": "EP72. Prévia: ferramentas/previa.bat 72",
+ "num": 72,
+ "nome": "Bolsa dentro da mochila",
+ "vo": "audio/n72.mp3",
+ "vo_db": 1.5,
+ "musica": "where_is_everyone",
+ "musica_lufs": -33,
+ "sfx": [
+  [
+   "ambientoutsidedaybirds",
+   {
+    "f": 0,
+    "dt": 0
+   },
+   -32,
+   {
+    "ate": {
+     "c": 13,
+     "k": 1
+    },
+    "fin": 0.8,
+    "fout": 1
+   }
+  ]
+ ],
+ "pausas": [
+  0.6,
+  0.3,
+  0.55,
+  0.3,
+  0.3,
+  0.3,
+  0.7,
+  0.6,
+  0.3,
+  0.3,
+  0.3,
+  0.3,
+  0.6,
+  0
+ ],
+ "fatos": [
+  "moc-dentro",
+  "moc-exemplo-dentro",
+  "moc-tabela",
+  "moc-peso-equipada",
+  "moc-espacos",
+  "moc-lentidao",
+  "moc-onde",
+  "moc-sacola",
+  "moc-cheia",
+  "carga-equipada",
+  "carga-niveis",
+  "carga-escalar",
+  "carga-moodle",
+  "carga-dano",
+  "carga-forca"
+ ],
+ "roteiro": "[curioso] Essa bolsa extra engoliu sua mochila. E foi você que guardou.\n\n[calmo] Você já usa uma Mochila Militar nas costas e achou uma Bolsa de Viagem.\n\nCada mochila tem um limite de peso. O da Militar é vinte e oito.\n\nA Bolsa de Viagem está cheia, dezoito em itens. Sozinha, pesa um.\n\nEla também alivia o peso dos itens, na mão ou vestida.\n\nEntão, quanto ela ocupa dentro da mochila?\n\n[sério] Guardada, o alívio dela não vale: ela ocupa dezenove dos vinte e oito. Ela não aumenta nem um de espaço.\n\n[confiante] Segue o Manual: no próximo, o ícone que corta a força do golpe.\n\nTire a Bolsa de Viagem de dentro da mochila e segure na mão.\n\nOs vinte e oito da mochila ficam livres.\n\n[sério] Só que você sente mais peso. Guardada, você sentia três vírgula quarenta e cinco. Na mão, sente sete vírgula dois.\n\nE bolsa na mão deixa você mais lento, mais ainda quando cheia.\n\nResumindo: deixe a bolsa cheia fora da mochila, na mão.\n\nE a sua bolsa cheia, onde está agora?",
+ "post": {
+  "titulo": "Bolsa dentro da mochila no Project Zomboid: não faça (B42)",
+  "sem_sufixo": true,
+  "pergunta": "Sua segunda bolsa vai na mão ou dentro da mochila?",
+  "youtube": {
+   "resumo": "Bolsa dentro da mochila no Project Zomboid não aumenta o espaço. Veja quanto uma Bolsa de Viagem cheia ocupa na Mochila Militar e o que muda ao segurar a bolsa na mão.",
+   "tags": [
+    "bolsa dentro da mochila project zomboid",
+    "mochila project zomboid",
+    "bolsa de viagem project zomboid",
+    "mochila militar project zomboid",
+    "como carregar mais project zomboid",
+    "inventário cheio project zomboid",
+    "capacidade da mochila",
+    "project zomboid build 42"
+   ],
+   "hashtags": [
+    "jogosdesobrevivencia",
+    "projectzomboidbuild42"
+   ]
+  },
+  "redes": {
+   "proximo": "o ícone que corta a força do golpe",
+   "fixado": "Sua segunda bolsa vai na mão ou dentro da mochila?",
+   "playlist": "Renda o dobro",
+   "relacionado": "EP71, o couro de bezerro (anterior da série)",
+   "instagram": {
+    "abre": "Project Zomboid: bolsa cheia dentro da mochila não te dá espaço nenhum a mais.",
+    "envio": "Manda pra quem guarda uma bolsa dentro da outra.",
+    "hashtags": [
+     "jogosdesobrevivencia",
+     "projectzomboidbuild42"
+    ]
+   },
+   "tiktok": {
+    "busca": "Project Zomboid: bolsa dentro da mochila dá mais espaço?",
+    "hashtags": [
+     "jogosdesobrevivencia",
+     "projectzomboidbuild42"
+    ]
+   }
+  },
+  "gancho": "Essa bolsa extra engoliu sua mochila.",
+  "pontos": [
+   "Bolsa guardada ocupa o peso dela mais tudo que tem dentro",
+   "O alívio da bolsa guardada não vale",
+   "Na mão, a Mochila Militar fica com os 28 livres",
+   "O preço: mais peso no personagem e passo mais lento"
+  ],
+  "tags": [
+   "pzdicas",
+   "projectzomboidbr",
+   "dicasdejogos",
+   "survivalgame"
+  ]
+ },
+ "aceitos": [
+  [
+   63.0,
+   68.0,
+   "RITMO FORA DE 1,8–3,2",
+   "T13 é o fecho em loop: 1 s de cauda obrigatório depois da última palavra (FECHO SEM SUBIR) alonga a tomada curta; a fala em si corre a ~2 palavras/s"
+  ],
+  [
+   null,
+   null,
+   "MODAL ANTES DA PALAVRA",
+   "a palavra-chave fecha a fala: a peça entra até 1,1 s antes para ficar 2 s na tela; medir de novo na voz real"
+  ],
+  [
+   0,
+   4.9,
+   "OBJETO FLUTUANDO: duffel",
+   "a bolsa está na boca da Mochila Militar, apoiada nela, afundando (é o gancho)"
+  ]
+ ]
+}

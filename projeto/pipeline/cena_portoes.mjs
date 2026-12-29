@@ -400,7 +400,7 @@ const INI = await page.evaluate(async ({ TOM }) => {
     G('PERSONAGEM TRANSLÚCIDO', () => { const ve = (root, rot) => { root.traverseVisible(x => { if (!x.isMesh) return; for (const m of [].concat(x.material)) if (m && (m.opacity < .99 || m.transparent)) { add(`PERSONAGEM TRANSLÚCIDO: ${rot} (${x.name || x.type}: opacidade ${(+m.opacity).toFixed(2)}${m.transparent ? ', transparent' : ''})`); return; } }); };
       if (Sv) ve(S.g, 'personagem'); bichos.forEach(o => { const b3 = caixa3(o); if (b3 && FR.intersectsBox(b3)) ve(o, nome(o)); }); });
     // P20/N5: roupa (peças visíveis do personagem)
-    if (Sv && S.pz.meshes) { out.roupa = Object.entries(S.pz.meshes).filter(([, m]) => m && seen(m)).map(([kk, m]) => kk + (m.userData && m.userData.extra ? '*' : '')).sort();
+    if (Sv && S.pz.meshes) { out.roupa = Object.entries(S.pz.meshes).filter(([, m]) => m && seen(m)).map(([kk, m]) => kk + (m.userData && m.userData.extra ? '*' : '')).filter(n => !((window.EP.visual && window.EP.visual.mochila) || []).includes(n.replace('*', ''))).sort();   // EP72: mochila que se veste e tira na cena (EP.visual.mochila) não é troca de roupa
       // 22/12: a calça, a camiseta e a bota são pintadas no corpo (layers) e a jaqueta tem cor: a lista de peças não via troca nem peça sumida
       const FO = S.o || {}, FP = PZ.SOBREVIVENTE, EXT = new Set(['skin', 'hair', 'beard', 'hairColor', 'beardColor']), decl = window.EP && window.EP.visual && typeof window.EP.visual === 'object' ? window.EP.visual : {};
       // roupa do episódio (EP.visual.itens, Bruno 22/12): o padrão é a lista declarada; toda peça vestida e à vista, nenhuma a mais

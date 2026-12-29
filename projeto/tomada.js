@@ -1052,7 +1052,7 @@ const malhaMao = (nome, lado) => { const k = nome + '|' + lado; if (MAO[k]) retu
   const me = PZ.propMesh(nome); if (PZ.desvira) me.geometry = PZ.desvira(me.geometry); me.geometry.computeBoundingBox(); const sz = me.geometry.boundingBox.getSize(new THREE.Vector3()), t = tamanho(nome);
   if (t) me.scale.multiplyScalar(t / Math.max(sz.x, sz.y, sz.z) / 1.94); else kit('item sem tamanho do jogo', nome);
   const g = new THREE.Group(); g.add(me); const e = ENCAIXE[nome]; if (e) { g.position.fromArray(e.p); g.quaternion.fromArray(e.q); }
-  PZ.attach(S, lado === 'L' ? 'Bip01_Prop2' : 'Bip01_Prop1', g); g.visible = false; g.userData.maoItem = nome; g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+  PZ.attach(S, lado === 'L' ? 'Bip01_Prop2' : 'Bip01_Prop1', g); g.visible = false; g.userData.maoItem = nome; g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; if (S.g.userData.semSombraSol) Object.defineProperty(m, 'castShadow', { get: () => false, set: () => {}, configurable: true }); } });
   // tam = maior lado no mundo: o osso está na escala 1,5 do jogo → t × 1,5 / 1,94 = t × TAM_K (portão ITEM FORA DO TAMANHO compara com ele)
   return MAO[k] = { g, me, nome, base: g.position.clone(), baseQ: g.quaternion.clone(), tam: t ? +(t * TAM_K).toFixed(3) : t }; };
 export const malhaDaMao = (lado = 'R') => { const T = ctxT(), it = T.maos[lado]; return it ? MAO[it.item + '|' + lado]?.me : null; };
@@ -1429,7 +1429,7 @@ export const PLANO = (() => { const f = H_MIN / ESC + .03; return { fechado: +f.
 // ---------- o runner ----------
 // roda a tomada k no quadro local l sem desenhar nem avisar (medir = true: raiz parada, só mede os pés; false: com a tabela, para achar a âncora)
 function rodaMedida(k, l, c, medir) { const len = LEN(k), f2 = window.__relogio(k, l), e0 = ENSAIO, m0 = MEDIR, g0 = gotas(); ENSAIO = true; MEDIR = medir;
-  try { Q = novoQuadro(k, l, f2, len); esconde(); RO.antes?.(f2, k); SHOTS[k](l, f2, len, { ...c, cam: (tx, tz, h, ty = 1.5) => { setCam(tx, tz, h * ESC, ty, { f: f2 }); limiteZoom(); } }); } finally { ENSAIO = e0; MEDIR = m0; gotas(g0); } }
+  try { Q = novoQuadro(k, l, f2, len); esconde(); RO.antes?.(f2, k); SHOTS[k](l, f2, len, { ...c, cam: (tx, tz, h, ty = 1.5) => { setCam(tx, tz, h * ESC, ty, { f: f2, still: RO.semBalanco }); limiteZoom(); } }); } finally { ENSAIO = e0; MEDIR = m0; gotas(g0); } }
 const LEN = k => { const C = window.__CUTS, E = Math.round(window.__DUR * 30); return (k + 1 < C.length ? C[k + 1] : E) - C[k]; };
 let SHOTS = null, RO = {};
 // mede os pés da tomada k quadro a quadro (raiz parada) e monta o deslocamento do pé de apoio; a anterior primeiro se a entrada é mistura
@@ -1496,7 +1496,7 @@ export function rodar(shots, o = {}) { SHOTS = shots; RO = o; pisoSemCostura();
     // quemFicha: os objetos da ficha (decupagem `objetos`) perto dele entram no enquadramento sozinhos (portões ITEM CITADO SEM IMAGEM e ALVO CORTADO)
     const g0 = gotas(), roda = (l2) => { gotas(g0); const f2 = f - lf + l2; Q = novoQuadro(k, l2, f2, len); window.__tomada = null; esconde(); o.antes?.(f2, k); aplicaFica();
       // escala do jogo: a vista encolhe ESC (aproxima 1/ESC): o personagem do jogo fica do tamanho de antes na tela e o mundo de desenho 29% maior
-      const c2 = { ...c, cam: (tx, tz, h, ty = 1.5) => { setCam(tx, tz, h * ESC, ty, { f: f2 }); limiteZoom(); } }; fn(l2, f2, len, c2); if (POTE_EM_PE) potesEmPe(); if (FLUIDO()) largados(k); mundoVivo(f2); quemFicha(k); };
+      const c2 = { ...c, cam: (tx, tz, h, ty = 1.5) => { setCam(tx, tz, h * ESC, ty, { f: f2, still: RO.semBalanco }); limiteZoom(); } }; fn(l2, f2, len, c2); if (POTE_EM_PE) potesEmPe(); if (FLUIDO()) largados(k); mundoVivo(f2); quemFicha(k); };
     if (FLUIDO()) lidas(k, c);
     if (!PES[k + ':' + len]) pes(k, c);
     if (ACAB[k + ':' + len] === undefined) acab(k, c);

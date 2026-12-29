@@ -441,16 +441,17 @@ export function casaDentro(x0, z0, o = {}) {
   // revisão 04/12, 2ª (Jose: "trocar por mesa grande e ajustar cadeiras"): mesa de jantar de 2 ladrilhos do jogo (_0 + _1, de madeira, ao longo
   // de x) em i 7..8, j 4, com 6 cadeiras viradas para ela: 2 ao norte (frente S), 2 ao sul (frente N) e 1 em cada cabeceira (O: frente E; L: frente W)
   // as 2 metades como placa (desenho inteiro, sem a caixa recortar o tampo; no jogo as metades se encostam na âncora do ladrilho)
-  C.junto([['furniture_tables_high_01_0', 0, 0], ['furniture_tables_high_01_1', 1, 0]], 7, 4);   // 10/12: as 2 metades num desenho só (sem rachadura)
+  const jantar = o.jantar ?? true;   // EP72: jantar:false = o episódio põe a própria mesa (3D, com objeto em cima)
+  if (jantar) C.junto([['furniture_tables_high_01_0', 0, 0], ['furniture_tables_high_01_1', 1, 0]], 7, 4);   // 10/12: as 2 metades num desenho só (sem rachadura)
   // 10/12 (Jose: "adicione baralho e cigarros" na mesa)
-  comLotes(['Junk'], () => { const em = (me, x, z, ry) => solto(C, me, x, .85, z, { ry, frente: [7.5, 4] });
+  if (jantar) comLotes(['Junk'], () => { const em = (me, x, z, ry) => solto(C, me, x, .85, z, { ry, frente: [7.5, 4] });
     em(itemJogo('carddeck'), 7.25, 3.95, .4); em(PZ.propMesh('cigpack', 'cigarettepack'), 7.75, 4.1, .9); em(itemJogo('cigarette2'), 7.9, 3.9, 2.1); });
   // revisão 05/12 (Jose: "3 cadeiras com direção errada"): conferindo os desenhos, a _58 olha para O e a _59 para N (a ordem é a mesma da _8.._11: L, S, O, N) —
   // as 2 do sul (_58) e a da cabeceira leste (_59) estavam viradas para o lado errado. Sul = _59 (frente N); leste = _58 (frente O)
-  [7, 8].forEach(i => { C.obj('furniture_seating_indoor_01_57', i, 3); C.obj('furniture_seating_indoor_01_59', i, 5); });
-  C.obj('furniture_seating_indoor_01_56', 6, 4); C.obj('furniture_seating_indoor_01_58', 9, 4);
+  if (jantar) { [7, 8].forEach(i => { C.obj('furniture_seating_indoor_01_57', i, 3); C.obj('furniture_seating_indoor_01_59', i, 5); });
+    C.obj('furniture_seating_indoor_01_56', 6, 4); C.obj('furniture_seating_indoor_01_58', 9, 4); }
   // sala: estante e cômoda na parede N (frente S), TV na parede N, duas poltronas na parede W (frente E), abajur, planta, tapete
-  const estante = C.obj('furniture_shelving_01_40', 0, 0, { inteiro: false, m3d: false });   // m3d: false = textura própria (estante cheia)
+  const estante = C.obj('furniture_shelving_01_40', 0, 0, { inteiro: false, m3d: o.estante3d ?? false });   // m3d: false = textura própria (estante cheia)
   // o.estanteCheia (EP25 v8): sprite da estante do jogo com as lombadas pintadas nas prateleiras (assets/estante_cheia.png)
   if (o.estanteCheia ?? true) { const t = new THREE.Texture(); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter;
     window.__TILES.push(new Promise(res => { const im = new Image(); im.onload = () => { t.image = im; t.needsUpdate = true; res(); }; im.onerror = () => res(); im.src = './assets/estante_cheia.png'; })); estante.material.map = t; }
@@ -458,7 +459,7 @@ export function casaDentro(x0, z0, o = {}) {
   // 11/12 (Bruno: "remova o vaso de planta do móvel, troque por outra coisa do catálogo, 3D"): em cima da cômoda, malhas do jogo
   // (catálogo aprovado): porta-joias e despertador. Antes: vaso de planta (sprite vegetation_indoor_01_0)
   // posições medidas sobre o tampo (a cômoda tem frente para +z): sem 'frente' (empurrava para fora do móvel); mostrador virado à câmera
-  if (!o.janelaLivre && !livreN(1)) comLotes(['Household', 'Container'], () => { const em = (me, x, z, ry) => solto(C, me, x, comoda.userData.h, z, { ry });
+  if ((o.enfeites ?? true) && !o.janelaLivre && !livreN(1)) comLotes(['Household', 'Container'], () => { const em = (me, x, z, ry) => solto(C, me, x, comoda.userData.h, z, { ry });
     em(itemJogo('alarmclock', .9), 1.15, .1, Math.PI * 1.25); em(itemJogo('jewellerybox_fancy', 2.08), 1.4, .06, Math.PI * 1.25); });   // escala real: despertador ~15 cm, porta-joias ~20 cm
   // TV em cima de uma mesinha (no chão ela parecia caída)
   // o.rackTV = TV no rack do jogo (EP22, 25/11): a TV já é desenhada na altura de apoio; só sobe 7 px do desenho para assentar no meio do tampo
@@ -478,10 +479,10 @@ export function casaDentro(x0, z0, o = {}) {
     // revisão 04/12, 2ª (Jose: "faixa de madeira no topo da parede"): a sanca do rodapé continua por cima do vão da porta (só a parte de cima do desenho)
     C.parede('W', 'walls_interior_detailing_01_32', 0, porta, { off: .012, de: SANCA });
     // quadros e relógio na parede (desenho da mesma borda — regra 4.4)
-    if (!o.janelasN) C.parede('N', 'walls_decoration_01_41', tvI === 4 ? 5.3 : 4, 0, { off: .015 }); if (!o.janelasN) C.parede('N', 'walls_decoration_01_105', 1, 0, { off: .015 });
-    C.parede('W', 'walls_decoration_01_52', 0, 4.5, { off: .015 });
+    if (o.quadros ?? true) { if (!o.janelasN) C.parede('N', 'walls_decoration_01_41', tvI === 4 ? 5.3 : 4, 0, { off: .015 }); if (!o.janelasN) C.parede('N', 'walls_decoration_01_105', 1, 0, { off: .015 });
+    C.parede('W', 'walls_decoration_01_52', 0, 4.5, { off: .015 }); }   // EP72: quadros:false (peças de parede fora da caixa do jogo nos portões)
     // canto de leitura: poltrona de couro encostada na parede W (frente E) com abajur de pé aceso ao lado
-    poltrona = C.assento('furniture_seating_indoor_02_45', 0, 2, { encosto: 'W', hs: .486, w: 1, d: 1 });   // 04/12, 2ª: caixa do ladrilho inteiro (a de .9 cortava o braço da poltrona)   // assento na altura do jogo (Bob_SatChair: nádega a 0,486 — regra 4.7)
+    poltrona = C.assento('furniture_seating_indoor_02_45', 0, 2, { encosto: 'W', hs: .486, w: 1, d: 1 }); if (o.poltronas === false) poltrona.visible = false;   // 04/12, 2ª: caixa do ladrilho inteiro (a de .9 cortava o braço da poltrona)   // assento na altura do jogo (Bob_SatChair: nádega a 0,486 — regra 4.7)
     // 25/11: placa (antes a caixa de .35 cortava a base e a cúpula — EP23/EP24). o.abajurAceso (EP24 v7, padrão EP22): peça sólida + camada de luz por cima
     // revisão 04/12 (Jose: "abajur cortado na quina"): mais à frente da quina (fz .2 -> .55), a cúpula não entra mais nas paredes N/W
     // revisão 05/12 (Jose: "ajuste a iluminação do abajur"): padrão = aceso como no jogo (peça sólida + camada de luz suave); só { abajurAceso: false } volta à placa sólida única
@@ -502,7 +503,7 @@ export function casaDentro(x0, z0, o = {}) {
       // 11/12 (Bruno: "rádio muito grande no chão, em pé no móvel do lado"): rádio do jogo (model Radio, RadioBlack, 30 cm) em pé no rack, ao lado da TV
       if (C.rack) solto(C, PZ.propMesh('radio_black', 'radio_black'), tvI - .3, C.rack.userData.h, .25, { ry: Math.PI / 4, frente: [tvI, 0] });
       else if (o.tv ?? true) em(itemJogo('radioblack_ground'), 3.05, .6, .5); });
-    C.assento('furniture_seating_indoor_02_45', 0, 4, { encosto: 'W', hs: .486, w: 1, d: 1 });
+    { const p2 = C.assento('furniture_seating_indoor_02_45', 0, 4, { encosto: 'W', hs: .486, w: 1, d: 1 }); if (o.poltronas === false) p2.visible = false; }
     // porta e arredor (Jose: "melhore a porta e seu arredor"): capacho na frente da porta, caminho de pedra até o quintal, arbustos e luz de fora
     // revisão 05/12 (Jose: "poste adicionado errado", "piso adicionado errado"): saíram o poste de rua e o caminho de pedra de fora da porta
     C.chao('floors_rugs_01_60', 0, porta, 0, porta, { y: .03 });
@@ -1651,6 +1652,9 @@ export function semAtravessar(raiz, rx, o = {}) { raiz.updateMatrixWorld(true); 
       if (pts.some(q => MV.some(b => !b.containsPoint(q) && R.origin.copy(q) && R.intersectsBox(b)))) { g.visible = false; mexeu.push(u + ' (atrás do móvel)'); } } }
   if (mexeu.length) console.warn('CERCA: fora da cerca', mexeu.join(', ')); return mexeu; }
 // sombras(g): o que é modelo com luz faz e recebe sombra; a mancha redonda falsa do pz.js sai
+// interior: quem está dentro de casa não faz sombra de sol (portão SOMBRA DE SOL FORA DA CONDIÇÃO; EP72)
+// travado: engine.js liga castShadow em toda a cena ao montar e a atribuição simples se perdia
+export const semSombraSol = g => (g.userData.semSombraSol = true, g).traverse(m => { if (m.isMesh) Object.defineProperty(m, 'castShadow', { get: () => false, set: () => {}, configurable: true }); });
 export const sombras = g => g.traverse(m => { if (m.isMesh && m.geometry?.type === 'CircleGeometry' && m.material?.color?.getHex() === 0) { m.visible = false; return; }
   if (m.isMesh && !m.material?.isMeshBasicMaterial && !m.isPoints) { m.castShadow = true; m.receiveShadow = true; } });
 // luzDoDia(): o relógio do jogo move tudo junto. .hora(h) = cor do sol, céu e chão, altura e direção do sol (nasce em +x, passa por +z, se põe em −x);

@@ -119,7 +119,7 @@ Título do YouTube: `Bolsa dentro da mochila no Project Zomboid: não faça (B42
 - Paredes: janela com cortina e armários da cozinha.
 - Fora: grama, cerca e árvores pela janela; um zumbi passa na janela na T2 e na T11.
 - Vivo: zumbi do lado de fora e luz da manhã.
-- Surpresa: urso de pelúcia sentado numa cadeira (`objeto.toybear`, T1); a fala não cita.
+- Surpresa: nenhum: o repo não tem a malha do urso de pelúcia; a surpresa é a bolsa dentro da mochila.
 - Não entra: o preparo do quarto (`preparado: false`, para não repetir as bolsas), as 2 cadeiras do lado sul da mesa, baralho e cigarros do tampo, abajur aceso e tábuas nas janelas.
 
 ## Decupagem
@@ -176,7 +176,7 @@ Título do YouTube: `Bolsa dentro da mochila no Project Zomboid: não faça (B42
 | mão | vazias; abre a Bolsa de Viagem que está na mesa; mochila já nas costas | o item da ação na mão |
 | animação | `Loot` (abre a bolsa achada) | 0–2 s: de lado, a mochila à mostra nas costas; 2–4 s: para diante da bolsa na mesa; 4–6,4 s: abre a boca dela |
 | animais | nenhum: interior, sem bicho | o assunto são as bolsas |
-| objetos | `objeto.bag_alice` (nas costas); `objeto.bag_duffel` (tampo da mesa da cozinha, fechada, à direita); `objeto.canclosedcorn` (tampo da mesa da cozinha, latas fechadas); `objeto.toybear` (cadeira ao lado, sentado) | o que a fala cita fica à vista |
+| objetos | `objeto.bag_alice` (nas costas); `objeto.bag_duffel` (tampo da mesa da cozinha, fechada, à direita); `objeto.canclosedcorn` (tampo da mesa da cozinha, latas fechadas) | o que a fala cita fica à vista |
 | chão | piso de cozinha e tapete da sala | casaDentro |
 | câmera | medio: corpo inteiro, de lado quando veste | plano diferente da fala anterior |
 | transição | corte: volta ao momento em que achou a bolsa, com a mochila já nas costas | volta ao momento em que achou a bolsa, com a mochila já nas costas |
@@ -186,7 +186,7 @@ Título do YouTube: `Bolsa dentro da mochila no Project Zomboid: não faça (B42
 | fato | nenhum: situação, sem dado novo | situação, sem dado novo |
 
 ```tomada
-{"fala": "Você já usa uma Mochila Militar nas costas e achou uma Bolsa de Viagem.", "lugar": "cenario.casaDentro:mesa da cozinha (7,5; 4)", "hora": [10.06, 10.1], "acoes": [{"acao": "Loot", "alvo": "objeto.bag_duffel@7.9,4", "de": 0}], "maos_inicio": {"R": null, "L": null}, "quem": ["S", "objeto.bag_alice", "objeto.bag_duffel"], "bicho_acao": null, "costas": false, "camera": {"tipo": "medio", "excecao": null}, "modais": [{"palavra": "Mochila Militar", "numeros": [], "nivel": "B", "texto": "MOCHILA MILITAR: COSTAS"}, {"palavra": "Bolsa de Viagem", "numeros": [], "nivel": "C", "texto": "BOLSA DE VIAGEM: ACHADA"}], "notas": {"titulo": "MOCHILA MILITAR", "palavra": "Mochila", "itens": [{"icone": "Item_AliceBag", "rotulo": "VAZIA PESA", "valor": "2", "fato": "moc-tabela"}, {"icone": "", "rotulo": "NA CORRIDA", "valor": "×0,94", "fato": "moc-tabela"}]}, "objetos": [{"id": "objeto.bag_alice", "onde": "nas costas"}, {"id": "objeto.bag_duffel", "onde": "tampo da mesa da cozinha, fechada, à direita"}, {"id": "objeto.canclosedcorn", "onde": "tampo da mesa da cozinha, latas fechadas"}, {"id": "objeto.toybear", "onde": "cadeira ao lado, sentado"}], "fontes": [{"id": "luminaria", "acesa": false, "apagada": "dia, sol pela janela"}], "sons": [{"id": "itens_e_comida_pz_openbag_wav", "causa": "a bolsa sendo aberta"}], "entra_de": "corte", "transicao": {"tipo": "corte", "motivo": "volta ao momento em que achou a bolsa, com a mochila já nas costas"}, "fato": {"ids": []}, "derivados": [], "exemplo": {"tipo": "mostra", "partes": [{"palavra": "Mochila Militar", "onde": "cena", "ve": "a mochila nas costas", "id": "objeto.bag_alice"}, {"palavra": "Bolsa de Viagem", "onde": "animacao", "ve": "ele abre a bolsa na mesa"}]}, "termos": []}
+{"fala": "Você já usa uma Mochila Militar nas costas e achou uma Bolsa de Viagem.", "lugar": "cenario.casaDentro:mesa da cozinha (7,5; 4)", "hora": [10.06, 10.1], "acoes": [{"acao": "Loot", "alvo": "objeto.bag_duffel@7.9,4", "de": 0}], "maos_inicio": {"R": null, "L": null}, "quem": ["S", "objeto.bag_alice", "objeto.bag_duffel"], "bicho_acao": null, "costas": false, "camera": {"tipo": "medio", "excecao": null}, "modais": [{"palavra": "Mochila Militar", "numeros": [], "nivel": "B", "texto": "MOCHILA MILITAR: COSTAS"}, {"palavra": "Bolsa de Viagem", "numeros": [], "nivel": "C", "texto": "BOLSA DE VIAGEM: ACHADA"}], "notas": {"titulo": "MOCHILA MILITAR", "palavra": "Mochila", "itens": [{"icone": "Item_AliceBag", "rotulo": "VAZIA PESA", "valor": "2", "fato": "moc-tabela"}, {"icone": "", "rotulo": "NA CORRIDA", "valor": "×0,94", "fato": "moc-tabela"}]}, "objetos": [{"id": "objeto.bag_alice", "onde": "nas costas"}, {"id": "objeto.bag_duffel", "onde": "tampo da mesa da cozinha, fechada, à direita"}, {"id": "objeto.canclosedcorn", "onde": "tampo da mesa da cozinha, latas fechadas"}], "fontes": [{"id": "luminaria", "acesa": false, "apagada": "dia, sol pela janela"}], "sons": [{"id": "itens_e_comida_pz_openbag_wav", "causa": "a bolsa sendo aberta"}], "entra_de": "corte", "transicao": {"tipo": "corte", "motivo": "volta ao momento em que achou a bolsa, com a mochila já nas costas"}, "fato": {"ids": []}, "derivados": [], "exemplo": {"tipo": "mostra", "partes": [{"palavra": "Mochila Militar", "onde": "cena", "ve": "a mochila nas costas", "id": "objeto.bag_alice"}, {"palavra": "Bolsa de Viagem", "onde": "animacao", "ve": "ele abre a bolsa na mesa"}]}, "termos": []}
 ```
 
 ### T2 · fácil · o limite de vinte e oito
@@ -251,7 +251,7 @@ Título do YouTube: `Bolsa dentro da mochila no Project Zomboid: não faça (B42
 | fato | moc-exemplo-dentro | Bolsa de Viagem (peso 1) com 18 de itens |
 
 ```tomada
-{"fala": "A Bolsa de Viagem está cheia, dezoito em itens. Sozinha, pesa um.", "lugar": "cenario.casaDentro:mesa da cozinha (7,5; 4)", "hora": [10.18, 10.22], "acoes": [{"acao": "TransferItemOnSelf", "alvo": "objeto.bag_duffel@7.9,4", "de": 0}], "maos_inicio": {"R": null, "L": null}, "quem": ["S", "objeto.bag_duffel"], "bicho_acao": null, "costas": false, "camera": {"tipo": "alto", "excecao": null}, "modais": [{"palavra": "Bolsa de Viagem", "numeros": [], "nivel": "C", "texto": "BOLSA DE VIAGEM"}, {"palavra": "dezoito", "numeros": ["18"], "nivel": "B", "texto": "ITENS DENTRO: 18"}, {"palavra": "um", "numeros": ["1"], "nivel": "C", "texto": "BOLSA VAZIA: PESA 1"}], "notas": {"titulo": "BOLSA DE VIAGEM", "palavra": "cheia", "itens": [{"icone": "Item_Duffelbag", "rotulo": "ALIVIA", "valor": "65%", "fato": "moc-tabela"}, {"icone": "", "rotulo": "NA CORRIDA", "valor": "×0,95", "fato": "moc-tabela"}]}, "objetos": [{"id": "objeto.bag_duffel", "onde": "tampo da mesa da cozinha, aberta, cheia até a boca"}, {"id": "objeto.canclosedcorn", "onde": "tampo da mesa da cozinha, latas fechadas até a boca da bolsa"}, {"id": "objeto.waterbottlefull", "onde": "tampo da mesa da cozinha, garrafa*"}, {"id": "objeto.bag_alice", "onde": "nas costas"}], "fontes": [{"id": "luminaria", "acesa": false, "apagada": "dia, sol pela janela"}], "sons": [{"id": "itens_e_comida_pz_openbag_wav", "causa": "a bolsa sendo aberta"}], "entra_de": "corte", "transicao": {"tipo": "corte", "motivo": "parou ao lado da bolsa: fecha nela"}, "fato": {"ids": ["moc-exemplo-dentro"]}, "derivados": [], "exemplo": {"tipo": "mostra", "partes": [{"palavra": "Bolsa de Viagem", "onde": "cena", "ve": "a bolsa cheia até a boca", "id": "objeto.bag_duffel"}, {"palavra": "dezoito", "onde": "animacao", "ve": "ele levanta uma lata de dentro"}]}, "termos": []}
+{"fala": "A Bolsa de Viagem está cheia, dezoito em itens. Sozinha, pesa um.", "lugar": "cenario.casaDentro:mesa da cozinha (7,5; 4)", "hora": [10.18, 10.22], "acoes": [{"acao": "TransferItemOnSelf", "alvo": "objeto.bag_duffel@7.9,4", "de": 0}], "maos_inicio": {"R": null, "L": null}, "quem": ["S", "objeto.bag_duffel"], "bicho_acao": null, "costas": false, "camera": {"tipo": "alto", "excecao": null}, "modais": [{"palavra": "Bolsa de Viagem", "numeros": [], "nivel": "C", "texto": "BOLSA DE VIAGEM"}, {"palavra": "dezoito", "numeros": ["18"], "nivel": "B", "texto": "ITENS DENTRO: 18"}, {"palavra": "um", "numeros": ["1"], "nivel": "C", "texto": "BOLSA VAZIA: PESA 1"}], "notas": {"titulo": "BOLSA DE VIAGEM", "palavra": "cheia", "itens": [{"icone": "Item_Duffelbag", "rotulo": "ALIVIA", "valor": "65%", "fato": "moc-tabela"}, {"icone": "", "rotulo": "NA CORRIDA", "valor": "×0,95", "fato": "moc-tabela"}]}, "objetos": [{"id": "objeto.bag_duffel", "onde": "tampo da mesa da cozinha, aberta, cheia até a boca"}, {"id": "objeto.canclosedcorn", "onde": "tampo da mesa da cozinha, latas fechadas até a boca da bolsa"}, {"id": "objeto.waterbottlefull", "onde": "tampo da mesa da cozinha, garrafa*"}, {"id": "objeto.bag_alice", "onde": "nas costas"}], "fontes": [{"id": "luminaria", "acesa": false, "apagada": "dia, sol pela janela"}], "sons": [{"id": "itens_e_comida_pz_openbag_wav", "causa": "a bolsa sendo aberta"}], "entra_de": "mistura", "transicao": {"tipo": "mistura", "motivo": "parou ao lado da bolsa: fecha nela"}, "fato": {"ids": ["moc-exemplo-dentro"]}, "derivados": [], "exemplo": {"tipo": "mostra", "partes": [{"palavra": "Bolsa de Viagem", "onde": "cena", "ve": "a bolsa cheia até a boca", "id": "objeto.bag_duffel"}, {"palavra": "dezoito", "onde": "animacao", "ve": "ele levanta uma lata de dentro"}]}, "termos": []}
 ```
 
 ### T4 · médio · na mão, ela alivia
@@ -388,7 +388,7 @@ Título do YouTube: `Bolsa dentro da mochila no Project Zomboid: não faça (B42
 | luz | 10 h 25 → 10 h 28; interior; verão; sol pela janela sobre a mesa; abajur apagado | casa de dia (pauta) |
 | roupa | camiseta cinza, calça jeans e tênis; sem casaco e sem chapéu; a única mochila em cena é a Mochila Militar, quando ele a veste | por cenário (P20): igual no vídeo inteiro |
 | mão | vazias | o item da ação na mão |
-| animação | `animacao.s_thumbsup` | 0–1,5 s: levanta o rosto da mochila para a câmera; 1,5–3,5 s: polegar para cima; 3,5–5 s: abaixa a mão e volta a olhar a mochila |
+| animação | `animacao.s_emotewavehi` | 0–1,5 s: levanta o rosto da mochila para a câmera; 1,5–3,5 s: acena; 3,5–5 s: abaixa a mão e volta a olhar a mochila |
 | animais | nenhum: interior, sem bicho | o assunto são as bolsas |
 | objetos | `objeto.bag_alice` (tampo da mesa da cozinha, estufada); `objeto.canclosedcorn` (tampo da mesa da cozinha, latas fechadas) | o que a fala cita fica à vista |
 | chão | piso de cozinha e tapete da sala | casaDentro |
@@ -403,7 +403,7 @@ Título do YouTube: `Bolsa dentro da mochila no Project Zomboid: não faça (B42
 {"fala": "Segue o Manual: no próximo, o ícone que corta a força do golpe.",
  "lugar": "cenario.casaDentro:mesa da cozinha (7,5; 4)",
  "hora": [10.42, 10.46],
- "acoes": [{"acao": "animacao.s_thumbsup", "alvo": "camera", "palavra": "Segue"}],
+ "acoes": [{"acao": "animacao.s_emotewavehi", "alvo": "camera", "palavra": "Segue"}],
  "maos_inicio": {"R": null, "L": null},
  "quem": ["S", "objeto.bag_alice"],
  "bicho_acao": null,
@@ -418,7 +418,7 @@ Título do YouTube: `Bolsa dentro da mochila no Project Zomboid: não faça (B42
  "transicao": {"tipo": "mistura", "motivo": "levanta da mesa"},
  "fato": {"ids": []},
  "derivados": [],
- "exemplo": {"tipo": "mostra", "partes": [{"palavra": "Manual", "onde": "animacao", "ve": "polegar para cima"}]},
+ "exemplo": {"tipo": "mostra", "partes": [{"palavra": "Manual", "onde": "animacao", "ve": "acena"}]},
  "termos": []}
 ```
 
@@ -461,7 +461,7 @@ Título do YouTube: `Bolsa dentro da mochila no Project Zomboid: não faça (B42
 | transição | corte: foi até a luz da janela | foi até a luz da janela |
 | duração | 3,6 s (8 palavras ÷ 2,5, com a pausa) | estimada; a voz real manda |
 | som | `jogo:FootstepsWood`* passo no piso de madeira | som com causa na cena |
-| modal | B · `Q.bloco` (cel): "OCUPADO: 0 DE 28" em "vinte e oito" · "LIVRES ✓" em "livres", verde; 0 é derivado (mochila vazia) | entra na palavra |
+| modal | B · `Q.bloco` (cel): "28 DE PESO DE VOLTA" em "vinte e oito" · "LIVRES ✓" em "livres", verde; 0 é derivado (mochila vazia) | entra na palavra |
 | fato | moc-tabela | com a bolsa fora, a capacidade da Militar fica inteira |
 
 ```tomada
@@ -474,7 +474,7 @@ Título do YouTube: `Bolsa dentro da mochila no Project Zomboid: não faça (B42
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "perto", "excecao": null},
- "modais": [{"palavra": "vinte e oito", "numeros": ["28"], "nivel": "B", "texto": "OCUPADO: 0 DE 28"}, {"palavra": "livres", "numeros": [], "nivel": "C", "texto": "LIVRES ✓"}],
+ "modais": [{"palavra": "vinte e oito", "numeros": ["28"], "nivel": "B", "texto": "28 DE PESO DE VOLTA"}, {"palavra": "livres", "numeros": [], "nivel": "C", "texto": "LIVRES ✓"}],
  "notas": {"titulo": "AS DUAS JUNTAS", "palavra": "mochila", "itens": [{"icone": "Item_Duffelbag", "rotulo": "ESPAÇO TOTAL", "valor": "46", "fato": "moc-exemplo-dentro"}, {"icone": "Item_AliceBag", "rotulo": "UMA NA OUTRA", "valor": "SÓ 28", "fato": "moc-dentro"}]},
  "objetos": [{"id": "objeto.bag_alice", "onde": "nas costas, vazia"}, {"id": "objeto.bag_duffel", "onde": "mão direita"}],
  "fontes": [{"id": "luminaria", "acesa": false, "apagada": "dia, sol pela janela"}],
@@ -483,7 +483,7 @@ Título do YouTube: `Bolsa dentro da mochila no Project Zomboid: não faça (B42
  "transicao": {"tipo": "corte", "motivo": "foi até a luz da janela"},
  "fato": {"ids": ["moc-tabela"]},
  "derivados": [{"numero": "0", "motivo": "mochila vazia: moc-exemplo-dentro"}],
- "exemplo": {"tipo": "mostra", "partes": [{"palavra": "vinte e oito", "onde": "modal", "ve": "OCUPADO: 0 DE 28"}, {"palavra": "livres", "onde": "cena", "ve": "a mochila vazia nas costas", "id": "objeto.bag_alice"}]},
+ "exemplo": {"tipo": "mostra", "partes": [{"palavra": "vinte e oito", "onde": "modal", "ve": "28 DE PESO DE VOLTA"}, {"palavra": "livres", "onde": "cena", "ve": "a mochila vazia nas costas", "id": "objeto.bag_alice"}]},
  "termos": []}
 ```
 
@@ -579,7 +579,7 @@ Título do YouTube: `Bolsa dentro da mochila no Project Zomboid: não faça (B42
 | luz | 10 h 43 → 10 h 46; interior; verão; sol pela janela sobre a mesa; abajur apagado | casa de dia (pauta) |
 | roupa | camiseta cinza, calça jeans e tênis; sem casaco e sem chapéu; a única mochila em cena é a Mochila Militar, quando ele a veste | por cenário (P20): igual no vídeo inteiro |
 | mão | Bolsa de Viagem na direita | o item da ação na mão |
-| animação | `animacao.s_thumbsup` (mão esquerda) | 0–1,5 s: parado junto da porta; 1,5–3 s: ergue um pouco a bolsa; 3–4,4 s: polegar com a mão esquerda |
+| animação | `animacao.s_emotewavehi` | 0–1,5 s: parado junto da porta; 1,5–3 s: ergue um pouco a bolsa; 3–4,4 s: acena |
 | animais | nenhum: interior, sem bicho | o assunto são as bolsas |
 | objetos | `objeto.bag_duffel` (mão direita, erguida na altura da cintura); `objeto.bag_alice` (nas costas) | o que a fala cita fica à vista |
 | chão | piso de cozinha e tapete da sala | casaDentro |
@@ -594,7 +594,7 @@ Título do YouTube: `Bolsa dentro da mochila no Project Zomboid: não faça (B42
 {"fala": "Resumindo: deixe a bolsa cheia fora da mochila, na mão.",
  "lugar": "cenario.casaDentro:porta (1; 6)",
  "hora": [10.72, 10.76],
- "acoes": [{"acao": "animacao.s_thumbsup", "alvo": "camera", "palavra": "na mão"}],
+ "acoes": [{"acao": "animacao.s_emotewavehi", "alvo": "camera", "palavra": "na mão"}],
  "maos_inicio": {"R": "objeto.bag_duffel", "L": null},
  "quem": ["S", "objeto.bag_duffel", "objeto.bag_alice"],
  "bicho_acao": null,
@@ -656,6 +656,6 @@ Título do YouTube: `Bolsa dentro da mochila no Project Zomboid: não faça (B42
 - Onde achar mochila: camping e armário escolar (`moc-onde`).
 
 ## Pendências (não param o vídeo; Jose/Bruno veem depois)
-- Catálogo sem chave nesta sessão: conferir `objeto.bag_alice`, `objeto.bag_duffel`, `objeto.canclosedcorn`, `objeto.waterbottlefull`, `objeto.toybear`, os clipes e os sons (`*`) antes de montar.
+- Catálogo sem chave nesta sessão: conferir `objeto.bag_alice`, `objeto.bag_duffel`, `objeto.canclosedcorn`, `objeto.waterbottlefull`, os clipes e os sons (`*`) antes de montar.
 - A mochila vestida é exceção do "sem mochila" (`EP.visual` com a Mochila Militar só neste episódio).
 - O convite depende do EP73 entregar o ícone que corta a força do golpe (fato de base: `combate-panico-dano`); o roteiro do EP73 ainda está no formato antigo.
