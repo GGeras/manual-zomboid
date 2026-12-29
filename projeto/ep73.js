@@ -3,7 +3,7 @@
 import { THREE, PZ, S, Z, scene, U, lamps, pose, cam } from './engine.js';
 import { camOn, sombras, umaLuz } from './cenarios.js';
 import { montarSandbox } from './cena.js';
-import { rodar, palavra, prepara, seq as seqKit, encosta, maos, hora, luz, som, cenario, sm, mundoDoJogo, zumbiEm, poe, bichoDoJogo, lampiao, tamanho, TAM_K, ESC, PLANO } from './tomada.js';
+import { rodar, palavra, prepara, seq as seqKit, encosta, maos, hora, luz, som, cenario, sm, mundoDoJogo, zumbiEm, poe, bichoDoJogo, lampiao, tamanho, TAM_K, expr, ESC, PLANO } from './tomada.js';
 import { firme, contatos, cabeca } from './firme.js';
 import { zumbiDoTraje } from './extra/zumbis.js';
 const { lerp, clamp } = U;
@@ -22,8 +22,11 @@ delete CENA.camera; delete CENA.clima; CENA.encaixe = true;
 CENA.paredes = [];
 // árvores do lado da câmera tapavam o zumbi e a luta: saem
 CENA.objetos = CENA.objetos.filter(o => !(/^vegetacao\.arvore/.test(o.item) && o.x + o.z > 36));
-CENA.objetos = CENA.objetos.filter(o => !/^(animal|personagem|zumbi)\./.test(o.item) && !['g8', 'g9', 'g16', 'g27', 'g74', 'g81', 'g90'].includes(o.uid));
+CENA.objetos = CENA.objetos.filter(o => !/^(animal|personagem|zumbi)\./.test(o.item) && !['g4', 'g7', 'g8', 'g9', 'g16', 'g27', 'g74', 'g81', 'g90'].includes(o.uid));
 CENA.objetos.forEach(o => { if (o.uid === 'g3') Object.assign(o, { x: 17.2, z: 15.2 }); });   // cadeira fora da frente dele
+// chão da mata (R23): galhos e pedras do jogo em volta da luta e do caminho
+[['objeto.largebranch', 15.3, 20.6, 0], ['objeto.largebranch', 18.2, 23.6, 70], ['objeto.largebranch', 14.4, 18.6, 140], ['objeto.flatstone', 16.0, 23.2, 0], ['objeto.flatstone', 19.4, 23.4, 90], ['objeto.flatstone', 15.0, 21.8, 30], ['objeto.twologsstack', 14.0, 24.2, 20]]
+  .forEach(([item, x, z, g], i) => CENA.objetos.push({ uid: 'amb' + i, item, categoria: 'objeto', x, z, andar: 0, rot: 0, w: 1, d: 1, giro: [0, g, 0] }));
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 }), C = MAPA.C;
 const P = (x, z, y = 0) => new THREE.Vector3(X0 + x + .5, y, Z0 + z + .5);
 C.G.updateMatrixWorld(true);
@@ -32,19 +35,21 @@ const topo = (x, z, max = 1.3) => { RAIO.set(P(x, z, max), new THREE.Vector3(0, 
 
 // ---------- itens (malhas do jogo) ----------
 const IDX = (await import('./assets/pz/itens/_index.js')).default;
-const NOMES = ['baseballbat', 'canopen', 'waterbottle', 'twigsbundle'];
+const NOMES = ['baseballbat', 'canopen', 'waterbottle', 'twigsbundle', 'bookbrown', 'lantern_hurricane'];
 for (const c of new Set(NOMES.map(n => IDX[n]?.cat).filter(Boolean))) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
 const ITENS = {};
 const poeItem = (uid, malha, x, z, o = {}) => { if (!PZ.hasMesh(malha)) { console.warn('EP73 sem malha', malha); return; }
   const m = PZ.itemModel(malha, (PZ.MODELS.mesh[malha] || {}).tex || malha), g = new THREE.Group(); const t = new THREE.Box3().setFromObject(m, true).getSize(new THREE.Vector3()); if (tamanho(malha)) m.scale.multiplyScalar(tamanho(malha) * TAM_K / Math.max(t.x, t.y, t.z)); g.add(m); g.rotation.set(o.rx || 0, (o.giro || 0) * Math.PI / 180, o.rz || 0);
   scene.add(g); g.position.copy(P(x, z)); g.updateMatrixWorld(true); g.position.y += (o.y ?? topo(x, z)) - new THREE.Box3().setFromObject(g, true).min.y;
   g.userData.uid = uid; g.userData.item = malha; umaLuz(g); sombras(g); g.visible = false; ITENS[uid] = g; return g; };
-const MESA_Y = topo(16.1, 14.7);
-poeItem('lata', 'canopen', 16.1, 14.7, { y: MESA_Y }); poeItem('garrafa', 'waterbottle', 15.8, 14.3, { y: MESA_Y });
+const MESA_Y = .82;   // tampo da mesa do abrigo (medido: o lampião apoia em 0,82)
+poeItem('lata', 'canopen', 15.65, 14.5, { y: MESA_Y }); poeItem('garrafa', 'waterbottle', 15.65, 14.1, { y: MESA_Y }); poeItem('livro', 'bookbrown', 16.5, 14.6, { y: MESA_Y });
+// lampiões do jogo no chão: a luz laranja do fogo sozinha deixava o personagem escuro (L9)
+poeItem('lamp1', 'lantern_hurricane', 17.0, 20.3, { y: 0 }); poeItem('lamp2', 'lantern_hurricane', 15.4, 18.0, { y: 0 }); poeItem('lamp3', 'lantern_hurricane', 21.4, 21.3, { y: 0 });
 poeItem('gravetos', 'twigsbundle', 21.4, 22.2, { y: 0 });
-poeItem('tacoMesa', 'baseballbat', 15.3, 14.9, { y: 0, giro: 70 }); poeItem('tacoTronco', 'baseballbat', 20.7, 22.7, { y: 0, giro: 30 });
+poeItem('tacoMesa', 'baseballbat', 15.3, 15.1, { y: 0, giro: 70 }); poeItem('tacoTronco', 'baseballbat', 20.7, 22.7, { y: 0, giro: 30 });
 const mostra = (...l) => { const V = new Set(l.flat()); for (const [k, g] of Object.entries(ITENS)) g.visible = V.has(k); };
-const MESA = ['lata', 'garrafa'];
+const MESA = ['lata', 'garrafa', 'livro', 'lamp1', 'lamp2', 'lamp3'];
 
 // ---------- zumbis e guaxinim ----------
 const ELENCO = [['Fisherman_M', 31], ['Hobbo_F', 12], ['Woodcut_M', 7], ['Ranger_F', 23]];
@@ -64,6 +69,7 @@ const porUid = u => { let a = null; scene.traverse(o => { if (!a && o.userData.u
 const FOGO = porUid('g11'), LAMPIAO = porUid('g6');
 if (FOGO) lampiao(FOGO, { item: 'fogueira', raio: 5, brilho: { x: P(19.6, 20.6).x, y: .35, z: P(19.6, 20.6).z, tam: .8 } });
 if (LAMPIAO) lampiao(LAMPIAO, { id: 'objeto.lantern_hurricane', desde: 19 });
+for (const k of ['lamp1', 'lamp2', 'lamp3']) lampiao(ITENS[k], { id: k, desde: 19 });
 
 // ---------- ajudas ----------
 const { fechado: FE } = PLANO, PERTO = FE * 1.12, MEIO = FE * 1.5, ALTO = FE * 2.2, GANCHO = [4.7 / ESC, 3.9 / ESC];
@@ -82,47 +88,50 @@ const fogo = q => toca('campfire', q, FOGO || 'fogueira', 'fogueira acesa no qua
 const horas = k => hora(...DEC[k].hora);
 
 // pontos de pé
-const F = P(17.8, 21.2), ZF = P(16.8, 22.0);
-const AM = P(15.1, 14.3), TR = P(20.3, 22.4), CAMA = P(13.9, 16.3);
+const F = P(17.8, 21.2), ZF = P(17.55, 22.2);
+const AM = P(14.95, 14.3), TR = P(20.3, 22.4), CAMA = P(13.9, 16.3);
 const RF = ry(F, ZF);
 
 const gancho = (c, lf, a, b, len) => camera(c, meio(F, ZF, .5), lerp(a, b, sm(lf / len)), .47);
+const olha = () => expr({ olha: 'camera', peso: .8 });
 const TOMADAS = [
   // T0 gancho: o taco já descendo, o zumbi balança e não cai; 2º golpe em "golpe"
   (lf, f, len, c) => { const q = Math.max(30, na(0, 'golpe') - 8), h1 = 5;
     zumbiEm(Z05, ZF, ry(ZF, F), [[h1, 'z_hit'], [q + 8, 'z_hitleft']]);
     seq(lf, f, F, RF, [[0, 's_attackbat01_hitb', { q0: 4, vel: .9 }], [22, 's_walkbwdaimbat', { loop: true, vel: .5, mis: 8 }], [q, 's_attackbat02_hit', { vel: 1, mis: 8 }]]);
     maos({ R: 'baseballbat' });
-    toca('batSwing', 1, 'S', 'taco na descida do 1º golpe'); toca('zombiehit1', h1 + 1, Z05.g, 'o taco acerta o zumbi, que fica de pé', -13); toca('batSwing', q + 3, 'S', 'taco na descida do 2º golpe'); fogo(2);
-    gancho(c, lf - (na(0, 'metade') - 20), GANCHO[0], GANCHO[1], 30); },
+    toca('batSwing', 1, 'S', 'taco na descida do 1º golpe'); toca('zombiehit1', h1 + 1, Z05.g, 'o taco acerta o zumbi, que fica de pé', -13); toca('batSwing', q + 3, 'S', 'taco na descida do 2º golpe');
+    gancho(c, lf, GANCHO[0], GANCHO[1], 36); },
   // T1: empurra (o zumbi cai vivo), recua e puxa o ar curvado
   (lf, f, len, c) => { const q = 8, r = na(1, 'moodle'), p = F.clone().lerp(P(18.3, 20.9), sm((lf - r) / 40));
     if (lf < q + 6) zumbiEm(Z05, ZF, ry(ZF, F)); else caido(Z05, ZF, ry(ZF, F), 'z_shovefall', lf - q - 6);
     seq(lf, f, p, RF, [[0, 's_idleaimbat', { loop: true }], [q, 's_shove_bat', { vel: 1, mis: 8 }], [r, 's_walkbwdaimbat', { loop: true, vel: .8, mis: 14 }], [na(1, 'personagem'), 's_idle_heavybreathing_bat', { loop: true, mis: 16 }]]);
     maos({ R: 'baseballbat' });
-    toca('zombieimpact', q + 6, Z05.g, 'empurrão no zumbi', -13); toca('outofbreath', Math.min(len - 20, na(1, 'personagem')), 'S', 'personagem puxa o ar'); fogo(2);
-    camera(c, meio(p, ZF, .35), zoom(lf, len, MEIO * 1.04, MEIO)); },
-  // T2: anda do fogo para o abrigo; um zumbi ao longe
-  (lf, f, len, c) => { const a = P(17.6, 19.4), b = P(16.4, 16.4), t1 = len - 24, p = a.clone().lerp(b, clamp(lf / t1));
+    toca('zombieimpact', q + 6, Z05.g, 'empurrão no zumbi', -13); toca('outofbreath', Math.min(len - 20, na(1, 'personagem')), 'S', 'personagem puxa o ar'); olha();
+    camera(c, meio(p, ZF, .2).add(new THREE.Vector3(1.2, 0, -.6)), zoom(lf, len, ALTO * .9, ALTO * .86)); },
+  // T2: anda do fogo para o abrigo (termina onde a T3 começa); um zumbi ao longe
+  (lf, f, len, c) => { const W = [P(18.3, 20.9), P(16.2, 19.8), P(14.9, 17.2), AM], D = W.slice(1).map((w, i) => w.distanceTo(W[i])), tot = D.reduce((x, y) => x + y), t1 = len - 20;
+    let d = tot * clamp(lf / t1), i = 0; while (i < D.length - 1 && d > D[i]) d -= D[i++];
+    const p = W[i].clone().lerp(W[i + 1], clamp(d / D[i]));
     zumbiEm(PESC, P(11.5 + lf * .006, 21.5), 1.9, [], { fundo: true });
-    seq(lf, f, p, ry(a, b), [[0, 's_walkbat', { loop: true, vel: .8 }], [t1, 's_idle', { loop: true, mis: 18 }]]);
-    maos({ R: 'baseballbat' }); fogo(2);
+    seq(lf, f, p, lf < t1 ? ry(W[i], W[i + 1]) : lerp(ry(W[2], AM), Math.PI / 2, sm((lf - t1) / 16)), [[0, 's_walkbat', { loop: true, vel: .9 }], [t1, 's_idle', { loop: true, mis: 18 }]]);
+    maos({ R: 'baseballbat' }); if (lf > na(2, 'ícone') - 20) olha();
     camera(c, p, zoom(lf, len, MEIO * 1.1, MEIO)); },
   // T3: na mesa: encosta o taco, pega a lata, come, bebe e pega o taco
   (lf, f, len, c) => { const a = na(3, 'primeiro'), q1 = Math.max(26, a), q2 = q1 + 34, q3 = Math.max(q2 + 30, na(3, 'Sede Leve')), q4 = Math.max(q3 + 60, na(3, 'beba') + 30), q5 = Math.min(len - 18, Math.max(q4 + 36, na(3, 'logo')));
     mostra(lf >= q1 && lf < q5 ? ['tacoMesa'] : [], lf >= q2 && lf < q4 ? [] : ['lata'], lf >= q4 && lf < q5 - 8 ? [] : ['garrafa']);
-    seq(lf, f, AM, Math.PI / 2, [[0, 's_idle', { loop: true }], pega('Loot:low', q1, P(15.6, 14.9, .5), 'R'), pega('Loot', q2, P(16.1, 14.7, MESA_Y + .08), 'R', { q0: 40 }),
-      [q2 + 8, 'Eat:can', {}], [q3 + 20, 'Drink', {}], pega('Loot:low', q5, P(15.5, 14.8, .5), 'R'), [q5 + 16, 's_idle', { loop: true, mis: 14 }]]);
+    seq(lf, f, AM, Math.PI / 2, [[0, 's_idle', { loop: true }], pega('Loot:low', q1, P(15.4, 15.05, .2), 'R'), pega('Loot', q2, P(15.65, 14.5, MESA_Y + .08), 'R', { q0: 40 }),
+      [q2 + 8, 'Eat:can', {}], [q3 + 20, 'Drink', {}], pega('Loot:low', q5, P(15.4, 15.05, .2), 'R'), [q5 + 16, 's_idle', { loop: true, mis: 14 }]]);
     maos({ R: 'baseballbat' }, [{ q: q1, mao: 'R', larga: 'baseballbat' }, { q: q2, mao: 'R', pega: 'canopen' }, { q: q4, mao: 'R', larga: 'canopen' }, { q: q4 + 1, mao: 'R', pega: 'waterbottle' }, { q: q5 - 8, mao: 'R', larga: 'waterbottle' }, { q: q5, mao: 'R', pega: 'baseballbat' }]);
-    toca('eating', q2 + 20, 'S', 'come da lata'); toca('drinking', q3 + 34, 'S', 'bebe da garrafa'); toca('zombierand3', 40, 'mata', 'zumbi longe na mata', -24);
+    toca('eating', q2 + 20, 'S', 'come da lata'); toca('drinking', q3 + 34, 'S', 'bebe da garrafa'); 
     camera(c, meio(AM, P(16, 14.3), .6), zoom(lf, len, PERTO * 1.14, PERTO * 1.05)); },
   // T4: segundo nível: levanta o feixe de gravetos e devolve
   (lf, f, len, c) => { const q1 = Math.max(24, na(4, 'segundo')), q2 = Math.max(q1 + 32, na(4, 'carrega')), q3 = Math.max(q2 + 30, na(4, 'menos') + 6), q4 = Math.min(len - 16, q3 + 30);
     mostra(MESA, lf >= q1 && lf < q4 ? ['tacoTronco'] : [], lf >= q2 && lf < q3 ? [] : ['gravetos']);
     seq(lf, f, TR, Math.PI / 2 - .5, [[0, 's_idle', { loop: true }], pega('Loot:low', q1, P(20.7, 22.7, .15), 'R'), pega('Loot:low', q2, P(21.3, 22.2, .15), 'R'), pega('Loot:low', q3, P(21.3, 22.2, .15), 'R'), pega('Loot:low', q4, P(20.7, 22.7, .15), 'R'), [q4 + 14, 's_idle', { loop: true, mis: 14 }]]);
     maos({ R: 'baseballbat' }, [{ q: q1, mao: 'R', larga: 'baseballbat' }, { q: q2, mao: 'R', pega: 'twigsbundle' }, { q: q3, mao: 'R', larga: 'twigsbundle' }, { q: q4, mao: 'R', pega: 'baseballbat' }]);
-    toca('zombierand2', 30, 'mata', 'zumbis saem da mata', -24); fogo(2);
-    zumbiEm(ANDA, P(13 + lf * .008, 24), 1.8, [], { fundo: true });
+    fogo(2); zumbiEm(ANDA, P(13 + lf * .008, 24), 1.8, [], { fundo: true });
+    toca('zombierand2', 30, ANDA.g, 'zumbis saem da mata', -24);
     camera(c, meio(TR, P(19.6, 20.6), .4), zoom(lf, len, ALTO, ALTO * .94)); },
   // T5: puxa o ar, golpe que não derruba, recua e boceja
   (lf, f, len, c) => { const qg = na(5, 'golpe'), qn = Math.max(qg + 26, na(5, 'nível')), qy = na(5, 'Sonolência') - 6, zp = P(16.75, 21.9), p = F.clone().lerp(P(18.35, 20.85), sm((lf - qn) / 40));
@@ -130,7 +139,7 @@ const TOMADAS = [
     seq(lf, f, p, ry(F, zp), [[0, 's_idle_heavybreathing_bat', { loop: true }], [qg, 's_attackbat03_hit', { vel: 1, mis: 8 }], [qn, 's_walkbwdaimbat', { loop: true, vel: .8, mis: 12 }], [qy, 's_yawn', { mis: 16 }]]);
     maos({ R: 'baseballbat' });
     toca('outofbreath', 8, 'S', 'personagem puxa o ar'); toca('batSwing', qg + 2, 'S', 'taco na descida'); toca('zombiehit2', qg + 7, ANDA.g, 'acerta a andarilha, que fica de pé', -13); fogo(2);
-    camera(c, meio(p, zp, .3), zoom(lf, len, MEIO, MEIO * .93)); },
+    camera(c, meio(p, zp, .3).add(new THREE.Vector3(-1.4, 0, 1.4)), zoom(lf, len, ALTO * 1.15, ALTO * 1.1)); },
   // T6: virada: golpe, golpe, empurrão (cai) e golpe no chão
   (lf, f, len, c) => { const q1 = Math.max(6, na(6, 'golpe') - 8), q2 = Math.max(q1 + 40, na(6, 'metade')), q3 = Math.max(q2 + 34, na(6, 'Juntos')), q4 = Math.min(len - 30, Math.max(q3 + 36, na(6, 'quarto') - 8)), zp = P(16.8, 21.9), r = ry(F, zp);
     if (lf < q1) zumbiEm(GUARDA, P(15.4, 23.2).lerp(zp, clamp(lf / q1)), ry(P(15.4, 23.2), zp), []); else if (lf < q3 + 6) zumbiEm(GUARDA, zp, ry(zp, F), [[q1 + 9, 'z_hit'], [q2 + 8, 'z_hitleft']]);
@@ -138,7 +147,7 @@ const TOMADAS = [
     seq(lf, f, F, r, [[0, 's_idleaimbat', { loop: true }], [q1, 's_attackbat01_hitb', { vel: 1, mis: 8 }], [q1 + 30, 's_walkbwdaimbat', { loop: true, vel: .5, mis: 8 }], [q2, 's_attackbat02_hit', { vel: 1, mis: 8 }], [q3, 's_shove_bat', { vel: 1, mis: 8 }], [q4, 's_attackfloorbat', { vel: 1, mis: 10 }]]);
     maos({ R: 'baseballbat' });
     toca('zombierand3', 2, GUARDA.g, 'a zumbi avança', -18); toca('batSwing', q1 + 3, 'S', '1º golpe'); toca('zombiehit1', q1 + 10, GUARDA.g, '1º golpe, de pé', -13); toca('batSwing', q2 + 3, 'S', '2º golpe'); toca('zombiehit2', q2 + 9, GUARDA.g, '2º golpe, cambaleia', -13); toca('zombieimpact', q3 + 6, GUARDA.g, 'empurrão derruba', -13); toca('batSwing', q4 + 5, 'S', 'golpe no chão'); toca('zombiehit3', q4 + 13, GUARDA.g, 'golpe no chão', -12);
-    camera(c, meio(F, zp, .5), zoom(lf, len, MEIO, MEIO * .9)); },
+    camera(c, meio(F, zp, .5).add(new THREE.Vector3(1.5, 0, -1.5)), zoom(lf, len, PERTO, PERTO * .92)); },
   // T7: convite: examina o antebraço
   (lf, f, len, c) => { caido(GUARDA, P(16.8, 21.9), 1.2, 'z_floorback'); caido(Z05, ZF.clone().add(new THREE.Vector3(-.4, 0, 1.1)), .4, 'z_floorback');
     seq(lf, f, F, Math.PI / 4, [[0, 's_idle', { loop: true }], [Math.max(10, na(7, 'arranhão') - 20), 'MedicalCheck', {}]]);

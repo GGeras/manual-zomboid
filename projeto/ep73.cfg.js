@@ -23,10 +23,10 @@ window.EP = {
   mundo: true,
   itens: [],
   vivo: { cor: 1.08, contraste: 1.04, brilho: 1.3 },
-  OFF: 0.1, cauda: 24,
-  pausas: [1.1, 0.6, 0.6, 0.6, 1.1, 0.6, 1.1, 1.1, 0.6, 1.1, 0.6, 0.1],
-  T: [0.0, 3.63, 8.99, 15.03, 22.6, 27.85, 34.72, 41.79, 47.46, 55.6, 66.22, 74.71], END: 77.55,
-  PAL: [[0.17, 0.68, 1.09, 1.37, 1.89, 2.08, 2.23], [0.31, 0.67, 0.8, 1.09, 1.2, 1.77, 1.93, 2.15, 2.42, 2.54, 2.97, 3.27, 3.57, 3.76, 4.48], [0.3, 0.56, 0.9, 1.11, 1.45, 2.02, 2.21, 2.45, 2.65, 2.99, 3.12, 3.83, 4.32, 4.58, 5.03], [0.3, 0.61, 0.76, 1.07, 1.41, 1.7, 1.78, 2.13, 2.8, 3.63, 4.0, 4.37, 4.92, 5.04, 5.38, 5.92, 6.29, 6.42, 6.74], [0.29, 0.64, 0.75, 0.95, 1.3, 1.6, 1.81, 2.01, 2.33, 2.6, 3.0, 3.43, 3.86], [0.25, 0.61, 1.09, 1.37, 1.69, 2.46, 2.63, 3.04, 3.19, 3.38, 3.71, 4.37, 4.59, 4.88, 5.24, 5.53], [0.3, 0.7, 0.82, 0.97, 1.33, 1.68, 1.92, 2.26, 2.78, 2.99, 3.45, 3.77, 4.43, 4.92, 5.26, 5.32, 5.42], [0.33, 0.63, 0.8, 1.44, 1.71, 2.22, 2.32, 2.53, 3.08, 3.31, 3.97, 4.09], [0.3, 1.0, 1.25, 2.26, 2.57, 2.95, 3.24, 3.52, 4.43, 4.75, 5.22, 5.91, 6.11, 6.4, 6.71], [0.32, 0.63, 0.74, 1.5, 1.8, 1.89, 2.53, 2.88, 3.3, 3.93, 4.78, 5.9, 6.53, 6.7, 6.92, 7.23, 7.44, 7.63, 8.01, 8.45, 8.73, 9.0], [0.57, 2.18, 2.66, 2.93, 3.23, 3.31, 3.85, 4.48, 4.67, 5.04, 5.97, 6.19, 6.65, 6.99, 7.38, 7.52], [0.3, 0.42, 0.62, 0.75, 1.12, 1.44, 1.46, 1.82, 2.22]],
+  OFF: 0.1, cauda: 36,
+  pausas: [0.6, 0.35, 0.35, 0.35, 0.8, 0.35, 0.7, 0.8, 0.35, 0.7, 0.35, 0.1],
+  T: [0.0, 3.13, 8.24, 14.03, 21.35, 26.3, 32.92, 39.59, 44.96, 52.85, 63.07, 71.31], END: 74.15,
+  PAL: [[0.17, 0.63, 1.09, 1.41, 1.89, 2.08, 2.24], [0.32, 0.65, 0.8, 1.28, 1.6, 2.22, 2.48, 2.53, 2.96, 2.97, 3.52, 3.57, 3.85, 4.01, 4.58], [0.3, 0.56, 0.9, 1.11, 1.45, 2.05, 2.41, 2.45, 2.65, 2.98, 3.1, 3.83, 4.32, 4.58, 5.0], [0.31, 0.62, 0.91, 1.29, 1.55, 1.81, 1.93, 2.04, 2.6, 2.9, 3.63, 4.15, 4.71, 4.92, 5.17, 5.58, 6.3, 6.41, 6.74], [0.27, 0.41, 0.64, 0.75, 1.18, 1.49, 1.6, 1.94, 2.34, 2.59, 2.98, 3.43, 3.86], [0.25, 0.57, 0.92, 1.09, 1.61, 2.46, 2.63, 3.02, 3.18, 3.38, 3.74, 4.37, 4.59, 4.89, 5.24, 5.53], [0.3, 0.81, 0.98, 1.33, 1.38, 1.91, 2.04, 2.27, 2.76, 2.98, 3.45, 3.78, 4.42, 4.81, 5.25, 5.42, 5.74], [0.31, 0.64, 0.8, 1.44, 1.71, 2.23, 2.32, 2.42, 3.09, 3.31, 3.96, 4.05], [0.3, 0.99, 1.23, 2.27, 2.53, 2.95, 3.26, 3.52, 4.43, 4.75, 5.0, 5.91, 6.12, 6.4, 6.71], [0.32, 0.51, 0.74, 1.49, 1.81, 1.94, 2.53, 3.3, 3.65, 4.04, 4.8, 5.9, 6.53, 6.68, 6.93, 7.23, 7.48, 7.88, 8.08, 8.45, 8.74, 8.99], [0.58, 2.18, 2.66, 2.92, 3.26, 3.32, 3.88, 4.47, 4.68, 5.04, 5.98, 6.3, 6.65, 7.0, 7.38, 7.51], [0.29, 0.46, 0.52, 0.63, 0.95, 1.3, 1.46, 1.87, 2.23]],
   scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: LAB })),
   titles: [
     { i: 0, a: "ESSE ÍCONE", b: "ROUBA O GOLPE", col: "red", size: 96 },
@@ -65,16 +65,16 @@ window.EP = {
     const FO = 'Status_DifficultyBreathing', SO = 'Mood_Sleepy', FM = 'Status_Hunger', SD = 'Status_Thirst';
     H.moodle(0, 'pz:' + FO, '', -40, false, null, 620, 1);
     H.moodle(11, 'pz:' + FO, '', fr(11, 0), false, null, 620, 1);
-    b(0, { n: 'Item_BaseballBat', titulo: 'FORÇA DO GOLPE', cor: R, at: na(0, 'metade') }, [{ muda: [{ n: 'Item_BaseballBat', lab: 'GOLPE', val: 'INTEIRA', at: na(0, 'metade') }, { n: 'Item_BaseballBat', lab: 'GOLPE', val: 'METADE', cor: R, at: na(0, 'metade') + 10 }] }]);
+    b(0, { n: 'Item_BaseballBat', titulo: 'FORÇA DO GOLPE', cor: R, at: na(0, 'golpe') - 20 }, [{ muda: [{ n: 'Item_BaseballBat', lab: 'GOLPE', val: 'INTEIRA', at: na(0, 'golpe') - 20 }, { n: 'Item_BaseballBat', lab: 'GOLPE', val: 'METADE', cor: R, at: na(0, 'metade') }] }]);
     b(1, { n: 'Item_BaseballBat', titulo: 'SEM FÔLEGO', cor: A, at: na(1, 'Sem Fôlego') }, [{ frase: 'MOODLE: COMO O PERSONAGEM ESTÁ', cor: A, fs: 34, at: na(1, 'aviso') }]);
     b(2, { n: 'Item_BeansOpen', titulo: 'FOME', cor: A, at: na(2, 'ícone') }, [{ frase: 'SEM COMER → ÍCONE', cor: A, at: na(2, 'ícone') }, { frase: '4 NÍVEIS', cor: A, at: na(2, 'quatro') }]);
     b(3, { n: 'Item_WaterBottle', titulo: 'FOME E SEDE LEVE', cor: V, at: na(3, 'primeiro') }, [{ frase: '1º NÍVEL: CARGA IGUAL', cor: V, at: na(3, 'mesmo') }]);
     b(4, { n: 'Item_BeansOpen', titulo: 'SEGUNDO NÍVEL', cor: R, at: na(4, 'segundo') }, [{ frase: 'CARGA ↓', cor: R, at: na(4, 'peso') }]);
     b(5, { n: 'Item_BaseballBat', titulo: 'JÁ NO 1º NÍVEL', cor: R, at: na(5, 'golpe') }, [{ frase: 'SEM FÔLEGO + SONOLÊNCIA', cor: R, fs: 34, at: na(5, 'Sonolência') }]);
     b(6, { n: 'Item_BaseballBat', titulo: 'GOLPE CORPO A CORPO', cor: R, at: na(6, 'golpe') }, [{ lados: [{ certo: false, faixa: 'UM ÍCONE', lab: 'GOLPE', val: 'METADE', cor: A, at: na(6, 'metade') }, { certo: false, faixa: 'OS DOIS', lab: 'GOLPE', val: '1/4', at: na(6, 'quarto') }] }]);
-    b(7, { n: 'Item_BaseballBat', titulo: 'ANTES QUE SEJA TARDE', cor: A, at: na(7, 'próximo') }, [{ frase: 'ARRANHÃO OU MORDIDA?', cor: A, at: na(7, 'arranhão') }]);
+    b(7, { n: 'Item_BaseballBat', titulo: 'ANTES QUE SEJA TARDE', cor: A, at: na(7, 'próximo') }, [{ frase: 'ARRANHÃO', cor: A, at: na(7, 'arranhão') }, { frase: 'OU MORDIDA?', cor: R, at: na(7, 'mordida') }]);
     b(8, { n: 'Item_BaseballBat', titulo: 'SONOLÊNCIA', cor: V, at: na(8, 'sono') }, [{ frase: 'SÓ SAI DORMINDO', cor: V, at: na(8, 'dormindo') }]);
     b(9, { n: 'Item_BaseballBat', titulo: 'FÔLEGO', cor: V, at: na(9, 'Em pé') }, [{ muda: [{ lab: 'EM PÉ', val: 'DEVAGAR', at: na(9, 'Em pé') }, { lab: 'SENTADO', val: '5×', cor: V, at: na(9, 'cinco') }] }]);
-    b(10, { n: 'Item_BeansOpen', titulo: 'A REGRA', cor: V, at: na(10, 'coma') }, [{ lista: [{ n: 'Item_BeansOpen', txt: 'COMA E BEBA', ok: true, at: na(10, 'coma') }, { n: 'Item_WaterBottle', txt: 'SEM FÔLEGO, DESCANSE', ok: true, at: na(10, 'descanse') }, { n: 'Item_BaseballBat', txt: 'COM SONO, DURMA', ok: true, at: na(10, 'durma') }] }]);
+    b(10, { n: 'Item_BeansOpen', titulo: 'A REGRA', cor: V, at: na(10, 'coma') }, [{ lista: [{ n: 'Item_BeansOpen', txt: 'COMA E BEBA', ok: true, at: na(10, 'ícone') }, { n: 'Item_WaterBottle', txt: 'SEM FÔLEGO, DESCANSE', ok: true, at: na(10, 'descanse') }, { n: 'Item_BaseballBat', txt: 'COM SONO, DURMA', ok: true, at: na(10, 'durma') }] }]);
   },
 };
