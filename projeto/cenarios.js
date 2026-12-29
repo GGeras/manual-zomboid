@@ -441,14 +441,15 @@ export function casaDentro(x0, z0, o = {}) {
   // revisão 04/12, 2ª (Jose: "trocar por mesa grande e ajustar cadeiras"): mesa de jantar de 2 ladrilhos do jogo (_0 + _1, de madeira, ao longo
   // de x) em i 7..8, j 4, com 6 cadeiras viradas para ela: 2 ao norte (frente S), 2 ao sul (frente N) e 1 em cada cabeceira (O: frente E; L: frente W)
   // as 2 metades como placa (desenho inteiro, sem a caixa recortar o tampo; no jogo as metades se encostam na âncora do ladrilho)
-  C.junto([['furniture_tables_high_01_0', 0, 0], ['furniture_tables_high_01_1', 1, 0]], 7, 4);   // 10/12: as 2 metades num desenho só (sem rachadura)
+  const jantar = o.jantar ?? true;   // EP72: jantar:false = o episódio põe a própria mesa (3D, com objeto em cima)
+  if (jantar) C.junto([['furniture_tables_high_01_0', 0, 0], ['furniture_tables_high_01_1', 1, 0]], 7, 4);   // 10/12: as 2 metades num desenho só (sem rachadura)
   // 10/12 (Jose: "adicione baralho e cigarros" na mesa)
-  comLotes(['Junk'], () => { const em = (me, x, z, ry) => solto(C, me, x, .85, z, { ry, frente: [7.5, 4] });
+  if (jantar) comLotes(['Junk'], () => { const em = (me, x, z, ry) => solto(C, me, x, .85, z, { ry, frente: [7.5, 4] });
     em(itemJogo('carddeck'), 7.25, 3.95, .4); em(PZ.propMesh('cigpack', 'cigarettepack'), 7.75, 4.1, .9); em(itemJogo('cigarette2'), 7.9, 3.9, 2.1); });
   // revisão 05/12 (Jose: "3 cadeiras com direção errada"): conferindo os desenhos, a _58 olha para O e a _59 para N (a ordem é a mesma da _8.._11: L, S, O, N) —
   // as 2 do sul (_58) e a da cabeceira leste (_59) estavam viradas para o lado errado. Sul = _59 (frente N); leste = _58 (frente O)
-  [7, 8].forEach(i => { C.obj('furniture_seating_indoor_01_57', i, 3); C.obj('furniture_seating_indoor_01_59', i, 5); });
-  C.obj('furniture_seating_indoor_01_56', 6, 4); C.obj('furniture_seating_indoor_01_58', 9, 4);
+  if (jantar) { [7, 8].forEach(i => { C.obj('furniture_seating_indoor_01_57', i, 3); C.obj('furniture_seating_indoor_01_59', i, 5); });
+    C.obj('furniture_seating_indoor_01_56', 6, 4); C.obj('furniture_seating_indoor_01_58', 9, 4); }
   // sala: estante e cômoda na parede N (frente S), TV na parede N, duas poltronas na parede W (frente E), abajur, planta, tapete
   const estante = C.obj('furniture_shelving_01_40', 0, 0, { inteiro: false, m3d: false });   // m3d: false = textura própria (estante cheia)
   // o.estanteCheia (EP25 v8): sprite da estante do jogo com as lombadas pintadas nas prateleiras (assets/estante_cheia.png)
@@ -458,7 +459,7 @@ export function casaDentro(x0, z0, o = {}) {
   // 11/12 (Bruno: "remova o vaso de planta do móvel, troque por outra coisa do catálogo, 3D"): em cima da cômoda, malhas do jogo
   // (catálogo aprovado): porta-joias e despertador. Antes: vaso de planta (sprite vegetation_indoor_01_0)
   // posições medidas sobre o tampo (a cômoda tem frente para +z): sem 'frente' (empurrava para fora do móvel); mostrador virado à câmera
-  if (!o.janelaLivre && !livreN(1)) comLotes(['Household', 'Container'], () => { const em = (me, x, z, ry) => solto(C, me, x, comoda.userData.h, z, { ry });
+  if ((o.enfeites ?? true) && !o.janelaLivre && !livreN(1)) comLotes(['Household', 'Container'], () => { const em = (me, x, z, ry) => solto(C, me, x, comoda.userData.h, z, { ry });
     em(itemJogo('alarmclock', .9), 1.15, .1, Math.PI * 1.25); em(itemJogo('jewellerybox_fancy', 2.08), 1.4, .06, Math.PI * 1.25); });   // escala real: despertador ~15 cm, porta-joias ~20 cm
   // TV em cima de uma mesinha (no chão ela parecia caída)
   // o.rackTV = TV no rack do jogo (EP22, 25/11): a TV já é desenhada na altura de apoio; só sobe 7 px do desenho para assentar no meio do tampo

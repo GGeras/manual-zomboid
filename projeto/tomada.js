@@ -1429,7 +1429,7 @@ export const PLANO = (() => { const f = H_MIN / ESC + .03; return { fechado: +f.
 // ---------- o runner ----------
 // roda a tomada k no quadro local l sem desenhar nem avisar (medir = true: raiz parada, só mede os pés; false: com a tabela, para achar a âncora)
 function rodaMedida(k, l, c, medir) { const len = LEN(k), f2 = window.__relogio(k, l), e0 = ENSAIO, m0 = MEDIR, g0 = gotas(); ENSAIO = true; MEDIR = medir;
-  try { Q = novoQuadro(k, l, f2, len); esconde(); RO.antes?.(f2, k); SHOTS[k](l, f2, len, { ...c, cam: (tx, tz, h, ty = 1.5) => { setCam(tx, tz, h * ESC, ty, { f: f2 }); limiteZoom(); } }); } finally { ENSAIO = e0; MEDIR = m0; gotas(g0); } }
+  try { Q = novoQuadro(k, l, f2, len); esconde(); RO.antes?.(f2, k); SHOTS[k](l, f2, len, { ...c, cam: (tx, tz, h, ty = 1.5) => { setCam(tx, tz, h * ESC, ty, { f: f2, still: RO.semBalanco }); limiteZoom(); } }); } finally { ENSAIO = e0; MEDIR = m0; gotas(g0); } }
 const LEN = k => { const C = window.__CUTS, E = Math.round(window.__DUR * 30); return (k + 1 < C.length ? C[k + 1] : E) - C[k]; };
 let SHOTS = null, RO = {};
 // mede os pés da tomada k quadro a quadro (raiz parada) e monta o deslocamento do pé de apoio; a anterior primeiro se a entrada é mistura
@@ -1496,7 +1496,7 @@ export function rodar(shots, o = {}) { SHOTS = shots; RO = o; pisoSemCostura();
     // quemFicha: os objetos da ficha (decupagem `objetos`) perto dele entram no enquadramento sozinhos (portões ITEM CITADO SEM IMAGEM e ALVO CORTADO)
     const g0 = gotas(), roda = (l2) => { gotas(g0); const f2 = f - lf + l2; Q = novoQuadro(k, l2, f2, len); window.__tomada = null; esconde(); o.antes?.(f2, k); aplicaFica();
       // escala do jogo: a vista encolhe ESC (aproxima 1/ESC): o personagem do jogo fica do tamanho de antes na tela e o mundo de desenho 29% maior
-      const c2 = { ...c, cam: (tx, tz, h, ty = 1.5) => { setCam(tx, tz, h * ESC, ty, { f: f2 }); limiteZoom(); } }; fn(l2, f2, len, c2); if (POTE_EM_PE) potesEmPe(); if (FLUIDO()) largados(k); mundoVivo(f2); quemFicha(k); };
+      const c2 = { ...c, cam: (tx, tz, h, ty = 1.5) => { setCam(tx, tz, h * ESC, ty, { f: f2, still: RO.semBalanco }); limiteZoom(); } }; fn(l2, f2, len, c2); if (POTE_EM_PE) potesEmPe(); if (FLUIDO()) largados(k); mundoVivo(f2); quemFicha(k); };
     if (FLUIDO()) lidas(k, c);
     if (!PES[k + ':' + len]) pes(k, c);
     if (ACAB[k + ':' + len] === undefined) acab(k, c);
