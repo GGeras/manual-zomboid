@@ -24,7 +24,7 @@ CENA.paredes.forEach(p => { if (p.z === 14 && p.lado === 'n' && p.x >= 38 && p.x
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 }), C = MAPA.C;
 const P = (x, z, y = 0) => new THREE.Vector3(X0 + x, y, Z0 + z);
 // neve em placas na rua e na frente da casa (inverno)
-manchasNeve(C, Array.from({ length: 420 }, (_, i) => [X0 + 34 + U.R(i * 3 + 1) * 18 - X0, Z0 + 14.6 + U.R(i * 3 + 2) * 15 - Z0, .35 + U.R(i * 7) * .35, .3 + U.R(i * 11) * .3, .55 + U.R(i * 13) * .35]), { y: .03 });
+manchasNeve(C, Array.from({ length: 90 }, (_, i) => [X0 + 34 + U.R(i * 3 + 1) * 18 - X0, Z0 + 14.6 + U.R(i * 3 + 2) * 15 - Z0, 1 + U.R(i * 7) * 1.6, 1 + U.R(i * 11) * 1.4, .55 + U.R(i * 13) * .35]), { y: .03 });
 
 // ---------- itens do jogo ----------
 const LOTES = { LightSource: ['lantern_hurricane_handleupon'], JunkWeapon: ['plank'], Container: ['toolbox_ground', 'garbagebag_ground'] };
@@ -73,19 +73,19 @@ const p8 = P(38.2, 10.05);
 const TOMADAS = [
   // T0 gancho: o zumbi na cara; empurra, recua, golpe em "menos"
   (lf, f, len, c) => { hora(21.0, 21.05); lamp('A'); LA.cena(lf, f); maos({ R: 'baseballbat' }); gemido(ZA[0], 2);
-    cam(c, LA, lf, lf < 40 ? lerp(FE * .93, FE * .82, sm((lf - 6) / 34)) : lerp(FE * .82, FE * 1.25, sm((lf - 44) / 70))); },
+    cam(c, LA, lf, lf < 40 ? lerp(FE * .93, FE * .82, sm((lf - 6) / 34)) : lerp(FE * .82, FE * 1.25, sm((lf - 44) / 70)), .46, lerp(.12, .42, sm(lf / 40))); },
   // T1: a luta continua; os dois cartões e NOVO JOGO
-  (lf, f, len, c) => { hora(21.1, 21.15); lamp('A'); LA.cena(lf, f); maos({ R: 'baseballbat' }); cam(c, LA, lf, zoom(lf, len, FE * 2.25, FE * 2.15), .46); },
+  (lf, f, len, c) => { hora(21.1, 21.15); lamp('A'); LA.cena(lf, f); maos({ R: 'baseballbat' }); cam(c, LA, lf, zoom(lf, len, FE * 1.75, FE * 1.68), .46); },
   // T2: três zumbis no mesmo passo, câmera alta
-  (lf, f, len, c) => { hora(21.2, 21.25); lamp('B'); LB.cena(lf, f); maos({ R: 'baseballbat' }); gemido(ZB[0], 20, '03'); cam(c, LB, lf, zoom(lf, len, FE * 2.45, FE * 2.3), .48); },
+  (lf, f, len, c) => { hora(21.2, 21.25); lamp('B'); LB.cena(lf, f); maos({ R: 'baseballbat' }); gemido(ZB[0], 20, '03'); cam(c, LB, lf, zoom(lf, len, FE * 1.9, FE * 1.8), .48); },
   // T3: um golpe, um zumbi
-  (lf, f, len, c) => { hora(21.35, 21.4); lamp('C'); ITENS.lixo1.visible = true; LC.cena(lf, f); maos({ R: 'baseballbat' }); fixa(c, LC, lf, len, zoom(lf, len, FE * 1.65, FE * 1.55)); },
+  (lf, f, len, c) => { hora(21.35, 21.4); lamp('C'); ITENS.lixo1.visible = true; LC.cena(lf, f); maos({ R: 'baseballbat' }); fixa(c, LC, lf, len, zoom(lf, len, FE * 1.35, FE * 1.3)); },
   // T4: o golpe do Surto pega dois
-  (lf, f, len, c) => { hora(21.45, 21.5); lamp('C'); ITENS.lixo1.visible = true; LC.cena(lf, f); maos({ R: 'baseballbat' }); gemido(ZC[3], Math.max(10, palavra(4, 'segundo')), '05'); fixa(c, LC, lf, len, zoom(lf, len, FE * 2.3, FE * 2.2), .48, .45); },
+  (lf, f, len, c) => { hora(21.45, 21.5); lamp('C'); ITENS.lixo1.visible = true; LC.cena(lf, f); maos({ R: 'baseballbat' }); gemido(ZC[3], Math.max(10, palavra(4, 'segundo')), '05'); fixa(c, LC, lf, len, zoom(lf, len, FE * 1.95, FE * 1.85), .48, .45); },
   // T5: a horda cresce
-  (lf, f, len, c) => { hora(21.7, 21.75); lamp('D'); LD.cena(lf, f); maos({ R: 'baseballbat' }); gemido(ZD[0], 16, '03'); cam(c, LD, lf, zoom(lf, len, FE * 3.2, FE * 3.0), .46, .55); },
+  (lf, f, len, c) => { hora(21.7, 21.75); lamp('D'); LD.cena(lf, f); maos({ R: 'baseballbat' }); gemido(ZD[0], 16, '03'); cam(c, LD, lf, zoom(lf, len, FE * 1.35, FE * 1.3), .46, .55); },
   // T6 virada: o pico, a câmera sobe
-  (lf, f, len, c) => { hora(21.8, 21.85); lamp('D'); LD.cena(lf, f); maos({ R: 'baseballbat' }); gemido(ZD[1], 30, '05'); cam(c, LD, lf, zoom(lf, len, FE * 2.0, FE * 3.4), .5, .3); },
+  (lf, f, len, c) => { hora(21.8, 21.85); lamp('D'); LD.cena(lf, f); maos({ R: 'baseballbat' }); gemido(ZD[1], 30, '05'); cam(c, LD, lf, zoom(lf, len, FE * 1.7, FE * 2.6), .5, .3); },
   // T7 convite: foge para a casa
   (lf, f, len, c) => { hora(21.9, 21.95); lamp('D');
     const q0 = LD.plano().em(LD.t(0)), a = new THREE.Vector3(q0.x, 0, q0.z), b = P(46.6, 18.6), D = a.distanceTo(b), ry = Math.atan2(b.x - a.x, b.z - a.z), k = Math.min(1, Math.max(0, lf - 14) * .03 / D), p = a.clone().lerp(b, k);
@@ -121,7 +121,7 @@ const TOMADAS = [
     else zumbiEm(ZA[0], new THREE.Vector3(E.x, 0, E.z), ry + Math.PI, [[q, 'z_shovefall']], { fundo: true });
     zumbiAnda(ZA[1], { x: E.x + 1.1, z: E.z - .7 }, E, lf, .004, 1); zumbiAnda(ZA[2], { x: E.x + 1.2, z: E.z + .5 }, E, lf, .004, 2);
     gemido(ZA[0], 4);
-    camera(c, p.x + Math.sin(ry) * .55, p.z + Math.cos(ry) * .55, FE * .93, .46, .55); },
+    camera(c, p.x + Math.sin(ry) * .55, p.z + Math.cos(ry) * .55, FE * 1.15, .46, .12); },
 ];
 
 // tábua pregada na janela oeste da casa (carpentry_01_8 = 1 tábua do jogo na parede W)
