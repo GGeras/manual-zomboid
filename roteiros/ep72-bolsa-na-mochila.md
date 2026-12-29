@@ -288,7 +288,7 @@ Título do YouTube: `Bolsa dentro da mochila no Project Zomboid: não faça (B42
  "objetos": [{"id": "objeto.bag_duffel", "onde": "do tampo para a mão direita"}, {"id": "objeto.bag_alice", "onde": "nas costas"}, {"id": "objeto.canclosedcorn", "onde": "tampo da mesa da cozinha"}],
  "fontes": [{"id": "luminaria", "acesa": false, "apagada": "dia, sol pela janela"}],
  "sons": [{"id": "jogo:FootstepsWood", "causa": "passo no piso de madeira"}],
- "entra_de": "mistura",
+ "entra_de": "corte",
  "transicao": {"tipo": "mistura", "motivo": "a mão que devolveu a lata pega a alça"},
  "fato": {"ids": ["moc-peso-equipada"]},
  "derivados": [],
@@ -330,7 +330,7 @@ Título do YouTube: `Bolsa dentro da mochila no Project Zomboid: não faça (B42
  "objetos": [{"id": "objeto.bag_duffel", "onde": "mão direita; volta para o tampo"}, {"id": "objeto.bag_alice", "onde": "das costas para o tampo"}, {"id": "objeto.canclosedcorn", "onde": "tampo da mesa da cozinha"}],
  "fontes": [{"id": "luminaria", "acesa": false, "apagada": "dia, sol pela janela"}],
  "sons": [{"id": "itens_e_comida_pz_openbag_wav", "causa": "a mochila sendo aberta na mesa"}],
- "entra_de": "corte",
+ "entra_de": "mistura",
  "transicao": {"tipo": "corte", "motivo": "voltou à mesa para comparar as duas"},
  "fato": {"ids": []},
  "derivados": [],
@@ -414,7 +414,7 @@ Título do YouTube: `Bolsa dentro da mochila no Project Zomboid: não faça (B42
  "objetos": [{"id": "objeto.bag_alice", "onde": "tampo da mesa da cozinha, estufada"}, {"id": "objeto.canclosedcorn", "onde": "tampo da mesa da cozinha, latas fechadas"}],
  "fontes": [{"id": "luminaria", "acesa": false, "apagada": "dia, sol pela janela"}],
  "sons": [{"id": "ambiente_e_clima_ambientoutsidedaybirds_ogg", "causa": "manhã do lado de fora da janela"}],
- "entra_de": "mistura",
+ "entra_de": "corte",
  "transicao": {"tipo": "mistura", "motivo": "levanta da mesa"},
  "fato": {"ids": []},
  "derivados": [],
@@ -563,7 +563,7 @@ Título do YouTube: `Bolsa dentro da mochila no Project Zomboid: não faça (B42
  "objetos": [{"id": "objeto.bag_duffel", "onde": "mão direita"}, {"id": "objeto.bag_alice", "onde": "nas costas"}, {"id": "objeto.radioblack_ground", "onde": "rack da sala, ao fundo*"}, {"id": "zumbi.05", "onde": "fora, passa na janela*"}],
  "fontes": [{"id": "luminaria", "acesa": false, "apagada": "dia, sol pela janela"}],
  "sons": [{"id": "jogo:FootstepsWood", "causa": "passo no piso de madeira"}],
- "entra_de": "deslocamento",
+ "entra_de": "mistura, deslocamento",
  "transicao": {"tipo": "deslocamento", "motivo": "sai da mesa andando"},
  "fato": {"ids": ["moc-lentidao"]},
  "derivados": [],
@@ -605,7 +605,7 @@ Título do YouTube: `Bolsa dentro da mochila no Project Zomboid: não faça (B42
  "objetos": [{"id": "objeto.bag_duffel", "onde": "mão direita, erguida na altura da cintura"}, {"id": "objeto.bag_alice", "onde": "nas costas"}],
  "fontes": [{"id": "luminaria", "acesa": false, "apagada": "dia, sol pela janela"}],
  "sons": [{"id": "ambiente_e_clima_ambientoutsidedaybirds_ogg", "causa": "manhã do lado de fora da porta"}],
- "entra_de": "mistura",
+ "entra_de": "corte",
  "transicao": {"tipo": "mistura", "motivo": "parou na porta, mesma bolsa na mão"},
  "fato": {"ids": []},
  "derivados": [],
@@ -633,7 +633,7 @@ Título do YouTube: `Bolsa dentro da mochila no Project Zomboid: não faça (B42
 | fato | nenhum: pergunta que volta à bolsa do gancho | pergunta que volta à bolsa do gancho |
 
 ```tomada
-{"fala": "E a sua bolsa cheia, onde está agora?", "lugar": "cenario.casaDentro:mesa da cozinha (7,5; 4)", "hora": [10.78, 10.82], "acoes": [{"acao": "animacao.s_lootmid", "alvo": "objeto.bag_alice@7.5,4", "de": 0}], "maos_inicio": {"R": "objeto.bag_duffel", "L": null}, "quem": ["S", "objeto.bag_duffel", "objeto.bag_alice"], "bicho_acao": null, "costas": false, "camera": {"tipo": "perto", "excecao": null}, "modais": [], "notas": {"titulo": "NA MOCHILA", "palavra": "bolsa", "itens": [{"icone": "Item_Duffelbag", "rotulo": "VAZIA DENTRO", "valor": "SOBRAM 27", "fato": "moc-dentro"}, {"icone": "Item_AliceBag", "rotulo": "CHEIA FORA", "valor": "MOCHILA INTEIRA", "fato": "moc-exemplo-dentro"}]}, "objetos": [{"id": "objeto.bag_duffel", "onde": "mão direita, na boca da mochila"}, {"id": "objeto.bag_alice", "onde": "tampo da mesa da cozinha, aberta"}, {"id": "objeto.canclosedcorn", "onde": "tampo da mesa da cozinha, latas fechadas na boca da bolsa"}], "fontes": [{"id": "luminaria", "acesa": false, "apagada": "dia, sol pela janela"}], "sons": [{"id": "itens_e_comida_pz_openbag_wav", "causa": "a alça da bolsa"}], "entra_de": "corte", "transicao": {"tipo": "corte", "motivo": "volta à mesa do gancho, no enquadramento do quadro 0"}, "fato": {"ids": []}, "derivados": [], "exemplo": {"tipo": "mostra", "partes": [{"palavra": "bolsa cheia", "onde": "cena", "ve": "a bolsa cheia na boca da mochila", "id": "objeto.bag_duffel"}]}, "termos": [], "sem_modal": "a pergunta fica com a voz"}
+{"fala": "E a sua bolsa cheia, onde está agora?", "lugar": "cenario.casaDentro:mesa da cozinha (7,5; 4)", "hora": [10.78, 10.82], "acoes": [{"acao": "animacao.s_lootmid", "alvo": "objeto.bag_alice@7.5,4", "de": 0}], "maos_inicio": {"R": "objeto.bag_duffel", "L": null}, "quem": ["S", "objeto.bag_duffel", "objeto.bag_alice"], "bicho_acao": null, "costas": false, "camera": {"tipo": "perto", "excecao": null}, "modais": [], "notas": {"titulo": "NA MOCHILA", "palavra": "bolsa", "itens": [{"icone": "Item_Duffelbag", "rotulo": "VAZIA DENTRO", "valor": "SOBRAM 27", "fato": "moc-dentro"}, {"icone": "Item_AliceBag", "rotulo": "CHEIA FORA", "valor": "MOCHILA INTEIRA", "fato": "moc-exemplo-dentro"}]}, "objetos": [{"id": "objeto.bag_duffel", "onde": "mão direita, na boca da mochila"}, {"id": "objeto.bag_alice", "onde": "tampo da mesa da cozinha, aberta"}, {"id": "objeto.canclosedcorn", "onde": "tampo da mesa da cozinha, latas fechadas na boca da bolsa"}], "fontes": [{"id": "luminaria", "acesa": false, "apagada": "dia, sol pela janela"}], "sons": [{"id": "itens_e_comida_pz_openbag_wav", "causa": "a alça da bolsa"}], "entra_de": "mistura, deslocamento", "transicao": {"tipo": "corte", "motivo": "volta à mesa do gancho, no enquadramento do quadro 0"}, "fato": {"ids": []}, "derivados": [], "exemplo": {"tipo": "mostra", "partes": [{"palavra": "bolsa cheia", "onde": "cena", "ve": "a bolsa cheia na boca da mochila", "id": "objeto.bag_duffel"}]}, "termos": [], "sem_modal": "a pergunta fica com a voz"}
 ```
 
 ## Voz (ElevenLabs)

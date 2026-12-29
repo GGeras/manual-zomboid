@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-29 · klistro (Claude) · EP72 refeito (cenário e ação): cozinha mobiliada da casaSuburbio (`projeto/lugares/cozinhaSub.js`), câmera perto, voz real do ElevenLabs (482 créditos, SIM do Klistro; áudio fora do git). Portões rápidos sem erro, com exceções declaradas no `ep72.ep.json`. Por quê: Klistro reprovou a prévia (cenário e personagem parado).
 - 2026-12-29 · klistro (Claude) · EP72: ajustes da revisão no PC (pausas entre falas, pausa do meio da fala 1, som do T5, gesto do T12, aceitos do gancho); `rapido.py` 0 erro. Revisão completa roda de novo no PC. Pausas de T8 e T11 em 1,2 s (máx).
 - 2026-12-29 · klistro (Claude) · EP72: gancho (título "Sua mochila encheu", plano abre entre 1,5 e 3,5 s), aproximações nas viradas (T3, T6, T10), martelo fora do enquadramento; `rapido.py` 0 erro. Falta revisão completa e prévia no PC.
 - 2026-12-29 · klistro (Claude) · EP72 montado na nuvem com voz provisória (Piper): `projeto/ep72.*`, portões de cena e de movimento sem erro. Kit: `semBalanco` (câmera parada), `casaDentro` sem mesa de jantar/enfeites, bolsa vestida fora do portão de roupa. `revisar.py` APROVADA, achados dos 4 revisores corrigidos (sem nova rodada deles) e prévia 480p renderizada. Kit: `semSombraSol`, `casaDentro` com `poltronas:false`. Falta aprovação do vídeo, revisores de novo e final.

@@ -702,7 +702,7 @@
      "causa": "passo no piso de madeira"
     }
    ],
-   "entra_de": "mistura",
+   "entra_de": "corte",
    "fato": {
     "ids": [
      "moc-peso-equipada"
@@ -867,7 +867,7 @@
      "causa": "a mochila sendo aberta na mesa"
     }
    ],
-   "entra_de": "corte",
+   "entra_de": "mistura",
    "fato": {
     "ids": []
    },
@@ -1171,7 +1171,7 @@
      "causa": "manhã do lado de fora da janela"
     }
    ],
-   "entra_de": "mistura",
+   "entra_de": "corte",
    "fato": {
     "ids": []
    },
@@ -1791,7 +1791,7 @@
      "causa": "passo no piso de madeira"
     }
    ],
-   "entra_de": "deslocamento",
+   "entra_de": "mistura, deslocamento",
    "fato": {
     "ids": [
      "moc-lentidao"
@@ -1939,7 +1939,7 @@
      "causa": "manhã do lado de fora da porta"
     }
    ],
-   "entra_de": "mistura",
+   "entra_de": "corte",
    "fato": {
     "ids": []
    },
@@ -2076,7 +2076,7 @@
      "causa": "a alça da bolsa"
     }
    ],
-   "entra_de": "corte",
+   "entra_de": "mistura, deslocamento",
    "fato": {
     "ids": []
    },
