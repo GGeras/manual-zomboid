@@ -81,7 +81,7 @@ firme({ s_shove_bat: 2, s_attackbat: 2, s_bitedefend_bat: 2, s_emoteno: 2, s_thu
 const grita = (id, q, z, motivo, db = -16) => som(id, { q, causa: z.g, motivo, db });
 
 // pontos de pé (ficha): a praça; cada luta num trecho diferente dela
-const CALCADA = P(24, 35), CAMINHO = P(25.5, 32), BANCO = P(21, 35), MESA = P(14, 33.2);
+const CALCADA = P(24, 35), CAMINHO = P(25.5, 32.4), BANCO = P(21, 35), MESA = P(14, 33.2);
 const AIM = 's_walkbwdnoaimbat', V = .011;   // recuo dele e passo dos zumbis (m por quadro): nunca parado ao lado de zumbi
 const VZ = .012;
 // zumbi que vem andando até `t0` (quadro do golpe dele) e dali reage no lugar onde chegou
@@ -144,7 +144,7 @@ const TOMADAS = [
     camera(c, meio(b, z1, .5), zoom(lf, len, ALTO, ALTO * .92)); },
   // T6: três juntos: recua, vira e corre
   (lf, f, len, c) => { hora(17.15, 17.17); const q3 = na(6, 'três'), qj = na(6, 'juntos');
-    const ry = Math.PI * .1, corre = Math.max(0, lf - qj - 8) * .023, A6 = P(25.8, 35), p = de(A6, ry, -V * Math.min(lf, qj + 8) - corre);
+    const ry = Math.PI * .1, corre = Math.max(0, lf - qj - 8) * .023, A6 = P(25.8, 35.0), p = de(A6, ry, -V * Math.min(lf, qj + 8) - corre);
     [['14', -.35], ['10', .1], ['13', .5]].forEach(([id, a], i) => { const b = de(A6, ry + a, 2.6); zumbiAnda(Z[id], b, de(A6, ry + a * .3, -1.5), lf, .012, i); });
     seq(lf, f, p, lf < q3 ? ry : lerp(ry, ry + Math.PI, sm((lf - q3) / Math.max(36, qj - q3 + 8))), [ANDA, [qj + 10, 's_walknoaimbat', { loop: true, vel: 1, mis: 24 }]]); ARMA();
     grita('zombierand1', 6, Z['14'], 'zumbi.14 avança');
@@ -182,7 +182,7 @@ const TOMADAS = [
     const ry = FR, a0 = P(20, 37), p = recua(a0, ry, clamp(lf - 32, 0, Math.max(0, qd - 36)), .006), a = recua(a0, ry, Math.max(0, qd - 36), .006);
     const longe = de(a0, ry, 2.1), t11 = Math.max(20, qd - 24);
     if (lf < 30) zumbiEm(Z['02'], longe, ry + Math.PI, []); else vem(Z['02'], longe, ry + Math.PI, lf - 30, t11, [[t11, 'z_shovestagger_2m']], { recua: .35 }, longe.distanceTo(de(a, ry, 1.0)) / t11);
-    zumbiAnda(Z['08'], de(a, ry - .4, 1.6), a, lf, .002, 1);
+    zumbiAnda(Z['08'], de(a0, ry - .4, 2.25), a, lf, .002, 1);
     seq(lf, f, p, lf < qt ? ry : lerp(ry, CAM, sm((lf - qt) / 18)), [[0, 's_emoteno', { vel: 1.5 }], [32, AIM, { loop: true, vel: .7, mis: 16 }], [qd - 4, 's_shove_bat', { mis: 18 }]]); ARMA(); margem(p, 1.2);
     grita('zombierand1', 52, Z['02'], 'zumbi.02 chega andando', -20);
     camera(c, meio(a, de(a, ry, 1.0), .6), zoom(lf, len, PERTO * 1.24, PERTO * 1.18), 1.05); },

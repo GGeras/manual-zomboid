@@ -196,6 +196,12 @@
    60.1,
    "ROSTO TAPADO PELO ITEM",
    "é o golpe do taco do próprio jogo (s_attackbat): o taco passa na frente do rosto no balanço"
+  ],
+  [
+   6.6,
+   7.1,
+   "CABEÇA AOS TRANCOS",
+   "reação do próprio jogo à pancada (s_hitreact_01): a cabeça vira seco"
   ]
  ]
 }
