@@ -28,15 +28,15 @@
   1.1,
   0.7,
   0.7,
+  1.8,
   0.7,
-  0.7,
-  0.7,
+  1.0,
   1.1,
   0.7,
-  0.7,
+  1.5,
   0.05,
   1.1,
-  0.7,
+  1.8,
   0.1
  ],
  "fatos": [
@@ -115,13 +115,13 @@
  "aceitos": [
   [
    0,
-   80,
+   83.3,
    "MÃO NO ROSTO",
    "golpe e guarda do taco do próprio jogo (s_attackbat, s_shove_bat, s_bitedefend_bat): o braço passa junto à cabeça, como no jogo"
   ],
   [
    0,
-   80,
+   83.3,
    "TRANCO: mão",
    "clipe de golpe do próprio jogo (empurrão, taco): o impacto é seco em 1 quadro, como no jogo"
   ],
@@ -132,8 +132,8 @@
    "clipe de golpe do próprio jogo (empurrão, taco): o impacto é seco em 1 quadro, como no jogo"
   ],
   [
-   42,
-   43,
+   43.4,
+   44.4,
    "TRANCO: pé",
    "clipe de golpe do próprio jogo (empurrão, taco): o impacto é seco em 1 quadro, como no jogo"
   ],
@@ -145,9 +145,27 @@
   ],
   [
    17.5,
-   19,
+   19.03,
    "EXPRESSÃO CURTA",
    "a expressão de susto dura 19 de 20 quadros até o corte"
+  ],
+  [
+   0,
+   13,
+   "KIT: PARADO AO LADO DO ZUMBI T0",
+   "s_bitedefend_bat e s_hitreact_01 são a defesa e a reação do próprio jogo com o zumbi em cima dele: não é personagem parado"
+  ],
+  [
+   0,
+   13,
+   "KIT: PARADO AO LADO DO ZUMBI T1",
+   "s_bitedefend_bat e s_hitreact_01 são a defesa e a reação do próprio jogo com o zumbi em cima dele: não é personagem parado"
+  ],
+  [
+   73.05,
+   93.3,
+   "KIT: PARADO AO LADO DO ZUMBI T12",
+   "s_bitedefend_bat e s_hitreact_01 são a defesa e a reação do próprio jogo com o zumbi em cima dele: não é personagem parado"
   ]
  ]
 }

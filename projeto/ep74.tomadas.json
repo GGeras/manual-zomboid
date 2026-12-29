@@ -441,12 +441,7 @@
     }
    ],
    "sem_modal": "",
-   "sons": [
-    {
-     "id": "zombierand3",
-     "causa": "zumbi.13 vem da rua"
-    }
-   ],
+   "sons": [],
    "entra_de": "corte",
    "fato": {
     "ids": [
@@ -468,14 +463,14 @@
     "itens": [
      {
       "icone": "Status_InjuredMinor",
-      "rotulo": "JÁ VEM",
-      "valor": "SANGRANDO",
+      "rotulo": "JÁ CHEGA",
+      "valor": "SANGRA",
       "fato": "med-mordida-inicio"
      },
      {
       "icone": "",
-      "rotulo": "E COM FERIDA",
-      "valor": "INFECCIONADA",
+      "rotulo": "E COM",
+      "valor": "INFECÇÃO",
       "fato": "med-mordida-inicio"
      }
     ]
@@ -1293,6 +1288,10 @@
     {
      "id": "vegetacao.f_flowerbed_1_2",
      "onde": "20–24,31"
+    },
+    {
+     "id": "movel.furniture_seating_outdoor_01_0",
+     "onde": "19,33"
     }
    ],
    "modais": [
@@ -1569,6 +1568,18 @@
     {
      "id": "vegetacao.f_flowerbed_1_2",
      "onde": "20–24,31"
+    },
+    {
+     "id": "movel.carpentry_01_32",
+     "onde": "14,32"
+    },
+    {
+     "id": "objeto.firstaidkit_camping",
+     "onde": "mesa 14.3,32"
+    },
+    {
+     "id": "objeto.bandage",
+     "onde": "mesa 13.8,32.1"
     }
    ],
    "modais": [
@@ -1750,8 +1761,8 @@
    "sem_modal": "",
    "sons": [
     {
-     "id": "fzombierand1",
-     "causa": "zumbi.08 chega andando"
+     "id": "zombierand1",
+     "causa": "zumbi.02 chega andando"
     }
    ],
    "entra_de": "corte",

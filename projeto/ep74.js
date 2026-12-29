@@ -17,9 +17,10 @@ const catalogo = Object.fromEntries((await ler('./catalogo/catalogo.json')).iten
 const CENA = await ler('./assets/sandbox/rua.cena.json');
 delete CENA.clima; delete CENA.camera; CENA.encaixe = true;
 // saem gente e bichos (entram pelo kit) e a mesa de acampamento (a ficha pede a mesa de carpintaria)
-CENA.objetos = CENA.objetos.filter(o => !/^(animal|personagem|zumbi)\./.test(o.item) && o.uid !== 'l236' && !/furniture_storage_01_(55|8)$/.test(o.item));
+CENA.objetos = CENA.objetos.filter(o => !/^(animal|personagem|zumbi)\./.test(o.item) && o.uid !== 'l236' && !(/furniture_storage_01_(52|9)$|television/.test(o.item) && (o.z === 12 || o.z === 13)));
 // árvores grandes entre a câmera e a ação (a praça continua arborizada atrás dele)
-const FORA = new Set(['l249', 'l251', 'l254', 'l257', 'l266', 'l267', 'l271', 'l277']);
+// e o que colava na cabeça, tapava o plano ou pixelava de perto
+const FORA = new Set(['l191', 'l250', 'l268', 'l270', 'l329', 'l334', 'l378', 'l389', 'l249', 'l251', 'l254', 'l257', 'l266', 'l267', 'l271', 'l277']);
 CENA.objetos = CENA.objetos.filter(o => !FORA.has(o.uid));
 for (let x = -12; x < CENA.largura + 4; x++) for (let z = 0; z < CENA.profundidade + 14; z++) if (x < 0 || x >= CENA.largura || z >= CENA.profundidade) CENA.pisos.push({ x, z, andar: 0, tex: 'grama' });
 CENA.objetos.push({ uid: 'mesa', item: 'movel.carpentry_01_32', categoria: 'movel', x: 14, z: 32, andar: 0, rot: 0, w: 1, d: 1 });
@@ -53,7 +54,8 @@ lamps.forEach(l => { l.intensity = 0; l.visible = false; });
 // ---------- ajudas ----------
 const CAM = Math.PI / 4, FR = Math.PI * .66;   // ele olha para a direita da tela, um pouco para a câmera
 const { fechado: FE } = PLANO;
-const camera = (c, p, h, sy = .5) => camOn(c, p.x - .3, p.z + .3, h, sy);
+// k: quanto o assunto vai para a direita do quadro (a ficha lateral fica à esquerda)
+const camera = (c, p, h, k = .3, sy = .5) => camOn(c, p.x - k, p.z + k, h, sy);
 const zoom = (lf, len, a, b) => a * Math.pow(b / a, sm(lf / len));
 const meio = (a, b, k = .5) => a.clone().lerp(b, k);
 const PERTO = FE * 1.05, MEIO = FE * 1.3, ABERTO = FE * 1.55, ALTO = FE * 1.9;
@@ -70,7 +72,7 @@ firme({ s_shove_bat: 2, s_attackbat: 2, s_bitedefend_bat: 2, s_emoteno: 2, s_thu
 const grita = (id, q, z, motivo, db = -16) => som(id, { q, causa: z.g, motivo, db });
 
 // pontos de pé (ficha): a praça; cada luta num trecho diferente dela
-const CALCADA = P(24, 35), CAMINHO = P(25.5, 32), BANCO = P(20, 33.8), MESA = P(14, 33.2);
+const CALCADA = P(24, 35), CAMINHO = P(25.5, 32), BANCO = P(20.6, 34.6), MESA = P(14, 33.2);
 const AIM = 's_walkbwdnoaimbat', V = .011;   // recuo dele e passo dos zumbis (m por quadro): nunca parado ao lado de zumbi
 const VZ = .012;
 // zumbi que vem andando até `t0` (quadro do golpe dele) e dali reage no lugar onde chegou
@@ -94,21 +96,20 @@ const TOMADAS = [
     if (lf >= q - 2) { if (lf < q + 10) zumbiAnda(Z['08'], longe, chega, lf - (q - 2), .05, 1); else zumbiEm(Z['08'], chega, olha(chega, CALCADA), [[q + 14, 'z_bite_start']], { fundo: true }); }
     seq(lf, f, p, FR, [[-12, 's_bitedefend_bat', { vel: .7 }], [q3, 's_shove_bat', { mis: 10 }], volta(q3 + 24)]); ARMA();
     grita('zombierand1', 2, Z['02'], 'zumbi.02 dá o bote'); grita('fzombierand1', q, Z['08'], 'zumbi.08 chega andando');
-    camOn(c, meio(p, Z2P, .5).x, meio(p, Z2P, .5).z, lerp(GANCHO[0], GANCHO[1], sm((lf - q + 10) / 20)), .46); },
+    camera(c, meio(p, Z2P, .5), lerp(GANCHO[0], GANCHO[1], sm((lf - q + 10) / 20)), .55, .46); },
   // T1: um zumbi: arranha, é empurrado e leva o taco
   (lf, f, len, c) => { hora(17.02, 17.04); const qa = na(1, 'arranhão'), qc = na(1, 'corte'), qv = na(1, 'vírus');
     const ry = FR, p = recua(CAMINHO, ry, lf, .004), z = de(CAMINHO, ry, .95);
     zumbiEm(Z['08'], z, olha(z, p), [[qa - 12, 'z_bite_start'], [qc + 6, 'z_shovestagger_2m'], [qv + 10, 'z_death']]);
     seq(lf, f, p, ry, [ANDA, [qa, 's_hitreact_01', { mis: 8 }], [qa + 18, 's_painarm', { mis: 12, ate: .5 }], [qc, 's_shove_bat', { mis: 10 }], [qv, 's_attackbat', { mis: 16 }]]); ARMA();
     grita('zombiescratch', qa, Z['08'], 'zumbi.08 acerta o antebraço'); som('batSwing', { q: qv + 4, causa: 'S', motivo: 'o taco desce', db: -18 }); som('bathit', { q: qv + 10, causa: 'S', motivo: 'o taco acerta o zumbi.08', db: -15 });
-    camera(c, meio(p, z, .5), zoom(lf, len, MEIO, MEIO * .93)); },
+    camera(c, meio(p, z, .5), zoom(lf, len, MEIO, MEIO * .93), .5); },
   // T2: no banco, olha o antebraço; o taco fica encostado e o zumbi vem longe
   (lf, f, len, c) => { hora(17.05, 17.07); const qa = na(2, 'arranhão'), qc = na(2, 'corte');
     const p = BANCO, a = P(15.6, 36.4);
     zumbiAnda(Z['13'], a, P(17.6, 35.2), lf, .007, 2);
     seq(lf, f, p, CAM + .1, [[0, 's_idle', { loop: true }], [qa - 12, 's_emotepainleftarm', { mis: 12 }], [qc - 14, 's_emotewipeleftarm', { mis: 14, vel: 1.1 }]], { semExpr: true }); maos({});
-    grita('zombierand3', 8, Z['13'], 'zumbi.13 vem da rua', -20);
-    camera(c, meio(p, P(19, 34.4), .35), zoom(lf, len, PERTO * 1.14, PERTO)); },
+    camera(c, meio(p, P(19, 34.4), .2), zoom(lf, len, PERTO * 1.14, PERTO), 0); },
   // T3: na mesa, o estojo não resolve o vírus
   (lf, f, len, c) => { hora(17.07, 17.09); const qs = na(3, 'Saúde'), qc = na(3, 'cura');
     seq(lf, f, MESA, CAM, [[0, 's_idle', { loop: true }], [qs - 14, 'MedicalCheck', { mis: 12 }], [Math.min(qc - 6, len - 80), 's_emoteno', { mis: 12, vel: 1.3 }]]); maos({});
@@ -121,40 +122,40 @@ const TOMADAS = [
     if (lf >= q - 30) zumbiAnda(Z['12'], de(z1, ry - .8, 1.6), de(a, ry - .2, .5), lf - (q - 30), .014, 1);
     seq(lf, f, p, ry, [[0, 's_walknoaimbat', { loop: true, vel: .8 }], [q, AIM, { loop: true, vel: .7, mis: 14 }]]); ARMA();
     for (let t = q; t < len - 12; t += 16) som('PZ_FootSteps_Concrete_01', { q: t, causa: Z['12'].g, motivo: 'passo do zumbi.12', db: -22 });
-    camera(c, meio(p, z1, .4), zoom(lf, len, ABERTO, ABERTO * 1.08)); },
+    camera(c, meio(p, z1, .4), zoom(lf, len, ABERTO * 1.34, ABERTO * 1.42), .55); },
   // T5 virada: os três no quadro, do alto
   (lf, f, len, c) => { hora(17.12, 17.14); const q14 = na(5, 'catorze'), qd = na(5, 'dois'), q44 = na(5, 'quarenta');
-    const ry = FR, a = P(28, 35.5), p = a, z1 = de(a, ry + .15, 1.0), z2 = de(a, ry - 1.0, 1.4);
-    zumbiEm(Z['05'], z1, olha(z1, a), [[q14 - 14, 'z_bite_start'], [q14 + 14, 'z_bite_defended'], [q44 + 8, 'z_death']]);
-    zumbiEm(Z['12'], z2, olha(z2, a), [[q14 - 10, 'z_bite_start'], [qd + 8, 'z_shovestagger_2m']], { recua: .55 });
-    seq(lf, f, p, ry, [PARADO, [q14, 's_bitedefend_bat', { vel: .8, mis: 14 }], [qd, 's_shove_bat', { mis: 10 }], [q44, 's_attackbat', { mis: 18 }]]); ARMA();
+    const ry = FR, a = P(28, 35.5), p = recua(a, ry, Math.min(lf, q14), .006), b = recua(a, ry, q14, .006), z1 = de(b, ry + .15, 1.0), z2 = de(b, ry + 1.05, 1.4);
+    zumbiEm(Z['05'], z1, olha(z1, b), [[q14 - 14, 'z_bite_start'], [q14 + 14, 'z_bite_defended'], [q44 + 8, 'z_death']]);
+    zumbiEm(Z['12'], z2, olha(z2, b), [[q14 - 10, 'z_bite_start'], [qd + 8, 'z_shovestagger_2m']], { recua: .55 });
+    seq(lf, f, p, ry, [ANDA, [q14, 's_bitedefend_bat', { vel: .8, mis: 14 }], [qd, 's_shove_bat', { mis: 10 }], [q44, 's_attackbat', { mis: 18 }]]); ARMA();
     grita('zombierand3', q14 - 12, Z['05'], 'zumbi.05 dá o bote'); som('batSwing', { q: q44 + 3, causa: 'S', motivo: 'o taco desce', db: -18 }); som('bathit', { q: q44 + 8, causa: 'S', motivo: 'o taco acerta o zumbi.05', db: -15 });
-    camera(c, meio(a, z1, .5), zoom(lf, len, ALTO, ALTO * .92)); },
+    camera(c, meio(b, z1, .5), zoom(lf, len, ALTO, ALTO * .92)); },
   // T6: três juntos: recua, vira e corre
   (lf, f, len, c) => { hora(17.15, 17.17); const q3 = na(6, 'três'), qj = na(6, 'juntos');
-    const ry = Math.PI * .1, corre = Math.max(0, lf - qj - 8) * .03, p = de(CAMINHO, ry, -V * Math.min(lf, qj + 8) - corre);
-    [['14', -.35], ['10', .1], ['13', .5]].forEach(([id, a], i) => { const b = de(CAMINHO, ry + a, 2.6); zumbiAnda(Z[id], b, de(CAMINHO, ry + a * .3, -1.5), lf, .012, i); });
+    const ry = Math.PI * .1, corre = Math.max(0, lf - qj - 8) * .03, A6 = P(28, 33), p = de(A6, ry, -V * Math.min(lf, qj + 8) - corre);
+    [['14', -.35], ['10', .1], ['13', .5]].forEach(([id, a], i) => { const b = de(A6, ry + a, 2.6); zumbiAnda(Z[id], b, de(A6, ry + a * .3, -1.5), lf, .012, i); });
     seq(lf, f, p, lf < q3 ? ry : lerp(ry, ry + Math.PI, sm((lf - q3) / Math.max(36, qj - q3 + 8))), [ANDA, [qj + 10, 's_walknoaimbat', { loop: true, vel: 1, mis: 24 }]]); ARMA();
     grita('zombierand1', 6, Z['14'], 'zumbi.14 avança');
-    camera(c, meio(CAMINHO, p, .4), zoom(lf, len, ALTO * 1.05, ALTO * 1.15)); },
+    camera(c, meio(A6, p, .4), zoom(lf, len, ALTO * 1.05, ALTO * 1.15)); },
   // T7: convite, no banco: joinha
   (lf, f, len, c) => { hora(17.17, 17.19); const qp = na(7, 'profissão');
     seq(lf, f, BANCO, CAM, [PARADO, [Math.max(8, qp - 20), 's_emoteyes', { mis: 14 }]]); ARMA();
-    camera(c, BANCO, zoom(lf, len, MEIO, MEIO * .93)); },
+    camera(c, de(BANCO, CAM - Math.PI / 2, -.45 + .9 * sm(lf / len)), zoom(lf, len, MEIO * 1.08, MEIO), .3); },
   // T8: empurra antes que o outro chegue
   (lf, f, len, c) => { hora(17.2, 17.21); const q = na(8, 'empurre');
-    const ry = FR, a = P(31, 35), p = a;
+    const ry = FR, a0 = P(31, 35), p = recua(a0, ry, Math.min(lf, q), .006), a = recua(a0, ry, q, .006);
     vem(Z['00'], de(a, ry, 1.0 + VZ * (q + 8)), ry + Math.PI, lf, q + 8, [[q + 8, 'z_shovestagger_2m']], { recua: .7 });
     zumbiAnda(Z['04'], de(a, ry - .5, 3.6), a, lf, .008, 2);
-    seq(lf, f, p, ry, [PARADO, [q, 's_shove_bat', { mis: 16 }]]); ARMA();
+    seq(lf, f, p, ry, [ANDA, [q, 's_shove_bat', { mis: 16 }]]); ARMA();
     grita('zombierand1', 4, Z['00'], 'zumbi.00 chega andando');
-    camera(c, meio(a, de(a, ry, 1.2), .6), zoom(lf, len, MEIO * .95, MEIO * .9)); },
+    camera(c, meio(a, de(a, ry, 1.2), .6), zoom(lf, len, MEIO * 1.1, MEIO * 1.05), .55); },
   // T9: o segundo empurrão derruba
   (lf, f, len, c) => { hora(17.22, 17.23); const q = na(9, 'derruba');
-    const ry = FR, a = P(27.5, 37.5), z1 = de(a, ry, 1.15), q0 = Math.max(2, q - 14);
+    const ry = FR, q0 = Math.max(2, q - 14), a0 = P(27.5, 37.5), p = recua(a0, ry, Math.min(lf, q0 - 8), .006), a = recua(a0, ry, q0 - 8, .006), z1 = de(a, ry, 1.15);
     zumbiEm(Z['00'], z1, ry + Math.PI, [[q0 + 8, 'z_death']]);
     zumbiAnda(Z['04'], de(a, ry - .5, 3.6), de(a, ry - .5, 1.6), lf, .006, 2);
-    seq(lf, f, a, ry, [[0, 's_idlebat', { loop: true }], [q0, 's_shove_bat', { mis: 8 }], volta(q0 + 28)]); ARMA();
+    seq(lf, f, lf < q0 + 28 ? p : recua(a, ry, lf - q0 - 28), ry, [ANDA, [q0, 's_shove_bat', { mis: 16 }], volta(q0 + 28)]); ARMA();
     camera(c, meio(a, z1, .7), zoom(lf, len, ALTO * .9, ALTO)); },
   // T10: bate em um e vira para as costas (o de trás chega pelo outro lado, com o rosto dele à vista nos dois momentos)
   (lf, f, len, c) => { hora(17.23, 17.25); const qb = na(10, 'bata'), qv = na(10, 'Vigie');
@@ -162,23 +163,23 @@ const TOMADAS = [
     zumbiEm(Z['00'], z1, r0 + Math.PI, [[qb + 8, 'z_death']]);
     const tras = de(p, r1, 1.6);
     zumbiAnda(Z['04'], de(p, r1, 3.6), tras, lf, .009, 2);
-    seq(lf, f, lf < qv + 36 ? p : de(p, r1, -V * (lf - qv - 36)), lf < qv ? r0 : lerp(r0, r1, sm((lf - qv - 4) / 40)), [ANDA, [qb, 's_attackbat', { mis: 14 }], [qb + 36, AIM, { loop: true, vel: .7, mis: 24 }]]); ARMA();
+    seq(lf, f, lf < qv + 48 ? p : de(p, r1, -V * (lf - qv - 48)), lf < qv ? r0 : lerp(r0, r1, sm((lf - qv - 4) / 54)), [ANDA, [qb, 's_attackbat', { mis: 14 }], [qb + 36, AIM, { loop: true, vel: .7, mis: 24 }]]); ARMA();
     som('batSwing', { q: qb + 3, causa: 'S', motivo: 'o taco desce', db: -18 }); som('bathit', { q: qb + 8, causa: 'S', motivo: 'o taco acerta o zumbi.00', db: -15 });
-    camera(c, meio(a, p, .6), zoom(lf, len, ABERTO, ABERTO * 1.1)); },
+    camera(c, meio(a, p, .6), zoom(lf, len, ABERTO * .93, ABERTO), .5); },
   // T11: resumo: empurra um, o outro ainda longe
   (lf, f, len, c) => { hora(17.27, 17.29); const qd = na(11, 'dois'), qt = na(11, 'trás');
     const ry = FR, a = P(20, 37), p = a;
-    vem(Z['02'], de(a, ry, 1.0 + VZ * (qd + 6)), ry + Math.PI, lf, qd + 6, [[qd + 6, 'z_shovestagger_2m']], { recua: .7 });
+    vem(Z['02'], de(a, ry, 1.0 + .022 * (qd + 6)), ry + Math.PI, lf, qd + 6, [[qd + 6, 'z_shovestagger_2m']], { recua: .7 }, .022);
     zumbiAnda(Z['08'], de(a, ry - .4, 2.8), a, lf, .005, 1);
     seq(lf, f, p, lf < qt ? ry : lerp(ry, CAM, sm((lf - qt) / 18)), [PARADO, [2, 's_emoteno', { mis: 10, vel: 1.5 }], [qd - 4, 's_shove_bat', { mis: 18 }]]); ARMA();
-    grita('fzombierand1', 10, Z['08'], 'zumbi.08 chega andando', -20);
-    camera(c, meio(a, de(a, ry, 1.0), .6), zoom(lf, len, PERTO * 1.1, PERTO * 1.04)); },
+    grita('zombierand1', 10, Z['02'], 'zumbi.02 chega andando', -20);
+    camera(c, meio(a, de(a, ry, 1.0), .6), zoom(lf, len, PERTO * 1.24, PERTO * 1.18), .55); },
   // T12: pergunta; volta ao enquadramento do quadro 0
   (lf, f, len, c) => { hora(17.3, 17.31);
     zumbiEm(Z['02'], Z2P, olha(Z2P, CALCADA), [[-24, 'z_bite_start'], [14, 'z_bite_defended']], { fundo: true }); pontos(Z2P);
     seq(lf, f, CALCADA, FR, [[-12, 's_bitedefend_bat', { vel: .7 }]]); ARMA();
     grita('zombierand1', 8, Z['02'], 'zumbi.02 dá o bote');
-    camOn(c, meio(CALCADA, Z2P, .5).x, meio(CALCADA, Z2P, .5).z, GANCHO[0], .46); },
+    camera(c, meio(CALCADA, Z2P, .5), GANCHO[0], .55, .46); },
 ];
 rodar(TOMADAS.map(fn => (lf, f, len, c) => { cabeca([{ de: -99, ate: 9999, cima: 4 }], lf); fn(lf, f, len, c); }), {
   antes: f => { MAPA.atualizar?.(f); lista.forEach(z => { z.g.visible = false; }); } });
