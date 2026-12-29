@@ -1,4 +1,4 @@
-# CHANGELOG — o que cada um adicionou
+﻿# CHANGELOG — o que cada um adicionou
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
