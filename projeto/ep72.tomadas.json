@@ -1475,7 +1475,7 @@
       "28"
      ],
      "nivel": "B",
-     "texto": "OCUPADO: 0 DE 28"
+     "texto": "28 DE PESO DE VOLTA"
     },
     {
      "palavra": "livres",
@@ -1539,7 +1539,7 @@
      {
       "palavra": "vinte e oito",
       "onde": "modal",
-      "ve": "OCUPADO: 0 DE 28"
+      "ve": "28 DE PESO DE VOLTA"
      },
      {
       "palavra": "livres",

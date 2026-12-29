@@ -461,7 +461,7 @@ Título do YouTube: `Bolsa dentro da mochila no Project Zomboid: não faça (B42
 | transição | corte: foi até a luz da janela | foi até a luz da janela |
 | duração | 3,6 s (8 palavras ÷ 2,5, com a pausa) | estimada; a voz real manda |
 | som | `jogo:FootstepsWood`* passo no piso de madeira | som com causa na cena |
-| modal | B · `Q.bloco` (cel): "OCUPADO: 0 DE 28" em "vinte e oito" · "LIVRES ✓" em "livres", verde; 0 é derivado (mochila vazia) | entra na palavra |
+| modal | B · `Q.bloco` (cel): "28 DE PESO DE VOLTA" em "vinte e oito" · "LIVRES ✓" em "livres", verde; 0 é derivado (mochila vazia) | entra na palavra |
 | fato | moc-tabela | com a bolsa fora, a capacidade da Militar fica inteira |
 
 ```tomada
@@ -474,7 +474,7 @@ Título do YouTube: `Bolsa dentro da mochila no Project Zomboid: não faça (B42
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "perto", "excecao": null},
- "modais": [{"palavra": "vinte e oito", "numeros": ["28"], "nivel": "B", "texto": "OCUPADO: 0 DE 28"}, {"palavra": "livres", "numeros": [], "nivel": "C", "texto": "LIVRES ✓"}],
+ "modais": [{"palavra": "vinte e oito", "numeros": ["28"], "nivel": "B", "texto": "28 DE PESO DE VOLTA"}, {"palavra": "livres", "numeros": [], "nivel": "C", "texto": "LIVRES ✓"}],
  "notas": {"titulo": "AS DUAS JUNTAS", "palavra": "mochila", "itens": [{"icone": "Item_Duffelbag", "rotulo": "ESPAÇO TOTAL", "valor": "46", "fato": "moc-exemplo-dentro"}, {"icone": "Item_AliceBag", "rotulo": "UMA NA OUTRA", "valor": "SÓ 28", "fato": "moc-dentro"}]},
  "objetos": [{"id": "objeto.bag_alice", "onde": "nas costas, vazia"}, {"id": "objeto.bag_duffel", "onde": "mão direita"}],
  "fontes": [{"id": "luminaria", "acesa": false, "apagada": "dia, sol pela janela"}],
@@ -483,7 +483,7 @@ Título do YouTube: `Bolsa dentro da mochila no Project Zomboid: não faça (B42
  "transicao": {"tipo": "corte", "motivo": "foi até a luz da janela"},
  "fato": {"ids": ["moc-tabela"]},
  "derivados": [{"numero": "0", "motivo": "mochila vazia: moc-exemplo-dentro"}],
- "exemplo": {"tipo": "mostra", "partes": [{"palavra": "vinte e oito", "onde": "modal", "ve": "OCUPADO: 0 DE 28"}, {"palavra": "livres", "onde": "cena", "ve": "a mochila vazia nas costas", "id": "objeto.bag_alice"}]},
+ "exemplo": {"tipo": "mostra", "partes": [{"palavra": "vinte e oito", "onde": "modal", "ve": "28 DE PESO DE VOLTA"}, {"palavra": "livres", "onde": "cena", "ve": "a mochila vazia nas costas", "id": "objeto.bag_alice"}]},
  "termos": []}
 ```
 

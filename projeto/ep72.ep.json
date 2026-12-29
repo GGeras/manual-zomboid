@@ -1,5 +1,5 @@
 {
- "_ajuda": "EP70. Prévia: ferramentas/previa.bat 70",
+ "_ajuda": "EP72. Prévia: ferramentas/previa.bat 72",
  "num": 72,
  "nome": "Bolsa dentro da mochila",
  "vo": "audio/n72.mp3",
@@ -25,20 +25,20 @@
   ]
  ],
  "pausas": [
-  1.1,
+  0.6,
+  0.3,
+  0.55,
+  0.3,
+  0.3,
+  0.3,
   0.7,
-  0.7,
-  0.7,
-  0.7,
-  0.7,
-  1.1,
-  1.1,
-  0.7,
-  0.7,
-  0.7,
-  0.7,
-  1.1,
-  0.1
+  0.6,
+  0.3,
+  0.3,
+  0.3,
+  0.3,
+  0.6,
+  0
  ],
  "fatos": [
   "moc-dentro",
@@ -57,7 +57,7 @@
   "carga-dano",
   "carga-forca"
  ],
- "roteiro": "[curioso] Essa bolsa extra engoliu sua mochila. E foi você que guardou.\n\n[calmo] Você já usa uma Mochila Militar nas costas e achou uma Bolsa de Viagem. Cada mochila tem um limite de peso. O da Militar é vinte e oito. A Bolsa de Viagem está cheia, dezoito em itens. Sozinha, pesa um. Ela também alivia o peso dos itens, na mão ou vestida. Então, quanto ela ocupa dentro da mochila?\n\n[sério] Guardada, o alívio dela não vale: ela ocupa dezenove dos vinte e oito. Ela não aumenta nem um de espaço.\n\n[confiante] Segue o Manual: no próximo, o ícone que corta a força do golpe. Tire a Bolsa de Viagem de dentro da mochila e segure na mão. Os vinte e oito da mochila ficam livres.\n\n[sério] Só que você sente mais peso. Guardada, você sentia três vírgula quarenta e cinco. Na mão, sente sete vírgula dois. E bolsa na mão deixa você mais lento, mais ainda quando cheia.\n\n[animado] Resumindo: deixe a bolsa cheia fora da mochila, na mão. E a sua bolsa cheia, onde está agora?",
+ "roteiro": "[curioso] Essa bolsa extra engoliu sua mochila. E foi você que guardou.\n\n[calmo] Você já usa uma Mochila Militar nas costas e achou uma Bolsa de Viagem.\n\nCada mochila tem um limite de peso. O da Militar é vinte e oito.\n\nA Bolsa de Viagem está cheia, dezoito em itens. Sozinha, pesa um.\n\nEla também alivia o peso dos itens, na mão ou vestida.\n\nEntão, quanto ela ocupa dentro da mochila?\n\n[sério] Guardada, o alívio dela não vale: ela ocupa dezenove dos vinte e oito. Ela não aumenta nem um de espaço.\n\n[confiante] Segue o Manual: no próximo, o ícone que corta a força do golpe.\n\nTire a Bolsa de Viagem de dentro da mochila e segure na mão.\n\nOs vinte e oito da mochila ficam livres.\n\n[sério] Só que você sente mais peso. Guardada, você sentia três vírgula quarenta e cinco. Na mão, sente sete vírgula dois.\n\nE bolsa na mão deixa você mais lento, mais ainda quando cheia.\n\nResumindo: deixe a bolsa cheia fora da mochila, na mão.\n\nE a sua bolsa cheia, onde está agora?",
  "post": {
   "titulo": "Bolsa dentro da mochila no Project Zomboid: não faça (B42)",
   "sem_sufixo": true,
@@ -114,5 +114,12 @@
    "survivalgame"
   ]
  },
- "aceitos": []
+ "aceitos": [
+  [
+   63.0,
+   68.0,
+   "RITMO FORA DE 1,8–3,2",
+   "T13 é o fecho em loop: 1 s de cauda obrigatório depois da última palavra (FECHO SEM SUBIR) alonga a tomada curta; a fala em si corre a ~2 palavras/s"
+  ]
+ ]
 }

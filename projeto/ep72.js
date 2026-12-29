@@ -63,14 +63,14 @@ const ang = (a, b, u) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * u;
 const rumoDe = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
 
 const MESA = P(6.45, 4.0), FOCO = P(6.55, 4.35), ALTO = P(6.55, 4.35), C9 = P(2.9, 2.05), DE = Math.PI / 2;
-const FORA = P(6.08, 4.6), JAN = P(3.2, 1.7), ENT = P(2.45, 2.4), PORTA = P(1.5, 5.6);
+const FORA = P(6.08, 4.6), JAN = P(3.2, 1.7), ENT = P(2.45, 2.4), PORTA = P(1.7, 5.3);
 // sai da mesa e volta (a tomada começa e termina no mesmo lugar e rumo: corte sem salto); passo do clipe, giro suave
-const vaiVolta = (lf, f, t0, dur, t1, segsAntes, vel = .65) => { const andar = 's_walk';
+const vaiVolta = (lf, f, t0, dur, t1, segsAntes, vel = .7) => { const andar = 's_walk';
   const u = lf < t1 ? clamp((lf - t0) / dur) : 1 - clamp((lf - t1) / dur), p = MESA.clone().lerp(FORA, u);
   let r = ang(DE, rumoDe(MESA, FORA), sm((lf - t0 + 6) / 14));
   r = ang(r, rumoDe(FORA, MESA), sm((lf - t1 + 10) / 16));
   r = ang(r, DE, sm((lf - t1 - dur + 4) / 16));
-  seq(lf, f, p, r, [...segsAntes, [t0, 's_walk', { loop: true, vel, mis: 36 }], IDLE(t0 + dur, 12), [t1, 's_walk', { loop: true, vel, mis: 36 }], IDLE(t1 + dur, 14)]); };
+  seq(lf, f, p, r, [...segsAntes, [t0, 's_walk', { loop: true, vel, mis: 36 }], IDLE(t0 + dur, 24), [t1, 's_walk', { loop: true, vel, mis: 36 }], IDLE(t1 + dur, 14)]); };
 // anda de a até b (tomadas sem volta)
 const anda = (lf, f, a, b, dur, fim, clip = 's_walk', vel = .85) => { const u = clamp(lf / dur), p = a.clone().lerp(b, u);
   seq(lf, f, p, ang(rumoDe(a, b), fim, sm((lf - dur) / 18)), [[0, clip, { loop: true, vel }], IDLE(dur, 16)]); return p; };
@@ -106,7 +106,7 @@ const TOMADAS = [
     camera(c, ALTO, ABERTO); },
   // T4: pega a bolsa pela alça, anda com ela e volta
   (lf, f, len, c) => { hora(10.24, 10.28); const q = 20; costas(true); mostra(lf < q ? ['duffel'] : [], LATAS);
-    vaiVolta(lf, f, q + 26, 25, len - 55, [PARADO, [12, 's_lootmid', { vel: 1.3, mis: 10 }], IDLE(q + 14, 10)]);
+    vaiVolta(lf, f, q + 18, 27, len - 42, [PARADO, [12, 's_lootmid', { vel: 1.3, mis: 10 }], IDLE(q + 14, 10)]);
     maos({}, [{ q, mao: 'R', pega: BOLSA }]);
     camera(c, ALTO, ABERTO); },
   // T5: põe a bolsa no tampo, tira a mochila e põe ao lado
@@ -132,7 +132,7 @@ const TOMADAS = [
   // T8: tira a bolsa de dentro, veste a mochila e segura a bolsa
   (lf, f, len, c) => { hora(10.48, 10.52); const q1 = 22, q1b = q1 + 26, q2 = Math.max(q1b + 24, na(8, 'mochila')), q3 = Math.min(len - 20, Math.max(q2 + 34, na(8, 'segure')));
     costas(lf >= q2); mostra(lf < q2 ? ['mochila'] : [], lf >= q1b && lf < q3 ? ['duffel'] : [], LATAS); gordura(1 - sm((lf - q1 + 4) / 10));
-    seq(lf, f, MESA, DE, [PARADO, [12, 's_lootmid', { vel: 1, mis: 12 }], [q2 - 20, 's_lootmid', { vel: 1, mis: 14 }], [q3 - 16, 's_lootmid', { vel: 1.2, mis: 12 }], IDLE(Math.min(len - 6, q3 + 14), 16)]);
+    seq(lf, f, MESA, DE, [PARADO, [12, 's_lootmid', { vel: 1, mis: 12 }], [q2 - 20, 's_lootmid', { vel: 1, mis: 14 }], [q3 - 20, 's_lootmid', { vel: 1.6, mis: 12 }], IDLE(Math.min(len - 10, q3 + 16), 16)]);
     maos({}, [{ q: q1, mao: 'R', pega: BOLSA }, { q: q1b, mao: 'R', larga: BOLSA }, { q: q3, mao: 'R', pega: BOLSA }]);
     som('PZ_OpenBag', { q: q1, causa: 'S', motivo: 'a alça da mochila', db: -16 });
     camera(c, ALTO, MEIO); },
@@ -150,9 +150,9 @@ const TOMADAS = [
   // T11: atravessa devagar com a bolsa
   (lf, f, len, c) => { hora(10.66, 10.7); costas(true); mostra();
     const u = clamp(lf / (len - 8)), p = JAN.clone().lerp(PORTA, u);
-    seq(lf, f, p, ang(ang(CAM, rumoDe(JAN, PORTA), sm(lf / 16)), CAM, sm((lf - len + 30) / 20)), [[0, 's_walk', { loop: true, vel: .8, mis: 36 }], IDLE(len - 8, 16)]);
+    seq(lf, f, p, ang(ang(CAM, rumoDe(JAN, PORTA), sm(lf / 16)), CAM, sm((lf - len + 30) / 20)), [[0, 's_walk', { loop: true, vel: .72, mis: 36 }], IDLE(len - 8, 16)]);
     maos({ R: BOLSA });
-    camera(c, JAN.clone().lerp(PORTA, .15 + .7 * sm(lf / len)), MEIO); },
+    camera(c, JAN.clone().lerp(PORTA, .17 + .66 * sm(lf / len)), MEIO); },
   // T12: resumo na porta
   (lf, f, len, c) => { hora(10.72, 10.76); costas(true); mostra();
     const g = Math.max(10, na(12, 'na mão') - 24);
@@ -161,7 +161,7 @@ const TOMADAS = [
     camera(c, PORTA, ABERTO); },
   // T13: volta ao quadro 0: a bolsa na mão, na boca da mochila (loop)
   (lf, f, len, c) => { hora(10.78, 10.82); costas(false); mostra('mochila', LATAS); gordura(0);
-    seq(lf, f, MESA, DE, [PARADO, [16, 's_lootmid', { vel: .7, mis: 14 }], IDLE(62), [Math.max(80, len - 30), 's_lootmid', { vel: .7, mis: 14 }]]);
+    seq(lf, f, MESA, DE, [PARADO, [14, 's_emotewipebrow', { vel: 1, mis: 16 }], IDLE(70)]);
     maos({ R: BOLSA });
     som('PZ_OpenBag', { q: 14, causa: 'S', motivo: 'a alça da bolsa', db: -18 });
     camera(c, FOCO, zoom(Math.max(0, lf - 40), len - 40, ABERTO, 4.9)); },
