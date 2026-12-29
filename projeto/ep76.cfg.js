@@ -23,22 +23,22 @@ window.EP = {
   itens: [],
   vivo: { cor: 1.1, contraste: 1.06, brilho: 1.18 },
   OFF: 0.1, cauda: 36,
-  pausas: [0.9, 0.7, 0.9, 0.8, 0.9, 0.9, 1.2, 1.1, 0.8, 0.8, 1.0, 0.1],
-  T: [0.0, 4.27, 9.21, 16.28, 22.39, 31.73, 38.19, 46.64, 51.76, 58.54, 64.86, 72.44], END: 75.75,
-  PAL: [[0.05, 0.42, 1.05, 1.56, 2.0, 2.39, 2.89, 3.01], [0.5, 1.04, 1.93, 2.09, 2.46, 2.63, 3.2, 3.53, 3.54, 3.87], [0.3, 0.46, 0.68, 0.76, 0.96, 1.72, 2.6, 3.09, 3.3, 3.88, 4.18, 4.7, 4.91, 5.3, 5.7], [0.5, 1.19, 1.34, 2.0, 2.25, 3.47, 3.79, 4.24, 4.67, 4.86, 5.0], [0.29, 0.64, 0.78, 1.07, 1.54, 1.57, 2.2, 2.81, 2.94, 3.72, 3.97, 4.26, 4.38, 4.95, 5.34, 5.68, 5.88, 6.41, 6.53, 7.15, 7.26, 7.94, 8.03], [0.25, 0.39, 0.64, 0.67, 1.11, 1.25, 1.51, 1.53, 1.78, 2.39, 2.74, 2.98, 3.35, 3.56, 4.09, 4.29, 4.42, 4.6, 4.87, 4.93, 5.04], [0.3, 0.53, 1.57, 1.94, 2.37, 2.48, 2.68, 3.02, 3.52, 3.62, 4.54, 4.85, 5.31, 5.49, 5.52, 5.77, 6.29, 6.66, 6.88], [0.28, 0.6, 0.7, 1.55, 1.83, 2.47, 2.69, 3.05, 3.19, 3.55, 3.67], [0.31, 0.77, 1.28, 1.6, 1.74, 2.44, 2.91, 3.12, 3.76, 4.12, 4.29, 4.65, 4.95, 5.32, 5.67], [0.37, 0.73, 0.93, 1.08, 1.58, 2.11, 2.36, 2.7, 2.87, 3.76, 4.05, 4.55, 5.09], [0.6, 1.4, 1.72, 2.03, 2.56, 2.76, 3.19, 3.65, 3.75, 3.9, 4.68, 4.92, 5.07, 5.46, 5.98], [0.54, 0.69, 1.0, 1.21, 1.59, 1.69, 2.03, 2.23, 2.34]],
+  pausas: [0.7, 0.6, 0.7, 0.4, 0.7, 1.0, 1.0, 0.8, 0.7, 0.7, 0.8, 0.1],
+  T: [0.0, 4.07, 8.91, 15.78, 21.49, 30.63, 37.19, 45.44, 50.26, 56.94, 63.16, 70.54], END: 73.85,
+  PAL: [[0.06, 0.42, 1.04, 1.56, 2.0, 2.38, 2.89, 2.99], [0.49, 0.92, 1.93, 2.09, 2.45, 2.64, 3.19, 3.53, 3.54, 3.88], [0.3, 0.46, 0.68, 0.76, 0.99, 1.73, 2.37, 2.89, 3.09, 3.51, 3.88, 4.3, 4.48, 5.21, 5.7], [0.27, 1.19, 1.39, 2.0, 2.27, 3.46, 3.79, 4.03, 4.66, 4.84, 5.03], [0.3, 0.65, 0.79, 1.09, 1.58, 1.58, 2.15, 2.81, 2.96, 3.73, 3.97, 4.26, 4.37, 4.95, 5.35, 5.68, 5.88, 6.53, 6.81, 7.26, 7.53, 8.02, 8.15], [0.25, 0.38, 0.64, 0.65, 1.03, 1.25, 1.34, 1.51, 1.77, 2.39, 2.75, 2.99, 3.34, 3.53, 4.09, 4.29, 4.42, 4.6, 4.93, 5.05, 5.26], [0.31, 0.53, 1.56, 1.94, 2.38, 2.51, 2.68, 3.02, 3.52, 3.56, 4.53, 4.84, 5.33, 5.49, 5.66, 5.77, 6.29, 6.65, 6.88], [0.3, 0.75, 0.92, 1.53, 1.82, 2.68, 2.74, 3.05, 3.19, 3.54, 3.81], [0.31, 0.77, 1.28, 1.6, 1.72, 2.45, 2.75, 2.91, 3.76, 4.12, 4.28, 4.59, 4.95, 5.32, 5.67], [0.36, 0.73, 0.93, 1.08, 1.58, 2.11, 2.36, 2.71, 2.82, 3.77, 4.05, 4.53, 5.08], [0.6, 1.4, 1.72, 2.03, 2.54, 2.76, 3.17, 3.66, 3.76, 3.9, 4.7, 4.93, 5.21, 5.52, 5.98], [0.54, 0.7, 1.01, 1.17, 1.59, 1.69, 2.01, 2.23, 2.34]],
   scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: LAB })),
   titles: [
-    { i: 0, a: "MESMO ZUMBI", b: "8 DIAS A MENOS", col: 'red', size: 88 },
+    { i: 0, a: "MESMO ZUMBI", b: "PICO MAIS CEDO", col: 'red', size: 88 },
     { i: 1, a: "APOCALIPSE", b: "E SURTO", col: 'yellow', size: 104 },
     { i: 2, a: "O ZUMBI", b: "É O MESMO", col: 'green', size: 104 },
-    { i: 3, a: "APOCALIPSE:", b: "1 POR GOLPE", col: 'yellow', size: 104 },
-    { i: 4, a: "SURTO:", b: "ATÉ 2", col: 'red', size: 104 },
+    { i: 3, a: "APOCALIPSE:", b: "GOLPE SIMPLES", col: 'yellow', size: 104 },
+    { i: 4, a: "SURTO:", b: "GOLPE DUPLO", col: 'red', size: 104 },
     { i: 5, a: "O DIA", b: "DO PICO", col: 'yellow', size: 104 },
-    { i: 6, a: "DIA 28", b: "OU DIA 20", col: 'red', size: 104 },
+    { i: 6, a: "QUANDO É", b: "O PICO?", col: 'red', size: 104 },
     { i: 7, a: "O PRÓXIMO:", b: "DORMIR NO CHÃO", col: 'yellow', size: 88 },
     { i: 8, a: "BARRIQUE", b: "A BASE", col: 'green', size: 104 },
     { i: 9, a: "BARRICAR", b: "(TÁBUAS)", col: 'green', size: 104 },
-    { i: 10, a: "ANTES DO", b: "DIA 20", col: 'red', size: 104 },
+    { i: 10, a: "ANTES DO", b: "PICO", col: 'red', size: 104 },
     { i: 11, a: "SURTO OU", b: "APOCALIPSE?", col: 'yellow', size: 104 },
   ],
   extras(H) {
@@ -49,7 +49,7 @@ window.EP = {
       return Math.max(ini(i), Math.min(fr(i, 0) + Math.round(seg * 30) - 2, fr(i, 0) + dur(i) - 30)); };
     const b = (k, h, linhas) => { const p = linhas[0], c0 = (p.cel || p.conta || p.muda || p.lados || p.lista || [p])[0]; if (c0.at > h.at + 4) h.at = c0.at - 4; else c0.at = h.at + 4; h.cresce = true; const id = Q.bloco(k, h, linhas); const ats = [h.at]; (function v(o) { if (Array.isArray(o)) o.forEach(v); else if (o && typeof o === 'object') { if (o.at != null) ats.push(o.at); Object.values(o).forEach(v); } })(linhas); if (k + 1 < NF) esconde(id, Math.max(fr(k + 1, 0), Math.max(...ats) + 62)); return id; };
     const nota = (k, titulo, itens, at) => Q.notas(k, { titulo, cor: A, itens, at: at ?? ini(k) + 12, ate: k + 1 < NF ? fr(k + 1, 0) : null });
-    nota(0, "NOS DOIS MODOS", [["Mood_Zombified", "TRANSMISSÃO", "SANGUE E SALIVA", A], ["Mood_Zombified", "COGNIÇÃO", "NAVEGAÇÃO BÁSICA", A]], na(0, "Surto"));
+    nota(0, "IGUAL EM AMBOS", [["Mood_Zombified", "TRANSMISSÃO", "SANGUE E SALIVA", A], ["Mood_Zombified", "COGNIÇÃO", "NAVEGAÇÃO BÁSICA", A]], na(0, "Surto"));
     nota(1, "SAQUE NO SURTO", [["Item_Hammer", "FERRAMENTAS", "APARECEM MAIS", A], ["Item_Book", "LIVROS DE HABILIDADE", "APARECEM MAIS", A]], na(1, "pacotes"));
     nota(2, "PASSO DO ZUMBI", [["Mood_Zombified", "METADE", "CAMBALEANTE RÁPIDO", A], ["Mood_Zombified", "OUTRA METADE", "CAMBALEANTE", A]], na(2, "corre"));
     nota(3, "DICAS DE LUTA", [["Item_BaseballBat", "ZUMBI CAMBALEANDO", "EMPURRE E ELE CAI", A], ["Item_BaseballBat", "4º GOLPE NO MESMO ZUMBI", "DANO ×3", A]], na(3, "golpe"));
@@ -64,9 +64,9 @@ window.EP = {
     const BAT = 'Item_BaseballBat', PL = 'Item_Plank', HM = 'Item_Hammer';
     b(0, { n: BAT, titulo: 'NO SURTO', cor: R, at: 4 }, [{ frase: 'MESMO ZUMBI', cor: A, at: na(0, 'zumbi') }, { frase: '8 DIAS A MENOS ATÉ O PICO', cor: R, at: na(0, 'menos') }]);
     b(1, { n: BAT, titulo: 'PREDEFINIÇÕES', cor: A, at: na(1, 'pacotes') }, [{ cel: [{ n: BAT, lab: 'SURTO', val: 'PACOTE', cor: R, at: na(1, 'pacotes') }, { n: BAT, lab: 'APOCALIPSE', val: 'PACOTE', cor: A, at: na(1, 'pacotes') }], max: 369 }, { frase: 'NOVO JOGO', cor: A, at: na(1, 'Novo Jogo') }]);
-    b(2, { n: BAT, titulo: 'NOS DOIS MODOS', cor: V, at: na(2, 'Velocidade') }, [{ frase: 'MESMA VELOCIDADE', cor: V, at: na(2, 'Velocidade') }, { frase: 'MESMA FORÇA', cor: V, at: na(2, 'força') }, { frase: 'MESMA VISÃO', cor: V, at: na(2, 'visão') }]);
+    b(2, { n: BAT, titulo: 'IGUAL EM AMBOS', cor: V, at: na(2, 'Velocidade') }, [{ frase: 'MESMA VELOCIDADE', cor: V, at: na(2, 'Velocidade') }, { frase: 'MESMA FORÇA', cor: V, at: na(2, 'força') }, { frase: 'MESMA VISÃO', cor: V, at: na(2, 'visão') }]);
     b(3, { n: BAT, titulo: 'APOCALIPSE', cor: A, at: na(3, 'um zumbi') }, [{ frase: '1 ZUMBI POR GOLPE', cor: A, at: na(3, 'um zumbi') }]);
-    b(4, { n: BAT, titulo: 'SURTO', cor: R, at: na(4, 'Ataque') }, [{ frase: 'ATAQUE MÚLTIPLO: LIGADO', cor: R, at: na(4, 'Ataque') }, { frase: 'TACO: ATÉ 2', cor: A, at: na(4, 'até dois') }, { frase: '2º ZUMBI: METADE DO DANO', cor: A, at: na(4, 'metade') }]);
+    b(4, { n: BAT, titulo: 'SURTO', cor: R, at: na(4, 'Ataque') }, [{ frase: 'ATAQUE MÚLTIPLO: LIGADO', cor: R, at: na(4, 'Ataque') }, { frase: 'TACO: ATÉ 2', cor: A, at: na(4, 'até dois') }, { frase: '2º ZUMBI: METADE DO DANO', cor: A, at: na(4, 'dano') }]);
     b(5, { n: BAT, titulo: 'DIA DO PICO', cor: A, at: na(5, 'dia de pico') }, [{ cel: [{ n: BAT, lab: 'COMEÇO', val: 'MENOS', cor: B, at: na(5, 'começo') }, { n: BAT, lab: 'PICO', val: 'METADE A MAIS', cor: R, at: na(5, 'metade a mais') }], max: 369 }]);
     b(6, { n: BAT, titulo: 'PICO DE ZUMBIS', cor: R, at: na(6, 'vinte e oito') }, [{ conta: [{ n: BAT, lab: 'APOCALIPSE · DIA', de: 0, ate: 28, cor: A, at: na(6, 'vinte e oito') }] }, { conta: [{ n: BAT, lab: 'SURTO · DIA', de: 0, ate: 20, cor: R, at: na(6, 'dia vinte:') }] }]);
     b(7, { n: PL, titulo: 'ANTES QUE SEJA TARDE', cor: A, at: na(7, 'Manual') }, [{ frase: 'O PREÇO DE DORMIR NO CHÃO', cor: A, at: na(7, 'dormir') }]);
