@@ -1,1 +1,1 @@
-window.EP = { pz: true, tela: { w: 1920, h: 1080 }, itens: [], END: 823.38, OFF: 0, cauda: 0 };
+window.EP = { pz: true, tela: { w: 1920, h: 1080 }, itens: [], END: 733.34, OFF: 0, cauda: 0 };

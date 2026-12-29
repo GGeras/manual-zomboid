@@ -71,7 +71,7 @@ function variaTomadas(TOM) {
     const r = tm.a(tm.l, 0, 1.9), al = tm.al?.[0];
     let p = r.p ? [r.p.x, r.p.z] : [r.x, r.z];
     const perto = h => h && h.l === tm.l && Math.hypot(h.p[0] - p[0], h.p[1] - p[1]) < 1;
-    if (perto(antes[0]) && perto(antes[1]) && r.p && !tm.z && /^s_(idle|emote|thumbsup)/.test(r.clip) && (tm.al?.[0] === 'a' || al === 'a')) {
+    if (perto(antes[0]) && perto(antes[1]) && r.p && !tm.z && !tm.semVaria && /^s_(idle|emote|thumbsup)/.test(r.clip) && (tm.al?.[0] === 'a' || al === 'a')) {
       const d = V(n++ % 2 ? 1.8 : -1.8, 0, .4), a = tm.a, dur = d.length() / VEL.s_walk;
       tm.a = Object.assign((l, s, e) => { const q = a(l, s, e); return s < dur ? { ...q, p: q.p.clone().addScaledVector(d, s / dur), ry: Math.atan2(d.x, d.z), clip: 's_walk' } : { ...q, p: q.p.clone().add(d), t: s - dur }; }, a);
       p = [p[0] + d.x, p[1] + d.z];
@@ -416,9 +416,10 @@ export async function video(R) {
   window.__seek = quadro;
   // conferência de colisão (pipeline/colisoes.mjs)
   const medir = medidor(THREE);
-  window.__colide = t => { quadro(t); const k = tomadaEm(t), tm = TOM[k];
+  window.__colide = t => { window.__SEMDESENHO = true; quadro(t); window.__SEMDESENHO = false; scene.updateMatrixWorld(true); const k = tomadaEm(t), tm = TOM[k];
     if (tm.folha || $('folha').style.opacity > .9) return { k, corpo: {}, camera: [] };
-    return { k, ...medir({ h: tm.a ? HOMEM : null, raizes: [L[tm.l].solidos, ...Object.values(PROPS), ...AVULSOS.map(a => a[0])], camera: camP }) }; };
+    const alvo = tm.a?.pega && PROPS[tm.a.pega];   // o objeto que ele pega encosta nele de propósito: não é atravessar
+    return { k, ...medir({ h: tm.a ? HOMEM : null, raizes: [L[tm.l].solidos, ...Object.values(PROPS).filter(o => o !== alvo), ...AVULSOS.map(a => a[0])], camera: camP }) }; };
   // portão do apoio (longo/conferir.mjs): objeto em cena tem de encostar no que está embaixo dele (chão, mesa, móvel)
   const RA = new THREE.Raycaster(), CA = new THREE.Box3(), BAIXO = V(0, -1, 0);
   window.__apoio = t => { quadro(t); const k = tomadaEm(t), tm = TOM[k], maus = []; if (!L[tm.l] || tm.folha) return maus;

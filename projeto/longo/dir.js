@@ -184,7 +184,7 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
         dir = Math.max(dir, px); if (py < 660) esq = Math.min(esq, px);
       }
     });
-    const d = Math.round(clamp(Math.min(590 - esq, 2040 - dir), 0, 640));
+    const d = Math.round(clamp(Math.min(590 - esq, 2200 - dir), 0, 640));
     desvios.set(chave, d); return d;
   }
   return {
