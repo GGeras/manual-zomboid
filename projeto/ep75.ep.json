@@ -1,0 +1,111 @@
+{
+ "_ajuda": "EP75. Prévia: ferramentas/previa.bat 75",
+ "num": 75,
+ "nome": "Nenhum traço dá Soldagem",
+ "vo": "audio/n75.mp3",
+ "vo_db": 1.5,
+ "musica": "where_is_everyone",
+ "musica_lufs": -33,
+ "sfx": [
+  [
+   "ambientoutsidedaybirds",
+   {
+    "f": 0,
+    "dt": 0
+   },
+   -32,
+   {
+    "ate": {
+     "c": 11,
+     "k": 1
+    },
+    "fin": 0.8,
+    "fout": 1
+   }
+  ]
+ ],
+ "pausas": [
+  0.7,
+  0.6,
+  0.7,
+  0.6,
+  0.7,
+  0.6,
+  0.5,
+  0.6,
+  0.7,
+  0.6,
+  0.7,
+  0.1
+ ],
+ "fatos": [
+  "criacao-pontos-v2",
+  "criacao-saldo-negativo",
+  "perso-profissao-pontos",
+  "prof-soldador",
+  "prof-mecanico",
+  "traco-sem-soldagem",
+  "traco-costureiro",
+  "cost-tempo-nivel",
+  "barr-custo-metal"
+ ],
+ "roteiro": "[curioso] Começar sabendo soldar custa quatro pontos. O Alfaiate dá dois.\n\n[calmo] Primeiro, o básico. Ao criar o personagem, você tem um saldo de pontos. Escolha a profissão, o trabalho antigo dele. Ela traz habilidade pronta. Já os traços são qualidades e defeitos. Qualidade gasta ponto do saldo, defeito devolve.\n\n[calmo] O Alfaiate traz Costura quatro, a habilidade de remendar roupa. E os dois pontos dele entram no saldo. O Soldador traz Soldagem quatro, o trabalho em metal. Um exemplo é barricar porta, ou seja, reforçar com Chapa de Aço.\n\n[sério] Só que Costura tem outro caminho: o traço Costureiro dá Costura um. Já Soldagem, nenhum traço dá. Na criação, ela só vem de profissão.\n\n[confiante] Segue o Manual: no próximo, Apocalipse ou Surto, o que muda no jogo. Para Soldagem alta, escolha o Soldador. O Mecânico custa o mesmo, mas traz Mecânica quatro, para carro. Ele também começa com Soldagem um, bem abaixo do quatro do Soldador.\n\n[confiante] Resumindo: escolha pelo uso e pague quatro pontos só se precisar.\n\n[animado] E você, pagaria quatro pontos para soldar essa porta?",
+ "post": {
+  "titulo": "Alfaiate ou Soldador no Project Zomboid? (B42)",
+  "sem_sufixo": true,
+  "pergunta": "Você pagaria 4 pontos para começar com Soldagem 4?",
+  "youtube": {
+   "resumo": "Como escolher a profissão no Project Zomboid: pontos e habilidades de Alfaiate, Soldador e Mecânico, e qual habilidade nenhum traço dá na criação do personagem.",
+   "tags": [
+    "profissão project zomboid",
+    "melhor profissão project zomboid",
+    "soldador project zomboid",
+    "alfaiate project zomboid",
+    "mecânico project zomboid",
+    "como criar personagem project zomboid",
+    "traços project zomboid",
+    "project zomboid build 42"
+   ],
+   "hashtags": [
+    "jogosdesobrevivencia",
+    "projectzomboidbuild42"
+   ]
+  },
+  "gancho": "Começar sabendo soldar custa quatro pontos. O Alfaiate dá dois.",
+  "redes": {
+   "proximo": "Apocalipse ou Surto, o que muda no jogo",
+   "fixado": "Você pagaria 4 pontos para começar com Soldagem 4?",
+   "playlist": "Antes que seja tarde",
+   "relacionado": "EP74, arranhão, corte e mordida (anterior da série)",
+   "instagram": {
+    "abre": "Project Zomboid: nenhum traço dá Soldagem. Na criação, só a profissão.",
+    "envio": "Manda pra quem gasta pontos sem olhar a habilidade.",
+    "hashtags": [
+     "jogosdesobrevivencia",
+     "projectzomboidbuild42"
+    ]
+   },
+   "tiktok": {
+    "busca": "Project Zomboid: qual profissão escolher para começar?",
+    "hashtags": [
+     "jogosdesobrevivencia",
+     "projectzomboidbuild42"
+    ]
+   }
+  }
+ },
+ "aceitos": [
+  [
+   30,
+   50,
+   "MODAL COM NÚMERO NÃO FALADO: 4 em \"TRAÇO COSTUREIRO",
+   "o custo do traço acompanha o nome dele (T22); fato traco-costureiro"
+  ],
+  [
+   55,
+   66,
+   "ROSTO TAPADO PELO ITEM",
+   "a chave passa na frente do rosto só no golpe (0,1 s), é o movimento do jogo"
+  ]
+ ]
+}

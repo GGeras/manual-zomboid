@@ -96,7 +96,7 @@
     "palavra": "Alfaiate",
     "itens": [
      {
-      "icone": "profession_tailor",
+      "icone": "profession_burgerflipper",
       "rotulo": "Chapista",
       "valor": "+2",
       "fato": "perso-profissao-pontos"
@@ -335,7 +335,7 @@
      "larga": {
       "item": "objeto.wrench",
       "mao": "R",
-      "onde": "tampa da caixa"
+      "onde": "chão, ao lado da caixa"
      }
     }
    ],
@@ -361,7 +361,7 @@
     },
     {
      "id": "objeto.wrench",
-     "onde": "mão → tampa da caixa"
+     "onde": "mão → chão, ao lado da caixa"
     },
     {
      "id": "objeto.needle",
@@ -370,6 +370,18 @@
     {
      "id": "animal.rat-white",
      "onde": "25.6,16.2, ao fundo"
+    },
+    {
+     "id": "objeto.blowtorchground",
+     "onde": "ao fundo, do lugar"
+    },
+    {
+     "id": "objeto.toybear",
+     "onde": "ao fundo, do lugar"
+    },
+    {
+     "id": "objeto.wheel",
+     "onde": "ao fundo, do lugar"
     }
    ],
    "modais": [
@@ -524,6 +536,10 @@
     {
      "id": "objeto.needle",
      "onde": "mão direita"
+    },
+    {
+     "id": "objeto.wheel",
+     "onde": "ao fundo, do lugar"
     }
    ],
    "modais": [
@@ -639,7 +655,7 @@
    "acoes": [
     {
      "acao": "Lua:ISBarricadeAction",
-     "alvo": "porta lateral@36.0,14.0",
+     "alvo": "porta lateral@35.5,12.0",
      "palavra": "Soldador",
      "larga": {
       "item": "objeto.metalsheet",
@@ -829,6 +845,18 @@
     {
      "id": "objeto.wirestack",
      "onde": "ao lado da chapa"
+    },
+    {
+     "id": "objeto.wheel",
+     "onde": "ao fundo, do lugar"
+    },
+    {
+     "id": "objeto.scrapmetal",
+     "onde": "ao fundo, do lugar"
+    },
+    {
+     "id": "objeto.blowtorchground",
+     "onde": "ao fundo, do lugar"
     }
    ],
    "modais": [
@@ -1003,6 +1031,14 @@
     {
      "id": "animal.rat-white",
      "onde": "corredor"
+    },
+    {
+     "id": "objeto.wheel",
+     "onde": "ao fundo, do lugar"
+    },
+    {
+     "id": "objeto.scrapmetal",
+     "onde": "ao fundo, do lugar"
     }
    ],
    "modais": [
@@ -1134,6 +1170,18 @@
     {
      "id": "objeto.scrapmetal",
      "onde": "chão, 31.3,17.2"
+    },
+    {
+     "id": "objeto.wheel",
+     "onde": "ao fundo, do lugar"
+    },
+    {
+     "id": "objeto.needle",
+     "onde": "ao fundo, do lugar"
+    },
+    {
+     "id": "objeto.rippedsheets",
+     "onde": "ao fundo, do lugar"
     }
    ],
    "modais": [
@@ -1286,6 +1334,10 @@
     {
      "id": "zumbi.traje_sanitation_m",
      "onde": "chega andando pelo portão até 17.0,10.8 (clipe z_walk) e cai de costas no golpe (z_staggerbackfall)"
+    },
+    {
+     "id": "objeto.blowtorchground",
+     "onde": "chão, ao lado da roda"
     }
    ],
    "modais": [
@@ -1625,7 +1677,7 @@
     "palavra": "pontos",
     "itens": [
      {
-      "icone": "profession_tailor",
+      "icone": "profession_burgerflipper",
       "rotulo": "Chapista traz",
       "valor": "Culinária 2",
       "fato": "perso-profissao-pontos"
