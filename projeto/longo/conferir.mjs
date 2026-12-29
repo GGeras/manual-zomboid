@@ -38,6 +38,19 @@ try {
     if (seguidas >= 2) lugar.push(k);
   }
   for (const [nome, l] of [['personagem parado', parado], ['terceira tomada ou mais no mesmo ponto', lugar], ['sem personagem, objeto nem zumbi', vazio]]) if (l.length) avisos.add(`take: ${nome} em ${l.length} tomada(s): ${l.join(' ')}`);
+  // ANDAR (29/12, Klistro: "animação de andar e continuar no mesmo lugar", "deslizando"): o pé no chão fica parado e quem anda sai do lugar
+  if (await p.evaluate(() => !!window.__pes)) {
+    const passo = 1 / 15, corpo = [], total = await p.evaluate(() => window.__duration);
+    for (let t0 = .05; t0 < total; t0 += passo * 200) corpo.push(...await p.evaluate(([de, ate, ps]) => { const s = []; for (let t = de; t < ate - 1e-6; t += ps) s.push(window.__pes(t)); return s; }, [t0, Math.min(total, t0 + passo * 200), passo]));
+    const por = {};
+    for (let i = 1; i < corpo.length; i++) { const a = corpo[i - 1], z = corpo[i]; if (!a || !z || a.k !== z.k || !z.anda || !a.anda) continue;
+      const q = por[z.k] ??= { pe: 0, np: 0, parado: 0, max: 0 }, v = Math.hypot(z.p[0] - a.p[0], z.p[2] - a.p[2]) / passo;
+      q.parado = v < .2 ? q.parado + passo : 0; q.max = Math.max(q.max, q.parado);
+      // o pé mais parado dos dois é o de apoio; correr tem fase no ar (não conta)
+      if (v < 2) { const fv = n => Math.hypot(z.pe[n][0] - a.pe[n][0], z.pe[n][2] - a.pe[n][2]) / passo; q.pe += Math.min(fv(0), fv(1)); q.np++; } }
+    for (const [k, q] of Object.entries(por)) { if (q.max > .5) erros.add(`andar: tomada ${k}: anda sem sair do lugar por ${q.max.toFixed(1)} s`); if (q.np > 8 && q.pe / q.np > .8) erros.add(`andar: tomada ${k}: pé de apoio deslizando a ${(q.pe / q.np).toFixed(2)} m/s`); }
+    console.log(`conferir: andar medido em ${Object.keys(por).length} tomada(s): ${Object.entries(por).map(([k, q]) => k + '=' + (q.np ? (q.pe / q.np).toFixed(2) : '-')).join(' ')}`);
+  }
   console.log(`conferir: ${meios.length} tomadas, ${d.toFixed(1)} s`);
 } catch (e) { abriu = false; erros.add('a página não ficou pronta: ' + String(e.message).split('\n')[0]); }
 await b.close();

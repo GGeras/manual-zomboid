@@ -5,6 +5,9 @@ import { THREE, PZ, pose, scene, U, hemi, sun, S, frame, draw, livre, camP, W, H
 import { sombras, umaLuz, VEL } from '../cenarios.js';
 import * as MUNDO from './mundo.js';
 import { criaLook, criaAgua, criaVida } from './look.js';
+import { assenta, criaContato } from './contato.js';
+import { perfil, quadroDe, andante, CONTATO_GOLPE, PE_NO_CHAO } from './passo.js';
+import { criaEdicao } from './edicao.js';
 import { vestidoCom } from '../extra/zumbis.js';
 import { rain } from '../sets.js';
 import { medidor } from '../colisao.js';
@@ -33,8 +36,8 @@ const PV = (l, a) => P(l, a[0], a[1]);
 const RY = (de, para) => face(de.x, de.z, para.x, para.z);
 export const fica = (a, olha, clip = 's_idle', o = {}) => (l) => { const p = PV(l, a); return { p, ry: typeof olha === 'number' ? olha : RY(p, PV(l, olha)), clip, ...o }; };
 export const vai = (a, b, depois = {}, o = {}) => (l, t) => { const de = PV(l, a), ate = PV(l, b), dist = de.distanceTo(ate), dur = dist / VEL.s_walk;
-  if (t < dur) { const p = de.clone().lerp(ate, t / dur); return { p, ry: RY(de, ate), clip: 's_walk', ...o }; }
-  return { p: ate, ry: depois.olha ? RY(ate, PV(l, depois.olha)) : depois.ry ?? RY(de, ate), clip: depois.clip || 's_idle', t: t - dur, ...o, ...(depois.mao ? { mao: depois.mao } : {}) }; };
+  if (t < dur) { const q = perfil(t, dur); return { p: de.clone().lerp(ate, q), ry: RY(de, ate), clip: 's_walk', andou: dist * q, ...o }; }
+  return { p: ate, ry: depois.olha ? RY(ate, PV(l, depois.olha)) : depois.ry ?? RY(de, ate), clip: depois.clip || 's_idle', t: t - dur, veio: dist, vindo: 's_walk', ...o, ...(depois.mao ? { mao: depois.mao } : {}) }; };
 
 // INTERAÇÃO (27/12, Klistro: ações dos Shorts no longo; o faz/encosta/maos do tomada.js): a: pega('chave', [i, j]) → anda até onde a mão do clipe
 // do jogo cai em cima do objeto, se abaixa ou alcança conforme a altura, e no quadro do contato o objeto sai do lugar e fica na mão.
@@ -50,9 +53,9 @@ export const pega = (chave, de, o = {}) => Object.assign((l, s) => {
   const ry = o.ry ?? Math.atan2(g.position.x - d0.x, g.position.z - d0.z), cs = Math.cos(ry), sn = Math.sin(ry);
   const p = V(g.position.x - (c.x * cs + c.z * sn), 0, g.position.z - (-c.x * sn + c.z * cs));
   const dist = d0.distanceTo(p), ida = dist > .15 ? dist / VEL.s_walk : 0;
-  if (s < ida) return { p: d0.clone().lerp(p, s / ida), ry: Math.atan2(p.x - d0.x, p.z - d0.z), clip: 's_walk', t: s };
+  if (s < ida) { const q = perfil(s, ida); return { p: d0.clone().lerp(p, q), ry: Math.atan2(p.x - d0.x, p.z - d0.z), clip: 's_walk', andou: dist * q, t: s }; }
   const f = (s - ida) * 30 * .85, n = PZ.clipLen(clip), pegou = f >= q ? chave : null, sobra = (f - (n - 1)) / 30;
-  const spec = sobra <= 0 ? [clip, f, false, null, s - ida < .35 && ida ? ['s_walk', s * 30, true, 1 - (s - ida) / .35] : null]
+  const spec = sobra <= 0 ? [clip, f, false, null, s - ida < .35 && ida ? ['s_walk', quadroDe('s_walk', dist), true, 1 - (s - ida) / .35] : null]
     : ['s_idle', sobra * 30, true, null, sobra < .35 ? [clip, n - 1, false, 1 - sobra / .35] : null];
   if (!spec[4]) spec.length = 3;
   return { p, ry, clip: sobra <= 0 ? clip : 's_idle', direto: spec, pegou, mao: pegou };
@@ -66,14 +69,14 @@ function variaTomadas(TOM) {
     if (!tm.a || tm.folha) { antes = []; continue; }
     if (tm.entra) {   // personagem parado (portão do conferir.mjs): entra em quadro andando até o ponto e só então faz o gesto
       const a = tm.a, q = a(tm.l, 0, 1.9), d = V(Math.sin(q.ry), 0, Math.cos(q.ry)).multiplyScalar(1.6), dur = 1.6 / VEL.s_walk;
-      tm.a = Object.assign((l, s, e) => { const r = a(l, Math.max(0, s - dur), e); return s < dur ? { ...r, p: r.p.clone().addScaledVector(d, s / dur - 1), ry: q.ry, clip: 's_walk', t: s } : r; }, a);
+      tm.a = Object.assign((l, s, e) => { const r = a(l, Math.max(0, s - dur), e); if (s >= dur) return r; const k = perfil(s, dur); return { ...r, direto: undefined, p: r.p.clone().addScaledVector(d, k - 1), ry: q.ry, clip: 's_walk', andou: 1.6 * k, t: s }; }, a);
     }
     const r = tm.a(tm.l, 0, 1.9), al = tm.al?.[0];
     let p = r.p ? [r.p.x, r.p.z] : [r.x, r.z];
     const perto = h => h && h.l === tm.l && Math.hypot(h.p[0] - p[0], h.p[1] - p[1]) < 1;
     if (perto(antes[0]) && perto(antes[1]) && r.p && !tm.z && !tm.semVaria && /^s_(idle|emote|thumbsup)/.test(r.clip) && (tm.al?.[0] === 'a' || al === 'a')) {
       const d = V(n++ % 2 ? 1.8 : -1.8, 0, .4), a = tm.a, dur = d.length() / VEL.s_walk;
-      tm.a = Object.assign((l, s, e) => { const q = a(l, s, e); return s < dur ? { ...q, p: q.p.clone().addScaledVector(d, s / dur), ry: Math.atan2(d.x, d.z), clip: 's_walk' } : { ...q, p: q.p.clone().add(d), t: s - dur }; }, a);
+      tm.a = Object.assign((l, s, e) => { const q = a(l, s, e); if (s >= dur) return { ...q, p: q.p.clone().add(d), t: s - dur, veio: d.length(), vindo: 's_walk' }; const k = perfil(s, dur); return { ...q, direto: undefined, p: q.p.clone().addScaledVector(d, k), ry: Math.atan2(d.x, d.z), clip: 's_walk', andou: d.length() * k }; }, a);
       p = [p[0] + d.x, p[1] + d.z];
     }
     antes = [{ l: tm.l, p }, antes[0]];
@@ -214,7 +217,9 @@ export async function video(R) {
     return mao;
   };
   for (const l of Object.values(L)) sombras(l.G);
+  for (const l of Object.values(L)) assenta(l.raiz);   // sombra de contato de tudo que está parado no chão
   sombras(S.g); S.g.visible = false;
+  const APOIO = criaContato(scene);
 
   // boia, linha de pesca e anel de destaque do item que a fala cita
   const BOIA = (() => { const g = new THREE.Group(); const c = new THREE.Mesh(new THREE.SphereGeometry(.075, 12, 10), new THREE.MeshLambertMaterial({ color: '#d8362a' })); const b = new THREE.Mesh(new THREE.SphereGeometry(.06, 12, 8), new THREE.MeshLambertMaterial({ color: '#f2eee2' })); b.position.y = .06; g.add(c, b); scene.add(g); g.visible = false; return g; })();
@@ -230,6 +235,7 @@ export async function video(R) {
   // ---------- luz e céu (look.js: uma luz só para tudo) ----------
   const LOOK = criaLook({ THREE, renderer, scene, camera: camP, W, H, hemi, sun });
   const VIDA = criaVida(scene), IMPACTOS = criaImpactos(scene);
+  const EDICAO = criaEdicao({ THREE, main: document.getElementById('main'), gl: cv, camera: camP });
   let HOMEM = null, ULTIMO = null;
   if (TOM.length !== FALAS.length) console.error(`longo: ${TOM.length} tomadas para ${FALAS.length} falas`);
   if (CAPS.length !== FALAS.length) console.error(`longo: ${CAPS.length} capítulos marcados para ${FALAS.length} falas`);
@@ -254,7 +260,7 @@ export async function video(R) {
       notas.push({ cap: CAPS[k], em, ic: icone(ic), r, v, cor, barra, fala });
       return em - T[k];
     });
-    if (t.g) { const dito = quandoDito(fala, [t.g[0], t.g[1]]); QUANDO_G[k] = dito != null && dito - T[k] < dur - 1.2 ? Math.max(.1, dito - T[k] - .2) : t.g[3] * dur; }
+    if (t.g) { const dito = t.g[3] < .05 ? null : quandoDito(fala, [t.g[0], t.g[1]]); QUANDO_G[k] = dito != null && dito - T[k] < dur - 1.2 ? Math.max(.1, dito - T[k] - .2) : t.g[3] * dur; }
   });
   notas.sort((a, b) => a.em - b.em);
   notas.forEach((n, i) => { const p = notas[i + 1]; n.ate = p && p.cap === n.cap ? p.em : fimDe(CAPS.lastIndexOf(n.cap)); });
@@ -318,6 +324,7 @@ export async function video(R) {
   });
   const volta = x => { const c = 1.9; x = clamp(x) - 1; return 1 + (c + 1) * x * x * x + c * x * x; };   // passa um pouco e assenta
   const BASE = new Map(); for (const o of Object.values(PROPS)) BASE.set(o, { y: o.position.y, s: o.scale.x });
+  const SOLTOS = Object.entries(PROPS).filter(([n]) => !FIXOS.has(n)).map(([, o]) => [o, BASE.get(o).y - .02]);   // poe() assenta a .02 do apoio
   function itens(k, s, u) {
     const tm = TOM[k], vis = lista(tm, u);
     ANEL.visible = false;
@@ -344,6 +351,8 @@ export async function video(R) {
   }
 
   // ---------- quadro ----------
+  // sol de cada lugar: 45° à direita do rumo mais comum das câmeras dele (constante no lugar; R.sol = { lugar: graus } troca)
+  const SOL_DE = {}; { const az = {}; for (const tm of TOM) if (tm.c) (az[tm.l] ??= []).push(tm.c[0][0]); for (const [l, v] of Object.entries(az)) { v.sort((a, b) => a - b); SOL_DE[l] = v[v.length >> 1] + 45; } Object.assign(SOL_DE, R.sol); }
   const alturaCab = c => /lootlow|sit/.test(c) ? .95 : /lootmid|dig|water|making/.test(c) ? 1.3 : 1.52;
   const ORBITA = R.orbita || [24, 24, 19, 26, 34];   // câmera externa das páginas: [i, j, distância, rumo, altura]
   let desloca = 0;
@@ -359,8 +368,8 @@ export async function video(R) {
     itens(k, s, u);
     if (fundo) { for (const n of fundo[6] || []) PROPS[n].visible = true; R.noFundo?.({ tm, l, s, f }); }
     const ceu = tm.ceu || 'dia-limpo', hora = ceu === 'entardecer' && tm.h < 17.2 ? 17.6 : tm.h;
-    const luz = LOOK.luz(hora, ceu); LOOK.agua(m.agua);
-    if (m.interior) { hemi.intensity *= .62; sun.intensity *= .85; }
+    const luz = LOOK.luz(hora, ceu, SOL_DE[l]); LOOK.agua(m.agua);
+    if (m.interior) { hemi.intensity *= .66; sun.intensity *= .9; }
     viveBichos(PZ, m, f, t);
     let ator = null, cab = null, elenco = null;
     if (tm.a) {
@@ -369,8 +378,12 @@ export async function video(R) {
       if (ator.pegou) { PROPS[ator.pegou].visible = false; ANEL.visible = false; }
       h.g.updateMatrixWorld(true); penduraMao(h, elenco.mao, ator.ry); cab = h.pz.bones.Bip01_Head.getWorldPosition(new THREE.Vector3()); HOMEM = h; ULTIMO = ator;
     }
-    R.duranteTomada?.({ tm, k, l, s, u, f, dur });
+    const atorEm = tm.a ? uu => { const b = tm.a(l, uu * dur); return { ...b, alturaCab: alturaCab(b.clip) }; } : () => null;
+    // vista: o quadro previsto da tomada (câmera + deslocamento do painel), para o episódio pôr coisas onde aparecem
+    const vista = () => { const r = tm.c && DIR.vista(k, atorEm); return r && { ...r, lado: desloca, W, H }; };
+    R.duranteTomada?.({ tm, k, l, s, u, f, dur, vista });
     IMPACTOS.atualiza(l, tm.impactos, s);
+    APOIO.quadro(SOLTOS);
     if (tm.boia) {
       const puxa = ator?.clip === 's_fishingpull_centre', b = P(l, tm.boia[0], tm.boia[1], -.07 + Math.sin(t * 4.2) * .012 - (puxa ? .03 + Math.sin(t * 17) * .025 : 0));
       if (puxa) { b.x += Math.sin(t * 5) * .14; b.z += Math.cos(t * 3.7) * .1; }
@@ -381,7 +394,6 @@ export async function video(R) {
     // câmera
     let alvo;
     if (tm.c) {
-      const atorEm = tm.a ? uu => { const b = tm.a(l, uu * dur); return { ...b, alturaCab: alturaCab(b.clip) }; } : () => null;
       const r = DIR.enquadra({ k, u, t, atorEm, ator: ator && { ...ator }, cab, painel: desloca });
       const lado = desloca + (r.desvia || 0);
       if (lado > 1) camP.setViewOffset(W, H, -lado, 0, W, H); else camP.clearViewOffset();
@@ -396,12 +408,33 @@ export async function video(R) {
     VIDA.atualiza({ t, alvo, olho: camP.position, L: luz, chuva: luz.chuva, fogos: vida.fogos || [], vapor: vida.vapor || null });
   }
   const tomadaEm = t => { let k = 0; while (k + 1 < T.length && t >= T[k + 1] - .02) k++; return k; };
+  // edição (longo/edicao.js): o que cada tomada ganha por cima
+  const noMundo = x => x && !x.folha, luta = i => { const x = TOM[i]; return !!noMundo(x) && (CAPS[i] === 0 || !!x.rebobina || !!(x.z && x.impactos)); };
+  const troca = (i, j) => noMundo(TOM[i]) && noMundo(TOM[j]) && TOM[i].l !== TOM[j].l && !TOM[i].rebobina && !TOM[j].rebobina;
+  const mordidas = tm => (tm.z || []).flatMap(z => (z.linha || []).filter(g => g.clip === 'z_bite').map(g => g.em + CONTATO_GOLPE.z_bite[0] / (30 * (g.vel || 1))));
+  function etiquetas(tm, dur) {
+    return (tm.aponta || []).map(([alvo, titulo, dado, f = .1, apagada]) => { const o = typeof alvo === 'string' ? PROPS[alvo] : null;
+      if (typeof alvo === 'string' && !(o && o.visible)) return null;
+      const p = o ? o.position.clone().setY(o.position.y + .22) : P(tm.l, alvo[0], alvo[2], alvo[1]);
+      return { p, titulo, dado, s0: f * dur, apagada }; }).filter(Boolean);
+  }
+  function editar(k, s, t, rebobinando, folhaAberta) {
+    const tm = TOM[k], dur = durDe(k); camP.updateMatrixWorld();
+    let chicote = 0;
+    if (!folhaAberta) { if (troca(k - 1, k) && s < .18) chicote = -((1 - s / .18) ** 2) * (k % 2 ? 1 : -1); else if (troca(k, k + 1) && dur - s < .14) chicote = (1 - (dur - s) / .14) ** 2 * ((k + 1) % 2 ? 1 : -1); }
+    const tarja = !folhaAberta && luta(k) ? Math.min(luta(k - 1) ? 1 : s / .3, luta(k + 1) ? 1 : (dur - s) / .3) : 0;
+    EDICAO.quadro({ t, s, chicote, tarja, rebobina: rebobinando, socos: tm.g ? [QUANDO_G[k]] : [], golpes: rebobinando ? [] : (tm.impactos || []).map(x => x[0]),
+      mordidas: rebobinando ? [] : mordidas(tm), etiquetas: folhaAberta || rebobinando ? [] : etiquetas(tm, dur) });
+  }
   function quadro(t) {
     t = clamp(t, 0, window.__duration);
     const k = tomadaEm(t), s = t - T[k];
     painel(k, t); desloca = 248 * (temPainel(CAPS[k]) && !TOM[k].folha ? 1 : 0);
     const folhaOp = folhas(k, s, t);
-    cenario(k, s, t); draw();
+    // rebobinar (tm.rebobina = [primeira, última tomada]): o mundo volta no tempo, do fim da última ao começo da primeira
+    let kc = k, sc = s, tc = t; const volta = TOM[k].rebobina;
+    if (volta) { tc = lerp(fimDe(volta[1]) - .05, T[volta[0]] + .25, sm(s / Math.max(.6, durDe(k) - .1))); kc = tomadaEm(tc); sc = tc - T[kc]; }
+    cenario(kc, sc, tc); draw(); editar(k, s, t, !!volta, folhaOp > .5);
     grande(k, s, folhaOp > .5); $('ver').style.opacity = folhaOp > .5 ? 0 : .72; $('vinheta').style.opacity = folhaOp > .5 ? 1 : .55;
     $('preto').style.opacity = sm((t - (window.__duration - 1.0)) / .9);
   }
@@ -433,6 +466,22 @@ export async function video(R) {
     return { k, ...medir({ h: tm.a ? HOMEM : null, raizes: [L[tm.l].solidos, ...Object.values(PROPS).filter(o => o !== alvo), ...AVULSOS.map(a => a[0])], camera: camP }) }; };
   // portão do apoio (longo/conferir.mjs): objeto em cena tem de encostar no que está embaixo dele (chão, mesa, móvel)
   const RA = new THREE.Raycaster(), CA = new THREE.Box3(), BAIXO = V(0, -1, 0);
+  // pés do personagem no instante t (portão do andar no conferir.mjs: pé que desliza e andar sem sair do lugar)
+  window.__pes = t => { window.__SEMDESENHO = true; HOMEM = null; quadro(t); window.__SEMDESENHO = false; const tm = TOM[tomadaEm(t)]; if (!HOMEM || !tm.a || tm.folha) return null; HOMEM.g.updateMatrixWorld(true);
+    const v = n => HOMEM.pz.bones[n].getWorldPosition(new THREE.Vector3()).toArray(); return { t, k: tomadaEm(t), p: HOMEM.g.position.toArray(), pe: [v('Bip01_L_Foot'), v('Bip01_R_Foot')], anda: andante(ULTIMO?.clip) }; };
+  // SOM NO QUADRO (29/12, Klistro: "sincronização do andar, bater, reagir"): golpe no quadro do contato e passo quando o pé toca o chão.
+  // [segundo no vídeo, tipo] — longo/golpes.mjs grava em <saida>/golpes.json e o som.py põe o som do jogo em cada um. R.piso = { lugar: tipo }.
+  const PISOS = { casaDentro: 'madeira', loja: 'madeira', portao: 'grama', casaSuburbio: 'grama', ...R.piso };
+  window.__golpes = () => { const r = []; TOM.forEach((tm, k) => { if (tm.folha) return; const ini = T[k], dur = durDe(k), luta = !!(tm.z || tm.impactos);
+    // sons da edição: fita voltando e o vento do chicote
+    if (tm.rebobina) r.push([ini, 'rebobina']); if (troca(k - 1, k)) r.push([ini - .08, 'chicote']);
+    const golpes = segs => segs?.forEach(g => { const c = CONTATO_GOLPE[g.clip]; if (!c) return; const em = g.em + c[0] / (30 * (g.vel || 1)); if (em >= dur) return;
+      if (c[1] !== 'mordida') r.push([ini + Math.max(0, em - .22), 'balanco']); if (luta) r.push([ini + em, c[1]]); });
+    golpes(tm.a?.segs); for (const z of tm.z || []) golpes(z.linha?.filter(g => g.clip === 'z_bite'));
+    if (!tm.a) return; let ant = null;
+    for (let s = 0; s < dur; s += 1 / 30) { const q = tm.a(tm.l, s, 1.9), f = !andante(q.clip) ? null : q.direto ? (andante(q.direto[0]) ? q.direto[1] : null) : q.andou != null ? quadroDe(q.clip, q.andou) : null;
+      const b = f == null ? null : Math.floor(f / PE_NO_CHAO); if (b != null && ant != null && b !== ant) r.push([ini + s, 'passo_' + (PISOS[tm.l] || 'concreto')]); ant = b; } });
+    return r.sort((a, b) => a[0] - b[0]).map(([t, q]) => [+t.toFixed(3), q]); };
   window.__apoio = t => { quadro(t); const k = tomadaEm(t), tm = TOM[k], maus = []; if (!L[tm.l] || tm.folha) return maus;
     scene.updateMatrixWorld(true);
     for (const [nome, o] of Object.entries(PROPS)) { if (!o.visible || FIXOS.has(nome)) continue;

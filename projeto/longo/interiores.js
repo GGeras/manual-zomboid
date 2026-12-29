@@ -87,7 +87,7 @@ function luminaria(g, x, z, y = 2.45, raio = 2.2) {
   const cupula = new THREE.Mesh(new THREE.ConeGeometry(.22, .18, 16, 1, true), cor('#2e3b36', { side: THREE.DoubleSide })); cupula.position.set(x, y - .1, z); g.add(cupula);
   const lamp = new THREE.Mesh(new THREE.SphereGeometry(.07, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 2.5, 1.5) })); lamp.position.set(x, y - .17, z); g.add(lamp);
   poca(g, x, .04, z, raio, 'rgba(255,190,110,', .16);
-  const L = new THREE.PointLight('#ffbe76', 7, 6.5, 1.6); L.position.set(x, y - .3, z); g.add(L);
+  const L = new THREE.PointLight('#ffbe76', 5.5, 6.5, 1.6); L.position.set(x, y - .3, z); g.add(L);
 }
 let BRILHO = null;
 function poca(g, x, y, z, raio, rgb, a) {   // luz no chão: plano somado, sem custo de luz de verdade

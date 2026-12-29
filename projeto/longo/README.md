@@ -68,7 +68,10 @@ Saídas em `projeto/<saida>/` (padrão `out/longo/<id>/`): `rascunho.mp4`, `<nom
 | `conferir.mjs` | abre a página, passa por todas as tomadas e reprova objeto no ar ou afundado |
 | `luta.js` | coreografia: linha do tempo de clipes por corpo (golpe com reação), sangue e tranco de câmera |
 | `interiores.js` | cômodos cheios com móveis do jogo (`preparaArte()` antes de `decora()`) e pátio de carros; `arte: true` no mapa dá a mesma arte aos móveis da Sandbox |
-| `apocalipse.js` | cidade abandonada (mato, rachaduras, entulho, carros queimados, janelas pregadas) e um bicho por plano |
+| `apocalipse.js` | cidade abandonada (mato, rachaduras, entulho, carros queimados, janelas pregadas) e um bicho por tomada, andando onde a câmera vê (passo pela distância) |
+| `contato.js` | sombra de contato em carro, móvel, objeto, pessoa e bicho (nada fica solto do chão) |
+| `passo.js` · `golpes.mjs` | passada de cada clipe (o pé não desliza) e o quadro do contato; golpe e passo saem com o som do jogo no instante certo |
+| `edicao.js` | edição por cima do quadro: tarja, zoom no golpe e no número, chicote na troca de lugar, clarão, vinheta de mordida, rebobinar e etiquetas nos objetos |
 
 Do repo, também usados: `engine.js`, `pz.js`, `cenarios.js`, `colisao.js`, `pipeline/render_par.py`, `pipeline/colisoes.mjs`.
 
@@ -120,6 +123,8 @@ Do repo, também usados: `engine.js`, `pz.js`, `cenarios.js`, `colisao.js`, `pip
 | `p` | chaves dos objetos em cena (ou `u => [...]`) |
 | `n` | linhas do painel `[[ícone, rótulo, valor, cor, momento 0..1, barra?]]` |
 | `g` | número grande `[valor, legenda, cor, momento, ícone?]` |
+| `aponta` | etiquetas presas ao objeto `[[chave ou [i, altura, j], título, dado, entra 0..1, apagada?]]` |
+| `rebobina` | `[primeira, última]` tomada: o mundo volta no tempo, com visual de fita |
 | `folha` | `'mapa-todo'` ou o nome de uma página |
 | `r` · `boia [i, j]` · `umPlano` | roupa só nesta tomada, boia e linha de pesca, sem troca de plano |
 

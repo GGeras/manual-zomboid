@@ -8,6 +8,7 @@
 //         clipe do jogo anda: cambaleio, queda), quadro?: começa neste quadro }
 import { THREE, PZ } from '../engine.js';
 import { P } from './motor.js';
+import { andante, quadroDe, perfil } from './passo.js';
 const clamp = (t, a = 0, b = 1) => Math.max(a, Math.min(b, t)), sm = t => { t = clamp(t); return t * t * (3 - 2 * t); };
 const FPS = 30;
 const n = c => (PZ.MODELS.clips[c] || {}).n || 2;
@@ -27,40 +28,46 @@ export function linha(segs, o = {}) {
     for (let i = 0; i < segs.length; i++) {
       const g = segs[i], prox = segs[i + 1], atual = !prox || s < prox.em, t = (atual ? s : prox.em) - g.em;
       if (g.de) { const a = P(l, g.de[0], g.de[1]); x = a.x; z = a.z; }
-      let px = x, pz = z, mira = g.ry;
+      let px = x, pz = z, mira = g.ry, anda = null;
       if (g.olha) { const o = P(l, g.olha[0], g.olha[1]); mira = Math.atan2(o.x - x, o.z - z); }
       if (g.para) {
-        const b = P(l, g.para[0], g.para[1]), dist = Math.hypot(b.x - x, b.z - z), dur = g.dur || dist / (g.anda || 1), q = clamp(t / dur);
-        px = x + (b.x - x) * q; pz = z + (b.z - z) * q;
+        const b = P(l, g.para[0], g.para[1]), dist = Math.hypot(b.x - x, b.z - z), dur = g.dur || dist / (g.anda || 1), q = andante(g.clip) ? perfil(t, dur) : clamp(t / dur);
+        px = x + (b.x - x) * q; pz = z + (b.z - z) * q; anda = andante(g.clip) && { dist, dur, q };
         if (mira === undefined && dist > .05) mira = Math.atan2(b.x - x, b.z - z);
       }
       if (mira === undefined) mira = ry;
-      const f = quadro(g, t);
+      const f = anda ? ((g.quadro || 0) + quadroDe(g.clip, anda.dist * anda.q)) % (n(g.clip) - 1) : quadro(g, t);   // andando: o quadro segue a distância
       if (g.raiz) { const d = raiz(g.clip, f, escala); px += Math.sin(mira) * d; pz += Math.cos(mira) * d; }
       const dur = g.mistura ?? .22, q = i ? sm(t / dur) : 1;
       if (atual) {
-        const spec = [g.clip, f, !!g.loop];
+        // chegou: assenta na guarda (nada de continuar andando parado)
+        if (anda && t >= anda.dur) { const base = g.clip.startsWith('z_') ? 'z_idle' : o.guarda || 's_idle', w = sm((t - anda.dur) / .3);
+          return { x: px, z: pz, ry: i ? giro(ry, mira, q) : mira, spec: [base, ((t - anda.dur) * FPS + i * 17) % (n(base) - 1), true, null, w < 1 ? [g.clip, f, true, 1 - w] : null].slice(0, w < 1 ? 5 : 3), clip: base }; }
+        const spec = [g.clip, f, anda ? true : !!g.loop];
         // ninguém congela no último quadro (bote curvado, golpe parado): acabou o clipe, volta à guarda respirando; queda e morte ficam
         const fim = !g.loop && !FICA.test(g.clip) && (t * FPS * (g.vel || 1) + (g.quadro || 0)) - (n(g.clip) - 1);
         if (fim > 0) { const base = g.clip.startsWith('z_') ? 'z_idle' : o.guarda || 's_idle', w = sm(fim / FPS / .35);
           return { x: px, z: pz, ry: i ? giro(ry, mira, q) : mira, spec: [base, (fim + i * 17) % (n(base) - 1), true, null, [g.clip, n(g.clip) - 1, false, 1 - w]], clip: base }; }
-        if (ant && q < 1) spec.push(null, [ant.clip, quadro(ant, ant.ate + Math.max(0, t)), !!ant.loop, 1 - q]);
+        if (ant && q < 1) spec.push(null, [ant.clip, ant.fr !== undefined ? ant.fr : quadro(ant, ant.ate + Math.max(0, t)), !!ant.loop || ant.fr !== undefined, 1 - q]);
         return { x: px, z: pz, ry: i ? giro(ry, mira, q) : mira, spec, clip: g.clip };
       }
-      x = px; z = pz; ry = mira; ant = { ...g, ate: t };
+      x = px; z = pz; ry = mira; ant = { ...g, ate: t, fr: anda ? f : undefined };
     }
   };
 }
 
 // ator coreografado, no formato de tomada do motor: a: coreo([...], { mao: 'peca' })
-export const coreo = (segs, o = {}) => { const f = linha(segs, { guarda: o.mao && 's_idlebat' }); return (l, s) => { const r = f(l, s); return { p: new THREE.Vector3(r.x, 0, r.z), ry: r.ry, clip: r.clip, direto: r.spec, mao: o.mao }; }; };
+export const coreo = (segs, o = {}) => { const f = linha(segs, { guarda: o.mao && 's_idlebat' }); return Object.assign((l, s) => { const r = f(l, s); return { p: new THREE.Vector3(r.x, 0, r.z), ry: r.ry, clip: r.clip, direto: r.spec, mao: o.mao }; }, { segs }); };
 
 // SANGUE e TRANCO DE CÂMERA no quadro do contato: impactos = [[segundo, i, j, altura]]
 export function criaImpactos(scene) {
-  const geo = new THREE.SphereGeometry(.018, 5, 4), mat = new THREE.MeshLambertMaterial({ color: '#7a0d0d' });
+  const geo = new THREE.SphereGeometry(.011, 5, 4), mat = new THREE.MeshLambertMaterial({ color: '#6e0a0a' });
   const gotas = Array.from({ length: 28 }, () => { const m = new THREE.Mesh(geo, mat); m.visible = false; m.userData.semLuz = true; scene.add(m); return m; });
-  const manchaG = new THREE.CircleGeometry(1, 14), manchaM = new THREE.MeshLambertMaterial({ color: '#4a0808', transparent: true, opacity: .8, depthWrite: false });
-  const manchas = Array.from({ length: 10 }, () => { const m = new THREE.Mesh(manchaG, manchaM); m.rotation.x = -Math.PI / 2; m.visible = false; scene.add(m); return m; });
+  // mancha no chão: respingo irregular (um círculo liso parecia um disco solto)
+  const tela = document.createElement('canvas'); tela.width = tela.height = 128; { const q = tela.getContext('2d'), r = i => { const v = Math.sin(i * 91.3 + 4.1) * 43758.5453; return v - Math.floor(v); };
+    q.fillStyle = '#fff'; for (let i = 0; i < 46; i++) { const a = r(i) * 6.28, d = i < 14 ? r(i + 1) * 20 : 22 + r(i + 2) * 40, t = i < 14 ? 11 + r(i + 3) * 14 : 1.5 + r(i + 4) * 5; q.beginPath(); q.ellipse(64 + Math.cos(a) * d, 64 + Math.sin(a) * d, t, t * (.6 + r(i + 5) * .4), a, 0, 7); q.fill(); } }
+  const manchaG = new THREE.PlaneGeometry(2.4, 2.4), manchaM = new THREE.MeshLambertMaterial({ color: '#4a0808', map: new THREE.CanvasTexture(tela), transparent: true, opacity: .85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+  const manchas = Array.from({ length: 10 }, () => { const m = new THREE.Mesh(manchaG, manchaM); m.rotation.x = -Math.PI / 2; m.visible = false; m.userData.semLuz = true; scene.add(m); return m; });
   const R = i => { const v = Math.sin(i * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); };
   return {
     atualiza(l, lista, s) {
@@ -69,7 +76,7 @@ export function criaImpactos(scene) {
       (lista || []).forEach(([em, i, j, y = 1.5], k) => {
         const d = s - em; if (d < 0) return; const c = P(l, i, j);
         if (d < .6) gotas.forEach((g, q) => { const a = R(q + k * 31) * 6.28, v = .5 + R(q + 2) * 1.6, px = c.x + Math.cos(a) * v * d, pz = c.z + Math.sin(a) * v * d, py = y + (1 + R(q + 5) * 1.8) * d - 4.9 * d * d;
-          g.visible = py > .02; g.position.set(px, py, pz); g.scale.setScalar(.6 + R(q + 9)); });
+          g.visible = py > .02; g.position.set(px, py, pz); g.lookAt(px + Math.cos(a) * v, py + (1 + R(q + 5) * 1.8) - 9.8 * d, pz + Math.sin(a) * v); const e = .6 + R(q + 9); g.scale.set(e * .8, e * .8, e * 2.2); });   // gota esticada no rumo do voo
         for (let q = 0; q < 2 && nm < manchas.length; q++, nm++) { const m = manchas[nm], a = R(q + k * 7) * 6.28; m.visible = true; m.position.set(c.x + Math.cos(a) * .25 * q, .012 + nm * .0004, c.z + Math.sin(a) * .25 * q);
           m.scale.setScalar(clamp((d - .25) / .5) * (.16 + .12 * R(q + k)) + .001); }
       });

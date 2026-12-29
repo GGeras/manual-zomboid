@@ -71,14 +71,17 @@ def acha(nome):
             for f in fs:
                 if f == nome: return os.path.join(d, f)
     print('AVISO: sem o som', nome)
-def som(nome, k, atraso=0.0, v=-30, max_s=3.0):
-    p = acha(nome)
-    if not p: return
-    a = le(p)[:int(max_s * SR)]; pico = np.abs(a).max() or 1
+LIDOS = {}
+def golpe(p, t, v, max_s=3.0, avesso=False):
+    if (p, max_s) not in LIDOS: LIDOS[p, max_s] = le(p)[:int(max_s * SR)]
+    a = LIDOS[p, max_s][::-1 if avesso else 1].copy(); pico = np.abs(a).max() or 1
     # o trecho mais forte manda (som comprimido, como sirene, não estoura só porque o pico é igual ao de um golpe)
     w = int(.4 * SR); m2 = (a ** 2).mean(1)
     rms = float(np.sqrt(max((m2[i:i + w].mean() for i in range(0, max(1, len(m2) - w + 1), w // 4)), default=0))) or 1e-6
-    poe(fade(a * min(db(v + 12) / pico, db(v) / rms), .02, .15), T[k] + atraso)
+    poe(fade(a * min(db(v + 12) / pico, db(v) / rms), .02, min(.15, len(a) / SR / 2)), t)
+def som(nome, k, atraso=0.0, v=-30, max_s=3.0):
+    p = acha(nome)
+    if p: golpe(p, T[k] + atraso, v, max_s)
 # sons por fala (pelo começo do texto)
 def K(comeco):
     k = [i for i, f in enumerate(falas) if f.startswith(comeco)]
@@ -98,6 +101,23 @@ for e in PLANO.get('eventos', []):
     else:
         som(e['som'], K(e['fala']), e.get('em', 0.0), e['db'], e.get('max', 3.0))
 
+# golpes e passos no quadro do contato (longo/golpes.mjs): sons do jogo, variando entre as tomadas do mesmo tipo
+GOLPES = {'balanco': (['batSwing.wav'], -24), 'taco': (['bathit.wav'], -19), 'chao': (['bathit.wav'], -19), 'pisao': (['PZ_HeadSmash_01.wav'], -20),
+          'empurrao': (['zombieImpact.wav'], -20), 'mordida': (['zombiebite.wav'], -20),
+          'passo_concreto': ([f'PZ_FootSteps_Concrete_0{i}.wav' for i in range(1, 9)], -31),
+          'passo_madeira': ([f'PZ_WoodFoot_0{i}.wav' for i in range(1, 4)], -31),
+          'passo_grama': ([f'PZ_grassFoot_0{i}.wav' for i in range(1, 6)], -32),
+          # edição: fita voltando (o som de abrir a mochila ao contrário) e o vento do chicote
+          'rebobina': (['PZ_OpenBag.wav'], -20), 'chicote': (['batSwing.wav'], -30)}
+arq = f'{SAIDA}/golpes.json'
+if os.path.exists(arq):
+    n = {}
+    for t, tipo in ler_json(arq):
+        if tipo not in GOLPES: continue
+        nomes, v = GOLPES[tipo]; k = n[tipo] = n.get(tipo, -1) + 1
+        p = acha(nomes[(k * 3) % len(nomes)])
+        if p: golpe(p, max(0, t), v, avesso=tipo == 'rebobina')
+else: print(f'AVISO: sem {arq} (node longo/golpes.mjs): sem som de golpe e de passo')
 mix = mix[:int(DUR * SR)]
 mix = fade(mix, .3, 1.2)
 bruto, trilha = pasta(f'{SAIDA}/bruto.wav'), f'{SAIDA}/trilha.wav'

@@ -66,6 +66,7 @@ def main():
     if roda([py, os.path.join(KIT, 'voz_real.py' if usa_real else 'voz.py'), vid]): parar('a voz falhou (acima).')
 
     # 3. trilha e legenda
+    if roda(['node', 'longo/golpes.mjs', c['pagina'], f"{c['saida']}/golpes.json"]): parar('não deu para marcar golpes e passos (acima).')
     if roda([py, os.path.join(KIT, 'som.py'), vid]): parar('a trilha falhou (acima).')
 
     # 4. página e colisões

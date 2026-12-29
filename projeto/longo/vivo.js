@@ -16,21 +16,18 @@ export function cortes(tm, dur) {
   return [{ ...aberto, ate: .36 }, { ...perto, ate: .68 }, { ...outro, ate: 1 }];
 }
 
-const PASSO = .75, VEL = 1.1;
 const ACOES = { loja: ['s_lootmid', 's_lootlow'], mercado: ['s_loothigh', 's_lootmid'], garagem: ['s_lootmid', 's_idlemaking_surface'], vestiario: ['s_loothigh', 's_lootlow'],
   rua: ['s_emotewipebrow', 's_lootlow'], carros: ['s_lootmid', 's_emotewipebrow'], portao: ['s_emotewipebrow', 's_lootlow'], casaDentro: ['s_lootmid', 's_lootlow'], casaSuburbio: ['s_lootmid', 's_emotewipebrow'] };
 const PARADO = /^s_(idle$|emoteshrug|thumbsup|emotewipebrow|lootlow|lootmid)/;
-// o ator age no ponto, dá um passo para o lado, age de novo e volta (nunca mais de 2 s no mesmo gesto)
+// o ator nunca fica mais de 2 s no mesmo gesto: troca e vira o corpo, no mesmo lugar (passo sem destino virava andar parado)
 function ronda(a, clips) {
   return Object.assign((l, s, e) => {
     const q = a(l, s, e); if (!PARADO.test(q.clip) || q.direto) return q;
-    const ida = PASSO / VEL, agir = 1.7, ciclo = 2 * (agir + ida), n = Math.floor(s / ciclo), r = s - n * ciclo;
-    const lado = { x: Math.cos(q.ry) * PASSO, z: -Math.sin(q.ry) * PASSO }, rumo = Math.atan2(lado.x, lado.z);
-    const em = k => { const p = q.p.clone(); p.x += lado.x * k; p.z += lado.z * k; return p; };
-    if (r < agir) return { ...q, clip: n || r > .9 ? clips[0] : q.clip, t: r };
-    if (r < agir + ida) return { ...q, p: em(curva((r - agir) / ida)), ry: rumo, clip: 's_walk', t: r - agir };
-    if (r < 2 * agir + ida) return { ...q, p: em(1), clip: clips[1], t: r - agir - ida };
-    return { ...q, p: em(1 - curva((r - 2 * agir - ida) / ida)), ry: rumo + Math.PI, clip: 's_walk', t: r - 2 * agir - ida };
+    const agir = 2.1, n = Math.floor(s / agir), r = s - n * agir;
+    if (!n) return q;
+    // no mesmo lugar: troca de gesto e vira o corpo um pouco (andar só quando há aonde ir)
+    const k = curva(r / .5), antes = [0, .45, -.35][(n - 1) % 3], agora = [0, .45, -.35][n % 3];
+    return { ...q, clip: clips[(n - 1) % clips.length], t: r, ry: q.ry + antes + (agora - antes) * k, de: n > 1 ? clips[(n - 2) % clips.length] : q.clip, veio: undefined };
   }, a);
 }
 

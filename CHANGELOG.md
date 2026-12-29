@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-29 · klistro (Claude) · longo "saque" v8: sombra de contato e sol lateral; andar, golpes e reações com o passo pela distância e som no quadro do contato; bichos andando onde a câmera vê; abertura a frio (briga, fim errado, rebobinar), roteiro reescrito (130 falas) e edição por cima (tarja, zoom, chicote, etiquetas nos itens). Por quê: notas do Klistro sobre a v7.
 - 29/12 (longo saque): padrão do piloto em todas as tomadas (longo/vivo.js: cortes por duração, ator em ronda, zumbis ao longe, item citado salta); LONGO_FPS no rascunho.
 - 29/12 (longo saque): piloto da abertura com planos escritos (tm.planos), montagem dentro da fala (tm.parte), tremor/vento por tomada e cena viva (itens voando, porta, carro).
 - 29/12 (longo saque): alarme do carro com o som de carro do jogo, sirene fora; golpe de som medido pelo trecho mais forte (não estoura); correções da v6 (cartas, mesa, takes 85 e 91).

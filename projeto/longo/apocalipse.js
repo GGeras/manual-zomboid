@@ -82,26 +82,55 @@ export async function ruina(L, { areas = [], matoEm = areas, paredes = [], carro
   L.raiz.add(g); return g;
 }
 
-// um bicho por tomada, ao fundo (do lado oposto ao da câmera), andando devagar ou comendo
-const BICHO = { veado: { malha: 'A_doe', clipe: 'doe', s: 1.94, longe: 4.2, passo: .35 }, guaxinim: { malha: 'A_raccoon', clipe: 'raccoon', s: 1.94, longe: 3.6, passo: .3 }, rato: { malha: 'A_rat', clipe: 'rat', s: 1.94, longe: 2.2, passo: .55 } };
+// um bicho por tomada, ao fundo, andando e comendo. A posição é do MUNDO (decidida uma vez pela tomada), nunca da câmera: preso à câmera ele
+// deslizava junto com o movimento dela (29/12, Klistro: "guaxinim deslizando e bugando"). O quadro segue a distância andada (pé no chão),
+// o caminho passa só por lugar livre (parede, carro, móvel) e o corpo encosta no chão (chao = o quanto a malha afunda).
+// passo = m por quadro do clipe de andar, medido na malha
+const BICHO = { veado: { malha: 'A_doe', clipe: 'doe', s: 1.94, longe: 4.2, vel: .7, anda: 3.5, passo: .048, chao: .03 },
+  guaxinim: { malha: 'A_raccoon', clipe: 'raccoon', s: 1.94, longe: 3.4, vel: .42, anda: 4, passo: .022, chao: .005 },
+  rato: { malha: 'A_rat', clipe: 'rat', s: 1.94, longe: 2.2, vel: .6, anda: 2.5, passo: .017, chao: .065 } };
 export function criaFauna(L) {
-  const feitos = new Map(), F = new THREE.Vector3(), D = new THREE.Vector3();
-  let atual = null;
-  // a posição sai da câmera DESTE quadro (o diretor pode ter escolhido outro ângulo): sempre atrás do assunto, um pouco de lado
-  scene.onBeforeRender = (r, sc, cam) => {
-    if (!atual || !cam.isPerspectiveCamera) return;
-    const { o, e, alvo, s, lado } = atual, ciclo = s % 7, d = (Math.floor(s / 7) * 3.2 + Math.min(ciclo, 3.2)) * e.passo;
-    F.set(alvo.x - cam.position.x, 0, alvo.z - cam.position.z).normalize(); D.set(-F.z, 0, F.x);
-    const k = lado * (e.longe * .3 - d * .4);
-    o.position.set(alvo.x + F.x * e.longe + D.x * k, 0, alvo.z + F.z * e.longe + D.z * k); o.rotation.y = Math.atan2(-D.x * lado, -D.z * lado); o.updateMatrixWorld(true);
-  };
+  const feitos = new Map(), planos = new Map(), Q = [];
+  const livre = (m, x, z) => m.livre(x - m.O.x, z - m.O.z, .3) && !(m.raiz.userData.pegadas || []).some(p => Math.hypot(x - m.O.x - p.x, z - m.O.z - p.z) < p.r + .25);
+  // ao fundo do assunto, atravessando o quadro: só onde a câmera da tomada o enxerga, fora de trás do painel e sem parede nem carro na frente
+  const RC = new THREE.Raycaster(), paredes = new Map();
+  // o que tapa a vista: paredes e peças do mapa mais os carros do cenário (os do pátio não estão em solidos)
+  const tapa = m => { let v = paredes.get(m); if (!v) { m.raiz.updateMatrixWorld(true); v = [...m.solidos.children]; m.raiz.traverse(o => { if (/^veiculo/.test(o.userData.uid || '')) v.push(o); }); paredes.set(m, v); } return v; };
+  const olheiro = new THREE.PerspectiveCamera(40, 16 / 9, .05, 500);
+  function caminho(e, m, r, lado) {
+    const { olho, alvo, fov, W, H } = r, total = e.vel * e.anda, n = Math.hypot(alvo.x - olho.x, alvo.z - olho.z) || 1, fx = (alvo.x - olho.x) / n, fz = (alvo.z - olho.z) / n, dx = -fz, dz = fx;
+    olheiro.fov = fov; olheiro.aspect = W / H; olheiro.position.copy(olho); olheiro.lookAt(alvo);
+    if (r.lado > 1) olheiro.setViewOffset(W, H, -r.lado, 0, W, H); else olheiro.clearViewOffset();
+    olheiro.updateProjectionMatrix(); olheiro.updateMatrixWorld(true);
+    const visto = (x, z) => { const p = new THREE.Vector3(x, .3, z), v = p.clone().sub(olho), d = v.length(); p.project(olheiro);
+      const px = (p.x + 1) / 2, py = (1 - p.y) / 2;
+      if (p.z > 1 || d > 17 || px < (r.lado > 1 ? .33 : .05) || px > .95 || py < .16 || py > .94) return false;
+      RC.set(olho, v.divideScalar(d)); RC.far = d - .4; return !RC.intersectObjects(tapa(m), true).length; };
+    for (const longe of [1, .7, 1.35, .4, .15, 1.8, -.15]) for (const l of [lado, -lado]) for (const fora of [.45, .75, .2, 1.05, 0]) {
+      const x = alvo.x + fx * e.longe * longe + dx * l * e.longe * fora, z = alvo.z + fz * e.longe * longe + dz * l * e.longe * fora, vx = -dx * l, vz = -dz * l;
+      if ([.4, 1].every(q => visto(x + vx * total * q, z + vz * total * q)) && [0, .25, .5, .75, 1].every(q => livre(m, x + vx * total * q, z + vz * total * q))) return { x, z, vx, vz };
+    }
+    return null;
+  }
+  const pose = (o, e, nome, f) => { const c = e.clipe + nome; const tem = PZ.MODELS.clips[c] ? c : e.clipe + '_idle'; if (PZ.MODELS.clips[tem]) PZ.animalClip(o, tem, f, true); };
   return {
-    esconde() { atual = null; for (const o of feitos.values()) o.visible = false; },
-    mostra({ especie, l, alvo, s, f, lado = 1 }) {
-      const e = BICHO[especie], k = l + especie; let o = feitos.get(k);
-      if (!o) { o = PZ.animalPZ(e.malha, e.s); o.traverse(m => { if (m.isMesh) m.castShadow = true; }); scene.add(o); feitos.set(k, o); }
-      o.visible = true; atual = { o, e, alvo: alvo.clone(), s, lado };
-      const clip = e.clipe + (s % 7 < 3.2 ? '_walk' : '_eat'), tem = PZ.MODELS.clips[clip] ? clip : e.clipe + '_idle'; if (PZ.MODELS.clips[tem]) PZ.animalClip(o, tem, f * .8, true);
+    esconde() { for (const o of feitos.values()) o.visible = false; },
+    mostra({ especie, l, k, vista, s, lado = 1 }) {
+      const e = BICHO[especie], chave = k + especie;
+      let c = planos.get(chave); if (c === undefined) { const r = vista(); planos.set(chave, c = r ? caminho(e, L[l], r, lado) : null); }
+      if (!c) return;
+      let o = feitos.get(l + especie);
+      if (!o) { o = PZ.animalPZ(e.malha, e.s); o.traverse(m => { if (m.isMesh) m.castShadow = m.receiveShadow = true; }); scene.add(o); feitos.set(l + especie, o); }
+      const d = e.vel * Math.min(s, e.anda);
+      o.visible = true; o.position.set(c.x + c.vx * d, e.chao, c.z + c.vz * d); o.rotation.y = Math.atan2(c.vx, c.vz);
+      if (s <= e.anda) pose(o, e, '_walk', d / e.passo);
+      else {   // parou: come (entra misturado, sem pulo de pose)
+        const q = Math.min(1, (s - e.anda) / .35);
+        if (q < 1) { pose(o, e, '_walk', d / e.passo); o.userData.anim.order.forEach((b, i) => (Q[i] ??= b.quaternion.clone()).copy(b.quaternion)); }
+        pose(o, e, '_eat', (s - e.anda) * 24);
+        if (q < 1) o.userData.anim.order.forEach((b, i) => b.quaternion.slerp(Q[i], 1 - q));
+      }
+      o.updateMatrixWorld(true);
     },
   };
 }

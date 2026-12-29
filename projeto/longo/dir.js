@@ -1,5 +1,6 @@
 // longo/dir.js (kit) — direção do vídeo longo (25/12, rascunho 3): figurino por cena, rotina de ações (o personagem nunca fica no mesmo gesto),
 // planos de câmera variados (o da decupagem + um segundo/terceiro ângulo), parede móvel de cinema e bichos vivos. Tudo função do tempo.
+import { PASSO, andante, quadroDe } from './passo.js';
 import { cortes as planosAuto } from './vivo.js';
 const clamp = (t, a = 0, b = 1) => Math.max(a, Math.min(b, t)), sm = t => { t = clamp(t); return t * t * (3 - 2 * t); }, lerp = (a, b, t) => a + (b - a) * t;
 const D2R = Math.PI / 180, FPS = 30, VEL_CLIPE = .85;
@@ -60,7 +61,7 @@ export function atuar({ PZ, pose, h, mao, base, s, k, dur, gancho, t, reacoes = 
     h.olharY = 0; pose(h, { x: base.p.x, z: base.p.z, ry, clip: base.direto }); PZ.apoiar(h, 0);
     if (segMao && mao[segMao]) mao[segMao].visible = true; return { ...base, mao: segMao };
   }
-  if (base.clip === 's_walk') { clip = 's_walk'; fr = s * FPS; }
+  if (andante(base.clip) && PASSO[base.clip]) { clip = base.clip; fr = base.andou != null ? quadroDe(clip, base.andou) : s * FPS; }
   else {
     const tau = base.t ?? s, chegou = base.t != null;
     let seq, ini = 0;
@@ -77,7 +78,7 @@ export function atuar({ PZ, pose, h, mao, base, s, k, dur, gancho, t, reacoes = 
     clip = seg.clipe; loop = !seg.uma; fr = dt * FPS * VEL_CLIPE;
     ry = base.ry + lerp(ant?.vira || 0, seg.vira || 0, q); olhar = lerp(ant?.olhar || 0, seg.olhar || 0, q);
     if (ant && dt < .35) mix = [ant.clipe, (ant.dur + dt) * FPS * VEL_CLIPE, !ant.uma, 1 - sm(dt / .35)];
-    else if (!ant && chegou && dt < .35) mix = ['s_walk', (s) * FPS, true, 1 - sm(dt / .35)];
+    else if (!ant && chegou && dt < .35 && (base.de || base.veio != null)) mix = base.de ? [base.de, (dt + 2) * FPS * VEL_CLIPE, true, 1 - sm(dt / .35)] : [base.vindo, quadroDe(base.vindo, base.veio), true, 1 - sm(dt / .35)];
     segMao = seg.semMao ? null : seg.mao || base.mao;
     if (mix && !PZ.MODELS.clips[mix[0]]) mix = null;
     if (!PZ.MODELS.clips[clip]) clip = 's_idle';
@@ -144,7 +145,9 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
       return { u0: cortes[i], u1: cortes[i + 1], tipo }; });
   });
 
-  const pede = (tm, pl, ul, u, ator, cab, k, ajuste) => { tm._ator = ator; const e = sm(ul * .9 + .05), r = pl.tipo === 'escrito' ? PLANOS.tomada(Object.assign(Object.create(tm), { c: pl.c, al: pl.al, _ator: ator }), ul) : PLANOS[pl.tipo](tm, u, e, ator, cab, k); r.az += (ul - .5) * 9 * (k % 2 ? 1 : -1) + ajuste.az; r.dist *= 1.05 - .1 * e;   // nenhum plano parado: gira e avança
+  // quem anda não fica preso no centro do quadro (virava esteira: pernas mexendo e o mundo parado): a câmera segue o meio do caminho e só parte dele
+  const comPasso = (ator, meio, meia) => { if (!ator || !meio || meia < .5) return ator; const f = Math.max(.35, 1 - 1.2 / meia); return { ...ator, p: meio.clone().lerp(ator.p, f) }; };
+  const pede = (tm, pl, ul, u, ator, cab, k, ajuste) => { tm._ator = ator && pl.meio ? comPasso(ator, pl.meio, pl.meia) : ator; const e = sm(ul * .9 + .05), r = pl.tipo === 'escrito' ? PLANOS.tomada(Object.assign(Object.create(tm), { c: pl.c, al: pl.al, _ator: tm._ator }), ul) : PLANOS[pl.tipo](tm, u, e, ator, cab, k); r.az += (ul - .5) * 9 * (k % 2 ? 1 : -1) + ajuste.az; r.dist *= 1.05 - .1 * e;   // nenhum plano parado: gira e avança
     r.el = Math.min(75, r.el + ajuste.el); r.dist *= ajuste.d; r.olho = esfera(r.alvo, r.az, r.el, r.dist); return r; };
   const AZ = [0, 22, -22, 45, -45, 70, -70, 105, -105, 150, -150, 180], EL = [0, 8, 17, 28];
   // primeiro ângulo livre (sem peça nem árvore na frente) no começo, meio e fim do plano
@@ -193,10 +196,19 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
   }
   return {
     planos,
+    // a câmera do meio do primeiro plano, sem efeito nenhum: para quem precisa saber o que vai aparecer no quadro (bichos)
+    vista(k, atorEm) {
+      const tm = TOM[k], pl = planos[k]?.[0]; if (!pl) return null;
+      if (pl.meio === undefined) { const a = atorEm(pl.u0), b = atorEm(pl.u1), m = atorEm((pl.u0 + pl.u1) / 2); pl.meio = m?.p ? m.p.clone() : null; pl.meia = a?.p && b?.p ? a.p.distanceTo(b.p) / 2 : 0; }
+      const amostras = [0, .5, 1].map(x => { const uu = lerp(pl.u0, pl.u1, x), at = atorEm(uu); return { ul: x, u: uu, ator: at, cab: at ? V(at.p.x, at.alturaCab, at.p.z) : null }; });
+      const aj = ajusta(tm, pl, k, 0, amostras), a = amostras[1];
+      return pede(tm, pl, a.ul, a.u, a.ator, a.cab, k, aj);
+    },
     // ator(u) devolve a posição/rumo do personagem numa fração da tomada (para escolher o ângulo)
     enquadra({ k, u, t, atorEm, ator, cab, painel = 0 }) {
       const tm = TOM[k], lista = planos[k]; let i = 0; while (i + 1 < lista.length && u >= lista[i].u1) i++;
       const pl = lista[i], ul = clamp((u - pl.u0) / (pl.u1 - pl.u0));
+      if (pl.meio === undefined) { const a = atorEm(pl.u0), b = atorEm(pl.u1), m = atorEm((pl.u0 + pl.u1) / 2); pl.meio = m?.p ? m.p.clone() : null; pl.meia = a?.p && b?.p ? a.p.distanceTo(b.p) / 2 : 0; }
       const amostras = [0, .5, 1].map(x => { const uu = lerp(pl.u0, pl.u1, x), at = atorEm(uu); return { ul: x, u: uu, ator: at, cab: at ? V(at.p.x, at.alturaCab, at.p.z) : null }; });
       const aj = ajusta(tm, pl, k, i, amostras);
       const vistas = amostras.map(a => pede(tm, pl, a.ul, a.u, a.ator, a.cab, k, aj));
