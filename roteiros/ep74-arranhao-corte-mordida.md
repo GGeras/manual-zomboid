@@ -19,7 +19,7 @@ tomadas: aprovadas 27/12 (revisor)
 
 # EP74 — Dois zumbis, três vezes mais mordida · ROTEIRO v3
 
-**Gancho:** "Dois zumbis juntos triplicam a mordida."
+**Gancho:** "Esse segundo zumbi triplica a mordida."
 **Virada (capa):** 1 ZUMBI: 14% · 2 ZUMBIS: 44% (de frente)
 **Regra prática:** empurre, recue e não deixe dois zumbis chegarem juntos.
 **Convite:** "Segue o Manual: no próximo, qual profissão vale os seus pontos."
@@ -30,14 +30,17 @@ Nota de 0 a 5 por coluna, máximo 25. **3 s** = quem nunca jogou entende; **só 
 
 | # | gancho | tipo | 3 s | só deste | 1º quadro | pergunta | verdade | soma |
 |---|---|---|---|---|---|---|---|---|
-| 1 | **Dois zumbis juntos triplicam a mordida.** | comparacao | 5 | 5 | 5 | 4 | 5 | **24** |
+| 1 | **Esse segundo zumbi triplica a mordida.** | comparacao | 5 | 5 | 5 | 5 | 5 | **25** |
+| 1b | Dois zumbis juntos triplicam a mordida. | comparacao | 5 | 5 | 5 | 4 | 5 | 24 |
 | 2 | Um zumbi arranha. Dois juntos mordem muito mais. | comparacao | 5 | 5 | 5 | 4 | 4 | 23 |
 | 3 | Arranhão ou mordida? Quem decide é o segundo zumbi. | misterio | 4 | 5 | 4 | 5 | 4 | 22 |
 | 4 | Não encare a mordida de dois zumbis juntos. | erro | 5 | 5 | 5 | 3 | 4 | 22 |
 | 5 | Esse segundo zumbi pode custar uma mordida. | perda | 4 | 4 | 5 | 4 | 4 | 21 |
 
+28/12: o 1 trocado a pedido do Klistro (ganchos fracos); o 1b é o anterior.
+
 - Abaixo do corte: "Mordida sempre passa o vírus" (19, óbvio para quem joga) · "Arranhão quase nunca vira zumbi" (19, já é o assunto do EP15) · "Três zumbis juntos matam na hora" (18, entrega o fim).
-- **1º quadro, sem som:** dois zumbis grandes à frente dele, o bote de um preso no taco.
+- **1º quadro, sem som:** um zumbi grande à frente dele, o bote preso no taco; o segundo invade em seguida.
 
 ## Curva de retenção
 Segundos estimados pelas durações das fichas; refazer com os tempos da voz.
@@ -100,7 +103,7 @@ Virada em 46% do texto; convite em 62%; a solução inteira vem depois dele.
 
 ## Capa
 - **Título:** DOIS ZUMBIS / 3× MAIS MORDIDA (linha 1 bege, linha 2 `#FF8FA3`).
-- **Pose:** a do quadro 0, taco segurando o bote, os dois zumbis em V, arranhão no antebraço. **Ícones:** `Mood_Zombified` e `Item_BaseballBat`. **Chip:** 14% → 44%.
+- **Pose:** taco segurando o bote, os dois zumbis em V, arranhão no antebraço. **Ícones:** `Mood_Zombified` e `Item_BaseballBat`. **Chip:** 14% → 44%.
 
 ## Cenário
 - Fundo: rua com carros parados e casas ao norte da praça, árvores do mapa, `zumbi.05` e `zumbi.11` andando longe
@@ -119,25 +122,25 @@ Virada em 46% do texto; convite em 62%; a solução inteira vem depois dele.
 ### T0 · gancho · o segundo zumbi
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Dois zumbis juntos triplicam a mordida. Mordida sempre passa o vírus. | gancho · o segundo zumbi |
+| fala | Esse segundo zumbi triplica a mordida. Mordida sempre passa o vírus. | gancho · o segundo zumbi |
 | lugar | `cenario.rua`*, calçada da praça (24,35), ao sul da rua | aberto, os dois zumbis cabem perto e grandes |
 | luz | 17 h 00; verão, sol a oeste, luz alaranjada e sombra longa para leste; sem fonte acesa | tarde de verão, a mesma no vídeo todo (fecha o loop) |
 | roupa | por cenário (P20), verão na praça, mesmo momento no vídeo todo: camiseta, jeans e bota do `guardaRoupa`, sem mochila; `efeito.marca_sangue_antebraco_e` do quadro 0 ao último, igual | personagem fixo das dicas |
 | mão | `objeto.baseballbat` na direita; esquerda vazia | arma do mapa; uma só em cena |
 | animação | `animacao.s_bitedefend_bat`: segura o bote do zumbi.02 com o taco · `animacao.s_shove_bat`: afasta o zumbi.08, que chega ao lado · `animacao.s_walkbwdaimbat`: recua em guarda | ação do jogo para o que se fala |
-| animais | `zumbi.02` e `zumbi.08` à frente dele, abertos em V, inteiros | um papel por zumbi |
+| animais | `zumbi.02` à frente dele no quadro 0; `zumbi.08` entra pela frente em "segundo", abertos em V | um papel por zumbi |
 | objetos | `movel.trashcontainers_01_21` (28,34); `vegetacao.f_flowerbed_1_2` (20–24,31); `efeito.marca_sangue_antebraco_e` (antebraço esquerdo) | posições do mapa |
 | chão | concreto da calçada, mato nas emendas e folhas | chão do mapa |
-| câmera | perto: quadro 0: os dois zumbis grandes, o bote no taco e a cara dele; sem abrir do alto | muda a cada fala |
+| câmera | perto: quadro 0: um zumbi enorme, o bote no taco e a cara dele; o segundo entra em "segundo", de frente; sem abrir do alto | muda a cada fala |
 | transição | corte | o vídeo começa aqui, sem abertura |
 | duração | 7,2 s | 17 palavras |
 | som | `som.zumbis_zombierand1_wav`* zumbi.02 dá o bote; `som.zumbis_fzombierand1_wav`* zumbi.08 chega andando | som no quadro da ação |
-| modal | A · `Q.bloco` cel: MORDIDA (DE FRENTE): 1 ZUMBI ×1 → 2 ZUMBIS ×3, vermelho; entra em "triplicam" | o dado na palavra em que é dito |
-| gancho visual | até 1,5 s: o segundo zumbi invade o quadro e agarra pelo outro lado (em "dois"); quadro 0 de perto (h ≤ 4,8) e a câmera fecha ≥ 10% no estalo |
+| modal | A · `Q.bloco` cel: MORDIDA (DE FRENTE): 1 ZUMBI ×1 → 2 ZUMBIS ×3, vermelho; entra em "triplica" | o dado na palavra em que é dito |
+| gancho visual | até 1,5 s: o segundo zumbi, fora do quadro 0, invade pela frente e agarra (em "segundo"); quadro 0 de perto (h ≤ 4,8) e a câmera fecha ≥ 10% no estalo |
 | fato | zum-ataque-grupo, zum-ataque-ferida, med-chance | info-validada/ |
 
 ```tomada
-{"fala": "Dois zumbis juntos triplicam a mordida. Mordida sempre passa o vírus.", "lugar": "cenario.rua:praca-calcada", "hora": [17.0, 17.02], "acoes": [{"acao": "animacao.s_bitedefend_bat", "alvo": "zumbi.02"}, {"acao": "animacao.s_shove_bat", "palavra": "triplicam", "alvo": "zumbi.08"}, {"acao": "animacao.s_walkbwdaimbat", "palavra": "vírus", "alvo": "zumbi.02"}], "maos_inicio": {"R": "Base.BaseballBat", "L": null}, "quem": ["S", "zumbi.02", "zumbi.08"], "bicho_acao": null, "costas": false, "camera": {"tipo": "perto", "excecao": null}, "modais": [{"palavra": "triplicam", "numeros": ["3"], "nivel": "A"}], "objetos": [{"id": "movel.trashcontainers_01_21", "onde": "28,34"}, {"id": "vegetacao.f_flowerbed_1_2", "onde": "20–24,31"}, {"id": "efeito.marca_sangue_antebraco_e", "onde": "antebraço esquerdo"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [{"id": "zombierand1", "causa": "zumbi.02 dá o bote"}, {"id": "fzombierand1", "causa": "zumbi.08 chega andando"}], "derivados": [{"numero": "3", "motivo": "três vezes: 44 ÷ 14 = 3,1"}, {"numero": "1", "motivo": "base da comparação"}, {"numero": "2", "motivo": "dois zumbis"}], "entra_de": "abertura", "transicao": {"tipo": "corte", "motivo": "o vídeo começa aqui, sem abertura"}, "notas": {"titulo": "PRAZO DO VÍRUS", "palavra": "vírus", "itens": [{"icone": "Mood_Zombified", "rotulo": "MATA EM", "valor": "2 A 3 DIAS", "fato": "med-knox-prazo"}, {"icone": "", "rotulo": "RESILIENTE", "valor": "PRAZO ×1,25", "fato": "med-knox-prazo"}]}, "exemplo": {"tipo": "causa", "partes": [{"palavra": "dois", "onde": "cena", "ve": "o segundo zumbi chega ao lado do primeiro", "id": "zumbi.08"}, {"palavra": "triplicam", "onde": "modal", "ve": "×1 → ×3"}]}, "termos": [], "gancho_visual": {"muda": "o segundo zumbi invade o quadro e agarra pelo outro lado", "palavra": "dois"}}
+{"fala": "Esse segundo zumbi triplica a mordida. Mordida sempre passa o vírus.", "lugar": "cenario.rua:praca-calcada", "hora": [17.0, 17.02], "acoes": [{"acao": "animacao.s_bitedefend_bat", "alvo": "zumbi.02"}, {"acao": "animacao.s_shove_bat", "palavra": "triplica", "alvo": "zumbi.08"}, {"acao": "animacao.s_walkbwdaimbat", "palavra": "vírus", "alvo": "zumbi.02"}], "maos_inicio": {"R": "Base.BaseballBat", "L": null}, "quem": ["S", "zumbi.02", "zumbi.08"], "bicho_acao": null, "costas": false, "camera": {"tipo": "perto", "excecao": null}, "modais": [{"palavra": "triplica", "numeros": ["3"], "nivel": "A"}], "objetos": [{"id": "movel.trashcontainers_01_21", "onde": "28,34"}, {"id": "vegetacao.f_flowerbed_1_2", "onde": "20–24,31"}, {"id": "efeito.marca_sangue_antebraco_e", "onde": "antebraço esquerdo"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [{"id": "zombierand1", "causa": "zumbi.02 dá o bote"}, {"id": "fzombierand1", "causa": "zumbi.08 chega andando"}], "derivados": [{"numero": "3", "motivo": "três vezes: 44 ÷ 14 = 3,1"}, {"numero": "1", "motivo": "base da comparação"}, {"numero": "2", "motivo": "dois zumbis"}], "entra_de": "abertura", "transicao": {"tipo": "corte", "motivo": "o vídeo começa aqui, sem abertura"}, "notas": {"titulo": "PRAZO DO VÍRUS", "palavra": "vírus", "itens": [{"icone": "Mood_Zombified", "rotulo": "MATA EM", "valor": "2 A 3 DIAS", "fato": "med-knox-prazo"}, {"icone": "", "rotulo": "RESILIENTE", "valor": "PRAZO ×1,25", "fato": "med-knox-prazo"}]}, "exemplo": {"tipo": "causa", "partes": [{"palavra": "segundo", "onde": "cena", "ve": "o segundo zumbi chega ao lado do primeiro", "id": "zumbi.08"}, {"palavra": "triplica", "onde": "modal", "ve": "×1 → ×3"}]}, "termos": [], "gancho_visual": {"muda": "o segundo zumbi entra no quadro pela frente e agarra", "palavra": "segundo"}}
 ```
 
 ### T1 · fácil · três feridas
@@ -373,7 +376,7 @@ Virada em 46% do texto; convite em 62%; a solução inteira vem depois dele.
 ### T11 · fecho · resumo
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Resumindo: não deixe dois chegarem juntos, nem um por trás. | fecho · resumo |
+| fala | Resumindo: contra a mordida, não deixe dois chegarem juntos, nem um por trás. | fecho · resumo |
 | lugar | `cenario.rua`*, calçada da praça (24,35), ao sul da rua | a regra no lugar do erro |
 | luz | 17 h 14; verão, sol a oeste, luz alaranjada e sombra longa para leste; sem fonte acesa | tarde de verão, a mesma no vídeo todo (fecha o loop) |
 | roupa | por cenário (P20), verão na praça, mesmo momento no vídeo todo: camiseta, jeans e bota do `guardaRoupa`, sem mochila; `efeito.marca_sangue_antebraco_e` do quadro 0 ao último, igual | personagem fixo das dicas |
@@ -390,7 +393,7 @@ Virada em 46% do texto; convite em 62%; a solução inteira vem depois dele.
 | fato | zum-ataque-grupo, combate-empurrao | info-validada/ |
 
 ```tomada
-{"fala": "Resumindo: não deixe dois chegarem juntos, nem um por trás.", "lugar": "cenario.rua:praca-calcada", "hora": [17.23, 17.25], "acoes": [{"acao": "animacao.s_shove_bat", "palavra": "dois", "alvo": "zumbi.02"}, {"acao": "animacao.s_emoteno", "palavra": "trás", "alvo": "camera"}], "maos_inicio": {"R": "Base.BaseballBat", "L": null}, "quem": ["S", "zumbi.02", "zumbi.08"], "bicho_acao": null, "costas": false, "camera": {"tipo": "medio", "excecao": null}, "modais": [{"palavra": "dois", "numeros": ["2"], "nivel": "B"}, {"palavra": "trás", "numeros": [], "nivel": "B"}], "objetos": [{"id": "movel.trashcontainers_01_21", "onde": "28,34"}, {"id": "vegetacao.f_flowerbed_1_2", "onde": "20–24,31"}, {"id": "efeito.marca_sangue_antebraco_e", "onde": "antebraço esquerdo"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [{"id": "fzombierand1", "causa": "zumbi.08 chega andando"}], "derivados": [], "entra_de": "corte", "transicao": {"tipo": "corte", "motivo": "os dois do começo voltam"}, "notas": {"titulo": "DE LADO TAMBÉM", "palavra": "trás", "itens": [{"icone": "", "rotulo": "CHANCE DE ESCAPAR", "valor": "0%", "fato": "zum-ataque-costas"}, {"icone": "", "rotulo": "CHANCE DE MORDIDA", "valor": "+7", "fato": "zum-ataque-costas"}]}, "exemplo": {"tipo": "recap", "partes": [{"palavra": "dois", "onde": "animacao", "ve": "ele empurra um"}, {"palavra": "trás", "onde": "modal", "ve": "PELAS COSTAS riscado"}]}, "termos": []}
+{"fala": "Resumindo: contra a mordida, não deixe dois chegarem juntos, nem um por trás.", "lugar": "cenario.rua:praca-calcada", "hora": [17.23, 17.25], "acoes": [{"acao": "animacao.s_shove_bat", "palavra": "dois", "alvo": "zumbi.02"}, {"acao": "animacao.s_emoteno", "palavra": "trás", "alvo": "camera"}], "maos_inicio": {"R": "Base.BaseballBat", "L": null}, "quem": ["S", "zumbi.02", "zumbi.08"], "bicho_acao": null, "costas": false, "camera": {"tipo": "medio", "excecao": null}, "modais": [{"palavra": "dois", "numeros": ["2"], "nivel": "B"}, {"palavra": "trás", "numeros": [], "nivel": "B"}], "objetos": [{"id": "movel.trashcontainers_01_21", "onde": "28,34"}, {"id": "vegetacao.f_flowerbed_1_2", "onde": "20–24,31"}, {"id": "efeito.marca_sangue_antebraco_e", "onde": "antebraço esquerdo"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [{"id": "fzombierand1", "causa": "zumbi.08 chega andando"}], "derivados": [], "entra_de": "corte", "transicao": {"tipo": "corte", "motivo": "os dois do começo voltam"}, "notas": {"titulo": "DE LADO TAMBÉM", "palavra": "trás", "itens": [{"icone": "", "rotulo": "CHANCE DE ESCAPAR", "valor": "0%", "fato": "zum-ataque-costas"}, {"icone": "", "rotulo": "CHANCE DE MORDIDA", "valor": "+7", "fato": "zum-ataque-costas"}]}, "exemplo": {"tipo": "recap", "partes": [{"palavra": "dois", "onde": "animacao", "ve": "ele empurra um"}, {"palavra": "trás", "onde": "modal", "ve": "PELAS COSTAS riscado"}]}, "termos": []}
 ```
 
 ### T12 · fecho · pergunta em loop
@@ -401,8 +404,8 @@ Virada em 46% do texto; convite em 62%; a solução inteira vem depois dele.
 | luz | 17 h 15; verão, sol a oeste, luz alaranjada e sombra longa para leste; sem fonte acesa | tarde de verão, a mesma no vídeo todo (fecha o loop) |
 | roupa | por cenário (P20), verão na praça, mesmo momento no vídeo todo: camiseta, jeans e bota do `guardaRoupa`, sem mochila; `efeito.marca_sangue_antebraco_e` do quadro 0 ao último, igual | personagem fixo das dicas |
 | mão | `objeto.baseballbat` na direita; esquerda vazia | arma do mapa; uma só em cena |
-| animação | `animacao.s_bitedefend_bat`: os dois voltam a chegar e ele segura o bote, na pose do quadro 0 | ação do jogo para o que se fala |
-| animais | `zumbi.02` e `zumbi.08` em V, nas posições do quadro 0 | um papel por zumbi |
+| animação | `animacao.s_bitedefend_bat`: o zumbi.02 volta a chegar e ele segura o bote, na pose do quadro 0; o zumbi.08 fica fora do quadro | ação do jogo para o que se fala |
+| animais | `zumbi.02` na posição do quadro 0; `zumbi.08` fora do quadro | um papel por zumbi |
 | objetos | `movel.trashcontainers_01_21` (28,34); `vegetacao.f_flowerbed_1_2` (20–24,31); `efeito.marca_sangue_antebraco_e` (antebraço esquerdo) | posições do mapa |
 | chão | concreto da calçada, mato nas emendas | chão do mapa |
 | câmera | perto: termina no enquadramento, pose e posições do quadro 0; sem subir nem acenar | muda a cada fala |
@@ -413,13 +416,13 @@ Virada em 46% do texto; convite em 62%; a solução inteira vem depois dele.
 | fato | nenhum: sem dado na fala | chamada |
 
 ```tomada
-{"fala": "E você, quantos zumbis encara de uma vez?", "lugar": "cenario.rua:praca-calcada", "hora": [17.25, 17.27], "acoes": [{"acao": "animacao.s_bitedefend_bat", "palavra": "quantos", "alvo": "zumbi.02"}], "maos_inicio": {"R": "Base.BaseballBat", "L": null}, "quem": ["S", "zumbi.02", "zumbi.08"], "bicho_acao": null, "costas": false, "camera": {"tipo": "perto", "excecao": null}, "modais": [], "objetos": [{"id": "movel.trashcontainers_01_21", "onde": "28,34"}, {"id": "vegetacao.f_flowerbed_1_2", "onde": "20–24,31"}, {"id": "efeito.marca_sangue_antebraco_e", "onde": "antebraço esquerdo"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [{"id": "zombierand1", "causa": "zumbi.02 dá o bote"}], "derivados": [], "entra_de": "T11.fim", "transicao": {"tipo": "mistura", "motivo": "loop com a T0"}, "notas": {"titulo": "ESCAPAR SEM FERIDA", "palavra": "quantos", "itens": [{"icone": "", "rotulo": "SEM ARMA", "valor": "11%", "fato": "zum-ataque-ferida"}, {"icone": "", "rotulo": "ARMA NÍVEL 10", "valor": "23%", "fato": "zum-ataque-ferida"}]}, "exemplo": "nenhum: pergunta ao público, sem dado novo", "termos": [], "sem_modal": "sem modal: pergunta final, tela limpa como no quadro 0"}
+{"fala": "E você, quantos zumbis encara de uma vez?", "lugar": "cenario.rua:praca-calcada", "hora": [17.25, 17.27], "acoes": [{"acao": "animacao.s_bitedefend_bat", "palavra": "quantos", "alvo": "zumbi.02"}], "maos_inicio": {"R": "Base.BaseballBat", "L": null}, "quem": ["S", "zumbi.02"], "bicho_acao": null, "costas": false, "camera": {"tipo": "perto", "excecao": null}, "modais": [], "objetos": [{"id": "movel.trashcontainers_01_21", "onde": "28,34"}, {"id": "vegetacao.f_flowerbed_1_2", "onde": "20–24,31"}, {"id": "efeito.marca_sangue_antebraco_e", "onde": "antebraço esquerdo"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [{"id": "zombierand1", "causa": "zumbi.02 dá o bote"}], "derivados": [], "entra_de": "T11.fim", "transicao": {"tipo": "mistura", "motivo": "loop com a T0"}, "notas": {"titulo": "ESCAPAR SEM FERIDA", "palavra": "quantos", "itens": [{"icone": "", "rotulo": "SEM ARMA", "valor": "11%", "fato": "zum-ataque-ferida"}, {"icone": "", "rotulo": "ARMA NÍVEL 10", "valor": "23%", "fato": "zum-ataque-ferida"}]}, "exemplo": "nenhum: pergunta ao público, sem dado novo", "termos": [], "sem_modal": "sem modal: pergunta final, tela limpa como no quadro 0"}
 ```
 
 ## Voz (ElevenLabs)
 Um parágrafo por degrau; pausa de 1,2 s entre parágrafos e 0,8 s dentro.
 
-[curioso] Dois zumbis juntos triplicam a mordida. Mordida sempre passa o vírus.
+[curioso] Esse segundo zumbi triplica a mordida. Mordida sempre passa o vírus.
 
 [calmo] Um zumbi fere com arranhão, corte ou mordida. Cada um pode passar o vírus, que mata. No padrão do jogo, o arranhão passa o vírus sete vezes em cem. O corte, vinte e cinco. A mordida, cem.
 
@@ -427,7 +430,7 @@ Um parágrafo por degrau; pausa de 1,2 s entre parágrafos e 0,8 s dentro.
 
 [confiante] Segue o Manual: no próximo, qual profissão vale os seus pontos. Antes do outro chegar, empurre o zumbi com a barra de espaço. Se ele cambalear, outro empurrão derruba sempre. Recue e bata em um por vez. Vigie as costas: ali um zumbi dá trinta e nove mordidas em cem ferimentos.
 
-[animado] Resumindo: não deixe dois chegarem juntos, nem um por trás. E você, quantos zumbis encara de uma vez?
+[animado] Resumindo: contra a mordida, não deixe dois chegarem juntos, nem um por trás. E você, quantos zumbis encara de uma vez?
 
 ## Ideias para outros vídeos
 - O primeiro sinal do vírus: Mal-estar (`med-knox-mal-estar`).

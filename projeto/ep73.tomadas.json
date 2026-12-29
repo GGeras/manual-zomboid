@@ -5,7 +5,7 @@
   {
    "T": 0,
    "titulo": "gancho · o golpe que não derruba",
-   "fala": "Esse ícone aceso corta seu golpe pela metade. E você continua batendo.",
+   "fala": "Esse ícone rouba metade do seu golpe.",
    "lugar": "cenario.acampamentoMata:fogueira",
    "hora": [
     22.3,
@@ -20,7 +20,7 @@
     },
     {
      "acao": "animacao.s_attackbat02_hit",
-     "palavra": "continua",
+     "palavra": "golpe",
      "alvo": "zumbi.05"
     }
    ],
@@ -128,7 +128,7 @@
     "tipo": "causa",
     "partes": [
      {
-      "palavra": "golpe",
+      "palavra": "rouba",
       "onde": "animacao",
       "ve": "o taco acerta e o zumbi segue de pé"
      },
@@ -142,7 +142,7 @@
    "termos": [],
    "gancho_visual": {
     "muda": "o taco acerta, o zumbi não cai e avança na cara dele; o ícone pulsa",
-    "palavra": "corta"
+    "palavra": "rouba"
    },
    "_bloco": [
     "acoes",

@@ -5,7 +5,7 @@
   {
    "T": 0,
    "titulo": "gancho · a porta batendo",
-   "fala": "O Soldador custa quatro pontos. O Alfaiate dá dois. Os dois começam no nível quatro.",
+   "fala": "Começar sabendo soldar custa quatro pontos. O Alfaiate dá dois.",
    "lugar": "cenario.ferroVelho:porta da frente do escritório",
    "hora": [
     9.0,
@@ -113,7 +113,7 @@
     "tipo": "mostra",
     "partes": [
      {
-      "palavra": "Soldador",
+      "palavra": "soldar",
       "onde": "cena",
       "ve": "o maçarico na mão, soldando a porta",
       "id": "objeto.w_blowtorch"
@@ -122,11 +122,6 @@
       "palavra": "Alfaiate",
       "onde": "modal",
       "ve": "ALFAIATE +2"
-     },
-     {
-      "palavra": "nível quatro",
-      "onde": "modal",
-      "ve": "HABILIDADE NÍVEL 4 NOS DOIS"
      }
     ]
    },

@@ -5,7 +5,7 @@
   {
    "T": 0,
    "titulo": "gancho · a bolsa entrando na mochila",
-   "fala": "Não guarde uma bolsa cheia dentro da mochila. Olhe o espaço sumir.",
+   "fala": "Essa bolsa extra engoliu sua mochila. E foi você que guardou.",
    "lugar": "cenario.casaDentro:mesa da cozinha (7,5; 4)",
    "hora": [
     10.0,
@@ -26,7 +26,7 @@
     {
      "acao": "animacao.s_emoteno",
      "alvo": "camera",
-     "palavra": "Olhe"
+     "palavra": "você"
     }
    ],
    "sem_acao": "",
@@ -63,13 +63,13 @@
    ],
    "modais": [
     {
-     "palavra": "bolsa cheia",
+     "palavra": "bolsa extra",
      "numeros": [],
      "nivel": "A",
      "texto": "BOLSA CHEIA DENTRO"
     },
     {
-     "palavra": "espaço",
+     "palavra": "engoliu",
      "numeros": [],
      "nivel": "C",
      "texto": "E O ESPAÇO?"
@@ -127,12 +127,12 @@
     "tipo": "mostra",
     "partes": [
      {
-      "palavra": "bolsa cheia",
+      "palavra": "bolsa extra",
       "onde": "animacao",
       "ve": "a bolsa gorda entra na mochila"
      },
      {
-      "palavra": "espaço",
+      "palavra": "engoliu",
       "onde": "modal",
       "ve": "E O ESPAÇO?"
      }
@@ -141,7 +141,7 @@
    "termos": [],
    "gancho_visual": {
     "muda": "a bolsa gorda é socada na mochila, que estufa e balança a mesa",
-    "palavra": "cheia"
+    "palavra": "engoliu"
    },
    "_bloco": [
     "acoes",

@@ -5,7 +5,7 @@
   {
    "T": 0,
    "titulo": "gancho · o segundo zumbi",
-   "fala": "Dois zumbis juntos triplicam a mordida. Mordida sempre passa o vírus.",
+   "fala": "Esse segundo zumbi triplica a mordida. Mordida sempre passa o vírus.",
    "lugar": "cenario.rua:praca-calcada",
    "hora": [
     17.0,
@@ -19,7 +19,7 @@
     },
     {
      "acao": "animacao.s_shove_bat",
-     "palavra": "triplicam",
+     "palavra": "triplica",
      "alvo": "zumbi.08"
     },
     {
@@ -43,7 +43,7 @@
    "camera": {
     "tipo": "perto",
     "excecao": null,
-    "texto": "perto: quadro 0: os dois zumbis grandes, o bote no taco e a cara dele; sem abrir do alto"
+    "texto": "perto: quadro 0: um zumbi enorme, o bote no taco e a cara dele; o segundo entra em \"segundo\", de frente; sem abrir do alto"
    },
    "objetos": [
     {
@@ -61,7 +61,7 @@
    ],
    "modais": [
     {
-     "palavra": "triplicam",
+     "palavra": "triplica",
      "numeros": [
       "3"
      ],
@@ -131,13 +131,13 @@
     "tipo": "causa",
     "partes": [
      {
-      "palavra": "dois",
+      "palavra": "segundo",
       "onde": "cena",
       "ve": "o segundo zumbi chega ao lado do primeiro",
       "id": "zumbi.08"
      },
      {
-      "palavra": "triplicam",
+      "palavra": "triplica",
       "onde": "modal",
       "ve": "×1 → ×3"
      }
@@ -145,8 +145,8 @@
    },
    "termos": [],
    "gancho_visual": {
-    "muda": "o segundo zumbi invade o quadro e agarra pelo outro lado",
-    "palavra": "dois"
+    "muda": "o segundo zumbi entra no quadro pela frente e agarra",
+    "palavra": "segundo"
    },
    "_bloco": [
     "acoes",
@@ -1648,7 +1648,7 @@
   {
    "T": 11,
    "titulo": "fecho · resumo",
-   "fala": "Resumindo: não deixe dois chegarem juntos, nem um por trás.",
+   "fala": "Resumindo: contra a mordida, não deixe dois chegarem juntos, nem um por trás.",
    "lugar": "cenario.rua:praca-calcada",
    "hora": [
     17.23,
@@ -1817,8 +1817,7 @@
    },
    "quem": [
     "S",
-    "zumbi.02",
-    "zumbi.08"
+    "zumbi.02"
    ],
    "bicho_acao": null,
    "costas": false,

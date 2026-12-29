@@ -5,7 +5,7 @@
   {
    "T": 0,
    "titulo": "gancho · o mesmo zumbi, na cara",
-   "fala": "No Surto, o pico de zumbis chega antes.",
+   "fala": "No Surto: mesmo zumbi, oito dias a menos.",
    "lugar": "cenario.rua:ponto 1",
    "hora": [
     21.0,
@@ -21,12 +21,12 @@
     {
      "acao": "animacao.s_walkbwdaimbat",
      "alvo": "recuo@42.0,23.8",
-     "palavra": "zumbis"
+     "palavra": "zumbi"
     },
     {
      "acao": "animacao.s_attackbat",
      "alvo": "Z2@42.7,23.8",
-     "palavra": "antes"
+     "palavra": "menos"
     }
    ],
    "sem_acao": "",
@@ -60,13 +60,15 @@
    ],
    "modais": [
     {
-     "palavra": "pico",
+     "palavra": "zumbi",
      "numeros": [],
      "nivel": "B"
     },
     {
-     "palavra": "antes",
-     "numeros": [],
+     "palavra": "menos",
+     "numeros": [
+      "8"
+     ],
      "nivel": "B"
     }
    ],
@@ -92,7 +94,12 @@
      "sbx-pico-dia"
     ]
    },
-   "derivados": [],
+   "derivados": [
+    {
+     "numero": "8",
+     "motivo": "28 − 20 dias até o pico"
+    }
+   ],
    "transicao": {
     "tipo": "início do vídeo",
     "motivo": "sem abertura: o quadro 0 já é o zumbi na cara"
@@ -127,22 +134,22 @@
     "tipo": "mostra",
     "partes": [
      {
-      "palavra": "zumbis",
+      "palavra": "zumbi",
       "onde": "cena",
       "ve": "o zumbi colado no rosto e mais dois atrás",
       "id": "Z1"
      },
      {
-      "palavra": "antes",
+      "palavra": "menos",
       "onde": "modal",
-      "ve": "QUANTOS DIAS ANTES?"
+      "ve": "8 DIAS A MENOS ATÉ O PICO"
      }
     ]
    },
    "termos": [],
    "gancho_visual": {
     "muda": "o zumbi da cara é empurrado e três surgem atrás dele de uma vez",
-    "palavra": "pico"
+    "palavra": "zumbi"
    },
    "_bloco": [
     "acoes",
@@ -172,7 +179,7 @@
   {
    "T": 1,
    "titulo": "fácil · o que é o Surto",
-   "fala": "Primeiro: os dois são pacotes de regras prontos do Novo Jogo.",
+   "fala": "Primeiro: Apocalipse e Surto são pacotes prontos do Novo Jogo.",
    "lugar": "cenario.rua:ponto 1",
    "hora": [
     21.1,
@@ -227,7 +234,7 @@
    ],
    "modais": [
     {
-     "palavra": "pacotes de regras",
+     "palavra": "pacotes prontos",
      "numeros": [],
      "nivel": "B"
     },
@@ -289,7 +296,7 @@
     "tipo": "termo",
     "partes": [
      {
-      "palavra": "pacotes de regras",
+      "palavra": "pacotes prontos",
       "onde": "modal",
       "ve": "os cartões SURTO e APOCALIPSE lado a lado"
      },

@@ -6,7 +6,7 @@ status: validado
 nicho: Interior da casa
 build: B42.23
 fatos: [moc-dentro, moc-exemplo-dentro, moc-tabela, moc-peso-equipada, moc-espacos, moc-lentidao, moc-onde, moc-sacola, moc-cheia, carga-equipada, carga-niveis, carga-escalar, carga-moodle, carga-dano, carga-forca]
-gancho_tipo: erro
+gancho_tipo: contradicao
 serie: Renda o dobro
 proximo: o ícone que corta a força do golpe
 luz: manhã de verão (10 h → 10 h 50), interior, sol pela janela sobre a mesa; abajur apagado
@@ -19,7 +19,7 @@ tomadas: aprovadas 27/12 (revisor)
 
 # EP72 — A bolsa que não ajuda dentro da mochila · ROTEIRO v1
 
-**Gancho:** "Não guarde uma bolsa cheia dentro da mochila."
+**Gancho:** "Essa bolsa extra engoliu sua mochila."
 **Virada (capa):** bolsa dentro da mochila não aumenta nem 1 de espaço
 **Regra prática:** deixe a bolsa cheia fora da mochila, na mão.
 **Convite:** "Segue o Manual: no próximo, o ícone que corta a força do golpe."
@@ -36,11 +36,14 @@ Notas de 0 a 5 por coluna, máximo 25. **3 s** = quem nunca jogou entende; **só
 
 | # | gancho | tipo | 3 s | só deste | 1º quadro | pergunta | verdade | soma |
 |---|---|---|---|---|---|---|---|---|
-| 1 | **Não guarde uma bolsa cheia dentro da mochila.** | erro | 5 | 5 | 5 | 4 | 5 | **24** |
+| 1 | **Essa bolsa extra engoliu sua mochila.** | contradicao | 5 | 5 | 5 | 5 | 4 | **24** |
+| 1b | Não guarde uma bolsa cheia dentro da mochila. | erro | 5 | 5 | 5 | 4 | 5 | 24 |
 | 2 | Duas bolsas, e nenhum espaço a mais. | contradicao | 5 | 5 | 4 | 4 | 4 | 22 |
 | 3 | Para onde foi o espaço da sua mochila? | misterio | 5 | 3 | 4 | 5 | 4 | 21 |
 | 4 | Essa bolsa extra não aumenta nem um de espaço. | perda | 4 | 5 | 4 | 2 | 5 | 20 |
 | 5 | Na mão ou dentro: onde a bolsa rende mais? | comparacao | 4 | 5 | 3 | 4 | 4 | 20 |
+
+28/12: o 1 trocado a pedido do Klistro (ganchos fracos); o 1b é o anterior.
 
 Abaixo do corte: "Sua segunda bolsa está no lugar errado" (19), "Bolsa dentro de bolsa não é espaço de graça" (19), "Sua mochila encheu por causa de outra bolsa" (18).
 
@@ -123,7 +126,7 @@ Título do YouTube: `Bolsa dentro da mochila no Project Zomboid: não faça (B42
 ### T0 · gancho · a bolsa entrando na mochila
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Não guarde uma bolsa cheia dentro da mochila. Olhe o espaço sumir. | gancho |
+| fala | Essa bolsa extra engoliu sua mochila. E foi você que guardou. | gancho |
 | lugar | `cenario.casaDentro`, mesa da cozinha (7,5; 4) | lugar aprovado da casa |
 | luz | 10 h 00 → 10 h 02; interior; verão; sol pela janela sobre a mesa; abajur apagado | casa de dia (pauta) |
 | roupa | camiseta cinza, calça jeans e tênis; sem casaco e sem chapéu; a única mochila em cena é a Mochila Militar, quando ele a veste | por cenário (P20): igual no vídeo inteiro |
@@ -136,21 +139,21 @@ Título do YouTube: `Bolsa dentro da mochila no Project Zomboid: não faça (B42
 | transição | início do vídeo | sem abertura; voz até 0,4 s |
 | duração | 5,2 s (12 palavras ÷ 2,5, com a pausa) | estimada; a voz real manda |
 | som | `som.itens_e_comida_pz_putinbag_wav`* a bolsa sendo empurrada na mochila; `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* manhã do lado de fora da janela | som com causa na cena |
-| modal | A · `Q.bloco` (cel): "BOLSA CHEIA DENTRO" em "bolsa cheia", osso · "E O ESPAÇO?" em "espaço", vermelho | entra na palavra |
-| gancho visual | até 1,5 s: a bolsa gorda é socada na mochila, que estufa e balança a mesa (em "cheia"); quadro 0 de perto (h ≤ 4,8) e a câmera fecha ≥ 10% no estalo |
+| modal | A · `Q.bloco` (cel): "BOLSA CHEIA DENTRO" em "bolsa extra", osso · "E O ESPAÇO?" em "engoliu", vermelho | entra na palavra |
+| gancho visual | até 1,5 s: a bolsa gorda é socada na mochila, que estufa e balança a mesa (em "engoliu"); quadro 0 de perto (h ≤ 4,8) e a câmera fecha ≥ 10% no estalo |
 | fato | moc-dentro | bolsa guardada não aumenta o espaço |
 
 ```tomada
-{"fala": "Não guarde uma bolsa cheia dentro da mochila. Olhe o espaço sumir.",
+{"fala": "Essa bolsa extra engoliu sua mochila. E foi você que guardou.",
  "lugar": "cenario.casaDentro:mesa da cozinha (7,5; 4)",
  "hora": [10.0, 10.04],
- "acoes": [{"acao": "animacao.s_lootmid", "alvo": "objeto.bag_alice@7.5,4", "de": 0, "larga": {"item": "objeto.bag_duffel", "mao": "R", "onde": "dentro da Mochila Militar, que estufa"}}, {"acao": "animacao.s_emoteno", "alvo": "camera", "palavra": "Olhe"}],
+ "acoes": [{"acao": "animacao.s_lootmid", "alvo": "objeto.bag_alice@7.5,4", "de": 0, "larga": {"item": "objeto.bag_duffel", "mao": "R", "onde": "dentro da Mochila Militar, que estufa"}}, {"acao": "animacao.s_emoteno", "alvo": "camera", "palavra": "você"}],
  "maos_inicio": {"R": "objeto.bag_duffel", "L": null},
  "quem": ["S", "objeto.bag_duffel", "objeto.bag_alice"],
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "perto", "excecao": null},
- "modais": [{"palavra": "bolsa cheia", "numeros": [], "nivel": "A", "texto": "BOLSA CHEIA DENTRO"}, {"palavra": "espaço", "numeros": [], "nivel": "C", "texto": "E O ESPAÇO?"}],
+ "modais": [{"palavra": "bolsa extra", "numeros": [], "nivel": "A", "texto": "BOLSA CHEIA DENTRO"}, {"palavra": "engoliu", "numeros": [], "nivel": "C", "texto": "E O ESPAÇO?"}],
  "notas": {"titulo": "ONDE ACHAR", "palavra": "mochila", "itens": [{"icone": "Item_AliceBag", "rotulo": "LOJA DE CAMPING", "valor": "MOCHILA MILITAR", "fato": "moc-onde"}, {"icone": "Item_Duffelbag", "rotulo": "LOJA DE CAMPING", "valor": "BOLSA DE VIAGEM", "fato": "moc-onde"}]},
  "objetos": [{"id": "objeto.bag_alice", "onde": "tampo da mesa da cozinha, aberta; recebe a bolsa e estufa"}, {"id": "objeto.bag_duffel", "onde": "da mão direita para dentro da mochila", "dentro": "objeto.bag_alice"}, {"id": "objeto.canclosedcorn", "onde": "tampo da mesa da cozinha, latas fechadas na boca da bolsa"}],
  "fontes": [{"id": "luminaria", "acesa": false, "apagada": "dia, sol pela janela"}],
@@ -159,8 +162,8 @@ Título do YouTube: `Bolsa dentro da mochila no Project Zomboid: não faça (B42
  "transicao": {"tipo": "", "motivo": "sem abertura; voz até 0,4 s"},
  "fato": {"ids": ["moc-dentro"]},
  "derivados": [],
- "exemplo": {"tipo": "mostra", "partes": [{"palavra": "bolsa cheia", "onde": "animacao", "ve": "a bolsa gorda entra na mochila"}, {"palavra": "espaço", "onde": "modal", "ve": "E O ESPAÇO?"}]},
- "termos": [], "gancho_visual": {"muda": "a bolsa gorda é socada na mochila, que estufa e balança a mesa", "palavra": "cheia"}}
+ "exemplo": {"tipo": "mostra", "partes": [{"palavra": "bolsa extra", "onde": "animacao", "ve": "a bolsa gorda entra na mochila"}, {"palavra": "engoliu", "onde": "modal", "ve": "E O ESPAÇO?"}]},
+ "termos": [], "gancho_visual": {"muda": "a bolsa gorda é socada na mochila, que estufa e balança a mesa", "palavra": "engoliu"}}
 ```
 
 ### T1 · fácil · mochila nas costas, bolsa na mesa
@@ -634,9 +637,9 @@ Título do YouTube: `Bolsa dentro da mochila no Project Zomboid: não faça (B42
 ```
 
 ## Voz (ElevenLabs)
-971 caracteres, contando as marcas. Não gerar sem o SIM do Bruno ou do Jose.
+965 caracteres, contando as marcas. Não gerar sem o SIM do Bruno ou do Jose.
 
-[curioso] Não guarde uma bolsa cheia dentro da mochila. Olhe o espaço sumir.
+[curioso] Essa bolsa extra engoliu sua mochila. E foi você que guardou.
 
 [calmo] Você já usa uma Mochila Militar nas costas e achou uma Bolsa de Viagem. Cada mochila tem um limite de peso. O da Militar é vinte e oito. A Bolsa de Viagem está cheia, dezoito em itens. Sozinha, pesa um. Ela também alivia o peso dos itens, na mão ou vestida. Então, quanto ela ocupa dentro da mochila?
 
