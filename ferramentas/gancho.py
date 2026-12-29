@@ -11,6 +11,8 @@ import glob, os, re, sys, unicodedata
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DESDE, ATE = 67, 90
 NOTA_CURTA = 77  # daqui em diante a nota lateral tem no máximo 2 linhas
+FORTE = 70  # Klistro 27/12: os 3 primeiros segundos estavam fracos. 1ª frase curta e algo muda na imagem
+FRASE_FORTE = 8
 TIPOS = ('perda', 'contradicao', 'erro', 'misterio', 'comparacao')
 RITMO = 2.5   # palavras por segundo com as pausas, medido nos EP60 a EP65 (2,33 a 2,71)
 PALAVRAS = (155, 184)
@@ -36,6 +38,8 @@ def do_roteiro(nn, falas, cab, texto, cab_anterior=None):
     frases = [x for x in re.split(r'(?<=[.?!])\s+', f0.strip()) if x]
     if len(pal(frases[0])) > 12: E(0, f'GANCHO LONGO: 1ª frase com {len(pal(frases[0]))} palavras (máx 12: tem de ser entendida em 3 s)')
     if len(pal(f0)) > 20: E(0, f'GANCHO LONGO: T0 com {len(pal(f0))} palavras (máx 20)')
+    if int(re.sub(r'\D', '', str(nn)) or 0) >= FORTE and FRASE_FORTE < len(pal(frases[0])) <= 12:
+        E(0, f'GANCHO FRACO: 1ª frase com {len(pal(frases[0]))} palavras (máx {FRASE_FORTE}: inteira nos 3 primeiros segundos)')
     for g in GENERICO:
         if re.search(r'\b' + re.escape(g) + r'\b', sa(f0)): E(0, f'GANCHO GENÉRICO: "{g}" serve para qualquer vídeo (dizer o item, a ação e a perda deste)')
     if not raiz(frases[0]) & raiz(cab.get('tema', '')): E(0, f'GANCHO GENÉRICO: a 1ª frase não traz nenhuma palavra do tema ("{cab.get("tema", "")}")')
@@ -97,6 +101,14 @@ def notas(tomadas, fatos=None, nn=None):
             if k in vistas: E(i, f'linha repetida da T{vistas[k]}: {x["rotulo"]}')
             vistas.setdefault(k, i)
     return out
+
+def visual(tomadas, nn):
+    """GANCHO PARADO (D25, Klistro 27/12; EP ≥ 70): o bloco da T0 diz o que MUDA na imagem até 1,5 s: `gancho_visual: {muda, palavra}`, com a palavra na 1ª frase."""
+    if int(re.sub(r'\D', '', str(nn)) or 0) < FORTE or not tomadas: return []
+    t = tomadas[0]; v = t.get('gancho_visual') or {}; frase = re.split(r'(?<=[.?!])\s+', (t.get('fala') or '').strip())[0]
+    if len(str(v.get('muda') or '')) < 10: return [(0, 'GANCHO PARADO: T0 sem `gancho_visual.muda` (o que muda na imagem até 1,5 s)')]
+    if not v.get('palavra') or sa(v['palavra']) not in sa(frase): return [(0, f'GANCHO PARADO: a mudança entra em "{v.get("palavra")}", fora da 1ª frase')]
+    return []
 
 def conferir(nn, falas):
     md = roteiro(nn)

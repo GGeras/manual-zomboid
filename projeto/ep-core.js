@@ -94,7 +94,7 @@ SC.forEach((s, k) => { if (s.red) { M.hide('#shade', s.f0); if (k + 1 < SC.lengt
 // quebrada empurra a 2ª para baixo); a 1ª linha cresce de 0,6 a 1 (nunca passa de 1); a 2ª desce de escala ≤ 1,15, menor quando o vão até a
 // vizinha ou a borda não deixa (nenhuma palavra encosta em outra durante a entrada). Mede com a fonte carregada (antes do 1º quadro).
 const TMARG = 40, TESC = 1.15, TQ = [];
-const T1 = (a, b, at, o = {}) => { TQ.push({ a, b, at: Math.max(at, TRANS), o }); };
+const T1 = (a, b, at, o = {}, ja) => { TQ.push({ a, b, at: Math.max(at, TRANS), o, ja }); };
 const tMede = (h, t, fs) => { const c = h.cloneNode(false); c.removeAttribute('id'); c.style.fontSize = fs + 'px'; c.style.visibility = 'hidden';
   t.split(/(\s+)/).filter(s => s.length).forEach(tk => { if (/^\s+$/.test(tk)) { c.appendChild(document.createTextNode(tk)); return; }
     const s = document.createElement('span'); s.textContent = tk; s.style.cssText = 'display:inline-block;white-space:pre'; c.appendChild(s); });
@@ -116,15 +116,15 @@ const tEsc = (m, esc) => m.map(w => { const lin = tLinhas(m).find(l => l.include
 let tPronto = false;
 const montaTitulos = () => { if (tPronto) return; tPronto = true;
   TQ.forEach(q => { const A = tEncaixa(q.a, 1); if (A.extra) q.b.style.setProperty('top', (parseFloat(getComputedStyle(q.b).top) + A.extra) + 'px', 'important');
-    M.words('#' + q.a.id, { at: q.at, mech: 'pop', gaps: 3, dist: .6, frames: 9, ease: 'snapSettle' });
-    if (q.b.textContent.trim()) { const B = tEncaixa(q.b, TESC); M.words('#' + q.b.id, { at: q.at + (q.o.d || 6), mech: 'pop', gaps: 3, dist: tEsc(B.m, TESC), frames: 10, ease: 'crashIn' }); } }); };
+    if (!q.ja) M.words('#' + q.a.id, { at: q.at, mech: 'pop', gaps: 3, dist: .6, frames: 9, ease: 'snapSettle' });
+    if (q.b.textContent.trim()) { const B = tEncaixa(q.b, TESC); if (!q.ja) M.words('#' + q.b.id, { at: q.at + (q.o.d || 6), mech: 'pop', gaps: 3, dist: tEsc(B.m, TESC), frames: 10, ease: 'crashIn' }); } }); };
 const tFontes = (document.fonts ? Promise.all([document.fonts.load('900 100px "Inter"').catch(() => 0), document.fonts.ready]) : Promise.resolve()).then(montaTitulos);
 { const s0 = window.__seek; if (s0) window.__seek = t => { montaTitulos(); return s0(t); }; }
 // h.cresce: linha ainda escondida (data-cresce) sai do fluxo em runtime/motion.js: visibility guardava o lugar dela e a caixa abria no tamanho final, com vazio preto (EP63, 23/12)
 titles.forEach((t, n) => { const at = Math.max(TRANS, (n === 0 || titles[n - 1].s !== t.s) ? Math.max(t.s.f0, C(t.i)) + (t.delay || 0) : C(t.i));
   const nxt = titles.slice(n + 1).find(u => u.s === t.s); const end = nxt ? C(nxt.i) : null;
   if (n > 0 && titles[n - 1].s === t.s) { M.show('#' + t.a.id, at); M.show('#' + t.b.id, at); }
-  T1(t.a, t.b, at, t);
+  T1(t.a, t.b, at, t, n === 0 && EP_N >= 70 && EP_N < 90);   // 27/12, Klistro: EP ≥ 70 o título do gancho já nasce inteiro no quadro 0
   if (end != null) { M.hide('#' + t.a.id, end); M.hide('#' + t.b.id, end); } });
 // ---- helpers de HUD ----
 const H = {
@@ -366,11 +366,13 @@ Object.defineProperty(H, 'modal', { configurable: true, get() {
   // NOTAS LATERAIS (Bruno 25/12, EP66: "modais laterais com mais dicas/dados de cada take"): título + 2 a 4 linhas (ícone · rótulo · valor) na zona da
   // ficha; completa a fala com dado validado que a voz não diz, nunca repete a modal de baixo. Uma por tomada, no lugar da ficha/receita.
   //   notas(k, { titulo: 'PODRE EM', cor: A, itens: [[ícone, 'FRANGO', '4 DIAS', cor, at?]], at, ate })
-  const notas = (k, n) => { (window.__NOTAS ||= []).push(k);   // T16: o portão da casa confere uma por tomada
+  const notas = (k, n) => { (window.__NOTAS ||= []).push(k);
+    // 29/12 (Klistro): EP ≥ 71 a ficha do gancho só entra depois de 3 s (nos 3 s: título e um bloco) e a letra é maior
+    const G = EP_N >= 71 && EP_N < 90, L = G ? 1.14 : 1, px = v => Math.round(v * L); if (G && k === 0) n = { ...n, at: Math.max(n.at, 91), ate: n.ate == null ? null : Math.max(n.ate, 165) };   // fica 2 s: passa um pouco do 1º corte   // T16: o portão da casa confere uma por tomada
     const cor = n.cor || A, ps = n.itens.map(() => nid('mn'));
-    const id = caixa(k, `<div style="padding:0 0 6px;font:800 28px/1 var(--mono);color:${cor}">${cabe(n.titulo)}</div>` + n.itens.map(([ic, lab, val, c], i) =>
+    const id = caixa(k, `<div style="padding:0 0 6px;font:800 ${px(28)}px/1 var(--mono);color:${cor}">${cabe(n.titulo)}</div>` + n.itens.map(([ic, lab, val, c], i) =>
       `<div id="${ps[i]}" style="display:grid;grid-template-columns:44px 1fr;column-gap:7px;align-items:center;padding:7px 0;border-top:2px solid rgba(239,229,207,.18)">${!ic ? '<i></i>' : /^(Mood|Status)_/.test(ic) ? `<div style="width:44px;padding:3px 0;background:url(./assets/moodles/_Moodles_BGsolid.png) center/contain no-repeat">${img(ic, 38)}</div>` : img(ic, 44)}<div style="min-width:0;text-align:left">` +
-      (lab ? `<div style="font:800 28px/1 var(--mono);color:${B}">${cabe(lab)}</div>` : '') + (val ? `<div style="margin-top:${lab ? 5 : 0}px;font:900 30px/1 Inter,sans-serif;color:${c || cor}">${cabe(val)}</div>` : '') + '</div></div>').join(''),
+      (lab ? `<div style="font:800 ${px(28)}px/1 var(--mono);color:${B}">${cabe(lab)}</div>` : '') + (val ? `<div style="margin-top:${lab ? 5 : 0}px;font:900 ${px(30)}px/1 Inter,sans-serif;color:${c || cor}">${cabe(val)}</div>` : '') + '</div></div>').join(''),
       n.at, `left:40px;top:560px;width:260px;padding:10px 8px 6px;border-color:${cor}`); document.getElementById(id).dataset.tela = 'ficha';
     ps.forEach((p, i) => { const a = n.itens[i][4] ?? n.at + 5 + i * 7; M.kf('#' + p, 'opacity', [[a, 0], [a + 7, 1, 'softLand']]); }); if (n.ate != null) esconde(id, n.ate); return id; };
   // traço do personagem com os pontos ao lado (Bruno 24/12, T22): −N vermelho = custa, +N verde = devolve. Uso: { frase: Q.traco('trait_herbalist', 'HERBALISTA', -4), at }

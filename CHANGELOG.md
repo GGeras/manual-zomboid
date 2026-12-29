@@ -2,7 +2,14 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-29 · klistro (Claude) · EP71: gancho novo (quadro 0 de perto, 12 das 18 tiras somem, plano médio em "Ou doze"), título "com pelo você perde metade", sons de tesoura e costura do jogo, números do resumo na palavra, voz do ElevenLabs no LFS; EP ≥ 71 a ficha do gancho só entra depois de 3 s e com letra maior (`ep-core.js`). Por quê: plano de gráfico e gancho do Klistro.
 - 2026-12-28 · klistro (Claude) · EP71 (pele de bezerro: 6 ou 12 tiras): voz do ElevenLabs (1 geração, SIM do Klistro) e 13 cenas montadas no pátio do couro; `patioAbate` ganhou `mesasVazias` e `m3d` (mesas 3D). Os .mp3 ficam fora do git (nuvem não sobe LFS).
+- 2026-12-27 · klistro (Claude) · EP70: final 1080×1920 (71 s, voz ElevenLabs), capa v5 (grupo RENDE MAIS) e release em rascunho `ep70-final`; 3 tempos de palavra acertados pela voz no `ep70.cfg.js`. Por quê: pedido do Klistro.
+- 2026-12-27 · klistro (Claude) · EP70: áudios da voz real no repo (`n70*.mp3`) e render final. Por quê: pedido do Klistro.
+- 2026-12-27 · klistro (Claude) · EP70: voz real do ElevenLabs (58 s; vídeo 68 s; `audio/n70.tempos.txt`, original em `audio/n70_elevenlabs_original.mp3`), tomadas ajustadas aos tempos, roteiro aprovado.
+- 2026-12-27 · klistro (Claude) · EP70: cenários mais variados e takes com propósito (casa, milharal, bancada com composteiras, canteiros de tomate e repolho), gancho mantido. Por quê: ritmo e retenção.
+- 2026-12-27 · klistro (Claude) · gancho dos 3 s (EP70 em diante): 1ª frase até 8 palavras, título inteiro no quadro 0, problema de perto e algo mudando até 1,5 s (D25, C9, `GANCHO FRACO`, `GANCHO PARADO`); cena do EP70 refeita na T0 e falas de 71, 74, 75 e 76 trocadas. Por quê: Klistro achou o gancho muito fraco.
+- 2026-12-26 · klistro (Claude) · EP70 (horta de julho): roteiro novo no formato sem abertura (14 tomadas), decupagem, cenas (`ep70.js`, `ep70.cfg.js`), voz provisória e nome "Apocalipse" em `nomes-ptbr.md`; prévia e revisão automática aprovada com exceções declaradas em `ep70.ep.json`; `pipeline/tela.mjs` passa a honrar os "aceitos", como o cabeçalho prometia. Depois: achados dos 4 revisores de cena corrigidos e fim em loop (regra G6, main até o PR 433).
 - 2026-12-26 · bruno (Claude) · guia de gravação da voz própria (`canal/voz/gravacao-bruno.md`): textos curtos de treino por emoção e pronúncia, para clonagem.
 - 2026-12-27 · klistro (Claude) · `revisar.py` mais barato: portões juntos na nuvem, exceção nova e texto do roteiro não refazem os portões demorados, `revisao.txt` só com erros (completo em `revisao_completa.txt`), regra de espera sem consulta. Por quê: rodada de ~28 min e 24% dos tokens do EP70 só esperando.
 - 2026-12-27 · bruno (Claude) · live: fica só o estilo HUD (saíram misto, manual e barricada, com artes e fontes deles); tamanhos e alinhamento revistos em 16:9 e 9:16 (montar o OBS de novo).

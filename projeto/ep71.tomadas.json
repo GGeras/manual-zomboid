@@ -1,5 +1,5 @@
 {
- "_ajuda": "Gerado de roteiros/ep71-couro-bezerro.md por ferramentas/decupagem.py 71; o bloco ```tomada de cada ficha manda, a tabela completa o que ele não traz; à mão no json só o que o bloco não diz (o gerador não apaga). Lido pelo kit (tomada.js) e pelo ferramentas/conferir_roteiro.py (portão).",
+ "_ajuda": "Gerado de roteiros\\ep71-couro-bezerro.md por ferramentas/decupagem.py 71; o bloco ```tomada de cada ficha manda, a tabela completa o que ele não traz; à mão no json só o que o bloco não diz (o gerador não apaga). Lido pelo kit (tomada.js) e pelo ferramentas/conferir_roteiro.py (portão).",
  "estacao": "verão",
  "tomadas": [
   {
@@ -60,6 +60,10 @@
     {
      "id": "movel.crafted_05_74",
      "onde": "-3, 8.8 (cenário do pátio, ao fundo)"
+    },
+    {
+     "id": "movel.crafted_05_73",
+     "onde": "-3, 6.2 (cenário do pátio, ao fundo)"
     }
    ],
    "modais": [
@@ -137,6 +141,10 @@
      "palavra": "Depende"
     }
    ],
+   "gancho_visual": {
+    "muda": "as 12 tiras da frente somem da mesa e sobram 6, a câmera fecha na pele",
+    "palavra": "bezerro"
+   },
    "_bloco": [
     "acoes",
     "bicho_acao",
@@ -191,7 +199,7 @@
    "camera": {
     "tipo": "medio",
     "excecao": null,
-    "texto": "médio: ele inteiro de três quartos e o cavalete"
+    "texto": "aberto: ele, o cavalete e o pátio em volta"
    },
    "objetos": [
     {
@@ -560,6 +568,10 @@
     },
     {
      "id": "jogo:HairCutScissors",
+     "causa": "a tesoura cortando o couro"
+    },
+    {
+     "id": "player_haircut_scissors_Loop_01",
      "causa": "a tesoura cortando o couro"
     }
    ],
@@ -1675,6 +1687,14 @@
     {
      "id": "jogo:Sewing",
      "causa": "a agulha no couro"
+    },
+    {
+     "id": "player_crafting_sew_start_01",
+     "causa": "a agulha entra no couro"
+    },
+    {
+     "id": "player_crafting_sew_loop_01",
+     "causa": "a costura do couro"
     }
    ],
    "entra_de": "passagem (corte): o couro médio secou",

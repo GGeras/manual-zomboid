@@ -31,7 +31,7 @@ window.EP = {
   T: [0.0, 4.9, 10.33, 15.11, 20.62, 24.83, 33.09, 38.11, 42.72, 47.61, 52.56, 57.82, 62.88], END: 66.4,
   scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: LAB })),
   titles: [
-    { i: 0, a: 'ESSA PELE', b: 'DÁ QUANTAS?', col: 'yellow', size: 104 },
+    { i: 0, a: 'COM PELO VOCÊ', b: 'PERDE METADE', col: 'red', size: 104 },
     { i: 1, a: 'PRIMEIRO', b: 'TIRE A CARNE', col: 'yellow', size: 100 },
     { i: 2, a: 'O JOGO DEIXA', b: 'CURTIR COM PELO', col: 'red', size: 86 },
     { i: 3, a: 'COM PELO', b: 'SÓ SEIS', col: 'red', size: 104 },
@@ -77,7 +77,7 @@ window.EP = {
     b(8, { n: 'Item_FleshingTool', titulo: 'NO CAVALETE', cor: A, at: na(8, 'raspadeira') }, [{ frase: 'RASPADEIRA', cor: A, at: na(8, 'raspadeira') }]);
     b(9, { n: 'Item_Branch', titulo: 'SECAGEM', cor: A, at: na(9, 'couro') }, [{ frase: 'COURO MÉDIO → SUPORTE MÉDIO', cor: A, fs: 34, at: na(9, 'suporte') }]);
     b(10, { n: 'Item_Sack_StitchedHide', titulo: 'SACO DE PELE', cor: V, at: na(10, 'Saco') }, [{ frase: 'COSTURA 1', cor: V, at: na(10, 'um,') }]);
-    b(11, { n: 'Item_LeatherStrips', titulo: 'RESUMINDO', cor: V, at: na(11, 'Resumindo') }, [{ lados: [{ certo: false, n: 'Item_LeatherStrips', lab: 'COM PELO', val: '6 TIRAS', at: na(11, 'Resumindo') }, { certo: true, n: 'Item_LeatherStrips', lab: 'SEM PELO', val: '12 TIRAS', at: na(11, 'antes') }] }]);
+    b(11, { n: 'Item_LeatherStrips', titulo: 'RESUMINDO', cor: V, at: na(11, 'Resumindo') }, [{ frase: 'TIRE O PELO ANTES', cor: V, at: na(11, 'tire') }, { conta: [{ n: 'Item_LeatherStrips', lab: 'SEM PELO', de: 0, ate: 12, un: 'TIRAS', cor: V, fr: 18, at: na(11, 'doze') }] }]);
     b(12, { n: 'Item_LeatherStrips', titulo: 'TIRAS DE COURO', cor: A, at: na(12, 'seis') }, [{ frase: '6 OU 12 TIRAS?', cor: A, at: na(12, 'seis') }]);
   },
 };
