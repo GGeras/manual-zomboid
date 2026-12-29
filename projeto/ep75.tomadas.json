@@ -170,7 +170,7 @@
      "alvo": "caixa@26.6,17.2"
     },
     {
-     "acao": "animacao.s_forage",
+     "acao": "animacao.s_lootmid",
      "alvo": "chave@26.2,17.3",
      "palavra": "trabalho",
      "pega": {
@@ -251,7 +251,12 @@
     "motivo": "sai da porta para a caixa · começa a explicação"
    },
    "passagem": null,
-   "fontes": [],
+   "fontes": [
+    {
+     "id": "blowtorchground",
+     "apagada": "maçarico desligado, no chão"
+    }
+   ],
    "notas": {
     "titulo": "NA CRIAÇÃO",
     "palavra": "básico",
@@ -329,7 +334,7 @@
    "luz": "9 h 05; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
    "acoes": [
     {
-     "acao": "animacao.s_forage",
+     "acao": "animacao.s_lootmid",
      "alvo": "caixa@26.6,17.2",
      "palavra": "Qualidade",
      "larga": {
@@ -406,7 +411,12 @@
     "motivo": "mesma caixa, plano mais perto"
    },
    "passagem": null,
-   "fontes": [],
+   "fontes": [
+    {
+     "id": "blowtorchground",
+     "apagada": "maçarico desligado, no chão"
+    }
+   ],
    "notas": {
     "titulo": "REGRA DO SALDO",
     "palavra": "defeitos",
@@ -888,7 +898,12 @@
     "motivo": "volta à costura em outro lugar · re-gancho"
    },
    "passagem": null,
-   "fontes": [],
+   "fontes": [
+    {
+     "id": "blowtorchground",
+     "apagada": "maçarico desligado, no chão"
+    }
+   ],
    "notas": {
     "titulo": "COSTUREIRO",
     "palavra": "traço",
@@ -1050,7 +1065,7 @@
    ],
    "sem_modal": "",
    "sons": [],
-   "entra_de": "T5.fim",
+   "entra_de": "corte",
    "fato": {
     "ids": [
      "traco-sem-soldagem"
@@ -1063,7 +1078,12 @@
     "motivo": "mesmo lugar, larga a costura"
    },
    "passagem": null,
-   "fontes": [],
+   "fontes": [
+    {
+     "id": "blowtorchground",
+     "apagada": "maçarico desligado, no chão"
+    }
+   ],
    "notas": {
     "titulo": "BARRICADA DE METAL",
     "palavra": "Soldagem",
@@ -1198,7 +1218,7 @@
      "causa": "S"
     }
    ],
-   "entra_de": "T6.fim",
+   "entra_de": "corte: anda até outro ponto",
    "fato": {
     "ids": [],
     "conta": "info-validada"
@@ -1377,7 +1397,12 @@
     "motivo": "muda de ofício e de lugar · solução depois do convite"
    },
    "passagem": null,
-   "fontes": [],
+   "fontes": [
+    {
+     "id": "blowtorchground",
+     "apagada": "maçarico desligado, no chão"
+    }
+   ],
    "notas": {
     "titulo": "TAMBÉM CUSTAM MUITO",
     "palavra": "Soldador",
@@ -1506,7 +1531,7 @@
      "causa": "objeto.wrench"
     }
    ],
-   "entra_de": "T8.fim",
+   "entra_de": "corte",
    "fato": {
     "ids": [
      "traco-sem-soldagem"
@@ -1671,7 +1696,12 @@
     "motivo": "volta à porta · fecha onde começou"
    },
    "passagem": null,
-   "fontes": [],
+   "fontes": [
+    {
+     "id": "blowtorchground",
+     "apagada": "maçarico desligado, no chão"
+    }
+   ],
    "notas": {
     "titulo": "PARA GANHAR PONTOS",
     "palavra": "pontos",
@@ -1795,7 +1825,7 @@
      "causa": "objeto.w_blowtorch"
     }
    ],
-   "entra_de": "T10.fim",
+   "entra_de": "corte",
    "fato": {
     "ids": [],
     "conta": "info-validada"

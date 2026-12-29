@@ -25,17 +25,17 @@
   ]
  ],
  "pausas": [
-  0.7,
-  0.6,
-  0.7,
-  0.6,
-  0.7,
   0.6,
   0.5,
   0.6,
-  0.7,
+  0.5,
   0.6,
-  0.7,
+  0.5,
+  0.5,
+  0.5,
+  0.6,
+  0.5,
+  0.6,
   0.1
  ],
  "fatos": [
@@ -49,7 +49,7 @@
   "cost-tempo-nivel",
   "barr-custo-metal"
  ],
- "roteiro": "[curioso] Começar sabendo soldar custa quatro pontos. O Alfaiate dá dois.\n\n[calmo] Primeiro, o básico. Ao criar o personagem, você tem um saldo de pontos. Escolha a profissão, o trabalho antigo dele. Ela traz habilidade pronta. Já os traços são qualidades e defeitos. Qualidade gasta ponto do saldo, defeito devolve.\n\n[calmo] O Alfaiate traz Costura quatro, a habilidade de remendar roupa. E os dois pontos dele entram no saldo. O Soldador traz Soldagem quatro, o trabalho em metal. Um exemplo é barricar porta, ou seja, reforçar com Chapa de Aço.\n\n[sério] Só que Costura tem outro caminho: o traço Costureiro dá Costura um. Já Soldagem, nenhum traço dá. Na criação, ela só vem de profissão.\n\n[confiante] Segue o Manual: no próximo, Apocalipse ou Surto, o que muda no jogo. Para Soldagem alta, escolha o Soldador. O Mecânico custa o mesmo, mas traz Mecânica quatro, para carro. Ele também começa com Soldagem um, bem abaixo do quatro do Soldador.\n\n[confiante] Resumindo: escolha pelo uso e pague quatro pontos só se precisar.\n\n[animado] E você, pagaria quatro pontos para soldar essa porta?",
+ "roteiro": "[curioso] Começar sabendo soldar custa quatro pontos. O Alfaiate dá dois.\n[calmo] Primeiro, o básico. Ao criar o personagem, você tem um saldo de pontos. Escolha a profissão, o trabalho antigo dele. Ela traz habilidade pronta.\nJá os traços são qualidades e defeitos. Qualidade gasta ponto do saldo, defeito devolve.\nO Alfaiate traz Costura quatro, a habilidade de remendar roupa. E os dois pontos dele entram no saldo.\nO Soldador traz Soldagem quatro, o trabalho em metal. Um exemplo é barricar porta, ou seja, reforçar com Chapa de Aço.\n[sério] Só que Costura tem outro caminho: o traço Costureiro dá Costura um.\nJá Soldagem, nenhum traço dá. Na criação, ela só vem de profissão.\n[confiante] Segue o Manual: no próximo, Apocalipse ou Surto, o que muda no jogo.\nPara Soldagem alta, escolha o Soldador. O Mecânico custa o mesmo, mas traz Mecânica quatro, para carro.\nEle também começa com Soldagem um, bem abaixo do quatro do Soldador.\n[confiante] Resumindo: escolha pelo uso e pague quatro pontos só se precisar.\n[animado] E você, pagaria quatro pontos para soldar essa porta?",
  "post": {
   "titulo": "Alfaiate ou Soldador no Project Zomboid? (B42)",
   "sem_sufixo": true,
@@ -96,16 +96,46 @@
  },
  "aceitos": [
   [
-   30,
-   50,
+   28.64,
+   47.75,
    "MODAL COM NÚMERO NÃO FALADO: 4 em \"TRAÇO COSTUREIRO",
    "o custo do traço acompanha o nome dele (T22); fato traco-costureiro"
   ],
   [
-   55,
-   66,
+   52.53,
+   63.06,
    "ROSTO TAPADO PELO ITEM",
    "a chave passa na frente do rosto só no golpe (0,1 s), é o movimento do jogo"
+  ],
+  [
+   0,
+   90,
+   "PEÇA FALTANDO: Porta (industry_trucks_01_3",
+   "cercado de chapa do cenário ferroVelho: painel repetido, não porta"
+  ],
+  [
+   0,
+   90,
+   "OBJETO TOMBADO: metalsheet",
+   "chapa encostada/presa na porta, de propósito (barricada de metal)"
+  ],
+  [
+   0,
+   90,
+   "OBJETO NA PAREDE: metalsheet",
+   "chapa presa na porta (barricada de metal)"
+  ],
+  [
+   55,
+   58,
+   "ITEM VIRADO NA MÃO: T8 mão R — wrench",
+   "golpe do jogo (s_attack1h2): a chave gira no arco do golpe"
+  ],
+  [
+   55,
+   58,
+   "MÃO NO ROSTO: T8",
+   "golpe do jogo: a chave passa perto do rosto só no armar do golpe"
   ]
  ]
 }
