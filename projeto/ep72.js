@@ -131,7 +131,7 @@ const TOMADAS = [
     maos({}, [{ q, mao: 'R', pega: BOLSA }]);
     camera(c, ALTO, ABERTO); },
   // T5: põe a bolsa no tampo, tira a mochila e põe ao lado
-  (lf, f, len, c) => { hora(10.3, 10.34); const q1 = 22, q2 = Math.max(q1 + 30, na(5, 'dentro')), q3 = Math.min(len - 14, q2 + 20);
+  (lf, f, len, c) => { hora(10.3, 10.34); const q1 = 22, q2 = Math.max(q1 + 30, na(5, 'dentro')), q3 = Math.min(len - 12, q2 + 20);
     costas(lf < q2); mostra(lf >= q1 ? ['duffel'] : [], lf >= q2 ? ['mochila'] : [], LATAS); gordura(0);
     seq(lf, f, MESA, DE, [PARADO, [12, 's_lootmid', { vel: 1, mis: 12 }], [q2 - 14, 's_lootmid', { vel: 1, mis: 14 }], IDLE(Math.min(len - 22, q3 + 14), 14)]);
     maos({ R: BOLSA }, [{ q: q1, mao: 'R', larga: BOLSA }]);
@@ -179,8 +179,8 @@ const TOMADAS = [
     camera(c, JAN.clone().lerp(PORTA, .17 + .66 * sm(lf / len)), MEIO); },
   // T12: resumo na porta
   (lf, f, len, c) => { hora(10.72, 10.76); costas(true); mostra();
-    const g = Math.min(len - 52, Math.max(78, na(12, 'na mão') - 24));   // o aceno (~46 quadros) termina antes do corte
-    seq(lf, f, PORTA, CAM, [PARADO, [14, 's_emoteyes', { vel: 1, mis: 16 }], IDLE(Math.min(62, g - 10)), [g, 's_emotewavehi', { vel: 1.1, mis: 16 }], IDLE(g + 48)]);
+    const g = Math.min(len - 64, Math.max(10, na(12, 'na mão') - 24));
+    seq(lf, f, PORTA, CAM, [PARADO, [14, 's_emoteyes', { vel: 1, mis: 16 }], IDLE(62), [Math.min(len - 62, Math.max(78, g)), 's_emotewavehi', { vel: 1.1, mis: 16 }], IDLE(Math.min(len - 62, Math.max(78, g)) + 58)]);
     maos({ R: BOLSA });
     camera(c, PORTA, ABERTO); },
   // T13: tira a mochila, põe na mesa e chega com a bolsa: termina na pose e no quadro do gancho (loop)
