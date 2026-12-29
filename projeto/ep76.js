@@ -1,7 +1,7 @@
 // EP 76 — Apocalipse ou Surto: o mesmo zumbi, o pico mais cedo — cenas 3D. Roteiro: roteiros/ep76-apocalipse-surto.md; decupagem: ep76.tomadas.json (12 tomadas).
 // Lugar: o mapa da rua do Sandbox, noite de inverno. T0–T7 na rua leste (lutas contínuas pelo kit horda); T8–T10 dentro da casa, barricando a porta dos fundos
 // (parede norte: a única que a câmera vê por inteiro; a da frente fica cortada, como o jogo mostra quem está dentro). T11 volta ao 1º quadro.
-import { THREE, PZ, S, scene, U } from './engine.js';
+import { THREE, PZ, S, scene, U, lamps } from './engine.js';
 import { camOn, sombras, umaLuz, manchasNeve, nevada } from './cenarios.js';
 import { montarSandbox } from './cena.js';
 import { rodar, palavra, prepara, seq, maos, hora, luz, som, cenario, sm, mundoDoJogo, lampiao, zumbiAnda, zumbiEm, aceno, horda, CLIPES_HORDA, PLANO, tamanho, TAM_K } from './tomada.js';
@@ -10,13 +10,14 @@ const { lerp, clamp } = U;
 const ler = url => fetch(url, { cache: 'no-store' }).then(r => r.json());
 
 [...scene.children].forEach(c => { if (!c.isLight) c.visible = false; });
+lamps.forEach(l => { l.intensity = 0; l.visible = false; });   // postes apagados: as luzes de palco do motor não entram
 prepara(CLIPES_HORDA, 's_emoteyes', 's_emotewipebrow', 's_walkaimbat', 's_idle', 's_walk', 's_run', 's_runbat', 's_shove_bat', 's_attackbat', 's_attackfloorbat', 's_walkbwdaimbat', 's_walkbwdaimbatslow', 's_idleaimbat', 's_hammer', 's_walkbwdnoaim1hand', 's_emoteshrug', 'z_walk', 'z_walk2', 'z_walk3', 'z_idle', 'z_doorbang', 'z_doorclaw');
 
 // ---------- lugar ----------
 const catalogo = Object.fromEntries((await ler('./catalogo/catalogo.json')).itens.map(i => [i.id, i]));
 const CENA = await ler('./assets/sandbox/rua.cena.json');
 delete CENA.clima; delete CENA.camera; CENA.encaixe = true;
-CENA.objetos = CENA.objetos.filter(o => !/^(animal|personagem|zumbi)\./.test(o.item) && !['l158', 'l263', 'l212', 'l203', 'l204', 'l149', 'l147', 'l311', 'l148'].includes(o.uid));
+CENA.objetos = CENA.objetos.filter(o => !/^(animal|personagem|zumbi)\./.test(o.item) && !['l158', 'l263', 'l212', 'l203', 'l204', 'l149', 'l147', 'l311', 'l148', 'l93', 'l94', 'l97', 'l125', 'l126', 'l129', 'l157', 'l161'].includes(o.uid));
 // os carros queimados saem do primeiro plano e de cima do ponto da luta: viram fundo
 CENA.objetos.forEach(o => { if (o.uid === 'l185') Object.assign(o, { x: 36.5, z: 19.5 }); if (o.uid === 'l186') Object.assign(o, { x: 52, z: 19 }); });
 // parede da frente da casa leste cortada (o jogo corta a parede quando se está dentro)
@@ -27,20 +28,22 @@ const P = (x, z, y = 0) => new THREE.Vector3(X0 + x, y, Z0 + z);
 manchasNeve(C, Array.from({ length: 90 }, (_, i) => [X0 + 34 + U.R(i * 3 + 1) * 18 - X0, Z0 + 14.6 + U.R(i * 3 + 2) * 15 - Z0, 1 + U.R(i * 7) * 1.6, 1 + U.R(i * 11) * 1.4, .55 + U.R(i * 13) * .35]), { y: .03 });
 
 // ---------- itens do jogo ----------
-const LOTES = { LightSource: ['lantern_hurricane_handleupon'], JunkWeapon: ['plank'], Container: ['toolbox_ground', 'garbagebag_ground'] };
+const LOTES = { LightSource: ['lantern_hurricane_handleupon'], MaterialWeapon: ['plank'], ToolWeapon: ['hammer'], Container: ['toolbox_ground', 'garbagebag_ground'] };
 for (const [l, n] of Object.entries(LOTES)) { const o = (await import(`./assets/pz/itens/${l}.js`)).default, so = (t, ks) => Object.fromEntries(ks.filter(k => k in t).map(k => [k, t[k]])); await PZ.addModelos({ mesh: so(o.mesh, n), tex: so(o.tex, n) }); }
 const TAM = await ler('../plataforma/app/src/sandbox/tamanhos.json'), ITENS = {};
 const poeItem = (uid, malha, x, z, o = {}) => { let m; try { m = PZ.itemModel(malha); } catch (e) { console.warn('EP76 sem malha', malha); return null; }
   const g = new THREE.Group(), t = new THREE.Box3().setFromObject(m, true).getSize(new THREE.Vector3()), mx = Math.max(t.x, t.y, t.z), alvo = TAM.itens[malha] || TAM.models[malha];
   if (tamanho(malha)) m.scale.multiplyScalar(tamanho(malha) * TAM_K / mx); else if (alvo) m.scale.setScalar(alvo / mx); g.add(m); g.rotation.y = (o.giro || 0) * Math.PI / 180; scene.add(g); g.position.copy(P(x, z)); g.updateMatrixWorld(true);
   g.position.y += (o.y || 0) - new THREE.Box3().setFromObject(g, true).min.y; g.userData.uid = uid; g.userData.item = malha; umaLuz(g); sombras(g); ITENS[uid] = g; return g; };
-const LAMPS = [['A', 41.0, 24.4], ['B', 42.0, 22.8], ['C', 43.2, 22.0], ['D', 42.2, 23.2], ['E', 44.9, 18.0], ['F', 38.7, 12.0]].map(([k, x, z]) => [k, poeItem('lampiao' + k, 'lantern_hurricane_handleupon', x, z)]);
+const LAMPS = [['A', 41.0, 24.4], ['B', 42.0, 22.8], ['C', 43.2, 22.0], ['D', 41.6, 23.0], ['E', 44.9, 18.0], ['F', 38.7, 12.0], ['G', 47.2, 19.2]].map(([k, x, z]) => [k, poeItem('lampiao' + k, 'lantern_hurricane_handleupon', x, z)]);
+// lixo de rua do jogo (tiles trash_01 / d_trash_1) pisado na neve, onde a luta passa
+[['trash_01_27', 43.2, 24.9], ['d_trash_1_9', 44.6, 23.0], ['trash_01_24', 45.8, 24.4], ['d_trash_1_13', 46.4, 22.4], ['trash_01_33', 47.2, 21.0], ['d_trash_1_0', 43.0, 19.4], ['trash_01_18', 45.2, 25.8], ['d_trash_1_9', 41.4, 20.4], ['trash_01_27', 47.6, 23.6], ['d_trash_1_13', 46.8, 19.8], ['trash_01_24', 41.2, 22.6], ['trash_01_33', 44.0, 21.6]].forEach(([n, x, z]) => C.placa(n, x, z));
 poeItem('caixa', 'toolbox_ground', 39.4, 11.2, { giro: 30 });
 poeItem('lixo1', 'garbagebag_ground', 44.6, 19.6); poeItem('lixo2', 'garbagebag_ground', 40.2, 24.9, { giro: 70 });
 LAMPS.forEach(([k, g]) => lampiao(g, { id: 'lampiao' + k, desde: 0 }));
 const lamp = n => LAMPS.forEach(([k, g]) => { g.visible = k === n; });
 umaLuz(C.G); sombras(C.G); sombras(S.g); umaLuz(S.g);
-mundoDoJogo(C.G, CENA.objetos, catalogo); cenario(C.G); luz({ estacao: 'inverno', metade: 16 });
+mundoDoJogo(C.G, CENA.objetos, catalogo); cenario(C.G); luz({ estacao: 'inverno', metade: 24 });
 
 // ---------- zumbis ----------
 const Z = ids => elenco(ids, { seed: 76 });
@@ -55,7 +58,7 @@ const L = P;
 const reto = g => o => g(o).map(([t, k, x]) => [t, k, { ang: 0, ...x }]);
 const LA = horda({ tomadas: [0, 1], p0: L(42.2, 23.8), rumo: Math.PI * .58, zumbis: ZA, golpes: reto(({ q }) => [[7, 'empurra'], [q(0, 'menos'), 'mata'], [q(1, 'Novo Jogo'), 'mata']]) });
 const LB = horda({ tomadas: [2], p0: L(43.8, 21.2), rumo: Math.PI * .62, zumbis: ZB, golpes: reto(({ q, fim }) => [[10, 'empurra'], [q(2, 'Velocidade') + 20, 'mata'], [q(2, 'corre'), 'mata']]) });
-const LC = horda({ tomadas: [3, 4], p0: L(44.0, 21.2), rumo: Math.PI * .55, zumbis: ZC, golpes: reto(({ q, ini }) => [[ini(3) + 24, 'empurra'], [q(3, 'acerta'), 'mata'], [q(3, 'um'), 'empurra'], [q(4, 'Ataque'), 'bate'], [q(4, 'até dois'), 'mata'], [q(4, 'segundo'), 'volta'], [q(4, 'metade'), 'mata']]) });
+const LC = horda({ tomadas: [3, 4], p0: L(44.0, 21.2), rumo: Math.PI * .55, zumbis: ZC, golpes: reto(({ q, ini }) => [[ini(3) + 12, 'empurra'], [q(3, 'acerta'), 'mata'], [q(3, 'um'), 'empurra'], [q(4, 'Ataque'), 'bate'], [q(4, 'até dois'), 'mata'], [q(4, 'segundo'), 'volta'], [q(4, 'metade'), 'mata']]) });
 const LD = horda({ tomadas: [5, 6], p0: L(43.6, 21.8), rumo: Math.PI * .58, zumbis: ZD, golpes: reto(({ q, fim }) => [[9, 'empurra'], [q(5, 'começo'), 'empurra'], [q(6, 'vinte e oito'), 'mata'], [q(6, 'No Surto'), 'empurra'], [fim + 50, 'mata'], [fim + 110, 'mata']]) });
 
 // ---------- ajudas ----------
@@ -65,8 +68,8 @@ const camera = (c, x, z, h, sy = .46, dx = .45) => camOn(c, x - dx, z + dx, h, s
 const fixa = (c, Lh, lf, len, h, sy, dx) => { const m = Lh.centro(len >> 1, .55); camera(c, m.x, m.z, h, sy, dx); };
 const cam = (c, Lh, lf, h, sy, dx) => { let x = 0, z = 0; for (let j = -18; j <= 18; j += 6) { const m = Lh.centro(Math.max(0, lf + j), .55); x += m.x / 7; z += m.z / 7; } camera(c, x, z, h, sy, dx); };
 const bate = (f, a, t) => zumbiEm(a, t, Math.PI, [[((f % 70) - 70), 'z_doorbang']], { fundo: true });
-const somLuta = (g, l, z) => { if (g.tipo === 'gesto') return; som('batSwing', { q: l, causa: 'S', motivo: 'o taco', db: -18 }); if (g.tipo !== 'empurra') som('batHit', { q: l + 2, causa: z, motivo: 'o zumbi atingido', db: -16 }); };
-const gemido = (z, q, n = '01') => som('jogo_b42_zombie_vocal_b_aggro_v2_' + n + '_ogg', { q, causa: z, motivo: 'o zumbi gemendo', db: -18 });
+const somLuta = (g, l, z) => { if (g.tipo === 'gesto') return; som('batSwing', { q: l, causa: 'S', motivo: 'o taco', db: -18 }); if (g.tipo !== 'empurra') som('batHit', { q: l + 2, causa: z.g || z, motivo: 'o zumbi atingido', db: -16 }); };
+const gemido = (z, q, n = '01') => som('jogo_b42_zombie_vocal_b_aggro_v2_' + n + '_ogg', { q, causa: z.g || z, motivo: 'o zumbi gemendo', db: -18 });
 [LA, LB, LC, LD].forEach(Lh => { Lh.plano; });
 
 const p8 = P(38.2, 10.05);
@@ -87,7 +90,7 @@ const TOMADAS = [
   // T6 virada: o pico, a câmera sobe
   (lf, f, len, c) => { hora(21.8, 21.85); lamp('D'); LD.cena(lf, f); maos({ R: 'baseballbat' }); gemido(ZD[1], 30, '05'); cam(c, LD, lf, zoom(lf, len, FE * 1.7, FE * 2.6), .5, .3); },
   // T7 convite: foge para a casa
-  (lf, f, len, c) => { hora(21.9, 21.95); lamp('D');
+  (lf, f, len, c) => { hora(21.9, 21.95); LAMPS.forEach(([k, g]) => { g.visible = k === 'D' || k === 'G' || k === 'E'; });
     const q0 = LD.plano().em(LD.t(0)), a = new THREE.Vector3(q0.x, 0, q0.z), b = P(46.6, 18.6), D = a.distanceTo(b), ry = Math.atan2(b.x - a.x, b.z - a.z), k = Math.min(1, Math.max(0, lf - 14) * .03 / D), p = a.clone().lerp(b, k);
     seq(lf, f, p, lerp(LD.plano().ry(LD.t(0)), ry, sm(lf / 16)), [[-20, 's_idleaimbat', { loop: true }], [14, 's_walk', { loop: true, vel: 1, mis: 10 }]], { semGesto: true });
     maos({ R: 'baseballbat' });
@@ -99,8 +102,8 @@ const TOMADAS = [
     const tq = Math.max(40, palavra(8, 'martelo') - 4), a = P(40.2, 10.6), b = P(38.2, 10.05), p = a.clone().lerp(b, clamp(lf / (tq - 4)));
     seq(lf, f, p, -Math.PI / 2, [[0, 's_walk', { loop: true, vel: .8 }], [tq - 4, 's_hammer', { loop: true, vel: .8, mis: 12 }]], { novo: true, semGesto: true });
     const pregada = lf >= palavra(8, 'tábuas'); PLANK(pregada ? 1 : 0); maos({ R: 'hammer', L: pregada ? null : 'plank' });
-    for (let q = tq + 8; q < len; q += 26) som('casa_e_construcao_hammernail_wav', { q, causa: 'S', motivo: 'o martelo dele', db: -12 });
-    som('jogo_b42_object_barricade_plank_hit_01_ogg', { q: len - 30, causa: 'porta', motivo: 'zumbi batendo lá fora', db: -16 });
+    for (let q = tq + 8; q < len - 10; q += 26) som('casa_e_construcao_hammernail_wav', { q, causa: 'S', motivo: 'o martelo dele', db: -12 });
+    som('jogo_b42_object_barricade_plank_hit_01_ogg', { q: len - 30, causa: porta[0], motivo: 'zumbi batendo lá fora', db: -16 });
     camera(c, p.x + .2, p.z + .1, zoom(lf, len, MEIO * 1.25, MEIO * 1.2), .46, 0); },
   // T9: o comando no menu, ele segue pregando
   (lf, f, len, c) => { hora(22.1, 22.15); lamp('F'); PLANK(1);
@@ -110,17 +113,17 @@ const TOMADAS = [
   // T10 resumo: afasta para ver a porta pronta
   (lf, f, len, c) => { hora(22.2, 22.25); lamp('F'); PLANK(2);
     const k = clamp(lf / 50), p = P(38.2, 10.05).lerp(P(39.8, 10.4), sm(k));
-    seq(lf, f, p, -Math.PI / 2, [[0, 's_walkbwdnoaim1hand', { loop: true, vel: .8 }], [50, 's_idle', { loop: true, mis: 14 }], [96, 's_emoteyes', { mis: 14 }], [150, 's_emotewipebrow', { mis: 14 }]], { semGesto: true }); maos({ R: 'hammer' });
-    som('jogo_b42_object_barricade_plank_hit_01_ogg', { q: 24, causa: 'porta', motivo: 'zumbi batendo lá fora', db: -14 });
+    seq(lf, f, p, -Math.PI / 2, [[0, 's_walkbwdnoaim1hand', { loop: true, vel: .8 }], [50, 's_idle', { loop: true, mis: 14 }], [90, 's_emoteyes', { mis: 14 }], [138, 's_emotewipebrow', { mis: 14 }]], { semGesto: true }); maos({ R: 'hammer' });
+    som('jogo_b42_object_barricade_plank_hit_01_ogg', { q: 24, causa: porta[0], motivo: 'zumbi batendo lá fora', db: -14 });
     camera(c, P(39.4, 10.3).x, P(39.4, 10.3).z, zoom(lf, len, MEIO * 1.05, ABERTO)); },
   // T11: volta ao 1º quadro
   (lf, f, len, c) => { hora(22.4, 22.45); lamp('A');
-    const p = P(42.2, 23.8), ry = Math.PI * .58, E = { x: p.x + Math.sin(ry) * 1.15, z: p.z + Math.cos(ry) * 1.15 }, q = palavra(11, 'Apocalipse'), d = Math.max(0, q - lf) * .012;
+    const p = P(42.2, 23.8), ry = Math.PI * .58, E = { x: p.x + Math.sin(ry) * 1.15, z: p.z + Math.cos(ry) * 1.15 }, q = palavra(11, 'Apocalipse'), d = Math.max(0, q - lf) * .045;
     seq(lf, f, p, ry, [[0, 's_idleaimbat', { loop: true }], [Math.max(8, q - 6), 's_shove_bat']], { novo: true, semGesto: true }); maos({ R: 'baseballbat' });
     if (lf < q) zumbiAnda(ZA[0], { x: E.x + Math.sin(ry) * d, z: E.z + Math.cos(ry) * d }, { x: E.x, z: E.z }, 0, .012, 0);
     else zumbiEm(ZA[0], new THREE.Vector3(E.x, 0, E.z), ry + Math.PI, [[q, 'z_shovefall']], { fundo: true });
     zumbiAnda(ZA[1], { x: E.x + 1.1, z: E.z - .7 }, E, lf, .004, 1); zumbiAnda(ZA[2], { x: E.x + 1.2, z: E.z + .5 }, E, lf, .004, 2);
-    gemido(ZA[0], 4);
+    gemido(ZA[0], Math.max(4, len - 24));
     camera(c, p.x + Math.sin(ry) * .55, p.z + Math.cos(ry) * .55, FE * 1.15, .46, .12); },
 ];
 

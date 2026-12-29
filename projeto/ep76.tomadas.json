@@ -112,12 +112,12 @@
     }
    ],
    "notas": {
-    "titulo": "NOS DOIS MODOS",
+    "titulo": "IGUAL EM AMBOS",
     "palavra": "Surto",
     "itens": [
      {
       "icone": "Mood_Zombified",
-      "rotulo": "TRANSMISSÃO",
+      "rotulo": "TRANSMITE",
       "valor": "SANGUE E SALIVA",
       "fato": "zum-padrao"
      },
@@ -140,7 +140,7 @@
       "id": "Z1"
      },
      {
-      "palavra": "menos",
+      "palavra": "oito",
       "onde": "modal",
       "ve": "8 DIAS A MENOS ATÉ O PICO"
      }
@@ -279,7 +279,7 @@
     "itens": [
      {
       "icone": "Item_Hammer",
-      "rotulo": "FERRAMENTAS",
+      "rotulo": "FERRAMENTA",
       "valor": "APARECEM MAIS",
       "fato": "sbx-saque-muda"
      },
@@ -301,7 +301,7 @@
       "ve": "os cartões SURTO e APOCALIPSE lado a lado"
      },
      {
-      "palavra": "Novo Jogo",
+      "palavra": "prontos",
       "onde": "modal",
       "ve": "NOVO JOGO embaixo dos dois"
      }
@@ -597,7 +597,7 @@
     "itens": [
      {
       "icone": "Item_BaseballBat",
-      "rotulo": "ZUMBI CAMBALEANDO",
+      "rotulo": "CAMBALEIA",
       "valor": "EMPURRE E ELE CAI",
       "fato": "combate-empurrao-derrubar"
      },
@@ -804,15 +804,15 @@
       "ve": "um golpe e os dois reagem"
      },
      {
+      "palavra": "segundo",
+      "onde": "modal",
+      "ve": "2º ZUMBI: METADE DO DANO"
+     },
+     {
       "palavra": "metade",
       "onde": "cena",
       "ve": "o segundo cambaleia e não cai",
       "id": "Z2"
-     },
-     {
-      "palavra": "dano",
-      "onde": "modal",
-      "ve": "2º ZUMBI: METADE DO DANO"
      }
     ]
    },
@@ -974,15 +974,15 @@
     "tipo": "antes-depois",
     "partes": [
      {
+      "palavra": "pico",
+      "onde": "modal",
+      "ve": "COMEÇO ao lado de PICO"
+     },
+     {
       "palavra": "metade a mais",
       "onde": "cena",
       "ve": "aos quatro zumbis se juntam mais dois",
       "id": "Z5"
-     },
-     {
-      "palavra": "começo",
-      "onde": "modal",
-      "ve": "COMEÇO ao lado de PICO"
      }
     ]
    },
@@ -1639,7 +1639,7 @@
       "id": "objeto.plank"
      },
      {
-      "palavra": "Barricar",
+      "palavra": "escolha",
       "onde": "modal",
       "ve": "BARRICAR (TÁBUAS)"
      }
@@ -1790,7 +1790,7 @@
       "id": "objeto.plank"
      },
      {
-      "palavra": "Apocalipse",
+      "palavra": "Quer",
       "onde": "modal",
       "ve": "MAIS TEMPO: APOCALIPSE"
      }
