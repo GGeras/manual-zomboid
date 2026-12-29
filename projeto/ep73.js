@@ -94,7 +94,7 @@ const TR = P(19.4, 22.9), RT = Math.PI / 2;
 const AM = (() => { const p = encosta('s_lootmid', P(15.65, 14.1, MESA_Y + .06), { ry: Math.PI / 2, mao: 'R' }).p; p.y = 0; p.x = Math.min(p.x, X0 + .5 + 15.1); return p; })();
 const emBaixo = (p, ry) => { const m = maoEm('s_lootlow', p, ry, 'R'); return { x: m.x - X0 - .5, z: m.z - Z0 - .5, v: new THREE.Vector3(m.x, Math.max(.1, m.y - .1), m.z) }; };
 const BM = emBaixo(AM, Math.PI / 2), BT = emBaixo(TR, RT), GT = emBaixo(TR, RT + .6);
-poeItem('tacoMesa', 'baseballbat', BM.x, BM.z, { y: 0, giro: 20 }); poeItem('tacoTronco', 'baseballbat', BT.x, BT.z, { y: 0, giro: 0 }); poeItem('gravetos', 'twigsbundle', GT.x, GT.z, { y: 0 });
+poeItem('tacoMesa', 'baseballbat', BM.x, BM.z, { y: 0, giro: 20 }); poeItem('tacoTronco', 'baseballbat', BT.x, BT.z + .7, { y: 0, giro: 0 }); poeItem('gravetos', 'twigsbundle', GT.x, GT.z, { y: 0 });
 const CAMA = P(13.9, 16.3);
 const RF = ry(F, ZF);
 
@@ -127,7 +127,7 @@ const TOMADAS = [
   (lf, f, len, c) => { const a = na(3, 'primeiro'), q1 = Math.max(26, a), q2 = q1 + 34, q3 = Math.max(q2 + 30, na(3, 'Sede Leve')), q4 = Math.max(q3 + 60, na(3, 'beba') + 30), q5 = Math.min(len - 18, Math.max(q4 + 36, na(3, 'logo')));
     mostra('lamp1', 'lamp2', 'lamp3', 'livro', lf >= q2 && lf < q4 ? [] : ['lata'], lf >= q4 && lf < q5 - 8 ? [] : ['garrafa']);
     seq(lf, f, AM, Math.PI / 2, [[0, 's_idle', { loop: true }], pega('Loot', q2, P(15.65, 14.1, MESA_Y + .08), 'R', { q0: 40 }),
-      [q2 + 8, 'Eat:can', {}], [q3 + 20, 'Drink', {}], [q5 + 16, 's_idle', { loop: true, mis: 14 }]]);
+      [q2 + 8, 'Eat:can', {}], [q3 + 20, 'Drink', { vel: 1.5 }], [q5 + 16, 's_idle', { loop: true, mis: 14 }]]);
     maos({}, [{ q: q2, mao: 'R', pega: 'canopen' }, { q: q4, mao: 'R', larga: 'canopen' }, { q: q4 + 1, mao: 'R', pega: 'waterbottle' }, { q: q5 - 8, mao: 'R', larga: 'waterbottle' }]);
     toca('eating', q2 + 20, 'S', 'come da lata'); toca('drinking', q3 + 34, 'S', 'bebe da garrafa'); 
     camera(c, meio(AM, P(16, 14.3), .6), zoom(lf, len, PERTO * 1.02, PERTO * .96)); },
@@ -173,9 +173,9 @@ const TOMADAS = [
     toca('outofbreath', qb + 4, 'S', 'em pé puxa o ar'); toca('sigh', qs + 30, 'S', 'senta e solta o ar'); fogo(2);
     camera(c, meio(p, P(19.8, 21.3), .35), zoom(lf, len, PERTO * 1.3, PERTO * 1.16), .5); },
   // T10: sentado esfrega as mãos, levanta, pega o taco e volta para o lado do fogo
-  (lf, f, len, c) => { const qo = Math.max(40, na(10, 'descanse') - 8), qp = Math.max(qo + 60, na(10, 'golpe') - 20), t0 = qp + 18, p = TR.clone().lerp(F, sm(clamp((lf - t0) / Math.max(30, len - t0))));
+  (lf, f, len, c) => { const qo = Math.max(40, na(10, 'descanse') - 8), qp = Math.max(qo + 60, na(10, 'golpe') - 20), t0 = qp + 18, p = TR.clone().lerp(F, .25 * sm(clamp((lf - t0) / Math.max(30, len - t0))));
     mostra('lamp1', 'lamp2', 'lamp3', 'gravetos', lf < qp ? ['tacoTronco'] : []);
-    seq(lf, f, p, lf < t0 ? RT : ry(TR, F), [[0, 's_sitground_rubhands', { loop: true }], [qo, 's_sitground_out', { vel: 1, mis: 14 }], pega('Loot:low', qp, BT.v, 'R'), [t0, 's_walkbat', { loop: true, vel: .9, mis: 16 }]]);
+    seq(lf, f, p, lf < t0 ? RT : ry(TR, F), [[0, 's_sitground_rubhands', { loop: true }], [qo, 's_sitground_out', { vel: 1, mis: 14 }], pega('Loot:low', qp, BT.v.clone().add(new THREE.Vector3(0, 0, .7)), 'R'), [t0, 's_walkbat', { loop: true, vel: .9, mis: 16 }]]);
     maos({}, [{ q: qp, mao: 'R', pega: 'baseballbat' }]);
     fogo(2);
     camera(c, meio(p, P(19.6, 21), .3), zoom(lf, len, ALTO * .7, ALTO * .66)); },

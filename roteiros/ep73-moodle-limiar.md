@@ -399,7 +399,7 @@ Título do YouTube: `Esse ícone corta seu golpe no Project Zomboid (B42)`
 | objetos | fogueira, banco, balde, caneca, chaleira | posições do mapa |
 | chão | terra batida em volta do fogo, folhas e galhos secos | vida da mata |
 | câmera | segue de lado, entre os dois | plano diferente do anterior |
-| transição | mistura: continua a ação | ação contínua |
+| transição | corte: novo ataque | salto de tempo |
 | duração | 6,8 s | estimada; a voz real manda |
 | som | `zombierand3` a zumbi avança; `batSwing` taco no 1º golpe; `zombiehit1` 1º golpe, ela fica de pé; `batSwing` taco no 2º golpe; `zombiehit2` 2º golpe, ela cambaleia; `zombieimpact` empurrão derruba; `batSwing` taco na descida no chão; `zombiehit3` golpe no chão | som com causa na cena |
 | modal | A · `Q.bloco` barra na mesma escala: INTEIRO em "golpe" · METADE em "metade" · UM QUARTO (vermelho) em "quarto" | entra na palavra |
@@ -423,8 +423,8 @@ Título do YouTube: `Esse ícone corta seu golpe no Project Zomboid (B42)`
  "passagem": null,
  "sons": [{"id": "zombierand3", "causa": "a zumbi avança"}, {"id": "batSwing", "causa": "taco no 1º golpe"}, {"id": "zombiehit1", "causa": "1º golpe, ela fica de pé"}, {"id": "batSwing", "causa": "taco no 2º golpe"}, {"id": "zombiehit2", "causa": "2º golpe, ela cambaleia"}, {"id": "zombieimpact", "causa": "empurrão derruba"}, {"id": "batSwing", "causa": "taco na descida no chão"}, {"id": "zombiehit3", "causa": "golpe no chão"}],
  "derivados": [{"numero": "1/4", "motivo": "0,5 × 0,5 = 0,25 (Sem Fôlego × Sonolência)"}],
- "entra_de": "T5.fim",
- "transicao": {"tipo": "mistura", "motivo": "ação contínua"},
+ "entra_de": "corte, a luta vem de outro momento",
+ "transicao": {"tipo": "corte", "motivo": "novo ataque, outro momento"},
  "fato": {"ids": ["combate-cansaco-dano"]},
  "exemplo": {"tipo": "causa", "partes": [{"palavra": "golpe", "onde": "animacao", "ve": "o taco acerta e a zumbi segue de pé"}, {"palavra": "quarto", "onde": "modal", "ve": "a barra cai para UM QUARTO"}]},
  "termos": []}
@@ -619,7 +619,7 @@ Título do YouTube: `Esse ícone corta seu golpe no Project Zomboid (B42)`
 | objetos | fogueira atrás, chaleira, caneca e banco (como na T0) | posições do mapa |
 | chão | terra batida em volta do fogo, folhas e galhos secos | vida da mata |
 | câmera | perto, o mesmo enquadramento da T0 | loop (G6) |
-| transição | mistura: continua a ação | ação contínua |
+| transição | corte: novo ataque | salto de tempo |
 | duração | 4,0 s | estimada; a voz real manda |
 | som | `zombierand2` o zumbi volta a se aproximar; `batSwing` taco armando o golpe da T0; `campfire` fogueira acesa no quadro | som com causa na cena |
 | modal | sem modal: pergunta, tela como no quadro 0 | sem dado na fala |
@@ -643,8 +643,8 @@ Título do YouTube: `Esse ícone corta seu golpe no Project Zomboid (B42)`
  "passagem": null,
  "sons": [{"id": "zombierand2", "causa": "o zumbi volta a se aproximar"}, {"id": "batSwing", "causa": "taco armando o golpe da T0"}, {"id": "campfire", "causa": "fogueira acesa no quadro"}],
  "derivados": [],
- "entra_de": "T10.fim",
- "transicao": {"tipo": "mistura", "motivo": "ação contínua"},
+ "entra_de": "corte, a luta vem de outro momento",
+ "transicao": {"tipo": "corte", "motivo": "novo ataque, outro momento"},
  "fato": {"ids": []},
  "exemplo": "nenhum: pergunta final; a imagem volta ao 1º quadro",
  "termos": [],

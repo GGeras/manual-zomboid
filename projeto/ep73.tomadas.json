@@ -1125,7 +1125,7 @@
      "causa": "golpe no chão"
     }
    ],
-   "entra_de": "T5.fim",
+   "entra_de": "corte, a luta vem de outro momento",
    "fato": {
     "ids": [
      "combate-cansaco-dano"
@@ -1138,8 +1138,8 @@
     }
    ],
    "transicao": {
-    "tipo": "mistura",
-    "motivo": "ação contínua"
+    "tipo": "corte",
+    "motivo": "novo ataque, outro momento"
    },
    "passagem": null,
    "fontes": [
@@ -1884,14 +1884,14 @@
      "causa": "fogueira acesa no quadro"
     }
    ],
-   "entra_de": "T10.fim",
+   "entra_de": "corte, a luta vem de outro momento",
    "fato": {
     "ids": []
    },
    "derivados": [],
    "transicao": {
-    "tipo": "mistura",
-    "motivo": "ação contínua"
+    "tipo": "corte",
+    "motivo": "novo ataque, outro momento"
    },
    "passagem": null,
    "fontes": [
