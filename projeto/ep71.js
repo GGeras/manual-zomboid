@@ -70,7 +70,7 @@ const NA_MAO = [], naMao = (...a) => NA_MAO.push(a);   // depois da pose (rodar 
 const poeNaMao = ([uid, duas, dy = 0]) => { const g = ITENS[uid], B = S.pz.bones, a = B.Bip01_R_Hand.getWorldPosition(new THREE.Vector3());
   if (duas) a.add(B.Bip01_L_Hand.getWorldPosition(new THREE.Vector3())).multiplyScalar(.5);
   g.position.copy(a); g.position.y += dy + (duas ? .06 : 0); g.position.x += duas ? .24 : .1; g.position.z += .06; g.rotation.set(duas ? -1.35 : 0, Math.PI / 4, 0, 'YXZ'); g.updateMatrixWorld(true); };
-for (const [u, j] of [['mTira', 4.9], ['mLisa', 2.3]]) { const g = ITENS[u]; g.rotation.set(-Math.PI / 2, 0, 0); g.position.copy(P(IMx, j)); g.position.y = MESA_Y; g.updateMatrixWorld(true); g.position.y += MESA_Y - new THREE.Box3().setFromObject(g, true).min.y; }
+for (const [u, j] of [['mTira', 4.9], ['mLisa', 2.3]]) { const g = ITENS[u]; g.rotation.set(-Math.PI / 2, 0, 0); g.position.copy(P(IMx, j)); g.position.y = MESA_Y; g.updateMatrixWorld(true); g.position.y += MESA_Y + .03 - new THREE.Box3().setFromObject(g, true).min.y; }
 const noTopo = (uid, malha, i, j, y) => poeItem(uid, malha, i, j, { y: y ?? topo(i, j) });
 folha('encostado', 'couro_aberto', .8).position.set(-12.45, .04, 82.55); ITENS.encostado.rotation.set(-Math.PI / 2, Math.PI / 4, 0, 'YXZ'); poeItem('barbanteChao', 'twine', -2.2, JS.suporte + .65, { y: 0 });
 const mostra = (...l) => { const V = new Set(l.flat()); for (const [k, g] of Object.entries(ITENS)) g.visible = V.has(k); };
