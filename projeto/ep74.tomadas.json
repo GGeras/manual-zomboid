@@ -189,6 +189,11 @@
      "alvo": "zumbi.08"
     },
     {
+     "acao": "animacao.s_painarm",
+     "palavra": "arranhão",
+     "alvo": "-"
+    },
+    {
      "acao": "animacao.s_shove_bat",
      "palavra": "corte",
      "alvo": "zumbi.08"
@@ -227,6 +232,10 @@
     {
      "id": "efeito.marca_sangue_antebraco_e",
      "onde": "antebraço esquerdo"
+    },
+    {
+     "id": "movel.furniture_seating_outdoor_01_0",
+     "onde": "19,33"
     }
    ],
    "modais": [
@@ -376,7 +385,7 @@
    ],
    "sem_acao": "",
    "maos_inicio": {
-    "R": "Base.BaseballBat",
+    "R": null,
     "L": null
    },
    "quem": [
@@ -540,7 +549,7 @@
    ],
    "sem_acao": "",
    "maos_inicio": {
-    "R": "Base.BaseballBat",
+    "R": null,
     "L": null
    },
    "quem": [
@@ -709,6 +718,10 @@
     {
      "id": "efeito.marca_sangue_antebraco_e",
      "onde": "antebraço esquerdo"
+    },
+    {
+     "id": "movel.furniture_seating_outdoor_01_0",
+     "onde": "19,33"
     }
    ],
    "modais": [
@@ -850,6 +863,14 @@
     {
      "id": "efeito.marca_sangue_antebraco_e",
      "onde": "antebraço esquerdo"
+    },
+    {
+     "id": "movel.furniture_seating_outdoor_01_0",
+     "onde": "19,33"
+    },
+    {
+     "id": "vegetacao.f_flowerbed_1_2",
+     "onde": "20–24,31"
     }
    ],
    "modais": [
@@ -885,7 +906,7 @@
      "causa": "taco acerta zumbi.05"
     }
    ],
-   "entra_de": "T4.fim",
+   "entra_de": "corte",
    "fato": {
     "ids": [
      "zum-ataque-ferida",
@@ -895,8 +916,8 @@
    },
    "derivados": [],
    "transicao": {
-    "tipo": "mistura",
-    "motivo": "continua da T4"
+    "tipo": "corte",
+    "motivo": "outro trecho da calçada, os dois de frente"
    },
    "passagem": null,
    "fontes": [],
@@ -975,11 +996,6 @@
      "alvo": "zumbi.14"
     },
     {
-     "acao": "animacao.s_turn180r",
-     "palavra": "três",
-     "alvo": "-"
-    },
-    {
      "acao": "animacao.s_runbat",
      "palavra": "juntos",
      "alvo": "caminho norte@25.5,30"
@@ -1015,6 +1031,10 @@
     {
      "id": "efeito.marca_sangue_antebraco_e",
      "onde": "antebraço esquerdo"
+    },
+    {
+     "id": "movel.furniture_seating_outdoor_01_0",
+     "onde": "19,33"
     }
    ],
    "modais": [
@@ -1119,7 +1139,7 @@
    "luz": "17 h 10; verão, sol a oeste, luz alaranjada e sombra longa para leste; sem fonte acesa",
    "acoes": [
     {
-     "acao": "animacao.s_thumbsup",
+     "acao": "animacao.s_emoteyes",
      "palavra": "Segue",
      "alvo": "camera"
     }
@@ -1269,6 +1289,10 @@
     {
      "id": "efeito.marca_sangue_antebraco_e",
      "onde": "antebraço esquerdo"
+    },
+    {
+     "id": "vegetacao.f_flowerbed_1_2",
+     "onde": "20–24,31"
     }
    ],
    "modais": [
@@ -1398,6 +1422,10 @@
     {
      "id": "efeito.marca_sangue_antebraco_e",
      "onde": "antebraço esquerdo"
+    },
+    {
+     "id": "vegetacao.f_flowerbed_1_2",
+     "onde": "20–24,31"
     }
    ],
    "modais": [
@@ -1409,7 +1437,7 @@
    ],
    "sem_modal": "",
    "sons": [],
-   "entra_de": "T8.fim",
+   "entra_de": "corte",
    "fato": {
     "ids": [
      "combate-empurrao-derrubar"
@@ -1418,8 +1446,8 @@
    },
    "derivados": [],
    "transicao": {
-    "tipo": "mistura",
-    "motivo": "continua da T8"
+    "tipo": "corte",
+    "motivo": "outro trecho da calçada, visto do alto"
    },
    "passagem": null,
    "fontes": [],
@@ -1502,11 +1530,6 @@
      "acao": "animacao.s_attackbat",
      "palavra": "bata",
      "alvo": "zumbi.00"
-    },
-    {
-     "acao": "animacao.s_turn180r",
-     "palavra": "costas",
-     "alvo": "zumbi.04"
     }
    ],
    "sem_acao": "",
@@ -1538,6 +1561,14 @@
     {
      "id": "efeito.marca_sangue_antebraco_e",
      "onde": "antebraço esquerdo"
+    },
+    {
+     "id": "movel.furniture_seating_outdoor_01_0",
+     "onde": "19,33"
+    },
+    {
+     "id": "vegetacao.f_flowerbed_1_2",
+     "onde": "20–24,31"
     }
    ],
    "modais": [
@@ -1561,7 +1592,7 @@
      "causa": "taco acerta zumbi.00"
     }
    ],
-   "entra_de": "T9.fim",
+   "entra_de": "corte",
    "fato": {
     "ids": [
      "zum-ataque-costas",
@@ -1572,12 +1603,16 @@
    "derivados": [
     {
      "numero": "14",
-     "motivo": "de frente, já dito na T5"
+     "motivo": "a chance de frente, já dita na T5"
+    },
+    {
+     "numero": "1",
+     "motivo": "um zumbi"
     }
    ],
    "transicao": {
-    "tipo": "mistura",
-    "motivo": "continua da T9"
+    "tipo": "corte",
+    "motivo": "outro trecho da calçada"
    },
    "passagem": null,
    "fontes": [],
@@ -1657,14 +1692,14 @@
    "luz": "17 h 14; verão, sol a oeste, luz alaranjada e sombra longa para leste; sem fonte acesa",
    "acoes": [
     {
+     "acao": "animacao.s_emoteno",
+     "palavra": "Resumindo",
+     "alvo": "camera"
+    },
+    {
      "acao": "animacao.s_shove_bat",
      "palavra": "dois",
      "alvo": "zumbi.02"
-    },
-    {
-     "acao": "animacao.s_emoteno",
-     "palavra": "trás",
-     "alvo": "camera"
     }
    ],
    "sem_acao": "",
@@ -1848,15 +1883,15 @@
      "causa": "zumbi.02 dá o bote"
     }
    ],
-   "entra_de": "T11.fim",
+   "entra_de": "corte",
    "fato": {
     "ids": [],
     "conta": "chamada"
    },
    "derivados": [],
    "transicao": {
-    "tipo": "mistura",
-    "motivo": "loop com a T0"
+    "tipo": "corte",
+    "motivo": "volta ao enquadramento do quadro 0"
    },
    "passagem": null,
    "fontes": [],

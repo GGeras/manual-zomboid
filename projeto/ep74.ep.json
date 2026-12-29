@@ -1,0 +1,153 @@
+{
+ "_ajuda": "EP74. Prévia: ferramentas/previa.bat 74",
+ "num": 74,
+ "nome": "Dois zumbis, três vezes mais mordida",
+ "vo": "audio/n74.mp3",
+ "vo_db": 1.5,
+ "musica": "the_zombie_threat",
+ "musica_lufs": -33,
+ "sfx": [
+  [
+   "ambientoutsidedaybirds",
+   {
+    "f": 0,
+    "dt": 0
+   },
+   -32,
+   {
+    "ate": {
+     "c": 12,
+     "k": 1
+    },
+    "fin": 0.8,
+    "fout": 1
+   }
+  ]
+ ],
+ "pausas": [
+  1.1,
+  0.7,
+  0.7,
+  0.7,
+  0.7,
+  0.7,
+  1.1,
+  0.7,
+  0.7,
+  0.05,
+  1.1,
+  0.7,
+  0.1
+ ],
+ "fatos": [
+  "zum-ataque-ferida",
+  "zum-ataque-grupo",
+  "zum-ataque-costas",
+  "zum-ataque-onde",
+  "zum-arrastar",
+  "med-chance",
+  "med-knox-prazo",
+  "med-knox-painel",
+  "med-knox-mal-estar",
+  "med-mordida-inicio",
+  "cost-defesa",
+  "combate-pisao",
+  "combate-empurrao",
+  "combate-empurrao-derrubar",
+  "combate-costas-dano"
+ ],
+ "roteiro": "[curioso] Esse segundo zumbi triplica a mordida. Mordida sempre passa o vírus.\n\n[calmo] Um zumbi fere com arranhão, corte ou mordida. Cada um pode passar o vírus, que mata.\nNo padrão do jogo, o arranhão passa o vírus sete vezes em cem. O corte, vinte e cinco. A mordida, cem.\n\n[sério] Só que a aba Saúde não mostra se o vírus pegou. E não há cura.\nMas o que faz um ataque virar mordida? O que decide é quantos zumbis atacam você.\nCom um só, de frente, catorze em cada cem ferimentos são mordida. Com dois juntos, quarenta e quatro.\nCom três atacando juntos, você é derrubado e morre na hora.\n\n[confiante] Segue o Manual: no próximo, qual profissão vale os seus pontos.\nAntes do outro chegar, empurre o zumbi com a barra de espaço.\nSe ele cambalear, outro empurrão derruba sempre.\nRecue e bata em um por vez. Vigie as costas: ali um zumbi dá trinta e nove mordidas em cem ferimentos.\n\n[animado] Resumindo: contra a mordida, não deixe dois chegarem juntos, nem um por trás.\nE você, quantos zumbis encara de uma vez?",
+ "post": {
+  "titulo": "Mordida: o erro com 2 zumbis no Project Zomboid (B42)",
+  "sem_sufixo": true,
+  "pergunta": "Quantos zumbis você encara de uma vez?",
+  "youtube": {
+   "resumo": "Como evitar mordida no Project Zomboid: a chance de cada ferida passar o vírus, o que muda com dois ou três zumbis juntos ou pelas costas e como usar o empurrão antes que seja tarde.",
+   "tags": [
+    "mordida project zomboid",
+    "arranhão project zomboid",
+    "vírus zumbi project zomboid",
+    "como lutar project zomboid",
+    "empurrar zumbi",
+    "dois zumbis",
+    "iniciante b42"
+   ],
+   "hashtags": [
+    "jogodezumbi"
+   ]
+  },
+  "redes": {
+   "proximo": "qual profissão vale os seus pontos",
+   "fixado": "O que mais pega você: um zumbi de surpresa ou dois de frente?",
+   "playlist": "Antes que seja tarde",
+   "relacionado": "EP73, o ícone que corta o golpe (anterior da série)",
+   "instagram": {
+    "abre": "Project Zomboid: dois zumbis juntos e a mordida fica três vezes mais provável.",
+    "envio": "Manda pra quem encara dois zumbis de uma vez.",
+    "hashtags": [
+     "jogodezumbi",
+     "projectzomboidbuild42"
+    ]
+   },
+   "tiktok": {
+    "busca": "Project Zomboid: como não levar mordida de zumbi.",
+    "hashtags": [
+     "jogodezumbi",
+     "projectzomboidbuild42"
+    ]
+   }
+  },
+  "gancho": "Esse segundo zumbi triplica a mordida no Project Zomboid.",
+  "tags": [
+   "pzdicas",
+   "projectzomboidbr",
+   "dicasdejogos",
+   "survivalgame"
+  ],
+  "pontos": [
+   "Mordida sempre passa o vírus",
+   "Arranhão 7%, corte 25%, mordida 100%",
+   "Um zumbi de frente: 14% de mordida",
+   "Dois juntos: 44%",
+   "Empurre e não deixe dois chegarem juntos"
+  ]
+ },
+ "aceitos": [
+  [
+   0,
+   80,
+   "MÃO NO ROSTO",
+   "golpe e guarda do taco do próprio jogo (s_attackbat, s_shove_bat, s_bitedefend_bat): o braço passa junto à cabeça, como no jogo"
+  ],
+  [
+   0,
+   80,
+   "TRANCO: mão",
+   "clipe de golpe do próprio jogo (empurrão, taco): o impacto é seco em 1 quadro, como no jogo"
+  ],
+  [
+   2,
+   3,
+   "PÉ ESCORREGANDO",
+   "clipe de golpe do próprio jogo (empurrão, taco): o impacto é seco em 1 quadro, como no jogo"
+  ],
+  [
+   42,
+   43,
+   "TRANCO: pé",
+   "clipe de golpe do próprio jogo (empurrão, taco): o impacto é seco em 1 quadro, como no jogo"
+  ],
+  [
+   6.8,
+   7.1,
+   "CABEÇA AOS TRANCOS",
+   "clipe de golpe do próprio jogo (empurrão, taco): o impacto é seco em 1 quadro, como no jogo"
+  ],
+  [
+   17.5,
+   19,
+   "EXPRESSÃO CURTA",
+   "a expressão de susto dura 19 de 20 quadros até o corte"
+  ]
+ ]
+}
