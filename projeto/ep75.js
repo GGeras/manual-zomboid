@@ -117,7 +117,7 @@ const LAT = W(35.02, 12.5), R_LAT = rumo(LAT, W(35.55, 12.02));
 const COR = W(31.0, 16.62), R_COR = Math.PI / 2;
 const RODA = W(15.0, 11.45), R_RODA = 3 * Math.PI / 4, CAPO = W(16.5, 11.45), R_CAPO = Math.PI * .5;
 const gancho = [4.6 / ESC, 3.9 / ESC];
-const SOMBOR = 'welding_loop_01', PANCADA = 'thump1';
+const SOMBOR = 'player_crafting_welding_loop_01', PANCADA = 'thump1';
 const somPorta = (q, porta, i) => som(i % 2 ? 'thump2' : PANCADA, { q, causa: porta.g, motivo: 'a porta treme', db: -9 });
 
 // gancho e loop: ele solda a chapa na porta que treme
@@ -139,7 +139,7 @@ const TOMADAS = [
     const ry = lf < t1 ? rumo(a, CX) : lerp(rumo(a, CX), Math.PI / 3, sm((lf - t1) / 14));
     seq(lf, f, p, ry, [[0, 's_walk', { loop: true, vel: .8 }], [t1, 's_idle', { loop: true, mis: 34 }], [t1 + 46, 's_emoteshrug', { vel: .9, mis: 20 }], [t1 + 96, 's_idle', { loop: true, mis: 22 }], [q - 10, 's_lootmid', { vel: 1.1, mis: 22 }], [q + 24, 's_idle', { loop: true, mis: 30 }], [q + 62, 's_emoteshrug', { vel: 1, mis: 18 }]]);
     maos({}, [{ q: q + 22, mao: 'R', pega: 'wrench' }].map(o => ({ ...o, q: q + 30 })));
-    som('footsteps_concrete_01', { q: 4, causa: 'S', motivo: 'o passo no cascalho', db: -18 });
+    som('PZ_FootSteps_Concrete_01', { q: 4, causa: 'S', motivo: 'o passo no cascalho', db: -18 });
     camera(c, meio(CX, W(26.4, 17.3), .5), zoom(lf, len, FE * 1.75, FE * 1.4), .46, .35); },
   // T2: larga a chave em "Qualidade" e gesticula de frente
   (lf, f, len, c) => { hora(9.09, 9.14); mostra(CAIXA);
@@ -157,7 +157,7 @@ const TOMADAS = [
     bate(LADO_P, lf, []); if (ITENS.sucata) { ITENS.sucata.position.x = W(36.2, 12.9).x; ITENS.sucata.position.z = W(36.2, 12.9).z; ITENS.sucata.updateMatrixWorld(true); }
     seq(lf, f, LAT, R_LAT, [[-20, 'Lua:ISBarricadeAction', { loop: true, vel: .8 }]]);
     maos({ R: 'w_blowtorch', L: 'metalsheet' }, [{ q, mao: 'L', larga: 'metalsheet' }]);
-    som('barricade_metal_place_01', { q, causa: ITENS.barr_lado, motivo: 'a chapa encosta na porta', db: -12 });
+    som('object_barricade_metal_place_01', { q, causa: ITENS.barr_lado, motivo: 'a chapa encosta na porta', db: -12 });
     som(SOMBOR, { q: q + 8, causa: 'S', motivo: 'o maçarico na chapa', db: -16 });
     camera(c, meio(LAT, W(35.6, 12.0), .5), zoom(lf, len, FE * 2.0, FE * 1.45), .46, .35); },
   // T5: entra andando no corredor, costurando
@@ -165,7 +165,7 @@ const TOMADAS = [
     const qc = Math.max(t1 + 10, na(5, 'Costureiro') - 6);
     seq(lf, f, p, lf < t1 ? rumo(a, COR) : lerp(rumo(a, COR), R_COR, sm((lf - t1) / 14)), [[0, 's_walk', { loop: true, vel: .8 }], [t1, 's_idle', { loop: true, mis: 14 }], [qc, 'SewingCloth', { loop: true, vel: .9, mis: 16 }]]);
     maos({ R: 'needle', L: 'rippedsheets' });
-    som('footsteps_concrete_01', { q: 4, causa: 'S', motivo: 'o passo no cascalho', db: -18 });
+    som('PZ_FootSteps_Concrete_01', { q: 4, causa: 'S', motivo: 'o passo no cascalho', db: -18 });
     camera(c, meio(p, W(31.6, 16.6), .5), zoom(lf, len, FE * 2.4, FE * 1.35)); },
   // T6 virada: larga o pano, nega, troca a agulha pelo maçarico
   (lf, f, len, c) => { hora(9.29, 9.34); const q1 = na(6, 'Já') + 16, q2 = na(6, 'nenhum'), q3 = na(6, 'profissão'); mostra(CORR, lf < q3 + 14 ? ['maca5'] : []); 
@@ -176,7 +176,7 @@ const TOMADAS = [
   (lf, f, len, c) => { hora(9.34, 9.39); const a = W(30.6, 14.6), b = W(34.2, 14.6), p = andar(lf, a, b, len + 30); mostra(CORR); ['chapa5'].forEach(k => ITENS[k].visible = true);
     seq(lf, f, p, rumo(a, b), [[0, 's_walk', { loop: true, vel: .55 }]]);
     maos({ R: 'w_blowtorch' });
-    som('footsteps_concrete_01', { q: 4, causa: 'S', motivo: 'o passo no cascalho', db: -18 });
+    som('PZ_FootSteps_Concrete_01', { q: 4, causa: 'S', motivo: 'o passo no cascalho', db: -18 });
     camera(c, meio(W(31.6, 14.4), W(33.4, 14.4), lf / len), zoom(lf, len, FE * 2.4, FE * 2.3), .46, .3); },
   // T8: táxi — solda a chapa, mexe na roda, o zumbi chega e leva a chave
   (lf, f, len, c) => { hora(9.39, 9.44); const qm = na(8, 'Mecânico'), qz = na(8, 'custa') + 4; const nz = PZ.clipLen('z_staggerbackfall');
@@ -187,14 +187,14 @@ const TOMADAS = [
     seq(lf, f, p, lf < qz - 30 ? R_RODA : lerp(R_RODA, Math.PI / 2, sm((lf - qz + 30) / 16)), [[-20, 's_blowtorch', { loop: true, vel: .8 }], [qm + 2, 'VehicleWorkOnTire', { loop: true, vel: .9, mis: 18 }], [qz - 12, 's_attack1h2', { vel: 1, mis: 8 }], [qz + 30, 's_idle', { loop: true, mis: 14 }]]);
     maos({ R: 'w_blowtorch' }, [{ q: qm - 14, mao: 'R', larga: 'w_blowtorch', onde: { x: W(14.4, 11.8).x, z: W(14.4, 11.8).z }, chao: 'blowtorchground', fica: false }, { q: qm + 12, mao: 'R', pega: 'wrench' }]);
     som(SOMBOR, { q: 4, causa: 'S', motivo: 'o maçarico na chapa', db: -18 });
-    som('wrench_start_01', { q: qm + 16, causa: 'S', motivo: 'a chave na roda', db: -14 });
-    som('jogo:WrenchHit', { q: qz, causa: 'S', motivo: 'a chave no zumbi', db: -8 });
+    som('object_barricade_metal_hit_01', { q: qm + 16, causa: 'S', motivo: 'a chave na roda', db: -14 });
+    som('bathit', { q: qz, causa: 'S', motivo: 'a chave no zumbi', db: -8 });
     camera(c, meio(RODA, W(16.0, 11.0), .5), zoom(lf, len, FE * 2.5, FE * 2.1), .36, .55); },
   // T9: mesmo táxi, mexe no capô
   (lf, f, len, c) => { hora(9.44, 9.49); mostra();
     seq(lf, f, CAPO, R_CAPO, [[-20, 'VehicleWorkOnMid', { loop: true, vel: .8 }]]);
     maos({ R: 'wrench' });
-    som('wrench_start_01', { q: 10, causa: 'S', motivo: 'a chave no motor', db: -14 });
+    som('object_barricade_metal_hit_01', { q: 10, causa: 'S', motivo: 'a chave no motor', db: -14 });
     camera(c, meio(CAPO, W(16.0, 10.4), .25), zoom(lf, len, FE * 2.9, FE * 2.8), .34, .1); },
   // T10: volta à porta, pega maçarico e chapa
   (lf, f, len, c) => { hora(9.49, 9.54); const q1 = na(10, 'uso'), q2 = na(10, 'quatro'); mostra(FRENTE_ITENS, lf < len - 24 ? ['maca10', 'chapa10'] : []); rato(lf, [W(35.6, 12.45), W(37.4, 12.6)]);
