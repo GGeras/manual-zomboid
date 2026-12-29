@@ -374,3 +374,6 @@ Primeiro 16:9. Bruno: "o melhor conteúdo criado no projeto inteiro". As regras 
 | EP68 | autorrevisão | árvore grande perto saía pixelada | armadilha | `arvore-grande-perto`. |
 | EP68 | autorrevisão | plantas pulavam quadro sim, quadro não a 60 fps | motor | `ep3d.js` mantém a inclinação do vento no meio quadro. |
 | EP70 | Klistro | takes vazios e repetitivos (ritmo e retenção) | pontual | Tomadas espalhadas pelo lugar (milharal, casa, bancada, composteiras, tomates); vira regra se voltar. |
+| EP71 | Klistro | gancho fraco: três blocos de texto de uma vez e letra pequena na ficha | motor | `ep-core.js` (EP ≥ 71): ficha do gancho depois de 3 s, letra 14% maior (D25). |
+| EP71 | revisores (prévia 29/12) | pele parece cilindro de metal; cavalete e suporte vazios (T1, T4, T5, T8); tiras não dá para contar; T3/T9/T10 ação no ar | pontual (feito 29/12, ok do Klistro) | Corrigida a pele (malha/posição) num lote só; depois virar portão: pele da ficha visível e apoiada em cada quadro da ação. |
+| EP71 | revisores (prévia 29/12) | 12 tiras voltam no mesmo plano do gancho; modais antes da voz (`na()` estima pela posição no texto); peças da ficha que faltam na T2, T6, T8 e T11; T10/T2/T6 planos abertos demais | pontual (feito 29/12, ok do Klistro) | Mesmo lote. |

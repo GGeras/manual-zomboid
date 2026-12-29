@@ -370,10 +370,12 @@ Object.defineProperty(H, 'modal', { configurable: true, get() {
   //   notas(k, { titulo: 'PODRE EM', cor: A, itens: [[ícone, 'FRANGO', '4 DIAS', cor, at?]], at, ate })
   const notas = (k, n) => { (window.__NOTAS ||= []).push(k);   // T16: o portão da casa confere uma por tomada
     n = { ...n, at: limpo(k, n.at) };
+    // 29/12 (Klistro): EP ≥ 71 a letra da ficha é 14% maior; a da T0 passa um pouco do 1º corte para ficar 2 s sem adiantar a entrada
+    const G = EPN >= 71 && EPN < 900, px = v => Math.round(v * (G ? 1.14 : 1)); if (G && k === 0 && n.ate != null) n.ate = Math.max(n.ate, 165);
     const cor = n.cor || A, ps = n.itens.map(() => nid('mn'));
-    const id = caixa(k, `<div style="padding:0 0 6px;font:800 28px/1 var(--mono);color:${cor}">${cabe(n.titulo)}</div>` + n.itens.map(([ic, lab, val, c], i) =>
+    const id = caixa(k, `<div style="padding:0 0 6px;font:800 ${px(28)}px/1 var(--mono);color:${cor}">${cabe(n.titulo)}</div>` + n.itens.map(([ic, lab, val, c], i) =>
       `<div id="${ps[i]}" style="display:grid;grid-template-columns:44px 1fr;column-gap:7px;align-items:center;padding:7px 0;border-top:2px solid rgba(239,229,207,.18)">${!ic ? '<i></i>' : /^(Mood|Status)_/.test(ic) ? `<div style="width:44px;padding:3px 0;background:url(./assets/moodles/_Moodles_BGsolid.png) center/contain no-repeat">${img(ic, 38)}</div>` : img(ic, 44)}<div style="min-width:0;text-align:left">` +
-      (lab ? `<div style="font:800 28px/1 var(--mono);color:${B}">${cabe(lab)}</div>` : '') + (val ? `<div style="margin-top:${lab ? 5 : 0}px;font:900 30px/1 Inter,sans-serif;color:${c || cor}">${cabe(val)}</div>` : '') + '</div></div>').join(''),
+      (lab ? `<div style="font:800 ${px(28)}px/1 var(--mono);color:${B}">${cabe(lab)}</div>` : '') + (val ? `<div style="margin-top:${lab ? 5 : 0}px;font:900 ${px(30)}px/1 Inter,sans-serif;color:${c || cor}">${cabe(val)}</div>` : '') + '</div></div>').join(''),
       n.at, `left:40px;top:560px;width:260px;padding:10px 8px 6px;border-color:${cor}`); document.getElementById(id).dataset.tela = 'ficha';
     ps.forEach((p, i) => { const a = limpo(k, n.itens[i][4] ?? n.at + 5 + i * 7); M.kf('#' + p, 'opacity', [[a, 0], [a + 7, 1, 'softLand']]); }); if (n.ate != null) esconde(id, n.ate); return id; };
   // traço do personagem com os pontos ao lado (Bruno 24/12, T22): −N vermelho = custa, +N verde = devolve. Uso: { frase: Q.traco('trait_herbalist', 'HERBALISTA', -4), at }

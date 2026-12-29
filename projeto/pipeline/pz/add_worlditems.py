@@ -34,6 +34,8 @@ ITENS = {
   'map': ('Map', .25),
   # curta Helicóptero v8 (13/12): o balde do jogo CHEIO D'ÁGUA (model Bucket_Ground_Fluid: mesh WorldItems/BucketFull + BucketFullWater_New), ~30 cm
   'bucketfull_water': ('BucketFull', .3, 'auto', 'BucketFullWater_New'),
+  # EP71 (29/12): pele ABERTA com pelo e couro aberto sem pelo (models Pelt_Ground e Leather_Ground; a enrolada parecia cano)
+  'pele_aberta': ('Pelt', .8, 'auto', 'Pelt'), 'couro_aberto': ('Leather', .8, 'auto', 'Leather'),
 }
 if __name__ == '__main__':
     media = sys.argv[1].rstrip('/' + chr(92)); args = sys.argv[2:]; so = args[args.index('--so') + 1:] if '--so' in args else None; todos = '--todos' in args

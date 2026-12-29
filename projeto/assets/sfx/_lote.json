@@ -62,13 +62,6 @@
   "dur": 0.27,
   "canais": 1
  },
- "Personagem/player_stinger_level_up.ogg": {
-  "origem": "sound/banks/ZomboidSound.bank#player_stinger_level_up",
-  "familia": "avulso",
-  "grupo": "player_stinger_level_up",
-  "dur": 10.05,
-  "canais": 2
- },
  "Jogo B42/animal_chick_vocal_idle_01.ogg": {
   "origem": "sound/banks/ZomboidSound.bank#animal_chick_vocal_idle_01",
   "familia": "avulso",
@@ -174,6 +167,34 @@
   "dur": 9.6,
   "canais": 1
  },
+ "Jogo B42/player_crafting_sew_loop_01.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#player_crafting_sew_loop_01",
+  "familia": "avulso",
+  "grupo": "player_crafting_sew_loop",
+  "dur": 21.69,
+  "canais": 1
+ },
+ "Jogo B42/player_crafting_sew_loop_02.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#player_crafting_sew_loop_02",
+  "familia": "avulso",
+  "grupo": "player_crafting_sew_loop",
+  "dur": 22.05,
+  "canais": 1
+ },
+ "Jogo B42/player_crafting_sew_start_01.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#player_crafting_sew_start_01",
+  "familia": "avulso",
+  "grupo": "player_crafting_sew_start",
+  "dur": 0.86,
+  "canais": 1
+ },
+ "Jogo B42/player_crafting_sew_start_02.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#player_crafting_sew_start_02",
+  "familia": "avulso",
+  "grupo": "player_crafting_sew_start",
+  "dur": 0.68,
+  "canais": 1
+ },
  "Jogo B42/player_crafting_smash_metal_dry_01.ogg": {
   "origem": "sound/banks/ZomboidSound.bank#player_crafting_smash_metal_dry_01",
   "familia": "avulso",
@@ -221,6 +242,13 @@
   "familia": "avulso",
   "grupo": "player_farming_grab_eggs_stop",
   "dur": 0.91,
+  "canais": 1
+ },
+ "Jogo B42/player_haircut_scissors_Loop_01.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#player_haircut_scissors_Loop_01",
+  "familia": "avulso",
+  "grupo": "player_haircut_scissors_Loop",
+  "dur": 6.67,
   "canais": 1
  },
  "Jogo B42/player_reading_magazine_close_01.ogg": {
@@ -285,5 +313,12 @@
   "grupo": "player_rummage_in_inventory_loop",
   "dur": 45.71,
   "canais": 1
+ },
+ "Personagem/player_stinger_level_up.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#player_stinger_level_up",
+  "familia": "avulso",
+  "grupo": "player_stinger_level_up",
+  "dur": 10.05,
+  "canais": 2
  }
 }

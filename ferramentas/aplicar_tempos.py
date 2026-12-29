@@ -30,6 +30,10 @@ if re.search(r'\bPAL: \[.*\],', s):
             _, abs_, _ = alinhar(w, [f]); PAL.append([round(x + a - novo[i], 2) for x in abs_[0]])
     s = re.sub(r'\bPAL: \[.*\],', lambda _: f'PAL: {json.dumps(PAL)},', s, count=1)
     m = re.search(r'T:\s*(\[[^\]]*\])\s*END:\s*([0-9.]+)', f'T: {json.dumps(novo)} END: {m.group(2)}')
+if not PAL and n >= 71:   # sem PAL o corte também é 0,25 s antes da fala: é o que o revisar.py exige (TEMPOS DO CFG ≠ VOZ, EP71)
+    import json
+    T = json.loads(m.group(1)); corte = [T[0]] + [round(t - .25, 2) for t in T[1:]]
+    m = re.search(r'T:\s*(\[[^\]]*\])\s*END:\s*([0-9.]+)', f'T: {json.dumps(corte)} END: {m.group(2)}')
 s2, k = re.subn(r'T:\s*\[[^\]]*\],\s*END:\s*[0-9.]+', f'T: {m.group(1)}, END: {m.group(2)}', s, count=1)
 if not k: sys.exit('ERRO: nao achei "T: [...], END: x" em ' + cfg)
 open(cfg, 'w', encoding='utf-8').write(s2)

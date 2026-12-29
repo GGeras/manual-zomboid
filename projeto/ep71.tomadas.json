@@ -1,11 +1,11 @@
 {
- "_ajuda": "Gerado de roteiros/ep71-couro-bezerro.md por ferramentas/decupagem.py 71; o bloco ```tomada de cada ficha manda, a tabela completa o que ele não traz; à mão no json só o que o bloco não diz (o gerador não apaga). Lido pelo kit (tomada.js) e pelo ferramentas/conferir_roteiro.py (portão).",
+ "_ajuda": "Gerado de roteiros\\ep71-couro-bezerro.md por ferramentas/decupagem.py 71; o bloco ```tomada de cada ficha manda, a tabela completa o que ele não traz; à mão no json só o que o bloco não diz (o gerador não apaga). Lido pelo kit (tomada.js) e pelo ferramentas/conferir_roteiro.py (portão).",
  "estacao": "verão",
  "tomadas": [
   {
    "T": 0,
    "titulo": "gancho · seis ou doze",
-   "fala": "Pele de bezerro: seis tiras ou doze? Depende de um passo.",
+   "fala": "Essa pele de bezerro rende seis tiras. Ou doze. Depende de um passo.",
    "lugar": "cenario.patioAbate:mesa do suporte@-3.1,7.5",
    "hora": [
     9.0,
@@ -53,19 +53,17 @@
      "onde": "mão direita"
     },
     {
-     "id": "animal.sheep",
-     "onde": "atrás da cerca, ao fundo",
-     "estado": "pasta"
+     "id": "movel.crafted_05_74",
+     "onde": "-3, 8.8 (cenário do pátio, ao fundo)"
     },
     {
-     "id": "animal.hen",
-     "onde": "chão@-5.2,8.4",
-     "estado": "cisca"
+     "id": "movel.crafted_05_73",
+     "onde": "-3, 6.2 (cenário do pátio, ao fundo)"
     }
    ],
    "modais": [
     {
-     "palavra": "Pele",
+     "palavra": "Esta",
      "numeros": [
       "6",
       "12"
@@ -135,12 +133,12 @@
    "reacoes": [
     {
      "tipo": "suspiro",
-     "palavra": "passo"
+     "palavra": "Depende"
     }
    ],
    "gancho_visual": {
-    "muda": "as 6 tiras na mesa viram 12 num estalo, a pele erguida para a câmera",
-    "palavra": "doze"
+    "muda": "as 12 tiras da frente somem da mesa e sobram 6, a câmera fecha na pele",
+    "palavra": "bezerro"
    },
    "_bloco": [
     "acoes",
@@ -217,9 +215,8 @@
      "onde": "mesa@-4.1,2.3"
     },
     {
-     "id": "animal.hen",
-     "onde": "chão@-5.2,4.4",
-     "estado": "cisca"
+     "id": "movel.crafted_05_73",
+     "onde": "-3, 6.2 (cenário do pátio, ao fundo)"
     }
    ],
    "modais": [
@@ -368,6 +365,10 @@
      "id": "animal.hen",
      "onde": "chão@-5.2,5.6",
      "estado": "cisca"
+    },
+    {
+     "id": "movel.crafted_05_74",
+     "onde": "-3, 8.8 (cenário do pátio, ao fundo)"
     }
    ],
    "modais": [
@@ -529,9 +530,12 @@
      "onde": "tampo@-4.1,5.3"
     },
     {
-     "id": "animal.hen",
-     "onde": "chão@-5.2,5.8",
-     "estado": "cisca"
+     "id": "movel.crafted_05_73",
+     "onde": "-3, 6.2 (cenário do pátio, ao fundo)"
+    },
+    {
+     "id": "movel.crafted_05_74",
+     "onde": "-3, 8.8 (cenário do pátio, ao fundo)"
     }
    ],
    "modais": [
@@ -560,9 +564,13 @@
     {
      "id": "jogo:HairCutScissors",
      "causa": "a tesoura cortando o couro"
+    },
+    {
+     "id": "player_haircut_scissors_Loop_01",
+     "causa": "a tesoura cortando o couro"
     }
    ],
-   "entra_de": "passagem: o couro secou",
+   "entra_de": "passagem (corte): o couro secou",
    "fato": {
     "ids": [
      "cou-tiras"
@@ -577,19 +585,19 @@
    "passagem": "dias depois: o couro já está seco",
    "fontes": [],
    "notas": {
-    "titulo": "PARA QUE SERVEM AS TIRAS",
+    "titulo": "USOS DAS TIRAS",
     "palavra": "tiras",
     "itens": [
      {
       "icone": "Item_LeatherStrips",
-      "rotulo": "CINTO",
-      "valor": "2 TIRAS, COSTURA 2",
+      "rotulo": "CINTO: 2",
+      "valor": "COSTURA 2",
       "fato": "cou-muitas-pecas"
      },
      {
       "icone": "Item_LeatherStrips",
-      "rotulo": "MOCHILA PEQUENA",
-      "valor": "2 TIRAS OU CORDAS",
+      "rotulo": "MOCHILA P.",
+      "valor": "2 TIRAS",
       "fato": "cou-mochila"
      }
     ]
@@ -687,9 +695,8 @@
      "onde": "tampo@-4.1,7.5, as 6 tiras cortadas na T3, ao lado da outra pele"
     },
     {
-     "id": "animal.hen",
-     "onde": "chão@-5.2,9.6",
-     "estado": "cisca"
+     "id": "movel.crafted_05_73",
+     "onde": "-3, 6.2 (cenário do pátio, ao fundo)"
     }
    ],
    "modais": [
@@ -858,6 +865,10 @@
      "id": "animal.hen",
      "onde": "chão@-5.2,4.4",
      "estado": "cisca"
+    },
+    {
+     "id": "movel.crafted_05_73",
+     "onde": "-3, 6.2 (cenário do pátio, ao fundo)"
     }
    ],
    "modais": [
@@ -1028,6 +1039,10 @@
      "id": "animal.hen",
      "onde": "chão@-5.2,6.8",
      "estado": "cisca"
+    },
+    {
+     "id": "movel.crafted_05_74",
+     "onde": "-3, 8.8 (cenário do pátio, ao fundo)"
     }
    ],
    "modais": [
@@ -1036,12 +1051,6 @@
      "numeros": [],
      "nivel": "B",
      "texto": "MESMA MISTURA"
-    },
-    {
-     "palavra": "tempo",
-     "numeros": [],
-     "nivel": "B",
-     "texto": "MESMO TEMPO"
     }
    ],
    "sem_modal": "",
@@ -1096,11 +1105,6 @@
       "onde": "cena",
       "ve": "o barril e a tigela de mistura",
       "id": "movel.crafted_05_73"
-     },
-     {
-      "palavra": "tempo",
-      "onde": "modal",
-      "ve": "MESMO TEMPO"
      }
     ]
    },
@@ -1182,6 +1186,10 @@
      "id": "animal.hen",
      "onde": "chão@-5.2,3.2",
      "estado": "cisca"
+    },
+    {
+     "id": "movel.crafted_05_73",
+     "onde": "-3, 6.2 (cenário do pátio, ao fundo)"
     }
    ],
    "modais": [
@@ -1326,9 +1334,8 @@
      "onde": "tampo@-4.1,2.3"
     },
     {
-     "id": "animal.hen",
-     "onde": "chão@-5.2,4.4",
-     "estado": "cisca"
+     "id": "movel.crafted_05_73",
+     "onde": "-3, 6.2 (cenário do pátio, ao fundo)"
     }
    ],
    "modais": [
@@ -1440,7 +1447,7 @@
    "luz": "10 h 01 → 10 h 05; exterior, verão; sol da manhã de lado, sombra média; sem fonte acesa",
    "acoes": [
     {
-     "acao": "Build",
+     "acao": "BuildKneeling",
      "de": 0,
      "alvo": "suporte@-3,8.8"
     }
@@ -1484,6 +1491,10 @@
      "id": "animal.hen",
      "onde": "chão@-5.2,9.8",
      "estado": "cisca"
+    },
+    {
+     "id": "movel.crafted_05_73",
+     "onde": "-3, 6.2 (cenário do pátio, ao fundo)"
     }
    ],
    "modais": [
@@ -1641,9 +1652,8 @@
      "onde": "tampo@-4.1,2.6"
     },
     {
-     "id": "animal.hen",
-     "onde": "chão@-5.2,3.2",
-     "estado": "cisca"
+     "id": "movel.crafted_05_73",
+     "onde": "-3, 6.2 (cenário do pátio, ao fundo)"
     }
    ],
    "modais": [
@@ -1672,9 +1682,17 @@
     {
      "id": "jogo:Sewing",
      "causa": "a agulha no couro"
+    },
+    {
+     "id": "player_crafting_sew_start_01",
+     "causa": "a agulha entra no couro"
+    },
+    {
+     "id": "player_crafting_sew_loop_01",
+     "causa": "a costura do couro"
     }
    ],
-   "entra_de": "passagem: o couro médio secou",
+   "entra_de": "passagem (corte): o couro médio secou",
    "fato": {
     "ids": [
      "cou-saco"
@@ -1805,9 +1823,12 @@
      "onde": "mão direita"
     },
     {
-     "id": "animal.hen",
-     "onde": "chão@-5.2,5.8",
-     "estado": "cisca"
+     "id": "movel.crafted_05_73",
+     "onde": "-3, 6.2 (cenário do pátio, ao fundo)"
+    },
+    {
+     "id": "movel.crafted_05_74",
+     "onde": "-3, 8.8 (cenário do pátio, ao fundo)"
     }
    ],
    "modais": [
@@ -1852,19 +1873,19 @@
    "passagem": null,
    "fontes": [],
    "notas": {
-    "titulo": "A PELE SÓ SAI NO GANCHO",
+    "titulo": "SÓ NO GANCHO",
     "palavra": "Resumindo",
     "itens": [
      {
       "icone": "Item_LeatherHide_CowBlack",
-      "rotulo": "ABATE NO CHÃO",
-      "valor": "NÃO DÁ COURO",
+      "rotulo": "NO CHÃO",
+      "valor": "SEM PELE",
       "fato": "cou-so-gancho"
      },
      {
       "icone": "Item_LeatherHide_SheepWhite",
-      "rotulo": "TAMBÉM NO GANCHO",
-      "valor": "OVELHA E CERVO",
+      "rotulo": "OVELHA",
+      "valor": "E CERVO",
       "fato": "aba-gancho-quem"
      }
     ]
@@ -1967,14 +1988,13 @@
      "estado": "pasta"
     },
     {
-     "id": "animal.hen",
-     "onde": "chão@-5.2,8.4",
-     "estado": "cisca"
-    },
-    {
      "id": "objeto.leather_black_small",
      "onde": "mão direita",
      "estado": "com pelo"
+    },
+    {
+     "id": "movel.crafted_05_74",
+     "onde": "-3, 8.8 (cenário do pátio, ao fundo)"
     }
    ],
    "modais": [],
