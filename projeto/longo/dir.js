@@ -192,7 +192,7 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
       }
     });
     const d = Math.round(clamp(Math.min(590 - esq, 2200 - dir), 0, 640));
-    desvios.set(chave, d); return d;
+    desvios.set(chave, d); return 590 - esq;   // quanto precisaria andar para sair de trás do painel
   }
   return {
     planos,
@@ -215,7 +215,9 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
       cortaParedes(tm.l, vistas);
       const r = pede(tm, pl, ul, u, ator, cab, k, aj);
       if (painel && !desvios.has(k + ':' + i)) { const am = [0, .25, .5, .75, 1].map(x => { const uu = lerp(pl.u0, pl.u1, x), at = atorEm(uu); return { ul: x, u: uu, ator: at, cab: at ? V(at.p.x, at.alturaCab, at.p.z) : null }; });
-        desvio(k + ':' + i, am.map(a => pede(tm, pl, a.ul, a.u, a.ator, a.cab, k, aj)), am, painel); }
+        const precisa = desvio(k + ':' + i, am.map(a => pede(tm, pl, a.ul, a.u, a.ator, a.cab, k, aj)), am, painel);
+        // o segundo ângulo joga o personagem para trás do painel e não há como afastar: o plano volta à câmera da tomada
+        if (precisa > 660 && pl.tipo === 'escrito' && pl.c !== tm.c) { pl.c = tm.c; cache.delete(k + ':' + i); desvios.delete(k + ':' + i); return this.enquadra({ k, u, t, atorEm, ator, cab, painel }); } }
       r.desvia = painel ? desvios.get(k + ':' + i) : 0;
       // câmera na mão: respiro curto (amplitude pela distância)
       const amp = Math.min(.035, r.dist * .0028) * (tm.tremor || 1);
