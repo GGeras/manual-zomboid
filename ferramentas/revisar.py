@@ -5,6 +5,8 @@ Uso, na pasta projeto/:  python ../ferramentas/revisar.py NN
 
   PZ_REVISAR_TUDO=1   roda os portões de quadro/voz mesmo com o roteiro reprovado (normal: o roteiro barra antes, em < 2 s)
   PZ_REVISAR_SEM_CACHE=1  roda tudo de novo, mesmo o que já passou com os mesmos arquivos
+  PZ_ETAPA=previa         (o build.py põe na prévia) depois de 2 revisões medidas, erro só de cena não barra a PRÉVIA: ela sai com a
+                          lista do que sobrou (revisao_limite.py; sobrou.txt). Roteiro e voz sempre barram; o final nunca passa
 
 Cache (20/12): out/Video NN*/revisao_cache.json guarda, por portão, o sha1 dos arquivos que ele lê e o resultado. Portão com o mesmo
 sha1 que já passou (0 erro) não roda de novo e aparece "OK (cache)" (ex.: final logo depois da prévia aprovada; ajuste só no js não
@@ -220,6 +222,10 @@ cab = f'REVISÃO AUTOMÁTICA — EP{nn} ({man["nome"]}) — {time.strftime("%d/%
       f'\n{"APROVADA" if tot == 0 else "REPROVADA: corrigir os ERROS (ou declarar em aceitos do ep.json, com motivo) e rodar de novo"}\n'
 open(f'{OUT}/revisao_completa.txt', 'w', encoding='utf-8').write(cab + ''.join(f'\n===== {p} =====\n{t}\n' for p, _, t in res))
 curto = RS.resumo(cab, res)
+import revisao_limite as RL
+libera, nota = RL.decide(OUT, res, DO_CACHE, QUEBROU, os.environ.get('PZ_ETAPA'))
+curto += nota
 open(f'{OUT}/revisao.txt', 'w', encoding='utf-8').write(curto)
 print(curto[:12000])
-sys.exit(0 if tot == 0 or os.environ.get('PZ_REVISAR_AVISO') else 1)
+if libera: print(nota)
+sys.exit(0 if tot == 0 or libera or os.environ.get('PZ_REVISAR_AVISO') else 1)

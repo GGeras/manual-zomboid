@@ -178,6 +178,7 @@ def st_revisar():   # portões (Bruno, 20/12): voz, quadro, saltos e roteiro; ER
 
 def st_video():   # 21/12: portão do VÍDEO renderizado (luz, pulo, brilho, kicker medidos no mp4, não na página); ERRO para o build aqui
     v = f'{OUT}/video.mp4' if 'final' in stages else f'{OUT}/previa.mp4'
+    if os.environ.get('PZ_ETAPA') == 'previa' and os.path.exists(f'{OUT}/sobrou.txt'): os.environ['PZ_REVISAR_AVISO'] = '1'   # prévia liberada com pendências
     run(sys.executable, '../ferramentas/revisar.py', ep, '--video', v)
 
 def st_fatos():   # todo episódio novo precisa dizer quais fatos do jogo usa (pipeline/fatos.json) e de onde vieram
@@ -242,5 +243,8 @@ def st_post():
 
 ST = {'catalogo': st_catalogo, 'fatos': st_fatos, 'audio': st_audio, 'previa': st_previa, 'inspecao': st_inspecao, 'revisar': st_revisar, 'video': st_video, 'render': st_render, 'final': st_final, 'check': st_check, 'capa': st_capa, 'post': st_post}
 if stages == ['rascunho']: stages = ['fatos', 'audio', 'revisar', 'previa', 'video']   # 20/12: o portão (revisar) inclui a inspeção   # passo 1: conferir antes de gastar 25 min de render
+# só a prévia pode sair com pendências de cena (revisao_limite.py); com render ou final no pedido, o portão segue fechado
+if 'previa' in stages and not {'render', 'final'} & set(stages): os.environ['PZ_ETAPA'] = 'previa'
+else: os.environ.pop('PZ_ETAPA', None)
 if 'post' in stages: run(sys.executable, 'pipeline/post.py', ep, '--conferir')   # 24/12: texto de publicação errado barra antes do render, não depois
 for s in stages: ST[s]()
