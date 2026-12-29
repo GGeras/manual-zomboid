@@ -1,7 +1,8 @@
-﻿# CHANGELOG — o que cada um adicionou
+# CHANGELOG — o que cada um adicionou
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-29 · klistro (Claude) · longo "saque": tempos da voz provisória do rascunho v5, para medir a retenção com os mesmos tempos. Por quê: as correções serão feitas na nuvem.
 - 2026-12-29 · klistro (Claude) · longo "saque": o quadro desvia do painel (modal não cobre o personagem: 17 casos → 1 curto) e sobe quando a cabeça sai (17 → 3); objetos pegos pelo lado direito com plano mais aberto; `eventos.mjs` mede só a geometria (~4 min sem placa). Por quê: defeitos da prévia e render pausado.
 - 2026-12-29 · klistro (Claude) · longo "saque": ele age em toda tomada (pega o objeto da fala, caminha até o carro) e reage com gesto quando a dica entra. Por quê: pedido de realismo, ação e reação todo momento.
 - 2026-12-27 · klistro (Claude) · longo "saque": ações de pegar (vai até o objeto e leva na mão), câmera sem ângulo de cima nos carros e personagem maior, painel a 80%, luz dos interiores sem manchas. Por quê: qualidade abaixo dos Shorts.
