@@ -180,5 +180,5 @@ export function doGrupo(C, i, j, g, n, d3 = false) {   // n = nome do sprite
   if (m3) return m3;
   if (BLOCO(g, k)) return C.obj(n, i, j, { w: 1, d: 1 });
   if (VEG.grupos[g].sprites[k]?.[1] === 'parede') return C.placa(n, i, j, { fz: .53 });   // marca de parede (WallOverlay, 18/12): encostada na parede do ladrilho, como na prévia
-  return d3 && VEG3D.has(g) ? cruzadas(C, i, j, [n]) : C.placa(n, i, j, { fz: .3 });
+  return d3 && VEG3D.has(g) ? cruzadas(C, i, j, [n]) : C.placa(n, i, j, { fz: /^plantio/.test(g) ? .66 : .3 });   // canteiro: com .3 o piso cortava o sulco numa linha reta
 }
