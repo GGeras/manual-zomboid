@@ -1,0 +1,122 @@
+{
+ "_ajuda": "EP73. Prévia: ferramentas/previa.bat 73",
+ "num": 73,
+ "nome": "Moodles que cortam o golpe",
+ "vo": "audio/n73.mp3",
+ "vo_db": 1.5,
+ "musica": "the_inevitable",
+ "musica_lufs": -33,
+ "sfx": [
+  [
+   "ambientOutsideCricketsNight",
+   {
+    "f": 0,
+    "dt": 0
+   },
+   -32,
+   {
+    "ate": {
+     "c": 11,
+     "k": 1
+    },
+    "fin": 0.8,
+    "fout": 1
+   }
+  ]
+ ],
+ "pausas": [
+  0.6,
+  0.35,
+  0.35,
+  0.35,
+  0.8,
+  0.35,
+  0.7,
+  0.8,
+  0.35,
+  0.7,
+  0.35,
+  0.1
+ ],
+ "fatos": [
+  "combate-cansaco-dano",
+  "moodle-folego-limiar",
+  "moodle-icone",
+  "moodle-fome-limiar",
+  "moodle-nivel1-gratis",
+  "carga-moodle",
+  "moodle-sono-limiar",
+  "sono-descanso",
+  "folego-sentado",
+  "fome-tempo-moodle",
+  "agua-tempo-moodle",
+  "peso-agua-auto",
+  "combate-tiro-moodles",
+  "sono-sobe-acordado",
+  "combate-empurrao-derrubar",
+  "combate-empurrao",
+  "sono-bloqueio",
+  "sono-cura",
+  "carga-dano",
+  "combate-critico-chance",
+  "combate-panico-dano"
+ ],
+ "post": {
+  "titulo": "Esse ícone corta seu golpe no Project Zomboid (B42)",
+  "sem_sufixo": true,
+  "pergunta": "Na sua última luta, o ícone aceso era o do fôlego ou o do sono?",
+  "youtube": {
+   "resumo": "Os moodles de fôlego e de sono no Project Zomboid cortam o dano corpo a corpo já no primeiro nível. Veja quando fome e sede começam a custar e como descansar.",
+   "tags": [
+    "moodles project zomboid",
+    "sem fôlego project zomboid",
+    "sonolência project zomboid",
+    "golpe fraco project zomboid",
+    "combate project zomboid",
+    "fome e sede project zomboid",
+    "como descansar project zomboid",
+    "project zomboid build 42"
+   ],
+   "hashtags": [
+    "jogodezumbi",
+    "projectzomboidbuild42"
+   ]
+  },
+  "redes": {
+   "proximo": "o que decide entre arranhão e mordida",
+   "fixado": "Na sua última luta, o ícone aceso era o do fôlego ou o do sono?",
+   "playlist": "Antes que seja tarde",
+   "relacionado": "EP72, a bolsa dentro da mochila (convite anterior)",
+   "instagram": {
+    "abre": "Project Zomboid: o ícone que corta a força do seu golpe pela metade.",
+    "envio": "Manda pra quem continua lutando sem fôlego.",
+    "hashtags": [
+     "jogodezumbi",
+     "projectzomboidbuild42"
+    ]
+   },
+   "tiktok": {
+    "busca": "Project Zomboid: por que o golpe está fraco?",
+    "hashtags": [
+     "jogodezumbi",
+     "projectzomboidbuild42"
+    ]
+   }
+  },
+  "pontos": [
+   "Sem Fôlego ou Sonolência: o golpe corpo a corpo vale metade",
+   "Os dois juntos: um quarto",
+   "Fome Leve e Sede Leve ainda não tiram nada",
+   "No segundo nível de fome ou sede você carrega menos peso",
+   "Sentado, o fôlego volta 5 vezes mais rápido"
+  ],
+  "gancho": "Esse ícone rouba metade do seu golpe.",
+  "tags": [
+   "pzdicas",
+   "projectzomboidbr",
+   "dicasdejogos",
+   "survivalgame"
+  ]
+ },
+ "roteiro": "[curioso] Esse ícone rouba metade do seu golpe.\n\n[calmo] Ele se chama Sem Fôlego. É um moodle: um aviso de como o personagem está.\nA fome só vira ícone depois de um tempo sem comer. Ela tem quatro níveis.\nFome Leve e Sede Leve são o primeiro nível. Nele, você carrega o mesmo peso. Coma e beba logo.\nSó que no segundo nível de fome ou sede, você carrega menos peso.\n\n[sério] Mas fôlego e sono enfraquecem o golpe já no primeiro nível. O do sono é Sonolência.\nCada um dos dois corta o golpe corpo a corpo pela metade. Juntos, sobra só um quarto.\n\n[calmo] Segue o Manual: no próximo, o que decide entre arranhão e mordida.\n\n[confiante] Agora, como resolver. O sono só sai dormindo. Uma cama confortável dá o melhor resultado.\nPara o fôlego, pare de lutar. Em pé, ele volta devagar. Sentado no chão ou num banco, volta cinco vezes mais rápido.\n\n[animado] Resumindo: coma e beba no primeiro ícone. Sem fôlego, descanse. Com sono, durma antes do golpe.\nE na sua última luta, qual ícone estava aceso?"
+}

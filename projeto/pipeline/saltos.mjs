@@ -755,7 +755,7 @@ else {
     runs(mk).forEach((a, key) => a.forEach(x => { const [el, az] = key.split('|');
       add(R[x.i0].t, R[x.i1].t, `CÂMERA FORA DO JOGO: elevação ${el.replace('.', ',')}°, azimute ${az.replace('.', ',')}° (jogo: 30,0° ± 0,05° e 45° fixo, Core.DoPushIsoStuff; DIR do engine.js)`, Tcam(x.i0)); })); }
   // ZOOM ALÉM DO JOGO (V2)
-  { const mk = []; R.forEach((q, i) => { const T = Tde(q.k), forte = +ep >= 70 && +ep < 90 && (T === 0 || T === r.falas.length - 1); if (q.sprite && !(forte && q.cam.vh / .86 >= 3.75)) mk.push([`${Tcam(i)}`, i, q.cam.vh / .86]); });
+  { const mk = []; R.forEach((q, i) => { const T = Tde(q.k), forte = +ep >= 70 && +ep < 90 && (T === 0 || T === r.falas.length - 1); if (q.sprite && !(forte && q.cam.vh / .86 >= (+ep >= 73 ? 2.7 : 3.75))) mk.push([`${Tcam(i)}`, i, q.cam.vh / .86]); });
     runs(mk).forEach((a, T) => a.forEach(x => add(R[x.i0].t, R[x.i1].t, `ZOOM ALÉM DO JOGO: T${T} h ${f2(Math.min(...x.v))} com sprite no quadro (${Math.round(1920 / (Math.min(...x.v) * .86))} px por unidade; mín h 5,0 = 447 px, zoom máximo do jogo na escala do jogo)`, +T))); }
 }
 // TRANCO DE CÂMERA / PAN RÁPIDO (C8): dentro do plano (corte fora)

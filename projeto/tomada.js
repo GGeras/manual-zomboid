@@ -28,7 +28,7 @@
 //   cenario(raiz)                                       monta __cercas e __plantas do lugar (uma vez)
 //   expr({ olha, peso, respira })                       camada de expressão (sempre ligada): troca o olhar automático neste quadro
 //   PLANO.fechado/medio/aberto/geral                    alturas de câmera (h do camOn) a × 1,41: o corte sempre muda o plano (G2/D3)
-import { THREE, PZ, pose, S, scene, cam, setCam, prop, U, ground, gotas } from './engine.js';
+import { THREE, PZ, pose, S, scene, cam, setCam, prop, U, ground, gotas, hitFx, burst, flashAt, renderer, sun, hemi } from './engine.js';
 import { run } from './ep3d.js';
 import { luzDoJogo } from './cenarios.js';
 import { WALL_H } from './tiles.js';
@@ -609,7 +609,7 @@ function acab(k, c) { const len = LEN(k), key = k + ':' + len; if (ACAB[key]) re
   let par = 0, parMax = 0, parL = 0;
   for (let l = 0; l < len; l++) { rodaMedida(k, l, c, false); if (!S.g.visible || !S.posClip) return void (ACAB[key] = null);
     // NUNCA PARADO AO LADO DO ZUMBI (Bruno 22/12, EP61): zumbi vivo a menos de 1,9 m = golpe, empurrão ou recuo; parado mais de 15 quadros é erro
-    if (!/attack|shove|stomp|walk|run|strafe/.test(S.clip[0]) && (Q._vivos || []).some(p => Math.hypot(p.x - S.g.position.x, p.z - S.g.position.z) < 1.9)) { if (++par > parMax) { parMax = par; parL = l; } } else par = 0;
+    if (!/attack|shove|stomp|defend|walk|run|strafe/.test(S.clip[0]) && (Q._vivos || []).some(p => Math.hypot(p.x - S.g.position.x, p.z - S.g.position.z) < 1.9)) { if (++par > parMax) { parMax = par; parL = l; } } else par = 0;
     if (l === len - 1 && parMax > 15) kit('PARADO AO LADO DO ZUMBI', 'T' + k, parMax + ' quadros até o quadro ' + parL + ' (golpe, empurrão ou recuo; use horda())');
     const e0 = ENSAIO; ENSAIO = true; REC = {}; try { S.g.updateMatrixWorld(true); PZ.sync(S); } finally { ENSAIO = e0; }
     if (!REC.pes || !REC.maos) { REC = null; return void (ACAB[key] = null); }
@@ -1052,7 +1052,7 @@ const malhaMao = (nome, lado) => { const k = nome + '|' + lado; if (MAO[k]) retu
   const me = PZ.propMesh(nome); if (PZ.desvira) me.geometry = PZ.desvira(me.geometry); me.geometry.computeBoundingBox(); const sz = me.geometry.boundingBox.getSize(new THREE.Vector3()), t = tamanho(nome);
   if (t) me.scale.multiplyScalar(t / Math.max(sz.x, sz.y, sz.z) / 1.94); else kit('item sem tamanho do jogo', nome);
   const g = new THREE.Group(); g.add(me); const e = ENCAIXE[nome]; if (e) { g.position.fromArray(e.p); g.quaternion.fromArray(e.q); }
-  PZ.attach(S, lado === 'L' ? 'Bip01_Prop2' : 'Bip01_Prop1', g); g.visible = false; g.userData.maoItem = nome; g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+  PZ.attach(S, lado === 'L' ? 'Bip01_Prop2' : 'Bip01_Prop1', g); g.visible = false; g.userData.maoItem = nome; g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; if (S.g.userData.semSombraSol) Object.defineProperty(m, 'castShadow', { get: () => false, set: () => {}, configurable: true }); } });
   // tam = maior lado no mundo: o osso está na escala 1,5 do jogo → t × 1,5 / 1,94 = t × TAM_K (portão ITEM FORA DO TAMANHO compara com ele)
   return MAO[k] = { g, me, nome, base: g.position.clone(), baseQ: g.quaternion.clone(), tam: t ? +(t * TAM_K).toFixed(3) : t }; };
 export const malhaDaMao = (lado = 'R') => { const T = ctxT(), it = T.maos[lado]; return it ? MAO[it.item + '|' + lado]?.me : null; };
@@ -1340,6 +1340,45 @@ export function andaBicho(g, pts, lf, clip, o = {}) { const f = ctxT().f, seg = 
 // ---------- enquadramento (C1, C2, C3, K5) ----------
 // faixa livre: do pé do título +8 px até y 1285 (topo das modais), x 43–1037; personagem ≥ 6 % da altura (fora da vista do alto declarada)
 const MODAL_Y = 1285, XL = 43, XR = 1037, MIN_H = .06 * 1920; let TIT_Y = 520;
+// T26 (Klistro, 29/12: "distância"; EP ≥ 73): no gancho não há modal, então a faixa do assunto vai até y 1540 e a câmera chega mais perto
+const baseY = () => (+NN >= 73 && +NN < 90 && Q && Q.T === 0) ? 1540 : MODAL_Y;
+// IMPACTO (T26): golpe que se sente: estrela do jogo, sangue e tranco curto de zoom. Devolve o fator da altura da câmera: camera(…, h * impacto(…))
+export function impacto(lf, quando, p, o = {}) { let k = 1; [].concat(quando).forEach((q, i) => { const u = lf - q; if (u < 0) return;
+  if (p) { hitFx(p.x, o.y ?? 1.35, p.z, u, i, null); if (u < 14) burst(p.x, o.y ?? 1.35, p.z, u, 22, 71 + i * 9, o.dir ?? 0, .11); }
+  if (u < 16) k *= 1 - (o.soco ?? 0) * Math.sin(Math.PI * u / 16); }); return k; }
+// SOLDA (T26): riscos finos de fagulha saindo da ponta do maçarico e clarão azulado (as faíscas do motor são cubos grandes demais de perto)
+const FAG = [], aleat = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
+export function solda(lf, p) { if (!FAG.length) for (let i = 0; i < 70; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(.007, .007, .06), new THREE.MeshBasicMaterial({ color: i % 3 ? '#ffc04a' : '#fff6c8', blending: THREE.AdditiveBlending, depthWrite: false })); m.visible = false; scene.add(m); FAG.push(m); }
+  FAG.forEach((m, i) => { const vida = 8 + (i % 7), idade = (lf + i * 3.7) % vida, k = Math.floor((lf + i * 3.7) / vida) * 31 + i, t = idade / 30, a = aleat(k) * 6.283, v = .6 + aleat(k + 1) * 1.6, up = aleat(k + 2) * 1.8 - .3;
+    const pos = tt => new THREE.Vector3(p.x + Math.cos(a) * v * tt, p.y + up * tt - 4.9 * tt * tt, p.z + Math.sin(a) * v * tt); m.visible = true; m.position.copy(pos(t)); m.lookAt(pos(t + .02)); m.scale.z = 1 - idade / vida * .6; });
+  flashAt(p.x, p.y, p.z, '#bfe0ff', 3.6 + 2.2 * Math.abs(Math.sin(lf * 2.3) * Math.sin(lf * .9)), 4, 'efeito.clarao_solda'); }
+// ACABAMENTO DE REALISMO (T27, Klistro 29/12, EP ≥ 73): tom sem estourar o rosto, sol mais marcado, sombra nítida e de contato nos pés, verso da
+// tronco por fora do cós (aparecia um aro claro na cintura) e desenho do mapa sem serrilhado de perto
+const ACAB_T = { mats: new WeakSet(), texs: new WeakSet(), discos: [], tex: null };
+function discoSombra(i) { if (!ACAB_T.tex) { const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'), g = x.createRadialGradient(256, 256, 16, 256, 256, 256);
+    g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(.55, 'rgba(0,0,0,.28)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 512, 512); ACAB_T.tex = new THREE.CanvasTexture(c); }
+  let d = ACAB_T.discos[i]; if (!d) { d = ACAB_T.discos[i] = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: ACAB_T.tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+    d.rotation.x = -Math.PI / 2; d.userData.uid = 'efeito.sombra_contato'; d.renderOrder = 1; scene.add(d); } return d; }
+function acabamento() { if (!(+NN >= 73 && +NN < 90)) return;
+  renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.16;
+  sun.intensity *= 1.12; hemi.intensity *= 1.3;
+  const sc = sun.shadow.camera; if (sc.right !== 10) { Object.assign(sc, { left: -10, right: 10, top: 10, bottom: -10 }); sc.updateProjectionMatrix(); sun.shadow.mapSize.set(4096, 4096); sun.shadow.map?.dispose(); sun.shadow.map = null; } sun.shadow.radius = 2;
+  const dele = new Set(CORPO_MATS());
+  // tronco um pouco mais largo sob o cós: o cós aberto da calça aparecia como um aro claro e oco em volta da cintura
+  const corpo = S.pz.meshes?.body; if (corpo && !corpo.userData.folgou) { corpo.userData.folgou = true; const g = corpo.geometry = corpo.geometry.clone(), P = g.attributes.position, N = g.attributes.normal, I = g.attributes.skinIndex, W = g.attributes.skinWeight;
+    g.computeBoundingBox(); const k = g.boundingBox.getSize(new THREE.Vector3()).length() * .007, nomes = corpo.skeleton.bones.map(b => b.name);
+    for (let v = 0; v < P.count; v++) { let w = 0; for (let c = 0; c < 4; c++) if (/Spine/.test(nomes[I.getComponent(v, c)] || '')) w += W.getComponent(v, c);
+      if (w > .25) { const e = k * Math.min(1, w); P.setXYZ(v, P.getX(v) + N.getX(v) * e, P.getY(v) + N.getY(v) * e, P.getZ(v) + N.getZ(v) * e); } } P.needsUpdate = true; }
+  scene.traverse(o => { if (!o.isMesh || !o.material || Array.isArray(o.material)) return; const m = o.material;
+    if (o.isSkinnedMesh) { if (!ACAB_T.mats.has(m)) { ACAB_T.mats.add(m); m.userData.em0 = m.emissiveIntensity;
+          }
+      if (m.emissive && !dele.has(m)) m.emissiveIntensity = m.userData.em0 * .6; return; }
+    const t = m.map; if (!t || ACAB_T.texs.has(t) || t.magFilter !== THREE.NearestFilter) return; ACAB_T.texs.add(t); t.magFilter = THREE.LinearFilter; t.anisotropy = 8; t.needsUpdate = true; });
+  dele.forEach(a => { a.emissiveIntensity = Math.min(.45, a.emissiveIntensity) * .65; });   // luzNoCorpo repõe a cada quadro: não acumula
+  const corpos = []; if (S.g.visible) corpos.push(S.pz.bones.Bip01_Pelvis); (Q._zumbis || []).forEach(z => { if (z.g.visible) { const p = z.g.getObjectByName('Bip01_Pelvis'); corpos.push(p || z.g); } });
+  S.g.updateMatrixWorld(true); corpos.forEach((b, i) => { const d = discoSombra(i), p = b.getWorldPosition(new THREE.Vector3()), k = Math.max(0, 1 - Math.max(0, p.y - .9)); d.visible = true; d.position.set(p.x, .014, p.z); d.scale.setScalar(.95 + .25 * (1 - k)); });
+  for (let i = corpos.length; i < ACAB_T.discos.length; i++) ACAB_T.discos[i].visible = false; }
+export const apagaSolda = () => FAG.forEach(m => { m.visible = false; });
 export function quem(...l) { const T = ctxT(); l.forEach(o => { if (!o) return; (T._quem3d ??= []).push(o); if (o.uuid) T.quem.push(o.uuid); }); }
 // objetos da ficha (decupagem `objetos`, ex.: 'objeto.cooler_ground') visíveis a ≤ 4 m dele entram no `quem` sozinhos (21/12: o episódio não
 // precisa lembrar; portões ITEM CITADO SEM IMAGEM e ALVO CORTADO OU SOB A INTERFACE). Item da mão fica de fora (já vai com o corpo)
@@ -1359,7 +1398,7 @@ const pontosTela = () => { const T = ctxT(), pts = [], ps = []; cam.updateMatrix
 // correção crua do quadro (sem suavizar): z = fator do tamanho da vista (> 1 abre, < 1 fecha), sx/sy = deslocamento do conteúdo em px
 const correcao = (alto) => { const { ps, pts } = pontosTela(), all = ps.concat(pts); if (!all.length) return { z: 1, sx: 0, sy: 0 };
   const X0 = Math.min(...all.map(p => p[0])), X1 = Math.max(...all.map(p => p[0])), Y0 = Math.min(...all.map(p => p[1])), Y1 = Math.max(...all.map(p => p[1]));
-  const top = TIT_Y + 8, bot = MODAL_Y - 4, H = Y1 - Y0, W = X1 - X0; let z = Math.max(1, H / (bot - top), W / (XR - XL));
+  const top = TIT_Y + 8, bot = baseY() - 4, H = Y1 - Y0, W = X1 - X0; let z = Math.max(1, H / (bot - top), W / (XR - XL));
   if (!alto && ps.length && z === 1) { const hs = Math.max(...ps.map(p => p[1])) - Math.min(...ps.map(p => p[1])); if (hs < MIN_H) z = Math.max(.55, hs / MIN_H); }
   const t = y => 960 + (y - 960) / z, tx = x => 540 + (x - 540) / z; let sy = 0, sx = 0;
   if (t(Y0) < top) sy = top - t(Y0); else if (t(Y1) > bot) sy = bot - t(Y1);
@@ -1372,7 +1411,7 @@ export const H_MIN = 5.0;   // 21/12: 6,2 do jogo × 0,807 (escala do jogo) = pe
 // 27/12, Klistro (EP ≥ 70, "gancho MUITO fraco"): só na T0, e na volta ao 1º quadro (fim da última tomada), a câmera pode fechar até H_GANCHO
 export const H_GANCHO = 3.8;
 const hMin = () => { if (!(+NN >= 70 && +NN < 90) || !Q || Q.T < 0) return H_MIN; const fim = Q.T === (window.__CUTS || []).length - 1;
-  return Q.T === 0 ? H_GANCHO : fim ? H_MIN + (H_GANCHO - H_MIN) * sm((Q.lf - (Q.len - 45)) / 40) : H_MIN; };
+  return Q.T === 0 ? (+NN >= 73 ? 2.75 : H_GANCHO) : fim ? H_MIN + (H_GANCHO - H_MIN) * sm((Q.lf - (Q.len - 45)) / 40) : H_MIN; };
 const limiteZoom = () => { const vh = (cam.top - cam.bottom) / cam.zoom, min = hMin() * .86; if (vh >= min - 1e-6) return; const k = min / vh;
   cam.left *= k; cam.right *= k; cam.top *= k; cam.bottom *= k; cam.updateProjectionMatrix(); };
 const aplica = ({ z, sx, sy }) => { if (z !== 1) { cam.left *= z; cam.right *= z; cam.top *= z; cam.bottom *= z; cam.updateProjectionMatrix(); } limiteZoom();
@@ -1380,7 +1419,7 @@ const aplica = ({ z, sx, sy }) => { if (z !== 1) { cam.left *= z; cam.right *= z
   cam.position.addScaledVector(up, sy * upp).addScaledVector(rt, -sx * upp); cam.updateMatrixWorld(); };
 // faixa de deslocamento (px) que deixa personagem e `quem` na faixa livre com a vista aberta z (21/12): sx ∈ x[0..1], sy ∈ y[0..1]
 const faixa = (z) => { const { ps, pts } = pontosTela(), all = ps.concat(pts); if (!all.length) return { x: [0, 0], y: [0, 0] };
-  const t = y => 960 + (y - 960) / z, tx = x => 540 + (x - 540) / z, top = TIT_Y + 8, bot = MODAL_Y - 4;
+  const t = y => 960 + (y - 960) / z, tx = x => 540 + (x - 540) / z, top = TIT_Y + 8, bot = baseY() - 4;
   const Y0 = t(Math.min(...all.map(p => p[1]))), Y1 = t(Math.max(...all.map(p => p[1]))), X0 = tx(Math.min(...all.map(p => p[0]))), X1 = tx(Math.max(...all.map(p => p[0])));
   const y = [top - Y0, bot - Y1], x = [XL - X0, XR - X1];
   if (ps.length) { const cx = tx((Math.min(...ps.map(p => p[0])) + Math.max(...ps.map(p => p[0]))) / 2); x[1] = Math.min(x[1], 900 - cx); }   // apps à direita
@@ -1429,7 +1468,7 @@ export const PLANO = (() => { const f = H_MIN / ESC + .03; return { fechado: +f.
 // ---------- o runner ----------
 // roda a tomada k no quadro local l sem desenhar nem avisar (medir = true: raiz parada, só mede os pés; false: com a tabela, para achar a âncora)
 function rodaMedida(k, l, c, medir) { const len = LEN(k), f2 = window.__relogio(k, l), e0 = ENSAIO, m0 = MEDIR, g0 = gotas(); ENSAIO = true; MEDIR = medir;
-  try { Q = novoQuadro(k, l, f2, len); esconde(); RO.antes?.(f2, k); SHOTS[k](l, f2, len, { ...c, cam: (tx, tz, h, ty = 1.5) => { setCam(tx, tz, h * ESC, ty, { f: f2 }); limiteZoom(); } }); } finally { ENSAIO = e0; MEDIR = m0; gotas(g0); } }
+  try { Q = novoQuadro(k, l, f2, len); esconde(); apagaSolda(); RO.antes?.(f2, k); SHOTS[k](l, f2, len, { ...c, cam: (tx, tz, h, ty = 1.5) => { setCam(tx, tz, h * ESC, ty, { f: f2, still: RO.semBalanco }); limiteZoom(); } }); } finally { ENSAIO = e0; MEDIR = m0; gotas(g0); } }
 const LEN = k => { const C = window.__CUTS, E = Math.round(window.__DUR * 30); return (k + 1 < C.length ? C[k + 1] : E) - C[k]; };
 let SHOTS = null, RO = {};
 // mede os pés da tomada k quadro a quadro (raiz parada) e monta o deslocamento do pé de apoio; a anterior primeiro se a entrada é mistura
@@ -1494,9 +1533,9 @@ export function rodar(shots, o = {}) { SHOTS = shots; RO = o; pisoSemCostura();
   run(shots.map((fn, k) => (lf, f, len, c) => {
     // a mesma câmera no ensaio e no quadro (sem punch: o jogo não tem zoom de entrada; sem tremor: o kit não usa shake)
     // quemFicha: os objetos da ficha (decupagem `objetos`) perto dele entram no enquadramento sozinhos (portões ITEM CITADO SEM IMAGEM e ALVO CORTADO)
-    const g0 = gotas(), roda = (l2) => { gotas(g0); const f2 = f - lf + l2; Q = novoQuadro(k, l2, f2, len); window.__tomada = null; esconde(); o.antes?.(f2, k); aplicaFica();
+    const g0 = gotas(), roda = (l2) => { gotas(g0); const f2 = f - lf + l2; Q = novoQuadro(k, l2, f2, len); window.__tomada = null; esconde(); apagaSolda(); o.antes?.(f2, k); aplicaFica();
       // escala do jogo: a vista encolhe ESC (aproxima 1/ESC): o personagem do jogo fica do tamanho de antes na tela e o mundo de desenho 29% maior
-      const c2 = { ...c, cam: (tx, tz, h, ty = 1.5) => { setCam(tx, tz, h * ESC, ty, { f: f2 }); limiteZoom(); } }; fn(l2, f2, len, c2); if (POTE_EM_PE) potesEmPe(); if (FLUIDO()) largados(k); mundoVivo(f2); quemFicha(k); };
+      const c2 = { ...c, cam: (tx, tz, h, ty = 1.5) => { setCam(tx, tz, h * ESC, ty, { f: f2, still: RO.semBalanco }); limiteZoom(); } }; fn(l2, f2, len, c2); if (POTE_EM_PE) potesEmPe(); if (FLUIDO()) largados(k); mundoVivo(f2); quemFicha(k); };
     if (FLUIDO()) lidas(k, c);
     if (!PES[k + ':' + len]) pes(k, c);
     if (ACAB[k + ':' + len] === undefined) acab(k, c);
@@ -1511,7 +1550,7 @@ export function rodar(shots, o = {}) { SHOTS = shots; RO = o; pisoSemCostura();
     if (!o.semEnquadra) { const C = naCurva(curva(k, len, roda), lf); if (Q.lf !== lf) roda(lf); aplica(C);
       Q.enquadra = { dy: +C.sy.toFixed(1), dh: +C.z.toFixed(3) }; }
     ground.visible = false;   // grama de reserva do motor: nunca no quadro (a borda é o mapa ou a neblina do jogo; portão GRAMA DO MOTOR)
-    luzDoQuadro(); checaParado(Q, k); checaPisa(Q, k); plantas(); o.depois?.(f, k); publica(k, f);   // depois: o que projeta na tela com a câmera final (seta sobre objeto)
+    luzDoQuadro(); acabamento(); checaParado(Q, k); checaPisa(Q, k); plantas(); o.depois?.(f, k); publica(k, f);   // depois: o que projeta na tela com a câmera final (seta sobre objeto)
   }));
 }
 const esconde = () => { PONTA_ALVO = null; DUP.forEach(o => { o.visible = true; }); DUP = []; ESCONDE.forEach(f => f()); for (const k in MAO) MAO[k].g.visible = false; for (const k in CHAO) CHAO[k].visible = false; BICHOS.forEach(b => { if (!BV.has(b.g)) b.g.visible = false; }); BV = new Set(); IKV = null; S.posClip = null; S.camadas = null; };
