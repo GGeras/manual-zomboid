@@ -49,20 +49,20 @@ window.EP = {
       const seg = E.PAL[i] && E.PAL[i][w] != null ? E.PAL[i][w] : p / t.length * fal;
       return Math.max(ini(i), Math.min(fr(i, 0) + Math.round(seg * 30) - 2, fr(i, 0) + dur(i) - 30)); };
     const b = (k, h, linhas) => { const p = linhas[0], c0 = (p.cel || p.conta || p.muda || p.lados || p.lista || [p])[0]; if (c0.at > h.at + 4) h.at = c0.at - 4; else c0.at = h.at + 4; h.cresce = true; const id = Q.bloco(k, h, linhas); const ats = [h.at]; (function v(o) { if (Array.isArray(o)) o.forEach(v); else if (o && typeof o === 'object') { if (o.at != null) ats.push(o.at); Object.values(o).forEach(v); } })(linhas); if (k + 1 < NF) esconde(id, Math.max(fr(k + 1, 0), Math.max(...ats) + 62)); return id; };
-    const nota = (k, titulo, itens, at) => Q.notas(k, { titulo, cor: A, itens: itens.map(x => [...x, A]), at: at ?? ini(k) + 4, ate: k + 1 < NF ? fr(k + 1, 0) : null });
+    const nota = (k, titulo, itens, at) => Q.notas(k, { titulo, cor: A, itens: itens.map(x => x.length > 3 ? [x[0], x[1], x[2], A, x[3]] : [...x, A]), at: at ?? ini(k) + 4, ate: k + 1 < NF ? fr(k + 1, 0) : null });
     const TL = 'profession_tailor', MW = 'profession_metalworker', ME = 'profession_mechanic', CH = 'profession_burgerflipper';
     nota(0, "TAMBÉM DÁ PONTOS", [[CH, "CHAPISTA", "+2"], ['', "OS QUE DÃO", "SÓ TRÊS"]]);
-    nota(1, "NA CRIAÇÃO", [['', "SEM OFÍCIO", "+8 PONTOS"], ['profession_veteran2', "VETERANO", "−8"]]);
+    nota(1, "NA CRIAÇÃO", [['', "SEM OFÍCIO", "+8 PONTOS"], ['profession_veteran2', "VETERANO", "−8"], ['profession_lumberjack', "LENHADOR", "CUSTA 0", fr(1, 0) + 80]]);
     nota(2, "REGRA DO SALDO", [['trait_allthumbs', "ABAIXO DE ZERO", "NÃO CONTINUA"], ['trait_artisan', "ZERO OU MAIS", "CONTINUA"]]);
     nota(3, "TEMPO DO REMENDO", [['Item_Needle', "CADA NÍVEL", "MAIS RÁPIDO"], ['Item_Needle', "NO NÍVEL 4", "16% MENOS"]]);
-    nota(4, "SOLDADOR", [[MW, "JÁ SABE", "36 RECEITAS"], ['Item_MetalBar', "BARRAS PEDEM", "3 HASTES"]]);
+    nota(4, "SOLDADOR", [[MW, "JÁ SABE", "36 RECEITAS"], ['Item_MetalBar', "BARRAS PEDEM", "3 HASTES"], [MW, "CUSTA", "4 PONTOS", fr(4, 0) + 150]]);
     nota(5, "COSTUREIRO", [['Item_Needle', "CUSTA", "4 PONTOS"], [TL, "+ ALFAIATE", "COSTURA 5"]]);
     nota(6, "BARRICADA DE METAL", [['Item_BlowTorch', "CADA UMA", "1 USO"], ['Item_SheetMetal', "PEDE", "1 CHAPA"]]);
     nota(7, "VETERANO COMEÇA", [['profession_veteran2', "PONTARIA", "NÍVEL 2"], ['profession_veteran2', "RECARGA", "NÍVEL 2"]]);
-    nota(8, "CUSTAM MUITO", [['profession_smither', "FERREIRO", "−6"], ['profession_burglar2', "LADRÃO", "−6"]]);
+    nota(8, "CUSTAM MUITO", [['profession_smither', "FERREIRO", "−6"], ['profession_burglar2', "LADRÃO", "−6"], [ME, "CUSTA", "4 PONTOS", fr(8, 0) + 115]]);
     nota(9, "MECÂNICO JÁ SABE", [[ME, "VEÍCULOS", "POPULARES"], ['Item_Wrench', "E TAMBÉM", "ESPORTIVOS"]]);
     nota(10, "PARA GANHAR", [[CH, "CHAPISTA", "CULINÁRIA 2"], ['Item_Pan', "E O TRAÇO", "COZINHEIRO"]]);
-    nota(11, "ZERO PONTOS", [['profession_lumberjack', "LENHADOR", "CUSTA 0"], ['profession_lumberjack', "VEM COM", "MACHADO 2"]]);
+    nota(11, "ZERO PONTOS", [['profession_lumberjack', "LENHADOR", "CUSTA 0"], ['profession_lumberjack', "VEM COM", "MACHADO 2"], ['profession_metalworker', "SOLDADOR", "CUSTA 4", fr(11, 0) + 50]]);
 
     b(0, { n: MW, titulo: 'SOLDAR', cor: R, at: na(0, 'quatro') }, [{ frase: 'SOLDADOR: −4 PONTOS', cor: R, at: na(0, 'quatro') }, { frase: 'ALFAIATE: +2 PONTOS', cor: V, at: na(0, 'Alfaiate') }]);
     b(1, { n: TL, titulo: 'PROFISSÃO', cor: A, at: na(1, 'profissão') }, [{ frase: 'O TRABALHO ANTIGO', cor: A, at: na(1, 'trabalho') }, { frase: 'HABILIDADE PRONTA', cor: V, at: na(1, 'habilidade pronta') }]);
@@ -72,7 +72,7 @@ window.EP = {
     b(5, { n: 'Item_Needle', titulo: 'PELO TRAÇO', cor: V, at: na(5, 'Costureiro') }, [{ frase: Q.traco('trait_tailor', 'COSTUREIRO', -4), at: na(5, 'Costureiro') }, { frase: 'COSTURA 1', cor: V, at: na(5, 'Costura um') }]);
     b(6, { n: MW, titulo: 'SOLDAGEM', cor: R, at: na(6, 'nenhum traço') }, [{ frase: 'COSTURA: TRAÇO OU PROFISSÃO', cor: V, at: na(6, 'nenhum traço') }, { frase: 'SOLDAGEM: SÓ PROFISSÃO', cor: R, at: na(6, 'profissão') }]);
     b(7, { n: 'profession_veteran2', titulo: 'PRÓXIMO VÍDEO', cor: A, at: na(7, 'Segue') }, [{ frase: 'APOCALIPSE OU SURTO', cor: A, at: na(7, 'Apocalipse') }]);
-    b(8, { n: ME, titulo: 'MECÂNICO: −4 PONTOS', cor: A, at: na(8, 'Mecânico') }, [{ frase: 'MECÂNICA 4', cor: V, at: na(8, 'Mecânica quatro') }, { frase: 'PARA CARRO', cor: A, at: na(8, 'carro') }]);
+    b(8, { n: ME, titulo: 'MECÂNICO: −4 PONTOS', cor: A, at: na(8, 'Mecânico') }, [{ frase: 'MECÂNICA 4', cor: V, at: na(8, 'Mecânica quatro') }]);
     b(9, { n: ME, titulo: 'SOLDAGEM', cor: A, at: na(9, 'Soldagem um') }, [{ frase: 'MECÂNICO: SOLDAGEM 1', cor: R, at: na(9, 'Soldagem um') }, { frase: 'SOLDADOR: SOLDAGEM 4', cor: V, at: na(9, 'quatro') }]);
     b(10, { n: 'Item_BlowTorch', titulo: 'REGRA', cor: V, at: na(10, 'escolha') }, [{ frase: 'ESCOLHA PELO USO', cor: V, at: na(10, 'uso') }, { frase: '−4 SÓ SE PRECISAR', cor: A, at: na(10, 'quatro pontos') }]);
   },

@@ -28,15 +28,16 @@ CENA.objetos = CENA.objetos.filter(o => !(/^veiculo\./.test(o.item) && o.z >= 18
 CENA.paredes.forEach(p => { if (p.lado === 'n' && p.x === 35 && p.z === 12) p.abertura = 'porta';
   ; });
 CENA.paredes = CENA.paredes.filter(p => !(p.lado === 'o' && p.x >= 38 || p.lado === 'n' && p.z >= 24));
-CENA.objetos = CENA.objetos.filter(o => !(o.z >= 22 || (o.x < 10 && !/^veiculo\./.test(o.item)) || ['g7', 'g9'].includes(o.uid)));
+CENA.objetos = CENA.objetos.filter(o => !(o.z >= 22 || (o.x < 10 && !/^veiculo\./.test(o.item)) || ['g7', 'g9'].includes(o.uid) || /furniture_storage_02_2$/.test(o.item)));
 const MATO = [0, 1, 2, 3, 4, 5, 8, 9, 10, 11, 12, 13, 14];
 const rnd = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
 const PONTOS = [[33, 14, 5, 3], [27, 17.5, 4, 3], [29, 12.5, 4, 3], [35.5, 14, 4, 3], [31.5, 17, 4, 3], [15.5, 12, 5, 3], [17, 8, 4, 2]];
-PONTOS.forEach(([cx, cz, rx, rz], k) => { for (let i = 0; i < 44; i++) {
-  const n = k * 100 + i, a = rnd(n) * 6.28, d = .45 + .55 * rnd(n + 3), x = cx + Math.cos(a) * rx * d, z = cz + Math.sin(a) * rz * d;
+PONTOS.forEach(([cx, cz, rx, rz], k) => { for (let i = 0; i < 70; i++) {
+  const n = k * 100 + i; if ([114, 219, 231, 204, 262, 263, 614, 627, 666, 147, 151, 208, 626, 646, 650].includes(n)) continue; const a = rnd(n) * 6.28, d = .45 + .55 * rnd(n + 3), x = cx + Math.cos(a) * rx * d, z = cz + Math.sin(a) * rz * d;
   if (x > 30.6 && x < 37.4 && z < 12.6) continue;
   if (PONTOS.some(([px, pz]) => Math.hypot(x - px, z - pz) < 7 && (x - px) + (z - pz) > -.8)) continue;   // nada na frente de quem filma (câmera em +x +z)
   CENA.objetos.push({ uid: 'mato_' + n, item: 'vegetacao.vegetation_foliage_01_' + MATO[i % MATO.length], categoria: 'vegetacao', x: x - .5, z: z - .5, andar: 0, rot: 0, w: 1, d: 1 }); } });
+[[31.9, 12.4], [31.2, 12.0], [11.0, 11.0], [12.0, 7.5], [17.5, 6.3], [28.0, 14.0], [13.2, 12.8], [29.4, 17.9], [13.2, 13.5], [12.6, 14.1], [13.9, 14.3], [19.0, 9.3], [36.6, 12.4], [37.3, 12.9]].forEach(([x, z], i) => CENA.objetos.push({ uid: 'lado_' + i, item: 'vegetacao.vegetation_foliage_01_' + MATO[(i * 5 + 3) % MATO.length], categoria: 'vegetacao', x: x - .5, z: z - .5, andar: 0, rot: 0, w: 1, d: 1 }));
 for (let x = -8; x < CENA.largura + 6; x++) for (let z = -6; z < CENA.profundidade + 10; z++) if (x < 0 || z < 0 || x >= CENA.largura || z >= CENA.profundidade) CENA.pisos.push({ x, z, andar: 0, tex: 'grama' });
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 }), C = MAPA.C;
 // ponto do roteiro (contínuo, em ladrilhos): o canto do ladrilho (x, z) é o ponto (x, z)
@@ -66,7 +67,7 @@ poeItem('sucata', 'scrapmetal', 32.4, 13.0, { y: 0 }); poeItem('caixa2', 'toolbo
 // caixa de ferramentas
 poeItem('caixa', 'toolbox_ground', 26.6, 17.2); const TAMPA_ = (() => { ITENS.caixa.visible = true; ITENS.caixa.updateMatrixWorld(true); RAIO.set(W(26.55, 17.2, 1), new THREE.Vector3(0, -1, 0)); const h = RAIO.intersectObject(ITENS.caixa, true)[0]; ITENS.caixa.visible = false; return h ? h.point.y : .2; })();
 poeItem('agulha', 'needle', 26.95, 17.0, { y: 0, giro: 30 }); poeItem('macarico', 'blowtorchground', 27.15, 17.35);
-poeItem('chave', 'wrench', 26.22, 17.55, { giro: 70 }); poeItem('pneu', 'wheel', 25.9, 16.75); poeItem('urso', 'toybear', 25.9, 16.75, { y: new THREE.Box3().setFromObject(ITENS.pneu, true).max.y, giro: 35 });
+poeItem('chave', 'wrench', 26.22, 17.55, { giro: 70 }); poeItem('pneu', 'wheel', 24.7, 16.75); poeItem('urso', 'toybear', 25.4, 16.75, { y: new THREE.Box3().setFromObject(ITENS.pneu, true).max.y, giro: 35 });
 // bancada do Alfaiate: chapa sobre dois pneus
 poeItem('p3a', 'wheel', 28.75, 12.5); poeItem('p3b', 'wheel', 29.3, 12.5); const Y3 = new THREE.Box3().setFromObject(ITENS.p3a, true).max.y;
 poeItem('chapa3', 'metalsheet', 29.0, 12.5, { y: Y3 }); const T3 = new THREE.Box3().setFromObject(ITENS.chapa3, true).max.y;
@@ -79,7 +80,7 @@ poeItem('chapinha', 'metalsheetsmall', 15.2, 11.4); poeItem('chavet', 'wrench', 
 // porta da frente: chapa encostada (T10) e maçarico no chão
 poeItem('maca10', 'blowtorchground', 33.0, 13.0, { giro: -30 }); poeItem('chapa10', 'metalsheet', 33.85, 12.3, { tomba: 78, y: 0 });
 const mostra = (...l) => { const on = new Set(l.flat()); for (const [k, g] of Object.entries(ITENS)) g.visible = on.has(k); };
-const FRENTE_ITENS = ['sucata', 'caixa2'], CAIXA = ['caixa', 'agulha', 'macarico', 'pneu', 'urso'], BANCA = ['p3a', 'p3b', 'chapa3', 'jaqueta', 'linha', 'tesoura'], CORR = ['p5', 'chapa5', 'arame', 'sucata5'], TAXI = ['chapinha', 'chaveroda', 'roda'];
+const FRENTE_ITENS = ['sucata', 'caixa2'], CAIXA = ['caixa', 'agulha', 'macarico'], BANCA = ['p3a', 'p3b', 'chapa3', 'jaqueta', 'linha', 'tesoura'], CORR = ['p5', 'chapa5', 'arame', 'sucata5'], TAXI = ['chapinha', 'chaveroda', 'roda'];
 
 // ---------- chapas presas na porta (barricada) ----------
 const chapaNa = (uid, x, z, ry, y = .42) => { const g = poeItem(uid, 'metalsheet', x, z, { tomba: 90, giro: ry * 180 / Math.PI, y }); return g; };
@@ -91,6 +92,7 @@ const rato = (lf, pts) => andaBicho(RATO, pts, lf, 'rat_walk', { vel: .45 });
 const ZG = await zumbiDoTraje('Sanitation_M', scene); umaLuz(ZG.g); sombras(ZG.g); ZG.g.visible = false;
 
 umaLuz(C.G); sombras(C.G); sombras(S.g); umaLuz(S.g);
+C.G.traverse(o => { if (!o.isMesh || !o.material) return; for (const m of [].concat(o.material)) if (m.color && !m.userData.fundo) { m.userData.fundo = 1; m.color.multiplyScalar(.45); } });   // fundo um pouco mais escuro: ele se destaca do concreto claro
 mundoDoJogo(C.G, CENA.objetos, catalogo); cenario(C.G); luz({ estacao: 'outono', sol: .8, solForte: true, ganho: 1.45 });
 lamps.forEach(l => { l.intensity = 0; l.visible = false; });
 
@@ -131,20 +133,20 @@ const TOMADAS = [
   // T0: a porta treme; ele segura a chapa no corpo
   (lf, f, len, c) => { hora(9.0, 9.04); mostra(FRENTE_ITENS); rato(lf, [W(35.6, 12.45), W(37.4, 12.6)]);
     const q = na(0, 'custa'); gola(lf, len, f, c, [6, q, q + 34, q + 68, q + 102]);
-    camera(c, meio(PORTA_P, W(33.6, 12.0), .5), lerp(gancho[0] * 1.03, gancho[1], sm((lf - 6) / 36)), .5, .5); },
+    camera(c, meio(PORTA_P, W(33.6, 12.0), .5), lerp(gancho[0] * 1.03, gancho[1], sm((lf - 6) / 36)), .5, .36); },
   // T1: chega à caixa; pega a chave em "trabalho" e mostra
   (lf, f, len, c) => { hora(9.04, 9.09); const q = na(1, 'trabalho'), t1 = Math.max(44, Math.min(na(1, 'básico') + 8, q - 30)), a = CX.clone().add(new THREE.Vector3(.85, 0, .47)), p = andar(lf, a, CX, t1); mostra(CAIXA, lf < q + 8 ? ['chave'] : []); rato(lf, [W(25.3, 16.4), W(25.7, 16.2)]);
     const ry = lf < t1 ? rumo(a, CX) : lerp(rumo(a, CX), Math.PI / 3, sm((lf - t1) / 14));
     seq(lf, f, p, ry, [[0, 's_walk', { loop: true, vel: .8 }], [t1, 's_idle', { loop: true, mis: 34 }], [t1 + 46, 's_emoteshrug', { vel: .9, mis: 20 }], [t1 + 96, 's_idle', { loop: true, mis: 22 }], [q - 10, 's_lootmid', { vel: 1.1, mis: 22 }], [q + 24, 's_idle', { loop: true, mis: 30 }], [q + 62, 's_emoteshrug', { vel: 1, mis: 18 }]]);
     maos({}, [{ q: q + 22, mao: 'R', pega: 'wrench' }].map(o => ({ ...o, q: q + 30 })));
     som('footsteps_concrete_01', { q: 4, causa: 'S', motivo: 'o passo no cascalho', db: -18 });
-    camera(c, meio(CX, W(26.4, 17.3), .5), zoom(lf, len, FE * 1.55, FE * 1.42), .46, .35); },
+    camera(c, meio(CX, W(26.4, 17.3), .5), zoom(lf, len, FE * 1.75, FE * 1.4), .46, .35); },
   // T2: larga a chave em "Qualidade" e gesticula de frente
   (lf, f, len, c) => { hora(9.09, 9.14); mostra(CAIXA);
     const q = na(2, 'Qualidade') + 4;
     seq(lf, f, CX, Math.PI / 3, [PARADO, [Math.max(2, q - 10), 's_lootmid', { vel: 1.2, mis: 18 }], [q + 22, 's_idle', { loop: true, mis: 18 }], [Math.min(len - 62, Math.max(q + 30, na(2, 'devolve') - 24)), 's_emoteshrug', { vel: .9, mis: 30 }]]);
     maos({ R: 'wrench' }, [{ q: q - 16, mao: 'R', larga: 'wrench', onde: { x: W(26.3, 17.55).x, z: W(26.3, 17.55).z, y: 0 }, chao: 'wrench', fica: false }]);
-    camera(c, meio(CX, W(26.4, 17.3), .4), zoom(lf, len, FE * 1.05, FE * 1.0), .46, .35); },
+    camera(c, meio(CX, W(26.4, 17.3), .4), zoom(lf, len, FE * .84, FE * .8), .46, .35); },
   // T3: bancada: pega o pano e costura a jaqueta
   (lf, f, len, c) => { hora(9.14, 9.19); const q = na(3, 'Alfaiate') + 6, qc = Math.max(q + 34, na(3, 'Costura')); mostra(BANCA, lf < q ? ['trapo'] : []);
     seq(lf, f, BAN, R_BAN, [PARADO, [Math.max(2, q - 16), 's_lootmid', { vel: 1, mis: 12 }], [qc, 'SewingCloth', { loop: true, vel: .9, mis: 18 }]]);
@@ -157,7 +159,7 @@ const TOMADAS = [
     maos({ R: 'w_blowtorch', L: 'metalsheet' }, [{ q, mao: 'L', larga: 'metalsheet' }]);
     som('barricade_metal_place_01', { q, causa: ITENS.barr_lado, motivo: 'a chapa encosta na porta', db: -12 });
     som(SOMBOR, { q: q + 8, causa: 'S', motivo: 'o maçarico na chapa', db: -16 });
-    camera(c, meio(LAT, W(35.6, 12.0), .5), zoom(lf, len, FE * 1.75, FE * 1.6), .46, .35); },
+    camera(c, meio(LAT, W(35.6, 12.0), .5), zoom(lf, len, FE * 2.0, FE * 1.45), .46, .35); },
   // T5: entra andando no corredor, costurando
   (lf, f, len, c) => { hora(9.24, 9.29); const t1 = Math.max(36, na(5, 'caminho')), a = W(29.8, 17.4), p = andar(lf, a, COR, t1); mostra(CORR, ['maca5']); rato(lf, [W(30.4, 15.6), W(32.6, 15.3)]);
     const qc = Math.max(t1 + 10, na(5, 'Costureiro') - 6);
@@ -187,25 +189,25 @@ const TOMADAS = [
     som(SOMBOR, { q: 4, causa: 'S', motivo: 'o maçarico na chapa', db: -18 });
     som('wrench_start_01', { q: qm + 16, causa: 'S', motivo: 'a chave na roda', db: -14 });
     som('jogo:WrenchHit', { q: qz, causa: 'S', motivo: 'a chave no zumbi', db: -8 });
-    camera(c, meio(RODA, W(16.0, 11.0), .5), zoom(lf, len, FE * 2.3, FE * 1.95), .46, .55); },
+    camera(c, meio(RODA, W(16.0, 11.0), .5), zoom(lf, len, FE * 2.5, FE * 2.1), .36, .55); },
   // T9: mesmo táxi, mexe no capô
   (lf, f, len, c) => { hora(9.44, 9.49); mostra(['chaveroda', 'roda']);
     seq(lf, f, CAPO, R_CAPO, [[-20, 'VehicleWorkOnMid', { loop: true, vel: .8 }]]);
     maos({ R: 'wrench' });
     som('wrench_start_01', { q: 10, causa: 'S', motivo: 'a chave no motor', db: -14 });
-    camera(c, meio(CAPO, W(16.0, 9.4), .25), zoom(lf, len, FE * 2.1, FE * 2.0), .46, .3); },
+    camera(c, meio(CAPO, W(16.0, 9.4), .25), zoom(lf, len, FE * 2.1, FE * 2.0), .34, .1); },
   // T10: volta à porta, pega maçarico e chapa
   (lf, f, len, c) => { hora(9.49, 9.54); const q1 = na(10, 'uso'), q2 = na(10, 'quatro'); mostra(FRENTE_ITENS, lf < len - 24 ? ['maca10', 'chapa10'] : []); rato(lf, [W(35.6, 12.45), W(37.4, 12.6)]);
     bate(FRENTE_P, lf, []);
     seq(lf, f, PORTA_P, R_PORTA, [PARADO, [Math.max(2, q1 - 8), 's_lootmid', { vel: 1, mis: 14 }], [Math.max(q1 + 30, q2 - 14), 's_lootmid', { vel: 1, mis: 14 }], [len - 40, 's_blowtorch', { loop: true, vel: .8, mis: 16 }]]);
     maos({}, [{ q: len - 24, mao: 'R', pega: 'w_blowtorch' }, { q: len - 24, mao: 'L', pega: 'metalsheet' }]);
-    camera(c, meio(PORTA_P, W(33.6, 12.0), .5), zoom(lf, len, FE * 2.0, FE * 3.2), .5, .5); },
+    camera(c, meio(PORTA_P, W(33.6, 12.0), .5), zoom(lf, len, FE * 2.0, FE * 2.45), .5, .5); },
   // T11: pergunta; fecha no enquadramento do 1º quadro
   (lf, f, len, c) => { hora(9.54, 9.6); mostra(FRENTE_ITENS); rato(lf, [W(35.6, 12.45), W(37.4, 12.6)]);
     gola(lf, len, f, c, [8, na(11, 'quatro'), na(11, 'porta')]);
-    camera(c, meio(PORTA_P, W(33.6, 12.0), .5), gancho[0] * 1.03, .5, .5); },
+    camera(c, meio(PORTA_P, W(33.6, 12.0), .5), gancho[0] * 1.03, .5, .36); },
 ];
 const CIMA = [11, 24, 22, 8, 6, 15, 8, 30, 8, 32, 30, 10];
-rodar(TOMADAS.map((fn, i) => (lf, f, len, c) => { cabeca([{ de: -99, ate: 9999, cima: CIMA[i] }], lf); fn(lf, f, len, c); }), {
-  antes: f => { if (ITENS.sucata) { ITENS.sucata.position.x = W(32.4, 13.0).x; ITENS.sucata.position.z = W(32.4, 13.0).z; } MAPA.atualizar?.(f); mostra(); ZG.g.visible = false; RATO.visible = false; FRENTE_P.P.set('Open', 0); LADO_P.P.set('Open', 0); } });
+rodar(TOMADAS.map((fn, i) => (lf, f, len, c) => { cabeca(i === 10 ? [{ de: -99, ate: len - 50, cima: CIMA[i] }, { de: len - 40, ate: 9999, cima: 10 }] : [{ de: -99, ate: 9999, cima: CIMA[i] }], lf); fn(lf, f, len, c); }), {
+  antes: f => { Object.entries(S.pz.meshes || {}).forEach(([nome, m]) => { if (/body|hair|beard/.test(nome)) return; const a = m && m.material; if (a && a.color) a.userData.corBase ??= a.color.clone().multiplyScalar(1.9); }); if (ITENS.sucata) { ITENS.sucata.position.x = W(32.4, 13.0).x; ITENS.sucata.position.z = W(32.4, 13.0).z; } MAPA.atualizar?.(f); mostra(); ZG.g.visible = false; RATO.visible = false; FRENTE_P.P.set('Open', 0); LADO_P.P.set('Open', 0); } });
 window.__E75 = { THREE, S, scene, PZ, MAPA, W, ITENS, topo, FRENTE_P, LADO_P };

@@ -11,7 +11,7 @@
     9.0,
     9.04
    ],
-   "luz": "9 h 00; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "luz": "; maçarico no chão apagado",
    "acoes": [
     {
      "acao": "animacao.s_blowtorch",
@@ -163,7 +163,7 @@
     9.04,
     9.09
    ],
-   "luz": "9 h 02; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "luz": "; maçarico no chão apagado",
    "acoes": [
     {
      "acao": "animacao.s_walk",
@@ -331,7 +331,7 @@
     9.09,
     9.14
    ],
-   "luz": "9 h 05; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "luz": "; maçarico no chão apagado",
    "acoes": [
     {
      "acao": "animacao.s_lootmid",
@@ -490,7 +490,7 @@
     9.14,
     9.19
    ],
-   "luz": "9 h 08; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "luz": "; maçarico no chão apagado",
    "acoes": [
     {
      "acao": "animacao.s_lootmid",
@@ -661,7 +661,7 @@
     9.19,
     9.24
    ],
-   "luz": "9 h 11; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "luz": "; maçarico no chão apagado",
    "acoes": [
     {
      "acao": "Lua:ISBarricadeAction",
@@ -812,7 +812,7 @@
     9.24,
     9.29
    ],
-   "luz": "9 h 14; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "luz": "; maçarico no chão apagado",
    "acoes": [
     {
      "acao": "animacao.s_walk",
@@ -971,7 +971,7 @@
     9.29,
     9.34
    ],
-   "luz": "9 h 17; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "luz": "; maçarico no chão apagado",
    "acoes": [
     {
      "acao": "animacao.s_lootmid",
@@ -1152,7 +1152,7 @@
     9.34,
     9.39
    ],
-   "luz": "9 h 20; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "luz": "; maçarico no chão apagado",
    "acoes": [
     {
      "acao": "animacao.s_walk",
@@ -1283,7 +1283,7 @@
     9.39,
     9.44
    ],
-   "luz": "9 h 23; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "luz": "; maçarico no chão apagado",
    "acoes": [
     {
      "acao": "animacao.s_blowtorch",
@@ -1477,7 +1477,7 @@
     9.44,
     9.49
    ],
-   "luz": "9 h 26; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "luz": "; maçarico no chão apagado",
    "acoes": [
     {
      "acao": "VehicleWorkOnMid",
@@ -1612,7 +1612,7 @@
     9.49,
     9.54
    ],
-   "luz": "9 h 29; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "luz": "; maçarico no chão apagado",
    "acoes": [
     {
      "acao": "animacao.s_forage",
@@ -1769,7 +1769,7 @@
     9.54,
     9.6
    ],
-   "luz": "9 h 32; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "luz": "; maçarico no chão apagado",
    "acoes": [
     {
      "acao": "animacao.s_blowtorch",

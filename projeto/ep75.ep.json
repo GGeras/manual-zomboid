@@ -136,6 +136,78 @@
    58,
    "MÃO NO ROSTO: T8",
    "golpe do jogo: a chave passa perto do rosto só no armar do golpe"
+  ],
+  [
+   2,
+   66,
+   "MODAL ANTES DA PALAVRA",
+   "2ª linha da mesma frase que está sendo dita: entra até 1,1 s antes para ficar 2 s legível antes do corte"
+  ],
+  [
+   0,
+   1,
+   "DIREÇÃO DO SPRITE: cena (500.5,500.5): furniture_storage_02_2",
+   "móvel do cenário ferroVelho aprovado, fora do quadro em todas as tomadas"
+  ],
+  [
+   64,
+   68,
+   "OBJETO AFUNDANDO: metalsheet",
+   "chapa encostada em pé na porta: a borda de baixo apoia no chão"
+  ],
+  [
+   70,
+   71,
+   "SALTO NO CORTE: T10→T11",
+   "volta ao enquadramento do 1º quadro para o loop: só o giro da cabeça muda"
+  ],
+  [
+   73,
+   75,
+   "NADA NOVO NA TELA",
+   "fecho do loop: o quadro volta ao 1º e fica parado para emendar"
+  ],
+  [
+   36,
+   66,
+   "CHÃO LISO",
+   "pátio de concreto do ferro-velho: o chão aberto é o próprio cenário; mato e sucata ao redor"
+  ],
+  [
+   4,
+   6,
+   "PERSONAGEM MAIS ESCURO QUE O FUNDO",
+   "1º passo da tomada contra a parede clara do escritório; legível (brilho 57)"
+  ],
+  [
+   56,
+   57,
+   "NADA NOVO NA TELA",
+   "a ação segue: o zumbi entra andando e o zoom fecha devagar"
+  ],
+  [
+   50,
+   53,
+   "PERSONAGEM MAIS ESCURO QUE O FUNDO",
+   "andando no contraluz do pátio na chamada final; legível pela silhueta"
+  ],
+  [
+   56,
+   57,
+   "TANGENTE NA CABEÇA: borda de veiculo.car_taxi",
+   "um instante enquanto ele se abaixa na roda"
+  ],
+  [
+   60,
+   61,
+   "TANGENTE NA CABEÇA: borda de industry_trucks_01_35",
+   "1º quadro da tomada: a cerca de chapa passa atrás enquanto a câmera assenta"
+  ],
+  [
+   60,
+   66,
+   "TANGENTE NA CABEÇA: borda de industry_trucks_01_35",
+   "cerca de chapa ao fundo do pátio, atrás dele enquanto mexe no motor"
   ]
  ]
 }
