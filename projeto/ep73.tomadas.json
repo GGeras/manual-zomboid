@@ -5,7 +5,7 @@
   {
    "T": 0,
    "titulo": "gancho · o golpe que não derruba",
-   "fala": "Esse ícone aceso corta seu golpe pela metade. E você continua batendo.",
+   "fala": "Esse ícone rouba metade do seu golpe.",
    "lugar": "cenario.acampamentoMata:fogueira",
    "hora": [
     22.3,
@@ -20,7 +20,7 @@
     },
     {
      "acao": "animacao.s_attackbat02_hit",
-     "palavra": "continua",
+     "palavra": "golpe",
      "alvo": "zumbi.05"
     }
    ],
@@ -43,20 +43,16 @@
    "objetos": [
     {
      "id": "modelo.campfirematerials",
-     "onde": "19.6,20.6",
      "estado": "acesa"
     },
     {
-     "id": "objeto.kettle_copper",
-     "onde": "18.9,20.2"
+     "id": "objeto.kettle_copper"
     },
     {
-     "id": "objeto.mug_metal",
-     "onde": "18.4,21.7"
+     "id": "objeto.mug_metal"
     },
     {
-     "id": "movel.crafted_02_58",
-     "onde": "18,19"
+     "id": "movel.crafted_02_58"
     }
    ],
    "modais": [
@@ -128,7 +124,7 @@
     "tipo": "causa",
     "partes": [
      {
-      "palavra": "golpe",
+      "palavra": "rouba",
       "onde": "animacao",
       "ve": "o taco acerta e o zumbi segue de pé"
      },
@@ -142,7 +138,7 @@
    "termos": [],
    "gancho_visual": {
     "muda": "o taco acerta, o zumbi não cai e avança na cara dele; o ícone pulsa",
-    "palavra": "corta"
+    "palavra": "rouba"
    },
    "_bloco": [
     "acoes",
@@ -215,20 +211,16 @@
    "objetos": [
     {
      "id": "modelo.campfirematerials",
-     "onde": "19.6,20.6",
      "estado": "acesa"
     },
     {
-     "id": "objeto.kettle_copper",
-     "onde": "18.9,20.2"
+     "id": "objeto.kettle_copper"
     },
     {
-     "id": "movel.crafted_02_58",
-     "onde": "18,19"
+     "id": "movel.crafted_02_58"
     },
     {
-     "id": "modelo.bucket",
-     "onde": "18.6,18.3"
+     "id": "modelo.bucket"
     }
    ],
    "modais": [
@@ -354,14 +346,14 @@
    "luz": "22 h 23; noite fechada de outono, cinza-escura; fogueira acesa é a luz principal",
    "acoes": [
     {
-     "acao": "animacao.s_walkbat",
+     "acao": "animacao.s_walk",
      "palavra": "fome",
      "alvo": "-"
     }
    ],
    "sem_acao": "",
    "maos_inicio": {
-    "R": "Base.BaseballBat",
+    "R": null,
     "L": null
    },
    "quem": [
@@ -377,17 +369,14 @@
    },
    "objetos": [
     {
-     "id": "modelo.bucket",
-     "onde": "18.6,18.3"
+     "id": "modelo.bucket"
     },
     {
      "id": "modelo.campfirematerials",
-     "onde": "19.6,20.6",
      "estado": "acesa"
     },
     {
-     "id": "objeto.kettle_copper",
-     "onde": "18.9,20.2"
+     "id": "objeto.kettle_copper"
     }
    ],
    "modais": [
@@ -411,7 +400,7 @@
      "causa": "fogueira acesa no quadro"
     }
    ],
-   "entra_de": "T1.fim",
+   "entra_de": "corte, depois de guardar o taco",
    "fato": {
     "ids": [
      "moodle-fome-limiar"
@@ -419,8 +408,8 @@
    },
    "derivados": [],
    "transicao": {
-    "tipo": "mistura",
-    "motivo": "ação contínua"
+    "tipo": "corte",
+    "motivo": "a luta acabou; guardou o taco"
    },
    "passagem": null,
    "fontes": [
@@ -501,16 +490,6 @@
    "luz": "22 h 25; noite fechada de outono, cinza-escura; lampião aceso na mesa, a menos de 3 m",
    "acoes": [
     {
-     "acao": "Loot:low",
-     "palavra": "primeiro",
-     "alvo": "mesa@16,14",
-     "larga": {
-      "item": "Base.BaseballBat",
-      "mao": "R",
-      "onde": "encostado na mesa"
-     }
-    },
-    {
      "acao": "Loot",
      "palavra": "Fome Leve",
      "alvo": "mesa@16,14",
@@ -542,10 +521,6 @@
      "acao": "Loot:low",
      "palavra": "logo",
      "alvo": "mesa@16,14",
-     "pega": {
-      "item": "Base.BaseballBat",
-      "mao": "R"
-     },
      "larga": {
       "item": "Base.WaterBottle",
       "mao": "R",
@@ -555,7 +530,7 @@
    ],
    "sem_acao": "",
    "maos_inicio": {
-    "R": "Base.BaseballBat",
+    "R": null,
     "L": null
    },
    "quem": [
@@ -570,29 +545,23 @@
    },
    "objetos": [
     {
-     "id": "movel.carpentry_01_61",
-     "onde": "16,14"
+     "id": "movel.carpentry_01_61"
     },
     {
      "id": "objeto.lantern_hurricane",
-     "onde": "mesa 16.4,14.4",
      "estado": "aceso"
     },
     {
-     "id": "objeto.canopen",
-     "onde": "mesa 16.1,14.7"
+     "id": "objeto.canopen"
     },
     {
-     "id": "objeto.waterbottle",
-     "onde": "mesa 15.8,14.3"
+     "id": "objeto.waterbottle"
     },
     {
-     "id": "objeto.w_book",
-     "onde": "mesa 16.6,14.7"
+     "id": "objeto.w_book"
     },
     {
-     "id": "movel.carpentry_01_40",
-     "onde": "16,15"
+     "id": "movel.carpentry_01_40"
     }
    ],
    "modais": [
@@ -617,7 +586,7 @@
      "causa": "zumbi longe na mata"
     }
    ],
-   "entra_de": "corte",
+   "entra_de": "corte, chega de outro ponto",
    "fato": {
     "ids": [
      "moodle-nivel1-gratis"
@@ -626,7 +595,7 @@
    "derivados": [],
    "transicao": {
     "tipo": "corte",
-    "motivo": "chegou ao abrigo"
+    "motivo": "chegou ao abrigo (volta ao ponto, outro lugar)"
    },
    "passagem": null,
    "fontes": [
@@ -719,16 +688,6 @@
    "acoes": [
     {
      "acao": "Loot:low",
-     "palavra": "segundo",
-     "alvo": "tronco@21,22",
-     "larga": {
-      "item": "Base.BaseballBat",
-      "mao": "R",
-      "onde": "encostado no tronco 21,22"
-     }
-    },
-    {
-     "acao": "Loot:low",
      "palavra": "carrega",
      "alvo": "tronco@21,22",
      "pega": {
@@ -745,20 +704,11 @@
       "mao": "R",
       "onde": "no chão 21.4,22.2"
      }
-    },
-    {
-     "acao": "Loot:low",
-     "palavra": "peso",
-     "alvo": "tronco@21,22",
-     "pega": {
-      "item": "Base.BaseballBat",
-      "mao": "R"
-     }
     }
    ],
    "sem_acao": "",
    "maos_inicio": {
-    "R": "Base.BaseballBat",
+    "R": null,
     "L": null
    },
    "quem": [
@@ -773,29 +723,23 @@
    },
    "objetos": [
     {
-     "id": "movel.crafted_02_58",
-     "onde": "21,22"
+     "id": "movel.crafted_02_58"
     },
     {
-     "id": "objeto.baseballbat",
-     "onde": "encostado no tronco 21,22"
+     "id": "objeto.baseballbat"
     },
     {
-     "id": "objeto.twigsbundle",
-     "onde": "21.4,22.2"
+     "id": "objeto.twigsbundle"
     },
     {
      "id": "modelo.campfirematerials",
-     "onde": "19.6,20.6",
      "estado": "acesa"
     },
     {
-     "id": "objeto.cookingpot",
-     "onde": "20.4,21.1"
+     "id": "objeto.cookingpot"
     },
     {
-     "id": "objeto.matchbox",
-     "onde": "20.9,22.6"
+     "id": "objeto.matchbox"
     }
    ],
    "modais": [
@@ -816,7 +760,7 @@
      "causa": "dois zumbis saem da mata"
     }
    ],
-   "entra_de": "corte",
+   "entra_de": "corte, chega de outro ponto",
    "fato": {
     "ids": [
      "carga-moodle"
@@ -825,7 +769,7 @@
    "derivados": [],
    "transicao": {
     "tipo": "corte",
-    "motivo": "volta do abrigo para o fogo"
+    "motivo": "volta do abrigo para o fogo (volta ao ponto, outro lugar)"
    },
    "passagem": null,
    "fontes": [
@@ -946,24 +890,19 @@
    "objetos": [
     {
      "id": "modelo.campfirematerials",
-     "onde": "19.6,20.6",
      "estado": "acesa"
     },
     {
-     "id": "objeto.kettle_copper",
-     "onde": "18.9,20.2"
+     "id": "objeto.kettle_copper"
     },
     {
-     "id": "movel.crafted_02_58",
-     "onde": "18,19"
+     "id": "movel.crafted_02_58"
     },
     {
-     "id": "objeto.mug_metal",
-     "onde": "18.4,21.7"
+     "id": "objeto.mug_metal"
     },
     {
-     "id": "modelo.bucket",
-     "onde": "18.6,18.3"
+     "id": "modelo.bucket"
     }
    ],
    "modais": [
@@ -992,7 +931,7 @@
      "causa": "fogueira acesa no quadro"
     }
    ],
-   "entra_de": "corte",
+   "entra_de": "corte, chega de outro ponto",
    "fato": {
     "ids": [
      "combate-cansaco-dano",
@@ -1002,7 +941,7 @@
    "derivados": [],
    "transicao": {
     "tipo": "corte",
-    "motivo": "os dois que vinham chegaram ao fogo"
+    "motivo": "os dois que vinham chegaram ao fogo (volta ao ponto, outro lugar)"
    },
    "passagem": null,
    "fontes": [
@@ -1129,24 +1068,19 @@
    "objetos": [
     {
      "id": "modelo.campfirematerials",
-     "onde": "19.6,20.6",
      "estado": "acesa"
     },
     {
-     "id": "movel.crafted_02_58",
-     "onde": "18,19"
+     "id": "movel.crafted_02_58"
     },
     {
-     "id": "modelo.bucket",
-     "onde": "18.6,18.3"
+     "id": "modelo.bucket"
     },
     {
-     "id": "objeto.mug_metal",
-     "onde": "18.4,21.7"
+     "id": "objeto.mug_metal"
     },
     {
-     "id": "objeto.kettle_copper",
-     "onde": "18.9,20.2"
+     "id": "objeto.kettle_copper"
     }
    ],
    "modais": [
@@ -1191,7 +1125,7 @@
      "causa": "golpe no chão"
     }
    ],
-   "entra_de": "T5.fim",
+   "entra_de": "corte, a luta vem de outro momento",
    "fato": {
     "ids": [
      "combate-cansaco-dano"
@@ -1204,8 +1138,8 @@
     }
    ],
    "transicao": {
-    "tipo": "mistura",
-    "motivo": "ação contínua"
+    "tipo": "corte",
+    "motivo": "novo ataque, outro momento"
    },
    "passagem": null,
    "fontes": [
@@ -1293,11 +1227,13 @@
    ],
    "sem_acao": "",
    "maos_inicio": {
-    "R": "Base.BaseballBat",
+    "R": null,
     "L": null
    },
    "quem": [
-    "S"
+    "S",
+    "zumbi.traje_ranger_f",
+    "zumbi.05"
    ],
    "bicho_acao": null,
    "costas": false,
@@ -1309,20 +1245,16 @@
    "objetos": [
     {
      "id": "modelo.campfirematerials",
-     "onde": "19.6,20.6",
      "estado": "acesa"
     },
     {
-     "id": "objeto.kettle_copper",
-     "onde": "18.9,20.2"
+     "id": "objeto.kettle_copper"
     },
     {
-     "id": "movel.crafted_02_58",
-     "onde": "18,19"
+     "id": "movel.crafted_02_58"
     },
     {
-     "id": "objeto.mug_metal",
-     "onde": "18.4,21.7"
+     "id": "objeto.mug_metal"
     }
    ],
    "modais": [
@@ -1343,14 +1275,14 @@
      "causa": "fogueira acesa no quadro"
     }
    ],
-   "entra_de": "T6.fim",
+   "entra_de": "corte, depois de guardar o taco",
    "fato": {
     "ids": []
    },
    "derivados": [],
    "transicao": {
-    "tipo": "mistura",
-    "motivo": "ação contínua"
+    "tipo": "corte",
+    "motivo": "a luta acabou; guardou o taco"
    },
    "passagem": null,
    "fontes": [
@@ -1426,7 +1358,7 @@
    "luz": "22 h 38; noite fechada de outono, cinza-escura; lampião aceso na mesa, a menos de 3 m",
    "acoes": [
     {
-     "acao": "animacao.s_walkbat",
+     "acao": "animacao.s_walk",
      "palavra": "resolver",
      "alvo": "cama@13,16"
     },
@@ -1443,7 +1375,7 @@
    ],
    "sem_acao": "",
    "maos_inicio": {
-    "R": "Base.BaseballBat",
+    "R": null,
     "L": null
    },
    "quem": [
@@ -1459,21 +1391,17 @@
    },
    "objetos": [
     {
-     "id": "movel.furniture_bedding_01_57",
-     "onde": "13,16"
+     "id": "movel.furniture_bedding_01_57"
     },
     {
-     "id": "movel.carpentry_01_61",
-     "onde": "16,14"
+     "id": "movel.carpentry_01_61"
     },
     {
      "id": "objeto.lantern_hurricane",
-     "onde": "mesa 16.4,14.4",
      "estado": "aceso"
     },
     {
-     "id": "objeto.w_book",
-     "onde": "mesa 16.6,14.7"
+     "id": "objeto.w_book"
     }
    ],
    "modais": [
@@ -1485,7 +1413,7 @@
    ],
    "sem_modal": "",
    "sons": [],
-   "entra_de": "corte",
+   "entra_de": "corte, chega de outro ponto",
    "fato": {
     "ids": [
      "sono-descanso"
@@ -1576,19 +1504,9 @@
    "luz": "22 h 40; noite fechada de outono, cinza-escura; fogueira acesa é a luz principal",
    "acoes": [
     {
-     "acao": "animacao.s_walkbat",
+     "acao": "animacao.s_walk",
      "palavra": "fôlego",
      "alvo": "tronco@21,22"
-    },
-    {
-     "acao": "Loot:low",
-     "palavra": "pare",
-     "alvo": "tronco@21,22",
-     "larga": {
-      "item": "Base.BaseballBat",
-      "mao": "R",
-      "onde": "encostado no tronco 21,22"
-     }
     },
     {
      "acao": "animacao.s_breath",
@@ -1608,7 +1526,7 @@
    ],
    "sem_acao": "",
    "maos_inicio": {
-    "R": "Base.BaseballBat",
+    "R": null,
     "L": null
    },
    "quem": [
@@ -1624,25 +1542,20 @@
    },
    "objetos": [
     {
-     "id": "movel.crafted_02_58",
-     "onde": "21,22"
+     "id": "movel.crafted_02_58"
     },
     {
-     "id": "objeto.baseballbat",
-     "onde": "encostado no tronco 21,22"
+     "id": "objeto.baseballbat"
     },
     {
-     "id": "objeto.twigsbundle",
-     "onde": "21.4,22.2"
+     "id": "objeto.twigsbundle"
     },
     {
      "id": "modelo.campfirematerials",
-     "onde": "19.6,20.6",
      "estado": "acesa"
     },
     {
-     "id": "objeto.cookingpot",
-     "onde": "20.4,21.1"
+     "id": "objeto.cookingpot"
     }
    ],
    "modais": [
@@ -1669,7 +1582,7 @@
      "causa": "fogueira acesa no quadro"
     }
    ],
-   "entra_de": "corte",
+   "entra_de": "corte, chega de outro ponto",
    "fato": {
     "ids": [
      "folego-sentado"
@@ -1795,25 +1708,20 @@
    },
    "objetos": [
     {
-     "id": "movel.crafted_02_58",
-     "onde": "21,22"
+     "id": "movel.crafted_02_58"
     },
     {
-     "id": "objeto.baseballbat",
-     "onde": "encostado no tronco 21,22"
+     "id": "objeto.baseballbat"
     },
     {
      "id": "modelo.campfirematerials",
-     "onde": "19.6,20.6",
      "estado": "acesa"
     },
     {
-     "id": "objeto.cookingpot",
-     "onde": "20.4,21.1"
+     "id": "objeto.cookingpot"
     },
     {
-     "id": "objeto.twigsbundle",
-     "onde": "21.4,22.2"
+     "id": "objeto.twigsbundle"
     }
    ],
    "modais": [
@@ -1948,20 +1856,16 @@
    "objetos": [
     {
      "id": "modelo.campfirematerials",
-     "onde": "19.6,20.6",
      "estado": "acesa"
     },
     {
-     "id": "objeto.kettle_copper",
-     "onde": "18.9,20.2"
+     "id": "objeto.kettle_copper"
     },
     {
-     "id": "objeto.mug_metal",
-     "onde": "18.4,21.7"
+     "id": "objeto.mug_metal"
     },
     {
-     "id": "movel.crafted_02_58",
-     "onde": "18,19"
+     "id": "movel.crafted_02_58"
     }
    ],
    "modais": [],
@@ -1980,14 +1884,14 @@
      "causa": "fogueira acesa no quadro"
     }
    ],
-   "entra_de": "T10.fim",
+   "entra_de": "corte, a luta vem de outro momento",
    "fato": {
     "ids": []
    },
    "derivados": [],
    "transicao": {
-    "tipo": "mistura",
-    "motivo": "ação contínua"
+    "tipo": "corte",
+    "motivo": "novo ataque, outro momento"
    },
    "passagem": null,
    "fontes": [

@@ -549,7 +549,7 @@ const soloTex = canvasTex(128, (g, s) => { g.clearRect(0, 0, s, s); const gr = g
 soloTex.wrapS = soloTex.wrapT = THREE.ClampToEdgeWrapping;
 const flashChao = new THREE.Mesh(new THREE.CircleGeometry(1, 32), new THREE.MeshBasicMaterial({ map: soloTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); flashChao.rotation.x = -Math.PI / 2; flashChao.visible = false; scene.add(flashChao);
 const flashMiolo = new THREE.Sprite(new THREE.SpriteMaterial({ map: soloTex, color: '#fffbe8', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); flashMiolo.visible = false; scene.add(flashMiolo);
-const flashAt = (x, y, z, color, intensity, dist = 10) => { flashL.position.set(x, y, z); flashL.color.set(color); flashL.intensity = intensity; flashL.distance = dist;
+const flashAt = (x, y, z, color, intensity, dist = 10, uid) => { flashG.userData.uid = flashMiolo.userData.uid = uid; flashL.position.set(x, y, z); flashL.color.set(color); flashL.intensity = intensity; flashL.distance = dist;
   const k = clamp((intensity - 2.5) / 4); flashG.visible = flashChao.visible = flashMiolo.visible = k > 0; if (!(k > 0)) return;
   const q = R(NOW * 7.31 + x * 3.7), q2 = R(NOW * 5.17 + z * 2.3);   // cada quadro um fogo diferente
   flashG.position.set(x, y, z); flashG.material.color.set(color); flashG.material.opacity = k * (.75 + q * .25); flashG.material.rotation = q * 6.283; flashG.scale.setScalar((.28 + k * .32) * (.75 + q2 * .5));
