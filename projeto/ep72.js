@@ -1,7 +1,7 @@
 // EP 72 — Bolsa dentro da mochila — cenas 3D. Roteiro: roteiros/ep72-bolsa-na-mochila.md; decupagem: ep72.tomadas.json (14 tomadas).
 // Lugar: casaDentro() (nicho "Interior da casa"), manhã de verão. Mesa de jantar da cozinha (7..8; 4) com a Mochila Militar e a Bolsa de Viagem.
 import { THREE, PZ, S, scene, U, lamps } from './engine.js';
-import { casaDentro, solto, camOn, clima, sombras, umaLuz } from './cenarios.js';
+import { casaDentro, solto, camOn, clima, sombras, semSombraSol, umaLuz } from './cenarios.js';
 import { rodar, palavra, prepara, seq as seqKit, maos, hora, luz, som, cenario, sm, mundoDoJogo, tamanho, TAM_K, PLANO } from './tomada.js';
 import { firme, cabeca } from './firme.js';
 const { lerp, clamp } = U;
@@ -14,13 +14,13 @@ const LOTES = { Food: ['canclosedcorn'], Roupa: ['roupa_bag_duffelbag_rhand'], C
 for (const [l, n] of Object.entries(LOTES)) { try { const o = (await import(`./assets/pz/itens/${l}.js`)).default, so = (t, ks) => Object.fromEntries(ks.filter(k => k in t).map(k => [k, t[k]])); await PZ.addModelos({ mesh: so(o.mesh, n), tex: so(o.tex, n) }); } catch (e) { console.warn('EP72 lote', l, e.message); } }
 
 // ---------- lugar ----------
-const CASA = casaDentro(-60, 80, { quarto: false, jantar: false, enfeites: false, utensilios: false, quadros: false, estante3d: true, estanteCheia: false }), KC = CASA.C, K = KC.at;
+const CASA = casaDentro(-60, 80, { quarto: false, jantar: false, enfeites: false, utensilios: false, quadros: false, estante3d: true, tv: false, poltronas: false, estanteCheia: false }), KC = CASA.C, K = KC.at;
 // cadeiras da mesa (atrás e na ponta de lá: não tapam o personagem) e caixotes: a cozinha não fica de chão liso (R23)
-[[7.3, 3.05, 'furniture_seating_indoor_01_57'], [8.3, 3.05, 'furniture_seating_indoor_01_57'], [8.8, 5.2, 'furniture_seating_indoor_01_59'], [9.0, 4.0, 'furniture_seating_indoor_01_58'], [5.0, 6.3, 'furniture_seating_indoor_01_59'], [5.0, 2.4, 'furniture_seating_indoor_01_57']].forEach(([x, z, n]) => KC.obj(n, x, z, { m3d: true, w: 1, d: 1 }));
+[[9.0, 4.0, 'furniture_seating_indoor_01_58'], [8.8, 5.2, 'furniture_seating_indoor_01_59'], [5.0, 6.3, 'furniture_seating_indoor_01_59']].forEach(([x, z, n]) => KC.obj(n, x, z, { m3d: true, w: 1, d: 1 }));
 // a mesa do jogo em 3D (2 tampos de 1 ladrilho), sem as cadeiras: nada tapa as bolsas
 const MESAS = [7.27, 7.81, 8.35].map(i => KC.obj('furniture_tables_high_01_12', i, 4, { m3d: true, w: 1, d: 1 }));
 const P = (x, z) => { const v = K(x, z); return new THREE.Vector3(v.x, 0, v.z); };
-KC.obj('furniture_tables_high_01_12', .7, 3.6, { m3d: true, w: 1, d: 1 });   // aparador do corredor (o trecho janela→porta não fica vazio)
+KC.obj('furniture_tables_high_01_12', .7, 2.9, { m3d: true, w: 1, d: 1 });   // aparador do corredor (o trecho janela→porta não fica vazio)
 KC.show(); KC.G.updateMatrixWorld(true);
 const Y = new THREE.Box3().setFromObject(MESAS[0], true).max.y;   // tampo medido na malha
 // loot miúdo do chão da casa (rádio, garrafa, livro, latas vazias): aqui só disputa o olho com as duas bolsas
@@ -34,9 +34,10 @@ peca('mochila', bolsa('bag_alice'), 7.2, Y, 3.73, Math.PI * .75);
 peca('duffel', bolsa('bag_duffel'), 7.15, Y, 4.3, Math.PI / 2 + .2);
 [[7.65, 3.78], [7.85, 4.0], [7.7, 4.3], [8.15, 3.9]].forEach(([x, z], i) => peca('lata' + i, tam(malha('canclosedcorn'), .11), x, Y, z, i));
 peca('garrafa', tam(malha('waterbottle', 'waterbottle'), .22), 8.4, Y, 4.2);
-peca('urso', tam(malha('toybear'), .3), 8.5, Y, 3.8, -.8);
+// no chão, baixos (não encostam na cabeça no quadro) e sempre visíveis: o meio da cozinha não fica de chão liso (R23)
+const CHAO72 = [['chao_martelo', 'hammer', 5.0, 2.4, .36], ['chao_caixa', 'tacklebox', 4.2, 2.7, .42]].map(([u, m, x, z, t]) => { peca(u, tam(malha(m), t), x, 0, z, x); return u; });
 const repoe = () => { const d = ITENS.duffel, B = d?.userData.boca; if (B) { d.position.copy(B.p); d.scale.copy(B.s); } };
-const mostra = (...l) => { repoe(); const on = new Set([...l.flat(), 'garrafa', 'urso']); for (const [k, g] of Object.entries(ITENS)) g.visible = on.has(k); };
+const mostra = (...l) => { repoe(); const on = new Set([...l.flat(), 'garrafa', ...CHAO72]); for (const [k, g] of Object.entries(ITENS)) g.visible = on.has(k); };
 const LATAS = ['lata0', 'lata1', 'lata2', 'lata3'];
 const gordura = k => { const g = ITENS.mochila; if (g) g.scale.set(1 + .22 * k, 1 + .12 * k, 1 + .22 * k); };
 
@@ -46,7 +47,7 @@ if (S.pz.meshes.pack) S.pz.meshes.pack.visible = false;
 let NAS = false; const costas = v => { NAS = v; COSTAS.visible = v; if (S.pz.meshes.pack) S.pz.meshes.pack.visible = false; if (S.bat) S.bat.visible = false; if (S.hammer) S.hammer.visible = false; };
 const BOLSA = 'roupa_bag_duffelbag_rhand';
 
-umaLuz(KC.G); sombras(KC.G); sombras(S.g); umaLuz(S.g);
+umaLuz(KC.G); sombras(KC.G); umaLuz(S.g); semSombraSol(S.g);   // interior: o corpo não faz sombra de sol
 mundoDoJogo(KC.G, [], {}); cenario(KC.G); luz({ estacao: 'verão', sol: .7, ganho: 1.3 });
 lamps.forEach(l => { l.intensity = 0; l.visible = false; });
 

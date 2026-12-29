@@ -482,7 +482,7 @@ export function casaDentro(x0, z0, o = {}) {
     if (o.quadros ?? true) { if (!o.janelasN) C.parede('N', 'walls_decoration_01_41', tvI === 4 ? 5.3 : 4, 0, { off: .015 }); if (!o.janelasN) C.parede('N', 'walls_decoration_01_105', 1, 0, { off: .015 });
     C.parede('W', 'walls_decoration_01_52', 0, 4.5, { off: .015 }); }   // EP72: quadros:false (peças de parede fora da caixa do jogo nos portões)
     // canto de leitura: poltrona de couro encostada na parede W (frente E) com abajur de pé aceso ao lado
-    poltrona = C.assento('furniture_seating_indoor_02_45', 0, 2, { encosto: 'W', hs: .486, w: 1, d: 1 });   // 04/12, 2ª: caixa do ladrilho inteiro (a de .9 cortava o braço da poltrona)   // assento na altura do jogo (Bob_SatChair: nádega a 0,486 — regra 4.7)
+    poltrona = C.assento('furniture_seating_indoor_02_45', 0, 2, { encosto: 'W', hs: .486, w: 1, d: 1 }); if (o.poltronas === false) poltrona.visible = false;   // 04/12, 2ª: caixa do ladrilho inteiro (a de .9 cortava o braço da poltrona)   // assento na altura do jogo (Bob_SatChair: nádega a 0,486 — regra 4.7)
     // 25/11: placa (antes a caixa de .35 cortava a base e a cúpula — EP23/EP24). o.abajurAceso (EP24 v7, padrão EP22): peça sólida + camada de luz por cima
     // revisão 04/12 (Jose: "abajur cortado na quina"): mais à frente da quina (fz .2 -> .55), a cúpula não entra mais nas paredes N/W
     // revisão 05/12 (Jose: "ajuste a iluminação do abajur"): padrão = aceso como no jogo (peça sólida + camada de luz suave); só { abajurAceso: false } volta à placa sólida única
@@ -503,7 +503,7 @@ export function casaDentro(x0, z0, o = {}) {
       // 11/12 (Bruno: "rádio muito grande no chão, em pé no móvel do lado"): rádio do jogo (model Radio, RadioBlack, 30 cm) em pé no rack, ao lado da TV
       if (C.rack) solto(C, PZ.propMesh('radio_black', 'radio_black'), tvI - .3, C.rack.userData.h, .25, { ry: Math.PI / 4, frente: [tvI, 0] });
       else if (o.tv ?? true) em(itemJogo('radioblack_ground'), 3.05, .6, .5); });
-    C.assento('furniture_seating_indoor_02_45', 0, 4, { encosto: 'W', hs: .486, w: 1, d: 1 });
+    { const p2 = C.assento('furniture_seating_indoor_02_45', 0, 4, { encosto: 'W', hs: .486, w: 1, d: 1 }); if (o.poltronas === false) p2.visible = false; }
     // porta e arredor (Jose: "melhore a porta e seu arredor"): capacho na frente da porta, caminho de pedra até o quintal, arbustos e luz de fora
     // revisão 05/12 (Jose: "poste adicionado errado", "piso adicionado errado"): saíram o poste de rua e o caminho de pedra de fora da porta
     C.chao('floors_rugs_01_60', 0, porta, 0, porta, { y: .03 });
@@ -1652,6 +1652,9 @@ export function semAtravessar(raiz, rx, o = {}) { raiz.updateMatrixWorld(true); 
       if (pts.some(q => MV.some(b => !b.containsPoint(q) && R.origin.copy(q) && R.intersectsBox(b)))) { g.visible = false; mexeu.push(u + ' (atrás do móvel)'); } } }
   if (mexeu.length) console.warn('CERCA: fora da cerca', mexeu.join(', ')); return mexeu; }
 // sombras(g): o que é modelo com luz faz e recebe sombra; a mancha redonda falsa do pz.js sai
+// interior: quem está dentro de casa não faz sombra de sol (portão SOMBRA DE SOL FORA DA CONDIÇÃO; EP72)
+// travado: engine.js liga castShadow em toda a cena ao montar e a atribuição simples se perdia
+export const semSombraSol = g => (g.userData.semSombraSol = true, g).traverse(m => { if (m.isMesh) Object.defineProperty(m, 'castShadow', { get: () => false, set: () => {}, configurable: true }); });
 export const sombras = g => g.traverse(m => { if (m.isMesh && m.geometry?.type === 'CircleGeometry' && m.material?.color?.getHex() === 0) { m.visible = false; return; }
   if (m.isMesh && !m.material?.isMeshBasicMaterial && !m.isPoints) { m.castShadow = true; m.receiveShadow = true; } });
 // luzDoDia(): o relógio do jogo move tudo junto. .hora(h) = cor do sol, céu e chão, altura e direção do sol (nasce em +x, passa por +z, se põe em −x);

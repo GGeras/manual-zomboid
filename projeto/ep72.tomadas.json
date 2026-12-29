@@ -212,10 +212,6 @@
     {
      "id": "objeto.canclosedcorn",
      "onde": "tampo da mesa da cozinha, latas fechadas"
-    },
-    {
-     "id": "objeto.toybear",
-     "onde": "cadeira ao lado, sentado"
     }
    ],
    "modais": [
