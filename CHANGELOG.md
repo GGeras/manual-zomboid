@@ -2,7 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
-- 2026-12-29 · klistro (Claude) · EP71: gancho novo (quadro 0 de perto, 12 das 18 tiras somem, plano médio em "Ou doze"), título "com pelo você perde metade", sons de tesoura e costura do jogo, números do resumo na palavra, voz do ElevenLabs no LFS; EP ≥ 71 a ficha do gancho só entra depois de 3 s e com letra maior (`ep-core.js`). Por quê: plano de gráfico e gancho do Klistro.
+- 2026-12-29 · klistro (Claude) · EP71: gancho novo (quadro 0 de perto, 12 das 18 tiras somem, plano médio em "Ou doze"), título "com pelo você perde metade", sons de tesoura e costura do jogo, números do resumo na palavra, voz do ElevenLabs no LFS e corte de voz entre T4 e T5 refeito (a pausa caía no meio da fala); EP ≥ 71 a ficha do gancho só entra depois de 3 s e com letra maior (`ep-core.js`). Por quê: plano de gráfico e gancho do Klistro.
 - 2026-12-28 · klistro (Claude) · EP71 (pele de bezerro: 6 ou 12 tiras): voz do ElevenLabs (1 geração, SIM do Klistro) e 13 cenas montadas no pátio do couro; `patioAbate` ganhou `mesasVazias` e `m3d` (mesas 3D). Os .mp3 ficam fora do git (nuvem não sobe LFS).
 - 2026-12-29 · klistro (Claude) · Gráficos e gancho, EP ≥ 71: sulcos da horta sem corte em serra, cena mais clara (gamma 0,8 e degradê leve, portão `IMAGEM ESCURA`), ficha lateral da T0 só aos 3 s e plano novo até 3,5 s (`GANCHO SEM PLANO NOVO`), título com a perda. Por quê: retenção aos 3 s; plano aprovado pelo Klistro.
 - 2026-12-29 · klistro (Claude) · `branches.txt`: tirada a linha do EP70 (PR 436 mesclado).

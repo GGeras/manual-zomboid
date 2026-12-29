@@ -28,7 +28,7 @@ window.EP = {
   vivo: { cor: 1.1, contraste: 1.04, brilho: 1.09 },
   OFF: 0.1, cauda: 24,
   pausas: [0.55, 0.4, 0.4, 1.2, 0.6, 1.1, 0.8, 0.8, 0.5, 0.4, 1.0, 0.5, 0.1],
-  T: [0.0, 4.9, 10.33, 15.11, 20.62, 24.83, 33.09, 38.11, 42.72, 47.61, 52.56, 57.82, 62.88], END: 66.4,
+  T: [0.0, 4.9, 10.33, 15.11, 20.62, 26.37, 33.14, 38.16, 42.77, 47.66, 52.61, 57.87, 62.93], END: 66.42,
   scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: LAB })),
   titles: [
     { i: 0, a: 'COM PELO VOCÊ', b: 'PERDE METADE', col: 'red', size: 104 },
@@ -51,12 +51,12 @@ window.EP = {
     const na = (i, frag) => { const t = TXT[i], p = t.indexOf(frag); if (p < 0) throw new Error('fala ' + i + ' sem "' + frag + '"');
       const fal = Math.max(.5, dur(i) / 30 - (E.pausas[i] || 0));
       return Math.max(ini(i), Math.min(fr(i, 0) + Math.round(p / t.length * fal * 30) - 2, fr(i, 0) + dur(i) - 30)); };
-    const nota = (k, titulo, itens, at) => Q.notas(k, { titulo, cor: A, itens: itens.map(([n, l, v, c]) => [n, l, v, c]), at: Math.min(at ?? ini(k) + 12, fr(k, 0) + Math.max(14, dur(k) - 140)), ate: k + 1 < NF ? fr(k + 1, 0) : null });
+    const nota = (k, titulo, itens, at) => Q.notas(k, { titulo, cor: A, itens: itens.map(([n, l, v, c]) => [n, l, v, c]), at: Math.min(at ?? ini(k) + 12, fr(k, 0) + Math.max(14, dur(k) - 140)), ate: k + 1 < NF ? fr(k + 1, 0) : fr(k, 0) + 76 });
     const b = (k, h, linhas) => { const ult = Math.max(...linhas.flatMap(l => (l.cel || l.conta || l.muda || l.lados || l.lista || [l]).map(c => c.at || 0))); const p = linhas[0], c0 = (p.cel || p.conta || p.muda || p.lados || p.lista || [p])[0]; if (c0.at > h.at + 4) h.at = c0.at - 4; else c0.at = h.at + 4; h.cresce = true; const id = Q.bloco(k, h, linhas); if (k + 1 < NF) esconde(id, Math.max(fr(k + 1, 0), ult + 62)); /* a última linha fica 2 s */ return id; };
     nota(0, "PELE POR TAMANHO", [["Item_LeatherHide_CowBlack", "VACA E TOURO", "PELE GRANDE", B], ["Item_LeatherHide_SheepWhite", "OVELHA E PORCO", "PELE MÉDIA", V]], na(0, "bezerro"));
     nota(1, "PARA MONTAR O CAVALETE", [["Item_Hammer", "FERRAMENTA", "MARTELO", B], ["Item_Nails", "MATERIAL", "2 TÁBUAS E 2 PREGOS", V]], na(1, "carne"));
     nota(2, "A MISTURA E O COURO", [["Item_BrainTan", "TIGELA COM ÁGUA", "+ 1 CÉREBRO", B], ["Item_LeatherHide_CrudeTainted", "COURO CURTIDO", "SAI MOLHADO", V]], na(2, "couro"));
-    nota(3, "PARA QUE SERVEM AS TIRAS", [["Item_LeatherStrips", "CINTO", "2 TIRAS, COSTURA 2", B], ["Item_LeatherStrips", "MOCHILA PEQUENA", "2 TIRAS OU CORDAS", V]], na(3, "tiras"));
+    nota(3, "USOS DAS TIRAS", [["Item_LeatherStrips", "CINTO: 2", "COSTURA 2", B], ["Item_LeatherStrips", "MOCHILA P.", "2 TIRAS", V]], na(3, "tiras"));
     nota(4, "SE FICAR COM PELO", [["Item_Sack_StitchedHide", "SACO DE PELE", "NÃO ENTRA", B], ["Item_Thread", "CHAPÉU (COSTURA 4)", "ACEITA COM PELO", V]], na(4, "pelo"));
     nota(5, "OUTRAS PEÇAS DE COURO MÉDIO", [["Item_Button", "JAQUETA DE PELE", "3 BOTÕES", B], ["Item_Thread", "MOCHILA PEQUENA", "COSTURA 5", V]], na(5, "pele"));
     nota(6, "NA SECAGEM", [["Item_LeatherHide_CrudeTainted", "CHUVA NO SUPORTE", "MOLHA O COURO", B], ["Item_LeatherHide_CrudeTainted", "NEVE", "MOLHA METADE", V]], na(6, "seca"));
@@ -64,14 +64,14 @@ window.EP = {
     nota(8, "COMO FAZER A RASPADEIRA", [["Item_FleshingTool", "DE OSSO", "ENTALHE 2 E 1 OSSO", B], ["Item_FleshingTool", "DE METAL", "FERRARIA 3", V]], na(8, "cavalete"));
     nota(9, "SUPORTE MÉDIO PEDE", [["Item_Branch", "VARAS LONGAS", "6", B], ["Item_Twine", "BARBANTES", "8", V]], na(9, "detalhe"));
     nota(10, "O SACO DE PELE", [["Item_Sack_StitchedHide", "CAPACIDADE", "20", B], ["Item_Sack_StitchedHide", "PESO DO CONTEÚDO", "REDUZ 50%", V]], na(10, "Saco"));
-    nota(11, "A PELE SÓ SAI NO GANCHO", [["Item_LeatherHide_CowBlack", "ABATE NO CHÃO", "NÃO DÁ COURO", B], ["Item_LeatherHide_SheepWhite", "TAMBÉM NO GANCHO", "OVELHA E CERVO", V]], na(11, "Resumindo"));
+    nota(11, "SÓ NO GANCHO", [["Item_LeatherHide_CowBlack", "NO CHÃO", "SEM PELE", B], ["Item_LeatherHide_SheepWhite", "OVELHA", "E CERVO", V]], na(11, "Resumindo"));
     nota(12, "OUTRAS PEÇAS DE COURO", [["Item_LeatherHide_Crude", "LUVAS E CALÇA", "COSTURA 6", B], ["Item_LeatherHide_Crude", "LUVAS E CALÇA", "SÓ SEM PELO", V]], na(12, "pele"));
     b(0, { n: 'Item_LeatherStrips', titulo: 'TIRAS DE COURO', cor: A, at: na(0, 'seis') }, [{ cel: [{ n: 'Item_LeatherStrips', lab: 'TIRAS', val: '6', cor: B, at: na(0, 'seis') }, { s: 'OU', cor: A, at: na(0, 'Ou') }, { n: 'Item_LeatherStrips', lab: 'TIRAS', val: '12', cor: V, at: na(0, 'Ou') }], max: 320 }]);
     b(1, { n: 'Item_Hammer', titulo: 'CAVALETE', cor: A, at: na(1, 'Cavalete') }, [{ frase: 'TIRAR A CARNE', cor: A, at: na(1, 'Cavalete') }]);
     b(2, { n: 'Item_BrainTan', titulo: 'BARRIL DE TANINO', cor: A, at: na(2, 'curtir') }, [{ frase: 'CURTIR: MISTURA DE CÉREBRO', cor: A, at: na(2, 'curtir') }]);
     b(3, { n: 'Item_LeatherStrips', titulo: 'COURO PEQUENO', cor: R, at: na(3, 'pequeno') }, [{ frase: 'PELE PEQUENA', cor: R, at: na(3, 'pequeno') }, { conta: [{ n: 'Item_LeatherStrips', lab: 'COM PELO', de: 0, ate: 6, un: 'TIRAS', cor: R, fr: 18, at: na(3, 'seis') - 2 }] }]);
-    b(4, { n: 'Item_LeatherStrips', titulo: 'CURTIDO', cor: R, at: na(4, 'curtido') }, [{ frase: 'O PELO FICA', cor: R, at: na(4, 'curtido') }]);
-    b(5, { n: 'Item_LeatherStrips', titulo: 'ANTES DE CURTIR', cor: V, at: na(5, 'antes') }, [{ frase: 'PEQUENA → MÉDIA', cor: V, at: na(5, 'média') }, { conta: [{ n: 'Item_LeatherStrips', lab: 'SEM PELO', de: 6, ate: 12, un: 'TIRAS', cor: V, fr: 20, at: na(5, 'doze') }] }]);
+    b(4, { n: 'Item_LeatherStrips', titulo: 'CURTIDO', cor: R, at: na(4, 'curtido') }, [{ frase: 'O PELO FICA', cor: R, at: na(4, 'curtido') }, { conta: [{ n: 'Item_LeatherStrips', lab: 'COM PELO', de: 0, ate: 6, un: 'TIRAS', cor: R, fr: 14, at: na(4, 'Ficam') - 4 }] }]);
+    b(5, { n: 'Item_LeatherStrips', titulo: 'ANTES DE CURTIR', cor: V, at: na(5, 'antes') }, [{ frase: 'PEQUENA → MÉDIA', cor: V, at: na(5, 'média') }, { conta: [{ n: 'Item_LeatherStrips', lab: 'SEM PELO', de: 6, ate: 12, un: 'TIRAS', cor: V, fr: 24, at: na(5, 'rende') }] }]);
     b(6, { n: 'Item_BrainTan', titulo: 'MESMO CUSTO', cor: V, at: na(6, 'mistura') }, [{ frase: 'MESMA MISTURA', cor: V, at: na(6, 'mistura') }]);
     b(7, { n: 'Item_LeatherStrips', titulo: 'RENDA O DOBRO', cor: A, at: na(7, 'Manual') }, [{ frase: 'PRÓXIMO: A BOLSA NA MOCHILA', cor: A, fs: 34, at: na(7, 'bolsa') }]);
     b(8, { n: 'Item_FleshingTool', titulo: 'NO CAVALETE', cor: A, at: na(8, 'raspadeira') }, [{ frase: 'RASPADEIRA', cor: A, at: na(8, 'raspadeira') }]);

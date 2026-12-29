@@ -53,11 +53,6 @@
      "onde": "mão direita"
     },
     {
-     "id": "animal.sheep",
-     "onde": "atrás da cerca, ao fundo",
-     "estado": "pasta"
-    },
-    {
      "id": "movel.crafted_05_74",
      "onde": "-3, 8.8 (cenário do pátio, ao fundo)"
     },
@@ -199,7 +194,7 @@
    "camera": {
     "tipo": "medio",
     "excecao": null,
-    "texto": "aberto: ele, o cavalete e o pátio em volta"
+    "texto": "médio: ele inteiro de três quartos e o cavalete"
    },
    "objetos": [
     {
@@ -590,19 +585,19 @@
    "passagem": "dias depois: o couro já está seco",
    "fontes": [],
    "notas": {
-    "titulo": "PARA QUE SERVEM AS TIRAS",
+    "titulo": "USOS DAS TIRAS",
     "palavra": "tiras",
     "itens": [
      {
       "icone": "Item_LeatherStrips",
-      "rotulo": "CINTO",
-      "valor": "2 TIRAS, COSTURA 2",
+      "rotulo": "CINTO: 2",
+      "valor": "COSTURA 2",
       "fato": "cou-muitas-pecas"
      },
      {
       "icone": "Item_LeatherStrips",
-      "rotulo": "MOCHILA PEQUENA",
-      "valor": "2 TIRAS OU CORDAS",
+      "rotulo": "MOCHILA P.",
+      "valor": "2 TIRAS",
       "fato": "cou-mochila"
      }
     ]
@@ -1878,19 +1873,19 @@
    "passagem": null,
    "fontes": [],
    "notas": {
-    "titulo": "A PELE SÓ SAI NO GANCHO",
+    "titulo": "SÓ NO GANCHO",
     "palavra": "Resumindo",
     "itens": [
      {
       "icone": "Item_LeatherHide_CowBlack",
-      "rotulo": "ABATE NO CHÃO",
-      "valor": "NÃO DÁ COURO",
+      "rotulo": "NO CHÃO",
+      "valor": "SEM PELE",
       "fato": "cou-so-gancho"
      },
      {
       "icone": "Item_LeatherHide_SheepWhite",
-      "rotulo": "TAMBÉM NO GANCHO",
-      "valor": "OVELHA E CERVO",
+      "rotulo": "OVELHA",
+      "valor": "E CERVO",
       "fato": "aba-gancho-quem"
      }
     ]

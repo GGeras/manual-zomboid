@@ -69,7 +69,7 @@ C.chao(PISO.grama, -16, 15, 16, 26, { seed: 9, sorte: true });   // o canto do m
 C.G.children.filter(o => o.userData.tile === 'd_generic_1_81').forEach(o => { o.visible = false; });
 C.G.children.filter(o => o.userData.tile === 'carpentry_02_116').forEach(o => { o.position.z -= .5; });
 (window.__MAPAS ??= []).push({ C, lugar: null, clima: '' });
-umaLuz(C.G); sombras(C.G); sombras(S.g); umaLuz(S.g); cenario(C.G); luz({ estacao: 'verão', sol: .72, solForte: true, ganho: .95 });
+umaLuz(C.G); sombras(C.G); sombras(S.g); umaLuz(S.g); cenario(C.G); luz({ estacao: 'verão', sol: .72, solForte: true, ganho: 1.03 });
 lamps.forEach(l => { l.intensity = 0; l.visible = false; });
 
 // quatro tamanhos de plano (> 25% entre eles); o mais fechado fica acima do limite do desenho do chão
@@ -99,18 +99,17 @@ const TOMADAS = [
     mostra(T('g6', 6), k > .02 ? T('g12', 12) : []); T('g12', 12).forEach(u => ITENS[u].scale.setScalar(TIRA * Math.max(.02, k)));
     seq(lf, f, p, FRENTE + .2, [[-6, 's_emoteundecided', {}], [len - 50, 's_idle', { loop: true, mis: 16 }]]);
     maos({ R: 'leather_black_small' }); palma({ mao: 'R', alt: .2 });
-    poe(OVE, P(-7.4, 9.5), ry(P(-7.4, 9.5), p), 'sheep_eat', lf * .6);
     if (lf < abre) camera(c, P(-4.35, 7.5), lerp(GANCHO[0], GANCHO[1], sm(lf / 40)), .47);
-    else camera(c, P(-5.5, 7.9), zoom(lf - abre, len - abre, MEIO * .9, MEIO * .86), .47); },
+    else camera(c, P(-5.5, 7.9), zoom(lf - abre, len - abre, MEIO * 1.02, MEIO * .98), .47); },
   // T1: raspa a carne no cavalete
   (lf, f, len, c) => { const p = NO_CAV(); mostra('cavPelo');
     seq(lf, f, p, LESTE, [[0, 's_making', { loop: true }]]); maos({ R: 'fleshingtool' });
     toca('scrapingWood', 20, 'S', 'a raspadeira passa na pele');
-    camera(c, VE(JS.cavalete), zoom(lf, len, ABERTO * .96, ABERTO * .94)); },
+    camera(c, VE(JS.cavalete).add(new THREE.Vector3(.2, 0, .9)), zoom(lf, len, PERTO * 1.07, PERTO * 1.04)); },
   // T2: a pele com pelo entra no barril
   (lf, f, len, c) => { const p = NO_BALDE(); mostra('tigela'); toca('waterSplash', 24, 'S', 'a pele entra na mistura do barril');
     seq(lf, f, p, LESTE, [[0, 's_tanbucket', { loop: true }]]); maos({ R: 'leather_black_small' }); cisca(-5.2, 5.6, p, lf);
-    camera(c, VE(JS.balde), zoom(lf, len, MEIO * 1.01, MEIO * .99), .5); },
+    camera(c, P(-3.4, JS.balde), zoom(lf, len, ABERTO * .98, ABERTO * .96), .5); },
   // T3: corta o couro seco em tiras
   (lf, f, len, c) => { const p = AM(4.9), q = Math.round(len * .6); mostra('faca', lf >= q ? T('t6', 6) : 'seco');
     seq(lf, f, p, LESTE - .25, [[0, 's_making', { loop: true }]]); maos({ R: 'scissors' });
@@ -118,14 +117,14 @@ const TOMADAS = [
     camera(c, VM(4.9), zoom(lf, len, PERTO * 1.02, PERTO * .99), .48); },
   // T4: a outra pele, curtida com pelo, no suporte; ele nega
   (lf, f, len, c) => { const p = AE(JS.suporte); mostra('supPelo', T('g6', 6));
-    seq(lf, f, p, FRENTE, [[0, 's_idle', { loop: true }], [14, 's_emoteno', { vel: 1 }], [len - 40, 's_idle', { loop: true, mis: 16 }]]);
+    seq(lf, f, p, FRENTE, [[0, 's_idle', { loop: true }], [14, 's_emoteno', { vel: 1 }], [palavra(4, 'Ficam') - 16, 's_emoteundecided', { vel: .9, mis: 14 }], [len - 20, 's_idle', { loop: true, mis: 16 }]]);
     maos({ R: 'fleshingtool' });
     camera(c, VE(JS.suporte), zoom(lf, len, MEIO * 1.01, MEIO * .99)); },
   // T5: a virada: raspa o pelo, a pele muda e as tiras vão a 12
   (lf, f, len, c) => { const p = NO_CAV(), v = Math.round(len * .42); mostra(lf < v ? 'cavPelo' : 'cavLisa');
     seq(lf, f, p, LESTE, [[0, 's_making', { loop: true }], [len - 84, 's_emoteyes', { mis: 16 }]]);
     maos({ R: 'fleshingtool' }); cisca(-5.2, 4.4, p, lf); toca('scrapingWood', 16, 'S', 'a raspadeira tira o pelo');
-    camera(c, P(-3.55, JS.cavalete), zoom(lf, len, PERTO * 1.02, PERTO * .99)); },
+    camera(c, P(-3.55, JS.cavalete), zoom(lf, len, PERTO * 1.04, PERTO * 1.01)); },
   // T6: a pele média no barril: mesma mistura
   (lf, f, len, c) => { const p = NO_BALDE(); mostra('tigela');
     seq(lf, f, p, LESTE, [[0, 's_tanbucket', { loop: true }]]); maos({ R: 'leather_crude_medium' }); toca('waterSplash', 24, 'S', 'a pele entra na mistura do barril'); cisca(-5.2, 6.8, p, lf);
@@ -139,7 +138,7 @@ const TOMADAS = [
   (lf, f, len, c) => { const p = NO_CAV(); mostra('cavPelo', 'rasp2');
     seq(lf, f, p, LESTE, [[0, 's_making', { loop: true }]]); maos({ R: 'fleshing_tool_bone' });
     toca('scrapingWood', 18, 'S', 'a raspadeira na pele');
-    camera(c, VE(JS.cavalete), zoom(lf, len, MEIO * 1.01, MEIO * .99)); },
+    camera(c, VE(JS.cavalete), zoom(lf, len, MEIO * 1.09, MEIO * 1.07)); },
   // T9: monta o suporte médio
   (lf, f, len, c) => { const p = P(-2.55, JS.suporte - .75), q = Math.round(len * .7); mostra('encostado', 'barbanteChao');
     SUP_P.forEach(o => { o.visible = false; }); SUP_M.visible = true; fantasma(lf < q);
@@ -160,7 +159,8 @@ const TOMADAS = [
   (lf, f, len, c) => { const p = AM(7.55); mostra(T('g6', 6), T('g12', 12));
     seq(lf, f, p, FRENTE + .2, [[0, 's_idle', { loop: true }], [10, 's_emoteundecided', { vel: .7 }], [len - 42, 's_idle', { loop: true, mis: 16 }]]);
     maos({ R: 'leather_black_small' }); palma({ mao: 'R', alt: .2 }); poe(OVE, P(-7.4, 9.5), ry(P(-7.4, 9.5), p), 'sheep_eat', lf * .6);
-    camera(c, P(-4.35, 7.5), zoom(lf, len, PERTO, GANCHO[0]), .47); },
+    // a ficha sai aos 2,5 s; só então a câmera anda até o enquadramento do quadro 0 (o vídeo recomeça sem emenda)
+    camera(c, meio(VM(7.55), P(-4.35, 7.5), .45 + .55 * sm((lf - (len - 60)) / 56)), zoom(lf, len, PERTO, GANCHO[0]), .47); },
 ];
 rodar(TOMADAS.map((fn, k) => (lf, f, len, c) => { horas(k); fn(lf, f, len, c); }), {
   antes: () => { C.show(); mostra([]); T('g12', 12).forEach(u => ITENS[u].scale.setScalar(TIRA)); GAL.visible = OVE.visible = false; SUP_M.visible = false; SUP_P.forEach(o => { o.visible = true; }); } });
