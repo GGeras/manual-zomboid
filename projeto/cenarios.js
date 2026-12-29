@@ -272,7 +272,8 @@ export function enfeita(C, [i0, j0, i1, j1], o = {}) { const n = o.n || 60, sd =
   for (let g = 0; g < n; g++) { const gi = i0 + R7(sd + g) * (i1 - i0), gj = j0 + R7(sd + g + 500) * (j1 - j0), k = 2 + Math.floor(R7(sd + g + 900) * 4);
     for (let q = 0; q < k; q++) { const i = gi + (R7(sd + g * 7 + q + 1300) - .5) * 1.6, j = gj + (R7(sd + g * 7 + q + 1700) - .5) * 1.6; if (livre(i, j)) continue;
       const t = R7(sd + g * 7 + q + 2100), nm = t < .62 ? CAPIM[(g * 3 + q) % CAPIM.length] : t < .9 ? RASTEIRA[(g + q * 5) % RASTEIRA.length] : 'd_generic_1_' + [46, 48, 51, 52, 53, 80, 81][(g + q) % 7];
-      const m = C.placa(nm, i, j, { fz: .3 }); m.scale.multiplyScalar(.75 + R7(sd + g + q + 2500) * .5); if (R7(sd + g + q + 2900) < .5) m.scale.x *= -1; } }
+      const m = C.placa(nm, i, j, { fz: .3 }); if (o.marca) m.userData.tile = nm;   // o portão de chão liso vê a planta e o kit tira a que cobre os pés
+      m.scale.multiplyScalar((o.tam || 1) * (.75 + R7(sd + g + q + 2500) * .5)); if (R7(sd + g + q + 2900) < .5) m.scale.x *= -1; } }
   if (o.folhas) for (let g = 0; g < o.folhas; g++) { const i = Math.round(i0 + R7(sd + g + 3300) * (i1 - i0)), j = Math.round(j0 + R7(sd + g + 3700) * (j1 - j0)); if (!livre(i, j)) C.chao('d_floorleaves_1_' + [0, 1, 2, 4, 5, 6, 8, 9][g % 8], i, j, i, j, { y: .016 }); }
 }
 export function borda(C, [i0, j0, i1, j1], o = {}) { const sd = o.seed || 3, passo = o.passo || 2.2, aberto = o.aberto || (() => false);
@@ -1751,3 +1752,19 @@ export function luzDoJogo(J, o = {}) { const L = o.metade || 16; luzAutomatica()
       return api.info = { h: h24, rgb: T.rgb, amb: T.amb, n: T.n, noite: !dia, luz: lum(T.rgb), nascer: est.nascer, por: est.por }; },
     sol() { sun.position.copy(sun.target.position).add(DIR); sun.updateMatrixWorld(); } };
   return api; }
+
+// CENÁRIO BASE (Klistro, 29/12): o que a 1ª medição mais acusava em episódio novo (chão liso, vazio preto, mundo parado) já vem pronto.
+// area = [i0, j0, i1, j1] onde a ação acontece (fica limpa); o.pontos = [[i, j, raio]] de móveis e marcas fora dela que também ficam limpos.
+// A câmera olha de +i +j: deste lado só mato baixo, sem árvore. O mato balança sozinho (mundo.js, EP ≥ 63).
+export function cenarioBase(C, [i0, j0, i1, j1], o = {}) {
+  const sd = o.seed || 7, longe = o.longe || 12, pontos = o.pontos || [[(i0 + i1) / 2, (j0 + j1) / 2, 1]];
+  const dentro = (i, j) => i > i0 && i < i1 && j > j0 && j < j1, // limpa o ponto da ação e o corredor dele até a câmera (+i +j): planta ali vira primeiro plano tapando o assunto
+    acao = (i, j) => pontos.some(([a, b, r = 1]) => { const t = Math.max(0, Math.min(1.8, (i - a + j - b) / 2)); return Math.hypot(i - a - t, j - b - t) < r; });
+  const R0 = [i0 - longe, j0 - longe, i1 + longe, j1 + longe];
+  C.chao(o.piso || PISO.grama, ...R0.map(Math.round), { y: -.012, seed: sd, sorte: true });   // sob o piso do episódio: acaba o vazio preto
+  const area = (i1 - i0 + 8) * (j1 - j0 + 8) - (i1 - i0) * (j1 - j0);
+  enfeita(C, [i0 - 4, j0 - 4, i1 + 4, j1 + 4], { n: o.mato ?? Math.round(area * .45), seed: sd, folhas: o.folhas ?? 0, marca: true, livre: (i, j) => dentro(i, j) || acao(i, j) });
+  // dentro do retângulo, mato rasteiro (menor): sem ele o meio é chão liso (R23); o kit já tira o que fica nos pés
+  enfeita(C, [i0, j0, i1, j1], { n: o.miolo ?? Math.round((i1 - i0) * (j1 - j0) * .5), seed: sd + 41, tam: .5, marca: true, livre: acao });
+  if (o.arvores !== false) borda(C, [i0 - 7, j0 - 7, i1 + 7, j1 + 7], { seed: sd, aberto: (i, j) => i > i1 || j > j1 });
+}

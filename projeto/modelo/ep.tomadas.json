@@ -1,0 +1,5 @@
+{"estacao": "verão", "tomadas": [
+ {"T": 0, "lugar": "base@0,0", "hora": [15.0, 15.05], "quem": ["S"], "acoes": [], "objetos": [], "fontes": [], "modais": [], "sons": []},
+ {"T": 1, "lugar": "base@0,0", "hora": [15.1, 15.15], "quem": ["S"], "acoes": [], "objetos": [], "fontes": [], "modais": [], "sons": []},
+ {"T": 2, "lugar": "base@0,0", "hora": [15.2, 15.25], "quem": ["S"], "acoes": [], "objetos": [], "fontes": [], "modais": [], "sons": []}
+]}
