@@ -469,8 +469,8 @@
      },
      {
       "icone": "",
-      "rotulo": "E COM",
-      "valor": "INFECÇÃO",
+      "rotulo": "FERIDA",
+      "valor": "INFECTADA",
       "fato": "med-mordida-inicio"
      }
     ]
@@ -606,7 +606,7 @@
    "fontes": [],
    "primeiro_plano": null,
    "notas": {
-    "titulo": "DEPOIS DE PEGAR",
+    "titulo": "SE FOR O VÍRUS",
     "palavra": "pegou",
     "itens": [
      {
@@ -1279,7 +1279,7 @@
    "quem": [
     "S",
     "zumbi.00",
-    "zumbi.04"
+    "zumbi.06"
    ],
    "bicho_acao": null,
    "costas": false,
@@ -1441,6 +1441,10 @@
     {
      "id": "vegetacao.f_flowerbed_1_2",
      "onde": "20–24,31"
+    },
+    {
+     "id": "movel.furniture_seating_outdoor_01_0",
+     "onde": "19,33"
     }
    ],
    "modais": [
@@ -1539,12 +1543,12 @@
     {
      "acao": "animacao.s_walkbwdaimbat",
      "palavra": "recue",
-     "alvo": "zumbi.00"
+     "alvo": "zumbi.07"
     },
     {
      "acao": "animacao.s_attackbat",
      "palavra": "bata",
-     "alvo": "zumbi.00"
+     "alvo": "zumbi.07"
     }
    ],
    "sem_acao": "",
@@ -1554,8 +1558,8 @@
    },
    "quem": [
     "S",
-    "zumbi.00",
-    "zumbi.04"
+    "zumbi.07",
+    "zumbi.06"
    ],
    "bicho_acao": null,
    "costas": false,
@@ -1616,7 +1620,7 @@
     },
     {
      "id": "bathit",
-     "causa": "taco acerta zumbi.00"
+     "causa": "taco acerta zumbi.07"
     }
    ],
    "entra_de": "corte",
@@ -1649,7 +1653,7 @@
     "palavra": "bata",
     "itens": [
      {
-      "icone": "Item_BaseballBat",
+      "icone": "",
       "rotulo": "ZUMBI DE LADO OU COSTAS",
       "valor": "DANO ×1,5",
       "fato": "combate-costas-dano"
@@ -1802,7 +1806,7 @@
    "fontes": [],
    "primeiro_plano": null,
    "notas": {
-    "titulo": "DE LADO TAMBÉM",
+    "titulo": "1 ZUMBI, DE LADO",
     "palavra": "trás",
     "itens": [
      {
