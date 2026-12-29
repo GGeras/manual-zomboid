@@ -3,7 +3,7 @@
 Prioridade nº 1 do vídeo longo. Tirado de "O caminho da comida" (25/12, 10:24), o padrão aprovado pelo dono.
 A modal já está pronta: `projeto/longo/modal.js` (desenho), `motor.js` (quando entra), `longo.css`. Vídeo novo usa, não refaz.
 Não se repete aqui: cena e direção (`cena-camera-ambiente.md`), gancho e pontes entre capítulos (`roteiro-e-historia.md` LH3 a LH12), dado do jogo (`CLAUDE.md` 1).
-Portão: `python ferramentas/retencao_longo.py <final.mp4> --srt <legendas.srt> [--eventos eventos.json]`. ERRO = pior que o entregue. AVISO = meta a superar.
+Portão: `python ferramentas/retencao_longo.py <final.mp4> --srt <legendas.pt_BR.srt> [--eventos eventos.json]`. ERRO = pior que o entregue. AVISO = meta a superar.
 Prioridade: P0 não publica sem; P1 é a meta de cada vídeo; P2 é acabamento e processo. O entregue passa: 0 ERRO, 66 AVISO (74 com os eventos da página).
 
 ## P0: a modal dinâmica

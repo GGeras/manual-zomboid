@@ -61,7 +61,7 @@ Regra de cada rede: `canal/regras-conteudo-redes.md` §1; hashtags: §7 (tabela 
 ```
 Título do YouTube: até 70 caracteres, já com o sufixo (usar `"sem_sufixo": true` e "(B42)" no fim). O modelo por plataforma acima vale até o EP66.
 
-`instrucoes.txt` = só o que se cola ou marca ao postar. Narração: `legendas.srt` e roteiro. Texto do ElevenLabs: só no `ep.json` (`roteiro`), nunca no txt.
+`instrucoes.txt` = só o que se cola ou marca ao postar. Narração: `legendas.pt_BR.srt` e roteiro. Texto do ElevenLabs: só no `ep.json` (`roteiro`), nunca no txt.
 
 ## Bio dos perfis (16/12)
 Textos para colar no app. O post.py já põe o lembrete do site em toda descrição.

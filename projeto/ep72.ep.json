@@ -51,18 +51,17 @@
    "resumo": "Bolsa dentro da mochila no Project Zomboid não aumenta o espaço. Veja quanto uma Bolsa de Viagem cheia ocupa na Mochila Militar e o que muda ao segurar a bolsa na mão.",
    "tags": [
     "bolsa dentro da mochila project zomboid",
-    "mochila project zomboid",
-    "bolsa de viagem project zomboid",
     "mochila militar project zomboid",
-    "como carregar mais project zomboid",
+    "bolsa de viagem project zomboid",
     "inventário cheio project zomboid",
-    "capacidade da mochila",
-    "project zomboid build 42"
+    "peso da mochila project zomboid",
+    "como carregar mais peso project zomboid",
+    "project zomboid mochila",
+    "project zomboid inventário",
+    "project zomboid iniciante",
+    "duffel bag project zomboid"
    ],
-   "hashtags": [
-    "jogosdesobrevivencia",
-    "projectzomboidbuild42"
-   ]
+   "hashtags": ["projectzomboidbuild42", "projectzomboidptbr", "jogosdesobrevivencia"]
   },
   "redes": {
    "proximo": "o ícone que corta a força do golpe",
@@ -72,17 +71,11 @@
    "instagram": {
     "abre": "Project Zomboid: bolsa cheia dentro da mochila não te dá espaço nenhum a mais.",
     "envio": "Manda pra quem guarda uma bolsa dentro da outra.",
-    "hashtags": [
-     "jogosdesobrevivencia",
-     "projectzomboidbuild42"
-    ]
+    "hashtags": ["projectzomboidbuild42", "projectzomboidptbr"]
    },
    "tiktok": {
     "busca": "Project Zomboid: bolsa dentro da mochila dá mais espaço?",
-    "hashtags": [
-     "jogosdesobrevivencia",
-     "projectzomboidbuild42"
-    ]
+    "hashtags": ["projectzomboidbuild42", "projectzomboidptbr"]
    }
   },
   "gancho": "Essa bolsa extra engoliu sua mochila.",

@@ -58,7 +58,7 @@ Ligar no cfg do episódio: `window.EP = { pz: true, itens: ['Item_Hammer', ...],
    - `check_vo` sem avisos.
 5. **Entrega**
    - Prévia aprovada.
-   - `video.mp4` + 3 capas + `instrucoes.txt` + `legendas.srt`.
+   - `video.mp4` + 3 capas + `instrucoes.txt` + `legendas.pt_BR.srt`.
    - Versão anterior em `versoes/`.
 
 O build já barra:

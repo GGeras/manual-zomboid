@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 29/12 · Legendas saem como legendas.pt_BR.srt (nome aceito pelas redes); hashtags e tags do EP72 melhoradas.
 - 29/12 · EP72: capa v5 (cena 72 em capa3d.js, grupo RENDE MAIS).
 - 29/12 · EP72: modais refeitas (um desenho por fala, sem texto repetido) e notas laterais com rótulos curtos.
 - 2026-12-29 · klistro (Claude) · EP72 refeito (cenário e ação): cozinha mobiliada da casaSuburbio (`projeto/lugares/cozinhaSub.js`), câmera perto, voz real do ElevenLabs (482 créditos, SIM do Klistro; áudio fora do git). Portões rápidos sem erro, com exceções declaradas no `ep72.ep.json`. Por quê: Klistro reprovou a prévia (cenário e personagem parado).
