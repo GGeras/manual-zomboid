@@ -18,7 +18,7 @@ Os fatos (`pipeline/fatos.json`) são GERADOS a partir de `info-validada/` — n
    - `out/Video NN/inspecao/relatorio.txt`: texto sobreposto/estourando, texto na área dos botões do app, personagem fora do quadro ou escondido, trechos sem nada novo (>3 s).
    - `out/Video NN/inspecao/folha.png`: 6 quadros seguidos de cada ação (cada som do jogo = uma ação) para conferir a animação.
    - `out/Video NN/sons.txt`: cada som com cena e frase. `previa.mp4`: mandar ao Jose para aprovar antes do render final.
-6. `python3 pipeline/build.py NN` (render ~25 min, em segundo plano, sem `&`) → `video.mp4`, `instrucoes.txt`, `legendas.srt`.
+6. `python3 pipeline/build.py NN` (render ~25 min, em segundo plano, sem `&`) → `video.mp4`, `instrucoes.txt`, `legendas.pt_BR.srt`.
    - Vídeo anterior nunca é sobrescrito: vai para `versoes/video_vN.mp4`.
 7. Copiar para `Manual Zomboid - Post/Final/Video NN - Nome/` no PC do Jose (vídeo publicado: nova versão com sufixo, nunca substituir).
 

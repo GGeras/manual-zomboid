@@ -2,7 +2,7 @@
 # Uso (na pasta projeto/):  python cinema/legendas.py <epNN.plano.json> <video_entrada.mp4> <saida.mp4> [--clarear] [--sem-logo]
 #   lê as falas do plano (texto, início, voz e layout), mede o tempo de cada palavra no áudio da fala (tools/palavras_tempo.py),
 #   gera out/<saida do plano>-legendas.ass (ASS/libass) e queima por cima do vídeo (depois da cor de cinema: letra limpa).
-#   "legenda": {"estilo": "frase"} no plano = legenda de cinema por frase (v5, ver eventos_frase) e também out/<saida>-legendas.srt.
+#   "legenda": {"estilo": "frase"} no plano = legenda de cinema por frase (v5, ver eventos_frase) e também out/<saida>-legendas.pt_BR.srt.
 #   "legenda": {"estilo": "linha"} = uma linha por vez no tempo da voz (v6, ver eventos_linha) e também o .srt.
 #   --clarear: curva de celular (só para vídeo de cinema feito antes de a curva entrar no pipeline/cinema.py).
 #
@@ -290,10 +290,10 @@ def eventos_frase(P):
     return ev
 
 def srt(P):
-    """a mesma legenda em .srt (pasta Final: legendas.srt para as redes)."""
+    """a mesma legenda em .srt (pasta Final: legendas.pt_BR.srt para as redes)."""
     def st(t):
         t = max(0, t); return f'{int(t // 3600):02d}:{int(t % 3600 // 60):02d}:{int(t % 60):02d},{int(round(t % 1 * 1000)) % 1000:03d}'
-    arq = f"out/{P.get('saida', P['id'])}-legendas.srt"
+    arq = f"out/{P.get('saida', P['id'])}-legendas.pt_BR.srt"
     open(arq, 'w', encoding='utf-8', newline='\n').write(''.join(f'{i}\n{st(a)} --> {st(b)}\n{chr(10).join(quebra(txt))}\n\n' for i, (txt, a, b, *_) in enumerate(partes(P), 1)))
 
 # ---------- v6: UMA LINHA por vez, no tempo da voz (Bruno 13/12, rascunho 16: "exiba apenas 1 linha por vez bem sincronizada, aumente um
@@ -415,7 +415,7 @@ def eventos_linha(P):
 def srt_linha(P):
     def st(t):
         t = max(0, t); return f'{int(t // 3600):02d}:{int(t % 3600 // 60):02d}:{int(t % 60):02d},{int(round(t % 1 * 1000)) % 1000:03d}'
-    arq = f"out/{P.get('saida', P['id'])}-legendas.srt"
+    arq = f"out/{P.get('saida', P['id'])}-legendas.pt_BR.srt"
     open(arq, 'w', encoding='utf-8', newline='\n').write(''.join(f'{i}\n{st(a)} --> {st(b)}\n{txt}\n\n' for i, (txt, a, b, *_) in enumerate(linhas(P), 1)))
 
 def eventos_edit(P):

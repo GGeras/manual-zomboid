@@ -361,6 +361,10 @@ GRUPOS.append(dict(nome="RENDE MAIS", cor="#F2A65A", fundo=("#130a03", "#3a2410"
     dict(ep="70", l1="BATATA EM JULHO", l2="MORRE EM AGOSTO", slot=2, ordem=0, area=(30, 600, 1050, 1235), res=[(30, 1370, 1050, 1530)],
          els=[("ic", "Item_Potato", 160, -8, "tl", None), ("ic", "Item_Radish", 160, 10, "tr", None),
               ("chip", "PLANTE RABANETE", 72, 6, "br", None)]),
+    # EP72 Bolsa na mochila: esquerda. Gancho = tema (bolsa dentro da mochila não dá espaço); chip = o número falado no vídeo
+    dict(ep="72", l1="BOLSA NA MOCHILA", l2="NÃO DÁ ESPAÇO", slot=0, ordem=2, area=(30, 600, 1050, 1235), res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_Duffelbag", 170, -8, "tl", None), ("ic", "Item_AliceBag", 160, 10, "tr", None),
+              ("chip", "OCUPA 19 DE 28", 72, 6, "br", None)]),
 ]))
 GRUPOS.append(dict(nome="TEASER", cor="#FF8A2A", fundo=("#0d0603", "#2e1407"), marca="DIÁRIO", eps=[
     # Teaser "Diário de sobrevivente" (10/12): capa avulsa, fora dos grupos de 3; no lugar do EP vai NOVO / 3D (anuncia os vídeos em 3D)

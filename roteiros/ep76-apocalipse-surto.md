@@ -7,7 +7,7 @@ nicho: Cidade e rua
 estacao: inverno
 build: B42.22
 fatos: [sbx-zumbi-igual, sbx-pico-dia, zum-padrao, sbx-predefinicao, sbx-saque-muda, zum-velocidade, combate-ataque-multiplo, combate-empurrao-derrubar, combate-golpes-acumulados, sbx-taco-alvos, combate-zumbi-caido, combate-costas-dano, sbx-pico-tamanho, sbx-ferimento, sbx-saque-igual, sono-cama-mult, barr-resistencia, zum-barricada-dano, barr-custo-tabua, barr-lados, barr-tabuas-soma, barr-ferr, barr-visao, barr-luz]
-gancho_tipo: comparacao
+gancho_tipo: contradicao
 serie: Antes que seja tarde
 proximo: o preço de dormir no chão
 luz: noite de inverno na rua (21 h 00 → 22 h 25), exterior e, na solução, interior; lampião aceso perto dele em todas as tomadas; postes apagados
@@ -19,7 +19,7 @@ tomadas: aprovadas 27/12 (revisor)
 
 # EP76 — O mesmo zumbi, o pico mais cedo · ROTEIRO v3
 
-**Gancho:** "No Surto, o pico de zumbis chega antes."
+**Gancho:** "No Surto: mesmo zumbi, oito dias a menos."
 **Virada (capa):** no Surto, o pico de zumbis é no dia 20, oito dias antes.
 **Regra prática:** no Surto, feche a base antes do dia 20.
 **Convite:** "Segue o Manual: no próximo, o preço de dormir no chão."
@@ -30,19 +30,22 @@ Nota de 0 a 5 em cada coluna, máximo 25.
 
 | # | gancho | tipo | 3 s | só deste | 1º quadro | pergunta | verdade | soma |
 |---|---|---|---|---|---|---|---|---|
-| 1 | **No Surto, o pico de zumbis chega antes.** | comparacao | 5 | 5 | 4 | 5 | 5 | **24** |
+| 1 | **No Surto: mesmo zumbi, oito dias a menos.** | contradicao | 4 | 5 | 5 | 5 | 5 | **24** |
+| 1b | No Surto, o pico de zumbis chega antes. | comparacao | 5 | 5 | 4 | 5 | 5 | 24 |
 | 2 | Tem uma data que o modo Surto adianta. | misterio | 4 | 5 | 3 | 5 | 5 | 22 |
 | 3 | O zumbi do Surto não é mais fraco. | contradicao | 5 | 5 | 4 | 3 | 5 | 22 |
 | 4 | Dois modos, o mesmo zumbi, duas datas diferentes. | comparacao | 4 | 4 | 4 | 4 | 5 | 21 |
 | 5 | No Surto, a horda aperta antes de você fechar a base. | perda | 4 | 4 | 5 | 3 | 3 | 19 |
 
-- **Venceu o 1:** nomeia os dois modos, mostra o zumbi e só a T6 responde. O 5 perde em verdade: depende de quando cada um fecha a base.
+28/12: o 1 trocado a pedido do Klistro (ganchos fracos); o 1b é o anterior.
+
+- **Venceu o 1:** dá a diferença e mostra o zumbi; a T6 diz os dias 28 e 20. O 5 perde em verdade: depende de quando cada um fecha a base.
 - Abaixo do corte: "Você escolheu o Surto esperando um zumbi mais fraco?" (supõe o que a pessoa pensou) · "O taco muda de um modo para o outro" (entrega o meio) · "Qual modo começa mais difícil?" (serve a qualquer vídeo).
 
 ## Curva de retenção
 | s | T | o que prende |
 |---|---|---|
-| 0–6 | T0 | mistério com o zumbi já na cara: o que chega mais cedo? |
+| 0–6 | T0 | mesmo zumbi, oito dias a menos: a menos para quê? |
 | 6–10 | T1 | novidade: o que são os dois modos e onde se escolhe |
 | 10–17 | T2 | metade da resposta: o zumbi é o mesmo |
 | 17–21 | T3 | novidade de ação: um golpe, um zumbi |
@@ -111,32 +114,32 @@ Virada em 54% do texto; convite em 64%; a solução vem depois dele.
 ### T0 · gancho · o mesmo zumbi, na cara
 | campo | decisão | motivo |
 |---|---|---|
-| fala | No Surto, o pico de zumbis chega antes. | perda de tempo: o pico vem antes; a T6 diz o dia |
+| fala | No Surto: mesmo zumbi, oito dias a menos. | mesmo zumbi, menos tempo até o pico; a T6 diz o dia |
 | lugar | `cenario.rua`*, ponto 1 | rua leste (42,0; 23,8), fora do furgão e longe do ponto do EP74 |
 | luz | 21 h 00; noite de inverno, exterior; `objeto.lantern_hurricane_handleupon` aceso a menos de 2 m dele; postes apagados | noite com fonte do jogo a ≤ 3 m (L9) |
 | roupa | `personagem.sobrevivente`, jaqueta verde, camiseta clara, jeans e bota marrom; sem chapéu e sem mochila | por cenário (P20): mesma noite, mesma roupa |
 | mão | `objeto.baseballbat` na direita | o item da ação |
 | animação | `animacao.s_shove_bat` → `animacao.s_walkbwdaimbat` → `animacao.s_attackbat`; rosto de susto | ação do jogo para o que a fala diz |
-| linha do tempo | 0 s: Z1 já a um palmo do rosto dele, grande no quadro; 0–1 s: ele empurra com o taco; 1–3 s: recua, mais dois zumbis aparecem atrás; 3–5,8 s: golpe no segundo em "antes" | cada segundo com ação |
+| linha do tempo | 0 s: Z1 já a um palmo do rosto dele, grande no quadro; 0–1 s: ele empurra com o taco; 1–2,5 s: recua, mais dois zumbis aparecem atrás; 2,5–3,5 s: golpe no segundo em "menos" | cada segundo com ação |
 | animais | `zumbi.traje_waiter_diner_f` (Z1), `zumbi.traje_postal_m` (Z2) e `zumbi.traje_teacher_f` (Z3), andando pelo leste (`animacao.z_walk`) | nenhum bicho; os zumbis fazem o fundo vivo |
 | objetos | `objeto.lantern_hurricane_handleupon` (chão, 41.0,24.4); `veiculo.car_van_burnt` (l185 do mapa) | luz e referência do lugar |
 | chão | asfalto com neve e manchas (`clima.neve`, `clima.manchasNeve`) | inverno de verdade |
 | câmera | perto: gancho (C5): fechado no rosto e no zumbi; recua ao plano médio; é o quadro que a T11 repete | muda de uma fala para a outra, salvo a que chega |
 | transição | início do vídeo: sem abertura: o quadro 0 já é o zumbi na cara | continuidade |
-| duração | 5,8 s (14 palavras ÷ 2,6 + 0,4 s) | estimada; a voz real manda |
+| duração | 3,5 s (8 palavras ÷ 2,6 + 0,4 s) | estimada; a voz real manda |
 | som | `som.jogo_b42_zombie_vocal_b_aggro_v2_01_ogg`* em: Z1 gemendo na cara dele; `som.combate_batswing_wav`* em: o taco; `som.combate_bathit_wav`* em: Z2 | som do jogo com causa à vista |
-| modal | B · `Q.bloco` (cel): "PICO DE ZUMBIS" em "pico" · "QUANTOS DIAS ANTES?" em "antes". Nota lateral em "Surto": "NOS DOIS MODOS" · "TRANSMISSÃO: SANGUE E SALIVA" · "COGNIÇÃO: NAVEGAÇÃO BÁSICA" | o que a cena não diz sozinha |
-| gancho visual | até 1,5 s: o zumbi da cara é empurrado e três surgem atrás dele de uma vez (em "pico"); quadro 0 de perto (h ≤ 4,8) e a câmera fecha ≥ 10% no estalo |
+| modal | B · `Q.bloco` (cel): "MESMO ZUMBI" em "zumbi" · "8 DIAS A MENOS ATÉ O PICO" em "menos". Nota lateral em "Surto": "NOS DOIS MODOS" · "TRANSMISSÃO: SANGUE E SALIVA" · "COGNIÇÃO: NAVEGAÇÃO BÁSICA" | o que a cena não diz sozinha |
+| gancho visual | até 1,5 s: o zumbi da cara é empurrado e três surgem atrás dele de uma vez (em "zumbi"); quadro 0 de perto (h ≤ 4,8) e a câmera fecha ≥ 10% no estalo |
 | fato | sbx-zumbi-igual, sbx-pico-dia | só info-validada/ |
 
 ```tomada
-{"fala": "No Surto, o pico de zumbis chega antes.", "lugar": "cenario.rua:ponto 1", "hora": [21.0, 21.05], "acoes": [{"acao": "animacao.s_shove_bat", "alvo": "Z1@42.7,23.8", "de": 0}, {"acao": "animacao.s_walkbwdaimbat", "alvo": "recuo@42.0,23.8", "palavra": "zumbis"}, {"acao": "animacao.s_attackbat", "alvo": "Z2@42.7,23.8", "palavra": "antes"}], "maos_inicio": {"R": "objeto.baseballbat", "L": null}, "quem": ["S", "Z1", "Z2", "Z3"], "bicho_acao": "Z1", "costas": false, "camera": {"tipo": "perto", "excecao": "gancho (C5): fechado no rosto e no zumbi; recua ao plano médio; é o quadro que a T11 repete"}, "modais": [{"palavra": "pico", "numeros": [], "nivel": "B"}, {"palavra": "antes", "numeros": [], "nivel": "B"}], "notas": {"titulo": "NOS DOIS MODOS", "palavra": "Surto", "itens": [{"icone": "Mood_Zombified", "rotulo": "TRANSMISSÃO", "valor": "SANGUE E SALIVA", "fato": "zum-padrao"}, {"icone": "Mood_Zombified", "rotulo": "COGNIÇÃO", "valor": "NAVEGAÇÃO BÁSICA", "fato": "zum-padrao"}]}, "objetos": [{"id": "objeto.lantern_hurricane_handleupon", "onde": "chão, 41.0,24.4", "estado": "aceso"}, {"id": "veiculo.car_van_burnt", "onde": "l185 do mapa"}], "fontes": [{"id": "lampiao", "acesa": true}], "primeiro_plano": "o zumbi na cara é o assunto do gancho (C5)", "passagem": null, "sons": [{"id": "som.jogo_b42_zombie_vocal_b_aggro_v2_01_ogg", "causa": "Z1 gemendo na cara dele"}, {"id": "som.combate_batswing_wav", "causa": "o taco"}, {"id": "som.combate_bathit_wav", "causa": "Z2"}], "derivados": [], "entra_de": "inicio", "transicao": {"tipo": "início do vídeo", "motivo": "sem abertura: o quadro 0 já é o zumbi na cara"}, "fato": {"ids": ["sbx-zumbi-igual", "sbx-pico-dia"]}, "exemplo": {"tipo": "mostra", "partes": [{"palavra": "zumbis", "onde": "cena", "ve": "o zumbi colado no rosto e mais dois atrás", "id": "Z1"}, {"palavra": "antes", "onde": "modal", "ve": "QUANTOS DIAS ANTES?"}]}, "termos": [], "gancho_visual": {"muda": "o zumbi da cara é empurrado e três surgem atrás dele de uma vez", "palavra": "pico"}}
+{"fala": "No Surto: mesmo zumbi, oito dias a menos.", "lugar": "cenario.rua:ponto 1", "hora": [21.0, 21.05], "acoes": [{"acao": "animacao.s_shove_bat", "alvo": "Z1@42.7,23.8", "de": 0}, {"acao": "animacao.s_walkbwdaimbat", "alvo": "recuo@42.0,23.8", "palavra": "zumbi"}, {"acao": "animacao.s_attackbat", "alvo": "Z2@42.7,23.8", "palavra": "menos"}], "maos_inicio": {"R": "objeto.baseballbat", "L": null}, "quem": ["S", "Z1", "Z2", "Z3"], "bicho_acao": "Z1", "costas": false, "camera": {"tipo": "perto", "excecao": "gancho (C5): fechado no rosto e no zumbi; recua ao plano médio; é o quadro que a T11 repete"}, "modais": [{"palavra": "zumbi", "numeros": [], "nivel": "B"}, {"palavra": "menos", "numeros": ["8"], "nivel": "B"}], "notas": {"titulo": "NOS DOIS MODOS", "palavra": "Surto", "itens": [{"icone": "Mood_Zombified", "rotulo": "TRANSMISSÃO", "valor": "SANGUE E SALIVA", "fato": "zum-padrao"}, {"icone": "Mood_Zombified", "rotulo": "COGNIÇÃO", "valor": "NAVEGAÇÃO BÁSICA", "fato": "zum-padrao"}]}, "objetos": [{"id": "objeto.lantern_hurricane_handleupon", "onde": "chão, 41.0,24.4", "estado": "aceso"}, {"id": "veiculo.car_van_burnt", "onde": "l185 do mapa"}], "fontes": [{"id": "lampiao", "acesa": true}], "primeiro_plano": "o zumbi na cara é o assunto do gancho (C5)", "passagem": null, "sons": [{"id": "som.jogo_b42_zombie_vocal_b_aggro_v2_01_ogg", "causa": "Z1 gemendo na cara dele"}, {"id": "som.combate_batswing_wav", "causa": "o taco"}, {"id": "som.combate_bathit_wav", "causa": "Z2"}], "derivados": [{"numero": "8", "motivo": "28 − 20 dias até o pico"}], "entra_de": "inicio", "transicao": {"tipo": "início do vídeo", "motivo": "sem abertura: o quadro 0 já é o zumbi na cara"}, "fato": {"ids": ["sbx-zumbi-igual", "sbx-pico-dia"]}, "exemplo": {"tipo": "mostra", "partes": [{"palavra": "zumbi", "onde": "cena", "ve": "o zumbi colado no rosto e mais dois atrás", "id": "Z1"}, {"palavra": "menos", "onde": "modal", "ve": "8 DIAS A MENOS ATÉ O PICO"}]}, "termos": [], "gancho_visual": {"muda": "o zumbi da cara é empurrado e três surgem atrás dele de uma vez", "palavra": "zumbi"}}
 ```
 
 ### T1 · fácil · o que é o Surto
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Primeiro: os dois são pacotes de regras prontos do Novo Jogo. | situação antes da diferença: o que são e onde se escolhe |
+| fala | Primeiro: Apocalipse e Surto são pacotes prontos do Novo Jogo. | situação antes da diferença: o que são e onde se escolhe |
 | lugar | `cenario.rua`*, ponto 1 | mesmo ponto, ele ganha distância enquanto explica |
 | luz | 21 h 06; noite de inverno, exterior; `objeto.lantern_hurricane_handleupon` aceso a menos de 2 m dele; postes apagados | noite com fonte do jogo a ≤ 3 m (L9) |
 | roupa | `personagem.sobrevivente`, jaqueta verde, camiseta clara, jeans e bota marrom; sem chapéu e sem mochila | por cenário (P20): mesma noite, mesma roupa |
@@ -150,11 +153,11 @@ Virada em 54% do texto; convite em 64%; a solução vem depois dele.
 | transição | mistura: a luta continua no mesmo ponto | continuidade |
 | duração | 4,6 s (11 palavras ÷ 2,6 + 0,4 s) | estimada; a voz real manda |
 | som | `som.personagem_pz_footsteps_concrete_01_wav`* em: o pé dele; `som.combate_bathit_wav`* em: Z2 | som do jogo com causa à vista |
-| modal | B · `Q.bloco` (lados): "SURTO / APOCALIPSE" em "pacotes de regras" · "NOVO JOGO" em "Novo Jogo". Nota lateral em "pacotes": "SAQUE NO SURTO" · "FERRAMENTAS: APARECEM MAIS" · "LIVROS DE HABILIDADE: APARECEM MAIS" | o que a cena não diz sozinha |
+| modal | B · `Q.bloco` (lados): "SURTO / APOCALIPSE" em "pacotes prontos" · "NOVO JOGO" em "Novo Jogo". Nota lateral em "pacotes": "SAQUE NO SURTO" · "FERRAMENTAS: APARECEM MAIS" · "LIVROS DE HABILIDADE: APARECEM MAIS" | o que a cena não diz sozinha |
 | fato | sbx-predefinicao | só info-validada/ |
 
 ```tomada
-{"fala": "Primeiro: os dois são pacotes de regras prontos do Novo Jogo.", "lugar": "cenario.rua:ponto 1", "hora": [21.1, 21.15], "acoes": [{"acao": "animacao.s_walkbwdaimbat", "alvo": "recuo@41.4,23.8", "de": 0}, {"acao": "animacao.s_attackfloorbat", "alvo": "Z2@42.2,23.8", "palavra": "pacotes"}, {"acao": "animacao.s_walkbwdaimbat", "alvo": "recuo@40.9,23.4", "palavra": "Novo Jogo"}], "maos_inicio": {"R": "objeto.baseballbat", "L": null}, "quem": ["S", "Z1", "Z2", "Z3"], "bicho_acao": "Z2", "costas": false, "camera": {"tipo": "medio", "excecao": null}, "modais": [{"palavra": "pacotes de regras", "numeros": [], "nivel": "B"}, {"palavra": "Novo Jogo", "numeros": [], "nivel": "B"}], "notas": {"titulo": "SAQUE NO SURTO", "palavra": "pacotes", "itens": [{"icone": "Item_Hammer", "rotulo": "FERRAMENTAS", "valor": "APARECEM MAIS", "fato": "sbx-saque-muda"}, {"icone": "Item_Book", "rotulo": "LIVROS DE HABILIDADE", "valor": "APARECEM MAIS", "fato": "sbx-saque-muda"}]}, "objetos": [{"id": "objeto.lantern_hurricane_handleupon", "onde": "chão, 41.0,24.4", "estado": "aceso"}, {"id": "objeto.doll", "onde": "l230 do mapa, ao fundo"}], "fontes": [{"id": "lampiao", "acesa": true}], "primeiro_plano": null, "passagem": null, "sons": [{"id": "som.personagem_pz_footsteps_concrete_01_wav", "causa": "o pé dele"}, {"id": "som.combate_bathit_wav", "causa": "Z2"}], "derivados": [], "entra_de": "T0.fim", "transicao": {"tipo": "mistura", "motivo": "a luta continua no mesmo ponto"}, "fato": {"ids": ["sbx-predefinicao"]}, "exemplo": {"tipo": "termo", "partes": [{"palavra": "pacotes de regras", "onde": "modal", "ve": "os cartões SURTO e APOCALIPSE lado a lado"}, {"palavra": "Novo Jogo", "onde": "modal", "ve": "NOVO JOGO embaixo dos dois"}]}, "termos": []}
+{"fala": "Primeiro: Apocalipse e Surto são pacotes prontos do Novo Jogo.", "lugar": "cenario.rua:ponto 1", "hora": [21.1, 21.15], "acoes": [{"acao": "animacao.s_walkbwdaimbat", "alvo": "recuo@41.4,23.8", "de": 0}, {"acao": "animacao.s_attackfloorbat", "alvo": "Z2@42.2,23.8", "palavra": "pacotes"}, {"acao": "animacao.s_walkbwdaimbat", "alvo": "recuo@40.9,23.4", "palavra": "Novo Jogo"}], "maos_inicio": {"R": "objeto.baseballbat", "L": null}, "quem": ["S", "Z1", "Z2", "Z3"], "bicho_acao": "Z2", "costas": false, "camera": {"tipo": "medio", "excecao": null}, "modais": [{"palavra": "pacotes prontos", "numeros": [], "nivel": "B"}, {"palavra": "Novo Jogo", "numeros": [], "nivel": "B"}], "notas": {"titulo": "SAQUE NO SURTO", "palavra": "pacotes", "itens": [{"icone": "Item_Hammer", "rotulo": "FERRAMENTAS", "valor": "APARECEM MAIS", "fato": "sbx-saque-muda"}, {"icone": "Item_Book", "rotulo": "LIVROS DE HABILIDADE", "valor": "APARECEM MAIS", "fato": "sbx-saque-muda"}]}, "objetos": [{"id": "objeto.lantern_hurricane_handleupon", "onde": "chão, 41.0,24.4", "estado": "aceso"}, {"id": "objeto.doll", "onde": "l230 do mapa, ao fundo"}], "fontes": [{"id": "lampiao", "acesa": true}], "primeiro_plano": null, "passagem": null, "sons": [{"id": "som.personagem_pz_footsteps_concrete_01_wav", "causa": "o pé dele"}, {"id": "som.combate_bathit_wav", "causa": "Z2"}], "derivados": [], "entra_de": "T0.fim", "transicao": {"tipo": "mistura", "motivo": "a luta continua no mesmo ponto"}, "fato": {"ids": ["sbx-predefinicao"]}, "exemplo": {"tipo": "termo", "partes": [{"palavra": "pacotes prontos", "onde": "modal", "ve": "os cartões SURTO e APOCALIPSE lado a lado"}, {"palavra": "Novo Jogo", "onde": "modal", "ve": "NOVO JOGO embaixo dos dois"}]}, "termos": []}
 ```
 
 ### T2 · fácil · o zumbi é o mesmo
@@ -398,9 +401,9 @@ Virada em 54% do texto; convite em 64%; a solução vem depois dele.
 ```
 
 ## Voz (ElevenLabs)
-[curioso] No Surto, o pico de zumbis chega antes.
+[curioso] No Surto: mesmo zumbi, oito dias a menos.
 
-[calmo] Primeiro: os dois são pacotes de regras prontos do Novo Jogo. O zumbi é o mesmo. Velocidade, força e visão são iguais, e nenhum deles corre. Agora, a luta. No Apocalipse, cada golpe acerta só um zumbi. Já o Surto liga o Ataque Múltiplo com Armas. O Taco de Beisebol acerta até dois zumbis. No segundo, só metade do dano.
+[calmo] Primeiro: Apocalipse e Surto são pacotes prontos do Novo Jogo. O zumbi é o mesmo. Velocidade, força e visão são iguais, e nenhum deles corre. Agora, a luta. No Apocalipse, cada golpe acerta só um zumbi. Já o Surto liga o Ataque Múltiplo com Armas. O Taco de Beisebol acerta até dois zumbis. No segundo, só metade do dano.
 
 [sério] Só que a partida tem um dia de pico. Nele, o jogo quer metade a mais de zumbis que no começo. No Apocalipse, esse pico é no dia vinte e oito. No Surto, é no dia vinte: oito dias antes. Segue o Manual: no próximo, o preço de dormir no chão.
 
@@ -429,8 +432,8 @@ Sem `*` = na lista `--aprovados`; `*` = não está.
 ## Modais
 | T | nível | componente, conteúdo e palavra |
 |---|---|---|
-| 0 | B | `Q.bloco` (cel): "MESMO ZUMBI" em "mesmo zumbi" · "O QUE CHEGA ANTES?" em "cedo" |
-| 1 | B | `Q.bloco` (lados): "SURTO / APOCALIPSE" em "pacotes de regras" · "NOVO JOGO" em "Novo Jogo" |
+| 0 | B | `Q.bloco` (cel): "MESMO ZUMBI" em "zumbi" · "8 DIAS A MENOS ATÉ O PICO" em "menos" |
+| 1 | B | `Q.bloco` (lados): "SURTO / APOCALIPSE" em "pacotes prontos" · "NOVO JOGO" em "Novo Jogo" |
 | 2 | B | `Q.bloco` (cel): "MESMA VELOCIDADE" em "Velocidade" · "MESMA FORÇA" em "força" · "MESMA VISÃO" em "visão" |
 | 3 | B | `Q.bloco` (cel): "APOCALIPSE: 1 ZUMBI POR GOLPE" em "um zumbi" |
 | 4 | B | `Q.bloco`: "ATAQUE MÚLTIPLO: LIGADO NO SURTO" em "Ataque Múltiplo" · "TACO: ATÉ 2" em "até dois" · "2º ZUMBI: METADE DO DANO" em "metade" |

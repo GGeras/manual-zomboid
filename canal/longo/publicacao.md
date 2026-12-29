@@ -13,7 +13,7 @@ Postar, subir para release ou mudar o que está no ar: só a pedido do dono.
 | LT3 | Miniatura é arte própria: mundo do vídeo ao fundo, personagem do canal e objetos do jogo recortados. Nunca um quadro cru. | comparar com os quadros | manual | `padrao-capas.md` v5; vídeo 1 |
 | LT4 | Remete a Zomboid: modelo do jogo (personagem, zumbi, item), moodle com nome de `nomes-ptbr.md` e "Project Zomboid" ou "B42" escrito. | olhar a miniatura sozinha | manual | Bruno 25/12: "TOTALMENTE PROFISSIONAL, REMETE A ZOMBOID E GANCHO" |
 | LT5 | Um assunto principal, até 6 palavras grandes, nada cobrindo rosto ou item. Lê em 320×180. | reduzir para 320×180 | manual | vídeo 1 (o gerador salva a mini) |
-| LT6 | Sem "5 regras", "5 coisas" ou "aperta X". Nada que o vídeo não cumpre; número igual ao falado. | conferir no `legendas.srt` | manual | regras-conteudo-redes §2 |
+| LT6 | Sem "5 regras", "5 coisas" ou "aperta X". Nada que o vídeo não cumpre; número igual ao falado. | conferir no `legendas.pt_BR.srt` | manual | regras-conteudo-redes §2 |
 | LT7 | Exportar em 1920×1080, JPG (mínimo 1280×720; o YouTube recomenda 3840×2160). | tamanho do arquivo | manual | support.google.com/youtube/answer/72431 |
 | LT8 | Miniatura aprovada pelo dono não muda; ideia nova entra como opção do teste. A anterior vai para `versoes/`. | comparar o arquivo | manual | Bruno 25/12: "capa.jpg inicial fica" |
 
@@ -26,7 +26,7 @@ Postar, subir para release ou mudar o que está no ar: só a pedido do dono.
 | LD4 | Fecho: pergunta de escolha, pedido de inscrição, site, projectzomboid.com e "canal de fã". | ler | manual | `modelo-descricoes.md` |
 | LD5 | Tags no campo próprio: assunto, itens, dúvidas e as do canal, até 500. Nunca na descrição. | contar (vídeo 1: 411) | manual | `modelo-descricoes.md` |
 | LD6 | Comentário fixado: escolha entre coisas do vídeo, mais o site. | ler | manual | vídeo 1 |
-| LD7 | Pacote: `youtube.txt`, `redes.txt`, `instrucoes.txt`, `legendas.srt`. Cópia final em `canal/longo/exemplos/<tema>/`. | listar a pasta | manual | vídeo 1 |
+| LD7 | Pacote: `youtube.txt`, `redes.txt`, `instrucoes.txt`, `legendas.pt_BR.srt`. Cópia final em `canal/longo/exemplos/<tema>/`. | listar a pasta | manual | vídeo 1 |
 | LD8 | Outras redes: só com o vídeo no ar e `[LINK]` trocado. TikTok e Reels sem link na legenda (fica na bio); no Story, figurinha. | ler `redes.txt` | manual | regras-conteudo-redes §1 |
 
 ## Story e Reels de divulgação (LD)
@@ -78,7 +78,7 @@ Registro:
 ## Ao postar, na ordem (LD)
 | ID | Regra | Como se mede | Quem confere | Origem |
 |---|---|---|---|---|
-| LD15 | Enviar o final 1080p60 com título, descrição, tags, categoria Jogos, PT-BR, "não é para crianças", `legendas.srt` e playlist. | conferir no Studio | manual | `youtube.txt`, "AO POSTAR" |
+| LD15 | Enviar o final 1080p60 com título, descrição, tags, categoria Jogos, PT-BR, "não é para crianças", `legendas.pt_BR.srt` e playlist. | conferir no Studio | manual | `youtube.txt`, "AO POSTAR" |
 | LD16 | Miniatura A (`capa-1920x1080.jpg`), às 12h ou 18h30. | — | manual | regras-conteudo-redes §3 |
 | LD17 | Montar o teste A/B no envio ou logo depois e anotar a data. | registro | manual | LB1 a LB7 |
 | LD18 | Fixar o comentário; apontar o "vídeo relacionado" dos Shorts do tema para o longo. | abrir um Short | manual | regras-conteudo-redes §5 |

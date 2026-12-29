@@ -6,6 +6,7 @@ import './capas/roupa66.js';   // e a do EP66
 import './capas/roupa68.js';   // e a do EP68
 import './capas/roupa69.js';   // e a do EP69
 import './capas/roupa70.js';   // e a do EP70
+import './capas/roupa72.js';   // e a do EP72
 import { THREE, PZ, scene, cam, setCam, frame, draw, pose, S, Z, light, puff, sparks, burst, hitFx, waves, gen, dust, strike, swoosh, flashAt, prop, box, U } from './engine.js';
 import { cena } from './tiles.js';
 import { fire, potAt, pot, FIRE as FIRE_, inHand, rain } from './sets.js';
@@ -65,6 +66,18 @@ const FRIDGE = prop(new THREE.Group());
 const CAN = prop(PZ.itemModel('gascan')); scene.add(CAN);
 const CAPA43_RY = +(new URLSearchParams(location.search).get('ry') ?? 3.0);
 const SC = {
+  // 72 Bolsa dentro da mochila (B42.23): roupa do vídeo, Mochila Militar nas costas e a Bolsa de Viagem (malha do jogo) erguida na mão
+  '72': async () => { const [x, z] = A(0, 0), N = (k, v) => +(q.get(k) ?? v); await PZ.addClips('s_idleeating1hand'); window.__JOGO = true;
+    { const o = (await import('./assets/pz/itens/Roupa.js')).default, k = 'roupa_bag_duffelbag_rhand'; await PZ.addModelos({ mesh: { [k]: o.mesh[k] }, tex: { [k]: o.tex[k] } }); }
+    const { umaLuz, sombras } = await import('./cenarios.js');
+    const ESC = PZ.fatorJogo(), k = 1.47 / 1.78 * ESC, W = THREE.Vector3, caixa = o => { o.updateMatrixWorld(true); return new THREE.Box3().setFromObject(o, true); };
+    pose(S, { x, z, ry: N('ry', .55), clip: ['s_idleeating1hand', N('fr', 150), true] }); S.g.scale.setScalar(ESC); S.bat.visible = false; S.hammer.visible = false; if (S.shadow) S.shadow.visible = false;
+    PZ.vestir(S, 'alice', 'M_alicepack', 'alicepack_green'); if (S.pz.meshes.pack) S.pz.meshes.pack.visible = false; PZ.apoiar(S, 0); PZ.sync(S);
+    const me = PZ.propMesh('roupa_bag_duffelbag_rhand'), g = new THREE.Group(); g.add(me); scene.add(g); { const s = caixa(g).getSize(new W()); me.scale.multiplyScalar(.62 * k * N('cm', 1) / Math.max(s.x, s.y, s.z)); }
+    S.g.updateMatrixWorld(true); const m = S.pz.bones.Bip01_L_Hand.getWorldPosition(new W());
+    g.rotation.set(N('gx', 0), N('gy', .8), N('gz', 0)); g.position.add(m.sub(caixa(g).getCenter(new W()))).add(new W(N('mx', .1), N('my', -.12), N('mz', .14)));
+    umaLuz(S.g); sombras(S.g); umaLuz(g); sombras(g);
+    fit([S, g], N('fill', .95)); },
   // 70 Batata de julho (B42.22): roupa de horta do vídeo (capas/roupa70.js), mostrando o Pacote de Sementes de Batata do jogo
   '70': async () => { const [x, z] = A(0, 0), N = (k, v) => +(q.get(k) ?? v); await PZ.addClips('s_idleeating1hand'); window.__JOGO = true;
     await PZ.addModelos((await import('./assets/pz/itens/Gardening.js')).default); const { umaLuz, sombras } = await import('./cenarios.js');

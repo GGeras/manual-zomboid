@@ -6,7 +6,7 @@ status: validado
 nicho: Mecânica e veículos
 build: B42.22
 fatos: [criacao-pontos-v2, criacao-saldo-negativo, perso-profissao-pontos, prof-soldador, prof-mecanico, traco-sem-soldagem, traco-costureiro, cost-tempo-nivel, barr-custo-metal]
-gancho_tipo: contradicao
+gancho_tipo: perda
 serie: Antes que seja tarde
 proximo: Apocalipse ou Surto, o que muda no jogo
 luz: manhã de outono no ferro-velho (9 h 00 → 9 h 36), exterior; só o sol, sem fonte do jogo acesa
@@ -19,11 +19,11 @@ tomadas: aprovadas 27/12 (revisor)
 
 # EP75 — Nenhum traço dá Soldagem · ROTEIRO v2
 
-**Gancho:** "O Soldador custa quatro pontos. O Alfaiate dá dois. Os dois começam no nível quatro."
+**Gancho:** "Começar sabendo soldar custa quatro pontos. O Alfaiate dá dois."
 **Virada (capa):** Soldagem nenhum traço dá: na criação, só a profissão.
 **Regra prática:** escolha a profissão pelo uso e pague quatro pontos só se precisar.
 **Convite:** "Segue o Manual: no próximo, Apocalipse ou Surto, o que muda no jogo."
-**Duração:** 182 palavras ÷ 2,5 = 72.8 s de voz, 12 tomadas. Virada em 59% do texto ("nenhum traço"); convite em 66%.
+**Duração:** 174 palavras ÷ 2,5 = 72.8 s de voz, 12 tomadas. Virada em 59% do texto ("nenhum traço"); convite em 66%.
 
 ## Por que este ângulo
 - **EP13 já disse** (fica fora): a tela, Veterano, Lenhador, Profissão Personalizada, Atlético, Fumante, Surdo (aqui só em nota lateral).
@@ -35,18 +35,21 @@ Notas de 0 a 5 por coluna, máximo 25. Os 5 melhores de 8.
 
 | # | gancho | tipo | 3 s | só deste | 1º quadro | pergunta | verdade | soma |
 |---|---|---|---|---|---|---|---|---|
-| 1 | **O Soldador custa quatro pontos. O Alfaiate dá dois. Os dois começam no nível quatro.** | contradicao | 4 | 5 | 4 | 5 | 5 | **23** |
+| 1 | **Começar sabendo soldar custa quatro pontos.** | perda | 5 | 5 | 5 | 5 | 5 | **25** |
+| 1b | O Soldador custa quatro pontos. O Alfaiate dá dois. Os dois começam no nível quatro. | contradicao | 4 | 5 | 4 | 5 | 5 | 23 |
 | 2 | Alfaiate dá pontos, Soldador tira. Os dois começam fortes. | contradicao | 5 | 5 | 3 | 4 | 4 | 21 |
 | 3 | Essa habilidade nenhum traço te dá. | misterio | 4 | 4 | 4 | 5 | 4 | 21 |
 | 4 | Quatro pontos a menos para soldar uma porta? | perda | 5 | 4 | 5 | 3 | 4 | 21 |
 | 5 | Costurar ou soldar: só um dá para pegar com traço. | comparacao | 4 | 5 | 3 | 4 | 4 | 20 |
+
+28/12: o 1 trocado a pedido do Klistro (ganchos fracos); o 1b é o anterior.
 
 Abaixo do corte: "Você criou o personagem sem saber soldar" (18), "Não gaste pontos antes de ver isto" (16), "A profissão mais cara nem sempre é a pior" (17).
 
 ## Curva de retenção
 | s | T | o que prende |
 |---|---|---|
-| 0 | T0 | a porta batendo e dois preços opostos para o mesmo nível |
+| 0 | T0 | a porta batendo e o preço de começar sabendo soldar |
 | 7,6 | T1 | o que é profissão |
 | 17,2 | T2 | traço: o que gasta e o que devolve |
 | 22,8 | T3 | Alfaiate: o que entrega |
@@ -118,7 +121,7 @@ Título do YouTube: `Alfaiate ou Soldador no Project Zomboid? (B42)`
 ### T0 · gancho · a porta batendo
 | campo | decisão | motivo |
 |---|---|---|
-| fala | O Soldador custa quatro pontos. O Alfaiate dá dois. Os dois começam no nível quatro. | voz |
+| fala | Começar sabendo soldar custa quatro pontos. O Alfaiate dá dois. | voz |
 | lugar | `cenario.ferroVelho`*, porta da frente do escritório, 33.5,12.7, por fora | o problema acontece no 1º quadro: a porta treme e ele segura a chapa |
 | luz | 9 h 00; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa | exterior de dia: só o sol (V4) |
 | roupa | por cenário (P20): roupa de oficina, camisa, calça e bota do jogo, sem mochila e sem chapéu; a mesma no vídeo inteiro | ofício no ferro-velho |
@@ -129,15 +132,15 @@ Título do YouTube: `Alfaiate ou Soldador no Project Zomboid? (B42)`
 | chão | cascalho com óleo, capim seco e folhas de outono nas bordas | chão do mapa (A2) |
 | câmera | perto, de três quartos, mão, rosto e porta grandes no quadro 0 | o 1º quadro já é o problema; é o enquadramento que o fim repete |
 | transição | início do vídeo, sem abertura | voz em até 0,4 s |
-| duração | 7,6 s | 19 palavras ÷ 2,5 |
+| duração | 4,4 s | 11 palavras ÷ 2,5 |
 | som | `som.portas_e_janelas_thump1_wav`* porta; `som.jogo_b42_player_crafting_welding_loop_01_ogg`* maçarico | som com causa |
-| modal | A · `Q.bloco` "ALFAIATE +2 · SOLDADOR −4 · HABILIDADE NÍVEL 4 NOS DOIS" | entra na palavra do bloco |
+| modal | A · `Q.bloco` "SOLDAR: −4 PONTOS · ALFAIATE +2" | entra na palavra do bloco |
 | gancho visual | até 1,5 s: a porta leva a pancada, a chapa salta e ele segura no corpo (em "custa"); quadro 0 de perto (h ≤ 4,8) e a câmera fecha ≥ 10% no estalo |
 | fato | perso-profissao-pontos, prof-soldador | info-validada |
 | linha do tempo | quadro 0: porta tremendo, chama acesa, ele encolhe o ombro. A cada pancada recua um palmo e volta. A modal entra em "quatro pontos" e completa em "dá dois" | o que o olho vê |
 
 ```tomada
-{"fala": "O Soldador custa quatro pontos. O Alfaiate dá dois. Os dois começam no nível quatro.", "lugar": "cenario.ferroVelho:porta da frente do escritório", "hora": [9.0, 9.04], "acoes": [{"acao": "animacao.s_blowtorch", "alvo": "porta@33.5,12.0"}], "maos_inicio": {"R": "objeto.w_blowtorch", "L": "objeto.metalsheet"}, "quem": ["S"], "camera": {"tipo": "perto", "excecao": null}, "modais": [{"palavra": "dá dois", "numeros": ["2", "4"], "nivel": "A"}], "objetos": [{"id": "objeto.metalsheet", "onde": "mão esquerda, encostada na porta da frente do escritório"}, {"id": "objeto.w_blowtorch", "onde": "mão direita"}, {"id": "objeto.scrapmetal", "onde": "chão, 32.4,13.0"}, {"id": "objeto.toolbox_ground", "onde": "chão, 34.6,12.9"}, {"id": "animal.rat-white", "onde": "beira da parede, ao fundo"}], "sons": [{"id": "thump1", "causa": "porta treme"}, {"id": "welding_loop_01", "causa": "objeto.w_blowtorch"}], "entra_de": "abertura", "notas": {"titulo": "TAMBÉM DÁ PONTOS", "palavra": "Alfaiate", "itens": [{"icone": "profession_tailor", "rotulo": "Chapista", "valor": "+2", "fato": "perso-profissao-pontos"}, {"icone": "profession_unemployed", "rotulo": "Os outros que dão", "valor": "só três ao todo", "fato": "perso-profissao-pontos"}]}, "exemplo": {"tipo": "mostra", "partes": [{"palavra": "Soldador", "onde": "cena", "ve": "o maçarico na mão, soldando a porta", "id": "objeto.w_blowtorch"}, {"palavra": "Alfaiate", "onde": "modal", "ve": "ALFAIATE +2"}, {"palavra": "nível quatro", "onde": "modal", "ve": "HABILIDADE NÍVEL 4 NOS DOIS"}]}, "termos": [], "bicho_acao": null, "costas": false, "fontes": [], "primeiro_plano": null, "passagem": null, "derivados": [], "gancho_visual": {"muda": "a porta leva a pancada, a chapa salta e ele segura no corpo", "palavra": "custa"}}
+{"fala": "Começar sabendo soldar custa quatro pontos. O Alfaiate dá dois.", "lugar": "cenario.ferroVelho:porta da frente do escritório", "hora": [9.0, 9.04], "acoes": [{"acao": "animacao.s_blowtorch", "alvo": "porta@33.5,12.0"}], "maos_inicio": {"R": "objeto.w_blowtorch", "L": "objeto.metalsheet"}, "quem": ["S"], "camera": {"tipo": "perto", "excecao": null}, "modais": [{"palavra": "dá dois", "numeros": ["2", "4"], "nivel": "A"}], "objetos": [{"id": "objeto.metalsheet", "onde": "mão esquerda, encostada na porta da frente do escritório"}, {"id": "objeto.w_blowtorch", "onde": "mão direita"}, {"id": "objeto.scrapmetal", "onde": "chão, 32.4,13.0"}, {"id": "objeto.toolbox_ground", "onde": "chão, 34.6,12.9"}, {"id": "animal.rat-white", "onde": "beira da parede, ao fundo"}], "sons": [{"id": "thump1", "causa": "porta treme"}, {"id": "welding_loop_01", "causa": "objeto.w_blowtorch"}], "entra_de": "abertura", "notas": {"titulo": "TAMBÉM DÁ PONTOS", "palavra": "Alfaiate", "itens": [{"icone": "profession_tailor", "rotulo": "Chapista", "valor": "+2", "fato": "perso-profissao-pontos"}, {"icone": "profession_unemployed", "rotulo": "Os outros que dão", "valor": "só três ao todo", "fato": "perso-profissao-pontos"}]}, "exemplo": {"tipo": "mostra", "partes": [{"palavra": "soldar", "onde": "cena", "ve": "o maçarico na mão, soldando a porta", "id": "objeto.w_blowtorch"}, {"palavra": "Alfaiate", "onde": "modal", "ve": "ALFAIATE +2"}]}, "termos": [], "bicho_acao": null, "costas": false, "fontes": [], "primeiro_plano": null, "passagem": null, "derivados": [], "gancho_visual": {"muda": "a porta leva a pancada, a chapa salta e ele segura no corpo", "palavra": "custa"}}
 ```
 
 ### T1 · fácil · o que é profissão
@@ -405,7 +408,7 @@ Título do YouTube: `Alfaiate ou Soldador no Project Zomboid? (B42)`
 ```
 
 ## Voz (ElevenLabs)
-[curioso] O Soldador custa quatro pontos. O Alfaiate dá dois. Os dois começam no nível quatro.
+[curioso] Começar sabendo soldar custa quatro pontos. O Alfaiate dá dois.
 
 [calmo] Primeiro, o básico. Ao criar o personagem, você tem um saldo de pontos. Escolha a profissão, o trabalho antigo dele. Ela traz habilidade pronta. Já os traços são qualidades e defeitos. Qualidade gasta ponto do saldo, defeito devolve.
 

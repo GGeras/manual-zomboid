@@ -2,6 +2,14 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 29/12 · Legendas saem como legendas.pt_BR.srt (nome aceito pelas redes); hashtags e tags do EP72 melhoradas.
+- 29/12 · EP72: capa v5 (cena 72 em capa3d.js, grupo RENDE MAIS).
+- 29/12 · EP72: modais refeitas (um desenho por fala, sem texto repetido) e notas laterais com rótulos curtos.
+- 2026-12-29 · klistro (Claude) · EP72 refeito (cenário e ação): cozinha mobiliada da casaSuburbio (`projeto/lugares/cozinhaSub.js`), câmera perto, voz real do ElevenLabs (482 créditos, SIM do Klistro; áudio fora do git). Portões rápidos sem erro, com exceções declaradas no `ep72.ep.json`. Por quê: Klistro reprovou a prévia (cenário e personagem parado).
+- 2026-12-29 · klistro (Claude) · EP72: ajustes da revisão no PC (pausas entre falas, pausa do meio da fala 1, som do T5, gesto do T12, aceitos do gancho); `rapido.py` 0 erro. Revisão completa roda de novo no PC. Pausas de T8 e T11 em 1,2 s (máx).
+- 2026-12-29 · klistro (Claude) · EP72: gancho (título "Sua mochila encheu", plano abre entre 1,5 e 3,5 s), aproximações nas viradas (T3, T6, T10), martelo fora do enquadramento; `rapido.py` 0 erro. Falta revisão completa e prévia no PC.
+- 2026-12-29 · klistro (Claude) · EP72 montado na nuvem com voz provisória (Piper): `projeto/ep72.*`, portões de cena e de movimento sem erro. Kit: `semBalanco` (câmera parada), `casaDentro` sem mesa de jantar/enfeites, bolsa vestida fora do portão de roupa. `revisar.py` APROVADA, achados dos 4 revisores corrigidos (sem nova rodada deles) e prévia 480p renderizada. Kit: `semSombraSol`, `casaDentro` com `poltronas:false`. Falta aprovação do vídeo, revisores de novo e final.
+- 2026-12-28 · klistro (Claude) · EP72 a EP76: ganchos da T0 trocados, com temas e convites mantidos; pauta, ganchos testados e decupagem atualizados. Sem montagem, voz nem render.
 - 2026-12-29 · klistro (Claude) · redes: cruzamento YouTube × TikTok de 29 dias em `canal/regras-conteudo-redes.md` §4 (indicativo). Por quê: pedido do Klistro.
 - 2026-12-29 · klistro (Claude) · Velocidade: cenário base no kit (`cenarioBase`, `projeto/modelo/`, usado pelo `novo_ep.py`), prévia liberada após 2 revisões completas com a lista do que sobrou, `ferramentas/rapido.py` (portões baratos na nuvem) e divisão nuvem × placa (`canal/portoes.md` §2b). Por quê: pedido do Klistro.
 - 2026-12-29 · klistro (Claude) · Gráficos e gancho, EP ≥ 71: sulcos da horta sem corte em serra, cena mais clara (gamma 0,8 e degradê leve, portão `IMAGEM ESCURA`), ficha lateral da T0 só aos 3 s e plano novo até 3,5 s (`GANCHO SEM PLANO NOVO`), título com a perda. Por quê: retenção aos 3 s; plano aprovado pelo Klistro.

@@ -12,7 +12,7 @@ Vale para todo vídeo feito com GRAVAÇÃO DE TELA do jogo (não para os vídeos
 2. Claude faz o CORTE primeiro (sem voz) e manda prévia + mapa de tempos (o que aparece em cada segundo).
 3. Corte pronto (sem esperar ok) → Claude escreve o roteiro e o prompt do ElevenLabs feitos PARA o vídeo (a voz se adapta ao vídeo, nunca o contrário).
 4. Jose gera a voz (1 versão) → Claude confere as pausas (fala ruim: regerar só ela), encaixa cada frase no seu trecho e monta o final.
-5. Ajustes finos → entrega em Final\<Série NN - Nome>\ (video.mp4, legendas.srt, instrucoes.txt). Versão anterior vai para versoes\.
+5. Ajustes finos → entrega em Final\<Série NN - Nome>\ (video.mp4, legendas.pt_BR.srt, instrucoes.txt). Versão anterior vai para versoes\.
 
 === FORMATO E RECORTE ===
 - 1080x1920 (9:16), 30 fps, H.264, áudio -16 LUFS (`padrao-audio.md`). Duração livre (a referência tem 1:40).

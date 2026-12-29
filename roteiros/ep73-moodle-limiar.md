@@ -19,11 +19,11 @@ tomadas: aprovadas 27/12 (revisor)
 
 # EP73 — Dois ícones, um quarto do golpe · ROTEIRO v2
 
-**Gancho:** "Esse ícone aceso corta seu golpe pela metade. E você continua batendo."
+**Gancho:** "Esse ícone rouba metade do seu golpe."
 **Virada (capa):** DOIS ÍCONES, UM QUARTO DO GOLPE
 **Regra prática:** coma e beba no primeiro ícone; sem fôlego, descanse; com sono, durma antes do golpe.
 **Convite:** "Segue o Manual: no próximo, o que decide entre arranhão e mordida."
-**Duração:** 181 palavras ÷ 2,5 ≈ 72 s de voz; 12 tomadas (T0–T11). Virada em 50% do texto; convite em 59%.
+**Duração:** 176 palavras ÷ 2,5 ≈ 72 s de voz; 12 tomadas (T0–T11). Virada em 50% do texto; convite em 59%.
 
 ## Por que este ângulo
 - Cumpre o convite do EP72: "o ícone que corta a força do golpe".
@@ -35,11 +35,14 @@ Notas de 0 a 5 (3 s, só deste, 1º quadro, pergunta, verdade), máximo 25. Os 5
 
 | # | gancho | tipo | 3 s | só deste | 1º quadro | pergunta | verdade | soma |
 |---|---|---|---|---|---|---|---|---|
-| 1 | **Esse ícone aceso corta seu golpe pela metade.** | perda | 5 | 5 | 5 | 5 | 4 | **24** |
+| 1 | **Esse ícone rouba metade do seu golpe.** | perda | 5 | 5 | 5 | 5 | 4 | **24** |
+| 1b | Esse ícone aceso corta seu golpe pela metade. | perda | 5 | 5 | 5 | 5 | 4 | 24 |
 | 2 | Seu golpe está fraco, e o zumbi nem cai. | perda | 5 | 3 | 5 | 4 | 3 | 20 |
 | 3 | Para onde foi a força do seu golpe? | misterio | 5 | 3 | 4 | 5 | 4 | 21 |
 | 4 | Você bate igual, mas o golpe vale metade. | contradicao | 4 | 4 | 4 | 4 | 4 | 20 |
 | 5 | Lutar com sono é jogar metade do golpe fora. | erro | 5 | 4 | 3 | 3 | 5 | 20 |
+
+28/12: o 1 trocado a pedido do Klistro (ganchos fracos); o 1b é o anterior.
 
 Abaixo do corte: "Dois ícones deixam você com um quarto da força" (19, entrega a virada), "Esse aviso pequeno decide a sua luta" (16), "Fome ou sono: qual ícone custa mais golpe?" (18).
 
@@ -121,28 +124,28 @@ Título do YouTube: `Esse ícone corta seu golpe no Project Zomboid (B42)`
 ### T0 · gancho · o golpe que não derruba
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Esse ícone aceso corta seu golpe pela metade. E você continua batendo. | gancho |
+| fala | Esse ícone rouba metade do seu golpe. | gancho |
 | lugar | `cenario.acampamentoMata`*, ponto 1: fogueira (19.6,20.6), personagem em 17.8,21.2 | lugar travado do nicho |
 | luz | 22 h 18; noite fechada de outono, cinza-escura; fogueira acesa é a luz principal | V4; a mesma noite do 1º ao último quadro |
 | roupa | jaqueta verde, camiseta clara, jeans e bota marrom; sem mochila e sem chapéu | mesmo momento e lugar (P20) |
 | mão | `objeto.baseballbat` na direita | item da ação |
-| animação | 0 s: o taco já descendo no zumbi a um passo, o rosto de esforço; o zumbi balança e não cai; o ícone já aceso no canto; 2º golpe em "continua" | ação do jogo |
+| animação | 0 s: o taco já descendo no zumbi a um passo, o rosto de esforço; o zumbi balança e não cai; o ícone já aceso no canto, pulsa em "rouba"; 2º golpe em "golpe" | ação do jogo |
 | animais | nenhum bicho: o foco é o golpe | vida sem disputar o olho |
 | objetos | fogueira atrás, chaleira, caneca e banco de tronco | posições do mapa |
 | chão | terra batida em volta do fogo, folhas e galhos secos | vida da mata |
 | câmera | perto, ele e o zumbi grandes, fogueira atrás (o enquadramento que a última tomada repete) | plano diferente do anterior |
 | transição | início do vídeo | 1º quadro: o golpe no meio, sem abertura |
-| duração | 4,8 s | estimada; a voz real manda |
+| duração | 3,4 s | estimada; a voz real manda |
 | som | `batSwing` taco na descida do 1º golpe; `zombiehit1` taco acerta o zumbi, que fica de pé; `batSwing` taco na descida do 2º golpe; `campfire` fogueira acesa no quadro | som com causa na cena |
 | modal | A · `Q.bloco` cel: FORÇA DO GOLPE, INTEIRA → METADE em "metade"; `H.moodle` `Status_DifficultyBreathing` no canto desde o quadro 0 | entra na palavra |
-| gancho visual | até 1,5 s: o taco acerta, o zumbi não cai e avança na cara dele; o ícone pulsa (em "corta"); quadro 0 de perto (h ≤ 4,8) e a câmera fecha ≥ 10% no estalo |
+| gancho visual | até 1,5 s: o taco acerta, o zumbi não cai e avança na cara dele; o ícone pulsa (em "rouba"); quadro 0 de perto (h ≤ 4,8) e a câmera fecha ≥ 10% no estalo |
 | fato | combate-cansaco-dano, moodle-folego-limiar, moodle-icone | info-validada/ |
 
 ```tomada
-{"fala": "Esse ícone aceso corta seu golpe pela metade. E você continua batendo.",
+{"fala": "Esse ícone rouba metade do seu golpe.",
  "lugar": "cenario.acampamentoMata:fogueira",
  "hora": [22.3, 22.33],
- "acoes": [{"acao": "animacao.s_attackbat01_hitb", "alvo": "zumbi.05", "de": 0.4}, {"acao": "animacao.s_attackbat02_hit", "palavra": "continua", "alvo": "zumbi.05"}],
+ "acoes": [{"acao": "animacao.s_attackbat01_hitb", "alvo": "zumbi.05", "de": 0.4}, {"acao": "animacao.s_attackbat02_hit", "palavra": "golpe", "alvo": "zumbi.05"}],
  "maos_inicio": {"R": "Base.BaseballBat", "L": null},
  "quem": ["S", "zumbi.05"],
  "bicho_acao": null,
@@ -159,8 +162,8 @@ Título do YouTube: `Esse ícone corta seu golpe no Project Zomboid (B42)`
  "entra_de": "inicio",
  "transicao": {"tipo": "", "motivo": "1º quadro: o golpe no meio, sem abertura"},
  "fato": {"ids": ["combate-cansaco-dano", "moodle-folego-limiar", "moodle-icone"]},
- "exemplo": {"tipo": "causa", "partes": [{"palavra": "golpe", "onde": "animacao", "ve": "o taco acerta e o zumbi segue de pé"}, {"palavra": "metade", "onde": "modal", "ve": "INTEIRA → METADE"}]},
- "termos": [], "gancho_visual": {"muda": "o taco acerta, o zumbi não cai e avança na cara dele; o ícone pulsa", "palavra": "corta"}}
+ "exemplo": {"tipo": "causa", "partes": [{"palavra": "rouba", "onde": "animacao", "ve": "o taco acerta e o zumbi segue de pé"}, {"palavra": "metade", "onde": "modal", "ve": "INTEIRA → METADE"}]},
+ "termos": [], "gancho_visual": {"muda": "o taco acerta, o zumbi não cai e avança na cara dele; o ícone pulsa", "palavra": "rouba"}}
 ```
 
 ### T1 · fácil · o nome do ícone
@@ -651,7 +654,7 @@ Título do YouTube: `Esse ícone corta seu golpe no Project Zomboid (B42)`
 ## Voz (ElevenLabs)
 Um parágrafo por degrau; pausa de 1,2 s entre parágrafos e 0,8 s dentro.
 
-[curioso] Esse ícone aceso corta seu golpe pela metade. E você continua batendo.
+[curioso] Esse ícone rouba metade do seu golpe.
 
 [calmo] Ele se chama Sem Fôlego. É um moodle: um aviso de como o personagem está.
 A fome só vira ícone depois de um tempo sem comer. Ela tem quatro níveis.

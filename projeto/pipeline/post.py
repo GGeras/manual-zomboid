@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Textos de publicação por rede (instrucoes.txt) e legendas.srt. Uso: python3 pipeline/post.py NN "pasta de saída"
+"""Textos de publicação por rede (instrucoes.txt) e legendas.pt_BR.srt. Uso: python3 pipeline/post.py NN "pasta de saída"
        python3 pipeline/post.py NN --conferir     só confere os textos, sem gravar (o build.py chama antes do render final)
 Lê "post" do epNN.ep.json: titulo, gancho, pontos (lista), pergunta, tags (hashtags do Instagram e do TikTok, sem #) e, do EP64 em diante,
 "redes" (EP67+): {"proximo", "fixado", "instagram": {"abre", "envio", "hashtags": 2 do tema}, "tiktok": {"busca", "hashtags": 2 do tema}};
 "youtube": {"resumo": 2 ou 3 frases com as palavras da busca, "tags": [termos de busca do vídeo], "hashtags": [1 a 3 do tema, sem #]}.
-O txt leva só o que se cola ou marca ao postar: narração fica no legendas.srt e no roteiro; o texto do ElevenLabs, no ep.json ("roteiro")."""
+O txt leva só o que se cola ou marca ao postar: narração fica no legendas.pt_BR.srt e no roteiro; o texto do ElevenLabs, no ep.json ("roteiro")."""
 import sys, os, json, re
 REDES_DESDE = 67   # Bruno, 25/12: texto próprio por rede (canal/regras-conteudo-redes.md §1), do EP67 em diante
 YT_DESDE = 64   # Bruno, 24/12: descrição nova e tags do YouTube a partir do EP64
@@ -116,7 +116,7 @@ TÍTULO:
 DESCRIÇÃO:
 {desc}
 {bloco_tags}
-MARCAR: categoria Jogos | idioma português (Brasil) | não é para crianças | legenda: legendas.srt
+MARCAR: categoria Jogos | idioma português (Brasil) | não é para crianças | legenda: legendas.pt_BR.srt
 
 ==================== INSTAGRAM REELS ====================
 LEGENDA:
@@ -128,6 +128,7 @@ LEGENDA:
 {depois}""", erros, avisos
 
 def legendas(ep, M, out):
+    # nome com idioma_PAÍS antes do .srt (Klistro, 29/12: a rede recusou legendas.srt)
     # legendas (.srt) para subir no YouTube/TikTok: acessibilidade e busca, sem poluir a tela
     ns = M['vo'].replace('audio/n', 'audio/ns').rsplit('.', 1)[0] + '.json'
     if os.path.exists(ns):
@@ -139,8 +140,8 @@ def legendas(ep, M, out):
         for i, t in enumerate(T):
             a, b = t + OFF, (T[i + 1] if i + 1 < len(T) else END) + OFF - .05
             blocks.append(f'{i + 1}\n{ts(a)} --> {ts(b)}\n{fr[i] if i < len(fr) else ""}\n')
-        open(os.path.join(out, 'legendas.srt'), 'w', encoding='utf-8').write('\n'.join(blocks))
-        print('legendas:', os.path.join(out, 'legendas.srt'))
+        open(os.path.join(out, 'legendas.pt_BR.srt'), 'w', encoding='utf-8').write('\n'.join(blocks))
+        print('legendas:', os.path.join(out, 'legendas.pt_BR.srt'))
 
 def main():
     os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

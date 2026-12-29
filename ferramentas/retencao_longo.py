@@ -2,7 +2,7 @@
 """Portão de RETENÇÃO do vídeo longo 16:9 (canal/longo/retencao-e-modal.md). Mede o vídeo RENDERIZADO, sem ler o código-fonte.
 
 Uso:
-  python ferramentas/retencao_longo.py VIDEO.mp4 [--srt legendas.srt] [--eventos eventos.json]
+  python ferramentas/retencao_longo.py VIDEO.mp4 [--srt legendas.pt_BR.srt] [--eventos eventos.json]
          [--medidas cache.npz] [--json saida.json] [--so-aviso]
 
 Saída: uma linha por achado "NÍVEL  mm:ss–mm:ss  REGRA  mensagem". Sai com 1 se houver ERRO (0 com --so-aviso).

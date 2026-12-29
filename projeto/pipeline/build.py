@@ -10,7 +10,7 @@ Etapas (padrão = todas, nesta ordem):
   final   logo (abertura, canto, cartão final) + áudio                     -> out/Video NN - Nome/video.mp4
   check   confere duração, áudio e quadros                                 (look.py)
   capa    quadro limpo da cena + título + gancho + logo                    -> capa.jpg
-  post    título, descrição e tags do YouTube, legendas do Reels e TikTok  -> instrucoes.txt, legendas.srt
+  post    título, descrição e tags do YouTube, legendas do Reels e TikTok  -> instrucoes.txt, legendas.pt_BR.srt
 
 Entrada: epNN.ep.json (manifesto), epNN.cfg.js, epNN.js, narração em audio/.
 """
