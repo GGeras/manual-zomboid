@@ -192,7 +192,7 @@ Virada em 46% do texto; convite em 62%; a solução inteira vem depois dele.
 ### T3 · médio · o vírus não avisa
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Só que a aba Saúde não mostra se o vírus pegou. E não há cura. | médio · o vírus não avisa |
+| fala | Só que não há cura, e a aba Saúde não mostra se o vírus pegou. | médio · o vírus não avisa |
 | lugar | `cenario.rua`*, mesa da praça (14,32), personagem em 14,33.2 | o kit está na mesa e não resolve o vírus |
 | luz | 17 h 04; verão, sol a oeste, luz alaranjada e sombra longa para leste; sem fonte acesa | tarde de verão, a mesma no vídeo todo (fecha o loop) |
 | roupa | por cenário (P20), verão na praça, mesmo momento no vídeo todo: camiseta, jeans e bota do `guardaRoupa`, sem mochila; `efeito.marca_sangue_antebraco_e` do quadro 0 ao último, igual | personagem fixo das dicas |
@@ -209,7 +209,7 @@ Virada em 46% do texto; convite em 62%; a solução inteira vem depois dele.
 | fato | med-knox-painel, med-chance | info-validada/ |
 
 ```tomada
-{"fala": "Só que a aba Saúde não mostra se o vírus pegou. E não há cura.", "lugar": "cenario.rua:praca-mesa", "hora": [17.07, 17.09], "acoes": [{"acao": "MedicalCheck", "palavra": "Saúde", "alvo": "antebraço esquerdo"}, {"acao": "animacao.s_emoteno", "palavra": "cura", "alvo": "camera"}], "maos_inicio": {"R": null, "L": null}, "quem": ["S"], "bicho_acao": null, "costas": false, "camera": {"tipo": "medio", "excecao": null}, "modais": [{"palavra": "Saúde", "numeros": [], "nivel": "B"}, {"palavra": "cura", "numeros": [], "nivel": "B"}], "objetos": [{"id": "movel.carpentry_01_32", "onde": "14,32"}, {"id": "objeto.firstaidkit_camping", "onde": "mesa 14.3,32"}, {"id": "objeto.bandage", "onde": "mesa 13.8,32.1"}, {"id": "efeito.marca_sangue_antebraco_e", "onde": "antebraço esquerdo"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [], "derivados": [], "entra_de": "corte", "transicao": {"tipo": "corte", "motivo": "foi até a mesa"}, "notas": {"titulo": "DEPOIS DE PEGAR", "palavra": "pegou", "itens": [{"icone": "Mood_Nauseous", "rotulo": "MAL-ESTAR", "valor": "12 A 18 H", "fato": "med-knox-mal-estar"}, {"icone": "", "rotulo": "NÁUSEA", "valor": "24 A 36 H", "fato": "med-knox-mal-estar"}]}, "exemplo": {"tipo": "mostra", "partes": [{"palavra": "Saúde", "onde": "modal", "ve": "ABA SAÚDE: NADA"}, {"palavra": "cura", "onde": "modal", "ve": "SEM CURA"}]}, "termos": []}
+{"fala": "Só que não há cura, e a aba Saúde não mostra se o vírus pegou.", "lugar": "cenario.rua:praca-mesa", "hora": [17.07, 17.09], "acoes": [{"acao": "animacao.s_emoteno", "palavra": "cura", "alvo": "camera"}, {"acao": "MedicalCheck", "palavra": "Saúde", "alvo": "antebraço esquerdo"}], "maos_inicio": {"R": null, "L": null}, "quem": ["S"], "bicho_acao": null, "costas": false, "camera": {"tipo": "medio", "excecao": null}, "modais": [{"palavra": "cura", "numeros": [], "nivel": "B"}, {"palavra": "Saúde", "numeros": [], "nivel": "B"}], "objetos": [{"id": "movel.carpentry_01_32", "onde": "14,32"}, {"id": "objeto.firstaidkit_camping", "onde": "mesa 14.3,32"}, {"id": "objeto.bandage", "onde": "mesa 13.8,32.1"}, {"id": "efeito.marca_sangue_antebraco_e", "onde": "antebraço esquerdo"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [], "derivados": [], "entra_de": "corte", "transicao": {"tipo": "corte", "motivo": "foi até a mesa"}, "notas": {"titulo": "DEPOIS DE PEGAR", "palavra": "pegou", "itens": [{"icone": "Mood_Nauseous", "rotulo": "MAL-ESTAR", "valor": "12 A 18 H", "fato": "med-knox-mal-estar"}, {"icone": "", "rotulo": "NÁUSEA", "valor": "24 A 36 H", "fato": "med-knox-mal-estar"}]}, "exemplo": {"tipo": "mostra", "partes": [{"palavra": "cura", "onde": "modal", "ve": "SEM CURA"}, {"palavra": "Saúde", "onde": "modal", "ve": "ABA SAÚDE: NADA"}]}, "termos": []}
 ```
 
 ### T4 · extra · re-gancho
@@ -291,7 +291,7 @@ Virada em 46% do texto; convite em 62%; a solução inteira vem depois dele.
 | mão | `objeto.baseballbat` na direita; esquerda vazia | arma do mapa; uma só em cena |
 | animação | `animacao.s_emoteyes`: confirma com a cabeça para a câmera | ação do jogo para o que se fala |
 | animais | nenhum | um papel por zumbi |
-| objetos | `vegetacao.f_flowerbed_1_2` (20–24,31); `vegetacao.f_bushes_1_77` (17.4,34.3); `movel.furniture_seating_outdoor_01_0` (19,33); `efeito.marca_sangue_antebraco_e` (antebraço esquerdo) | posições do mapa |
+| objetos | `vegetacao.f_flowerbed_1_2` (20–24,31); `vegetacao.f_bushes_1_77` (17.4,34.3); `movel.furniture_seating_outdoor_01_0` (19,33); `efeito.marca_sangue_antebraco_e` (antebraço esquerdo); `movel.carpentry_01_32` (14,32); `objeto.firstaidkit_camping` (mesa 14.3,32); `objeto.bandage` (mesa 13.8,32.1); `movel.trashcontainers_01_21` (28,34) | posições do mapa |
 | chão | grama, pedra e folhas | chão do mapa |
 | câmera | medio: de frente, limpo para o nome da série | muda a cada fala |
 | transição | corte | escapou e parou no banco |
@@ -301,13 +301,13 @@ Virada em 46% do texto; convite em 62%; a solução inteira vem depois dele.
 | fato | nenhum: sem dado na fala | chamada |
 
 ```tomada
-{"fala": "Segue o Manual: no próximo, qual profissão vale os seus pontos.", "lugar": "cenario.rua:praca-banco", "hora": [17.17, 17.19], "acoes": [{"acao": "animacao.s_emoteyes", "palavra": "Segue", "alvo": "camera"}], "maos_inicio": {"R": "Base.BaseballBat", "L": null}, "quem": ["S"], "bicho_acao": null, "costas": false, "camera": {"tipo": "medio", "excecao": null}, "modais": [{"palavra": "profissão", "numeros": [], "nivel": "B"}], "objetos": [{"id": "vegetacao.f_flowerbed_1_2", "onde": "20–24,31"}, {"id": "vegetacao.f_bushes_1_77", "onde": "17.4,34.3"}, {"id": "movel.furniture_seating_outdoor_01_0", "onde": "19,33"}, {"id": "efeito.marca_sangue_antebraco_e", "onde": "antebraço esquerdo"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [], "derivados": [], "entra_de": "corte", "transicao": {"tipo": "corte", "motivo": "escapou e parou no banco"}, "notas": {"titulo": "CASCA GROSSA", "palavra": "Segue", "itens": [{"icone": "", "rotulo": "CHANCE DE ESCAPAR", "valor": "20%", "fato": "zum-ataque-ferida"}, {"icone": "", "rotulo": "PELE FRÁGIL", "valor": "12%", "fato": "zum-ataque-ferida"}]}, "exemplo": "nenhum: convite, sem dado do jogo na fala", "termos": []}
+{"fala": "Segue o Manual: no próximo, qual profissão vale os seus pontos.", "lugar": "cenario.rua:praca-banco", "hora": [17.17, 17.19], "acoes": [{"acao": "animacao.s_emoteyes", "palavra": "Segue", "alvo": "camera"}], "maos_inicio": {"R": "Base.BaseballBat", "L": null}, "quem": ["S"], "bicho_acao": null, "costas": false, "camera": {"tipo": "medio", "excecao": null}, "modais": [{"palavra": "profissão", "numeros": [], "nivel": "B"}], "objetos": [{"id": "vegetacao.f_flowerbed_1_2", "onde": "20–24,31"}, {"id": "vegetacao.f_bushes_1_77", "onde": "17.4,34.3"}, {"id": "movel.furniture_seating_outdoor_01_0", "onde": "19,33"}, {"id": "efeito.marca_sangue_antebraco_e", "onde": "antebraço esquerdo"}, {"id": "movel.carpentry_01_32", "onde": "14,32"}, {"id": "objeto.firstaidkit_camping", "onde": "mesa 14.3,32"}, {"id": "objeto.bandage", "onde": "mesa 13.8,32.1"}, {"id": "movel.trashcontainers_01_21", "onde": "28,34"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [], "derivados": [], "entra_de": "corte", "transicao": {"tipo": "corte", "motivo": "escapou e parou no banco"}, "notas": {"titulo": "CASCA GROSSA", "palavra": "Segue", "itens": [{"icone": "", "rotulo": "CHANCE DE ESCAPAR", "valor": "20%", "fato": "zum-ataque-ferida"}, {"icone": "", "rotulo": "PELE FRÁGIL", "valor": "12%", "fato": "zum-ataque-ferida"}]}, "exemplo": "nenhum: convite, sem dado do jogo na fala", "termos": []}
 ```
 
 ### T8 · solução · empurre antes
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Antes do outro chegar, empurre o zumbi com a barra de espaço. | solução · empurre antes |
+| fala | Com a barra de espaço, empurre o zumbi antes do outro chegar. | solução · empurre antes |
 | lugar | `cenario.rua`*, calçada da praça (24,35), ao sul da rua | calçada livre para recuar |
 | luz | 17 h 12; verão, sol a oeste, luz alaranjada e sombra longa para leste; sem fonte acesa | tarde de verão, a mesma no vídeo todo (fecha o loop) |
 | roupa | por cenário (P20), verão na praça, mesmo momento no vídeo todo: camiseta, jeans e bota do `guardaRoupa`, sem mochila; `efeito.marca_sangue_antebraco_e` do quadro 0 ao último, igual | personagem fixo das dicas |
@@ -324,7 +324,7 @@ Virada em 46% do texto; convite em 62%; a solução inteira vem depois dele.
 | fato | combate-empurrao | info-validada/ |
 
 ```tomada
-{"fala": "Antes do outro chegar, empurre o zumbi com a barra de espaço.", "lugar": "cenario.rua:praca-calcada", "hora": [17.2, 17.22], "acoes": [{"acao": "animacao.s_shove_bat", "palavra": "empurre", "alvo": "zumbi.00"}], "maos_inicio": {"R": "Base.BaseballBat", "L": null}, "quem": ["S", "zumbi.00", "zumbi.04"], "bicho_acao": null, "costas": false, "camera": {"tipo": "medio", "excecao": null}, "modais": [{"palavra": "espaço", "numeros": [], "nivel": "B"}], "objetos": [{"id": "movel.trashcontainers_01_21", "onde": "28,34"}, {"id": "vegetacao.f_bushes_1_77", "onde": "17.4,34.3"}, {"id": "efeito.marca_sangue_antebraco_e", "onde": "antebraço esquerdo"}, {"id": "vegetacao.f_flowerbed_1_2", "onde": "20–24,31"}, {"id": "movel.furniture_seating_outdoor_01_0", "onde": "19,33"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [{"id": "zombierand1", "causa": "zumbi.00 chega andando"}], "derivados": [], "entra_de": "corte", "transicao": {"tipo": "corte", "motivo": "outro grupo chega"}, "notas": {"titulo": "CAIU? PISE", "palavra": "empurre", "itens": [{"icone": "", "rotulo": "PISAR NÃO", "valor": "GASTA A ARMA", "fato": "combate-empurrao"}, {"icone": "", "rotulo": "PISÃO DE BOTA MILITAR", "valor": "×2,5", "fato": "combate-pisao"}]}, "exemplo": {"tipo": "passo", "partes": [{"palavra": "empurre", "onde": "animacao", "ve": "ele empurra o zumbi"}]}, "termos": []}
+{"fala": "Com a barra de espaço, empurre o zumbi antes do outro chegar.", "lugar": "cenario.rua:praca-calcada", "hora": [17.2, 17.22], "acoes": [{"acao": "animacao.s_shove_bat", "palavra": "empurre", "alvo": "zumbi.00"}], "maos_inicio": {"R": "Base.BaseballBat", "L": null}, "quem": ["S", "zumbi.00", "zumbi.04"], "bicho_acao": null, "costas": false, "camera": {"tipo": "medio", "excecao": null}, "modais": [{"palavra": "barra", "numeros": [], "nivel": "B"}], "objetos": [{"id": "movel.trashcontainers_01_21", "onde": "28,34"}, {"id": "vegetacao.f_bushes_1_77", "onde": "17.4,34.3"}, {"id": "efeito.marca_sangue_antebraco_e", "onde": "antebraço esquerdo"}, {"id": "vegetacao.f_flowerbed_1_2", "onde": "20–24,31"}, {"id": "movel.furniture_seating_outdoor_01_0", "onde": "19,33"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [{"id": "zombierand1", "causa": "zumbi.00 chega andando"}], "derivados": [], "entra_de": "corte", "transicao": {"tipo": "corte", "motivo": "outro grupo chega"}, "notas": {"titulo": "CAIU? PISE", "palavra": "empurre", "itens": [{"icone": "", "rotulo": "PISAR NÃO", "valor": "GASTA A ARMA", "fato": "combate-empurrao"}, {"icone": "", "rotulo": "PISÃO DE BOTA MILITAR", "valor": "×2,5", "fato": "combate-pisao"}]}, "exemplo": {"tipo": "passo", "partes": [{"palavra": "empurre", "onde": "animacao", "ve": "ele empurra o zumbi"}]}, "termos": []}
 ```
 
 ### T9 · solução · o segundo empurrão
@@ -376,14 +376,14 @@ Virada em 46% do texto; convite em 62%; a solução inteira vem depois dele.
 ### T11 · fecho · resumo
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Resumindo: contra a mordida, não deixe dois chegarem juntos, nem um por trás. | fecho · resumo |
+| fala | Resumindo: por trás ou em dupla, vem mais mordida. Não deixe chegar assim. | fecho · resumo |
 | lugar | `cenario.rua`*, calçada da praça (24,35), ao sul da rua | a regra no lugar do erro |
 | luz | 17 h 14; verão, sol a oeste, luz alaranjada e sombra longa para leste; sem fonte acesa | tarde de verão, a mesma no vídeo todo (fecha o loop) |
 | roupa | por cenário (P20), verão na praça, mesmo momento no vídeo todo: camiseta, jeans e bota do `guardaRoupa`, sem mochila; `efeito.marca_sangue_antebraco_e` do quadro 0 ao último, igual | personagem fixo das dicas |
 | mão | `objeto.baseballbat` na direita; esquerda vazia | arma do mapa; uma só em cena |
 | animação | `animacao.s_emoteno`: nega com a cabeça · `animacao.s_shove_bat`: empurra um, o outro zumbi ainda longe | ação do jogo para o que se fala |
 | animais | `zumbi.02` na frente; `zumbi.08` mais atrás | um papel por zumbi |
-| objetos | `movel.trashcontainers_01_21` (28,34); `vegetacao.f_flowerbed_1_2` (20–24,31); `efeito.marca_sangue_antebraco_e` (antebraço esquerdo) | posições do mapa |
+| objetos | `movel.trashcontainers_01_21` (28,34); `vegetacao.f_flowerbed_1_2` (20–24,31); `efeito.marca_sangue_antebraco_e` (antebraço esquerdo); `movel.furniture_seating_outdoor_01_0` (19,33) | posições do mapa |
 | chão | concreto da calçada, mato nas emendas | chão do mapa |
 | câmera | medio: três quartos, um zumbi à frente do outro | muda a cada fala |
 | transição | corte | os dois do começo voltam |
@@ -393,7 +393,7 @@ Virada em 46% do texto; convite em 62%; a solução inteira vem depois dele.
 | fato | zum-ataque-grupo, combate-empurrao | info-validada/ |
 
 ```tomada
-{"fala": "Resumindo: contra a mordida, não deixe dois chegarem juntos, nem um por trás.", "lugar": "cenario.rua:praca-calcada", "hora": [17.23, 17.25], "acoes": [{"acao": "animacao.s_emoteno", "palavra": "Resumindo", "alvo": "camera"}, {"acao": "animacao.s_shove_bat", "palavra": "dois", "alvo": "zumbi.02"}], "maos_inicio": {"R": "Base.BaseballBat", "L": null}, "quem": ["S", "zumbi.02", "zumbi.08"], "bicho_acao": null, "costas": false, "camera": {"tipo": "medio", "excecao": null}, "modais": [{"palavra": "dois", "numeros": ["2"], "nivel": "B"}, {"palavra": "trás", "numeros": [], "nivel": "B"}], "objetos": [{"id": "movel.trashcontainers_01_21", "onde": "28,34"}, {"id": "vegetacao.f_flowerbed_1_2", "onde": "20–24,31"}, {"id": "efeito.marca_sangue_antebraco_e", "onde": "antebraço esquerdo"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [{"id": "zombierand1", "causa": "zumbi.02 chega andando"}], "derivados": [], "entra_de": "corte", "transicao": {"tipo": "corte", "motivo": "os dois do começo voltam"}, "notas": {"titulo": "DE LADO TAMBÉM", "palavra": "trás", "itens": [{"icone": "", "rotulo": "CHANCE DE ESCAPAR", "valor": "0%", "fato": "zum-ataque-costas"}, {"icone": "", "rotulo": "CHANCE DE MORDIDA", "valor": "+7", "fato": "zum-ataque-costas"}]}, "exemplo": {"tipo": "recap", "partes": [{"palavra": "dois", "onde": "animacao", "ve": "ele empurra um"}, {"palavra": "trás", "onde": "modal", "ve": "PELAS COSTAS riscado"}]}, "termos": []}
+{"fala": "Resumindo: por trás ou em dupla, vem mais mordida. Não deixe chegar assim.", "lugar": "cenario.rua:praca-calcada", "hora": [17.23, 17.25], "acoes": [{"acao": "animacao.s_emoteno", "palavra": "Resumindo", "alvo": "camera"}, {"acao": "animacao.s_shove_bat", "palavra": "dupla", "alvo": "zumbi.02"}], "maos_inicio": {"R": "Base.BaseballBat", "L": null}, "quem": ["S", "zumbi.02", "zumbi.08"], "bicho_acao": null, "costas": false, "camera": {"tipo": "medio", "excecao": null}, "modais": [{"palavra": "trás", "numeros": [], "nivel": "B"}, {"palavra": "dupla", "numeros": ["2"], "nivel": "B"}], "objetos": [{"id": "movel.trashcontainers_01_21", "onde": "28,34"}, {"id": "vegetacao.f_flowerbed_1_2", "onde": "20–24,31"}, {"id": "efeito.marca_sangue_antebraco_e", "onde": "antebraço esquerdo"}, {"id": "movel.furniture_seating_outdoor_01_0", "onde": "19,33"}], "fontes": [], "primeiro_plano": null, "passagem": null, "sons": [{"id": "zombierand1", "causa": "zumbi.02 chega andando"}], "derivados": [], "entra_de": "corte", "transicao": {"tipo": "corte", "motivo": "os dois do começo voltam"}, "notas": {"titulo": "DE LADO TAMBÉM", "palavra": "trás", "itens": [{"icone": "", "rotulo": "CHANCE DE ESCAPAR", "valor": "0%", "fato": "zum-ataque-costas"}, {"icone": "", "rotulo": "CHANCE DE MORDIDA", "valor": "+7", "fato": "zum-ataque-costas"}]}, "exemplo": {"tipo": "recap", "partes": [{"palavra": "trás", "onde": "modal", "ve": "PELAS COSTAS riscado"}, {"palavra": "dupla", "onde": "animacao", "ve": "ele empurra um"}]}, "termos": []}
 ```
 
 ### T12 · fecho · pergunta em loop
@@ -426,11 +426,11 @@ Um parágrafo por degrau; pausa de 1,2 s entre parágrafos e 0,8 s dentro.
 
 [calmo] Um zumbi fere com arranhão, corte ou mordida. Cada um pode passar o vírus, que mata. No padrão do jogo, o arranhão passa o vírus sete vezes em cem. O corte, vinte e cinco. A mordida, cem.
 
-[sério] Só que a aba Saúde não mostra se o vírus pegou. E não há cura. Mas o que faz um ataque virar mordida? O que decide é quantos zumbis atacam você. Com um só, de frente, catorze em cada cem ferimentos são mordida. Com dois juntos, quarenta e quatro. Com três atacando juntos, você é derrubado e morre na hora.
+[sério] Só que não há cura, e a aba Saúde não mostra se o vírus pegou. Mas o que faz um ataque virar mordida? O que decide é quantos zumbis atacam você. Com um só, de frente, catorze em cada cem ferimentos são mordida. Com dois juntos, quarenta e quatro. Com três atacando juntos, você é derrubado e morre na hora.
 
-[confiante] Segue o Manual: no próximo, qual profissão vale os seus pontos. Antes do outro chegar, empurre o zumbi com a barra de espaço. Se ele cambalear, outro empurrão derruba sempre. Recue e bata em um por vez. Vigie as costas: ali um zumbi dá trinta e nove mordidas em cem ferimentos.
+[confiante] Segue o Manual: no próximo, qual profissão vale os seus pontos. Com a barra de espaço, empurre o zumbi antes do outro chegar. Se ele cambalear, outro empurrão derruba sempre. Recue e bata em um por vez. Vigie as costas: ali um zumbi dá trinta e nove mordidas em cem ferimentos.
 
-[animado] Resumindo: contra a mordida, não deixe dois chegarem juntos, nem um por trás. E você, quantos zumbis encara de uma vez?
+[animado] Resumindo: por trás ou em dupla, vem mais mordida. Não deixe chegar assim. E você, quantos zumbis encara de uma vez?
 
 ## Ideias para outros vídeos
 - O primeiro sinal do vírus: Mal-estar (`med-knox-mal-estar`).

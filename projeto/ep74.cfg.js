@@ -5,15 +5,15 @@ const TXT = [
  "Esse segundo zumbi triplica a mordida. Mordida sempre passa o vírus.",
  "Um zumbi fere com arranhão, corte ou mordida. Cada um pode passar o vírus, que mata.",
  "No padrão do jogo, o arranhão passa o vírus sete vezes em cem. O corte, vinte e cinco. A mordida, cem.",
- "Só que a aba Saúde não mostra se o vírus pegou. E não há cura.",
+ "Só que não há cura, e a aba Saúde não mostra se o vírus pegou.",
  "Mas o que faz um ataque virar mordida? O que decide é quantos zumbis atacam você.",
  "Com um só, de frente, catorze em cada cem ferimentos são mordida. Com dois juntos, quarenta e quatro.",
  "Com três atacando juntos, você é derrubado e morre na hora.",
  "Segue o Manual: no próximo, qual profissão vale os seus pontos.",
- "Antes do outro chegar, empurre o zumbi com a barra de espaço.",
+ "Com a barra de espaço, empurre o zumbi antes do outro chegar.",
  "Se ele cambalear, outro empurrão derruba sempre.",
  "Recue e bata em um por vez. Vigie as costas: ali um zumbi dá trinta e nove mordidas em cem ferimentos.",
- "Resumindo: contra a mordida, não deixe dois chegarem juntos, nem um por trás.",
+ "Resumindo: por trás ou em dupla, vem mais mordida. Não deixe chegar assim.",
  "E você, quantos zumbis encara de uma vez?"
 ];
 window.TXT = TXT;
@@ -26,8 +26,8 @@ window.EP = {
   vivo: { cor: 1.1, contraste: 1.04, brilho: 1.1 },
   OFF: 0.1, cauda: 36,
   pausas: [1.1, 0.7, 0.7, 0.7, 0.7, 0.7, 1.1, 0.7, 0.7, 0.05, 1.1, 0.7, 0.1],
-  T: [0.0, 4.99, 11.6, 18.76, 25.25, 31.69, 39.19, 44.82, 49.29, 55.32, 59.13, 67.48, 74.56], END: 77.31,
-  PAL: [[0.28, 0.59, 1.05, 1.42, 1.95, 2.12, 2.6, 3.1, 3.4, 3.63, 3.8], [0.29, 0.55, 0.98, 1.33, 1.43, 2.99, 3.17, 3.38, 3.94, 4.3, 4.36, 4.66, 5.0, 5.17, 5.53, 5.69], [0.28, 0.52, 0.87, 1.08, 1.85, 2.04, 2.47, 2.66, 2.9, 3.06, 3.27, 3.59, 3.77, 3.87, 4.05, 4.73, 5.18, 5.51, 5.98, 6.11, 6.47], [0.3, 0.66, 0.98, 1.05, 1.62, 2.15, 2.25, 2.65, 2.75, 3.06, 3.44, 3.99, 4.09, 4.22, 4.45], [0.45, 0.78, 0.95, 1.21, 1.41, 1.45, 2.01, 2.27, 3.07, 3.28, 3.41, 4.06, 4.22, 4.51, 4.93, 5.37], [0.34, 0.49, 0.78, 0.96, 1.17, 1.84, 2.33, 2.5, 2.95, 3.07, 3.89, 3.99, 4.63, 4.83, 5.05, 5.42, 5.95, 6.18], [0.61, 0.84, 1.07, 1.64, 2.13, 2.75, 2.77, 3.44, 3.6, 3.88, 4.19], [0.29, 0.64, 0.77, 1.16, 1.41, 2.14, 2.27, 2.95, 3.17, 3.48, 3.54], [0.48, 0.94, 1.04, 1.4, 2.02, 2.43, 2.65, 3.03, 3.11, 3.36, 3.65, 3.83], [0.56, 0.77, 1.01, 1.75, 2.1, 3.02, 3.52], [0.16, 0.58, 0.73, 0.96, 1.19, 1.29, 1.56, 1.75, 2.17, 2.33, 3.06, 3.5, 3.67, 3.93, 4.05, 4.59, 4.95, 5.4, 5.99, 6.35, 6.61], [0.41, 1.9, 2.27, 2.47, 3.0, 3.25, 3.51, 3.65, 4.06, 4.59, 4.71, 4.88, 5.04], [0.44, 0.58, 0.94, 1.11, 1.5, 1.92, 2.03, 2.36]],
+  T: [0.0, 4.99, 11.6, 18.76, 24.07, 30.51, 38.21, 43.94, 48.41, 53.69, 57.5, 65.85, 72.18], END: 74.93,
+  PAL: [[0.27, 0.65, 1.05, 1.41, 1.94, 2.1, 2.61, 3.09, 3.39, 3.63, 3.8], [0.29, 0.53, 0.99, 1.18, 1.35, 2.99, 3.17, 3.39, 3.96, 4.3, 4.36, 4.66, 4.99, 5.17, 5.53, 5.69], [0.28, 0.52, 0.87, 1.08, 1.86, 2.04, 2.46, 2.7, 2.89, 3.06, 3.27, 3.58, 3.8, 3.87, 4.07, 4.72, 5.19, 5.5, 5.99, 6.09, 6.47], [0.27, 0.58, 0.74, 0.95, 0.96, 1.82, 2.15, 2.21, 2.49, 2.93, 3.06, 3.39, 3.64, 3.85, 4.33], [0.45, 0.74, 0.94, 1.2, 1.41, 1.45, 2.0, 2.28, 3.06, 3.28, 3.42, 4.05, 4.23, 4.51, 4.92, 5.38], [0.36, 0.49, 0.77, 0.96, 1.16, 1.84, 2.32, 2.51, 2.96, 3.09, 3.89, 3.98, 4.62, 4.84, 5.06, 5.42, 5.95, 6.18], [0.6, 0.84, 1.07, 1.64, 2.14, 2.74, 2.78, 3.6, 3.72, 4.06, 4.19], [0.28, 0.64, 0.81, 1.16, 1.42, 2.14, 2.29, 2.71, 3.1, 3.3, 3.54], [0.31, 0.53, 0.7, 1.0, 1.2, 1.92, 2.54, 2.76, 3.21, 3.6, 3.82, 4.22], [0.56, 0.75, 1.0, 1.75, 2.13, 3.03, 3.52], [0.15, 0.55, 0.71, 0.96, 1.19, 1.29, 1.56, 1.76, 2.17, 2.33, 3.06, 3.5, 3.68, 3.94, 4.03, 4.59, 4.96, 5.38, 5.99, 6.36, 6.61], [0.58, 2.17, 2.43, 2.57, 2.8, 3.06, 3.47, 3.54, 3.8, 4.49, 4.7, 5.06, 5.35], [0.44, 0.57, 0.93, 1.1, 1.49, 1.8, 1.9, 2.19]],
   scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: LAB })),
   titles: [{ i: 0, a: "ESSE SEGUNDO", b: "ZUMBI", col: "red", size: 96 }, { i: 1, a: "O QUE ELE", b: "FAZ COM VOCÊ", col: "yellow", size: 104 }, { i: 2, a: "CADA FERIDA,", b: "O RISCO MUDA", col: "red", size: 104 }, { i: 3, a: "A ABA SAÚDE", b: "NÃO AVISA", col: "yellow", size: 88 }, { i: 4, a: "O QUE FAZ", b: "VIRAR MORDIDA?", col: "yellow", size: 84 }, { i: 5, a: "DOIS JUNTOS", b: "É BEM PIOR", col: "red", size: 104 }, { i: 6, a: "COM TRÊS,", b: "MORTE", col: "red", size: 104 }, { i: 7, a: "PRÓXIMO:", b: "PROFISSÕES", col: "yellow", size: 96 }, { i: 8, a: "EMPURRE", b: "ANTES", col: "green", size: 104 }, { i: 9, a: "SEGUNDO", b: "EMPURRÃO", col: "green", size: 104 }, { i: 10, a: "VIGIE AS", b: "COSTAS", col: "red", size: 104 }, { i: 11, a: "NÃO DEIXE", b: "CHEGAR JUNTO", col: "green", size: 88 }, { i: 12, a: "QUANTOS", b: "DE UMA VEZ?", col: "yellow", size: 96 }],
   extras(H) {
@@ -48,22 +48,22 @@ window.EP = {
     nota(7, "CASCA GROSSA", A, [["Item_BaseballBat", "CHANCE DE ESCAPAR", "20%"], ["Item_BaseballBat", "PELE FRÁGIL", "12%"]].map(x => [...x, A]));
     nota(8, "CAIU? PISE", A, [["Item_BaseballBat", "PISAR NÃO", "GASTA A ARMA"], ["Item_BaseballBat", "PISÃO DE BOTA MILITAR", "×2,5"]].map(x => [...x, A]));
     nota(9, "FORÇA 5 DESCANSADO", A, [["Item_BaseballBat", "1º EMPURRÃO DERRUBA", "45%"], ["Item_BaseballBat", "FÔLEGO, CARGA E PÂNICO", "REDUZEM"]].map(x => [...x, A]));
-    nota(10, "TAMBÉM NO SEU GOLPE", A, [["Item_BaseballBat", "ZUMBI DE LADO OU COSTAS", "DANO ×1,5"], ["Item_BaseballBat", "O EMPURRÃO", "SEM BÔNUS"]].map(x => [...x, A]));
+    nota(10, "TAMBÉM NO SEU GOLPE", A, [["Item_BaseballBat", "ZUMBI DE LADO OU COSTAS", "DANO ×1,5"], ["Item_BaseballBat", "O EMPURRÃO", "SEM BÔNUS"]].map((x, i) => [...x, A, ...(i ? [na(10, 'por')] : [])]));
     nota(11, "DE LADO TAMBÉM", A, [["Item_BaseballBat", "CHANCE DE ESCAPAR", "0%"], ["Item_BaseballBat", "CHANCE DE MORDIDA", "+7"]].map(x => [...x, A]));
     nota(12, "ESCAPAR SEM FERIDA", A, [["Item_BaseballBat", "SEM ARMA", "11%"], ["Item_BaseballBat", "ARMA NÍVEL 10", "23%"]].map(x => [...x, A]));
     const Z = 'Mood_Zombified', F = 'Status_InjuredMinor', TACO = 'Item_BaseballBat';
     b(0, { n: Z, titulo: 'MORDIDA (DE FRENTE)', cor: R, at: na(0, 'triplica') }, [{ cel: [{ lab: '1 ZUMBI', val: '×1', derivado: 'base da comparação', at: na(0, 'segundo') }, { s: '→', at: na(0, 'triplica') }, { lab: '2 ZUMBIS', val: '×3', derivado: '44 ÷ 14 = 3,1', cor: R, borda: R, at: na(0, 'triplica') }] }]);
     b(1, { n: F, titulo: 'O ZUMBI FERE', cor: A, at: na(1, 'arranhão') }, [{ cel: [{ lab: 'ARRANHADO', at: na(1, 'arranhão') }, { lab: 'CORTE', at: na(1, 'corte') }, { lab: 'MORDIDO', cor: R, borda: R, at: na(1, 'mordida') }] }]);
     b(2, { n: Z, titulo: 'PASSA O VÍRUS (EM 100)', cor: R, at: na(2, 'sete') }, [{ conta: [{ lab: 'ARRANHÃO', de: 0, ate: 7, un: '%', cor: A, at: na(2, 'sete') }] }, { conta: [{ lab: 'CORTE', de: 7, ate: 25, un: '%', cor: A, at: na(2, 'vinte') }] }, { conta: [{ lab: 'MORDIDA', de: 25, ate: 100, un: '%', cor: R, at: na(2, 'cem') }] }]);
-    b(3, { n: Z, titulo: 'ABA SAÚDE', cor: V, at: na(3, 'Saúde') }, [{ frase: 'ABA SAÚDE: NADA', cor: V, at: na(3, 'Saúde') }, { frase: 'SEM CURA', cor: V, at: na(3, 'cura') }]);
+    b(3, { n: Z, titulo: 'ABA SAÚDE', cor: V, at: na(3, 'cura') }, [{ frase: 'SEM CURA', cor: V, at: na(3, 'cura') }, { frase: 'ABA SAÚDE: NADA', cor: V, at: na(3, 'Saúde') }]);
     b(4, { n: Z, titulo: 'ATAQUE', cor: A, at: na(4, 'quantos') }, [{ frase: 'QUANTOS JUNTOS?', cor: A, at: na(4, 'quantos') }]);
     b(5, { n: Z, titulo: 'FERIMENTO QUE É MORDIDA', cor: R, at: na(5, 'catorze') }, [{ conta: [{ lab: '1 ZUMBI', de: 0, ate: 14, un: '%', cor: A, at: na(5, 'catorze') }, { lab: '2 ZUMBIS', de: 14, ate: 44, un: '%', cor: R, at: na(5, 'quarenta') }] }]);
     b(6, { n: 'Mood_Dead', titulo: 'CERCADO', cor: R, at: na(6, 'três') }, [{ cel: [{ lab: '3 JUNTOS', n: Z, at: na(6, 'três') }, { s: '→', at: na(6, 'morre') }, { lab: 'MORTE', n: 'Mood_Dead', cor: R, borda: R, at: na(6, 'morre') }] }]);
     b(7, { n: TACO, titulo: 'ANTES QUE SEJA TARDE', cor: A, at: na(7, 'profissão') }, [{ frase: 'PRÓXIMO: PROFISSÃO E PONTOS', cor: A, at: na(7, 'profissão') }]);
-    b(8, { n: TACO, titulo: 'EMPURRÃO', cor: V, at: na(8, 'empurre') }, [{ frase: 'EMPURRE O ZUMBI', cor: V, at: na(8, 'empurre') }, { frase: 'BARRA DE ESPAÇO', cor: A, at: na(8, 'espaço') }]);
+    b(8, { n: TACO, titulo: 'EMPURRÃO', cor: V, at: na(8, 'barra') }, [{ frase: 'BARRA DE ESPAÇO', cor: A, at: na(8, 'barra') }, { frase: 'EMPURRE O ZUMBI', cor: V, at: na(8, 'empurre') }]);
     b(9, { n: TACO, titulo: 'CAMBALEANDO', cor: V, at: na(9, 'cambalear') }, [{ frase: 'EMPURRE DE NOVO → CAI', cor: V, at: na(9, 'outro') }]);
     b(10, { n: Z, titulo: 'MORDIDAS EM CADA 100', cor: R, at: na(10, 'trinta') }, [{ lados: [{ certo: true, faixa: 'DE FRENTE', val: '14%', derivado: 'chance de frente, já dita na T5', at: na(10, 'um') }, { certo: false, faixa: 'COSTAS', val: '39%', at: na(10, 'trinta') }] }]);
-    b(11, { n: TACO, titulo: 'RESUMO', cor: V, at: na(11, 'dois') }, [{ lista: [{ n: Z, txt: 'DOIS JUNTOS', ok: false, at: na(11, 'dois') }, { n: Z, txt: 'PELAS COSTAS', ok: false, at: na(11, 'trás') }] }]);
+    b(11, { n: TACO, titulo: 'RESUMO', cor: V, at: na(11, 'trás') }, [{ lista: [{ n: Z, txt: 'PELAS COSTAS', ok: false, at: na(11, 'trás') }, { n: Z, txt: 'DOIS JUNTOS', derivado: 'a fala diz "em dupla"', ok: false, at: na(11, 'dupla') }] }]);
     // T12: sem modal (loop com o quadro 0)
   },
 };

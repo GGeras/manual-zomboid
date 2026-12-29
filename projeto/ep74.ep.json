@@ -28,15 +28,15 @@
   1.1,
   0.7,
   0.7,
-  1.8,
   0.7,
-  1.0,
-  1.1,
   0.7,
-  1.5,
+  1.2,
+  1.2,
+  0.7,
+  0.7,
   0.05,
   1.1,
-  1.8,
+  0.7,
   0.1
  ],
  "fatos": [
@@ -56,7 +56,7 @@
   "combate-empurrao-derrubar",
   "combate-costas-dano"
  ],
- "roteiro": "[curioso] Esse segundo zumbi triplica a mordida. Mordida sempre passa o vírus.\n\n[calmo] Um zumbi fere com arranhão, corte ou mordida. Cada um pode passar o vírus, que mata.\nNo padrão do jogo, o arranhão passa o vírus sete vezes em cem. O corte, vinte e cinco. A mordida, cem.\n\n[sério] Só que a aba Saúde não mostra se o vírus pegou. E não há cura.\nMas o que faz um ataque virar mordida? O que decide é quantos zumbis atacam você.\nCom um só, de frente, catorze em cada cem ferimentos são mordida. Com dois juntos, quarenta e quatro.\nCom três atacando juntos, você é derrubado e morre na hora.\n\n[confiante] Segue o Manual: no próximo, qual profissão vale os seus pontos.\nAntes do outro chegar, empurre o zumbi com a barra de espaço.\nSe ele cambalear, outro empurrão derruba sempre.\nRecue e bata em um por vez. Vigie as costas: ali um zumbi dá trinta e nove mordidas em cem ferimentos.\n\n[animado] Resumindo: contra a mordida, não deixe dois chegarem juntos, nem um por trás.\nE você, quantos zumbis encara de uma vez?",
+ "roteiro": "[curioso] Esse segundo zumbi triplica a mordida. Mordida sempre passa o vírus.\n\n[calmo] Um zumbi fere com arranhão, corte ou mordida. Cada um pode passar o vírus, que mata.\nNo padrão do jogo, o arranhão passa o vírus sete vezes em cem. O corte, vinte e cinco. A mordida, cem.\n\n[sério] Só que não há cura, e a aba Saúde não mostra se o vírus pegou.\nMas o que faz um ataque virar mordida? O que decide é quantos zumbis atacam você.\nCom um só, de frente, catorze em cada cem ferimentos são mordida. Com dois juntos, quarenta e quatro.\nCom três atacando juntos, você é derrubado e morre na hora.\n\n[confiante] Segue o Manual: no próximo, qual profissão vale os seus pontos.\nCom a barra de espaço, empurre o zumbi antes do outro chegar.\nSe ele cambalear, outro empurrão derruba sempre.\nRecue e bata em um por vez. Vigie as costas: ali um zumbi dá trinta e nove mordidas em cem ferimentos.\n\n[animado] Resumindo: por trás ou em dupla, vem mais mordida. Não deixe chegar assim.\nE você, quantos zumbis encara de uma vez?",
  "post": {
   "titulo": "Mordida: o erro com 2 zumbis no Project Zomboid (B42)",
   "sem_sufixo": true,
@@ -115,13 +115,13 @@
  "aceitos": [
   [
    0,
-   83.3,
+   80.92,
    "MÃO NO ROSTO",
    "golpe e guarda do taco do próprio jogo (s_attackbat, s_shove_bat, s_bitedefend_bat): o braço passa junto à cabeça, como no jogo"
   ],
   [
    0,
-   83.3,
+   80.92,
    "TRANCO: mão",
    "clipe de golpe do próprio jogo (empurrão, taco): o impacto é seco em 1 quadro, como no jogo"
   ],
@@ -132,8 +132,8 @@
    "clipe de golpe do próprio jogo (empurrão, taco): o impacto é seco em 1 quadro, como no jogo"
   ],
   [
-   43.4,
-   44.4,
+   42.49,
+   43.51,
    "TRANCO: pé",
    "clipe de golpe do próprio jogo (empurrão, taco): o impacto é seco em 1 quadro, como no jogo"
   ],
@@ -145,7 +145,7 @@
   ],
   [
    17.5,
-   19.03,
+   19.0,
    "EXPRESSÃO CURTA",
    "a expressão de susto dura 19 de 20 quadros até o corte"
   ],
@@ -162,10 +162,40 @@
    "s_bitedefend_bat e s_hitreact_01 são a defesa e a reação do próprio jogo com o zumbi em cima dele: não é personagem parado"
   ],
   [
-   73.05,
-   93.3,
+   70.84,
+   90.92,
    "KIT: PARADO AO LADO DO ZUMBI T12",
    "s_bitedefend_bat e s_hitreact_01 são a defesa e a reação do próprio jogo com o zumbi em cima dele: não é personagem parado"
+  ],
+  [
+   30.0,
+   40.23,
+   "KIT: PARADO AO LADO DO ZUMBI T5",
+   "s_bitedefend_bat é a defesa do próprio jogo com os dois zumbis em cima dele: não é personagem parado"
+  ],
+  [
+   0,
+   6,
+   "SPRITE PIXELADO",
+   "close do gancho (h ≤ 4,8 exigido pelo portão do gancho): a textura da malha do jogo é pequena"
+  ],
+  [
+   70.3,
+   78.3,
+   "SPRITE PIXELADO",
+   "mesmo quadro do gancho (loop): textura pequena da malha do jogo"
+  ],
+  [
+   37.5,
+   39.52,
+   "PRIMEIRO PLANO GRANDE",
+   "1 de 60 raios: o ombro de um dos três zumbis do cerco cruza a frente dele no instante em que a fala é 'três juntos'"
+  ],
+  [
+   57.1,
+   60.1,
+   "ROSTO TAPADO PELO ITEM",
+   "é o golpe do taco do próprio jogo (s_attackbat): o taco passa na frente do rosto no balanço"
   ]
  ]
 }
