@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-29 · klistro (Claude) · Gráficos e gancho, EP ≥ 71: sulcos da horta sem corte em serra, cena mais clara (gamma 0,8 e degradê leve, portão `IMAGEM ESCURA`), ficha lateral da T0 só aos 3 s e plano novo até 3,5 s (`GANCHO SEM PLANO NOVO`), título com a perda. Por quê: retenção aos 3 s; plano aprovado pelo Klistro.
 - 2026-12-27 · klistro (Claude) · EP70: final 1080×1920 (71 s, voz ElevenLabs), capa v5 (grupo RENDE MAIS) e release em rascunho `ep70-final`; 3 tempos de palavra acertados pela voz no `ep70.cfg.js`. Por quê: pedido do Klistro.
 - 2026-12-27 · klistro (Claude) · EP70: áudios da voz real no repo (`n70*.mp3`) e render final. Por quê: pedido do Klistro.
 - 2026-12-27 · klistro (Claude) · EP70: voz real do ElevenLabs (58 s; vídeo 68 s; `audio/n70.tempos.txt`, original em `audio/n70_elevenlabs_original.mp3`), tomadas ajustadas aos tempos, roteiro aprovado.
