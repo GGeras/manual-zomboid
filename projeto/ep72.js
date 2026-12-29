@@ -40,7 +40,7 @@ peca('duffel', deitada(), 7.15, Y, 4.3, Math.PI / 2 + .2);
 peca('garrafa', tam(malha('waterbottle', 'waterbottle'), .22), 8.4, Y, 4.2);
 // no chão, baixos (não encostam na cabeça no quadro) e sempre visíveis: o meio da cozinha não fica de chão liso (R23)
 peca('urso', tam(malha('toybear'), .3), 8.5, Y, 3.8, -.8);
-const CHAO72 = [['chao_martelo', 'hammer', 5.0, 2.4, .36]].map(([u, m, x, z, t]) => { peca(u, tam(malha(m), t), x, 0, z, x); return u; });
+const CHAO72 = [['chao_martelo', 'hammer', 4.1, 3.5, .36]].map(([u, m, x, z, t]) => { peca(u, tam(malha(m), t), x, 0, z, x); return u; });
 // posição de partida de cada peça (centro no mundo): quem se mexe volta para ela no começo de cada quadro
 KC.G.updateMatrixWorld(true);
 for (const g of Object.values(ITENS)) { const c = new THREE.Box3().setFromObject(g, true).getCenter(new THREE.Vector3()); g.userData.base = { c, p: g.position.clone(), s: g.scale.clone(), off: c.clone().sub(g.getWorldPosition(new THREE.Vector3())) }; }
@@ -73,6 +73,8 @@ const CAM = Math.PI / 4;
 const PERTO = 5.25, MEIO = 7.6, ABERTO = 10.4;
 const camera = (c, p, h, sy = .5, y = 1) => camOn(c, p.x, p.z, h, sy, y);
 const zoom = (lf, len, a, b) => a * Math.pow(b / a, sm(lf / len));
+// RETENÇÃO (Klistro, 29/12): a câmera chega perto na virada e volta antes do corte (o plano muda sem cortar)
+const chega = (lf, len, q, h, k = .25, dura = 70) => h * (1 - k * sm((lf - q) / 22) * (1 - sm((lf - Math.max(q + 34, Math.min(q + dura, len - 26))) / 22)));
 const PARADO = [0, 's_idle', { loop: true }];
 const IDLE = (q, mis = 18) => [q, 's_idle', { loop: true, mis }];
 firme({ s_lootmid: 4, s_emoteshrug: 2, s_thumbsup: 2 }, { s_lootmid: .4 }, []);
@@ -103,7 +105,8 @@ const TOMADAS = [
     maos({ R: BOLSA }, [{ q: qa, mao: 'R', larga: BOLSA }]);
     enfia(lf, qa);
     som('PZ_PutInBag', { q: qa + 6, causa: 'S', motivo: 'a bolsa sendo empurrada na mochila', db: -12 });
-    camera(c, FOCO0, zoom(lf, 40, 5.5, 4.9)); },
+    const u = sm((lf - 45) / 26) * (1 - sm((lf - len + 34) / 26));
+    camera(c, FOCO0, lerp(zoom(lf, 40, 5.5, 4.9), 6.0, u)); },
   // T1: mochila nas costas, abre a bolsa na mesa
   (lf, f, len, c) => { hora(10.06, 10.1); costas(true); mostra('duffel', LATAS); gordura(0);
     seq(lf, f, MESA, DE, [PARADO, [14, 's_lootmid', { vel: .9, mis: 16 }], IDLE(66), [len - 90, 's_lootmid', { vel: .9, mis: 16 }], IDLE(len - 34)]);
@@ -121,7 +124,7 @@ const TOMADAS = [
     const q = Math.max(30, na(3, 'dezoito') - 6); if (lf >= q && lf < q + 45) ITENS.lata0.visible = false;
     maos({}, [{ q, mao: 'R', pega: 'canclosedcorn' }, { q: q + 45, mao: 'R', larga: 'canclosedcorn' }]);
     som('PZ_OpenBag', { q: 12, causa: 'S', motivo: 'a bolsa sendo aberta', db: -18 });
-    camera(c, ALTO, ABERTO); },
+    camera(c, ALTO, chega(lf, len, q - 8, ABERTO)); },
   // T4: pega a bolsa pela alça, anda com ela e volta
   (lf, f, len, c) => { hora(10.24, 10.28); const q = 20; costas(true); mostra(lf < q ? ['duffel'] : [], LATAS);
     vaiVolta(lf, f, q + 18, 27, len - 42, [PARADO, [12, 's_lootmid', { vel: 1.3, mis: 10 }], IDLE(q + 14, 10)]);
@@ -142,7 +145,7 @@ const TOMADAS = [
     maos({}, [{ q: q1, mao: 'R', pega: BOLSA }, { q: q2, mao: 'R', larga: BOLSA }]);
     enfia(lf, q2); if (lf < q1) { ITENS.duffel.visible = true; repoe(); }
     som('PZ_PutInBag', { q: q2 + 6, causa: 'S', motivo: 'a bolsa entrando na mochila', db: -12 });
-    camera(c, ALTO, MEIO); },
+    camera(c, ALTO, chega(lf, len, q2 - 6, MEIO, .14)); },
   // T7: convite
   (lf, f, len, c) => { hora(10.42, 10.46); costas(false); mostra('mochila', LATAS); gordura(1);
     const g = Math.max(8, na(7, 'Segue') + 4);
@@ -167,7 +170,7 @@ const TOMADAS = [
     const g = Math.max(12, na(10, 'peso') - 8);
     seq(lf, f, JAN, CAM, [PARADO, [g, 's_emoteno', { vel: 1, mis: 16 }], IDLE(g + 60), [len - 85, 's_emoteshrug', { vel: 1, mis: 16 }], IDLE(len - 30)]);
     maos({ R: BOLSA });
-    camera(c, C9, ABERTO); },
+    camera(c, C9, chega(lf, len, na(10, 'três') - 8, ABERTO)); },
   // T11: atravessa devagar com a bolsa
   (lf, f, len, c) => { hora(10.66, 10.7); costas(true); mostra();
     const u = clamp(lf / (len - 8)), p = JAN.clone().lerp(PORTA, u);
