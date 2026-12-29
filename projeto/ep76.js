@@ -25,7 +25,7 @@ CENA.paredes.forEach(p => { if (p.z === 14 && p.lado === 'n' && p.x >= 38 && p.x
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 }), C = MAPA.C;
 const P = (x, z, y = 0) => new THREE.Vector3(X0 + x, y, Z0 + z);
 // neve em placas na rua e na frente da casa (inverno)
-manchasNeve(C, Array.from({ length: 90 }, (_, i) => [X0 + 34 + U.R(i * 3 + 1) * 18 - X0, Z0 + 14.6 + U.R(i * 3 + 2) * 15 - Z0, 1 + U.R(i * 7) * 1.6, 1 + U.R(i * 11) * 1.4, .55 + U.R(i * 13) * .35]), { y: .03 });
+manchasNeve(C, Array.from({ length: 90 }, (_, i) => [X0 + 34 + U.R(i * 3 + 1) * 18 - X0, Z0 + 14.6 + U.R(i * 3 + 2) * 15 - Z0, 1 + U.R(i * 7) * 1.6, 1 + U.R(i * 11) * 1.4, .42 + U.R(i * 13) * .3]), { y: .03 });
 
 // ---------- itens do jogo ----------
 const LOTES = { LightSource: ['lantern_hurricane_handleupon'], MaterialWeapon: ['plank'], ToolWeapon: ['hammer'], Container: ['toolbox_ground', 'garbagebag_ground'] };
@@ -35,7 +35,7 @@ const poeItem = (uid, malha, x, z, o = {}) => { let m; try { m = PZ.itemModel(ma
   const g = new THREE.Group(), t = new THREE.Box3().setFromObject(m, true).getSize(new THREE.Vector3()), mx = Math.max(t.x, t.y, t.z), alvo = TAM.itens[malha] || TAM.models[malha];
   if (tamanho(malha)) m.scale.multiplyScalar(tamanho(malha) * TAM_K / mx); else if (alvo) m.scale.setScalar(alvo / mx); g.add(m); g.rotation.y = (o.giro || 0) * Math.PI / 180; scene.add(g); g.position.copy(P(x, z)); g.updateMatrixWorld(true);
   g.position.y += (o.y || 0) - new THREE.Box3().setFromObject(g, true).min.y; g.userData.uid = uid; g.userData.item = malha; umaLuz(g); sombras(g); ITENS[uid] = g; return g; };
-const LAMPS = [['A', 41.6, 24.5], ['B', 42.0, 22.8], ['C', 43.2, 22.0], ['D', 42.6, 23.0], ['E', 44.9, 18.0], ['F', 38.7, 12.0], ['G', 47.2, 19.2]].map(([k, x, z]) => [k, poeItem('lampiao' + k, 'lantern_hurricane_handleupon', x, z)]);
+const LAMPS = [['A', 41.9, 24.6], ['B', 42.0, 22.8], ['C', 43.2, 22.0], ['D', 42.6, 23.0], ['E', 44.9, 18.0], ['F', 38.7, 12.0], ['G', 47.2, 19.2]].map(([k, x, z]) => [k, poeItem('lampiao' + k, 'lantern_hurricane_handleupon', x, z)]);
 // lixo de rua do jogo (tiles trash_01 / d_trash_1) pisado na neve, onde a luta passa
 [['trash_01_27', 43.2, 24.9], ['d_trash_1_9', 44.6, 23.0], ['trash_01_24', 45.8, 24.4], ['d_trash_1_13', 46.4, 22.4], ['trash_01_33', 47.2, 21.0], ['d_trash_1_0', 43.0, 19.4], ['trash_01_18', 45.2, 25.8], ['d_trash_1_9', 41.4, 20.4], ['trash_01_27', 47.6, 23.6], ['d_trash_1_13', 46.8, 19.8], ['trash_01_24', 41.2, 22.6], ['trash_01_33', 44.0, 21.6]].forEach(([n, x, z]) => { const m = C.placa(n, x, z); if (m) m.userData.tile = n; });
 poeItem('caixa', 'toolbox_ground', 39.4, 11.2, { giro: 30 });
@@ -58,7 +58,7 @@ const L = P;
 // apr: de que lado cada zumbi chega (só no último passo), para não pisar no corpo do anterior
 const reto = (n, g) => o => g(o).map(([t, k, x], i) => { const v = (window.__APR || APR)[n]?.[i]; return [t, k, { ang: 0, ...(v ? { ang: v[0], ...(v[1] != null ? { apr: v[1] } : {}) } : {}), ...x }]; });
 // [ang, apr] por golpe (achados por busca: nenhum zumbi de pé sobre o caído)
-const APR = {"A": [null, [0.7, -0.6], [-0.7, -1.2]], "B": [null, [-0.35, 1.2], [0, 0.6]], "C": [null, [0.35, 0.6], [-1.0, null], [0.35, 1.8], [0.35, -1.2], [0.35, null], [-1.0, 1.8]], "D": [null, [0.35, 1.2], [0, -1.8], [0, -0.6], [1.0, -0.6], [-0.7, -1.8]]};
+const APR = {"A": [null, [0.7, -0.6], [-0.7, -1.2]], "B": [null, [-0.35, 1.2], [0, 0.6]], "C": [null, [0, 0.6], [0.7, 1.8], [0.7, 1.2], [0.35, -0.6], [1.0, 1.8], [-1.0, 1.8]], "D": [null, [-1.0, -1.2], [0, -0.6], [0.7, -0.6], [-0.7, 0.6], [0, -1.2]]};
 const LA = horda({ tomadas: [0, 1], p0: L(42.2, 23.8), rumo: Math.PI * .58, zumbis: ZA, golpes: reto('A', ({ q }) => [[7, 'empurra'], [q(0, 'menos'), 'mata'], [q(1, 'Novo Jogo'), 'mata']]) });
 const LB = horda({ tomadas: [2], p0: L(43.8, 21.2), rumo: Math.PI * .62, zumbis: ZB, golpes: reto('B', ({ q, fim }) => [[10, 'empurra'], [q(2, 'Velocidade') + 20, 'mata'], [q(2, 'corre'), 'mata']]) });
 const LC = horda({ tomadas: [3, 4], p0: L(44.0, 21.2), rumo: Math.PI * .55, zumbis: ZC, golpes: reto('C', ({ q, ini }) => [[ini(3) + 12, 'empurra'], [q(3, 'acerta'), 'mata'], [q(3, 'um'), 'empurra'], [q(4, 'Ataque'), 'bate'], [q(4, 'até dois'), 'mata'], [q(4, 'segundo'), 'volta'], [q(4, 'metade'), 'mata']]) });
@@ -83,11 +83,11 @@ const TOMADAS = [
   // T1: a luta continua; os dois cartões e NOVO JOGO
   (lf, f, len, c) => { hora(21.1, 21.15); lamp('A'); LA.cena(lf, f); maos({ R: 'baseballbat' }); cam(c, LA, lf, zoom(lf, len, FE * 1.75, FE * 1.68), .46); },
   // T2: três zumbis no mesmo passo, câmera alta
-  (lf, f, len, c) => { hora(21.2, 21.25); lamp('B'); LB.cena(lf, f); maos({ R: 'baseballbat' }); gemido(ZB[0], 20, '03'); cam(c, LB, lf, zoom(lf, len, FE * 2.05, FE * 1.65), .52); },
+  (lf, f, len, c) => { hora(21.2, 21.25); lamp('B'); LB.cena(lf, f); maos({ R: 'baseballbat' }); gemido(ZB[0], 20, '03'); cam(c, LB, lf, lerp(FE * 2.05, FE * 1.6, lf / len), .52); },
   // T3: um golpe, um zumbi
-  (lf, f, len, c) => { hora(21.35, 21.4); lamp('C'); ITENS.lixo1.visible = true; LC.cena(lf, f); maos({ R: 'baseballbat' }); fixa(c, LC, lf, len, zoom(lf, len, FE * 1.35, FE * 1.3)); },
+  (lf, f, len, c) => { hora(21.35, 21.4); lamp('C'); ITENS.lixo1.visible = true; LC.cena(lf, f); maos({ R: 'baseballbat' }); fixa(c, LC, lf, len, zoom(lf, len, FE * 1.55, FE * 1.5), .52); },
   // T4: o golpe do Surto pega dois
-  (lf, f, len, c) => { hora(21.45, 21.5); lamp('C'); ITENS.lixo1.visible = true; LC.cena(lf, f); maos({ R: 'baseballbat' }); gemido(ZC[3], Math.max(10, palavra(4, 'segundo')), '05'); fixa(c, LC, lf, len, zoom(lf, len, FE * 1.95, FE * 1.85), .52, .45); },
+  (lf, f, len, c) => { hora(21.45, 21.5); lamp('C'); ITENS.lixo1.visible = true; LC.cena(lf, f); maos({ R: 'baseballbat' }); gemido(ZC[3], Math.max(10, palavra(4, 'segundo')), '05'); fixa(c, LC, lf, len, zoom(lf, len, FE * 2.15, FE * 2.05), .56, .3); },
   // T5: a horda cresce
   (lf, f, len, c) => { hora(21.7, 21.75); lamp('D'); LD.cena(lf, f); maos({ R: 'baseballbat' }); gemido(ZD[0], 16, '03'); cam(c, LD, lf, zoom(lf, len, FE * 1.55, FE * 1.2), .46, .55); },
   // T6 virada: o pico, a câmera sobe
