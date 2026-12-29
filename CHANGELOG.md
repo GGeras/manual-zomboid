@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-29 · klistro (Claude) · EP73 a EP76: revisão de boas práticas (título do gancho com a perda completa, gancho sem nota lateral nem selo, nota com 1 dado grande, modal ampliada, sem preâmbulo na 2ª fala; EP74 e EP75 com plano novo até 3,5 s); regra T25. Junta os PRs #442 a #446. Por quê: pedido do Klistro.
 - 2026-12-29 · klistro (Claude) · EP72: ajustes da revisão no PC (pausas entre falas, pausa do meio da fala 1, som do T5, gesto do T12, aceitos do gancho); `rapido.py` 0 erro. Revisão completa roda de novo no PC.
 - 2026-12-29 · klistro (Claude) · EP72: gancho (título "Sua mochila encheu", plano abre entre 1,5 e 3,5 s), aproximações nas viradas (T3, T6, T10), martelo fora do enquadramento; `rapido.py` 0 erro. Falta revisão completa e prévia no PC.
 - 2026-12-29 · klistro (Claude) · EP74: montagem das 13 tomadas, voz provisória (Piper), `revisar.py` APROVADA e prévia (76 s); falas da T3, T8 e T11 reescritas para a modal caber na voz.

@@ -107,7 +107,7 @@ const TOMADAS = [
     if (lf >= q - 2) { if (lf < q + 10) zumbiAnda(Z['08'], longe, chega, lf - (q - 2), .05, 1); else zumbiEm(Z['08'], chega, olha(chega, CALCADA), [[q + 14, 'z_bite_start']], { fundo: true }); }
     seq(lf, f, p, FR, [[-12, 's_bitedefend_bat', { vel: .7 }], [q3, 's_shove_bat', { mis: 10 }]]); ARMA();
     grita('zombierand1', 2, Z['02'], 'zumbi.02 dá o bote'); grita('fzombierand1', q, Z['08'], 'zumbi.08 chega andando');
-    camera(c, meio(p, Z2P, .5), lerp(GANCHO[0], GANCHO[1], sm(lf / 36)), .55, .5); },
+    camera(c, meio(p, Z2P, .5), lerp(GANCHO[0], GANCHO[1], sm(lf / 36)) * lerp(1, 1.3, sm((lf - 36) / 66)), .55, .5); },
   // T1: um zumbi: arranha, é empurrado e leva o taco
   (lf, f, len, c) => { hora(17.02, 17.04); const qa = na(1, 'arranhão'), qc = na(1, 'corte'), qv = na(1, 'vírus');
     const ry = FR, p = recua(CAMINHO, ry, lf, .0025), z = de(CAMINHO, ry, .95);

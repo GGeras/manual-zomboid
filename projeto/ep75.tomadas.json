@@ -157,7 +157,7 @@
   {
    "T": 1,
    "titulo": "fácil · o que é profissão",
-   "fala": "Primeiro, o básico. Ao criar o personagem, você tem um saldo de pontos. Escolha a profissão, o trabalho antigo dele. Ela traz habilidade pronta.",
+   "fala": "Ao criar o personagem, você tem um saldo de pontos. Escolha a profissão, o trabalho antigo dele. Ela traz habilidade pronta.",
    "lugar": "cenario.ferroVelho:caixa de ferramentas",
    "hora": [
     9.04,
@@ -259,7 +259,7 @@
    ],
    "notas": {
     "titulo": "NA CRIAÇÃO",
-    "palavra": "básico",
+    "palavra": "personagem",
     "itens": [
      {
       "icone": "profession_unemployed",

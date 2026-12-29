@@ -133,9 +133,9 @@ const TOMADAS = [
   // T0: a porta treme; ele segura a chapa no corpo
   (lf, f, len, c) => { hora(9.0, 9.04); mostra(FRENTE_ITENS); rato(lf, [W(35.6, 12.45), W(37.4, 12.6)]);
     const q = na(0, 'custa'); gola(lf, len, f, c, [6, q, q + 34, q + 68, q + 102]);
-    camera(c, meio(PORTA_P, W(33.6, 12.0), .5), lerp(gancho[0] * 1.03, gancho[1], sm((lf - 6) / 36)), .5, .36); },
+    camera(c, meio(PORTA_P, W(33.6, 12.0), .5), lerp(gancho[0] * 1.03, gancho[1], sm((lf - 6) / 36)) * lerp(1, 1.3, sm((lf - 50) / 30)), .5, .36); },
   // T1: chega à caixa; pega a chave em "trabalho" e mostra
-  (lf, f, len, c) => { hora(9.04, 9.09); const q = na(1, 'trabalho'), t1 = Math.max(44, Math.min(na(1, 'básico') + 8, q - 30)), a = CX.clone().add(new THREE.Vector3(.85, 0, .47)), p = andar(lf, a, CX, t1); mostra(CAIXA, lf < q + 8 ? ['chave'] : []); rato(lf, [W(25.3, 16.4), W(25.7, 16.2)]);
+  (lf, f, len, c) => { hora(9.04, 9.09); const q = na(1, 'trabalho'), t1 = Math.max(44, Math.min(na(1, 'personagem') + 8, q - 30)), a = CX.clone().add(new THREE.Vector3(.85, 0, .47)), p = andar(lf, a, CX, t1); mostra(CAIXA, lf < q + 8 ? ['chave'] : []); rato(lf, [W(25.3, 16.4), W(25.7, 16.2)]);
     const ry = lf < t1 ? rumo(a, CX) : lerp(rumo(a, CX), Math.PI / 3, sm((lf - t1) / 14));
     seq(lf, f, p, ry, [[0, 's_walk', { loop: true, vel: .8 }], [t1, 's_idle', { loop: true, mis: 34 }], [t1 + 46, 's_emoteshrug', { vel: .9, mis: 20 }], [t1 + 96, 's_idle', { loop: true, mis: 22 }], [q - 10, 's_lootmid', { vel: 1.1, mis: 22 }], [q + 24, 's_idle', { loop: true, mis: 30 }], [q + 62, 's_emoteshrug', { vel: 1, mis: 18 }]]);
     maos({}, [{ q: q + 22, mao: 'R', pega: 'wrench' }].map(o => ({ ...o, q: q + 30 })));
