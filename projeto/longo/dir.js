@@ -167,25 +167,49 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
       w.vis.visible = !sai; if (w.sol) w.sol.visible = !sai;
     }
   }
+  // LM08 (29/12): a modal nunca por cima do personagem. O quadro anda para o lado o que faltar para o corpo sair de trás do painel,
+  // um valor só por plano (sem tremer), sem empurrar o personagem para fora da direita. base = deslocamento que o motor já dá.
+  const desvios = new Map(), olheiro = new THREE.PerspectiveCamera(40, 16 / 9, .05, 500);
+  function desvio(chave, vistas, amostras, base) {
+    let esq = 1e9, dir = -1e9;
+    vistas.forEach((r, j) => {
+      const a = amostras[j].ator; if (!a) return;
+      olheiro.fov = r.fov; olheiro.position.copy(r.olho); olheiro.lookAt(r.alvo); olheiro.updateProjectionMatrix(); olheiro.updateMatrixWorld(true);
+      const lado = new THREE.Vector3(1, 0, 0).applyQuaternion(olheiro.quaternion).multiplyScalar(.32), alto = a.alturaCab + .2;
+      for (const y of [.1, alto * .35, alto * .65, alto]) for (const q of [-1, 0, 1]) {
+        const v = V(a.p.x, y, a.p.z).addScaledVector(lado, q);
+        if (v.clone().applyMatrix4(olheiro.matrixWorldInverse).z > -.2) continue;   // atrás da câmera
+        v.project(olheiro); const px = (v.x + 1) * 960 + base, py = (1 - v.y) * 540;
+        if (py < 0 || py > 1080) continue;
+        dir = Math.max(dir, px); if (py < 660) esq = Math.min(esq, px);
+      }
+    });
+    const d = Math.round(clamp(Math.min(590 - esq, 2040 - dir), 0, 640));
+    desvios.set(chave, d); return d;
+  }
   return {
     planos,
     // ator(u) devolve a posição/rumo do personagem numa fração da tomada (para escolher o ângulo)
-    enquadra({ k, u, t, atorEm, ator, cab }) {
+    enquadra({ k, u, t, atorEm, ator, cab, painel = 0 }) {
       const tm = TOM[k], lista = planos[k]; let i = 0; while (i + 1 < lista.length && u >= lista[i].u1) i++;
       const pl = lista[i], ul = clamp((u - pl.u0) / (pl.u1 - pl.u0));
       const amostras = [0, .5, 1].map(x => { const uu = lerp(pl.u0, pl.u1, x), at = atorEm(uu); return { ul: x, u: uu, ator: at, cab: at ? V(at.p.x, at.alturaCab, at.p.z) : null }; });
       const aj = ajusta(tm, pl, k, i, amostras);
-      cortaParedes(tm.l, amostras.map(a => pede(tm, pl, a.ul, a.u, a.ator, a.cab, k, aj)));
+      const vistas = amostras.map(a => pede(tm, pl, a.ul, a.u, a.ator, a.cab, k, aj));
+      cortaParedes(tm.l, vistas);
       const r = pede(tm, pl, ul, u, ator, cab, k, aj);
+      if (painel && !desvios.has(k + ':' + i)) { const am = [0, .25, .5, .75, 1].map(x => { const uu = lerp(pl.u0, pl.u1, x), at = atorEm(uu); return { ul: x, u: uu, ator: at, cab: at ? V(at.p.x, at.alturaCab, at.p.z) : null }; });
+        desvio(k + ':' + i, am.map(a => pede(tm, pl, a.ul, a.u, a.ator, a.cab, k, aj)), am, painel); }
+      r.desvia = painel ? desvios.get(k + ':' + i) : 0;
       // câmera na mão: respiro curto (amplitude pela distância)
       const amp = Math.min(.035, r.dist * .0028);
       r.olho.x += (Math.sin(t * 1.31) + Math.sin(t * 2.87) * .4) * amp; r.olho.y += Math.sin(t * 1.93 + 1) * amp * .7; r.olho.z += Math.cos(t * 1.07) * amp;
       // a cabeça não sai do quadro quando ele levanta: a câmera sobe o olhar e abre um pouco (contínuo, some se ele estiver longe do assunto)
-      if (ator && cab && Math.hypot(cab.x - r.alvo.x, cab.z - r.alvo.z) < 1.9) {
+      if (ator && cab && Math.hypot(cab.x - r.alvo.x, cab.z - r.alvo.z) < 3.6) {
         const f = r.alvo.clone().sub(r.olho).normalize(), dir = new THREE.Vector3().crossVectors(f, V(0, 1, 0)).normalize(), cima = new THREE.Vector3().crossVectors(dir, f);
-        const v = cab.clone().add(V(0, .16, 0)).sub(r.olho), prof = v.dot(f), tg = Math.tan(r.fov * D2R / 2), y = v.dot(cima) / Math.max(.2, prof) / tg;
-        const sobra = clamp(y - .84, 0, .5) * (1 - sm((y - 1.6) / .6));
-        if (sobra > 0 && prof > .2) { r.alvo.y += sobra * tg * prof * .75; r.fov *= 1 + sobra * .32; }
+        const v = cab.clone().add(V(0, .3, 0)).sub(r.olho), prof = v.dot(f), tg = Math.tan(r.fov * D2R / 2), y = v.dot(cima) / Math.max(.2, prof) / tg;
+        const sobra = clamp(y - .86, 0, .9) * (1 - sm((y - 2.1) / .9));
+        if (sobra > 0 && prof > .2) { r.alvo.y += sobra * tg * prof * .9; r.fov *= 1 + sobra * .3; }
       }
       return r;
     },

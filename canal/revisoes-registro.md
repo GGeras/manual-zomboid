@@ -380,3 +380,4 @@ Primeiro 16:9. Bruno: "o melhor conteúdo criado no projeto inteiro". As regras 
 | longo saque | Klistro (26/12) | cidade sem cara de abandono, sem animais, sacola mal segura | motor | `longo/apocalipse.js`; `pendura(..., true)` na mão secundária. |
 | longo saque | revisão do v3 (27/12) | ruína fraca, placa cortada, corpos amontoados, modal sobre o personagem | motor | `apocalipse.js` (feridas, encardir); câmera mais aberta nas modais; segundo plano nos parados. |
 | EP70 | Klistro | takes vazios e repetitivos (ritmo e retenção) | pontual | Tomadas espalhadas pelo lugar (milharal, casa, bancada, composteiras, tomates); vira regra se voltar. |
+| longo saque | defeitos da prévia (29/12) | modal sobre o personagem e cabeça cortada | motor | `dir.js`: o quadro desvia do painel e acompanha a cabeça; medido por `eventos.mjs`. |

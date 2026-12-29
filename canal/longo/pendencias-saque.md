@@ -46,3 +46,7 @@ Conferir por fotos: `node longo/fotos.mjs longo-saque.html <pasta> 0 4 14`.
 - Câmera: o próprio carro ou mesa não conta mais como obstáculo (fim do "sem ângulo livre" nos carros); planos abertos com o personagem maior; painel a 80%.
 - Luz: manchas do piso com borda macia; luminárias iluminam e o céu pesa menos nos interiores.
 - Falta conferir em vídeo: movimento das 5 ações, tempo de render com as luzes novas, `retencao_longo.py` com o painel menor.
+
+## Feito em 29/12 (PR 449, que reúne 423, 438 e 439; sem render)
+- Modal sobre o personagem: 17 casos → 1 (tomada 112, ~1,5 s). Cabeça cortada: 17 → 3 (avisos curtos).
+- Falta: render v5 (Bruno pausou em 45%, worktree `C:\Projetos\mz-saque`), ver em vídeo as ações e a luta, parado nas tomadas 6, 22, 34, `colisoes`, revisor-retencao.

@@ -330,17 +330,20 @@ TOM.forEach(tm => {
   const al = Array.isArray(tm.al[0]) ? tm.al[0] : tm.al; if (al[0] === 'a') return;
   const az = tm.c[0][0] * Math.PI / 180, em = (giro, d) => [al[0] + Math.sin(az + giro) * d, al[2] + Math.cos(az + giro) * d];
   const p = Array.isArray(tm.p) ? tm.p.filter(n => !/^porta/.test(n)) : [];
-  if (p.length) { const chave = tm.n?.length === p.length ? p[p.length - 1] : p[0]; tm.a = pega(chave, em(Math.PI + .7, 1.7)); }
+  if (p.length) { const chave = tm.n?.length === p.length ? p[p.length - 1] : p[0]; tm.a = pega(chave, em(Math.PI - .7, 1.7));   // pelo lado direito do quadro: a esquerda é do painel
+    tm.c = tm.c.map(([a, e, d]) => [a, Math.min(e, 30), d * 1.4]); }   // com ele em cena, o plano do objeto abre e desce: corpo e cabeça no quadro
   else tm.a = vai(em(1.6, 4), em(1.05, 3), { olha: [al[0], al[2]], clip: 's_lootmid' });
   tm.umPlano = true;
 });
 
 if (TOM[125]?.a) TOM[125].al = ['a', 1.1];
+for (const k of [8, 53, 70, 76, 98, 112, 114, 128]) if (TOM[k]?.c) { TOM[k].c = TOM[k].c.map(([a, e, d]) => [a, e, d * 1.35]); TOM[k].umPlano = true; }   // corpo colado na câmera ou atrás do painel
 for (const k of [65, 86, 102]) if (TOM[k]?.c) TOM[k].c = TOM[k].c.map(([a, e, d]) => [a, e, d * 1.35]);   // cabeça cortada ou costas coladas na câmera
 if (TOM[3]?.a) TOM[3].al = ['a', 1.1];   // ele ficava atrás do painel, na borda do quadro
+if (TOM[112]?.a) TOM[112].al = ['a', 1.0];
 
 // paradas apontadas pelo conferir.mjs
-for (const k of [0, 4, 15, 21, 22, 24, 26, 48, 70, 76, 115, 118]) if (TOM[k]?.a) TOM[k].entra = true;
+for (const k of [0, 4, 6, 15, 21, 22, 24, 26, 34, 40, 48, 70, 76, 115, 118]) if (TOM[k]?.a) TOM[k].entra = true;
 
 // ---------- capítulos e mapa ----------
 const CAPITULOS = [['A SAÍDA', 'Item_Backpack'], ['A MOCHILA', 'Item_AliceBag'], ['O PESO', 'Item_Duffelbag'], ['A ARMA', 'Item_Crowbar'], ['O CAMINHO', 'Item_BootsARmy'],
