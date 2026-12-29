@@ -1,5 +1,6 @@
 // Runner 3D genérico: escolhe a cena pelo frame, aplica "punch" de câmera na entrada e tremida de impacto.
 import { cv, setCam as cam0, frame, draw, desenhaSo, U, Z, S, pose, light, cam, scene, THREE, PZ } from './engine.js';
+import './edicao.js';   // teste 29/12: só faz algo com ?edi= na URL
 // RELÓGIO POR TOMADA (26/12, EP ≥ 67; EP.relogio: 'tomada' | 'video'). Vento, água, poeira, câmera na mão e clipes em laço usavam o quadro
 // do VÍDEO: uma fala 0,4 s mais longa mudava todos os quadros seguintes e o render refazia o vídeo inteiro. Aqui o relógio da imagem é o da
 // tomada (lf) mais uma semente do TEXTO da fala: tomada que não mudou = quadros iguais, mesmo que ande no tempo ou entre uma fala nova.
@@ -47,7 +48,7 @@ export function run(shots) {
     if (window.EP.abertura && window.EP.abertura.fim) window.EP.abertura.fim(f - INTRO);
     const show = !RED[k] && shots[k];
     cv.style.visibility = show ? 'visible' : 'hidden';
-    if (show) { shots[k](f - CUTS[k], fv, len, ctx); draw(); }
+    if (show) { if (window.__edicao) cam.clearViewOffset(); shots[k](f - CUTS[k], fv, len, ctx); window.__edicao?.(f / 30); draw(); }
   }
   // sonda para a inspeção automática (pipeline/inspect.mjs): onde o personagem está na tela e se algo o esconde
   const ray = new THREE.Raycaster(), v = new THREE.Vector3(), BAIXO = new THREE.Vector3(0, -1, 0);
