@@ -1531,7 +1531,7 @@
      "causa": "objeto.wrench"
     }
    ],
-   "entra_de": "corte",
+   "entra_de": "corte: anda até outro ponto do táxi",
    "fato": {
     "ids": [
      "traco-sem-soldagem"

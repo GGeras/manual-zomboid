@@ -208,6 +208,12 @@
    66,
    "TANGENTE NA CABEÇA: borda de industry_trucks_01_35",
    "cerca de chapa ao fundo do pátio, atrás dele enquanto mexe no motor"
+  ],
+  [
+   60,
+   66,
+   "SPRITE REPETIDO: industry_trucks_01_35",
+   "cerca de chapa do pátio do ferro-velho (mapa aprovado), em plano mais aberto"
   ]
  ]
 }

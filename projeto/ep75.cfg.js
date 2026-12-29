@@ -36,7 +36,7 @@ window.EP = {
     { i: 4, a: "SOLDADOR:", b: "O METAL", col: 'yellow', size: 88 },
     { i: 5, a: "OUTRO", b: "CAMINHO", col: 'green', size: 104 },
     { i: 6, a: "SOLDAGEM:", b: "SÓ PROFISSÃO", col: 'red', size: 88 },
-    { i: 7, a: "O PRÓXIMO:", b: "O SURTO", col: 'yellow', size: 104 },
+    { i: 7, a: "APOCALIPSE", b: "OU SURTO?", col: 'yellow', size: 104 },
     { i: 8, a: "MESMO PREÇO,", b: "OUTRA COISA", col: 'yellow', size: 88 },
     { i: 9, a: "MECÂNICO:", b: "SOLDA BAIXA", col: 'red', size: 96 },
     { i: 10, a: "ESCOLHA", b: "PELO USO", col: 'green', size: 104 },
@@ -52,17 +52,17 @@ window.EP = {
     const nota = (k, titulo, itens, at) => Q.notas(k, { titulo, cor: A, itens: itens.map(x => x.length > 3 ? [x[0], x[1], x[2], A, x[3]] : [...x, A]), at: at ?? ini(k) + 4, ate: k + 1 < NF ? fr(k + 1, 0) : null });
     const TL = 'profession_tailor', MW = 'profession_metalworker', ME = 'profession_mechanic', CH = 'profession_burgerflipper';
     nota(0, "TAMBÉM DÁ PONTOS", [[CH, "CHAPISTA", "+2"], ['', "OS QUE DÃO", "SÓ TRÊS"]]);
-    nota(1, "NA CRIAÇÃO", [['', "SEM OFÍCIO", "+8 PONTOS"], ['profession_veteran2', "VETERANO", "−8"], ['profession_lumberjack', "LENHADOR", "CUSTA 0", fr(1, 0) + 80]]);
+    nota(1, "NA CRIAÇÃO", [['', "SEM BÔNUS", "+8 PONTOS"], ['profession_veteran2', "VETERANO", "−8"], ['profession_lumberjack', "LENHADOR", "CUSTA 0", fr(1, 0) + 80]]);
     nota(2, "REGRA DO SALDO", [['trait_allthumbs', "ABAIXO DE ZERO", "NÃO CONTINUA"], ['trait_artisan', "ZERO OU MAIS", "CONTINUA"]]);
     nota(3, "TEMPO DO REMENDO", [['Item_Needle', "CADA NÍVEL", "MAIS RÁPIDO"], ['Item_Needle', "NO NÍVEL 4", "16% MENOS"]]);
     nota(4, "SOLDADOR", [[MW, "JÁ SABE", "36 RECEITAS"], ['Item_MetalBar', "BARRAS PEDEM", "3 HASTES"], [MW, "CUSTA", "4 PONTOS", fr(4, 0) + 150]]);
     nota(5, "COSTUREIRO", [['Item_Needle', "CUSTA", "4 PONTOS"], [TL, "+ ALFAIATE", "COSTURA 5"]]);
     nota(6, "BARRICADA DE METAL", [['Item_BlowTorch', "CADA UMA", "1 USO"], ['Item_SheetMetal', "PEDE", "1 CHAPA"]]);
     nota(7, "VETERANO COMEÇA", [['profession_veteran2', "PONTARIA", "NÍVEL 2"], ['profession_veteran2', "RECARGA", "NÍVEL 2"]]);
-    nota(8, "CUSTAM MUITO", [['profession_smither', "FERREIRO", "−6"], ['profession_burglar2', "LADRÃO", "−6"], [ME, "CUSTA", "4 PONTOS", fr(8, 0) + 115]]);
-    nota(9, "MECÂNICO JÁ SABE", [[ME, "VEÍCULOS", "POPULARES"], ['Item_Wrench', "E TAMBÉM", "ESPORTIVOS"]]);
-    nota(10, "PARA GANHAR", [[CH, "CHAPISTA", "CULINÁRIA 2"], ['Item_Pan', "E O TRAÇO", "COZINHEIRO"]]);
-    nota(11, "ZERO PONTOS", [['profession_lumberjack', "LENHADOR", "CUSTA 0"], ['profession_lumberjack', "VEM COM", "MACHADO 2"], ['profession_metalworker', "SOLDADOR", "CUSTA 4", fr(11, 0) + 50]]);
+    nota(8, "CUSTAM MUITO", [['profession_smither', "FERREIRO", "−6"], ['profession_burglar2', "LADRÃO", "−6"], [ME, "MECÂNICO", "CUSTA 4", fr(8, 0) + 115]]);
+    nota(9, "MECÂNICO JÁ SABE", [[ME, "MANUTENÇÃO", "POPULARES"], ['Item_Wrench', "PESADOS", "ESPORTIVOS"]]);
+    nota(10, "DÁ PONTOS", [[CH, "CHAPISTA", "CULINÁRIA 2"], ['Item_Pan', "E O TRAÇO", "COZINHEIRO"]]);
+    nota(11, "ZERO PONTOS", [['profession_lumberjack', "LENHADOR", "CUSTA 0"], ['profession_lumberjack', "VEM COM", "MACHADO 2"]]);
 
     b(0, { n: MW, titulo: 'SOLDAR', cor: R, at: na(0, 'quatro') }, [{ frase: 'SOLDADOR: −4 PONTOS', cor: R, at: na(0, 'quatro') }, { frase: 'ALFAIATE: +2 PONTOS', cor: V, at: na(0, 'Alfaiate') }]);
     b(1, { n: TL, titulo: 'PROFISSÃO', cor: A, at: na(1, 'profissão') }, [{ frase: 'O TRABALHO ANTIGO', cor: A, at: na(1, 'trabalho') }, { frase: 'HABILIDADE PRONTA', cor: V, at: na(1, 'habilidade pronta') }]);
