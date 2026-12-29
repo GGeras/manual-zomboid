@@ -48,6 +48,22 @@ Ler ANTES de roteiro, capa, `instrucoes.txt`, ideias e publicação. Não reabri
 - **Curto ganha do longo no mesmo tema:** esquartejar em 56 s fez 4.477 no TikTok; em 2 min 14, 1.203.
 - **Pedido do público:** galinha que não dá pintinho (TikTok); coelhos (YouTube).
 
+**YouTube × TikTok, últimos 29 dias (medido em 29/12)** — Windsor: YouTube analytics (mediana de 45 vídeos de dezembro) e TikTok orgânico (48 vídeos). As medições das duas redes não são idênticas; vídeo recente tem menos tempo de views.
+
+| | YouTube | TikTok |
+|---|---|---|
+| views (mediana) | 3.235 | 1.024 |
+| % assistido (mediana) | 74% | 21% |
+| novos inscritos ou seguidores por mil views | 2,3 | 8,4 |
+
+- **Comparativo "qual a melhor" (YouTube):** arma corpo a corpo 8,2 mil; roupa contra mordida 7,7 mil.
+- **Conserva e abate** fortes nas duas; conserva no TikTok: 6,5 mil views e 157 seguidores. Mesmo assunto nas duas redes: correlação 0,56 (38 pares).
+- **Curta 3D:** poucas views e menos tempo assistido nas duas.
+- **Origem:** YouTube início/inscrições 55%, Shorts 30%, canal 7%, busca 5% (86% das views de não inscritos). TikTok For You 88%, perfil 7%, busca 2%.
+- **Vídeo longo** (fome): 7,8 inscritos por mil, cerca de 3 vezes os Shorts (um vídeo só).
+- **TikTok abaixo de 55 s:** 11 seguidores por mil, contra 5 a 7 acima de 70 s. É indício (os curtos se concentram em outro período); testar 30 a 55 s sem mudar o YouTube, que pede mais de 1 minuto (§5).
+- **TikTok em queda:** mediana de 1.468 (1 a 8/12) para 831 (24 a 29/12, ainda subindo).
+
 **Regras de escolha**
 - Pelo menos 2 de cada 3 posts no pilar **sistemas de produção da B42** (horta, conservas, animais, abate, pesca, armadilhas, couro, sementes).
 - **Curta 3D de história: no máximo 1 por mês** (2 envios por mil views contra 12 da média). Listas e narrativa de run: cortadas.
