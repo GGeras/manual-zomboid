@@ -400,6 +400,36 @@ Virada em 54% do texto; convite em 64%; a solução vem depois dele.
 {"fala": "E você, vai encarar o Surto ou o Apocalipse?", "lugar": "cenario.rua:ponto 1", "hora": [22.4, 22.45], "acoes": [{"acao": "animacao.s_walkbwdaimbat", "alvo": "recuo@42.0,23.8", "de": 0}, {"acao": "animacao.s_shove_bat", "alvo": "Z1@42.7,23.8", "palavra": "Apocalipse"}], "maos_inicio": {"R": "objeto.baseballbat", "L": null}, "quem": ["S", "Z1", "Z2", "Z3"], "bicho_acao": "Z1", "costas": false, "camera": {"tipo": "perto", "excecao": null}, "modais": [], "sem_modal": "pergunta, sem dado", "notas": {"titulo": "MAIS SAQUE NO SURTO", "palavra": "Apocalipse", "itens": [{"icone": "Item_Backpack", "rotulo": "GERADORES", "valor": "DEIXAM DE SER RAROS", "fato": "sbx-saque-muda"}, {"icone": "Item_Pot", "rotulo": "UTENSÍLIOS DE COZINHA", "valor": "APARECEM BEM MAIS", "fato": "sbx-saque-muda"}]}, "objetos": [{"id": "objeto.lantern_hurricane_handleupon", "onde": "chão, 41.0,24.4", "estado": "aceso"}, {"id": "veiculo.car_van_burnt", "onde": "l185 do mapa"}], "fontes": [{"id": "lampiao", "acesa": true}], "primeiro_plano": "o zumbi na cara é o assunto do gancho (C5)", "passagem": null, "sons": [{"id": "som.jogo_b42_zombie_vocal_b_aggro_v2_01_ogg", "causa": "Z1 gemendo na cara dele"}], "derivados": [], "entra_de": "corte", "transicao": {"tipo": "corte", "motivo": "volta à rua, ao ponto do 1º quadro, para o vídeo recomeçar sem emenda"}, "fato": {"ids": []}, "exemplo": {"tipo": "mostra", "partes": [{"palavra": "Surto", "onde": "cena", "ve": "o mesmo zumbi do 1º quadro chegando", "id": "Z1"}]}, "termos": []}
 ```
 
+## Animação (plano por tomada)
+
+Vale em toda tomada (regras T25 a T27):
+- Toda animação tem causa e efeito: algo acontece, ele reage, algo muda.
+- Golpe: taco arma, acerta, zumbi reage no mesmo quadro, com o som junto.
+- Corpo que anda usa clipe de andar (pé não escorrega).
+- Proibido: clipe que dobra o corpo (`s_bitedefend_bat`), item ou mão no rosto, textura ou roupa furando, atravessar zumbi ou móvel, ficar parado sem motivo, ficha em cima do personagem.
+- Último quadro volta à pose e à câmera do quadro 0 (loop).
+
+| T | o que acontece (causa → efeito) | não pode acontecer |
+|---|---|---|
+| T0 | empurra o zumbi da cara, recua e golpeia o 2º | golpe sem contato |
+| T1 | recua, golpe no chão no caído, recua | golpear zumbi de pé com golpe de chão |
+| T2 | empurra um, golpeia os outros, recua | três no mesmo ponto |
+| T3 | um golpe, um zumbi | um golpe derrubar dois |
+| T4 | um golpe pega dois | o 2º cair sem o taco alcançar |
+| T5 | empurra, recua, empurra | zumbi atravessar o caído |
+| T6 | horda cresce, golpeia e recua | encurralar e ele atravessar zumbi |
+| T7 | larga a luta e foge para a casa | andar de frente para a horda |
+| T8 | anda até a janela e prega a tábua | tábua pregada antes do martelo |
+| T9 | segue pregando; comando no menu | martelo no rosto |
+| T10 | recua, olha a porta pronta, limpa a testa | parado sem ação |
+| T11 | zumbi chega, empurrão em "Apocalipse" | terminar fora do enquadramento do quadro 0 |
+
+### Conferir no render (ainda acontece hoje)
+- Pé escorrega em T0.
+- T3: cara de medo rápida demais. T4: gira sem passo e encosta em outro zumbi. T5: parado 3 s.
+- T8: martelo tapa o rosto.
+- T11 não fecha o loop.
+
 ## Voz (ElevenLabs)
 [curioso] No Surto: mesmo zumbi, oito dias a menos.
 

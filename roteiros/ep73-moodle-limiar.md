@@ -651,6 +651,36 @@ Título do YouTube: `Esse ícone corta seu golpe no Project Zomboid (B42)`
  "sem_modal": "sem modal: pergunta, tela como no quadro 0"}
 ```
 
+## Animação (plano por tomada)
+
+Vale em toda tomada (regras T25 a T27):
+- Toda animação tem causa e efeito: algo acontece, ele reage, algo muda.
+- Golpe: taco arma, acerta, zumbi reage no mesmo quadro, com o som junto.
+- Corpo que anda usa clipe de andar (pé não escorrega).
+- Proibido: clipe que dobra o corpo (`s_bitedefend_bat`), item ou mão no rosto, textura ou roupa furando, atravessar zumbi ou móvel, ficar parado sem motivo, ficha em cima do personagem.
+- Último quadro volta à pose e à câmera do quadro 0 (loop).
+
+| T | o que acontece (causa → efeito) | não pode acontecer |
+|---|---|---|
+| T0 | guarda, golpe 1, zumbi cambaleia e não cai, ele recua, golpe 2, zumbi segue de pé | zumbi cair; taco na frente do rosto |
+| T1 | empurrão derruba o zumbi vivo, ele recua e puxa o ar | puxar o ar antes do esforço; zumbi levantar sozinho |
+| T2 | anda do fogo até o abrigo; zumbi só ao longe | deslizar; atravessar tronco ou mesa |
+| T3 | pega a lata, come, pega a garrafa, bebe e devolve | item aparecer na mão sem a mão chegar nele |
+| T4 | abaixa, levanta os gravetos e devolve | gravetos flutuando ou duplicados |
+| T5 | ofega, golpeia, zumbi fica de pé, ele recua e boceja | bocejar com o zumbi colado |
+| T6 | golpe, golpe, empurrão derruba, golpe no chão | acertar o ar; golpe no chão antes de o zumbi cair |
+| T7 | luta acabou, examina o antebraço | zumbi de pé por perto |
+| T8 | anda até a cama, boceja e senta | sentar no ar ou atravessar a cama |
+| T9 | encosta o taco, respira em pé, senta e esquenta as mãos | taco sumir da mão sem ser pousado |
+| T10 | esfrega as mãos, levanta, pega o taco e volta | levantar aos trancos |
+| T11 | zumbi volta andando e ele arma o golpe do começo | corte com salto de posição |
+
+### Conferir no render (ainda acontece hoje)
+- Taco e mão passam perto do rosto em T0, T1, T4, T5, T6, T10 e T11.
+- Quadril e cabeça dão trancos em T3, T4, T5, T6, T9 e T10.
+- Fica de costas na palavra-chave em T2 e T6.
+- Salto no corte em T6, T7 e T11; plano repetido em T10 e T11.
+
 ## Voz (ElevenLabs)
 Um parágrafo por degrau; pausa de 1,2 s entre parágrafos e 0,8 s dentro.
 

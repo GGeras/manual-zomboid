@@ -14,7 +14,7 @@
    "luz": "17 h 00; verão, sol a oeste, luz alaranjada e sombra longa para leste; sem fonte acesa",
    "acoes": [
     {
-     "acao": "animacao.s_bitedefend_bat",
+     "acao": "animacao.s_attackbat",
      "alvo": "zumbi.02"
     },
     {
@@ -43,7 +43,7 @@
    "camera": {
     "tipo": "perto",
     "excecao": null,
-    "texto": "perto: quadro 0: um zumbi enorme, o bote no taco e a cara dele; o segundo entra em \"segundo\", de frente; sem abrir do alto"
+    "texto": "perto: quadro 0: um zumbi enorme, o golpe no zumbi e a cara dele; o segundo entra em \"segundo\", de frente; sem abrir do alto"
    },
    "objetos": [
     {
@@ -814,7 +814,7 @@
    "luz": "17 h 07; verão, sol a oeste, luz alaranjada e sombra longa para leste; sem fonte acesa",
    "acoes": [
     {
-     "acao": "animacao.s_bitedefend_bat",
+     "acao": "animacao.s_shove_bat",
      "palavra": "catorze",
      "alvo": "zumbi.05"
     },
@@ -1875,7 +1875,7 @@
    "luz": "17 h 15; verão, sol a oeste, luz alaranjada e sombra longa para leste; sem fonte acesa",
    "acoes": [
     {
-     "acao": "animacao.s_bitedefend_bat",
+     "acao": "animacao.s_idleaimbat",
      "palavra": "quantos",
      "alvo": "zumbi.02"
     }

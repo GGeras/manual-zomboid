@@ -188,6 +188,9 @@ Cenário vazio, pobre ou com coisa fora de lugar voltou nos EP62, 63, 65, 66 e 6
 ```
 Zona sem nada: `nenhum: motivo`. Portão: `CENÁRIO SEM INVENTÁRIO` (`ferramentas/armadilhas.py`).
 
+### 8.3 Animação (EP ≥ 73; Klistro, 29/12: "personagem distorcendo ou sem lógica")
+Seção `## Animação (plano por tomada)`: uma linha por tomada com o que acontece (causa → efeito) e o que não pode acontecer, mais a lista "Conferir no render". Modelo: `roteiros/ep74-arranhao-corte-mordida.md`.
+
 ## 9. Modelo para copiar (`roteiros/epNN-tema.md`)
 ````markdown
 ---
