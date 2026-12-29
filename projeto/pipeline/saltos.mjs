@@ -52,6 +52,7 @@
 //   ZOOM ALÉM DO JOGO (V2)      h < 5,0 (zoom do jogo na escala do jogo: personagem do mesmo tamanho na tela) com sprite no quadro
 //   TRANCO DE CÂMERA (C8)       altura muda > 3% num quadro; inversão de sentido em < 10 quadros
 //   PAN RÁPIDO (C8)             > 0,35 da largura por segundo; arranque/freada em < 10 quadros
+//   GANCHO FRACO (C9, EP ≥ 70)   quadro 0 com h > 4,8 ou a câmera não fecha ≥ 10% até 1,5 s (T0 e o fim podem ir a h 3,8, além do V2)
 //   GANCHO LONGE (C5, EP ≥ 67)  sem abertura: no 1º segundo a câmera não abre do alto (altura ≤ 1,15 × a mediana do vídeo)
 //   ABERTURA SEM PLANO ABERTO (C5) nos 1,5 s após OFF, altura < 1,5 × a mediana do vídeo
 //   FECHO SEM SUBIR (G6, EP ≤ 66) nos últimos 30 quadros a altura não chega a 1,5 × a do meio da última tomada
@@ -754,7 +755,7 @@ else {
     runs(mk).forEach((a, key) => a.forEach(x => { const [el, az] = key.split('|');
       add(R[x.i0].t, R[x.i1].t, `CÂMERA FORA DO JOGO: elevação ${el.replace('.', ',')}°, azimute ${az.replace('.', ',')}° (jogo: 30,0° ± 0,05° e 45° fixo, Core.DoPushIsoStuff; DIR do engine.js)`, Tcam(x.i0)); })); }
   // ZOOM ALÉM DO JOGO (V2)
-  { const mk = []; R.forEach((q, i) => { if (q.sprite) mk.push([`${Tcam(i)}`, i, q.cam.vh / .86]); });
+  { const mk = []; R.forEach((q, i) => { const T = Tde(q.k), forte = +ep >= 70 && +ep < 90 && (T === 0 || T === r.falas.length - 1); if (q.sprite && !(forte && q.cam.vh / .86 >= 3.75)) mk.push([`${Tcam(i)}`, i, q.cam.vh / .86]); });
     runs(mk).forEach((a, T) => a.forEach(x => add(R[x.i0].t, R[x.i1].t, `ZOOM ALÉM DO JOGO: T${T} h ${f2(Math.min(...x.v))} com sprite no quadro (${Math.round(1920 / (Math.min(...x.v) * .86))} px por unidade; mín h 5,0 = 447 px, zoom máximo do jogo na escala do jogo)`, +T))); }
 }
 // TRANCO DE CÂMERA / PAN RÁPIDO (C8): dentro do plano (corte fora)
@@ -784,6 +785,11 @@ else {
   if (ab.length && !r.semAbertura) { const mn = Math.min(...ab.map(i => vh[i])); if (mn < 1.5 * m) add(R[ab[0]].t, R[ab[ab.length - 1]].t, `ABERTURA SEM PLANO ABERTO: nos 1,5 s após OFF a altura cai a ${f2(mn / m)} × a mediana do vídeo (mín 1,5×: abre do alto, fecha na ação)`, Tcam(ab[0])); }
   if (r.semAbertura) { const g = R.map((q, i) => i).filter(i => R[i].k < 30); const mx = g.length ? Math.max(...g.map(i => vh[i])) : 0;
     if (mx > 1.15 * m) add(R[g[0]].t, R[g[g.length - 1]].t, `GANCHO LONGE: no 1º segundo a câmera está a ${f2(mx / m)} × a altura mediana do vídeo (máx 1,15×: o problema perto e grande já no 1º quadro)`, 0); }
+  // GANCHO FRACO (C9, Klistro 27/12, EP ≥ 70): quadro 0 de perto (h ≤ 4,8) e a câmera fecha ≥ 10% até 1,5 s (o problema cresce na tela)
+  if (r.semAbertura && +ep >= 70 && +ep < 90) { const g = R.map((q, i) => i).filter(i => R[i].k < 45);
+    if (g.length) { const h0 = vh[g[0]] / .86, mn = Math.min(...g.map(i => vh[i])) / .86;
+      if (h0 > 4.8) add(R[g[0]].t, R[g[0]].t, `GANCHO FRACO: quadro 0 com h ${f2(h0)} (máx 4,8: personagem e problema grandes)`, 0);
+      if (mn > .9 * h0) add(R[g[0]].t, R[g[g.length - 1]].t, `GANCHO FRACO: até 1,5 s a câmera fecha só ${Math.round((1 - mn / h0) * 100)}% (mín 10%)`, 0); } }
   const uT = r.falas.length - 1, iu = R.map((q, i) => i).filter(i => Tde(R[i].k) === uT);
   if (r.semAbertura && uT >= 0 && iu.length) {   // 27/12, Klistro: o vídeo recomeça sem emenda
     const a = R[0].cam, k = iu[iu.length - 1], b = R[k].cam, dist = Math.hypot(a.tg[0] - b.tg[0], a.tg[2] - b.tg[2]), alt = b.vh / a.vh, an = ang3(a.d, b.d);

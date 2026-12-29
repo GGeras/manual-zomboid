@@ -140,6 +140,10 @@
     ]
    },
    "termos": [],
+   "gancho_visual": {
+    "muda": "o taco acerta, o zumbi não cai e avança na cara dele; o ícone pulsa",
+    "palavra": "corta"
+   },
    "_bloco": [
     "acoes",
     "bicho_acao",

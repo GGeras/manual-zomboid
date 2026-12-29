@@ -11,6 +11,11 @@ class T(unittest.TestCase):
     def test_bom(s): s.assertEqual(G.do_roteiro(70, BOM, CAB, TXT), [])
     def test_generico(s): s.tem('GANCHO GENÉRICO', ['Você sabia que a vaca dá leite?'] + BOM[1:]); s.tem('GANCHO GENÉRICO', ['Tudo pode dar errado agora.'] + BOM[1:])
     def test_longo(s): s.tem('GANCHO LONGO', ['Sua vaca ' + 'muito ' * 12 + 'triste.'] + BOM[1:])
+    def test_fraco(s): s.tem('GANCHO FRACO', ['Sua vaca vai parar de dar leite hoje de manhã.'] + BOM[1:])
+    def test_visual(s):
+        t = lambda **v: [{'fala': 'Sua vaca secou. Veja.', **v}]
+        s.assertTrue(G.visual(t(), 70)); s.assertTrue(G.visual(t(gancho_visual={'muda': 'o balde fica vazio', 'palavra': 'Veja'}), 70))
+        s.assertEqual(G.visual(t(gancho_visual={'muda': 'o balde fica vazio', 'palavra': 'secou'}), 70), []); s.assertEqual(G.visual(t(), 69), [])
     def test_teste(s): s.tem('GANCHO SEM TESTE', txt='')
     def test_repetido(s): s.tem('GANCHO REPETIDO', ant=CAB)
     def test_convite(s):

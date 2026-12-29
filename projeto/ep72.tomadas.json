@@ -139,6 +139,10 @@
     ]
    },
    "termos": [],
+   "gancho_visual": {
+    "muda": "a bolsa gorda é socada na mochila, que estufa e balança a mesa",
+    "palavra": "cheia"
+   },
    "_bloco": [
     "acoes",
     "bicho_acao",

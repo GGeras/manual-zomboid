@@ -301,11 +301,14 @@ await browser.close();
 
 const fmt = f => (f / FPS).toFixed(1).padStart(5) + 's';
 const L = [...ERR.values()].map(e => ({ ...e, t0: Math.min(...e.q), t1: Math.max(...e.q) })).sort((a, b) => a.t0 - b.t0);
-const linhas = L.map(e => `ERRO ${fmt(e.t0)}${e.t1 > e.t0 ? ' a ' + fmt(e.t1) : '        '}  ${e.tipo}: ${e.m}`);
+// "aceitos" do epNN.ep.json, como o cabeçalho promete e o inspect e o cena_portoes já fazem (27/12, EP70: o portão ignorava a exceção declarada)
+const aceito = e => (man.aceitos || []).find(([de, ate, ini]) => (de == null || e.t0 / FPS >= de - .05) && (ate == null || e.t1 / FPS <= ate + .05) && `${e.tipo}: ${e.m}`.startsWith(ini));
+const linhas = L.filter(e => !aceito(e)).map(e => `ERRO ${fmt(e.t0)}${e.t1 > e.t0 ? ' a ' + fmt(e.t1) : '        '}  ${e.tipo}: ${e.m}`);
+const ditos = L.filter(aceito).map(e => `ACEITO ${fmt(e.t0)}  ${e.tipo}: ${e.m}  [aceito: ${aceito(e)[3]}]`);
 if (errs.length) linhas.push(...errs.slice(0, 5).map(x => 'ERRO página: ' + x.slice(0, 200)));
 const cab = `TELA — episódio ${ep}${man.nome ? ' (' + man.nome + ')' : ''}: ${linhas.length} erro(s) · ${Math.ceil((nQ + 1) / PASSO)} quadros (a cada ${PASSO}), ${pal.size} palavras de título, ${vida.size} peças de modal/ficha · fim da transição ${info.trans != null ? (info.trans / FPS).toFixed(2) + ' s' : '(core antigo: ' + ((info.intro + 15) / FPS).toFixed(2) + ' s)'}`;
 const infos = AJ.filter(([id, tipo, a, b]) => tipo === 'sinal' || a == null || b >= a - ANTES_Q).map(([id, tipo, a, b]) => `INFO ${fmt(b)}          kit ajustou ${id} (${tipo}): ${a != null ? (a / FPS).toFixed(2) + ' s' : 'sem at'} → ${(b / FPS).toFixed(2)} s`);
-console.log(cab); linhas.forEach(l => console.log(l)); infos.forEach(l => console.log(l));
-if (man.nome) { const dir = `out/Video ${ep} - ${man.nome}/inspecao`; try { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(`${dir}/tela.txt`, cab + '\n' + linhas.concat(infos).join('\n') + '\n');
+console.log(cab); linhas.forEach(l => console.log(l)); ditos.forEach(l => console.log(l)); infos.forEach(l => console.log(l));
+if (man.nome) { const dir = `out/Video ${ep} - ${man.nome}/inspecao`; try { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(`${dir}/tela.txt`, cab + '\n' + linhas.concat(ditos, infos).join('\n') + '\n');
   if (!LIMIT && !FX.length) fs.writeFileSync(`${dir}/kicker.json`, JSON.stringify({ fps: FPS, passo: PASSO, cortes: (info.cuts || []).slice(1), tomadas: KV })); } catch { } }
 process.exit(linhas.length ? 1 : 0);

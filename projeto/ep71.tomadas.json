@@ -5,7 +5,7 @@
   {
    "T": 0,
    "titulo": "gancho · seis ou doze",
-   "fala": "Esta pele de bezerro rende seis tiras de couro. Ou doze. Depende de um passo.",
+   "fala": "Pele de bezerro: seis tiras ou doze? Depende de um passo.",
    "lugar": "cenario.patioAbate:mesa do suporte@-3.1,7.5",
    "hora": [
     9.0,
@@ -65,7 +65,7 @@
    ],
    "modais": [
     {
-     "palavra": "Esta",
+     "palavra": "Pele",
      "numeros": [
       "6",
       "12"
@@ -138,6 +138,10 @@
      "palavra": "passo"
     }
    ],
+   "gancho_visual": {
+    "muda": "as 6 tiras na mesa viram 12 num estalo, a pele erguida para a câmera",
+    "palavra": "doze"
+   },
    "_bloco": [
     "acoes",
     "bicho_acao",
