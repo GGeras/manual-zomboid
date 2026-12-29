@@ -8,6 +8,10 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
   linear-gradient(rgba(5,4,4,.88) 0px,rgba(5,4,4,.55) 480px,rgba(5,4,4,0) 720px),
   linear-gradient(0deg,rgba(5,4,4,.7) 0px,rgba(5,4,4,0) 420px),
   radial-gradient(130% 80% at 50% 58%,rgba(0,0,0,0) 60%,rgba(0,0,0,.4) 100%)}
+#main.claro #shade{background:
+  linear-gradient(rgba(5,4,4,.8) 0px,rgba(5,4,4,.4) 460px,rgba(5,4,4,0) 640px),
+  linear-gradient(0deg,rgba(5,4,4,.5) 0px,rgba(5,4,4,0) 380px),
+  radial-gradient(130% 80% at 50% 58%,rgba(0,0,0,0) 65%,rgba(0,0,0,.22) 100%)}
 .scene{position:absolute;inset:0;overflow:hidden}
 .redbg{background:radial-gradient(90% 60% at 50% 50%,#ff4a63 0%,#e0263f 55%,#a5142a 100%)}
 .t{position:absolute;left:0;width:1080px;text-align:center;white-space:pre;font-weight:900;text-transform:uppercase;letter-spacing:-3px;line-height:1;text-shadow:0 6px 24px rgba(0,0,0,.6)}

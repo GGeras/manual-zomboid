@@ -790,6 +790,10 @@ else {
     if (g.length) { const h0 = vh[g[0]] / .86, mn = Math.min(...g.map(i => vh[i])) / .86;
       if (h0 > 4.8) add(R[g[0]].t, R[g[0]].t, `GANCHO FRACO: quadro 0 com h ${f2(h0)} (máx 4,8: personagem e problema grandes)`, 0);
       if (mn > .9 * h0) add(R[g[0]].t, R[g[g.length - 1]].t, `GANCHO FRACO: até 1,5 s a câmera fecha só ${Math.round((1 - mn / h0) * 100)}% (mín 10%)`, 0); } }
+  // GANCHO SEM PLANO NOVO (D26, Klistro 29/12, EP ≥ 71): entre 1,5 s e 3,5 s o enquadramento muda (corte, altura ±15% ou alvo a ≥ 1 m)
+  if (r.semAbertura && +ep >= 71 && +ep < 90) { const em = k => R.findIndex(q => q.k >= k), a = em(45), z = em(105);
+    if (a >= 0 && z > a) { const A0 = R[a].cam, muda = R.slice(a + 1, z + 1).some((q, j) => corteEm.has(a + 1 + j) || Math.abs(q.cam.vh / A0.vh - 1) >= .15 || Math.hypot(q.cam.tg[0] - A0.tg[0], q.cam.tg[2] - A0.tg[2]) >= 1);
+      if (!muda) add(R[a].t, R[z].t, 'GANCHO SEM PLANO NOVO: de 1,5 s a 3,5 s o enquadramento é o mesmo (abrir ou fechar ≥ 15%, andar o alvo ≥ 1 m ou cortar)', 0); } }
   const uT = r.falas.length - 1, iu = R.map((q, i) => i).filter(i => Tde(R[i].k) === uT);
   if (r.semAbertura && uT >= 0 && iu.length) {   // 27/12, Klistro: o vídeo recomeça sem emenda
     const a = R[0].cam, k = iu[iu.length - 1], b = R[k].cam, dist = Math.hypot(a.tg[0] - b.tg[0], a.tg[2] - b.tg[2]), alt = b.vh / a.vh, an = ang3(a.d, b.d);
