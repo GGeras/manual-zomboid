@@ -26,17 +26,17 @@
  ],
  "pausas": [
   0.6,
-  0.3,
+  0.5,
   0.55,
   0.3,
-  0.3,
-  0.3,
+  0.8,
   0.7,
+  1.0,
+  0.8,
+  1.2,
+  0.8,
   0.6,
-  0.3,
-  0.3,
-  0.3,
-  0.3,
+  1.1,
   0.6,
   0
  ],
@@ -115,6 +115,8 @@
   ]
  },
  "aceitos": [
+  [0, 4.88, "ITEM SOLTO NO AR: duffel", "gancho: a bolsa na boca da mochila, sendo guardada (a ação que o roteiro ensina)"],
+  [0, 4.88, "OBJETO DENTRO DE OBJETO: mochila × duffel", "gancho: a bolsa na boca da mochila, sendo guardada (a ação que o roteiro ensina)"],
   [29.8, 31.0, "ITEM SOLTO NO AR: duffel", "bolsa em trânsito da mão para dentro da mochila (a ação que o roteiro ensina): voa só durante o movimento de guardar"],
   [29.8, 31.0, "OBJETO DENTRO DE OBJETO: mochila × duffel", "bolsa em trânsito da mão para dentro da mochila (a ação que o roteiro ensina): voa só durante o movimento de guardar"],
   [29.8, 31.0, "ASSUNTO TAPADO", "bolsa em trânsito da mão para dentro da mochila (a ação que o roteiro ensina): voa só durante o movimento de guardar"],
