@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-29 · klistro (Claude) · redes: cruzamento YouTube × TikTok de 29 dias em `canal/regras-conteudo-redes.md` §4 (indicativo). Por quê: pedido do Klistro.
 - 2026-12-29 · klistro (Claude) · Gráficos e gancho, EP ≥ 71: sulcos da horta sem corte em serra, cena mais clara (gamma 0,8 e degradê leve, portão `IMAGEM ESCURA`), ficha lateral da T0 só aos 3 s e plano novo até 3,5 s (`GANCHO SEM PLANO NOVO`), título com a perda. Por quê: retenção aos 3 s; plano aprovado pelo Klistro.
 - 2026-12-29 · klistro (Claude) · `branches.txt`: tirada a linha do EP70 (PR 436 mesclado).
 - 2026-12-27 · klistro (Claude) · EP70: final 1080×1920 (71 s, voz ElevenLabs), capa v5 (grupo RENDE MAIS) e release em rascunho `ep70-final`; 3 tempos de palavra acertados pela voz no `ep70.cfg.js`. Por quê: pedido do Klistro.
