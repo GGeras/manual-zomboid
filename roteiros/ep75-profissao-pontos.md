@@ -409,7 +409,7 @@ Título do YouTube: `Alfaiate ou Soldador no Project Zomboid? (B42)`
 
 ## Animação (plano por tomada)
 
-Vale em toda tomada (regras T25 a T27):
+Vale em toda tomada:
 - Toda animação tem causa e efeito: algo acontece, ele reage, algo muda.
 - Golpe: taco arma, acerta, zumbi reage no mesmo quadro, com o som junto.
 - Corpo que anda usa clipe de andar (pé não escorrega).

@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-29 · klistro (Claude) · EP75: prévia v2 da main com voz provisória nova, ponto de partida da caminhada na T5 (tranco) e fundo mais claro (cena escura); revisar.py ainda reprovada, lista em sobrou-v2.txt. Por quê: Klistro pediu para seguir.
 - 2026-12-29 · klistro (Claude) · EP73 a EP76: plano de animação por tomada em cada roteiro (o que acontece e o que não pode); EP74 sem o clipe que distorcia (T0, T5, T12) e loop refeito; armadilha `bote-dobra-pernas`. Por quê: Klistro vai testar cada um no render.
 - 2026-12-29 · klistro (Claude) · EP73 a EP76: acabamento de realismo (luz, sombra nítida e de contato, cintura da roupa sem aro oco); regra T27. Por quê: Klistro viu textura bugada no EP75 e pediu mais realismo.
 - 2026-12-29 · klistro (Claude) · EP73, 74 e 76: gancho com ação de causa e efeito (guarda, golpe limpo, reação do zumbi); sai o s_bitedefend_bat, que distorcia o personagem. Por quê: Klistro viu animação bugada e sem lógica.
