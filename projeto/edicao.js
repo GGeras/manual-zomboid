@@ -20,7 +20,7 @@ if (VAR) {
   const plano = (a, b, z, alvo = 'corpo', y = 830, x = 540) => planos.push({ a, b, z, alvo, y, x });
   const BONE = '#efe5cf', RED = '#e0263f', GREEN = '#8fe04a', BLK = '#0d0b0b';
   const icone = (n, px) => `<img src="./assets/items/${n}.png" style="width:${px}px;height:${px}px;image-rendering:pixelated;vertical-align:middle">`;
-  const palavra = (t, dur, texto, o = {}) => palavras.push(CANAL ? { t, dur, gira: 0, e: el(`position:fixed;left:50%;top:1105px;z-index:30;display:none;white-space:nowrap;background:rgba(14,12,12,.9);border:3px solid rgba(239,229,207,.4);border-left:18px solid ${o.cor ?? RED};padding:16px 36px 16px 26px;font:900 ${Math.min(110, o.tam ?? 110)}px/1 Inter,sans-serif;color:${BONE};letter-spacing:-1px`, (o.ic ? icone(o.ic, 100) + '<span style="display:inline-block;width:20px"></span>' : '') + `<span style="vertical-align:middle">${texto}</span>`) } : { t, dur, e: el(`position:fixed;left:50%;top:${o.y ?? 1080}px;z-index:30;display:none;white-space:nowrap;font:900 ${o.tam ?? 150}px/1 Inter,sans-serif;color:${o.cor ?? '#ffd23f'};-webkit-text-stroke:14px #0b0806;paint-order:stroke fill;letter-spacing:-2px`, texto), gira: o.gira ?? -4 });
+  const palavra = (t, dur, texto, o = {}) => palavras.push(CANAL ? { t, dur, gira: 0, e: el(`position:fixed;left:50%;top:690px;z-index:30;display:none;white-space:nowrap;background:rgba(14,12,12,.9);border:3px solid rgba(239,229,207,.4);border-left:18px solid ${o.cor ?? RED};padding:16px 36px 16px 26px;font:900 ${Math.min(110, o.tam ?? 110)}px/1 Inter,sans-serif;color:${BONE};letter-spacing:-1px`, (o.ic ? icone(o.ic, 100) + '<span style="display:inline-block;width:20px"></span>' : '') + `<span style="vertical-align:middle">${texto}</span>`) } : { t, dur, e: el(`position:fixed;left:50%;top:${o.y ?? 1080}px;z-index:30;display:none;white-space:nowrap;font:900 ${o.tam ?? 150}px/1 Inter,sans-serif;color:${o.cor ?? '#ffd23f'};-webkit-text-stroke:14px #0b0806;paint-order:stroke fill;letter-spacing:-2px`, texto), gira: o.gira ?? -4 });
   const dica = (a, b, html, y = 700) => dicas.push(CANAL ? { a, b, e: el(`position:fixed;right:40px;top:560px;z-index:29;display:none;width:300px;background:rgba(14,12,12,.9);border:3px solid ${GREEN};padding:14px 16px 18px;text-align:center;color:${BONE};font:800 36px/1.15 Inter,sans-serif`, `<div style="font:800 26px/1 var(--mono);color:${GREEN};letter-spacing:2px;margin-bottom:10px">DICA DO MANUAL</div>${icone('Item_Radish', 88)}<div style="margin-top:8px">${html}</div>`) } : { a, b, e: el(`position:fixed;right:36px;top:${y}px;z-index:29;display:none;width:330px;background:#14100bf2;border:4px solid #e9a92b;padding:14px 18px 18px;color:#efe5cf;font:800 36px/1.15 Inter,sans-serif`, `<div style="font:800 28px/1 var(--mono);color:#e9a92b;margin-bottom:10px">DICA</div>${html}`) });
   const seta = (a, b, alvo, lado = 'cima') => setas.push({ a, b, alvo, lado, e: el('position:fixed;width:110px;height:110px;z-index:29;display:none;margin:-55px 0 0 -55px', '<svg viewBox="0 0 10 10" width="110" height="110"><path d="M3.3 0.4H6.7V5H9.4L5 9.6L0.6 5H3.3Z" fill="' + (CANAL ? '#8fe04a' : '#ffd23f') + '" stroke="#0b0806" stroke-width=".6"/></svg>') });
   const impacto = (t, alvo = 'maos') => { claroes.push(t); tremores.push(t); impactos.push({ t, alvo }); };
@@ -32,7 +32,7 @@ if (VAR) {
       plano(2.9, 3.9, 1.5, 'rosto', 800); plano(3.9, 5.4, .72, 'corpo', 820);
     }
     if (VAR === 'cortes') {   // T8: cada corte com motivo (o que a fala cita, reação, lugar); close e amplo alternados; câmera quase parada
-      plano(T(8), T(8, 5), .75, 'corpo', 820); plano(T(8, 5), T(8, 8), 2.3, 'chao', 900); plano(T(8, 8), T(8, 11), 2.2, 'rosto', 860);
+      plano(T(8), T(8, 5), .75, 'corpo', 820); plano(T(8, 5), T(8, 8), CANAL ? 2.6 : 2.3, CANAL ? 'maos' : 'chao', CANAL ? 1000 : 900); plano(T(8, 8), T(8, 11), 2.2, 'rosto', 860);
       plano(T(8, 11), T(8, 12), 1, 'corpo'); plano(T(8, 12), T(9), 2.6, 'maos', 980); plano(T(9), T(9) + 1.4, .7, 'corpo', 820); plano(T(9) + 1.4, T(10), 2.2, 'rosto', 860);
     }
     if (VAR === 'guias') {   // T8–T9: sem corte; palavra que estala, seta no que a fala cita e cartão DICA (fato da própria fala seguinte)
@@ -55,8 +55,25 @@ if (VAR) {
   const g = linhas.getContext('2d');
   const cartao = el('position:fixed;left:130px;top:1170px;width:820px;box-sizing:border-box;min-height:380px;z-index:31;display:none;background:#14100bf5;border:5px solid #e9a92b;padding:28px 24px 30px;text-align:center;color:#efe5cf;font:900 52px/1.15 Inter,sans-serif', '<div class="tx">QUER MAIS HORTA<br>TESTADA ASSIM?</div><div class="bt" style="display:inline-block;margin-top:22px;padding:18px 60px;background:#d8283f;border:4px solid #0b0806;font:900 56px/1 Inter,sans-serif">SEGUIR</div>');
   const cursor = el('position:fixed;z-index:32;display:none;width:84px;height:84px', '<svg viewBox="0 0 10 10" width="84" height="84"><path d="M1 0.5L8.5 5.2L5.2 5.9L7 9L5.4 9.7L3.8 6.5L1 8.6Z" fill="#fff" stroke="#0b0806" stroke-width=".55"/></svg>');
-  const cantos = el('position:fixed;inset:0;z-index:2;pointer-events:none;display:none', [['left:44px;top:470px', 'Top', 'Left'], ['right:44px;top:470px', 'Top', 'Right'], ['left:44px;top:1200px', 'Bottom', 'Left'], ['right:44px;top:1200px', 'Bottom', 'Right']].map(([p, v, h]) => `<i style="position:absolute;${p};width:70px;height:70px;border-${v.toLowerCase()}:7px solid #efe5cf;border-${h.toLowerCase()}:7px solid #efe5cf"></i>`).join(''));
-  const faixa = el('position:fixed;left:0;top:880px;width:1080px;height:130px;z-index:28;display:none;background:#e0263f;border-top:6px solid #efe5cf;border-bottom:6px solid #efe5cf;font:800 46px/130px var(--mono);letter-spacing:8px;color:#efe5cf;text-align:center;white-space:nowrap', '<img src="./assets/logo/icone-132.png" style="height:96px;vertical-align:middle;margin-right:24px">MANUAL ZOMBOID');
+  // foco: em close, o entorno desfoca (fica entre o 3D e a interface)
+  const foco = document.createElement('canvas'); foco.width = L; foco.height = A; foco.style.cssText = 'position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none;display:none'; cv.after(foco); const fc = foco.getContext('2d');
+  let onde = null;   // depois do draw(): copia o 3D desfocado em volta do assunto
+  window.__edicaoDepois = () => { foco.style.display = onde ? 'block' : 'none'; if (!onde) return; const [x, y] = onde;
+    fc.globalCompositeOperation = 'source-over'; fc.clearRect(0, 0, L, A); fc.filter = 'blur(9px) brightness(.72)'; fc.drawImage(cv, -24, -24, L + 48, A + 48); fc.filter = 'none';
+    fc.globalCompositeOperation = 'destination-in'; fc.save(); fc.translate(x, y); fc.scale(1, 1.25);
+    const m = fc.createRadialGradient(0, 0, 290, 0, 0, 640); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(1, '#000'); fc.fillStyle = m; fc.fillRect(-2 * L, -2 * A, 4 * L, 4 * A); fc.restore(); };
+  // passagem: o item do próximo assunto atravessa a lente e a cena troca por trás dele
+  const voa = el('position:fixed;left:0;top:0;width:540px;height:540px;z-index:28;display:none;image-rendering:pixelated;background:center/contain no-repeat;filter:blur(3px) drop-shadow(0 30px 40px rgba(0,0,0,.65))');
+  const PROX = ['Item_Seeds_Radish', 'Item_Radish', 'Item_Potato'];
+  // marcador no chão (no lugar da seta): anel no quadrado em que ele está mexendo
+  const anel = el('position:fixed;z-index:1;display:none;width:300px;height:150px;margin:-75px 0 0 -150px;border:9px solid #8fe04a;border-radius:50%;box-shadow:0 0 26px #8fe04a,inset 0 0 26px #8fe04a80');
+  const semente = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+  // terra que salta das mãos a cada cavada
+  const terra = s => { if (!(s > T(8, 5) - .01 && s < T(9))) return; const [x, y] = tela(ALVO.maos()), z = (planos.find(q => s >= q.a && s < q.b)?.z ?? 1) / 2.4;
+    for (let k = 0; k < 40; k++) { const t0 = T(8, 5) + k * .32; const d = s - t0; if (d < 0 || d > .55) continue;
+      for (let i = 0; i < 22; i++) { const r = semente(k * 31 + i), r2 = semente(k * 17 + i * 7 + 3), vx = (r - .5) * 620, vy = -(260 + r2 * 430), tam = (18 + r2 * 30) * z;
+        g.fillStyle = ['#6b4423', '#8a5a2e', '#4a2f18', '#a8784a'][i % 4]; g.globalAlpha = 1 - suave((d - .35) / .2);
+        g.fillRect(x + vx * d * z, y + 60 * z + (vy * d + 1500 * d * d) * z, tam, tam); } } g.globalAlpha = 1; };
   const TX = CANAL ? '<img src="./assets/logo/icone-132.png" style="height:110px"><div style="font:800 28px/1 var(--mono);letter-spacing:4px;color:#e0263f;margin-top:8px">MANUAL ZOMBOID</div><div style="margin-top:14px;font-size:72px">SEGUE O MANUAL</div><div style="margin-top:12px;font:800 34px/1.2 var(--mono)"><img src="./assets/items/Item_Leather.png" style="height:54px;vertical-align:middle;margin-right:12px">A SEGUIR: PELE DE BEZERRO</div>' : 'QUER MAIS HORTA<br>TESTADA ASSIM?';
   const TX2 = CANAL ? TX : 'VOCÊ É<br>DO TIME!';
   if (CANAL) { cartao.style.top = '1110px'; cartao.style.border = '3px solid rgba(239,229,207,.4)'; cartao.style.background = '#0e0c0c'; cartao.style.borderTop = '10px solid #e0263f'; cartao.querySelector('.tx').innerHTML = TX; }
@@ -75,19 +92,23 @@ if (VAR) {
       const x = p ? ax - p.x / z : (L - w) / 2, y = p ? ay - p.y / z : (A - h) / 2;
       cam.setViewOffset(L, A, x + dir * ch * ch * 260, y + treme / z, w, h); cam.updateProjectionMatrix();
     }
-    if (ch > .02) { document.querySelector('#chic feGaussianBlur').setAttribute('stdDeviation', `${(70 * ch * ch).toFixed(1)} 0`); cv.style.filter = 'url(#chic)'; }
+    if (ch > .02) { document.querySelector('#chic feGaussianBlur').setAttribute('stdDeviation', `${((CANAL ? 25 : 70) * ch * ch).toFixed(1)} 0`); cv.style.filter = 'url(#chic)'; }
     if (CANAL) {
-      cantos.style.display = p && p.z > 1.3 && VAR === 'cortes' ? 'block' : 'none';
-      let fx = null; chicotes.forEach(t => { const f = (s - t + .2) / .4; if (f > 0 && f < 1) fx = f; });
-      faixa.style.display = fx == null ? 'none' : 'block'; if (fx != null) faixa.style.transform = `translateX(${(fx < .3 ? (1 - suave(fx / .3)) : fx > .7 ? -suave((fx - .7) / .3) : 0) * L}px) skewY(-4deg)`;
+      const perto = p && p.z > 1.3 && (VAR === 'cortes' || VAR === 'guias');
+      onde = perto ? tela(ALVO[p.alvo]()) : null;
+      let n = -1, f = 0; chicotes.forEach((t, i) => { const v = (s - t + .19) / .38; if (v > 0 && v < 1) { n = i; f = v; } });
+      voa.style.display = n < 0 ? 'none' : 'block';
+      if (n >= 0) { const u = f - .5, x = 270 - u * 2300 * (0.35 + 2.2 * u * u), esc = 1.55 - 1.6 * u * u; voa.style.backgroundImage = `url(./assets/items/${PROX[n % 3]}.png)`; voa.style.transform = `translate(${x}px, ${690 + u * 260}px) rotate(${-40 * u}deg) scale(${esc})`; }
+      anel.style.display = 'none'; setas.forEach(q => { q.e.style.display = 'none'; if (s >= q.a && s < q.b) { const m = ALVO.maos(); m.y = 0; const [x, y] = tela(m); anel.style.display = 'block'; anel.style.left = x + 'px'; anel.style.top = y + 'px'; anel.style.transform = `scale(${mola((s - q.a) / .25) * (1 + .06 * Math.sin(s * 11))})`; } });
     }
     // em close, a ficha lateral sai da frente
-    document.querySelectorAll('[data-tela="ficha"]').forEach(e => { e.style.visibility = p && p.z > 1.3 || CANAL && dicas.some(d => s >= d.a && s < d.b) ? 'hidden' : ''; });
+    document.querySelectorAll('[data-tela="ficha"]').forEach(e => { e.style.visibility = p && p.z > 1.3 || CANAL && [...dicas.map(d => [d.a, d.b]), ...(VAR === 'guias' ? palavras.map(w => [w.t, w.t + w.dur]) : [])].some(([a, b]) => s >= a && s < b) ? 'hidden' : ''; });
     const c = Math.max(0, ...claroes.map(t => decai(s, t, 9))); clarao.style.display = c > .03 ? 'block' : 'none'; clarao.style.opacity = .75 * c;
     g.clearRect(0, 0, L, A); impactos.forEach(({ t, alvo }) => { const f = (s - t) / .35; if (f < 0 || f > 1) return; const [x, y] = tela(ALVO[alvo]()); g.strokeStyle = CANAL ? '#efe5cf' : '#fff6da'; g.lineCap = 'round';
       for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283 + .2, r0 = 130 + 300 * f, r1 = r0 + 170 * (1 - f) * (i % 2 ? 1 : .6); g.lineWidth = 16 * (1 - f); g.beginPath(); g.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); g.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); g.stroke(); } });
     palavras.forEach(q => { const d = s - q.t, on = d >= 0 && d < q.dur; q.e.style.display = on ? 'block' : 'none'; if (on) { q.e.style.opacity = suave((q.dur - d) / .12); q.e.style.transform = `translateX(-50%) rotate(${q.gira}deg) scale(${.4 + .6 * mola(d / .22)})`; } });
-    setas.forEach(q => { const on = s >= q.a && s < q.b; q.e.style.display = on ? 'block' : 'none'; if (on) { const [x, y] = tela(ALVO[q.alvo]()); q.e.style.left = x + 'px'; q.e.style.top = (y - 130 + 16 * Math.sin(s * 9)) + 'px'; q.e.style.transform = `scale(${mola((s - q.a) / .25)})`; } });
+    if (CANAL && VAR === 'cortes') terra(s);
+    if (!CANAL) setas.forEach(q => { const on = s >= q.a && s < q.b; q.e.style.display = on ? 'block' : 'none'; if (on) { const [x, y] = tela(ALVO[q.alvo]()); q.e.style.left = x + 'px'; q.e.style.top = (y - 130 + 16 * Math.sin(s * 9)) + 'px'; q.e.style.transform = `scale(${mola((s - q.a) / .25)})`; } });
     dicas.forEach(q => { const on = s >= q.a && s < q.b; q.e.style.display = on ? 'block' : 'none'; if (on) q.e.style.transform = `translateX(${(1 - mola((s - q.a) / .35)) * 420}px)`; });
     seguir.forEach(q => { const on = s >= q.a && s < q.b, d = s - q.a; cartao.style.display = cursor.style.display = on ? 'block' : 'none'; if (!on) return;
       cartao.style.transform = `translateY(${(1 - mola(d / .4)) * 120}px) scale(${.7 + .3 * mola(d / .4)})`; cartao.style.opacity = Math.min(1, d / .15) * suave((q.b - s) / .25);
