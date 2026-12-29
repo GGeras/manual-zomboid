@@ -120,6 +120,18 @@
    68.0,
    "RITMO FORA DE 1,8–3,2",
    "T13 é o fecho em loop: 1 s de cauda obrigatório depois da última palavra (FECHO SEM SUBIR) alonga a tomada curta; a fala em si corre a ~2 palavras/s"
+  ],
+  [
+   null,
+   null,
+   "MODAL ANTES DA PALAVRA",
+   "a palavra-chave fecha a fala: a peça entra até 1,1 s antes para ficar 2 s na tela; medir de novo na voz real"
+  ],
+  [
+   0,
+   4.9,
+   "OBJETO FLUTUANDO: duffel",
+   "a bolsa está na boca da Mochila Militar, apoiada nela, afundando (é o gancho)"
   ]
  ]
 }

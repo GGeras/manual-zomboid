@@ -451,7 +451,7 @@ export function casaDentro(x0, z0, o = {}) {
   if (jantar) { [7, 8].forEach(i => { C.obj('furniture_seating_indoor_01_57', i, 3); C.obj('furniture_seating_indoor_01_59', i, 5); });
     C.obj('furniture_seating_indoor_01_56', 6, 4); C.obj('furniture_seating_indoor_01_58', 9, 4); }
   // sala: estante e cômoda na parede N (frente S), TV na parede N, duas poltronas na parede W (frente E), abajur, planta, tapete
-  const estante = C.obj('furniture_shelving_01_40', 0, 0, { inteiro: false, m3d: false });   // m3d: false = textura própria (estante cheia)
+  const estante = C.obj('furniture_shelving_01_40', 0, 0, { inteiro: false, m3d: o.estante3d ?? false });   // m3d: false = textura própria (estante cheia)
   // o.estanteCheia (EP25 v8): sprite da estante do jogo com as lombadas pintadas nas prateleiras (assets/estante_cheia.png)
   if (o.estanteCheia ?? true) { const t = new THREE.Texture(); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter;
     window.__TILES.push(new Promise(res => { const im = new Image(); im.onload = () => { t.image = im; t.needsUpdate = true; res(); }; im.onerror = () => res(); im.src = './assets/estante_cheia.png'; })); estante.material.map = t; }
@@ -479,8 +479,8 @@ export function casaDentro(x0, z0, o = {}) {
     // revisão 04/12, 2ª (Jose: "faixa de madeira no topo da parede"): a sanca do rodapé continua por cima do vão da porta (só a parte de cima do desenho)
     C.parede('W', 'walls_interior_detailing_01_32', 0, porta, { off: .012, de: SANCA });
     // quadros e relógio na parede (desenho da mesma borda — regra 4.4)
-    if (!o.janelasN) C.parede('N', 'walls_decoration_01_41', tvI === 4 ? 5.3 : 4, 0, { off: .015 }); if (!o.janelasN) C.parede('N', 'walls_decoration_01_105', 1, 0, { off: .015 });
-    C.parede('W', 'walls_decoration_01_52', 0, 4.5, { off: .015 });
+    if (o.quadros ?? true) { if (!o.janelasN) C.parede('N', 'walls_decoration_01_41', tvI === 4 ? 5.3 : 4, 0, { off: .015 }); if (!o.janelasN) C.parede('N', 'walls_decoration_01_105', 1, 0, { off: .015 });
+    C.parede('W', 'walls_decoration_01_52', 0, 4.5, { off: .015 }); }   // EP72: quadros:false (peças de parede fora da caixa do jogo nos portões)
     // canto de leitura: poltrona de couro encostada na parede W (frente E) com abajur de pé aceso ao lado
     poltrona = C.assento('furniture_seating_indoor_02_45', 0, 2, { encosto: 'W', hs: .486, w: 1, d: 1 });   // 04/12, 2ª: caixa do ladrilho inteiro (a de .9 cortava o braço da poltrona)   // assento na altura do jogo (Bob_SatChair: nádega a 0,486 — regra 4.7)
     // 25/11: placa (antes a caixa de .35 cortava a base e a cúpula — EP23/EP24). o.abajurAceso (EP24 v7, padrão EP22): peça sólida + camada de luz por cima

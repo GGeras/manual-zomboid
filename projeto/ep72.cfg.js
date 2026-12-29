@@ -19,7 +19,7 @@ const TXT = [
 window.TXT = TXT;
 const NF = TXT.length;
 window.EP = {
-  pz: true, versao: 'BUILD 42.23',
+  pz: true, m3d: true, versao: 'BUILD 42.23',
   visual: { mochila: ['alice'], itens: ['Tshirt_WhiteTINT', 'Trousers_Denim', 'Shoes_TrainerTINT'] },
   sfxDaCena: true,
   itens: [],

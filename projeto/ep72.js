@@ -14,7 +14,9 @@ const LOTES = { Food: ['canclosedcorn'], Roupa: ['roupa_bag_duffelbag_rhand'], C
 for (const [l, n] of Object.entries(LOTES)) { try { const o = (await import(`./assets/pz/itens/${l}.js`)).default, so = (t, ks) => Object.fromEntries(ks.filter(k => k in t).map(k => [k, t[k]])); await PZ.addModelos({ mesh: so(o.mesh, n), tex: so(o.tex, n) }); } catch (e) { console.warn('EP72 lote', l, e.message); } }
 
 // ---------- lugar ----------
-const CASA = casaDentro(-60, 80, { quarto: false, jantar: false, enfeites: false, utensilios: false }), KC = CASA.C, K = KC.at;
+const CASA = casaDentro(-60, 80, { quarto: false, jantar: false, enfeites: false, utensilios: false, quadros: false, estante3d: true, estanteCheia: false }), KC = CASA.C, K = KC.at;
+// cadeiras da mesa (atrás e na ponta de lá: não tapam o personagem) e caixotes: a cozinha não fica de chão liso (R23)
+[[7.3, 3.05, 'furniture_seating_indoor_01_57'], [8.3, 3.05, 'furniture_seating_indoor_01_57'], [8.8, 5.2, 'furniture_seating_indoor_01_59'], [9.0, 4.0, 'furniture_seating_indoor_01_58'], [5.0, 6.3, 'furniture_seating_indoor_01_59'], [5.0, 2.4, 'furniture_seating_indoor_01_57']].forEach(([x, z, n]) => KC.obj(n, x, z, { m3d: true, w: 1, d: 1 }));
 // a mesa do jogo em 3D (2 tampos de 1 ladrilho), sem as cadeiras: nada tapa as bolsas
 const MESAS = [7.27, 7.81, 8.35].map(i => KC.obj('furniture_tables_high_01_12', i, 4, { m3d: true, w: 1, d: 1 }));
 const P = (x, z) => { const v = K(x, z); return new THREE.Vector3(v.x, 0, v.z); };
