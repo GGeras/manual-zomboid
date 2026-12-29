@@ -19,10 +19,11 @@ if (VAR) {
   const planos = [], tremores = [], claroes = [], impactos = [], palavras = [], setas = [], dicas = [], chicotes = [], seguir = [];
   const plano = (a, b, z, alvo = 'corpo', y = 830, x = 540) => planos.push({ a, b, z, alvo, y, x });
   const BONE = '#efe5cf', RED = '#e0263f', GREEN = '#8fe04a', BLK = '#0d0b0b';
-  const icone = (n, px) => `<img src="./assets/items/${n}.png" style="width:${px}px;height:${px}px;image-rendering:pixelated;vertical-align:middle">`;
-  const palavra = (t, dur, texto, o = {}) => palavras.push(CANAL ? { t, dur, gira: 0, e: el(`position:fixed;left:50%;top:690px;z-index:30;display:none;white-space:nowrap;background:rgba(14,12,12,.9);border:3px solid rgba(239,229,207,.4);border-left:18px solid ${o.cor ?? RED};padding:16px 36px 16px 26px;font:900 ${Math.min(110, o.tam ?? 110)}px/1 Inter,sans-serif;color:${BONE};letter-spacing:-1px`, (o.ic ? icone(o.ic, 100) + '<span style="display:inline-block;width:20px"></span>' : '') + `<span style="vertical-align:middle">${texto}</span>`) } : { t, dur, e: el(`position:fixed;left:50%;top:${o.y ?? 1080}px;z-index:30;display:none;white-space:nowrap;font:900 ${o.tam ?? 150}px/1 Inter,sans-serif;color:${o.cor ?? '#ffd23f'};-webkit-text-stroke:14px #0b0806;paint-order:stroke fill;letter-spacing:-2px`, texto), gira: o.gira ?? -4 });
+  const arte = n => `./assets/${/^(Mood|Status)_/.test(n) ? 'moodles' : 'items'}/${n}.png`;
+  const icone = (n, px) => `<img src="${arte(n)}" style="width:${px}px;height:${px}px;image-rendering:pixelated;vertical-align:middle">`;
+  const palavra = (t, dur, texto, o = {}) => palavras.push(CANAL ? { t, dur, gira: 0, e: el(`position:fixed;left:50%;top:${o.y ?? 690}px;z-index:30;display:none;white-space:nowrap;background:rgba(14,12,12,.9);border:3px solid rgba(239,229,207,.4);border-left:18px solid ${o.cor ?? RED};padding:16px 36px 16px 26px;font:900 ${Math.min(110, o.tam ?? 110)}px/1 Inter,sans-serif;color:${BONE};letter-spacing:-1px`, (o.ic ? icone(o.ic, 100) + '<span style="display:inline-block;width:20px"></span>' : '') + `<span style="vertical-align:middle">${texto}</span>`) } : { t, dur, e: el(`position:fixed;left:50%;top:${o.y ?? 1080}px;z-index:30;display:none;white-space:nowrap;font:900 ${o.tam ?? 150}px/1 Inter,sans-serif;color:${o.cor ?? '#ffd23f'};-webkit-text-stroke:14px #0b0806;paint-order:stroke fill;letter-spacing:-2px`, texto), gira: o.gira ?? -4 });
   const dica = (a, b, html, y = 700) => dicas.push(CANAL ? { a, b, e: el(`position:fixed;right:40px;top:560px;z-index:29;display:none;width:300px;background:rgba(14,12,12,.9);border:3px solid ${GREEN};padding:14px 16px 18px;text-align:center;color:${BONE};font:800 36px/1.15 Inter,sans-serif`, `<div style="font:800 26px/1 var(--mono);color:${GREEN};letter-spacing:2px;margin-bottom:10px">DICA DO MANUAL</div>${icone('Item_Radish', 88)}<div style="margin-top:8px">${html}</div>`) } : { a, b, e: el(`position:fixed;right:36px;top:${y}px;z-index:29;display:none;width:330px;background:#14100bf2;border:4px solid #e9a92b;padding:14px 18px 18px;color:#efe5cf;font:800 36px/1.15 Inter,sans-serif`, `<div style="font:800 28px/1 var(--mono);color:#e9a92b;margin-bottom:10px">DICA</div>${html}`) });
-  const seta = (a, b, alvo, lado = 'cima') => setas.push({ a, b, alvo, lado, e: el('position:fixed;width:110px;height:110px;z-index:29;display:none;margin:-55px 0 0 -55px', '<svg viewBox="0 0 10 10" width="110" height="110"><path d="M3.3 0.4H6.7V5H9.4L5 9.6L0.6 5H3.3Z" fill="' + (CANAL ? '#8fe04a' : '#ffd23f') + '" stroke="#0b0806" stroke-width=".6"/></svg>') });
+  const seta = (a, b, alvo, lado = 'cima', tam = 1) => setas.push({ a, b, alvo, lado, tam, e: el('position:fixed;width:110px;height:110px;z-index:29;display:none;margin:-55px 0 0 -55px', '<svg viewBox="0 0 10 10" width="110" height="110"><path d="M3.3 0.4H6.7V5H9.4L5 9.6L0.6 5H3.3Z" fill="' + (CANAL ? '#8fe04a' : '#ffd23f') + '" stroke="#0b0806" stroke-width=".6"/></svg>') });
   const impacto = (t, alvo = 'maos') => { claroes.push(t); tremores.push(t); impactos.push({ t, alvo }); };
 
   const monta = () => {
@@ -42,6 +43,23 @@ if (VAR) {
     }
     if (VAR === 'chicote') {   // troca de assunto (convite → o que fazer): borrão lateral de 0,3 s em cima do corte
       chicotes.push(T(8), T(9), T(10)); plano(T(8), T(9), 1.25, 'corpo'); plano(T(9), T(10), 2, 'rosto', 780); plano(T(10), T(10) + 2, .8, 'corpo', 820);
+    }
+    if (VAR === 'ep73') {   // EP73 inteiro: abertura com impacto, closes, etiquetas, marcação no chão, troca com item e "segue o manual"
+      const P = (k, i, f, z, alvo, y) => plano(T(k, i), f, z, alvo, y ?? (alvo === 'rosto' ? 860 : alvo === 'maos' ? 1040 : 1000));
+      const tag = (k, i, txt, ic, cor, y, dur = 1.2) => palavra(T(k, i), dur, txt, { ic, cor, y });
+      const troca = (k, ic) => { PROX.push(ic); chicotes.push(T(k)); };
+      plano(0, .5, 2.1, 'maos', 960); impacto(.28); plano(.5, T(0, 3), 1.35, 'corpo', 960); P(0, 3, T(1), 2.1, 'rosto'); tag(0, 3, 'METADE', 'Item_BaseballBat', '#e0263f', 1090);
+      P(1, 7, T(2), 2.3, 'rosto');
+      troca(2, 'Item_CannedCorn'); P(2, 9, T(2, 12), 2, 'rosto'); tag(2, 12, '4 NÍVEIS', 'Status_Hunger', '#ffb021', 640);
+      P(3, 9, T(3, 15), 1.6, 'corpo'); P(3, 15, T(4), 2.3, 'rosto'); tag(3, 15, 'COMA E BEBA', 'Item_WaterBottle', '#8fe04a', 1090, 1.5);
+      P(4, 8, T(5), 2, 'corpo'); tag(4, 10, 'MENOS CARGA', 'Status_HeavyLoad', '#e0263f', 1090);
+      troca(5, 'Mood_Sleepy'); P(5, 4, T(5, 9), 1.8, 'corpo'); P(5, 11, T(6), 2.2, 'rosto'); tag(5, 15, 'SONOLÊNCIA', 'Mood_Sleepy', '#e0263f', 1090, 1.4);
+      P(6, 4, T(6, 12), 1.7, 'corpo'); P(6, 12, T(7), 2.1, 'rosto'); tag(6, 16, '1/4 DO GOLPE', 'Item_BaseballBat', '#e0263f', 1090, 1.5);
+      seguir.push({ a: T(7) + .5, b: T(8) - .2 });
+      troca(8, 'Item_Pillow'); P(8, 3, T(8, 7), 2.1, 'rosto'); P(8, 8, T(8, 12), 1.5, 'corpo'); seta(T(8, 9), T(9), 'maos'); tag(8, 7, 'DORMINDO', 'Mood_Sleepy', '#8fe04a', 640);
+      troca(9, 'Status_DifficultyBreathing'); P(9, 6, T(9, 11), 1.5, 'corpo'); seta(T(9, 11), T(9, 17), 'maos', 'cima', 1.55); P(9, 14, T(9, 17), 2.2, 'rosto'); P(9, 17, T(10), 1.8, 'corpo'); tag(9, 18, '5× MAIS RÁPIDO', 'Status_DifficultyBreathing', '#8fe04a', 640, 1.8);
+      troca(10, 'Item_BaseballBat'); plano(T(10) + .2, T(10, 6), 1.7, 'corpo', 1000); P(10, 7, T(10, 10), 2.2, 'rosto'); P(10, 13, T(11), 1.7, 'corpo');
+      P(11, 3, window.EP.END + .1, 2.1, 'rosto');
     }
     if (VAR === 'seguir') {   // convite falado (T7) ganha botão SEGUIR clicado; a fala e a cena continuam
       seguir.push({ a: T(7) + .4, b: T(7) + 3.6 });
@@ -64,7 +82,7 @@ if (VAR) {
     const m = fc.createRadialGradient(0, 0, 290, 0, 0, 640); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(1, '#000'); fc.fillStyle = m; fc.fillRect(-2 * L, -2 * A, 4 * L, 4 * A); fc.restore(); };
   // passagem: o item do próximo assunto atravessa a lente e a cena troca por trás dele
   const voa = el('position:fixed;left:0;top:0;width:540px;height:540px;z-index:28;display:none;image-rendering:pixelated;background:center/contain no-repeat;filter:blur(3px) drop-shadow(0 30px 40px rgba(0,0,0,.65))');
-  const PROX = ['Item_Seeds_Radish', 'Item_Radish', 'Item_Potato'];
+  const PROX = VAR === 'ep73' ? [] : ['Item_Seeds_Radish', 'Item_Radish', 'Item_Potato'];
   // marcação no chão (no lugar da seta): o quadrado do cursor do jogo, em 3D, no ladrilho em que ele mexe; o personagem passa por cima
   const quad = new THREE.Group(), mat = op => new THREE.MeshBasicMaterial({ color: 0x8fe04a, transparent: true, opacity: op, depthWrite: false });
   const chapa = (w, d, x, z, op) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat(op)); m.rotation.x = -Math.PI / 2; m.position.set(x, 0, z); m.renderOrder = 5; m.userData.base = op; quad.add(m); };
@@ -73,7 +91,7 @@ if (VAR) {
   quad.visible = false; scene.add(quad);
   const marca = s => { const q = setas.find(q => s >= q.a && s < q.b); quad.visible = !!q; if (!q) return;
     const m = ALVO.maos(), f = mola((s - q.a) / .3); quad.position.set(Math.floor(m.x) + .5, .05, Math.floor(m.z) + .5);
-    quad.scale.setScalar(1.7 - .7 * f); quad.children.forEach(c => { c.material.opacity = c.userData.base * Math.min(1, (s - q.a) / .12) * suave((q.b - s) / .15) * (.82 + .18 * Math.sin((s - q.a) * 10)); }); };
+    quad.scale.setScalar((1.7 - .7 * f) * q.tam); quad.children.forEach(c => { c.material.opacity = c.userData.base * Math.min(1, (s - q.a) / .12) * suave((q.b - s) / .15) * (.82 + .18 * Math.sin((s - q.a) * 10)); }); };
   const semente = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
   // terra que salta no golpe da pá: tempos medidos na animação (mão no chão nos quadros 1295, 1349 e 1406 do EP70)
   const GOLPES = [.78, 2.57, 4.47];
@@ -86,7 +104,7 @@ if (VAR) {
         g.fillStyle = ['#5c3a1e', '#7a5130', '#3f2814', '#946b43'][i % 4]; g.globalAlpha = 1 - suave((d - .45) / .25);
         g.beginPath(); for (let v = 0; v < 5; v++) { const a = v / 5 * 6.283 + d * 9 * (r - .5) + i, rr = tam * (.6 + .6 * semente(i * 11 + v)); g.lineTo(px + Math.cos(a) * rr, py + Math.sin(a) * rr); } g.fill(); } });
     g.globalAlpha = 1; };
-  const TX = CANAL ? '<img src="./assets/logo/icone-132.png" style="height:110px"><div style="font:800 28px/1 var(--mono);letter-spacing:4px;color:#e0263f;margin-top:8px">MANUAL ZOMBOID</div><div style="margin-top:14px;font-size:72px">SEGUE O MANUAL</div><div style="margin-top:12px;font:800 34px/1.2 var(--mono)"><img src="./assets/items/Item_Leather.png" style="height:54px;vertical-align:middle;margin-right:12px">A SEGUIR: PELE DE BEZERRO</div>' : 'QUER MAIS HORTA<br>TESTADA ASSIM?';
+  const TX = CANAL ? '<img src="./assets/logo/icone-132.png" style="height:110px"><div style="font:800 28px/1 var(--mono);letter-spacing:4px;color:#e0263f;margin-top:8px">MANUAL ZOMBOID</div><div style="margin-top:14px;font-size:72px">SEGUE O MANUAL</div><div style="margin-top:12px;font:800 34px/1.2 var(--mono)"><img src="./assets/items/' + (VAR === 'ep73' ? 'Item_Bandage' : 'Item_Leather') + '.png" style="height:54px;vertical-align:middle;margin-right:12px">' + (VAR === 'ep73' ? 'A SEGUIR: A MORDIDA' : 'A SEGUIR: PELE DE BEZERRO') + '</div>' : 'QUER MAIS HORTA<br>TESTADA ASSIM?';
   const TX2 = CANAL ? TX : 'VOCÊ É<br>DO TIME!';
   if (CANAL) { cartao.style.top = '1110px'; cartao.style.border = '3px solid rgba(239,229,207,.4)'; cartao.style.background = '#0e0c0c'; cartao.style.borderTop = '10px solid #e0263f'; cartao.querySelector('.tx').innerHTML = TX; }
   let pronto = false;
@@ -106,15 +124,15 @@ if (VAR) {
     }
     if (ch > .02) { document.querySelector('#chic feGaussianBlur').setAttribute('stdDeviation', `${((CANAL ? 25 : 70) * ch * ch).toFixed(1)} 0`); cv.style.filter = 'url(#chic)'; }
     if (CANAL) {
-      const perto = p && p.z > 1.3 && (VAR === 'cortes' || VAR === 'guias');
+      const perto = p && p.z > 1.3 && (VAR === 'cortes' || VAR === 'guias' || VAR === 'ep73');
       onde = perto ? tela(ALVO[p.alvo]()) : null;
       let n = -1, f = 0; chicotes.forEach((t, i) => { const v = (s - t + .19) / .38; if (v > 0 && v < 1) { n = i; f = v; } });
       voa.style.display = n < 0 ? 'none' : 'block';
-      if (n >= 0) { const u = f - .5, x = 270 - u * 2300 * (0.35 + 2.2 * u * u), esc = 1.55 - 1.6 * u * u; voa.style.backgroundImage = `url(./assets/items/${PROX[n % 3]}.png)`; voa.style.transform = `translate(${x}px, ${690 + u * 260}px) rotate(${-40 * u}deg) scale(${esc})`; }
+      if (n >= 0) { const u = f - .5, x = 270 - u * 2300 * (0.35 + 2.2 * u * u), esc = 1.55 - 1.6 * u * u; voa.style.backgroundImage = `url(${arte(PROX[n % PROX.length])})`; voa.style.transform = `translate(${x}px, ${690 + u * 260}px) rotate(${-40 * u}deg) scale(${esc})`; }
       marca(s);
     }
     // em close, a ficha lateral sai da frente
-    document.querySelectorAll('[data-tela="ficha"]').forEach(e => { e.style.visibility = p && p.z > 1.3 || CANAL && [...dicas.map(d => [d.a, d.b]), ...(VAR === 'guias' ? palavras.map(w => [w.t, w.t + w.dur]) : [])].some(([a, b]) => s >= a && s < b) ? 'hidden' : ''; });
+    document.querySelectorAll('[data-tela="ficha"]').forEach(e => { e.style.visibility = p && p.z > 1.3 || CANAL && [...dicas.map(d => [d.a, d.b]), ...(VAR === 'guias' || VAR === 'ep73' ? palavras.map(w => [w.t, w.t + w.dur]) : [])].some(([a, b]) => s >= a && s < b) ? 'hidden' : ''; });
     const c = Math.max(0, ...claroes.map(t => decai(s, t, 9))); clarao.style.display = c > .03 ? 'block' : 'none'; clarao.style.opacity = .75 * c;
     g.clearRect(0, 0, L, A); impactos.forEach(({ t, alvo }) => { const f = (s - t) / .35; if (f < 0 || f > 1) return; const [x, y] = tela(ALVO[alvo]()); g.strokeStyle = CANAL ? '#efe5cf' : '#fff6da'; g.lineCap = 'round';
       for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283 + .2, r0 = 130 + 300 * f, r1 = r0 + 170 * (1 - f) * (i % 2 ? 1 : .6); g.lineWidth = 16 * (1 - f); g.beginPath(); g.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); g.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); g.stroke(); } });
