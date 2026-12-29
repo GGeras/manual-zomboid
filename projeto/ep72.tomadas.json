@@ -547,7 +547,7 @@
      "causa": "a bolsa sendo aberta"
     }
    ],
-   "entra_de": "corte",
+   "entra_de": "mistura",
    "fato": {
     "ids": [
      "moc-exemplo-dentro"
@@ -555,7 +555,7 @@
    },
    "derivados": [],
    "transicao": {
-    "tipo": "corte",
+    "tipo": "mistura",
     "motivo": "parou ao lado da bolsa: fecha nela"
    },
    "passagem": null,
@@ -1125,7 +1125,7 @@
    "luz": "10 h 25 → 10 h 28; interior; verão; sol pela janela sobre a mesa; abajur apagado",
    "acoes": [
     {
-     "acao": "animacao.s_thumbsup",
+     "acao": "animacao.s_emotewavehi",
      "alvo": "camera",
      "palavra": "Segue"
     }
@@ -1212,7 +1212,7 @@
      {
       "palavra": "Manual",
       "onde": "animacao",
-      "ve": "polegar para cima"
+      "ve": "acena"
      }
     ]
    },
@@ -1475,7 +1475,7 @@
       "28"
      ],
      "nivel": "B",
-     "texto": "OCUPADO: 0 DE 28"
+     "texto": "28 DE PESO DE VOLTA"
     },
     {
      "palavra": "livres",
@@ -1539,7 +1539,7 @@
      {
       "palavra": "vinte e oito",
       "onde": "modal",
-      "ve": "OCUPADO: 0 DE 28"
+      "ve": "28 DE PESO DE VOLTA"
      },
      {
       "palavra": "livres",
@@ -1585,7 +1585,7 @@
    "luz": "10 h 36 → 10 h 38; interior; verão; sol pela janela sobre a mesa; abajur apagado",
    "acoes": [
     {
-     "acao": "animacao.s_emotewipebrow",
+     "acao": "animacao.s_emoteno",
      "alvo": "camera",
      "palavra": "peso"
     }
@@ -1880,7 +1880,7 @@
    "luz": "10 h 43 → 10 h 46; interior; verão; sol pela janela sobre a mesa; abajur apagado",
    "acoes": [
     {
-     "acao": "animacao.s_thumbsup",
+     "acao": "animacao.s_emotewavehi",
      "alvo": "camera",
      "palavra": "na mão"
     }
