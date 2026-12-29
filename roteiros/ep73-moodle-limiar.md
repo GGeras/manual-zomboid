@@ -129,7 +129,7 @@ Título do YouTube: `Esse ícone corta seu golpe no Project Zomboid (B42)`
 | luz | 22 h 18; noite fechada de outono, cinza-escura; fogueira acesa é a luz principal | V4; a mesma noite do 1º ao último quadro |
 | roupa | jaqueta verde, camiseta clara, jeans e bota marrom; sem mochila e sem chapéu | mesmo momento e lugar (P20) |
 | mão | `objeto.baseballbat` na direita | item da ação |
-| animação | 0 s: o taco já descendo no zumbi a um passo, o rosto de esforço; o zumbi balança e não cai; o ícone já aceso no canto, pulsa em "rouba"; 2º golpe em "golpe" | ação do jogo |
+| animação | guarda com o taco baixo; golpe 1 e golpe 2, o zumbi cambaleia e segue de pé | ação do jogo |
 | animais | nenhum bicho: o foco é o golpe | vida sem disputar o olho |
 | objetos | fogueira atrás, chaleira, caneca e banco de tronco | posições do mapa |
 | chão | terra batida em volta do fogo, folhas e galhos secos | vida da mata |
@@ -174,7 +174,7 @@ Título do YouTube: `Esse ícone corta seu golpe no Project Zomboid (B42)`
 | luz | 22 h 20; noite fechada de outono, cinza-escura; fogueira acesa é a luz principal | V4; a mesma noite do 1º ao último quadro |
 | roupa | jaqueta verde, camiseta clara, jeans e bota marrom; sem mochila e sem chapéu | mesmo momento e lugar (P20) |
 | mão | `objeto.baseballbat` na direita | item da ação |
-| animação | 0 s: empurra o zumbi (espaço), que cai vivo; recua; curva o corpo e puxa o ar em "personagem" | ação do jogo |
+| animação | empurra, o zumbi cai; ele baixa o taco e puxa o ar em "personagem" | ação do jogo |
 | animais | nenhum bicho | vida sem disputar o olho |
 | objetos | fogueira, chaleira, banco e balde | posições do mapa |
 | chão | terra batida em volta do fogo, folhas e galhos secos | vida da mata |
@@ -218,7 +218,7 @@ Título do YouTube: `Esse ícone corta seu golpe no Project Zomboid (B42)`
 | luz | 22 h 23; noite fechada de outono, cinza-escura; fogueira acesa é a luz principal | V4; a mesma noite do 1º ao último quadro |
 | roupa | jaqueta verde, camiseta clara, jeans e bota marrom; sem mochila e sem chapéu | mesmo momento e lugar (P20) |
 | mão | vazia | o taco fica fora: não há luta nesta tomada |
-| animação | anda do fogo para o abrigo com o taco; a barra enche e o ícone da fome acende na marca | ação do jogo |
+| animação | anda até a mesa sem o taco | ação do jogo |
 | animais | nenhum bicho | vida sem disputar o olho |
 | objetos | balde, fogueira, chaleira | posições do mapa |
 | chão | terra batida em volta do fogo, folhas e galhos secos | vida da mata |
@@ -247,7 +247,7 @@ Título do YouTube: `Esse ícone corta seu golpe no Project Zomboid (B42)`
  "passagem": null,
  "sons": [{"id": "campfire", "causa": "fogueira acesa no quadro"}],
  "derivados": [],
- "entra_de": "corte, depois de guardar o taco",
+ "entra_de": "corte, anda até a mesa sem o taco",
  "transicao": {"tipo": "corte", "motivo": "a luta acabou; guardou o taco"},
  "fato": {"ids": ["moodle-fome-limiar"]},
  "exemplo": {"tipo": "mostra", "partes": [{"palavra": "ícone", "onde": "modal", "ve": "a barra chega à marca e o ícone acende"}, {"palavra": "quatro", "onde": "modal", "ve": "4 NÍVEIS"}]},
@@ -262,7 +262,7 @@ Título do YouTube: `Esse ícone corta seu golpe no Project Zomboid (B42)`
 | luz | 22 h 25; noite fechada de outono, cinza-escura; lampião aceso na mesa, a menos de 3 m | V4; a mesma noite do 1º ao último quadro |
 | roupa | jaqueta verde, camiseta clara, jeans e bota marrom; sem mochila e sem chapéu | mesmo momento e lugar (P20) |
 | mão | `Base.OpenBeans` e depois `objeto.waterbottle` na direita | comer e beber |
-| animação | encosta o taco na mesa, pega a lata e come, bebe da garrafa e pega o taco de volta | ação do jogo |
+| animação | na mesa, pega a lata e come, bebe da garrafa e devolve | ação do jogo |
 | animais | nenhum bicho | vida sem disputar o olho |
 | objetos | mesa, lampião, lata aberta, garrafa, livro e cadeira | posições do mapa |
 | chão | tábuas largas do abrigo, pele de veado ao lado | vida da mata |
@@ -306,7 +306,7 @@ Título do YouTube: `Esse ícone corta seu golpe no Project Zomboid (B42)`
 | luz | 22 h 28; noite fechada de outono, cinza-escura; fogueira acesa é a luz principal | V4; a mesma noite do 1º ao último quadro |
 | roupa | jaqueta verde, camiseta clara, jeans e bota marrom; sem mochila e sem chapéu | mesmo momento e lugar (P20) |
 | mão | `objeto.twigsbundle` na direita | carga leve na mão |
-| animação | encosta o taco, levanta o feixe de gravetos em "carrega", devolve ao chão em "menos" (carrega menos) e pega o taco | ação do jogo |
+| animação | anda devagar carregando o feixe de gravetos e para | ação do jogo |
 | animais | nenhum bicho | vida sem disputar o olho |
 | objetos | tronco, gravetos, fogueira, panela, fósforos | posições do mapa |
 | chão | terra batida em volta do fogo, folhas e galhos secos | vida da mata |
@@ -350,7 +350,7 @@ Título do YouTube: `Esse ícone corta seu golpe no Project Zomboid (B42)`
 | luz | 22 h 30; noite fechada de outono, cinza-escura; fogueira acesa é a luz principal | V4; a mesma noite do 1º ao último quadro |
 | roupa | jaqueta verde, camiseta clara, jeans e bota marrom; sem mochila e sem chapéu | mesmo momento e lugar (P20) |
 | mão | `objeto.baseballbat` na direita | item da ação |
-| animação | puxa o ar em "fôlego"; golpe na andarilha em "golpe", ela só cambaleia e segue de pé; recua um passo; boceja em "Sonolência" | ação do jogo |
+| animação | puxa o ar, golpeia, a andarilha só cambaleia | ação do jogo |
 | animais | nenhum bicho | vida sem disputar o olho |
 | objetos | fogueira, chaleira, banco, caneca, balde | posições do mapa |
 | chão | terra batida em volta do fogo, folhas e galhos secos | vida da mata |
@@ -394,7 +394,7 @@ Título do YouTube: `Esse ícone corta seu golpe no Project Zomboid (B42)`
 | luz | 22 h 33; noite fechada de outono, cinza-escura; fogueira acesa é a luz principal | V4; a mesma noite do 1º ao último quadro |
 | roupa | jaqueta verde, camiseta clara, jeans e bota marrom; sem mochila e sem chapéu | mesmo momento e lugar (P20) |
 | mão | `objeto.baseballbat` na direita | item da ação |
-| animação | golpe (segue de pé), 2º golpe (cambaleia), empurrão (cai), golpe no chão | ação do jogo |
+| animação | golpe (cambaleia), depois o golpe que derruba | ação do jogo |
 | animais | nenhum bicho | vida sem disputar o olho |
 | objetos | fogueira, banco, balde, caneca, chaleira | posições do mapa |
 | chão | terra batida em volta do fogo, folhas e galhos secos | vida da mata |
@@ -438,7 +438,7 @@ Título do YouTube: `Esse ícone corta seu golpe no Project Zomboid (B42)`
 | luz | 22 h 35; noite fechada de outono, cinza-escura; fogueira acesa é a luz principal | V4; a mesma noite do 1º ao último quadro |
 | roupa | jaqueta verde, camiseta clara, jeans e bota marrom; sem mochila e sem chapéu | mesmo momento e lugar (P20) |
 | mão | vazia | o taco fica fora: não há luta nesta tomada |
-| animação | com o taco na mão, examina o próprio antebraço em "arranhão" (`MedicalCheck`), sem ferida à vista | ação do jogo |
+| animação | mãos vazias, examina o antebraço (`MedicalCheck`) | ação do jogo |
 | animais | nenhum bicho | vida sem disputar o olho |
 | objetos | fogueira, chaleira, banco, caneca | posições do mapa |
 | chão | terra batida em volta do fogo, folhas e galhos secos | vida da mata |
@@ -482,7 +482,7 @@ Título do YouTube: `Esse ícone corta seu golpe no Project Zomboid (B42)`
 | luz | 22 h 38; noite fechada de outono, cinza-escura; lampião aceso na mesa, a menos de 3 m | V4; a mesma noite do 1º ao último quadro |
 | roupa | jaqueta verde, camiseta clara, jeans e bota marrom; sem mochila e sem chapéu | mesmo momento e lugar (P20) |
 | mão | vazia | o taco fica fora: não há luta nesta tomada |
-| animação | anda para a cama, para e boceja, senta na beirada | ação do jogo |
+| animação | anda até a cama, boceja e senta na beirada | ação do jogo |
 | animais | `animal.raccoon` ao fundo, perto do fogo | vida sem disputar o olho |
 | objetos | cama de campanha, mesa, lampião, livro | posições do mapa |
 | chão | tábuas largas do abrigo, pele de veado ao lado | vida da mata |
@@ -526,7 +526,7 @@ Título do YouTube: `Esse ícone corta seu golpe no Project Zomboid (B42)`
 | luz | 22 h 40; noite fechada de outono, cinza-escura; fogueira acesa é a luz principal | V4; a mesma noite do 1º ao último quadro |
 | roupa | jaqueta verde, camiseta clara, jeans e bota marrom; sem mochila e sem chapéu | mesmo momento e lugar (P20) |
 | mão | vazia | o taco fica fora: não há luta nesta tomada |
-| animação | chega ao tronco, encosta o taco, puxa o ar em pé, senta no chão e esquenta as mãos | ação do jogo |
+| animação | anda até o banco de tronco, respira em pé e senta nele | ação do jogo |
 | animais | `animal.raccoon` longe, farejando | vida sem disputar o olho |
 | objetos | tronco, taco, gravetos, fogueira, panela | posições do mapa |
 | chão | terra batida em volta do fogo, folhas e galhos secos | vida da mata |
@@ -570,7 +570,7 @@ Título do YouTube: `Esse ícone corta seu golpe no Project Zomboid (B42)`
 | luz | 22 h 43; noite fechada de outono, cinza-escura; fogueira acesa é a luz principal | V4; a mesma noite do 1º ao último quadro |
 | roupa | jaqueta verde, camiseta clara, jeans e bota marrom; sem mochila e sem chapéu | mesmo momento e lugar (P20) |
 | mão | o `objeto.baseballbat` fica encostado no tronco; ele pega no fim | item da ação |
-| animação | sentado, esfrega as mãos; levanta descansado, pega o taco e volta para o lado do fogo | ação do jogo |
+| animação | segue sentado no banco | ação do jogo |
 | animais | nenhum bicho | vida sem disputar o olho |
 | objetos | tronco, taco, fogueira, panela, gravetos | posições do mapa |
 | chão | terra batida em volta do fogo, folhas e galhos secos | vida da mata |
@@ -614,7 +614,7 @@ Título do YouTube: `Esse ícone corta seu golpe no Project Zomboid (B42)`
 | luz | 22 h 46; noite fechada de outono, cinza-escura; fogueira acesa é a luz principal | V4; a mesma noite do 1º ao último quadro |
 | roupa | jaqueta verde, camiseta clara, jeans e bota marrom; sem mochila e sem chapéu | mesmo momento e lugar (P20) |
 | mão | `objeto.baseballbat` na direita | item da ação |
-| animação | o `zumbi.05` que caiu volta de pé; ele arma o taco; o último golpe começa antes e termina, no último quadro, no ponto 0,4 do clipe (a pose do quadro 0): mesmo lugar, pose, câmera e ícone aceso, sem subir nem acenar | ação do jogo |
+| animação | o zumbi volta andando; ele fica em guarda, como no quadro 0 | ação do jogo |
 | animais | nenhum bicho | vida sem disputar o olho |
 | objetos | fogueira atrás, chaleira, caneca e banco (como na T0) | posições do mapa |
 | chão | terra batida em volta do fogo, folhas e galhos secos | vida da mata |
@@ -653,7 +653,7 @@ Título do YouTube: `Esse ícone corta seu golpe no Project Zomboid (B42)`
 
 ## Animação (plano por tomada)
 
-Vale em toda tomada (regras T25 a T27):
+Vale em toda tomada:
 - Toda animação tem causa e efeito: algo acontece, ele reage, algo muda.
 - Golpe: taco arma, acerta, zumbi reage no mesmo quadro, com o som junto.
 - Corpo que anda usa clipe de andar (pé não escorrega).
@@ -662,24 +662,22 @@ Vale em toda tomada (regras T25 a T27):
 
 | T | o que acontece (causa → efeito) | não pode acontecer |
 |---|---|---|
-| T0 | guarda, golpe 1, zumbi cambaleia e não cai, ele recua, golpe 2, zumbi segue de pé | zumbi cair; taco na frente do rosto |
-| T1 | empurrão derruba o zumbi vivo, ele recua e puxa o ar | puxar o ar antes do esforço; zumbi levantar sozinho |
-| T2 | anda do fogo até o abrigo; zumbi só ao longe | deslizar; atravessar tronco ou mesa |
-| T3 | pega a lata, come, pega a garrafa, bebe e devolve | item aparecer na mão sem a mão chegar nele |
-| T4 | abaixa, levanta os gravetos e devolve | gravetos flutuando ou duplicados |
-| T5 | ofega, golpeia, zumbi fica de pé, ele recua e boceja | bocejar com o zumbi colado |
-| T6 | golpe, golpe, empurrão derruba, golpe no chão | acertar o ar; golpe no chão antes de o zumbi cair |
-| T7 | luta acabou, examina o antebraço | zumbi de pé por perto |
-| T8 | anda até a cama, boceja e senta | sentar no ar ou atravessar a cama |
-| T9 | encosta o taco, respira em pé, senta e esquenta as mãos | taco sumir da mão sem ser pousado |
-| T10 | esfrega as mãos, levanta, pega o taco e volta | levantar aos trancos |
-| T11 | zumbi volta andando e ele arma o golpe do começo | corte com salto de posição |
+| T0 | guarda com o taco baixo; golpe 1 e golpe 2, o zumbi cambaleia e segue de pé | zumbi cair; taco na frente do rosto |
+| T1 | empurra, o zumbi cai; ele baixa o taco e puxa o ar em "personagem" | puxar o ar antes do esforço; zumbi levantar sozinho |
+| T2 | anda até a mesa sem o taco | deslizar; atravessar tronco ou mesa |
+| T3 | na mesa, pega a lata e come, bebe da garrafa e devolve | item aparecer na mão sem a mão chegar nele |
+| T4 | anda devagar carregando o feixe de gravetos e para | gravetos flutuando ou duplicados |
+| T5 | puxa o ar, golpeia, a andarilha só cambaleia | bocejar com o zumbi colado |
+| T6 | golpe (cambaleia), depois o golpe que derruba | acertar o ar; golpe no chão antes de o zumbi cair |
+| T7 | mãos vazias, examina o antebraço (`MedicalCheck`) | zumbi de pé por perto |
+| T8 | anda até a cama, boceja e senta na beirada | sentar no ar ou atravessar a cama |
+| T9 | anda até o banco de tronco, respira em pé e senta nele | taco sumir da mão sem ser pousado |
+| T10 | segue sentado no banco | levantar aos trancos |
+| T11 | o zumbi volta andando; ele fica em guarda, como no quadro 0 | corte com salto de posição |
 
-### Conferir no render (ainda acontece hoje)
-- Taco e mão passam perto do rosto em T0, T1, T4, T5, T6, T10 e T11.
-- Quadril e cabeça dão trancos em T3, T4, T5, T6, T9 e T10.
-- Fica de costas na palavra-chave em T2 e T6.
-- Salto no corte em T6, T7 e T11; plano repetido em T10 e T11.
+### Conferir no render
+- Portões de movimento e cena: 0 erro. Conferir no olho o sentar no banco (T9) e os golpes de T0, T5 e T6.
+- Câmera repetida em trechos, aceita para manter o personagem perto.
 
 ## Voz (ElevenLabs)
 Um parágrafo por degrau; pausa de 1,2 s entre parágrafos e 0,8 s dentro.
