@@ -5,7 +5,7 @@
   {
    "T": 0,
    "titulo": "gancho · a porta batendo",
-   "fala": "O Alfaiate te dá dois pontos. O Soldador tira quatro. Os dois dão habilidade nível quatro. Por que pagar?",
+   "fala": "O Soldador custa quatro pontos. O Alfaiate dá dois. Os dois começam no nível quatro.",
    "lugar": "cenario.ferroVelho:porta da frente do escritório",
    "hora": [
     9.0,
@@ -57,7 +57,7 @@
    ],
    "modais": [
     {
-     "palavra": "dois pontos",
+     "palavra": "dá dois",
      "numeros": [
       "2",
       "4"
@@ -113,15 +113,15 @@
     "tipo": "mostra",
     "partes": [
      {
-      "palavra": "Alfaiate",
-      "onde": "modal",
-      "ve": "ALFAIATE +2"
-     },
-     {
       "palavra": "Soldador",
       "onde": "cena",
       "ve": "o maçarico na mão, soldando a porta",
       "id": "objeto.w_blowtorch"
+     },
+     {
+      "palavra": "Alfaiate",
+      "onde": "modal",
+      "ve": "ALFAIATE +2"
      },
      {
       "palavra": "nível quatro",
@@ -132,6 +132,10 @@
    },
    "termos": [],
    "primeiro_plano": null,
+   "gancho_visual": {
+    "muda": "a porta leva a pancada, a chapa salta e ele segura no corpo",
+    "palavra": "custa"
+   },
    "_bloco": [
     "acoes",
     "bicho_acao",

@@ -137,6 +137,7 @@ Título do YouTube: `Bolsa dentro da mochila no Project Zomboid: não faça (B42
 | duração | 5,2 s (12 palavras ÷ 2,5, com a pausa) | estimada; a voz real manda |
 | som | `som.itens_e_comida_pz_putinbag_wav`* a bolsa sendo empurrada na mochila; `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* manhã do lado de fora da janela | som com causa na cena |
 | modal | A · `Q.bloco` (cel): "BOLSA CHEIA DENTRO" em "bolsa cheia", osso · "E O ESPAÇO?" em "espaço", vermelho | entra na palavra |
+| gancho visual | até 1,5 s: a bolsa gorda é socada na mochila, que estufa e balança a mesa (em "cheia"); quadro 0 de perto (h ≤ 4,8) e a câmera fecha ≥ 10% no estalo |
 | fato | moc-dentro | bolsa guardada não aumenta o espaço |
 
 ```tomada
@@ -159,7 +160,7 @@ Título do YouTube: `Bolsa dentro da mochila no Project Zomboid: não faça (B42
  "fato": {"ids": ["moc-dentro"]},
  "derivados": [],
  "exemplo": {"tipo": "mostra", "partes": [{"palavra": "bolsa cheia", "onde": "animacao", "ve": "a bolsa gorda entra na mochila"}, {"palavra": "espaço", "onde": "modal", "ve": "E O ESPAÇO?"}]},
- "termos": []}
+ "termos": [], "gancho_visual": {"muda": "a bolsa gorda é socada na mochila, que estufa e balança a mesa", "palavra": "cheia"}}
 ```
 
 ### T1 · fácil · mochila nas costas, bolsa na mesa

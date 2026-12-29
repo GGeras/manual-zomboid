@@ -256,3 +256,4 @@ Fonte: arquivos do jogo B42.22 (Steam 26486631): `media/scripts/characters/chara
 | Zona de Criação · Zoneamento · Adicionar Zona | animais (EP67, EP69); IG_UI.json IGUI_DesignationZone_Info |
 | Arranhado · Corte · Mordido · Infeccionado | ferimento no painel de saúde (EP74); IG_UI.json IGUI_health_* |
 | Fresco · Não Fresco · Podre · Congelado | estado da comida na descrição (EP66); Tooltip.json Tooltip_food_* |
+| Apocalipse | modo do Novo Jogo (EP70); UI.json UI_NewGame_Apocalypse, extraído em `referencias/dados-do-jogo/sandbox.md` (B42.22) |
