@@ -132,6 +132,8 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
   let nc = 0, ns = 0;
   const planos = TOM.map((tm, k) => {
     if (tm.folha || !tm.c) return null;
+    // planos escritos na tomada: tm.planos = [{ ate: fração, c: [de, para], al }] (cortes e ângulos escolhidos à mão)
+    if (tm.planos) return tm.planos.map((q, i, l) => ({ u0: i ? l[i - 1].ate : 0, u1: q.ate ?? 1, tipo: 'escrito', c: q.c, al: q.al || tm.al }));
     const dur = durDe(k), n = tm.umPlano ? 1 : dur >= 8 ? 3 : dur >= 4.3 ? 2 : 1;
     const cortes = n === 3 ? [0, .38, .69, 1] : n === 2 ? [0, .54, 1] : [0, 1];
     const grande = !tm.a && ampla(tm);
@@ -140,7 +142,7 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
       return { u0: cortes[i], u1: cortes[i + 1], tipo }; });
   });
 
-  const pede = (tm, pl, ul, u, ator, cab, k, ajuste) => { tm._ator = ator; const e = sm(ul * .9 + .05), r = PLANOS[pl.tipo](tm, u, e, ator, cab, k); r.az += (ul - .5) * 9 * (k % 2 ? 1 : -1) + ajuste.az; r.dist *= 1.05 - .1 * e;   // nenhum plano parado: gira e avança
+  const pede = (tm, pl, ul, u, ator, cab, k, ajuste) => { tm._ator = ator; const e = sm(ul * .9 + .05), r = pl.tipo === 'escrito' ? PLANOS.tomada(Object.assign(Object.create(tm), { c: pl.c, al: pl.al, _ator: ator }), ul) : PLANOS[pl.tipo](tm, u, e, ator, cab, k); r.az += (ul - .5) * 9 * (k % 2 ? 1 : -1) + ajuste.az; r.dist *= 1.05 - .1 * e;   // nenhum plano parado: gira e avança
     r.el = Math.min(75, r.el + ajuste.el); r.dist *= ajuste.d; r.olho = esfera(r.alvo, r.az, r.el, r.dist); return r; };
   const AZ = [0, 22, -22, 45, -45, 70, -70, 105, -105, 150, -150, 180], EL = [0, 8, 17, 28];
   // primeiro ângulo livre (sem peça nem árvore na frente) no começo, meio e fim do plano
@@ -202,7 +204,7 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
         desvio(k + ':' + i, am.map(a => pede(tm, pl, a.ul, a.u, a.ator, a.cab, k, aj)), am, painel); }
       r.desvia = painel ? desvios.get(k + ':' + i) : 0;
       // câmera na mão: respiro curto (amplitude pela distância)
-      const amp = Math.min(.035, r.dist * .0028);
+      const amp = Math.min(.035, r.dist * .0028) * (tm.tremor || 1);
       r.olho.x += (Math.sin(t * 1.31) + Math.sin(t * 2.87) * .4) * amp; r.olho.y += Math.sin(t * 1.93 + 1) * amp * .7; r.olho.z += Math.cos(t * 1.07) * amp;
       // a cabeça não sai do quadro quando ele levanta: a câmera sobe o olhar e abre um pouco (contínuo, some se ele estiver longe do assunto)
       if (ator && cab && Math.hypot(cab.x - r.alvo.x, cab.z - r.alvo.z) < 3.6) {

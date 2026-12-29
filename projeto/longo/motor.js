@@ -137,7 +137,17 @@ export const desenho = { F, PAPEL, TINTA, IMG, texto, foto, seta, clamp, sm };
 export async function video(R) {
   const CONF = await ler(`./longo-${R.id}.json`), TOM = R.tomadas;
   const TEMPOS = await ler('./' + (CONF.tempos || `longo-${R.id}.tempos.json`)), FALAS = await ler('./' + (CONF.falas || `audio/longo-${R.id}/falas.json`)), CAPS = await ler(`./longo-${R.id}.caps.json`);
-  const T = TEMPOS.T, END = TEMPOS.END;
+  let T = TEMPOS.T; const END = TEMPOS.END;
+  // MONTAGEM (29/12, Klistro: "falta jogo de câmeras"): tomadas com 'parte' dividem a fala da anterior (parte: palavra da fala em que entram, ou fração 0..1);
+  // tempos, capítulo e fala se repetem para cada parte. O resto do kit continua contando uma tomada por índice.
+  if (TOM.some(t => t.parte)) {
+    let f = -1; const de = TOM.map(t => t.parte ? f : ++f), base = T;
+    const ditas = (await ler('./' + (CONF.voz || `longo-${R.id}.voz.json`))).palavras;
+    T = de.map((i, k) => { const p = TOM[k].parte || 0, z = base[i + 1] ?? END; if (typeof p !== 'string') return base[i] + p * (z - base[i]);
+      const t = quandoDito(ditas[i], [p]); if (t == null) console.error(`longo: palavra "${p}" não está na fala ${i}`); return t == null ? base[i] : t - .08; });
+    for (const lista of [FALAS, CAPS]) lista.splice(0, lista.length, ...de.map(i => lista[i]));
+    R.partes = de;
+  }
   window.__duration = window.__DUR = END + 1.5;
   window.__CUTS = T.map(t => Math.round(t * FPS));
 
@@ -233,6 +243,7 @@ export async function video(R) {
   const CAP_IC = R.capitulos.map(c => c[1]).map(icone);
   // a voz medida (palavras.py): a dica entra na palavra que a narração diz e a modal reage ao volume da fala
   const VOZ = await ler('./' + (CONF.voz || `longo-${R.id}.voz.json`));
+  if (R.partes) VOZ.palavras = R.partes.map(i => VOZ.palavras[i]);
   const voz = t => { const x = Math.max(0, t * VOZ.fps), i = Math.floor(x); return lerp(VOZ.env[i] || 0, VOZ.env[i + 1] || 0, x - i) / 99; };   // interpolado: a 60 fps a modal não repete o quadro
   const QUANDO = [], QUANDO_G = [], notas = [];
   TOM.forEach((t, k) => { const dur = durDe(k), fala = VOZ.palavras[k]; let antes = -1;
@@ -339,7 +350,7 @@ export async function video(R) {
   function cenario(k, s, t) {
     const tm = TOM[k], dur = durDe(k), u = clamp(s / dur), f = t * FPS;   // sem arredondar (60 fps)
     const fundo = (tm.folha && R.fundos?.[tm.folha]?.(tm)) || null, l = fundo ? fundo[0] : tm.l, m = L[l];
-    frame(f); S.g.visible = false; MUNDO.uT.value = t; MUNDO.uVento.value = tm.rain ? 2.4 : 1;
+    frame(f); S.g.visible = false; MUNDO.uT.value = t; MUNDO.uVento.value = tm.vento || (tm.rain ? 2.4 : 1);
     for (const [n, x] of Object.entries(L)) x.G.visible = n === l;
     for (const o of Object.values(PROPS)) o.visible = false;
     for (const e of Object.values(ELENCO)) e.h.g.visible = false;
