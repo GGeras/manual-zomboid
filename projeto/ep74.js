@@ -112,7 +112,7 @@ const TOMADAS = [
   (lf, f, len, c) => { hora(17.02, 17.04); const qa = na(1, 'arranhão'), qc = na(1, 'corte'), qv = na(1, 'vírus');
     const ry = FR, p = recua(CAMINHO, ry, lf, .0025), z = de(CAMINHO, ry, .95);
     zumbiEm(Z['08'], z, olha(z, p), [[qa - 12, 'z_bite_start'], [qc + 6, 'z_shovestagger_2m'], [qv + 10, 'z_death']]);
-    seq(lf, f, p, ry, [ANDA, [qa, 's_hitreact_01', { mis: 8 }], [qa + 18, 's_painarm', { mis: 12, ate: .5 }], [qc, 's_shove_bat', { mis: 10 }], [qv, 's_attackbat', { mis: 16 }]]); ARMA(); quem(de(z, ry, .9).setY(.2), de(z, ry, -.1).setY(1.9)); margem(p, .9);
+    seq(lf, f, p, ry, [ANDA, [qa, 's_hitreact_01', { mis: 8 }], [qa + 18, 's_painarm', { mis: 12, ate: .5 }], [qc, 's_shove_bat', { mis: 10 }], [Math.min(qv, len - 40), 's_attackbat', { mis: 16 }]]); ARMA(); quem(de(z, ry, .9).setY(.2), de(z, ry, -.1).setY(1.9)); margem(p, .9);
     grita('zombiescratch', qa, Z['08'], 'zumbi.08 acerta o antebraço'); som('batSwing', { q: qv + 4, causa: 'S', motivo: 'o taco desce', db: -18 }); som('bathit', { q: qv + 10, causa: 'S', motivo: 'o taco acerta o zumbi.08', db: -15 });
     camera(c, meio(p, z, .5), zoom(lf, len, MEIO * 1.26, MEIO * 1.22), .7); },
   // T2: no banco, olha o antebraço; o taco fica encostado e o zumbi vem longe
@@ -144,7 +144,7 @@ const TOMADAS = [
     camera(c, meio(b, z1, .5), zoom(lf, len, ALTO, ALTO * .92)); },
   // T6: três juntos: recua, vira e corre
   (lf, f, len, c) => { hora(17.15, 17.17); const q3 = na(6, 'três'), qj = na(6, 'juntos');
-    const ry = Math.PI * .1, corre = Math.max(0, lf - qj - 8) * .023, A6 = P(25.8, 35.0), p = de(A6, ry, -V * Math.min(lf, qj + 8) - corre);
+    const ry = Math.PI * .1, corre = Math.max(0, lf - qj - 8) * .023, A6 = P(26.5, 35.0), p = de(A6, ry, -V * Math.min(lf, qj + 8) - corre);
     [['14', -.35], ['10', .1], ['13', .5]].forEach(([id, a], i) => { const b = de(A6, ry + a, 2.6); zumbiAnda(Z[id], b, de(A6, ry + a * .3, -1.5), lf, .012, i); });
     seq(lf, f, p, lf < q3 ? ry : lerp(ry, ry + Math.PI, sm((lf - q3) / Math.max(36, qj - q3 + 8))), [ANDA, [qj + 10, 's_walknoaimbat', { loop: true, vel: 1, mis: 24 }]]); ARMA();
     grita('zombierand1', 6, Z['14'], 'zumbi.14 avança');

@@ -202,6 +202,24 @@
    7.1,
    "CABEÇA AOS TRANCOS",
    "reação do próprio jogo à pancada (s_hitreact_01): a cabeça vira seco"
+  ],
+  [
+   61,
+   62.5,
+   "NADA NOVO NA TELA",
+   "ele gira 144° para encarar o zumbi que vem pelas costas, na fala 'vigie as costas': a ação é a novidade (o portão só conta elemento e câmera)"
+  ],
+  [
+   71.5,
+   72.5,
+   "NADA NOVO NA TELA",
+   "fim do resumo: o zumbi empurrado ainda cambaleia na tela; a tomada corta em seguida para a pergunta final"
+  ],
+  [
+   59,
+   60.5,
+   "PÉ ESCORREGANDO",
+   "3,01 cm num único quadro (máx 3,00) no giro para o zumbi das costas"
   ]
  ]
 }
