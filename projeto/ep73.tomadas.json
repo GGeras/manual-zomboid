@@ -400,7 +400,7 @@
      "causa": "fogueira acesa no quadro"
     }
    ],
-   "entra_de": "corte, depois de guardar o taco",
+   "entra_de": "corte, anda até a mesa sem o taco",
    "fato": {
     "ids": [
      "moodle-fome-limiar"
