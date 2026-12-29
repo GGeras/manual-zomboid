@@ -11,7 +11,7 @@
     9.0,
     9.04
    ],
-   "luz": "9 h 00; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "luz": "; maçarico no chão apagado",
    "acoes": [
     {
      "acao": "animacao.s_blowtorch",
@@ -96,7 +96,7 @@
     "palavra": "Alfaiate",
     "itens": [
      {
-      "icone": "profession_tailor",
+      "icone": "profession_burgerflipper",
       "rotulo": "Chapista",
       "valor": "+2",
       "fato": "perso-profissao-pontos"
@@ -163,14 +163,14 @@
     9.04,
     9.09
    ],
-   "luz": "9 h 02; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "luz": "; maçarico no chão apagado",
    "acoes": [
     {
      "acao": "animacao.s_walk",
      "alvo": "caixa@26.6,17.2"
     },
     {
-     "acao": "animacao.s_forage",
+     "acao": "animacao.s_lootmid",
      "alvo": "chave@26.2,17.3",
      "palavra": "trabalho",
      "pega": {
@@ -251,7 +251,12 @@
     "motivo": "sai da porta para a caixa · começa a explicação"
    },
    "passagem": null,
-   "fontes": [],
+   "fontes": [
+    {
+     "id": "blowtorchground",
+     "apagada": "maçarico desligado, no chão"
+    }
+   ],
    "notas": {
     "titulo": "NA CRIAÇÃO",
     "palavra": "básico",
@@ -326,16 +331,16 @@
     9.09,
     9.14
    ],
-   "luz": "9 h 05; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "luz": "; maçarico no chão apagado",
    "acoes": [
     {
-     "acao": "animacao.s_forage",
+     "acao": "animacao.s_lootmid",
      "alvo": "caixa@26.6,17.2",
      "palavra": "Qualidade",
      "larga": {
       "item": "objeto.wrench",
       "mao": "R",
-      "onde": "tampa da caixa"
+      "onde": "chão, ao lado da caixa"
      }
     }
    ],
@@ -361,7 +366,7 @@
     },
     {
      "id": "objeto.wrench",
-     "onde": "mão → tampa da caixa"
+     "onde": "mão → chão, ao lado da caixa"
     },
     {
      "id": "objeto.needle",
@@ -370,6 +375,18 @@
     {
      "id": "animal.rat-white",
      "onde": "25.6,16.2, ao fundo"
+    },
+    {
+     "id": "objeto.blowtorchground",
+     "onde": "ao fundo, do lugar"
+    },
+    {
+     "id": "objeto.toybear",
+     "onde": "ao fundo, do lugar"
+    },
+    {
+     "id": "objeto.wheel",
+     "onde": "ao fundo, do lugar"
     }
    ],
    "modais": [
@@ -394,7 +411,12 @@
     "motivo": "mesma caixa, plano mais perto"
    },
    "passagem": null,
-   "fontes": [],
+   "fontes": [
+    {
+     "id": "blowtorchground",
+     "apagada": "maçarico desligado, no chão"
+    }
+   ],
    "notas": {
     "titulo": "REGRA DO SALDO",
     "palavra": "defeitos",
@@ -468,7 +490,7 @@
     9.14,
     9.19
    ],
-   "luz": "9 h 08; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "luz": "; maçarico no chão apagado",
    "acoes": [
     {
      "acao": "animacao.s_lootmid",
@@ -524,6 +546,10 @@
     {
      "id": "objeto.needle",
      "onde": "mão direita"
+    },
+    {
+     "id": "objeto.wheel",
+     "onde": "ao fundo, do lugar"
     }
    ],
    "modais": [
@@ -635,11 +661,11 @@
     9.19,
     9.24
    ],
-   "luz": "9 h 11; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "luz": "; maçarico no chão apagado",
    "acoes": [
     {
      "acao": "Lua:ISBarricadeAction",
-     "alvo": "porta lateral@36.0,14.0",
+     "alvo": "porta lateral@35.5,12.0",
      "palavra": "Soldador",
      "larga": {
       "item": "objeto.metalsheet",
@@ -786,7 +812,7 @@
     9.24,
     9.29
    ],
-   "luz": "9 h 14; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "luz": "; maçarico no chão apagado",
    "acoes": [
     {
      "acao": "animacao.s_walk",
@@ -829,6 +855,18 @@
     {
      "id": "objeto.wirestack",
      "onde": "ao lado da chapa"
+    },
+    {
+     "id": "objeto.wheel",
+     "onde": "ao fundo, do lugar"
+    },
+    {
+     "id": "objeto.scrapmetal",
+     "onde": "ao fundo, do lugar"
+    },
+    {
+     "id": "objeto.blowtorchground",
+     "onde": "ao fundo, do lugar"
     }
    ],
    "modais": [
@@ -860,7 +898,12 @@
     "motivo": "volta à costura em outro lugar · re-gancho"
    },
    "passagem": null,
-   "fontes": [],
+   "fontes": [
+    {
+     "id": "blowtorchground",
+     "apagada": "maçarico desligado, no chão"
+    }
+   ],
    "notas": {
     "titulo": "COSTUREIRO",
     "palavra": "traço",
@@ -928,7 +971,7 @@
     9.29,
     9.34
    ],
-   "luz": "9 h 17; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "luz": "; maçarico no chão apagado",
    "acoes": [
     {
      "acao": "animacao.s_lootmid",
@@ -1003,6 +1046,14 @@
     {
      "id": "animal.rat-white",
      "onde": "corredor"
+    },
+    {
+     "id": "objeto.wheel",
+     "onde": "ao fundo, do lugar"
+    },
+    {
+     "id": "objeto.scrapmetal",
+     "onde": "ao fundo, do lugar"
     }
    ],
    "modais": [
@@ -1014,7 +1065,7 @@
    ],
    "sem_modal": "",
    "sons": [],
-   "entra_de": "T5.fim",
+   "entra_de": "corte",
    "fato": {
     "ids": [
      "traco-sem-soldagem"
@@ -1027,7 +1078,12 @@
     "motivo": "mesmo lugar, larga a costura"
    },
    "passagem": null,
-   "fontes": [],
+   "fontes": [
+    {
+     "id": "blowtorchground",
+     "apagada": "maçarico desligado, no chão"
+    }
+   ],
    "notas": {
     "titulo": "BARRICADA DE METAL",
     "palavra": "Soldagem",
@@ -1096,7 +1152,7 @@
     9.34,
     9.39
    ],
-   "luz": "9 h 20; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "luz": "; maçarico no chão apagado",
    "acoes": [
     {
      "acao": "animacao.s_walk",
@@ -1134,6 +1190,18 @@
     {
      "id": "objeto.scrapmetal",
      "onde": "chão, 31.3,17.2"
+    },
+    {
+     "id": "objeto.wheel",
+     "onde": "ao fundo, do lugar"
+    },
+    {
+     "id": "objeto.needle",
+     "onde": "ao fundo, do lugar"
+    },
+    {
+     "id": "objeto.rippedsheets",
+     "onde": "ao fundo, do lugar"
     }
    ],
    "modais": [
@@ -1150,7 +1218,7 @@
      "causa": "S"
     }
    ],
-   "entra_de": "T6.fim",
+   "entra_de": "corte: anda até outro ponto",
    "fato": {
     "ids": [],
     "conta": "info-validada"
@@ -1215,7 +1283,7 @@
     9.39,
     9.44
    ],
-   "luz": "9 h 23; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "luz": "; maçarico no chão apagado",
    "acoes": [
     {
      "acao": "animacao.s_blowtorch",
@@ -1286,6 +1354,10 @@
     {
      "id": "zumbi.traje_sanitation_m",
      "onde": "chega andando pelo portão até 17.0,10.8 (clipe z_walk) e cai de costas no golpe (z_staggerbackfall)"
+    },
+    {
+     "id": "objeto.blowtorchground",
+     "onde": "chão, ao lado da roda"
     }
    ],
    "modais": [
@@ -1325,7 +1397,12 @@
     "motivo": "muda de ofício e de lugar · solução depois do convite"
    },
    "passagem": null,
-   "fontes": [],
+   "fontes": [
+    {
+     "id": "blowtorchground",
+     "apagada": "maçarico desligado, no chão"
+    }
+   ],
    "notas": {
     "titulo": "TAMBÉM CUSTAM MUITO",
     "palavra": "Soldador",
@@ -1400,7 +1477,7 @@
     9.44,
     9.49
    ],
-   "luz": "9 h 26; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "luz": "; maçarico no chão apagado",
    "acoes": [
     {
      "acao": "VehicleWorkOnMid",
@@ -1454,7 +1531,7 @@
      "causa": "objeto.wrench"
     }
    ],
-   "entra_de": "T8.fim",
+   "entra_de": "corte: anda até outro ponto do táxi",
    "fato": {
     "ids": [
      "traco-sem-soldagem"
@@ -1535,7 +1612,7 @@
     9.49,
     9.54
    ],
-   "luz": "9 h 29; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "luz": "; maçarico no chão apagado",
    "acoes": [
     {
      "acao": "animacao.s_forage",
@@ -1619,13 +1696,18 @@
     "motivo": "volta à porta · fecha onde começou"
    },
    "passagem": null,
-   "fontes": [],
+   "fontes": [
+    {
+     "id": "blowtorchground",
+     "apagada": "maçarico desligado, no chão"
+    }
+   ],
    "notas": {
     "titulo": "PARA GANHAR PONTOS",
     "palavra": "pontos",
     "itens": [
      {
-      "icone": "profession_tailor",
+      "icone": "profession_burgerflipper",
       "rotulo": "Chapista traz",
       "valor": "Culinária 2",
       "fato": "perso-profissao-pontos"
@@ -1687,7 +1769,7 @@
     9.54,
     9.6
    ],
-   "luz": "9 h 32; outono, céu aberto, sol da manhã a leste; nenhuma fonte acesa",
+   "luz": "; maçarico no chão apagado",
    "acoes": [
     {
      "acao": "animacao.s_blowtorch",
@@ -1743,7 +1825,7 @@
      "causa": "objeto.w_blowtorch"
     }
    ],
-   "entra_de": "T10.fim",
+   "entra_de": "corte",
    "fato": {
     "ids": [],
     "conta": "info-validada"

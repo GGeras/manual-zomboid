@@ -514,7 +514,7 @@ export function itemModel(name, texName, s = 1.94) { const m = MODELS.mesh[name]
 // malha de mão gravada do avesso (portão MALHA DO AVESSO, EP65: a panela vazia): devolve a cópia com a ordem dos triângulos virada
 const DV = new Map();
 export function desvira(g0) { if (!g0.index || !avesso(g0)) return g0; let g = DV.get(g0); if (!g) { g = g0.clone(); const I = g.index; for (let k = 0; k + 2 < I.count; k += 3) { const a = I.getX(k); I.setX(k, I.getX(k + 1)); I.setX(k + 1, a); } DV.set(g0, g); } return g; }
-export function propMesh(name, texName) { const m = MODELS.mesh[name]; const me = new THREE.Mesh(geom(name), material(tex(texName || name), { alphaTest: .3 })); if (m.frame) me.applyMatrix4(M4(m.frame)); me.castShadow = true; me.userData.item = name; me.userData.propJogo = true; return me; }   // userData.item: a inspeção confere o apoio (ep3d.js objetos)
+export function propMesh(name, texName) { const m = MODELS.mesh[name]; const me = new THREE.Mesh(geom(name), material(tex(texName || (!IMG[name] && name.startsWith('w_') && IMG[name.slice(2)] ? name.slice(2) : name)), { alphaTest: .3 })); if (m.frame) me.applyMatrix4(M4(m.frame)); me.castShadow = true; me.userData.item = name; me.userData.propJogo = true; return me; }   // userData.item: a inspeção confere o apoio (ep3d.js objetos)
 // ---------- portas 3D do jogo (add_portas.py; B42 media/models_X/IsoObject, textura do jogo) ----------
 // A folha gira na dobradiça (osso DoorBone do jogo); batente e parede continuam sprites (tiles.js). g.userData.abrir(ang) abre (rad).
 export const PORTAS_3D = Object.keys(PORTAS.mesh).filter(k => !k.includes('__')).map(k => k.slice(6));
