@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 - 2026-12-29 · klistro (Claude) · EP73: montagem das 12 tomadas (`ep73.*`), voz provisória e ajustes de cena; portões ainda reprovados, sem prévia. Kit: `H.moodle` com `at` negativo nasce aceso (`ep-core.js`). Por quê: pedido do Klistro.
+- 2026-12-29 · klistro (Claude) · EP72 montado na nuvem com voz provisória (Piper): `projeto/ep72.*`, portões de cena e de movimento sem erro. Kit: `semBalanco` (câmera parada), `casaDentro` sem mesa de jantar/enfeites, bolsa vestida fora do portão de roupa. Falta revisão completa, revisores e prévia.
 - 2026-12-28 · klistro (Claude) · EP72 a EP76: ganchos da T0 trocados, com temas e convites mantidos; pauta, ganchos testados e decupagem atualizados. Sem montagem, voz nem render.
 - 2026-12-27 · klistro (Claude) · EP70: final 1080×1920 (71 s, voz ElevenLabs), capa v5 (grupo RENDE MAIS) e release em rascunho `ep70-final`; 3 tempos de palavra acertados pela voz no `ep70.cfg.js`. Por quê: pedido do Klistro.
 - 2026-12-27 · klistro (Claude) · EP70: áudios da voz real no repo (`n70*.mp3`) e render final. Por quê: pedido do Klistro.
