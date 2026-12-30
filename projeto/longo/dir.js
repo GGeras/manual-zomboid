@@ -242,7 +242,7 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
       vistas.forEach((q, j) => { const c = amostras[j].cab; if (!c || Math.hypot(c.x - q.alvo.x, c.z - q.alvo.z) >= 3.6) return;
         const f = q.alvo.clone().sub(q.olho).normalize(), dir = new THREE.Vector3().crossVectors(f, V(0, 1, 0)).normalize(), cima = new THREE.Vector3().crossVectors(dir, f);
         const v = c.clone().add(V(0, .3, 0)).sub(q.olho), p = v.dot(f), tg = Math.tan(q.fov * D2R / 2), y = v.dot(cima) / Math.max(.2, p) / tg;
-        const sobra = clamp(y - .86, 0, .9) * (1 - sm((y - 2.1) / .9)); if (sobra > sobe && p > .2) { sobe = sobra; tgf = tg; prof = p; } });
+        const sobra = clamp(y - .86, 0, 1.5) * (1 - sm((y - 3.2) / .9)); if (sobra > sobe && p > .2) { sobe = sobra; tgf = tg; prof = p; } });
       if (sobe > 0) { r.alvo.y += sobe * tgf * prof * .9; r.fov *= 1 + sobe * .3; }
       return r;
     },

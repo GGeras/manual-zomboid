@@ -408,7 +408,7 @@ const ABERTURA = [
   // fala 0: um zumbi na frente — empurra, acerta, ele cai
   RU({ h: 17.2, ceu: 'entardecer', r: 'saque', vento: 2, a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [10.6, 22.8], ry: LESTE }, { em: 1.1, clip: 's_shove', mistura: .12 }, { em: 2.1, clip: 's_attackbat', mistura: .15 }, { em: 3.4, clip: 's_idlebat', loop: 1, mistura: .3 }], { mao: 'peca' }),
     z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [12.3, 22.8], para: [11.35, 22.8], anda: .85, ry: OESTE }, { em: 1.35, clip: 'z_staggerback', raiz: true, vel: 1.2, mistura: .1 }, { em: 2.35, clip: 'z_staggerbackfall', raiz: true, mistura: .1 }] }],
-    impactos: [[2.37, 11.9, 22.8, 1.5]], al: [[11.2, 1, 22.8]], g: ['1', 'ZUMBI NA FRENTE: VOCÊ SE VIRA', Vd, .02, 'Item_DeadPerson_MaleZombie'],
+    impactos: [[2.37, 11.9, 22.8, 1.5]], al: [[11.2, 1, 22.8]], g: ['1', 'ZUMBI NA FRENTE: VOCÊ SE VIRA', Vd, .3, 'Item_DeadPerson_MaleZombie'],
     planos: [{ ate: .26, c: [[-38, 5, 2.3], [-30, 4, 1.8]], al: [[11.9, 1.4, 22.8]] }, { ate: .62, c: [[10, 6, 3.6], [-6, 6, 3.1]], al: [[11.1, .9, 22.8]] }, { c: [[38, 20, 4.4], [24, 14, 3.4]], al: [[11.6, .6, 22.8]] }] }),
   // fala 1: três juntos — cercado, mordido, no chão
   RU({ h: 17.3, ceu: 'entardecer', r: 'saque', vento: 2.6, tremor: 2.8, a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [10.6, 22.8], ry: LESTE }, { em: .55, clip: 's_hitreact', mistura: .12 }, { em: 1.25, clip: 's_death', mistura: .2 }], { mao: 'peca' }),
@@ -434,7 +434,7 @@ const ABERTURA = [
 for (const tm of ABERTURA) if (tm.planos) { tm.c = tm.planos[0].c; tm.al ??= tm.planos[0].al; }
 TOM.splice(0, 5, ...ABERTURA);
 anima(TOM, ABERTURA.length);
-TOM[36].auto = false;   // o corte de perto entrava na prateleira
+TOM[36].umPlano = false;   // LR07: 7 s num ângulo só é demais
 
 await video({
   varia: true,

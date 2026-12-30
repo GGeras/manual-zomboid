@@ -16,7 +16,7 @@ export function cortes(tm, dur, { novo = false, k = 0 } = {}) {
   const alto = d < 2.6 ? el : [el, Math.max(6, el - 11), Math.min(38, el + 11)][k % 3];
   const geral = novo && d >= 2.6 ? { c: [q(-3, el + 8, 1.55), q(3, el + 4, 1.28)] } : { c: [q(-2.5, alto, 1.16), q(2.5, alto, 1.02)] };
   if (dur < 4.5) return [{ ...geral, ate: 1 }];
-  const lado = k % 2 ? 1 : -1, medio = { c: [q(32 * lado, el + 6, .9), q(32 * lado, el + 6, .82)] };
+  const lado = k % 2 ? 1 : -1, medio = { c: [q(32 * lado, el + 6, 1), q(32 * lado, el + 6, .92)] };
   if (dur < 8.5) return [{ ...geral, ate: .55 }, { ...medio, ate: 1 }];
   const baixo = { c: [q(-24 * lado, el - 9, 1.02), q(-24 * lado, el - 9, 1.1)] };
   return [{ ...geral, ate: .4 }, { ...medio, ate: .71 }, { ...baixo, ate: 1 }];
