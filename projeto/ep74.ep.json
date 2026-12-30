@@ -113,40 +113,45 @@
   ]
  },
  "aceitos": [
-  [0, 3, "TÍTULO REPETE A MODAL", "gancho da T0: o número é o próprio gancho; o título diz a perda completa (D26)"],
   [
    0,
-   80.82,
+   3.2,
+   "TÍTULO REPETE A MODAL",
+   "gancho da T0: o número é o próprio gancho; o título diz a perda completa (D26)"
+  ],
+  [
+   0,
+   72.0,
    "MÃO NO ROSTO",
    "golpe e guarda do taco do próprio jogo (s_attackbat, s_shove_bat, s_bitedefend_bat): o braço passa junto à cabeça, como no jogo"
   ],
   [
    0,
-   80.82,
+   72.0,
    "TRANCO: mão",
    "clipe de golpe do próprio jogo (empurrão, taco): o impacto é seco em 1 quadro, como no jogo"
   ],
   [
-   1.89,
-   2.83,
+   2.01,
+   3.02,
    "PÉ ESCORREGANDO",
    "clipe de golpe do próprio jogo (empurrão, taco): o impacto é seco em 1 quadro, como no jogo"
   ],
   [
-   42.69,
-   43.71,
+   39.1,
+   39.92,
    "TRANCO: pé",
    "clipe de golpe do próprio jogo (empurrão, taco): o impacto é seco em 1 quadro, como no jogo"
   ],
   [
-   6.5,
-   6.8,
+   6.74,
+   7.03,
    "CABEÇA AOS TRANCOS",
    "clipe de golpe do próprio jogo (empurrão, taco): o impacto é seco em 1 quadro, como no jogo"
   ],
   [
-   17.61,
-   19.2,
+   17.55,
+   19.09,
    "EXPRESSÃO CURTA",
    "a expressão de susto dura 19 de 20 quadros até o corte"
   ],
@@ -163,74 +168,74 @@
    "s_bitedefend_bat e s_hitreact_01 são a defesa e a reação do próprio jogo com o zumbi em cima dele: não é personagem parado"
   ],
   [
-   70.74,
-   90.82,
+   61.99,
+   82.0,
    "KIT: PARADO AO LADO DO ZUMBI T12",
    "s_bitedefend_bat e s_hitreact_01 são a defesa e a reação do próprio jogo com o zumbi em cima dele: não é personagem parado"
   ],
   [
-   30.2,
-   40.43,
+   28.17,
+   37.3,
    "KIT: PARADO AO LADO DO ZUMBI T5",
    "s_bitedefend_bat é a defesa do próprio jogo com os dois zumbis em cima dele: não é personagem parado"
   ],
   [
    0,
-   5.7,
+   5.98,
    "SPRITE PIXELADO",
    "close do gancho (h ≤ 4,8 exigido pelo portão do gancho): a textura da malha do jogo é pequena"
   ],
   [
-   70.2,
-   78.2,
+   61.56,
+   69.38,
    "SPRITE PIXELADO",
    "mesmo quadro do gancho (loop): textura pequena da malha do jogo"
   ],
   [
-   37.7,
-   39.72,
+   35.03,
+   36.74,
    "PRIMEIRO PLANO GRANDE",
    "1 de 60 raios: o ombro de um dos três zumbis do cerco cruza a frente dele no instante em que a fala é 'três juntos'"
   ],
   [
-   57.3,
-   60.21,
+   50.56,
+   53.05,
    "ROSTO TAPADO PELO ITEM",
    "é o golpe do taco do próprio jogo (s_attackbat): o taco passa na frente do rosto no balanço"
   ],
   [
-   6.3,
-   6.8,
+   6.55,
+   7.03,
    "CABEÇA AOS TRANCOS",
    "reação do próprio jogo à pancada (s_hitreact_01): a cabeça vira seco"
   ],
   [
-   61.08,
-   62.52,
+   53.83,
+   55.12,
    "NADA NOVO NA TELA",
    "ele gira 144° para encarar o zumbi que vem pelas costas, na fala 'vigie as costas': a ação é a novidade (o portão só conta elemento e câmera)"
   ],
   [
-   71.4,
-   72.4,
+   62.52,
+   63.38,
    "NADA NOVO NA TELA",
    "fim do resumo: o zumbi empurrado ainda cambaleia na tela; a tomada corta em seguida para a pergunta final"
   ],
   [
-   59.15,
-   60.6,
+   52.11,
+   53.4,
    "PÉ ESCORREGANDO",
    "3,01 cm num único quadro (máx 3,00) no giro para o zumbi das costas"
   ],
   [
-   16.5,
-   17.5,
+   16.45,
+   17.44,
    "MODAL ANTES DA PALAVRA",
    "o contador da mordida entra 0,4 s antes de 'mordida, cem' e sobe de 25 a 100 enquanto a voz diz o número; precisa ficar 2 s na tela"
   ],
   [
-   59.5,
-   66,
+   52.42,
+   58.21,
    "QUEM CORTADO NA BORDA",
    "o zumbi que vem pelas costas entra andando pela borda direita; cabeça e tronco visíveis, assunto da fala é o personagem vigiar as costas"
   ]
