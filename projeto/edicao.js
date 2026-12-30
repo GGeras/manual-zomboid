@@ -41,12 +41,18 @@ if (window.EP?.edicao) {
       const peca = (css, html, pai) => { const d = document.createElement('div'); d.style.cssText = css; d.innerHTML = html; pai.append(d); return d; };
       peca('display:flex;align-items:center;gap:18px;padding:18px 28px 0;font:800 36px/1.2 var(--mono);letter-spacing:2px', (o.ic ? icone(o.ic, 56) : '') + `<span>${o.titulo}</span>`, e);
       const modo = o.modo || 'troca', corpo = peca(modo === 'lado' ? 'display:flex;gap:18px;padding:14px 28px 20px' : modo === 'lista' ? 'padding:10px 28px 16px' : 'position:relative;height:104px;margin:8px 28px 14px', '', e);
-      const linhas = o.linhas.map(l => { const c = COR[l.cor || o.cor] || BONE;
+      // TEMPO DE LEITURA (Klistro, 30/12: umas lentas, outras aparecem e somem): cada destaque fica 1,8 s ou mais (adianta a palavra se faltar);
+      // o 1º entra junto com o cartão; o rodapé entra um dado por vez e fica 2,4 s ou mais
+      const ts = o.linhas.map(l => l.t); for (let i = ts.length - 1, lim = b; i >= 0; i--) { ts[i] = Math.max(a, Math.min(ts[i], lim - 1.8)); lim = o.juntas ? b : ts[i]; }
+      if (modo === 'troca') ts[0] = a;
+      if (b - a < 3) console.warn(`EDIÇÃO: cartão rápido em ${a.toFixed(2)} s (${(b - a).toFixed(1)} s)`);
+      if (!o.juntas) ts.forEach((t, i) => { if ((ts[i + 1] ?? b) - t < 1.7) console.warn(`EDIÇÃO: destaque rápido em ${t.toFixed(2)} s`); });
+      const linhas = o.linhas.map((l, i) => { const c = COR[l.cor || o.cor] || BONE;
         const d = modo === 'lado' ? peca('flex:1;min-width:0;background:rgba(239,229,207,.08);border-radius:10px;padding:12px 8px;text-align:center', `<div style="font:800 32px/1.2 var(--mono)">${l.lab}</div><div class="fit" style="display:inline-block;margin-top:6px;font:900 72px/1.1 Inter,sans-serif;color:${c}">${l.val}</div>`, corpo)
           : modo === 'lista' ? peca('display:flex;align-items:center;gap:20px;height:72px;font:900 50px/1 Inter,sans-serif', icone(l.ic, 58) + `<span class="fit" style="display:inline-block">${l.val}</span>`, corpo)
           : peca('position:absolute;left:0;top:0;width:100%;height:104px;display:flex;align-items:center', `<span class="fit" style="display:inline-block;font:900 78px/1.1 Inter,sans-serif;letter-spacing:-1px;color:${c}">${l.val}</span>`, corpo);
-        return { t: l.t, d }; });
-      const notas = (o.notas || []).map(([ic, lab, val], i) => ({ t: a + 1 + i * .35, d: peca(`display:flex;align-items:center;gap:14px;margin:0 28px;padding:12px 0;border-top:2px solid rgba(239,229,207,.18);font:800 30px/1.2 var(--mono)`, (ic ? icone(ic, 40) : '') + `<span class="fit" style="display:inline-block">${lab}</span><span style="flex:1"></span><span style="color:#ffb020;font:900 34px/1 Inter,sans-serif">${val}</span>`, e) }));
+        return { t: ts[i], d }; });
+      const notas = (o.notas || []).map(([ic, lab, val], i) => ({ t: Math.max(a + .25, Math.min(a + 1.1 + i * 1.1, b - 2.4)), d: peca(`display:flex;align-items:center;gap:14px;margin:0 28px;padding:12px 0;border-top:2px solid rgba(239,229,207,.18);font:800 30px/1.2 var(--mono)`, (ic ? icone(ic, 40) : '') + `<span class="fit" style="display:inline-block">${lab}</span><span style="flex:1"></span><span style="color:#ffb020;font:900 34px/1 Inter,sans-serif">${val}</span>`, e) }));
       cartoes.push({ a, b, e, modo, linhas, notas }); } };
   let cartao, cursor;
   const monta = () => {

@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-30 · klistro (Claude) · Cartão da edição com tempo de leitura (destaque 1,8 s, rodapé um a um) e tempos do EP73 revistos. Por quê: modais lentas umas, rápidas outras.
 - 2026-12-30 · klistro (Claude) · EP73: volta a base da v2 (modais, notas, closes) com tudo num cartão só, closes suaves e movimento novo. Por quê: tirar tudo (entrada anterior) piorou o vídeo.
 - 2026-12-30 · klistro (Claude) · Edição dos Shorts: um cartão só (lugar e tamanho fixos), câmera parada por tomada, caminhadas em passo natural e bebida no banco (EP73); saem closes, etiquetas e notas laterais. Por quê: modais ruins e tontura na prévia v2.
 - 2026-12-29 · Edição dinâmica vira padrão (`canal/edicao-dinamica.md`, `projeto/edicao.js` por `EP.edicao`; saem as variantes `?edi=`). EP73: golpes com guarda armada e contato no quadro, sentar em cima da cama e do banco.
