@@ -374,3 +374,6 @@ Primeiro 16:9. Bruno: "o melhor conteúdo criado no projeto inteiro". As regras 
 | EP68 | autorrevisão | árvore grande perto saía pixelada | armadilha | `arvore-grande-perto`. |
 | EP68 | autorrevisão | plantas pulavam quadro sim, quadro não a 60 fps | motor | `ep3d.js` mantém a inclinação do vento no meio quadro. |
 | EP70 | Klistro | takes vazios e repetitivos (ritmo e retenção) | pontual | Tomadas espalhadas pelo lugar (milharal, casa, bancada, composteiras, tomates); vira regra se voltar. |
+| EP74 | autorrevisão | empurrão e queda sem som | motor | `zumbiEm` põe `zombieImpact` no empurrão e na queda. |
+| EP74 | autorrevisão | rodapé do cartão ilegível e fora de ordem; ícones pequenos | motor | `cartao.js`: rodapé em uma frase maior, ícones `IC`. |
+| EP74 | autorrevisão | cartão do fecho com número que a voz não diz; cartão sobre as pernas; zumbi cortado na borda (T4) | pontual | conferir nos quadros dos próximos; sem portão ainda. |
