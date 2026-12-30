@@ -802,6 +802,8 @@ export function zumbiEm(z, p, ry, golpes = [], o = {}) { const T = ctxT(), lf = 
   golpes.forEach(([t, clip]) => { const u = lf - t; if (u < 0) return; const n = PZ.clipLen(clip);
     if (/death/.test(clip) || u < n - 10) c = [clip, Math.min(u, n - 1), false, null, u < 5 ? ['z_idle', ...par, 1 - u / 5, 0] : undefined];
     else c = ['z_idle', ...par, null, u < n ? [clip, u, false, (n - u) / 10, 0] : undefined]; });
+  // EMPURRÃO E QUEDA COM SOM (EP74, 30/12: saíram mudos): o kit põe o impacto do jogo no quadro do golpe; o.mudo desliga
+  if (!o.mudo) golpes.forEach(([t, clip]) => { if (/shove(stagger|fall)/.test(clip) && t >= 0 && T.len - t >= 10) som('zombieImpact', { q: t, causa: z.g, motivo: 'o empurrão pega o zumbi', db: -17 }); });
   // o.recua (m): golpe que não mata empurra o zumbi para trás (como no jogo) e ele volta andando antes do próximo (EP61)
   let rc = 0; if (o.recua) golpes.forEach(([t, clip]) => { if (/death/.test(clip)) return; const u = lf - t, v0 = PZ.clipLen(clip) - 10, vn = Math.round(o.recua / .011); if (u < 0 || u > v0 + vn) return;
     rc = o.recua * (u < v0 ? sm(u / 9) : 1 - (u - v0) / vn); if (u >= v0) { const w = Math.min(sm((u - v0) / 8), sm((v0 + vn - u) / 8)); c = ['z_walk', (u - v0) * .5, true, null, ['z_idle', ...par, 1 - w, 0]]; } });
