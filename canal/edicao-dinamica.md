@@ -5,25 +5,26 @@ Vale para episódio novo. Liga com `EP.edicao` no `epNN.cfg.js` (modelo: `ep73.c
 ## Peças
 | peça | onde | uso |
 |---|---|---|
-| cartão (`cartao`) | cfg | um por vez, sempre na mesma caixa: ícone do moodle, título curto e o dado; ou lista que acumula no resumo |
-| marcação no chão (`marcar`) | cena | mostra para onde o personagem vai; some antes de sentar |
-| troca com item (`troca`) | cfg | só quando o assunto muda; item do próximo assunto |
+| cartão (`cartao`) | cfg | lugar único: título, destaque na palavra da fala e rodapé com o dado extra; modos `troca`, `lado` e `lista` |
+| close (`plano`) | cfg | rosto ou corpo, entre as ações; entra e sai em 0,45 s |
+| subida (`sobe`) | cfg | tomada de perto com cartão: o quadro sobe e o personagem fica inteiro |
+| ação (`acao`) | cena | golpe e sentar: sem close nem troca |
+| marcação no chão (`marcar`) | cena | mostra para onde o personagem vai |
+| troca com item (`troca`) | cfg | só quando o assunto muda |
 | segue o manual (`seguir`) | cfg | no convite falado |
 
-## Modal (Klistro, 29/12: "texto, posição, harmonia, tamanho" estavam ruins)
-- Com `EP.edicao`, o cfg não monta modal nem nota lateral do kit.
-- Caixa fixa (x 120–960, y 1330–1550); título 38 px, dado 74 px; entra já preenchida.
-- Só o que a voz diz, na palavra em que diz. Ícone certo do moodle. Nada de dado extra.
-- No mínimo 1,2 s na tela (o motor avisa sobreposição e cartão curto).
+## Modal (Klistro, 29/12)
+- Melhorar sem tirar conteúdo ("não é para remover tudo"): o que seria modal e nota lateral vai no mesmo cartão.
+- Um cartão por vez, mesma largura e base (90–990, base em y 1570); destaque 78 px, rodapé 30–34 px.
+- Entra junto com a fala, com o primeiro dado já escrito.
 
-## Câmera (Klistro, 29/12: transições davam tontura)
-- Um enquadramento parado por tomada: sem zoom, sem acompanhar, sem close intercalado, tremor ou borrão.
-- Poucas alturas (no EP73: três), para o personagem não mudar de tamanho a cada corte.
-- O trajeto inteiro cabe no quadro.
+## Câmera (Klistro, 29/12: transições davam tontura, mas quadro parado ficou pior)
+- Close até 1,55, com entrada e saída suaves e alvo fixo (seguir o osso treme).
+- Sem tremor, borrão de lado nem desfoque do entorno.
+- Alturas das tomadas numa faixa estreita, mantendo o acompanhamento suave.
 
 ## Movimento
-- Andar em passo natural, com trajeto longo o bastante; nunca esticar um passo curto.
-- Trecho parado ganha ação ligada à fala (recuar e respirar, beber sentado).
+- Andar em passo natural; trecho parado ganha ação ligada à fala.
 - Golpe com preparo (`s_idleaimbat`), contato no quadro e reação.
 - Sentar em cima do móvel: medir a altura do assento (nádega .36 no kit).
 

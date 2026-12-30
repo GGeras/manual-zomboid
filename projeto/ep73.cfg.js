@@ -42,27 +42,38 @@ window.EP = {
     { i: 10, a: "A REGRA", b: "DO GOLPE", col: "green", size: 104 },
     { i: 11, a: "QUAL ÍCONE", b: "ESTAVA ACESO?", col: "yellow", size: 88 },
   ],
-  // edição (canal/edicao-dinamica.md): um cartão por vez, texto da própria fala; a câmera é parada por tomada (ep73.js)
-  edicao({ T, cartao, troca, seguir }) {
+  // edição dinâmica (canal/edicao-dinamica.md). Golpe e sentar mandam na câmera (acao, na cena); aqui ficam os closes parados entre as ações
+  edicao({ T, plano, troca, seguir, cartao, sobe }) {
+    sobe(0, T(1), 180); sobe(T(11), this.END + 1, 180);
+    const P = (k, i, fim, alvo, z) => plano(T(k, i), fim, alvo, z);
+    // closes: poucos, moderados e com entrada e saída suaves (Klistro, 29/12: cortes secos e fortes davam tontura)
+    P(1, 7, T(2) - .1, 'rosto', 1.45);
+    troca(T(2), 'Item_CannedCorn');
+    P(3, 9, T(4) - .1, 'corpo', 1.45);
+    P(4, 8, T(5) - .1, 'corpo', 1.4);
+    troca(T(5), 'Mood_Sleepy');
+    seguir(T(7) + .5, T(8) - .25, { ic: 'Item_Bandage', texto: 'ARRANHÃO OU MORDIDA?' });
+    troca(T(8), 'Item_Pillow'); P(8, 3, T(8, 8), 'rosto', 1.4);
+    troca(T(10), 'Item_BaseballBat'); plano(T(10) + .4, T(11) - .2, 'corpo', 1.45);
+    P(11, 3, this.END + .1, 'rosto', 1.45);
+
     const FO = 'Status_DifficultyBreathing', SO = 'Mood_Sleepy', FM = 'Status_Hunger', SD = 'Status_Thirst', CG = 'Status_HeavyLoad';
-    const fim = k => (k < 11 ? T(k + 1) : this.END) - .25;
-    // [início, ícones, título, valor, cor] em sequência na tomada: cada um vai até o próximo
-    const seq = (k, l) => l.forEach(([w, ic, titulo, valor, cor], i) => cartao(T(k, w), l[i + 1] ? T(k, l[i + 1][0]) : fim(k), { ic, titulo, valor, cor }));
-    seq(1, [[3, [FO], 'SEM FÔLEGO', 'É UM MOODLE', 'a']]);
-    seq(2, [[1, [FM], 'FOME', 'VIRA ÍCONE', 'a'], [13, [FM], 'FOME', '4 NÍVEIS', 'a']]);
-    seq(3, [[0, [FM, SD], '1º NÍVEL', 'FOME E SEDE LEVE', 'v'], [11, [FM, SD], '1º NÍVEL', 'MESMO PESO', 'v'], [15, [FM, SD], '1º NÍVEL', 'COMA E BEBA', 'v']]);
-    seq(4, [[3, [CG], '2º NÍVEL', 'MENOS PESO', 'r']]);
-    seq(5, [[4, [FO, SO], 'JÁ NO 1º NÍVEL', 'GOLPE FRACO', 'r']]);
-    seq(6, [[4, [FO], 'CADA UM', 'METADE', 'a'], [12, [FO, SO], 'OS DOIS', '1/4 DO GOLPE', 'r']]);
-    seguir(T(7) + .5, T(8) - .3, { texto: 'A MORDIDA' });
-    seq(8, [[4, [SO], 'SONO', 'SÓ DORMINDO', 'v'], [9, [SO], 'CAMA CONFORTÁVEL', 'MELHOR SONO', 'v']]);
-    seq(9, [[2, [FO], 'FÔLEGO', 'PARE DE LUTAR', 'a'], [6, [FO], 'EM PÉ', 'VOLTA DEVAGAR', 'a'], [17, [FO], 'SENTADO', '5× MAIS RÁPIDO', 'v']]);
-    cartao(T(10, 1), fim(10), { cor: 'v', lista: [{ ic: FM, txt: 'COMA E BEBA', t: T(10, 1) }, { ic: FO, txt: 'SEM FÔLEGO: DESCANSE', t: T(10, 7) }, { ic: SO, txt: 'COM SONO: DURMA', t: T(10, 10) }] });
-    troca(T(2), 'Item_CannedCorn'); troca(T(5), 'Mood_Sleepy'); troca(T(8), 'Item_Pillow'); troca(T(10), 'Item_BaseballBat');
+    const fim = k => (k < 11 ? T(k + 1) : this.END) - .2;
+    const C = (k, w, o) => cartao(w == null ? T(k) + .15 : T(k, w), fim(k), o);
+    C(0, null, { ic: 'Item_BaseballBat', titulo: 'FORÇA DO GOLPE', cor: 'r', linhas: [{ t: 0, val: 'INTEIRA', cor: 'b' }, { t: T(0, 3), val: 'METADE' }], notas: [[FO, 'ACENDE COM FÔLEGO', '75% OU MENOS'], [FO, 'EXAUSTÃO EM', '10% OU MENOS']] });
+    C(1, 3, { ic: FO, titulo: 'SEM FÔLEGO', cor: 'a', linhas: [{ t: T(1, 3), val: 'É UM MOODLE' }, { t: T(1, 9), val: 'COMO VOCÊ ESTÁ' }], notas: [[FO, 'ESFORÇO INTENSO', 'GOLPE ×0,2'], [FO, 'EXAUSTÃO', 'GOLPE ×0,05']] });
+    C(2, 1, { ic: FM, titulo: 'FOME', cor: 'a', linhas: [{ t: T(2, 1), val: 'SEM COMER → ÍCONE' }, { t: T(2, 13), val: '4 NÍVEIS' }], notas: [[FM, 'DA FOME ZERO: FOME LEVE', '≈4,7 H'], [SD, 'SEDE LEVE', '≈4,2 H']] });
+    C(3, 0, { ic: FM, titulo: 'FOME E SEDE LEVE', cor: 'v', linhas: [{ t: T(3), val: '1º NÍVEL' }, { t: T(3, 11), val: 'MESMA CARGA' }, { t: T(3, 15), val: 'COMA E BEBA' }], notas: [[SD, 'ÁGUA LIMPA NO INVENTÁRIO', 'BEBE SOZINHO'], [FM, 'COM SACIADO', 'FOME NÃO SOBE']] });
+    C(4, 3, { ic: CG, titulo: 'SEGUNDO NÍVEL', cor: 'r', linhas: [{ t: T(4, 3), val: 'CARGA ↓' }], notas: [[CG, 'CAPACIDADE NO NÍVEL 2', '−1'], [CG, 'NO NÍVEL 3', '−2']] });
+    C(5, 4, { ic: 'Item_BaseballBat', titulo: 'GOLPE FRACO', cor: 'r', linhas: [{ t: T(5, 4), val: 'JÁ NO 1º NÍVEL' }, { t: T(5, 12), val: 'FÔLEGO E SONO' }], notas: [[SO, 'SONO E FÔLEGO', 'PIORAM O TIRO'], [SO, 'SENTADO, SONO SOBE', '÷1,5']] });
+    C(6, 11, { ic: 'Item_BaseballBat', titulo: 'GOLPE CORPO A CORPO', cor: 'r', modo: 'lado', linhas: [{ t: T(6, 11), lab: 'UM ÍCONE', val: 'METADE', cor: 'a' }, { t: T(6, 16), lab: 'OS DOIS', val: '1/4' }], notas: [[SO, 'NÍVEL 2 + NÍVEL 2', 'GOLPE ×0,04'], [FO, 'ESFORÇO EXCESSIVO', 'GOLPE ×0,1']] });
+    C(8, 4, { ic: SO, titulo: 'SONOLÊNCIA', cor: 'v', linhas: [{ t: T(8, 4), val: 'SÓ SAI DORMINDO' }, { t: T(8, 9), val: 'CAMA CONFORTÁVEL' }], notas: [[SO, 'ZUMBI PERTO', 'NÃO DEIXA DORMIR'], [SO, 'DORMINDO, JOGANDO SOZINHO', 'VIDA 10×']] });
+    C(9, 6, { ic: FO, titulo: 'FÔLEGO: PARE DE LUTAR', cor: 'v', modo: 'lado', linhas: [{ t: T(9, 6), lab: 'EM PÉ', val: 'DEVAGAR', cor: 'a' }, { t: T(9, 17), lab: 'SENTADO', val: '5×' }], notas: [[SO, 'COM SONO', 'FÔLEGO VOLTA MENOS'], [CG, 'SOBRECARGA ALTA', 'SENTAR PARA O DANO']] });
+    C(10, 1, { titulo: 'A REGRA', cor: 'v', modo: 'lista', linhas: [{ t: T(10, 1), ic: FM, val: 'COMA E BEBA' }, { t: T(10, 7), ic: FO, val: 'SEM FÔLEGO, DESCANSE' }, { t: T(10, 10), ic: SO, val: 'COM SONO, DURMA' }], notas: [[FO, 'CHANCE: SEM FÔLEGO', '−5'], [CG, 'CARGA PESADA', '−5']] });
+    cartao(T(11, 3), this.END - .5, { ic: 'Item_BaseballBat', titulo: 'TAMBÉM CORTA O GOLPE', cor: 'a', modo: 'lista', linhas: [{ t: T(11, 3), ic: 'Mood_Panicked', val: 'PÂNICO 2: −0,2' }, { t: T(11, 5), ic: 'Mood_Stressed', val: 'ESTRESSE 2: −0,2' }] });
   },
   extras(H) {
-    // sem modais nem notas laterais do kit: só o ícone do moodle no gancho e no fim
-    H.moodle(0, 'pz:Status_DifficultyBreathing', '', -40, false, null, 1330, 1);
+    H.moodle(0, 'pz:Status_DifficultyBreathing', '', -40, false, null, 620, 1);
     H.moodle(11, 'pz:Status_DifficultyBreathing', '', H.modal.fr(11, 0), false, null, 620, 1);
   },
 };

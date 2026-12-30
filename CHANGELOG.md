@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-30 · klistro (Claude) · EP73: volta a base da v2 (modais, notas, closes) com tudo num cartão só, closes suaves e movimento novo. Por quê: tirar tudo (entrada anterior) piorou o vídeo.
 - 2026-12-30 · klistro (Claude) · Edição dos Shorts: um cartão só (lugar e tamanho fixos), câmera parada por tomada, caminhadas em passo natural e bebida no banco (EP73); saem closes, etiquetas e notas laterais. Por quê: modais ruins e tontura na prévia v2.
 - 2026-12-29 · Edição dinâmica vira padrão (`canal/edicao-dinamica.md`, `projeto/edicao.js` por `EP.edicao`; saem as variantes `?edi=`). EP73: golpes com guarda armada e contato no quadro, sentar em cima da cama e do banco.
 - 2026-12-29 · klistro (Claude) · TESTE de edição dinâmica do Manual Minecraft no Zomboid (projeto/edicao.js, liga só com ?edi=abertura|cortes|guias|chicote|seguir, mais &canal para a identidade do canal; EP70 como base). Por quê: Klistro quer ver cada técnica antes de adotar. Variante `?edi=ep73&canal`: EP73 inteiro com os cinco itens (prévia de teste, fora do revisar.py).
