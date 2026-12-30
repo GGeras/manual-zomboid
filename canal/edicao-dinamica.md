@@ -42,6 +42,8 @@ Motor: `projeto/edicao.js` e `projeto/cartao.js`; modelo completo: `ep73.cfg.js`
 
 - Cor: vermelho é ruim, verde é o que fazer, amarelo é atenção.
 - Nada some antes do cartão: as linhas se somam. O rodapé "+" é o dado extra, em palavra comum ("DANO CAI A 20%", não "GOLPE ×0,2").
+- Ícone de item, profissão e traço grande e padrão (`cartao.js` `IC`); rodapé é uma frase só, na ordem de leitura (Klistro, 30/12; EP74).
+- No fecho, o cartão só mostra o que a voz diz: número solto ("SEM ARMA 11%") confunde com o que está na tela (EP74).
 - Barra sem número na tabela não mostra número.
 - Tempo: o 1º dado entra com o cartão, o último fica 1,8 s ou mais, cartão de 3 s ou mais; o motor ajusta e avisa. Rodapé um por vez, 2,4 s ou mais.
 - Dado dinâmico (Klistro, 30/12): o número conta de 0 até o valor em 0,6 s, com estalo na chegada (ordinal e fração não contam).

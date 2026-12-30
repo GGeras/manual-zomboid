@@ -4,6 +4,7 @@ Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima.
 
 - 30/12 · EP76: prévia rascunho após 2 revisões completas (reprovada em quadro, saltos, tela, cena e luz); menos véu de neve, lampiões/carro fora do caminho, zumbi do gancho vestido.
 - 29/12 · EP76: voz provisória nova (73,3 s), rotas das lutas e quedas ajustadas (rápido sem pisada em corpo), expressão da T3.
+- 2026-12-30 · klistro (Claude) · Motor: som no empurrão e na queda (`zumbiEm`), cartão com ícones grandes e rodapé em uma frase. Por quê: revisão do EP74 postado.
 - 2026-12-30 · klistro (Claude) · EP74: publicado. Por quê: Klistro postou o vídeo.
 - 2026-12-30 · klistro (Claude) · EP74: final 1080×1920 com voz real, portão APROVADA, capa v5, release em rascunho ep74-final; roteiro em `final`. Por quê: Klistro pediu o final para postar.
 - 2026-12-30 · klistro (Claude) · EP74: enquadramento da T9 como o aprovado e PISCA do banco aceito. Por quê: a queda adiantada mudou o ponto da câmera.
