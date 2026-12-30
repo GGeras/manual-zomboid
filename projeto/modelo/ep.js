@@ -5,6 +5,8 @@ import { camOn, sombras, umaLuz, cenarioBase, PISO } from './cenarios.js';
 import { cena } from './tiles.js';
 import { cabeca } from './firme.js';
 import { rodar, prepara, seq, hora, luz, cenario, sm, PLANO } from './tomada.js';
+// golpe e sentar: acao(lf, de, ate, { contatos: [q] }) na tomada (sem close nem troca ali); antes de andar até um lugar: marcar(lf, de, ate, destino)
+import { acao, marcar } from './edicao.js';
 const { lerp } = U;
 [...scene.children].forEach(c => { if (!c.isLight) c.visible = false; });
 prepara('s_idle', 's_walk', 's_lootmid', 's_thumbsup');

@@ -65,6 +65,11 @@ const FRIDGE = prop(new THREE.Group());
 const CAN = prop(PZ.itemModel('gascan')); scene.add(CAN);
 const CAPA43_RY = +(new URLSearchParams(location.search).get('ry') ?? 3.0);
 const SC = {
+  // 73 Dois ícones, um quarto do golpe (B42.22): roupa do vídeo, golpe de Taco de Beisebol do jogo no meio do arco
+  '73': async () => { const [x, z] = A(0, 0), cl = q.get('clip') || 's_attackbat'; await PZ.addClips(cl);
+    const bt = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_bat', 'baseballbat')); bt.visible = true;
+    pose(S, { x, z, ry: +(q.get('ry') ?? .5), clip: [cl, +(q.get('f') || 4), false] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0); PZ.sync(S);
+    fit([S], +(q.get('fill') ?? .82)); },
   // 70 Batata de julho (B42.22): roupa de horta do vídeo (capas/roupa70.js), mostrando o Pacote de Sementes de Batata do jogo
   '70': async () => { const [x, z] = A(0, 0), N = (k, v) => +(q.get(k) ?? v); await PZ.addClips('s_idleeating1hand'); window.__JOGO = true;
     await PZ.addModelos((await import('./assets/pz/itens/Gardening.js')).default); const { umaLuz, sombras } = await import('./cenarios.js');

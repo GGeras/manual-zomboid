@@ -2,7 +2,7 @@
 ep: 73
 tema: Moodles: o ícone que corta a força do golpe e quando cada um já está custando
 responsavel: bruno
-status: validado
+status: publicado
 nicho: Mata e sobrevivência
 build: B42.22
 fatos: [combate-cansaco-dano, moodle-folego-limiar, moodle-icone, moodle-fome-limiar, moodle-nivel1-gratis, carga-moodle, moodle-sono-limiar, sono-descanso, folego-sentado, fome-tempo-moodle, agua-tempo-moodle, peso-agua-auto, combate-tiro-moodles, sono-sobe-acordado, combate-empurrao-derrubar, combate-empurrao, sono-bloqueio, sono-cura, carga-dano, combate-critico-chance, combate-panico-dano]
@@ -181,7 +181,7 @@ Título do YouTube: `Esse ícone corta seu golpe no Project Zomboid (B42)`
 | câmera | médio, ele de frente, ícone ao lado do rosto | plano diferente do anterior |
 | transição | mistura: continua a ação | ação contínua |
 | duração | 6,0 s | estimada; a voz real manda |
-| som | `zombieimpact` empurrão no zumbi; `outofbreath` personagem puxa o ar; `campfire` fogueira acesa no quadro | som com causa na cena |
+| som | `zombieimpact` empurrão no zumbi; `male_outofbreath_01` personagem puxa o ar; `campfire` fogueira acesa no quadro | som com causa na cena |
 | modal | B · `Q.bloco` frase: SEM FÔLEGO em "Sem Fôlego" / MOODLE: COMO O PERSONAGEM ESTÁ | entra na palavra |
 | fato | moodle-folego-limiar | info-validada/ |
 
@@ -201,7 +201,7 @@ Título do YouTube: `Esse ícone corta seu golpe no Project Zomboid (B42)`
  "fontes": [{"id": "fogueira", "acesa": true}],
  "primeiro_plano": null,
  "passagem": null,
- "sons": [{"id": "zombieimpact", "causa": "empurrão no zumbi"}, {"id": "outofbreath", "causa": "personagem puxa o ar"}, {"id": "campfire", "causa": "fogueira acesa no quadro"}],
+ "sons": [{"id": "zombieimpact", "causa": "empurrão no zumbi"}, {"id": "male_outofbreath_01", "causa": "personagem puxa o ar"}, {"id": "campfire", "causa": "fogueira acesa no quadro"}],
  "derivados": [],
  "entra_de": "T0.fim",
  "transicao": {"tipo": "mistura", "motivo": "ação contínua"},
@@ -269,7 +269,7 @@ Título do YouTube: `Esse ícone corta seu golpe no Project Zomboid (B42)`
 | câmera | médio de lado, mesa e lampião inteiros | plano diferente do anterior |
 | transição | corte: chegou ao abrigo | chegou ao abrigo |
 | duração | 7,6 s | estimada; a voz real manda |
-| som | `eating` personagem come da lata; `drinking` personagem bebe da garrafa; `zombierand3` zumbi longe na mata | som com causa na cena |
+| som | `PZ_Eating` personagem come da lata; `PZ_Drinking` personagem bebe da garrafa; `zombierand3` zumbi longe na mata | som com causa na cena |
 | modal | B · `Q.bloco` cel: Fome Leve (`Status_Hunger`) + Sede Leve (`Status_Thirst`) → CARGA IGUAL em "mesmo peso" | entra na palavra |
 | fato | moodle-nivel1-gratis | info-validada/ |
 
@@ -289,7 +289,7 @@ Título do YouTube: `Esse ícone corta seu golpe no Project Zomboid (B42)`
  "fontes": [{"id": "lampiao", "acesa": true}],
  "primeiro_plano": null,
  "passagem": null,
- "sons": [{"id": "eating", "causa": "personagem come da lata"}, {"id": "drinking", "causa": "personagem bebe da garrafa"}, {"id": "zombierand3", "causa": "zumbi longe na mata"}],
+ "sons": [{"id": "PZ_Eating", "causa": "personagem come da lata"}, {"id": "PZ_Drinking", "causa": "personagem bebe da garrafa"}, {"id": "zombierand3", "causa": "zumbi longe na mata"}],
  "derivados": [],
  "entra_de": "corte, chega de outro ponto",
  "transicao": {"tipo": "corte", "motivo": "chegou ao abrigo (volta ao ponto, outro lugar)"},
@@ -357,7 +357,7 @@ Título do YouTube: `Esse ícone corta seu golpe no Project Zomboid (B42)`
 | câmera | médio de frente, rosto legível no bocejo | plano diferente do anterior |
 | transição | corte: os dois que vinham chegaram ao fogo | os dois que vinham chegaram ao fogo |
 | duração | 6,6 s | estimada; a voz real manda |
-| som | `outofbreath` personagem puxa o ar; `batSwing` taco na descida do golpe; `zombiehit2` taco acerta a andarilha, que fica de pé; `campfire` fogueira acesa no quadro | som com causa na cena |
+| som | `male_outofbreath_01` personagem puxa o ar; `batSwing` taco na descida do golpe; `zombiehit2` taco acerta a andarilha, que fica de pé; `campfire` fogueira acesa no quadro | som com causa na cena |
 | modal | B · `Q.bloco` cel: Sem Fôlego (`Status_DifficultyBreathing`) + Sonolência (`Mood_Sleepy`) em "Sonolência" | entra na palavra |
 | fato | combate-cansaco-dano, moodle-sono-limiar | info-validada/ |
 
@@ -377,7 +377,7 @@ Título do YouTube: `Esse ícone corta seu golpe no Project Zomboid (B42)`
  "fontes": [{"id": "fogueira", "acesa": true}],
  "primeiro_plano": null,
  "passagem": null,
- "sons": [{"id": "outofbreath", "causa": "personagem puxa o ar"}, {"id": "batSwing", "causa": "taco na descida do golpe"}, {"id": "zombiehit2", "causa": "taco acerta a andarilha, que fica de pé"}, {"id": "campfire", "causa": "fogueira acesa no quadro"}],
+ "sons": [{"id": "male_outofbreath_01", "causa": "personagem puxa o ar"}, {"id": "batSwing", "causa": "taco na descida do golpe"}, {"id": "zombiehit2", "causa": "taco acerta a andarilha, que fica de pé"}, {"id": "campfire", "causa": "fogueira acesa no quadro"}],
  "derivados": [],
  "entra_de": "corte, chega de outro ponto",
  "transicao": {"tipo": "corte", "motivo": "os dois que vinham chegaram ao fogo (volta ao ponto, outro lugar)"},
@@ -445,7 +445,7 @@ Título do YouTube: `Esse ícone corta seu golpe no Project Zomboid (B42)`
 | câmera | do alto, ele entre os corpos e o fogo | plano diferente do anterior |
 | transição | corte: a luta acabou e o taco ficou guardado | salto de tempo |
 | duração | 5,0 s | estimada; a voz real manda |
-| som | `outofbreath` personagem puxa o ar depois da luta; `campfire` fogueira acesa no quadro | som com causa na cena |
+| som | `male_outofbreath_01` personagem puxa o ar depois da luta; `campfire` fogueira acesa no quadro | som com causa na cena |
 | modal | B · `Q.bloco` frase em "próximo": ANTES QUE SEJA TARDE / ARRANHÃO OU MORDIDA? (até 3 s, sem botão de seguir) | entra na palavra |
 | fato | nenhum: sem dado novo | info-validada/ |
 
@@ -465,7 +465,7 @@ Título do YouTube: `Esse ícone corta seu golpe no Project Zomboid (B42)`
  "fontes": [{"id": "fogueira", "acesa": true}],
  "primeiro_plano": null,
  "passagem": null,
- "sons": [{"id": "outofbreath", "causa": "personagem puxa o ar depois da luta"}, {"id": "campfire", "causa": "fogueira acesa no quadro"}],
+ "sons": [{"id": "male_outofbreath_01", "causa": "personagem puxa o ar depois da luta"}, {"id": "campfire", "causa": "fogueira acesa no quadro"}],
  "derivados": [],
  "entra_de": "corte, depois de guardar o taco",
  "transicao": {"tipo": "corte", "motivo": "a luta acabou; guardou o taco"},
@@ -533,7 +533,7 @@ Título do YouTube: `Esse ícone corta seu golpe no Project Zomboid (B42)`
 | câmera | médio de lado, baixo, corpo inteiro sentando | plano diferente do anterior |
 | transição | corte: voltou do abrigo para o fogo | voltou do abrigo para o fogo |
 | duração | 8,8 s | estimada; a voz real manda |
-| som | `outofbreath` personagem em pé puxa o ar; `sigh` personagem senta e solta o ar; `campfire` fogueira acesa no quadro | som com causa na cena |
+| som | `male_outofbreath_01` personagem em pé puxa o ar; `BH_MalePlayer_SubtleReliefSigh_01` personagem senta e solta o ar; `campfire` fogueira acesa no quadro | som com causa na cena |
 | modal | B · `Q.bloco` muda: EM PÉ, DEVAGAR, em "pé" → SENTADO, 5×, em "cinco" | entra na palavra |
 | fato | folego-sentado | info-validada/ |
 
@@ -553,7 +553,7 @@ Título do YouTube: `Esse ícone corta seu golpe no Project Zomboid (B42)`
  "fontes": [{"id": "fogueira", "acesa": true}],
  "primeiro_plano": null,
  "passagem": null,
- "sons": [{"id": "outofbreath", "causa": "personagem em pé puxa o ar"}, {"id": "sigh", "causa": "personagem senta e solta o ar"}, {"id": "campfire", "causa": "fogueira acesa no quadro"}],
+ "sons": [{"id": "male_outofbreath_01", "causa": "personagem em pé puxa o ar"}, {"id": "BH_MalePlayer_SubtleReliefSigh_01", "causa": "personagem senta e solta o ar"}, {"id": "campfire", "causa": "fogueira acesa no quadro"}],
  "derivados": [],
  "entra_de": "corte, chega de outro ponto",
  "transicao": {"tipo": "corte", "motivo": "voltou do abrigo para o fogo"},

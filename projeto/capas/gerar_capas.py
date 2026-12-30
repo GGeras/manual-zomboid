@@ -362,6 +362,13 @@ GRUPOS.append(dict(nome="RENDE MAIS", cor="#F2A65A", fundo=("#130a03", "#3a2410"
          els=[("ic", "Item_Potato", 160, -8, "tl", None), ("ic", "Item_Radish", 160, 10, "tr", None),
               ("chip", "PLANTE RABANETE", 72, 6, "br", None)]),
 ]))
+# EP73–75: SEM FORÇA (proposta 30/12, aguarda ok). Motivo: o mesmo sulco em linha-base. EP73 direita (1º publicado)
+GRUPOS.append(dict(nome="SEM FORÇA", cor="#FF5C6C", fundo=("#14060a", "#3d0f18"), eps=[
+    # EP73 Moodles: gancho = a virada do vídeo (dois ícones, um quarto do golpe); chip do fato combate-cansaco-dano
+    dict(ep="73", l1="DOIS ÍCONES", l2="UM QUARTO DO GOLPE", slot=2, ordem=0, area=(30, 600, 1050, 1235), res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Status_DifficultyBreathing", 170, -8, "tl", None), ("ic", "Mood_Sleepy", 160, 10, "tr", None),
+              ("chip", "OS DOIS: 1/4", 72, 6, "br", None)]),
+]))
 GRUPOS.append(dict(nome="TEASER", cor="#FF8A2A", fundo=("#0d0603", "#2e1407"), marca="DIÁRIO", eps=[
     # Teaser "Diário de sobrevivente" (10/12): capa avulsa, fora dos grupos de 3; no lugar do EP vai NOVO / 3D (anuncia os vídeos em 3D)
     dict(ep="diario", num="3D", rotulo="NOVO", l1="DIA 34", l2="AINDA ESCREVO", slot=0, ordem=0, res=[(30, 1370, 1050, 1530)],
