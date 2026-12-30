@@ -267,7 +267,7 @@ export async function video(R) {
       const dito = quandoDito(fala, [v, r], antes + .4);
       let em = dito != null ? Math.max(T[k] + .12, dito - .18) : T[k] + m * Math.max(1, dur - .6);
       em = Math.min(Math.max(em, antes + .5), T[k] + Math.max(.2, dur - Math.min(.9, dur * .4))); antes = em;
-      notas.push({ cap: CAPS[k], em, fim: fimDe(k), some: T[TOM.findIndex((x, i) => i > k && x.g && !x.n?.length)] ?? Infinity, ic: icone(ic), r, v, cor, barra, fala });   // some: o próximo número grande toma o lugar do letreiro
+      notas.push({ cap: CAPS[k], em, fim: fimDe(k), some: Math.min(T[TOM.findIndex((x, i) => i > k && x.g && !x.n?.length)] ?? Infinity, R.estilo === 'texto' ? T[TOM.findIndex((x, i) => i > k && x.l !== t.l)] ?? Infinity : Infinity), ic: icone(ic), r, v, cor, barra, fala });   // some: o próximo número grande toma o lugar do letreiro, e mudar de lugar apaga o texto do lugar anterior
       return em - T[k];
     });
     if (t.g) { const dito = t.g[3] < .05 ? null : quandoDito(fala, [t.g[0], t.g[1]]); QUANDO_G[k] = dito != null && dito - T[k] < dur - 1.2 ? Math.max(.1, dito - T[k] - .2) : t.g[3] * dur;
@@ -478,8 +478,8 @@ export async function video(R) {
   const medir = medidor(THREE);
   window.__colide = t => { window.__SEMDESENHO = true; quadro(t); window.__SEMDESENHO = false; scene.updateMatrixWorld(true); const k = tomadaEm(t), tm = TOM[k];
     if (tm.folha || $('folha').style.opacity > .9) return { k, corpo: {}, camera: [] };
-    const alvo = tm.a?.pega && PROPS[tm.a.pega];   // o objeto que ele pega encosta nele de propósito: não é atravessar
-    return { k, ...medir({ h: tm.a ? HOMEM : null, raizes: [L[tm.l].solidos, ...Object.values(PROPS).filter(o => o !== alvo), ...AVULSOS.map(a => a[0])], camera: camP }) }; };
+    const alvos = [tm.a?.pega, ...(tm.toca || [])].map(c => c && PROPS[c]).filter(Boolean);   // o que ele pega, empurra ou acerta (tm.toca) encosta de propósito: não é atravessar
+    return { k, ...medir({ h: tm.a ? HOMEM : null, raizes: [L[tm.l].solidos, ...Object.values(PROPS).filter(o => !alvos.includes(o)), ...AVULSOS.map(a => a[0])], camera: camP }) }; };
   // portão do apoio (longo/conferir.mjs): objeto em cena tem de encostar no que está embaixo dele (chão, mesa, móvel)
   const RA = new THREE.Raycaster(), CA = new THREE.Box3(), BAIXO = V(0, -1, 0);
   // pés do personagem no instante t (portão do andar no conferir.mjs: pé que desliza e andar sem sair do lugar)

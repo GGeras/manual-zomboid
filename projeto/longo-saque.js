@@ -154,10 +154,10 @@ const TOM = [
   RU({ a: fica([12.2, 22.6], .4, 's_emotewipebrow'), c: [[-20, 20, 4], [8, 18, 3.0]], al: ['a', .95], n: [k('Item_Bandage', 'SOBRECARGA ALTA', 'Perde vida e cansa mais', R, .3)] }),
   RU({ h: 16.5, a: fica([12.2, 22.8], .6, 's_sitground'), c: [[40, 28, 4], [66, 24, 3.0]], al: ['a', .45], n: [k('Item_Backpack', 'LONGE DE CASA', 'Sente no chão: o dano para', Vd, .4)] }),
   D({ l: 'mercado', a: saque([7, 13], [8, 11.3], 's_takerack', 's_loothigh'), c: [[56, 22, 6.8], [34, 18, 5.8]], al: [[8.4, .95, 11.6]], n: [k('Item_Backpack', 'O SEU LIMITE', 'Força e o estado do corpo', B, .4)] }),
-  D({ a: fica([9.2, 15.6], .5, 's_lootlow'), c: [[34, 26, 4.2], [12, 22, 3.2]], al: ['a', .5], p: ['bViagem', 'bTrilha'], n: [k('Item_Backpack', 'TRAÇO FORTE', 'Capacidade × 1,25', Vd, .2), k('Item_Backpack', 'MUSCULOSO', 'Capacidade × 1,5', Vd, .75)] }),
+  D({ a: fica([9.2, 15.6], .5, 's_lootlow'), c: [[34, 26, 4.2], [12, 22, 3.2]], al: ['a', .5], p: [], n: [k('Item_Backpack', 'TRAÇO FORTE', 'Capacidade × 1,25', Vd, .2), k('Item_Backpack', 'MUSCULOSO', 'Capacidade × 1,5', Vd, .75)] }),
   D({ a: fica([10.5, 13.6], -.4, 's_emoteshrug'), c: [[-30, 16, 3.6], [-52, 14, 2.8]], al: ['a', 1.0], n: [k('Item_Backpack', 'FRACO E FRANZINO', 'Fazem o contrário', R, .35)] }),
   D({ c: [[10, 44, 3.6], [34, 36, 2.8]], al: [[11.6, .2, 14.2]], p: ['bMilitar', 'bArmacao', 'saco', 'sacola'], g: ['20 → 3,6', 'O MESMO SAQUE NA MILITAR VESTIDA', Vd, .45, 'Item_AliceBag'] }),
-  D({ a: fica([10.5, 11.7], 0, 's_eat1hand', { mao: 'agua' }), r: 'saqueCasa', c: [[30, 18, 3.4], [6, 16, 2.6]], al: ['a', 1.1], p: ['agua', 'pao'], n: [k('Item_Bread', 'FOME E SEDE FORTES', 'Tiram capacidade', R, .25), k('Item_Bread', 'ANTES DE SAIR', 'Coma e beba', Vd, .75)] }),
+  D({ a: fica([10.5, 11.7], 0, 's_eat1hand', { mao: 'agua' }), r: 'saqueCasa', c: [[30, 18, 3.4], [6, 16, 2.6]], al: ['a', 1.1], p: ['agua', 'pao'], toca: ['agua'], n: [k('Item_Bread', 'FOME E SEDE FORTES', 'Tiram capacidade', R, .25), k('Item_Bread', 'ANTES DE SAIR', 'Coma e beba', Vd, .75)] }),
   D({ a: fica([10.5, 13.6], .5, 's_emotewipebrow'), c: [[46, 14, 3.4], [22, 12, 2.6]], al: ['a', 1.1], n: [k('Item_Bandage', 'FERIMENTO', 'Tira até 3 de capacidade', R, .4)] }),
   D({ a: fica([10.5, 13.6], 0, 's_idle'), r: 'saque', c: [[150, 20, 4], [205, 16, 3.0]], al: ['a', 1.0], p: ['transversal', 'colete', 'sacola'], n: [k('Item_AliceBag', 'DÁ PARA SOMAR', 'Costas, transversal, peito e mãos', B, .3)] }),
   D({ c: [[20, 38, 2.0], [-10, 32, 1.6]], al: [[10.2, .15, 14.7], [11.1, .15, 14.7]], p: ['colete', 'transversal'], n: [k('Item_Backpack', 'COLETE DE CARGA', 'Cabe pouco · alivia 85%', Vd, .3)] }),
@@ -382,7 +382,7 @@ const HEROI = [10.5, 13.0], monte = MONTE.map(m => 'm_' + m[0]);
 const montaAntes = monta;
 const montaPiloto = async () => { const r = await montaAntes();
   for (const [k, n, dx, dz, ry] of MONTE) poe('m_' + k, n, 'loja', HEROI[0] + dx, HEROI[1] + dz, { ry, lado: n === 'producebox_large' ? .6 : undefined });
-  poe('mochP', 'alice_pack_ground', 'loja', HEROI[0] + .75, HEROI[1] + .15, { ry: -.5 });
+  poe('mochP', 'alice_pack_ground', 'loja', HEROI[0] + .75, HEROI[1] + .15, { ry: -.5, y: -.16 });
   montaCenas();
   return r; };
 const LJ = o => ({ l: 'loja', h: 10, entra: false, tremor: 2.2, ...o }), aqui = (clip, o) => fica(HEROI, 0, clip, o);
@@ -425,7 +425,7 @@ const ABERTURA = [
   LJ({ parte: 'arrumar', r: 'saqueCasa', umPlano: true, a: aqui('s_lootlow'), p: ['mochP', ...monte], vivo: guarda(.3, .2), c: [[58, 20, 2.4], [34, 16, 1.7]], al: [[11.0, .3, 13.4]] }),
   // fala 3: um plano por capítulo, na palavra em que ele é dito
   LJ({ r: 'saqueCasa', umPlano: true, g: ['A SAÍDA PARA SAQUEAR', 'VAMOS REFAZER A SAÍDA INTEIRA', B, 0, 'Item_Backpack'], a: aqui('s_emotewipebrow'), p: ['mochP', ...monte], c: [[-40, 30, 4.4], [-28, 26, 3.6]], al: ['a', .6] }),
-  LJ({ parte: 'Mochila', n: [k('Item_Backpack', 'PASSO 1', 'Mochila', Az, 0), k('Item_Duffelbag', 'PASSO 2', 'Peso', Az, .5)], r: 'saqueCasa', umPlano: true, a: aqui('s_lootmid'), p: ['mochP', ...monte], vivo: guarda(.05, .09), c: [[52, 18, 3.6], [44, 16, 3.1]], al: [[11.0, .3, 13.4]] }),
+  LJ({ parte: 'Mochila', n: [k('Item_Backpack', 'PASSO 1', 'Mochila', Az, 0), k('Item_Duffelbag', 'PASSO 2', 'Peso', Az, .5)], r: 'saqueCasa', umPlano: true, a: aqui('s_lootmid'), p: ['mochP', ...monte], toca: monte, vivo: guarda(.05, .09), c: [[52, 18, 3.6], [44, 16, 3.1]], al: [[11.0, .3, 13.4]] }),
   { ...PREVIA.arma(), parte: 'arma', umPlano: true, n: [k('Item_Crowbar', 'PASSO 3', 'Arma', Az, 0)] },
   RU({ h: 16.5, parte: 'caminho', n: [k('Item_BootsARmy', 'PASSO 4', 'Caminho', Az, 0)], r: 'saque', umPlano: true, a: vai([9, 22.6], [13, 22.6], {}, { mao: 'peca' }), c: [[24, 6, 6.5], [32, 6, 6]], al: ['a', .9] }),
   CA({ parte: 'carro', n: [k('Item_CarKey', 'PASSO 5', 'Carro', Az, 0)], umPlano: true, tremor: 1, vivo: sai, a: coreo([{ em: 0, clip: 's_run', loop: 1, de: [9.6, 12.8], para: [7.6, 10.6], anda: 2.6 }]), c: [[40, 14, 9], [32, 12, 8]], al: [[6, .8, 9.8]] }),

@@ -30,25 +30,34 @@ export function linha(segs, o = {}) {
       if (g.de) { const a = P(l, g.de[0], g.de[1]); x = a.x; z = a.z; }
       let px = x, pz = z, mira = g.ry, anda = null;
       if (g.olha) { const o = P(l, g.olha[0], g.olha[1]); mira = Math.atan2(o.x - x, o.z - z); }
+      // agachado ou curvado, primeiro se ergue e só depois anda: erguer andando fazia o pé deslizar (30/12)
+      const ergue = ant && g.para && andante(g.clip) && /loot|sit|bent|craft|write|chop|heavy|spooked|aimbat/.test(ant.clip) ? .32 : 0;
       if (g.para) {
-        const b = P(l, g.para[0], g.para[1]), dist = Math.hypot(b.x - x, b.z - z), dur = g.dur || dist / (g.anda || 1), q = andante(g.clip) ? perfil(t, dur) : clamp(t / dur);
+        const b = P(l, g.para[0], g.para[1]), dist = Math.hypot(b.x - x, b.z - z), dur = g.dur || dist / (g.anda || 1), q = andante(g.clip) ? perfil(t - ergue, dur) : clamp(t / dur);
         px = x + (b.x - x) * q; pz = z + (b.z - z) * q; anda = andante(g.clip) && { dist, dur, q };
         if (mira === undefined && dist > .05) mira = Math.atan2(b.x - x, b.z - z);
       }
       if (mira === undefined) mira = ry;
-      const f = anda ? ((g.quadro || 0) + quadroDe(g.clip, anda.dist * anda.q)) % (n(g.clip) - 1) : quadro(g, t);   // andando: o quadro segue a distância
+      // andando: o quadro segue a distância, e começa com os pés juntos (no quadro 0 o passo está aberto e a entrada arrastava o pé)
+      const f = anda ? ((g.quadro ?? (/^s_walk(sneak)?$/.test(g.clip) ? 5 : 0)) + quadroDe(g.clip, anda.dist * anda.q)) % (n(g.clip) - 1) : quadro(g, t);
       if (g.raiz) { const d = raiz(g.clip, f, escala); px += Math.sin(mira) * d; pz += Math.cos(mira) * d; }
-      const dur = g.mistura ?? .22, q = i ? sm(t / dur) : 1;
+      const dur = g.mistura ?? .22, q = i ? sm((t - ergue) / dur) : 1;
       if (atual) {
+        const parado = (o.guarda && !g.clip.startsWith('z_')) ? o.guarda : g.clip.startsWith('z_') ? 'z_idle' : 's_idle';
+        // antes da hora de sair ele espera de pé (e não em pose de andar, "andando no lugar")
+        if (i === 0 && t < 0 && g.para && andante(g.clip)) return { x, z, ry: mira, spec: [parado, (s * FPS) % (n(parado) - 1), true], clip: parado };
+        if (ergue && t < ergue) { const w = sm(t / ergue);
+          return { x, z, ry: giro(ry, mira, w), spec: [parado, (t * FPS) % (n(parado) - 1), true, null, [ant.clip, ant.fr !== undefined ? ant.fr : quadro(ant, ant.ate), !!ant.loop || ant.fr !== undefined, 1 - w]], clip: parado }; }
         // chegou: assenta na guarda (nada de continuar andando parado)
-        if (anda && t >= anda.dur) { const base = g.clip.startsWith('z_') ? 'z_idle' : o.guarda || 's_idle', w = sm((t - anda.dur) / .3);
-          return { x: px, z: pz, ry: i ? giro(ry, mira, q) : mira, spec: [base, ((t - anda.dur) * FPS + i * 17) % (n(base) - 1), true, null, w < 1 ? [g.clip, f, true, 1 - w] : null].slice(0, w < 1 ? 5 : 3), clip: base }; }
+        if (anda && t - ergue >= anda.dur) { const base = g.clip.startsWith('z_') ? 'z_idle' : o.guarda || 's_idle', w = sm((t - ergue - anda.dur) / .3);
+          return { x: px, z: pz, ry: i ? giro(ry, mira, q) : mira, spec: [base, ((t - ergue - anda.dur) * FPS + i * 17) % (n(base) - 1), true, null, w < 1 ? [g.clip, f, true, 1 - w] : null].slice(0, w < 1 ? 5 : 3), clip: base }; }
         const spec = [g.clip, f, anda ? true : !!g.loop];
         // ninguém congela no último quadro (bote curvado, golpe parado): acabou o clipe, volta à guarda respirando; queda e morte ficam
         const fim = !g.loop && !FICA.test(g.clip) && (t * FPS * (g.vel || 1) + (g.quadro || 0)) - (n(g.clip) - 1);
         if (fim > 0) { const base = g.clip.startsWith('z_') ? 'z_idle' : o.guarda || 's_idle', w = sm(fim / FPS / .35);
           return { x: px, z: pz, ry: i ? giro(ry, mira, q) : mira, spec: [base, (fim + i * 17) % (n(base) - 1), true, null, [g.clip, n(g.clip) - 1, false, 1 - w]], clip: base }; }
-        if (ant && q < 1) spec.push(null, [ant.clip, ant.fr !== undefined ? ant.fr : quadro(ant, ant.ate + Math.max(0, t)), !!ant.loop || ant.fr !== undefined, 1 - q]);
+        if (ergue && q < 1) spec.push(null, [parado, (t * FPS) % (n(parado) - 1), true, 1 - q]);
+        else if (ant && q < 1) spec.push(null, [ant.clip, ant.fr !== undefined ? ant.fr : quadro(ant, ant.ate + Math.max(0, t)), !!ant.loop || ant.fr !== undefined, 1 - q]);
         return { x: px, z: pz, ry: i ? giro(ry, mira, q) : mira, spec, clip: g.clip };
       }
       x = px; z = pz; ry = mira; ant = { ...g, ate: t, fr: anda ? f : undefined };
