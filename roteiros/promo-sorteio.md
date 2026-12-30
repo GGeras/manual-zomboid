@@ -11,7 +11,7 @@ fatos: []
 
 **Gancho:** "Um Zomboid pra você, outro pro amigo."
 **Duração:** 58 palavras, 23 a 26 s. Sem abertura, loop no fim.
-**Falta:** ok do Klistro (rede e data). Sem render e sem voz por enquanto.
+**Aprovado pelo Klistro (30/12):** só no Instagram, sorteio em 20/01. Sem render e sem voz por enquanto.
 
 ## Falas e cenas
 
@@ -30,7 +30,7 @@ fatos: []
 - Sobrevivente do canal + um amigo com roupa diferente, sem mochila.
 - Zumbis, armas, latas e sons do jogo; um cartão por vez (`canal/edicao-dinamica.md`).
 
-## Legenda (todas as redes)
+## Legenda (Instagram)
 ```
 🎁 SORTEIO: 2 Project Zomboid na Steam (1 pra você, 1 pro seu amigo)
 
