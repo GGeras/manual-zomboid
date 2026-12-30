@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-30 · klistro (Claude) · EP74: `n74.tempos.txt` com a pausa da T3. Por quê: o previa.bat e o final.bat reaplicavam os tempos antigos sobre o cfg.
 - 2026-12-30 · klistro (Claude) · EP74: 0,6 s de pausa no áudio em 23,1 s (fim da T3). Por quê: T3 estava rápida demais (3,6 palavras/s); sem gerar voz nova.
 - 2026-12-30 · klistro (Claude) · EP74: correção dos portões (pausa maior na T3, 2º zumbi mais cedo, luz e moita, ids do cartão no portão de ritmo). Por quê: a prévia do PC veio com 28 erros.
 - 2026-12-30 · klistro (Claude) · EP74: tempos das palavras (`PAL`) medidos pela voz real (Whisper). Por quê: legenda e cartões no tempo da fala.
