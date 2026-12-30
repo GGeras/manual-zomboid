@@ -136,10 +136,15 @@ function doBloco(h, linhas) {
 }
 export function doKit(regs, T, END, NF) {
   for (let k = 1; k < NF; k++) {   // T0 é o gancho: sem modal (T25/T26)
-    const bl = regs.find(r => r.k === k && r.h), nt = regs.find(r => r.k === k && r.nota);
-    if (!bl) continue;
-    const n = nt?.nota, it = n?.itens?.[0];
-    cartao(T(k) + .2, (k + 1 < NF ? T(k + 1) : END) - .2, { ic: bl.h.n, titulo: bl.h.titulo, cor: bl.h.cor, linhas: doBloco(bl.h, bl.linhas),
-      notas: it ? [{ ic: it[0], titulo: n.titulo, lab: it[1], val: it[2] }] : [] });
+    // TODO o conteúdo da tomada vai no cartão (Klistro, 29/12: melhorar sem tirar): todos os blocos e todas as linhas das notas
+    const bls = regs.filter(r => r.k === k && r.h), nts = regs.filter(r => r.k === k && r.nota);
+    if (!bls.length && !nts.length) continue;
+    if (/^Segue o Manual/i.test(window.TXT?.[k] || '')) continue;   // no convite entra o quadro "segue o manual" (edicao.js)
+    const notas = nts.flatMap(({ nota: n }) => (n.itens || []).map((it, i) => ({ ic: it[0], titulo: i ? '' : n.titulo, lab: it[1], val: it[2] })));
+    const a = T(k) + .2, h = bls[0]?.h;
+    const linhas = h ? bls.flatMap((bl, i) => [...(i ? [{ t: (bl.h.at ?? 0) / 30, val: bl.h.titulo, cor: bl.h.cor }] : []), ...doBloco(bl.h, bl.linhas)])
+      : notas.splice(0).map(n => ({ t: a, ic: n.ic, val: `${n.lab} ${n.val}` }));   // tomada só com nota: as linhas dela são o cartão
+    const n0 = nts[0]?.nota;
+    cartao(a, (k + 1 < NF ? T(k + 1) : END) - .2, { ic: h?.n || n0?.itens?.[0]?.[0] || 'Item_Book', titulo: h?.titulo || n0?.titulo, cor: h?.cor || n0?.cor, linhas, notas });
   }
 }

@@ -1,6 +1,20 @@
 # Edição dinâmica — padrão dos Shorts (Klistro, 29/12; referência: EP73)
 
-Cartão: liga sozinho do EP74 em diante (`projeto/cartao.js`). Closes, trocas e "segue o manual": só com `EP.edicao` no `epNN.cfg.js` (modelo: `ep73.cfg.js`; motor: `projeto/edicao.js`).
+## O que um episódio novo já traz (30/12)
+| item | como liga |
+|---|---|
+| cartão | sozinho (EP74 em diante), das modais e notas do kit: todos os blocos da tomada |
+| "segue o manual" | sozinho na fala que começa com "Segue o Manual" (essa tomada fica sem cartão) |
+| closes, troca com item | escrever em `EP.edicao` do cfg (o `novo_ep.py` já deixa o bloco pronto) |
+| golpe, sentar, andar | `acao()` / `marcar()` na cena (o `novo_ep.py` já importa) |
+
+Motor: `projeto/edicao.js` e `projeto/cartao.js`; modelo completo: `ep73.cfg.js`.
+
+## Fechar um episódio
+- Depois da voz: closes e trocas nas palavras certas (`T(k, i)`), `python ferramentas/rapido.py NN`.
+- Cena aprovada não muda de pose nem de câmera para pôr efeito: só `acao`/`marcar` e cfg (EP73: mexer reprovou ~60 portões).
+- Voz trocada: `build.py NN post` de novo, senão `legendas.srt` fica com os tempos antigos.
+- Render final no PC do Bruno, com GPU (Klistro, 30/12); nuvem só de reserva.
 
 ## Peças
 | peça | onde | uso |
@@ -33,7 +47,7 @@ Cartão: liga sozinho do EP74 em diante (`projeto/cartao.js`). Closes, trocas e 
 - Dado dinâmico (Klistro, 30/12): o número conta de 0 até o valor em 0,6 s, com estalo na chegada (ordinal e fração não contam).
 - Sem buraco: linha de texto, colunas e rodapé abrem na hora do dado e o cartão cresce junto.
 - Close pequeno em tomada de chão perto (até 1,08): mais que isso reprova SPRITE PIXELADO.
-- Do EP74 em diante o roteiro segue igual (`Q.bloco`, `Q.notas`): o motor converte. T0 sem cartão.
+- Do EP74 em diante o roteiro segue igual (`Q.bloco`, `Q.notas`): o motor converte. T0 sem cartão. Nota: 1 dado (T25).
 - Limite: o `tela.mjs` mede as modais do kit, não o cartão; conferir o cartão em quadros.
 
 ## Câmera (Klistro, 29/12: transições davam tontura, mas quadro parado ficou pior)

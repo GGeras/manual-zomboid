@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-30 · klistro (Claude) · Padrão de edição do EP73 para os próximos: "segue o manual" sozinho no convite, cartão com todo o conteúdo da tomada, modelo do `novo_ep.py` com `EP.edicao`/`acao`/`marcar`, `canal/edicao-dinamica.md` e `CLAUDE.md`. Por quê: pedido de salvar a lógica do vídeo postado.
 - 2026-12-30 · klistro (Claude) · EP73 publicado (roteiro marcado `publicado`). Por quê: Klistro postou o final dublado.
 - 2026-12-30 · klistro (Claude) · EP73 com a voz do ElevenLabs (Tygas): tempos, pausas e a bebida da T3 ajustados à voz nova. Por quê: pedido do final com a dublagem final. Áudio não vai no git (LFS bloqueado na nuvem): fica em project-files/ep73.
 - 2026-12-30 · klistro (Claude) · EP73 final: coreografia volta à aprovada (portões de movimento e cena zerados), cartão cresce com o dado e números contam (`projeto/cartao.js`), sons que faltavam trocados pelos do jogo; final em 1080x1920 com voz provisória, revisar.py ainda com apontamentos. Por quê: pedido de revisar animação e modais e fechar o final.
