@@ -237,7 +237,7 @@
      "causa": "empurrão no zumbi"
     },
     {
-     "id": "outofbreath",
+     "id": "male_outofbreath_01",
      "causa": "personagem puxa o ar"
     },
     {
@@ -574,11 +574,11 @@
    "sem_modal": "",
    "sons": [
     {
-     "id": "eating",
+     "id": "PZ_Eating",
      "causa": "personagem come da lata"
     },
     {
-     "id": "drinking",
+     "id": "PZ_Drinking",
      "causa": "personagem bebe da garrafa"
     },
     {
@@ -915,7 +915,7 @@
    "sem_modal": "",
    "sons": [
     {
-     "id": "outofbreath",
+     "id": "male_outofbreath_01",
      "causa": "personagem puxa o ar"
     },
     {
@@ -1267,7 +1267,7 @@
    "sem_modal": "",
    "sons": [
     {
-     "id": "outofbreath",
+     "id": "male_outofbreath_01",
      "causa": "personagem puxa o ar depois da luta"
     },
     {
@@ -1570,11 +1570,11 @@
    "sem_modal": "",
    "sons": [
     {
-     "id": "outofbreath",
+     "id": "male_outofbreath_01",
      "causa": "personagem em pé puxa o ar"
     },
     {
-     "id": "sigh",
+     "id": "BH_MalePlayer_SubtleReliefSigh_01",
      "causa": "personagem senta e solta o ar"
     },
     {

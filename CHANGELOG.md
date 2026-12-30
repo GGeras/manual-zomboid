@@ -2,6 +2,17 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-30 · klistro (Claude) · Padrão de edição do EP73 para os próximos: "segue o manual" sozinho no convite, cartão com todo o conteúdo da tomada, modelo do `novo_ep.py` com `EP.edicao`/`acao`/`marcar`, `canal/edicao-dinamica.md` e `CLAUDE.md`. Por quê: pedido de salvar a lógica do vídeo postado.
+- 2026-12-30 · klistro (Claude) · EP73 publicado (roteiro marcado `publicado`). Por quê: Klistro postou o final dublado.
+- 2026-12-30 · klistro (Claude) · EP73 com a voz do ElevenLabs (Tygas): tempos, pausas e a bebida da T3 ajustados à voz nova. Por quê: pedido do final com a dublagem final. Áudio não vai no git (LFS bloqueado na nuvem): fica em project-files/ep73.
+- 2026-12-30 · klistro (Claude) · EP73 final: coreografia volta à aprovada (portões de movimento e cena zerados), cartão cresce com o dado e números contam (`projeto/cartao.js`), sons que faltavam trocados pelos do jogo; final em 1080x1920 com voz provisória, revisar.py ainda com apontamentos. Por quê: pedido de revisar animação e modais e fechar o final.
+- 2026-12-30 · klistro (Claude) · EP73: modais e notas do kit voltam ao cfg (o portão do roteiro lê delas) e ficam escondidas atrás do cartão. Por quê: com elas fora, o portão reprovava o roteiro.
+- 2026-12-30 · klistro (Claude) · Cartão novo, que se entende de relance (barras, quadradinhos, colunas, ✓/✕ e rodapé "+"), em `projeto/cartao.js`; EP73 reescrito nele e, do EP74 em diante, as modais e notas do kit viram o cartão sozinhas. Por quê: modais pouco intuitivas.
+- 2026-12-30 · klistro (Claude) · Cartão da edição com tempo de leitura (destaque 1,8 s, rodapé um a um) e tempos do EP73 revistos. Por quê: modais lentas umas, rápidas outras.
+- 2026-12-30 · klistro (Claude) · EP73: volta a base da v2 (modais, notas, closes) com tudo num cartão só, closes suaves e movimento novo. Por quê: tirar tudo (entrada anterior) piorou o vídeo.
+- 2026-12-30 · klistro (Claude) · Edição dos Shorts: um cartão só (lugar e tamanho fixos), câmera parada por tomada, caminhadas em passo natural e bebida no banco (EP73); saem closes, etiquetas e notas laterais. Por quê: modais ruins e tontura na prévia v2.
+- 2026-12-29 · Edição dinâmica vira padrão (`canal/edicao-dinamica.md`, `projeto/edicao.js` por `EP.edicao`; saem as variantes `?edi=`). EP73: golpes com guarda armada e contato no quadro, sentar em cima da cama e do banco.
+- 2026-12-29 · klistro (Claude) · TESTE de edição dinâmica do Manual Minecraft no Zomboid (projeto/edicao.js, liga só com ?edi=abertura|cortes|guias|chicote|seguir, mais &canal para a identidade do canal; EP70 como base). Por quê: Klistro quer ver cada técnica antes de adotar. Variante `?edi=ep73&canal`: EP73 inteiro com os cinco itens (prévia de teste, fora do revisar.py).
 - 2026-12-29 · klistro (Claude) · EP73: coreografia refeita (lutas, sentar no banco, loop); portões de movimento de 106 erros para 0. Por quê: taco no rosto e trancos.
 - 2026-12-29 · klistro (Claude) · EP73 a EP76: plano de animação por tomada em cada roteiro (o que acontece e o que não pode); EP74 sem o clipe que distorcia (T0, T5, T12) e loop refeito; armadilha `bote-dobra-pernas`. Por quê: Klistro vai testar cada um no render.
 - 2026-12-29 · klistro (Claude) · EP73 a EP76: acabamento de realismo (luz, sombra nítida e de contato, cintura da roupa sem aro oco); regra T27. Por quê: Klistro viu textura bugada no EP75 e pediu mais realismo.
