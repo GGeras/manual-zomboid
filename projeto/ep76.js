@@ -19,13 +19,13 @@ const CENA = await ler('./assets/sandbox/rua.cena.json');
 delete CENA.clima; delete CENA.camera; CENA.encaixe = true;
 CENA.objetos = CENA.objetos.filter(o => !/^(animal|personagem|zumbi)\./.test(o.item) && !['l158', 'l263', 'l212', 'l203', 'l204', 'l149', 'l147', 'l311', 'l148', 'l93', 'l94', 'l97', 'l125', 'l126', 'l129', 'l157', 'l161'].includes(o.uid));
 // os carros queimados saem do primeiro plano e de cima do ponto da luta: viram fundo
-CENA.objetos.forEach(o => { if (o.uid === 'l185') Object.assign(o, { x: 36.5, z: 19.5 }); if (o.uid === 'l186') Object.assign(o, { x: 52, z: 19 }); });
+CENA.objetos.forEach(o => { if (o.uid === 'l185') Object.assign(o, { x: 34.8, z: 19.3 }); if (o.uid === 'l186') Object.assign(o, { x: 52, z: 19 }); });
 // parede da frente da casa leste cortada (o jogo corta a parede quando se está dentro)
 CENA.paredes.forEach(p => { if (p.z === 14 && p.lado === 'n' && p.x >= 38 && p.x <= 48) p.corte = true; });
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 }), C = MAPA.C;
 const P = (x, z, y = 0) => new THREE.Vector3(X0 + x, y, Z0 + z);
 // neve em placas na rua e na frente da casa (inverno)
-manchasNeve(C, Array.from({ length: 90 }, (_, i) => [X0 + 34 + U.R(i * 3 + 1) * 18 - X0, Z0 + 14.6 + U.R(i * 3 + 2) * 15 - Z0, 1 + U.R(i * 7) * 1.6, 1 + U.R(i * 11) * 1.4, .42 + U.R(i * 13) * .3]), { y: .03 });
+manchasNeve(C, Array.from({ length: 90 }, (_, i) => [X0 + 34 + U.R(i * 3 + 1) * 18 - X0, Z0 + 14.6 + U.R(i * 3 + 2) * 15 - Z0, 1 + U.R(i * 7) * 1.6, 1 + U.R(i * 11) * 1.4,   .3 + U.R(i * 13) * .25]), { y: .03 });
 
 // ---------- itens do jogo ----------
 const LOTES = { LightSource: ['lantern_hurricane_handleupon'], MaterialWeapon: ['plank'], ToolWeapon: ['hammer'], Container: ['toolbox_ground', 'garbagebag_ground'] };
@@ -35,7 +35,7 @@ const poeItem = (uid, malha, x, z, o = {}) => { let m; try { m = PZ.itemModel(ma
   const g = new THREE.Group(), t = new THREE.Box3().setFromObject(m, true).getSize(new THREE.Vector3()), mx = Math.max(t.x, t.y, t.z), alvo = TAM.itens[malha] || TAM.models[malha];
   if (tamanho(malha)) m.scale.multiplyScalar(tamanho(malha) * TAM_K / mx); else if (alvo) m.scale.setScalar(alvo / mx); g.add(m); g.rotation.y = (o.giro || 0) * Math.PI / 180; scene.add(g); g.position.copy(P(x, z)); g.updateMatrixWorld(true);
   g.position.y += (o.y || 0) - new THREE.Box3().setFromObject(g, true).min.y; g.userData.uid = uid; g.userData.item = malha; umaLuz(g); sombras(g); ITENS[uid] = g; return g; };
-const LAMPS = [['A', 41.9, 24.6], ['B', 42.0, 22.8], ['C', 43.0, 22.5], ['D', 42.6, 23.0], ['E', 44.9, 18.0], ['F', 38.7, 12.0], ['G', 47.2, 19.2]].map(([k, x, z]) => [k, poeItem('lampiao' + k, 'lantern_hurricane_handleupon', x, z)]);
+const LAMPS = [['A', 41.9, 24.6], ['B', 41.6, 23.0], ['C', 43.0, 22.5], ['D', 42.6, 23.0], ['E', 44.9, 18.0], ['F', 38.7, 12.0], ['G', 46.4, 19.9]].map(([k, x, z]) => [k, poeItem('lampiao' + k, 'lantern_hurricane_handleupon', x, z)]);
 // lixo de rua do jogo (tiles trash_01 / d_trash_1) pisado na neve, onde a luta passa
 [['trash_01_27', 43.2, 24.9], ['d_trash_1_9', 44.6, 23.0], ['trash_01_24', 45.8, 24.4], ['d_trash_1_13', 46.4, 22.4], ['trash_01_33', 47.2, 21.0], ['d_trash_1_0', 43.0, 19.4], ['trash_01_18', 45.2, 25.8], ['d_trash_1_9', 41.4, 20.4], ['trash_01_27', 47.6, 23.6], ['d_trash_1_13', 46.8, 19.8], ['trash_01_24', 41.2, 22.6], ['trash_01_33', 44.0, 21.6]].forEach(([n, x, z]) => { const m = C.placa(n, x, z); if (m) m.userData.tile = n; });
 poeItem('caixa', 'toolbox_ground', 39.4, 11.2, { giro: 30 });
@@ -47,7 +47,7 @@ mundoDoJogo(C.G, CENA.objetos, catalogo); cenario(C.G); luz({ estacao: 'inverno'
 
 // ---------- zumbis ----------
 const Z = ids => elenco(ids, { seed: 76 });
-document.getElementById('gl').style.filter = 'brightness(.82) contrast(1.18) saturate(1.08)';   // neve à noite estourava (Klistro, 29/12: realismo)
+document.getElementById('gl').style.filter = 'brightness(.9) contrast(1.18) saturate(1.08)';   // neve à noite estourava (Klistro, 29/12: realismo)
 const ZA = await Z(['zumbi.traje_waiter_diner_f', 'zumbi.traje_postal_m', 'zumbi.traje_teacher_f']);
 const ZB = await Z(['zumbi.traje_police_m', 'zumbi.traje_nurse_f', 'zumbi.traje_farmer_m']);
 const ZC = await Z(['zumbi.traje_generic01_m', 'zumbi.traje_constructionworker_m', 'zumbi.traje_fireman_m', 'zumbi.traje_hobbo_m', 'zumbi.traje_tourist_f', 'zumbi.traje_young_f']);
@@ -95,7 +95,7 @@ const TOMADAS = [
   // T6 virada: o pico, a câmera sobe
   (lf, f, len, c) => { hora(21.8, 21.85); lamp('D'); LD.cena(lf, f); maos({ R: 'baseballbat' }); gemido(ZD[1], 30, '05'); cam(c, LD, lf, zoom(lf, len, FE * 1.7, FE * 2.6), .5, .3); },
   // T7 convite: foge para a casa
-  (lf, f, len, c) => { hora(21.9, 21.95); LAMPS.forEach(([k, g]) => { g.visible = k === 'G' || (k === 'D' && lf < 95); });
+  (lf, f, len, c) => { hora(21.9, 21.95); LAMPS.forEach(([k, g]) => { g.visible = k === 'G' || k === 'D'; });
     const q0 = LD.plano().em(LD.t(0)), a = new THREE.Vector3(q0.x, 0, q0.z), b = P(46.6, 18.6), D = a.distanceTo(b), ry = Math.atan2(b.x - a.x, b.z - a.z), k = Math.min(1, Math.max(0, lf - 14) * .03 / D), p = a.clone().lerp(b, k);
     seq(lf, f, p, lerp(LD.plano().ry(LD.t(0)), ry, sm(lf / 16)), [[-20, 's_idleaimbat', { loop: true }], [14, 's_walk', { loop: true, vel: 1, mis: 10 }]], { semGesto: true });
     maos({ R: 'baseballbat' });
@@ -138,6 +138,6 @@ const porta = [C.parede('W', 'carpentry_01_8', 38, 10, { off: .1 })].flat();
 const PLANK = n => porta.forEach(o => { o.visible = n > 0; });
 scene.traverse(o => { if (o.isPoints && !o.userData.uid) o.userData.uid = 'clima.nevada'; });
 const semNeve = new Set([8, 9, 10]);
-rodar(TOMADAS.map((fn, i) => (lf, f, len, c) => { fn(lf, f, len, c); const q = S.g.position; nevada(q.x, q.z, f, semNeve.has(i) ? 0 : .7); }), {
+rodar(TOMADAS.map((fn, i) => (lf, f, len, c) => { fn(lf, f, len, c); const q = S.g.position; nevada(q.x, q.z, f, semNeve.has(i) ? 0 : .3); }), {
   antes: f => { MAPA.atualizar?.(f); TODOS.forEach(z => { z.g.visible = false; }); PLANK(0); ITENS.lixo1.visible = ITENS.lixo2.visible = false; ITENS.caixa.visible = true; } });
 window.__E76 = { THREE, S, scene, PZ, MAPA, P, ITENS, LA, LB, LC, LD };
