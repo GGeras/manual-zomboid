@@ -114,7 +114,7 @@
  },
  "aceitos": [
   [50.0, 50.2, "PISCA: Mesh(PlaneGeometry, MeshLambertMaterial)", "quadros comparados a olho (f e f+1, 30/12): iguais; só o zoom lento da T9 mexe o grão da grama e a borda do banco"],
-  [50.0, 50.2, "PISCA: furniture_seating_outdoor_01_1", "quadros comparados a olho (f e f+1, 30/12): iguais; só o zoom lento da T9 mexe o grão da grama e a borda do banco"],
+  [50.0, 50.2, "PISCA: furniture_seating_outdoor_01", "quadros comparados a olho (f e f+1, 30/12): iguais; só o zoom lento da T9 mexe o grão da grama e a borda do banco"],
   [4.8, 5.05, "PISCA: Mesh(PlaneGeometry, MeshLambertMaterial)", "quadros f e f+1 comparados à mão (30/12): a diferença é a sombra de contato que acompanha o boneco (e granulado fino da grama na T11); nada pisca na tela; o vídeo ainda passa no PISCA NO VÍDEO"],
   [23.6, 29.25, "PISCA: Mesh(PlaneGeometry, MeshLambertMaterial)", "quadros f e f+1 comparados à mão (30/12): a diferença é a sombra de contato que acompanha o boneco (e granulado fino da grama na T11); nada pisca na tela; o vídeo ainda passa no PISCA NO VÍDEO"],
   [36.1, 40.9, "PISCA: Mesh(PlaneGeometry, MeshLambertMaterial)", "quadros f e f+1 comparados à mão (30/12): a diferença é a sombra de contato que acompanha o boneco (e granulado fino da grama na T11); nada pisca na tela; o vídeo ainda passa no PISCA NO VÍDEO"],

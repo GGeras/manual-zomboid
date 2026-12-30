@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-30 · klistro (Claude) · EP74: enquadramento da T9 como o aprovado e PISCA do banco aceito. Por quê: a queda adiantada mudou o ponto da câmera.
 - 2026-12-30 · klistro (Claude) · EP74: 2 exceções PISCA na T9 (50,1 s). Por quê: quadros iguais; o portão pegou o zoom lento no grão.
 - 2026-12-30 · klistro (Claude) · EP74: zumbi cai na T9, ordem 14% → 39% na T10, cartão da T3 vermelho, T4 "atacando a menos de 1 quadrado", contador não anima faixa nem 1, capa v5. Por quê: achados dos revisores.
 - 2026-12-30 · klistro (Claude) · EP74: joinha da T7 volta suave ao repouso e exceções declaradas (PISCA conferido quadro a quadro; pausa da T3). Por quê: portão final.

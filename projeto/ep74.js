@@ -176,7 +176,7 @@ const TOMADAS = [
     zumbiAnda(Z['06'], de(a, ry - .5, 3.6), de(a, ry - .5, 1.6), lf, .006, 2);
     seq(lf, f, lf < q0 + 28 ? p : recua(a, ry, lf - q0 - 28), ry, [ANDA, [q0, 's_shove_bat', { mis: 16 }], volta(q0 + 28)]); ARMA();
     acao(lf, q0 - 4, q0 + 30, { contatos: [q0 + 8] });
-    camera(c, meio(a, z1, .7), zoom(lf, len, ALTO * 1.34, ALTO * 1.42)); },
+    const e = recua(a0, ry, Math.max(2, q - 14) - 8, .006); camera(c, meio(e, de(e, ry, 1.15), .7), zoom(lf, len, ALTO * 1.34, ALTO * 1.42)); },
   // T10: bate em um e vira para as costas (o de trás chega pelo outro lado, com o rosto dele à vista nos dois momentos)
   (lf, f, len, c) => { hora(17.23, 17.25); const qb = na(10, 'bata'), qv = na(10, 'Vigie');
     const r0 = -.15 * Math.PI, r1 = .65 * Math.PI, a = P(17, 37), p = de(a, r0, -V * Math.min(lf, qv)), z1 = de(a, r0, 1.05);
