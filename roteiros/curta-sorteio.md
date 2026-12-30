@@ -18,7 +18,7 @@ História em vez de dica: o amigo cai, a picape está ligada, ele volta. Fecho p
 | 3,0 | close: olha para trás | VOCÊ VOLTARIA? |
 | 4,4 | por trás dele: amigo e horda | (segue) |
 | 5,6 | corre de volta | |
-| 7,0 | golpe 1 | |
+| 7,0 | golpe 1 (machado, duas mãos) | |
 | 8,2 | golpe 2 | |
 | 9,4 | de cima: o cerco | |
 | 10,6 | amigo levanta | LEVANTA! |
@@ -27,4 +27,5 @@ História em vez de dica: o amigo cai, a picape está ligada, ele volta. Fecho p
 | 15,2 | cartão do sorteio | 2 Project Zomboid na Steam · 1 pra você, 1 pra quem voltaria · sigam o perfil, os dois, e comente marcando @ · sorteio 20/01 |
 
 Legenda e comentário fixado com as regras: `roteiros/promo-sorteio.md`.
+Visual v2: herói de couro, jeans, coturno e luvas com machado; amigo de militar com taco de pregos; carro em chamas; estrada de terra do jogo.
 Arquivos: `projeto/epsorteio.*` (planos em `epsorteio.plano.json`). Falta: trilha de sons do jogo e prévia.

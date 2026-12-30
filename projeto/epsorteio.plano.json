@@ -88,15 +88,15 @@
    "camera": "marco",
    "marco": "golpe1",
    "fixo": true,
-   "angulo": -0.45,
-   "orbita": 0.25,
+   "angulo": -0.35,
+   "orbita": 0.3,
    "dist": [
-    3.3,
-    2.8
+    4.7,
+    4.1
    ],
-   "altura": 1.0,
-   "alvoY": 1.0,
-   "lente": 40,
+   "altura": 1.15,
+   "alvoY": 1.05,
+   "lente": 44,
    "nota": "golpe 1"
   },
   {
@@ -104,15 +104,15 @@
    "camera": "marco",
    "marco": "golpe2",
    "fixo": true,
-   "angulo": 2.75,
-   "orbita": -0.3,
+   "angulo": 1.12,
+   "orbita": -0.2,
    "dist": [
-    3.6,
-    3.2
+    4.2,
+    3.5
    ],
-   "altura": 0.6,
+   "altura": 1.5,
    "alvoY": 1.0,
-   "lente": 44,
+   "lente": 42,
    "nota": "golpe 2, contra o farol"
   },
   {

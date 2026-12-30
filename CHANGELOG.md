@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-30 · klistro (Claude) · Curta do sorteio v2: machado nas duas mãos, golpes no alcance, roupas, carro em chamas, terra do jogo e luz; sem render.
 - 2026-12-30 · klistro (Claude) · Curta viral do sorteio "Ele voltaria por você?" (`projeto/epsorteio.*`, `roteiros/curta-sorteio.md`): 12 takes montados, sem render.
 - 2026-12-30 · klistro (Claude) · Promo do sorteio: 7 takes montados em `projeto/ep99.*` (dupla, luta, fogueira, fundo vivo), sem render; portões ainda com erros. Por quê: preparar cenário e takes.
 - 2026-12-30 · klistro (Claude) · Roteiro (rascunho) do vídeo do sorteio de 2 Project Zomboid: `roteiros/promo-sorteio.md`. Por quê: divulgar o perfil e ganhar comentário e seguidor.
