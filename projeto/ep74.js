@@ -158,7 +158,7 @@ const TOMADAS = [
     camera(c, meio(A6, p, .4), zoom(lf, len, ALTO * 1.32, ALTO * 1.4)); },
   // T7: convite, no banco: joinha
   (lf, f, len, c) => { hora(17.17, 17.19); const qp = na(7, 'profissão');
-    seq(lf, f, BANCO, CAM, [PARADO, [Math.max(8, qp - 20), 's_emoteyes', { mis: 14 }]]); ARMA();
+    const g = Math.max(8, qp - 20); seq(lf, f, BANCO, CAM, [PARADO, [g, 's_emoteyes', { mis: 14 }], [g + 52, PARADO[1], { ...PARADO[2], mis: 14 }]]); ARMA();
     camera(c, de(BANCO, CAM - Math.PI / 2, -.45 + .9 * sm(lf / len)), zoom(lf, len, ALTO * 1.4, ALTO * 1.32), .3); },
   // T8: empurra antes que o outro chegue
   (lf, f, len, c) => { hora(17.2, 17.21); const q = na(8, 'empurre');

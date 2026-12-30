@@ -113,6 +113,13 @@
   ]
  },
  "aceitos": [
+  [4.8, 5.05, "PISCA: Mesh(PlaneGeometry, MeshLambertMaterial)", "quadros f e f+1 comparados à mão (30/12): a diferença é a sombra de contato que acompanha o boneco (e granulado fino da grama na T11); nada pisca na tela; o vídeo ainda passa no PISCA NO VÍDEO"],
+  [23.6, 29.25, "PISCA: Mesh(PlaneGeometry, MeshLambertMaterial)", "quadros f e f+1 comparados à mão (30/12): a diferença é a sombra de contato que acompanha o boneco (e granulado fino da grama na T11); nada pisca na tela; o vídeo ainda passa no PISCA NO VÍDEO"],
+  [36.1, 40.9, "PISCA: Mesh(PlaneGeometry, MeshLambertMaterial)", "quadros f e f+1 comparados à mão (30/12): a diferença é a sombra de contato que acompanha o boneco (e granulado fino da grama na T11); nada pisca na tela; o vídeo ainda passa no PISCA NO VÍDEO"],
+  [44.95, 48.85, "PISCA: Mesh(PlaneGeometry, MeshLambertMaterial)", "quadros f e f+1 comparados à mão (30/12): a diferença é a sombra de contato que acompanha o boneco (e granulado fino da grama na T11); nada pisca na tela; o vídeo ainda passa no PISCA NO VÍDEO"],
+  [61.0, 61.25, "PISCA: Mesh(PlaneGeometry, MeshLambertMaterial)", "quadros f e f+1 comparados à mão (30/12): a diferença é a sombra de contato que acompanha o boneco (e granulado fino da grama na T11); nada pisca na tela; o vídeo ainda passa no PISCA NO VÍDEO"],
+  [61.0, 61.25, "PISCA: furniture_seating_outdoor_01_0", "quadros f e f+1 comparados à mão (30/12): banco parado e igual nos dois; diferença de granulado fino, não pisca"],
+  [18.8, 18.95, "PAUSA LONGA", "1,3 s: 0,1 s acima do máximo; com 1,2 s a T3 passa de 3,2 palavras/s e a voz real já está gerada"],
   [
    0,
    3.2,
