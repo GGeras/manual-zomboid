@@ -1,95 +1,67 @@
-// EDIÇÃO DINÂMICA — padrão do canal (Klistro, 29/12; canal/edicao-dinamica.md). Liga só em episódio com EP.edicao no epNN.cfg.js; sem isso nada muda.
-// Planos, etiquetas, troca com item e "segue o manual" vêm do cfg; golpe, sentar e marcação vêm da cena (acao e marcar), no quadro exato.
-// O close é da câmera do jogo (setViewOffset na ortográfica): o 3D é redesenhado em resolução cheia, a interface fica parada.
-import { THREE, cam, cv, S, scene } from './engine.js';
+// EDIÇÃO DOS SHORTS — padrão do canal (Klistro, 29/12; canal/edicao-dinamica.md). Liga só em episódio com EP.edicao no epNN.cfg.js; sem isso nada muda.
+// Um cartão só (mesmo lugar, tamanho e tipografia), troca com item no salto de assunto, "segue o manual" e a marcação no chão. A câmera é da cena:
+// um enquadramento parado por tomada. Aqui não há zoom, tremor, borrão nem etiqueta solta (Klistro, 29/12: "transições causando tontura", "modal muito ruim").
+import { THREE, scene } from './engine.js';
 
-let ACAO = null, MARCA = null;
-// AÇÃO EM CENA (golpe, empurrão, sentar): de/ate/contatos em quadros da tomada. Dentro dela não há corte nem close: quadro aberto, quem age e o alvo inteiros e nítidos; o contato dá um soco curto de câmera
-export function acao(lf, de, ate, o = {}) { if (lf >= de && lf < ate) ACAO = { lf, z: Math.min(1.35, o.z ?? 1), alvo: o.alvo ?? 'quadro', contatos: o.contatos || [] }; }
-// MARCAÇÃO NO CHÃO (o quadrado do cursor do jogo) no ladrilho de destino, ANTES da ação: some antes do contato
+let MARCA = null;
+// MARCAÇÃO NO CHÃO (o quadrado do cursor do jogo) no ladrilho de destino, ANTES de sentar: some antes do contato
 export function marcar(lf, de, ate, pos) { if (lf >= de && lf < ate) MARCA = { u: (lf - de) / 30, falta: (ate - lf) / 30, pos }; }
 
 if (window.EP?.edicao) {
-  const L = 1080, A = 1920;
-  const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), suave = v => { v = lim(v); return v * v * (3 - 2 * v); };
-  const mola = f => f <= 0 ? 0 : f >= 1 ? 1 : 1 + 2.7 * (f - 1) ** 3 + 1.7 * (f - 1) ** 2;
-  const decai = (s, t, v) => s >= t ? Math.exp(-(s - t) * v) : 0;
-  const el = (css, html = '') => { const e = document.createElement('div'); e.style.cssText = css; e.innerHTML = html; document.body.append(e); return e; };
-  const osso = n => () => S.pz.bones[n].getWorldPosition(new THREE.Vector3());
-  const ALVO = { rosto: osso('Bip01_Head'), maos: osso('Bip01_R_Hand'), corpo: osso('Bip01_Pelvis'), chao: () => S.g.position.clone().add(new THREE.Vector3(0, .1, 0)) };
-  const tela = p => { const v = p.clone().project(cam); return [(v.x + 1) / 2 * L, (1 - v.y) / 2 * A]; };
+  const lim = v => Math.min(1, Math.max(0, v)), suave = v => { v = lim(v); return v * v * (3 - 2 * v); };
+  const el = (css, html = '', pai = document.body) => { const e = document.createElement('div'); e.style.cssText = css; e.innerHTML = html; pai.append(e); return e; };
   const T = (k, w) => window.__CUTS[k] / 30 + (w == null ? 0 : window.EP.PAL[k][w]);
-
-  const planos = [], palavras = [], trocas = [], seguir = [];
-  const BONE = '#efe5cf', RED = '#e0263f', BLK = '#0d0b0b';
   const arte = n => `./assets/${/^(Mood|Status)_/.test(n) ? 'moodles' : 'items'}/${n}.png`;
-  const icone = (n, px) => `<img src="${arte(n)}" style="width:${px}px;height:${px}px;image-rendering:pixelated;vertical-align:middle">`;
-  // API do cfg. plano(k, i, fim, alvo, z): da palavra i da tomada k até "fim" (segundos)
-  const ALT = { rosto: 860, maos: 1040, corpo: 1000, quadro: 960 };
+  const img = (n, px) => `<img src="${arte(n)}" style="width:${px}px;height:${px}px;image-rendering:pixelated;flex:none">`;
+  const BONE = '#efe5cf', COR = { v: '#8fe04a', a: '#ffb020', r: '#ff4257', b: BONE };
+  // CAIXA ÚNICA: x 120–960, y 1330–1550, abaixo do personagem e acima dos textos do app
+  const CAIXA = 'position:fixed;left:120px;top:1330px;width:840px;height:220px;box-sizing:border-box;z-index:30;display:none;background:rgba(14,12,12,.93);border:3px solid rgba(239,229,207,.35);border-left-width:18px;border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.6);color:' + BONE + ';overflow:hidden;white-space:nowrap';
+  const cartoes = [], trocas = [], seguir = [];
+  // API do cfg. cartao(a, b, { ic: [ícones], titulo, valor, cor }) ou { lista: [{ ic, txt, t }] }
   const API = { T,
-    plano: (a, b, alvo = 'corpo', z = 1.6) => planos.push({ a, b, z: Math.min(2.3, z), alvo, y: ALT[alvo], x: 540 }),
-    etiqueta: (t, texto, { ic, cor = RED, y = 1090, dur = 1.3 } = {}) => palavras.push({ t, dur, e: el(`position:fixed;left:50%;top:${y}px;z-index:30;display:none;white-space:nowrap;background:rgba(14,12,12,.9);border:3px solid rgba(239,229,207,.4);border-left:18px solid ${cor};padding:16px 36px 16px 26px;font:900 100px/1 Inter,sans-serif;color:${BONE};letter-spacing:-1px`, (ic ? icone(ic, 100) + '<span style="display:inline-block;width:20px"></span>' : '') + `<span style="vertical-align:middle">${texto}</span>`) }),
+    cartao: (a, b, o) => {
+      const cor = COR[o.cor] || BONE, e = el(CAIXA + `;border-left-color:${cor}`);
+      if (o.lista) o.linhas = o.lista.map((l, i) => ({ t: l.t, e: el(`position:absolute;left:28px;right:28px;top:${8 + i * 66}px;height:66px;display:flex;align-items:center;gap:20px;font:900 50px/1 Inter,sans-serif`, img(l.ic, 60) + `<span>${l.txt}</span>`, e) }));
+      else e.innerHTML = `<div style="display:flex;align-items:center;gap:30px;height:100%;padding:0 34px"><div style="display:flex;flex:none;gap:10px">${o.ic.map(n => img(n, o.ic.length > 1 ? 108 : 132)).join('')}</div>` +
+        `<div style="flex:1;min-width:0"><div style="font:800 38px/1 var(--mono);letter-spacing:2px;color:${BONE}">${o.titulo}</div><div class="v" style="margin-top:18px;font:900 74px/1 Inter,sans-serif;letter-spacing:-1px;color:${cor};transform-origin:left center">${o.valor}</div></div></div>`;
+      cartoes.push({ a, b, e, ...o }); },
     troca: (t, ic) => trocas.push({ t, ic }),
     seguir: (a, b, o) => seguir.push({ a, b, ...o }) };
-  let cartao, cursor;
+  let cv = null, cursor;
   const monta = () => {
     window.EP.edicao(API);
-    if (palavras.length > 2) console.warn(`EDIÇÃO: ${palavras.length} etiquetas (máximo 2)`);
-    if (trocas.length > 4) console.warn(`EDIÇÃO: ${trocas.length} trocas com item (máximo 4)`);
-    planos.forEach(p => { if (p.b - p.a < .7) console.warn(`EDIÇÃO: plano curto em ${p.a.toFixed(2)} s`); });
+    cartoes.sort((x, y) => x.a - y.a).forEach((c, i) => { if (cartoes[i + 1] && c.b > cartoes[i + 1].a) console.warn(`EDIÇÃO: dois cartões juntos em ${cartoes[i + 1].a.toFixed(2)} s`); if (c.b - c.a < 1.2) console.warn(`EDIÇÃO: cartão curto em ${c.a.toFixed(2)} s`); });
     const q = seguir[0]; if (!q) return;
-    cartao = el('position:fixed;left:130px;top:1110px;width:820px;box-sizing:border-box;min-height:380px;z-index:31;display:none;background:#0e0c0c;border:3px solid rgba(239,229,207,.4);border-top:10px solid #e0263f;padding:28px 24px 30px;text-align:center;color:#efe5cf;font:900 52px/1.15 Inter,sans-serif', `<img src="./assets/logo/icone-132.png" style="height:110px"><div style="font:800 28px/1 var(--mono);letter-spacing:4px;color:#e0263f;margin-top:8px">MANUAL ZOMBOID</div><div style="margin-top:14px;font-size:72px">SEGUE O MANUAL</div><div style="margin-top:12px;font:800 34px/1.2 var(--mono)"><img src="${arte(q.ic)}" style="height:54px;vertical-align:middle;margin-right:12px">A SEGUIR: ${q.texto}</div><div class="bt" style="display:inline-block;margin-top:22px;padding:18px 60px;background:#d8283f;border:4px solid #0b0806;font:900 56px/1 Inter,sans-serif">SEGUIR</div>`);
+    cv = el('position:fixed;left:120px;top:1150px;width:840px;box-sizing:border-box;z-index:31;display:none;background:rgba(14,12,12,.95);border:3px solid rgba(239,229,207,.35);border-top:12px solid #e0263f;border-radius:14px;padding:24px 24px 30px;text-align:center;color:#efe5cf;font:900 72px/1 Inter,sans-serif', `<img src="./assets/logo/icone-132.png" style="height:104px"><div style="margin-top:14px">SEGUE O MANUAL</div><div style="margin-top:18px;font:800 38px/1.2 var(--mono)">A SEGUIR: ${q.texto}</div><div class="bt" style="display:inline-block;margin-top:24px;padding:18px 70px;border-radius:10px;background:#d8283f;font:900 52px/1 Inter,sans-serif">SEGUIR</div>`);
     cursor = el('position:fixed;z-index:32;display:none;width:84px;height:84px', '<svg viewBox="0 0 10 10" width="84" height="84"><path d="M1 0.5L8.5 5.2L5.2 5.9L7 9L5.4 9.7L3.8 6.5L1 8.6Z" fill="#fff" stroke="#0b0806" stroke-width=".55"/></svg>');
   };
-  // chicote: borrão só de lado
-  el('position:absolute', '<svg width="0" height="0"><filter id="chic" x="-20%" y="0" width="140%" height="100%"><feGaussianBlur stdDeviation="0 0"/></filter></svg>');
-  // foco: em close, o entorno desfoca (fica entre o 3D e a interface)
-  const foco = document.createElement('canvas'); foco.width = L; foco.height = A; foco.style.cssText = 'position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none;display:none'; cv.after(foco); const fc = foco.getContext('2d');
-  let onde = null;   // depois do draw(): copia o 3D desfocado em volta do assunto
-  window.__edicaoDepois = () => { foco.style.display = onde ? 'block' : 'none'; if (!onde) return; const [x, y] = onde;
-    fc.globalCompositeOperation = 'source-over'; fc.clearRect(0, 0, L, A); fc.filter = 'blur(7px) brightness(.82)'; fc.drawImage(cv, -24, -24, L + 48, A + 48); fc.filter = 'none';
-    fc.globalCompositeOperation = 'destination-in'; fc.save(); fc.translate(x, y); fc.scale(1, 1.25);
-    const m = fc.createRadialGradient(0, 0, 290, 0, 0, 640); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(1, '#000'); fc.fillStyle = m; fc.fillRect(-2 * L, -2 * A, 4 * L, 4 * A); fc.restore(); };
   // passagem: o item do próximo assunto atravessa a lente e a cena troca por trás dele
-  const voa = el('position:fixed;left:0;top:0;width:540px;height:540px;z-index:28;display:none;image-rendering:pixelated;background:center/contain no-repeat;filter:blur(3px) drop-shadow(0 30px 40px rgba(0,0,0,.65))');
-  // marcação no chão (no lugar da seta): o quadrado do cursor do jogo, em 3D, no ladrilho em que ele mexe; o personagem passa por cima
+  const voa = el('position:fixed;left:0;top:0;width:540px;height:540px;z-index:28;display:none;image-rendering:pixelated;background:center/contain no-repeat;filter:drop-shadow(0 30px 40px rgba(0,0,0,.65))');
+  // marcação no chão: o quadrado do cursor do jogo, em 3D; o personagem passa por cima
   const quad = new THREE.Group(), mat = op => new THREE.MeshBasicMaterial({ color: 0x8fe04a, transparent: true, opacity: op, depthWrite: false });
   const chapa = (w, d, x, z, op) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat(op)); m.rotation.x = -Math.PI / 2; m.position.set(x, 0, z); m.renderOrder = 5; m.userData.base = op; quad.add(m); };
-  chapa(.96, .96, 0, 0, .22);   // miolo
-  for (const [i, j] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) { chapa(.34, .08, i * .33, j * .46, 1); chapa(.08, .34, i * .46, j * .33, 1); }   // quinas
+  chapa(.96, .96, 0, 0, .18);
+  for (const [i, j] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) { chapa(.34, .07, i * .33, j * .46, .9); chapa(.07, .34, i * .46, j * .33, .9); }
   quad.visible = false; scene.add(quad);
   const marca = () => { const q = MARCA; MARCA = null; quad.visible = !!q; if (!q) return;
-    const f = mola(q.u / .3); quad.position.set(Math.floor(q.pos.x) + .5, .05, Math.floor(q.pos.z) + .5);
-    quad.scale.setScalar(1.7 - .7 * f); quad.children.forEach(c => { c.material.opacity = c.userData.base * Math.min(1, q.u / .12) * suave(q.falta / .25) * (.82 + .18 * Math.sin(q.u * 10)); }); };
+    quad.position.set(Math.floor(q.pos.x) + .5, .05, Math.floor(q.pos.z) + .5);
+    quad.children.forEach(c => { c.material.opacity = c.userData.base * suave(q.u / .25) * suave(q.falta / .25); }); };
   let pronto = false;
 
+  window.__edicaoIni = () => { MARCA = null; }; // a preparação da página roda tomadas sem desenhar: sem isto a marcação sobra no primeiro quadro
   window.__edicao = s => {
     if (!pronto) { monta(); pronto = true; }
-    cv.style.filter = '';
-    const ac = ACAO; ACAO = null;
-    let p = planos.find(q => s >= q.a - 1e-4 && s < q.b - 1e-4), soco = 0, treme = 0;
-    if (ac) { ac.contatos.forEach(c => { const d = (ac.lf - c) / 30; if (d >= 0) { soco = Math.max(soco, Math.exp(-d * 6)); treme += Math.exp(-d * 9) * Math.sin(d * 55) * 22; } });
-      p = { z: ac.z * (1 + .07 * soco), alvo: ac.alvo, y: ALT[ac.alvo], x: 540, fixo: true }; }
-    let ch = 0, dir = 1; if (!ac) trocas.forEach(({ t }, i) => { const d = Math.abs(s - t); if (d < .17) { ch = 1 - d / .17; dir = (s < t ? -1 : 1) * (i % 2 ? -1 : 1); } });
-    if (p || ch) {
-      cam.updateMatrixWorld(true); S.g.updateMatrixWorld(true);
-      const z = p ? p.z * (p.fixo ? 1 : 1 + .045 * suave((s - p.a) / Math.max(.6, p.b - p.a))) : 1.02;   // aproximação de no máximo 4,5% dentro do plano
-      const w = L / z, h = A / z, q = p && p.alvo !== 'quadro', [ax, ay] = q ? tela(ALVO[p.alvo]()) : [540, 960];
-      const x = p ? ax - p.x / z : (L - w) / 2, y = p ? ay - p.y / z : (A - h) / 2;
-      cam.setViewOffset(L, A, x + dir * ch * ch * 260, y + treme / z, w, h); cam.updateProjectionMatrix();
-    }
-    if (ch > .02) { document.querySelector('#chic feGaussianBlur').setAttribute('stdDeviation', `${(25 * ch * ch).toFixed(1)} 0`); cv.style.filter = 'url(#chic)'; }
-    onde = p && !ac && p.z > 1.3 ? tela(ALVO[p.alvo]()) : null;   // desfoque do entorno só em close parado
-    let n = -1, f = 0; trocas.forEach(({ t }, i) => { const v = (s - t + .19) / .38; if (v > 0 && v < 1) { n = i; f = v; } });
+    let n = -1, f = 0; trocas.forEach(({ t }, i) => { const v = (s - t + .24) / .48; if (v > 0 && v < 1) { n = i; f = v; } });
     voa.style.display = n < 0 ? 'none' : 'block';
-    if (n >= 0) { const u = f - .5, x = 270 - u * 2300 * (0.35 + 2.2 * u * u), esc = 1.55 - 1.6 * u * u; voa.style.backgroundImage = `url(${arte(trocas[n].ic)})`; voa.style.transform = `translate(${x}px, ${690 + u * 260}px) rotate(${-40 * u}deg) scale(${esc})`; }
+    if (n >= 0) { const u = f - .5, x = 270 - u * 2300 * (.35 + 2.2 * u * u), esc = 1.55 - 1.6 * u * u; voa.style.backgroundImage = `url(${arte(trocas[n].ic)})`; voa.style.transform = `translate(${x}px, ${690 + u * 200}px) rotate(${-24 * u}deg) scale(${esc})`; }
     marca();
-    // em close e com etiqueta, a ficha lateral sai da frente
-    document.querySelectorAll('[data-tela="ficha"]').forEach(e => { e.style.visibility = p && p.z > 1.3 || palavras.some(w => s >= w.t && s < w.t + w.dur) ? 'hidden' : ''; });
-    palavras.forEach(q => { const d = s - q.t, on = d >= 0 && d < q.dur; q.e.style.display = on ? 'block' : 'none'; if (on) { q.e.style.opacity = suave((q.dur - d) / .12); q.e.style.transform = `translateX(-50%) scale(${.4 + .6 * mola(d / .22)})`; } });
-    seguir.forEach(q => { const on = s >= q.a && s < q.b, d = s - q.a; cartao.style.display = cursor.style.display = on ? 'block' : 'none'; if (!on) return;
-      cartao.style.transform = `translateY(${(1 - mola(d / .4)) * 120}px) scale(${.7 + .3 * mola(d / .4)})`; cartao.style.opacity = Math.min(1, d / .15) * suave((q.b - s) / .25);
-      const f = suave((d - .5) / .8), clique = decai(s, q.a + 1.35, 10); cursor.style.left = (900 - 340 * f + 60 * Math.sin(Math.PI * f)) + 'px'; cursor.style.top = (1750 - 360 * f) + 'px';
-      const bt = cartao.querySelector('.bt'); bt.style.transform = `scale(${1 - .14 * clique})`; if (d >= 1.45) { bt.style.background = '#3f9b33'; bt.textContent = 'SEGUINDO ✓'; cursor.style.display = 'none'; } else { bt.style.background = '#d8283f'; bt.textContent = 'SEGUIR'; } });
+    cartoes.forEach(c => { const on = s >= c.a && s < c.b; c.e.style.display = on ? 'block' : 'none'; if (!on) return;
+      const i = suave((s - c.a) / .22); c.e.style.opacity = i * suave((c.b - s) / .15); c.e.style.transform = `translateY(${(1 - i) * 36}px)`;
+      c.linhas?.forEach(l => { const k = suave((s - l.t) / .22); l.e.style.opacity = k; l.e.style.transform = `translateX(${(1 - k) * -30}px)`; });
+      const v = c.e.querySelector('.v'); if (v) { const cabe = v.parentElement.clientWidth, w = v.scrollWidth; v.style.transform = w > cabe ? `scaleX(${cabe / w})` : ''; } });
+    seguir.forEach(q => { const on = s >= q.a && s < q.b, d = s - q.a; cv.style.display = cursor.style.display = on ? 'block' : 'none'; if (!on) return;
+      const i = suave(d / .3); cv.style.transform = `translateY(${(1 - i) * 60}px)`; cv.style.opacity = i * suave((q.b - s) / .2);
+      const m = suave((d - .5) / .8), clique = d >= 1.35 ? Math.exp(-(d - 1.35) * 10) : 0; cursor.style.left = (900 - 340 * m) + 'px'; cursor.style.top = (1760 - 190 * m) + 'px';
+      const bt = cv.querySelector('.bt'); bt.style.transform = `scale(${1 - .12 * clique})`; if (d >= 1.45) { bt.style.background = '#3f9b33'; bt.textContent = 'SEGUINDO ✓'; cursor.style.display = 'none'; } else { bt.style.background = '#d8283f'; bt.textContent = 'SEGUIR'; } });
   };
 }

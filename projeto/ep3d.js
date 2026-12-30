@@ -48,7 +48,7 @@ export function run(shots) {
     if (window.EP.abertura && window.EP.abertura.fim) window.EP.abertura.fim(f - INTRO);
     const show = !RED[k] && shots[k];
     cv.style.visibility = show ? 'visible' : 'hidden';
-    if (show) { if (window.__edicao) cam.clearViewOffset(); shots[k](f - CUTS[k], fv, len, ctx); window.__edicao?.(f / 30); draw(); window.__edicaoDepois?.(); }
+    if (show) { if (window.__edicao) cam.clearViewOffset(); window.__edicaoIni?.(); shots[k](f - CUTS[k], fv, len, ctx); window.__edicao?.(f / 30); draw(); window.__edicaoDepois?.(); }
   }
   // sonda para a inspeção automática (pipeline/inspect.mjs): onde o personagem está na tela e se algo o esconde
   const ray = new THREE.Raycaster(), v = new THREE.Vector3(), BAIXO = new THREE.Vector3(0, -1, 0);
