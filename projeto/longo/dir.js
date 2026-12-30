@@ -171,7 +171,7 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
     if (tm.planos) return tm.planos.map((q, i, l) => ({ u0: i ? l[i - 1].ate : 0, u1: q.ate ?? 1, tipo: q.tipo || 'escrito', c: q.c || tm.c, al: q.al || tm.al }));
     if (tm.auto) return planosAuto(tm, durDe(k), { k, novo: k === 0 || TOM[k - 1].l !== tm.l || !!TOM[k - 1].folha }).map((q, i, l) => ({ u0: i ? l[i - 1].ate : 0, u1: q.ate, tipo: q.tipo || 'escrito', c: q.c, al: tm.al }));
     // plano único só até 6,8 s: acima disso o mesmo enquadramento cansa (retenção: limite de 7 s)
-    const dur = durDe(k), n = tm.umPlano ? (dur >= 6.8 ? 2 : 1) : dur >= 8 ? 3 : dur >= 4.3 ? 2 : 1;
+    const dur = durDe(k), n = tm.umPlano ? (dur >= 6.2 ? 2 : 1) : dur >= 8 ? 3 : dur >= 4.3 ? 2 : 1;
     const cortes = n === 3 ? [0, .38, .69, 1] : n === 2 ? [0, .54, 1] : [0, 1];
     const grande = !tm.a && ampla(tm);
     return Array.from({ length: n }, (_, i) => { let tipo = i === 0 ? 'tomada' : tm.a ? COM[nc++ % COM.length] : grande ? 'orbita' : SEM[ns++ % SEM.length];
