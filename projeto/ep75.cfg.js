@@ -42,6 +42,22 @@ window.EP = {
     { i: 10, a: "ESCOLHA", b: "PELO USO", col: 'green', size: 104 },
     { i: 11, a: "VOCÊ", b: "PAGARIA?", col: 'yellow', size: 104 },
   ],
+  // edição dinâmica (canal/edicao-dinamica.md, como no EP73): o resto dos cartões sai sozinho das modais e notas do kit
+  edicao({ T, plano, troca, sobe, cartao }) {
+    cartao(T(0, 4), T(1) - .2, { ic: 'Item_BlowTorch', titulo: 'SOLDAR CUSTA', cor: 'r', linhas: [{ colunas: [
+      { t: T(0, 4), ic: 'profession_metalworker', lab: 'SOLDADOR', val: '−4', cor: 'r' },
+      { t: T(0, 7), ic: 'profession_tailor', lab: 'ALFAIATE', val: '+2', cor: 'v' }] }] });
+    sobe(T(1), T(3), 150); sobe(T(3), T(4), 240); sobe(T(5), T(7), 120);
+    const P = (k, i, fim, alvo, z) => plano(T(k, i), fim, alvo, z);
+    P(1, 9, T(2) - .1, 'rosto', 1.4);
+    troca(T(3), 'Item_Needle');
+    P(3, 6, T(4) - .1, 'maos', 1.4);
+    troca(T(4), 'Item_BlowTorch');
+    P(6, 3, T(7) - .1, 'rosto', 1.4);
+    troca(T(8), 'Item_Wrench');
+    P(9, 3, T(10) - .1, 'corpo', 1.3);
+    P(11, 3, this.END + .1, 'rosto', 1.4);
+  },
   extras(H) {
     const Q = H.modal, { fr, V, A, R, B, esconde } = Q, E = window.EP, ini = i => fr(i, 0) + 2, dur = i => Math.round(((i + 1 < E.T.length ? E.T[i + 1] : E.END) - E.T[i]) * 30);
     const na = (i, frag) => { const t = TXT[i], p = t.indexOf(frag); if (p < 0) throw new Error('fala ' + i + ' sem "' + frag + '"');
@@ -56,7 +72,7 @@ window.EP = {
     nota(2, "REGRA DO SALDO", [['trait_allthumbs', "ABAIXO DE ZERO", "NÃO CONTINUA"], ['trait_artisan', "ZERO OU MAIS", "CONTINUA"]]);
     nota(3, "TEMPO DO REMENDO", [['Item_Needle', "CADA NÍVEL", "MAIS RÁPIDO"], ['Item_Needle', "NO NÍVEL 4", "16% MENOS"]]);
     nota(4, "SOLDADOR", [[MW, "JÁ SABE", "36 RECEITAS"], ['Item_MetalBar', "BARRAS PEDEM", "3 HASTES"], [MW, "CUSTA", "4 PONTOS", fr(4, 0) + 150]]);
-    nota(5, "COSTUREIRO", [['Item_Needle', "CUSTA", "4 PONTOS"], [TL, "+ ALFAIATE", "COSTURA 5"]]);
+    nota(5, "COSTUREIRO", [[TL, "+ ALFAIATE", "COSTURA 5"]]);
     nota(6, "BARRICADA DE METAL", [['Item_BlowTorch', "CADA UMA", "1 USO"], ['Item_SheetMetal', "PEDE", "1 CHAPA"]]);
     nota(7, "VETERANO COMEÇA", [['profession_veteran2', "PONTARIA", "NÍVEL 2"], ['profession_veteran2', "RECARGA", "NÍVEL 2"]]);
     nota(8, "CUSTAM MUITO", [['profession_smither', "FERREIRO", "−6"], ['profession_burglar2', "LADRÃO", "−6"], [ME, "MECÂNICO", "CUSTA 4", fr(8, 0) + 115]]);
@@ -65,11 +81,11 @@ window.EP = {
     nota(11, "ZERO PONTOS", [['profession_lumberjack', "LENHADOR", "CUSTA 0"], ['profession_lumberjack', "VEM COM", "MACHADO 2"]]);
 
     b(0, { n: MW, titulo: 'SOLDAR', cor: R, at: na(0, 'quatro') }, [{ frase: 'SOLDADOR: −4 PONTOS', cor: R, at: na(0, 'quatro') }, { frase: 'ALFAIATE: +2 PONTOS', cor: V, at: na(0, 'Alfaiate') }]);
-    b(1, { n: TL, titulo: 'PROFISSÃO', cor: A, at: na(1, 'profissão') }, [{ frase: 'O TRABALHO ANTIGO', cor: A, at: na(1, 'trabalho') }, { frase: 'HABILIDADE PRONTA', cor: V, at: na(1, 'habilidade pronta') }]);
+    b(1, { n: 'Item_Wrench', titulo: 'PROFISSÃO', cor: A, at: na(1, 'profissão') }, [{ frase: 'O TRABALHO ANTIGO', cor: A, at: na(1, 'trabalho') }, { frase: 'HABILIDADE PRONTA', cor: V, at: na(1, 'habilidade pronta') }]);
     b(2, { n: 'trait_artisan', titulo: 'TRAÇOS', cor: A, at: na(2, 'Qualidade') }, [{ frase: 'QUALIDADE GASTA', cor: R, at: na(2, 'Qualidade gasta') }, { frase: 'DEFEITO DEVOLVE', cor: V, at: na(2, 'defeito devolve') }]);
     b(3, { n: TL, titulo: 'ALFAIATE', cor: V, at: na(3, 'Costura quatro') }, [{ frase: 'COSTURA 4', cor: V, at: na(3, 'Costura quatro') }, { frase: '+2 PONTOS', cor: V, at: na(3, 'dois pontos') }]);
     b(4, { n: MW, titulo: 'SOLDADOR', cor: A, at: na(4, 'Soldagem') }, [{ frase: 'SOLDAGEM 4', cor: V, at: na(4, 'Soldagem quatro') }, { frase: 'TRABALHO EM METAL', cor: A, at: na(4, 'metal') }]);
-    b(5, { n: 'Item_Needle', titulo: 'PELO TRAÇO', cor: V, at: na(5, 'Costureiro') }, [{ frase: Q.traco('trait_tailor', 'COSTUREIRO', -4), at: na(5, 'Costureiro') }, { frase: 'COSTURA 1', cor: V, at: na(5, 'Costura um') }]);
+    b(5, { n: 'trait_tailor', titulo: 'PELO TRAÇO', cor: V, at: na(5, 'Costureiro') }, [{ frase: Q.traco('trait_tailor', 'COSTUREIRO', -4), at: na(5, 'Costureiro') }, { frase: 'COSTURA 1', cor: V, at: na(5, 'Costura um') }]);
     b(6, { n: MW, titulo: 'SOLDAGEM', cor: R, at: na(6, 'nenhum traço') }, [{ frase: 'COSTURA: TRAÇO OU PROFISSÃO', cor: V, at: na(6, 'nenhum traço') }, { frase: 'SOLDAGEM: SÓ PROFISSÃO', cor: R, at: na(6, 'profissão') }]);
     b(7, { n: 'profession_veteran2', titulo: 'PRÓXIMO VÍDEO', cor: A, at: na(7, 'Segue') }, [{ frase: 'APOCALIPSE OU SURTO', cor: A, at: na(7, 'Apocalipse') }]);
     b(8, { n: ME, titulo: 'MECÂNICO: −4 PONTOS', cor: A, at: na(8, 'Mecânico') }, [{ frase: 'MECÂNICA 4', cor: V, at: na(8, 'Mecânica quatro') }]);
