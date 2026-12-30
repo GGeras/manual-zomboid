@@ -49,13 +49,12 @@ window.EP = {
       { t: T(0, 7), ic: 'profession_tailor', lab: 'ALFAIATE', val: '+2', cor: 'v' }] }] });
     sobe(T(1), T(3), 150); sobe(T(3), T(4), 240); sobe(T(5), T(7), 120);
     const P = (k, i, fim, alvo, z) => plano(T(k, i), fim, alvo, z);
-    P(1, 9, T(2) - .1, 'rosto', 1.4);
+    P(1, 9, T(2) - .1, 'rosto', 1.15);
     troca(T(3), 'Item_Needle');
-    P(3, 6, T(4) - .1, 'maos', 1.4);
+    P(3, 6, T(4) - .1, 'maos', 1.2);
     troca(T(4), 'Item_BlowTorch');
-    P(6, 3, T(7) - .1, 'rosto', 1.4);
     troca(T(8), 'Item_Wrench');
-    P(9, 3, T(10) - .1, 'corpo', 1.3);
+    P(9, 3, T(10) - .1, 'corpo', 1.2);
     P(11, 3, this.END + .1, 'rosto', 1.4);
   },
   extras(H) {
