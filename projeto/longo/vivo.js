@@ -55,7 +55,12 @@ export function anima(TOM, de = 0) {
     if (!tm.planos) tm.auto = true;
     tm.tremor ??= 1;
     const fora = AO_LONGE[tm.l]; if (fora) tm.vento ??= 2;
-    if (fora && !tm.z && k % 2 === 0) tm.z = fora.map(([x0, z0, x1, z1], i) => [x0 + (k % 7), z0, 'z_walk', { para: [x1, z1], vel: .5 + .1 * i }]);
+    if (fora && !tm.z && k % 2 === 0) {
+      // só a faixa do lado de lá: entre a câmera e ele o zumbi de fundo tapava a cena (30/12)
+      const lado = Math.cos((tm.c[0]?.[0] ?? 0) * Math.PI / 180) >= 0 ? 1 : -1, al = Array.isArray(tm.al) ? (Array.isArray(tm.al[0]) ? tm.al[0] : tm.al[0] === 'a' ? null : tm.al) : null;
+      const zc = al ? al[2] : tm.a?.(tm.l, 0, 1.9)?.p ? tm.a(tm.l, 0, 1.9).p.z % 100 : fora.reduce((t, f) => t + f[1], 0) / fora.length;
+      tm.z = fora.filter(f => (f[1] - zc) * lado < -1).map(([x0, z0, x1, z1], i) => [x0 + (k % 7), z0, 'z_walk', { para: [x1, z1], vel: .5 + .1 * i }]);
+    }
     if (tm.a && !tm.a.pega && !tm.a.saque && !tm.entra && ACOES[tm.l]) tm.a = ronda(tm.a, ACOES[tm.l]);
   });
 }

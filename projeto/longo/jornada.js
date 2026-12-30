@@ -125,16 +125,18 @@ export function jornada(TOM, { T, END, CAPS, de = 0, mapas = 8 }) {
       let j = -1; while (j + 1 < olhares.length && s >= olhares[j + 1][0]) j++;
       if (j < 0) return 0; const f = sm((s - olhares[j][0]) / .4); return vale(j - 1) * (1 - f) + vale(j) * f;
     };
-    return (s) => {
+    return Object.assign((s) => {
       const r = passo(l, clamp(s, 0, k + 1 < T.length ? dur : dur + 2), 1.9), pt = tile(l, { x: r.x, z: r.z }), c = r.clip || r.spec[0];
       return { p: mundo(l, pt), ry: r.ry, clip: c, direto: r.spec, mao: mao || null, reage: true, emPe: !/loot|sit|dig|craft|making/.test(c), olhar: olhar(s, pt[0], pt[1], r.ry), alt: altura(s) };
-    };
+    }, { segs });
   }
 
   TOM.forEach((tm, k) => {
     if (k < de || tm.folha || !tm.a?.simples || tm.semJornada) return;
     const simples = tm.a.simples; let plano = null;
     // a coreografia só se monta quando é pedida: aí os objetos, o boneco e a tomada anterior já existem
-    tm.a = Object.assign((l, s) => (plano ??= monta({ ...tm, a: { simples } }, k))(s), { simples, jornada: true });
+    const pronto = () => (plano ??= monta({ ...tm, a: { simples } }, k));
+    tm.a = Object.assign((l, s) => pronto()(s), { simples, jornada: true });
+    Object.defineProperty(tm.a, 'segs', { get: () => pronto().segs });
   });
 }

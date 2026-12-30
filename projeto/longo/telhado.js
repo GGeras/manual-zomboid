@@ -66,15 +66,28 @@ export function criaTelhados({ THREE, altura = 2.45 }) {
 
   const todos = [], finos = [], raio = new THREE.Ray(), ponto = new THREE.Vector3(), O = new THREE.Vector3(), A = new THREE.Vector3();
   const UP = new THREE.Vector3(0, 1, 0), di = new THREE.Vector3(), la = new THREE.Vector3(), ci = new THREE.Vector3(), v = new THREE.Vector3();
+  // teto de dentro (mapa `fechada`): só existe para a câmera que está dentro da casa; não faz sombra (o sol segue entrando)
+  const TETO = new THREE.MeshLambertMaterial({ color: '#cfc6b2', emissive: '#4a463d', side: THREE.FrontSide });
+  function teto({ x0, x1, z0, z1 }) {
+    const g = new THREE.Group(); g.userData.semLuz = true; g.userData.uid = 'teto';
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), TETO); m.rotation.x = Math.PI / 2; m.position.set((x0 + x1) / 2, altura + .02, (z0 + z1) / 2); g.add(m);
+    const viga = new THREE.MeshLambertMaterial({ color: '#6d5a44' });
+    for (let x = x0 + 1.7; x < x1 - .5; x += 1.7) { const v = new THREE.Mesh(new THREE.BoxGeometry(.14, .1, z1 - z0), viga); v.position.set(x, altura - .03, (z0 + z1) / 2); g.add(v); }
+    g.visible = false; return g;
+  }
+  const tetos = [];
   return {
-    // monta os telhados de um mapa (cena.paredes) dentro da raiz dele, que está em origem
-    monta(cena, raiz, origem) { casas(cena).forEach((c, k) => { const g = telhado(c, k + cena.largura); raiz.add(g); todos.push({ g, origem }); }); },
+    // monta os telhados de um mapa (cena.paredes) dentro da raiz dele, que está em origem; devolve as casas em coordenada do mundo
+    monta(cena, raiz, origem, fechada = false) { return casas(cena).map((c, k) => { const g = telhado(c, k + cena.largura); g.userData.firme = fechada; raiz.add(g); todos.push({ g, origem });
+      if (fechada) { const t = teto(c); raiz.add(t); tetos.push({ t, c, origem }); }
+      return { x0: c.x0 + origem.x, x1: c.x1 + origem.x, z0: c.z0 + origem.z, z1: c.z1 + origem.z }; }); },
     // qualquer bloco que deve sumir como o telhado (casa do fundo)
     bloco(g, caixa, origem) { g.userData.caixa = g.userData.cobre = caixa; g.userData.fundo = true; todos.push({ g, origem }); },
     // coisa fina (poste, fio): pontos ao longo dela; some quando qualquer um cai no quadro na frente do assunto
     fino(g, pontos, origem) { finos.push({ g, pontos, origem }); },
     // fov vertical e des = desvio do quadro (setViewOffset) em coordenada de tela
     some(olho, alvo, fov = 40, des = 0) {
+      for (const { t, c, origem } of tetos) { const x = olho.x - origem.x, z = olho.z - origem.z; t.visible = x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1 && olho.y < altura; }
       di.set(alvo.x - olho.x, alvo.y - olho.y, alvo.z - olho.z); const ate = di.length() + .5; di.normalize(); la.crossVectors(di, UP).normalize(); ci.crossVectors(la, di);
       const tv = Math.tan(fov * Math.PI / 360), th = tv * 16 / 9;
       for (const { g, pontos, origem } of finos) g.visible = !pontos.some(p => { v.set(p.x + origem.x - olho.x, p.y - olho.y, p.z + origem.z - olho.z); const f = v.dot(di), x = v.dot(la) / (f * th);
@@ -82,7 +95,7 @@ export function criaTelhados({ THREE, altura = 2.45 }) {
       for (const { g, origem } of todos) {
         O.set(olho.x - origem.x, olho.y, olho.z - origem.z); A.set(alvo.x - origem.x, alvo.y, alvo.z - origem.z);
         // colado na câmera vira um paredão no canto do quadro: sai também
-        const dentro = g.userData.caixa.containsPoint(O) || g.userData.caixa.containsPoint(A) || g.userData.cobre.distanceToPoint(O) < 3.2, longe = O.distanceTo(A);
+        const dentro = g.userData.caixa.containsPoint(O) || g.userData.caixa.containsPoint(A) || g.userData.cobre.distanceToPoint(O) < (g.userData.firme ? .5 : 3.2), longe = O.distanceTo(A);
         raio.origin.copy(O); raio.direction.copy(A).sub(O).normalize();
         let frente = raio.intersectBox(g.userData.cobre, ponto) && ponto.distanceTo(O) < longe;
         // casa do fundo também sai quando ocupa a parte de baixo do quadro (vira um tampo na frente da cena)

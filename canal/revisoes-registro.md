@@ -383,3 +383,7 @@ Primeiro 16:9. Bruno: "o melhor conteúdo criado no projeto inteiro". As regras 
 | longo saque | defeitos da prévia (29/12) | modal sobre o personagem e cabeça cortada | motor | `dir.js`: o quadro desvia do painel e acompanha a cabeça; medido por `eventos.mjs`. |
 | longo saque v11 | Klistro (30/12) | pouca informação na tela e risco de perder retenção | motor | `longo/ficha.js`: ficha por assunto, linha nova na palavra dita, número contando; roteiro encurtado (121 falas). Seção "Ficha de dados" em `canal/longo/retencao-e-modal.md`. |
 | longo saque v11 | autorrevisão (30/12) | zumbi na frente da lente e personagem parado na luta | pontual | `planos` do alto nas tomadas de 2 e 3 zumbis; segundo golpe, recuo e zumbis andando. |
+| longo saque v12 | Klistro (30/12) | 1 bicho, 1 planta, 1 parede e 1 luz repetidos | motor | `longo/bichos.js`, `mato()` em `apocalipse.js`, paredes por cômodo, clima por capítulo. Regra LA16. |
+| longo saque v12 | Klistro (30/12) | golpe longe do zumbi, luta sem reação | motor | contato calibrado no motor; portão no `conferir.mjs`. Regra LP8. |
+| longo saque v12 | Klistro (30/12) | demonstrações fracas e fora de sincronia | motor | `longo/simula.js` presa à palavra dita. Regra LP9. |
+| longo saque v12 | autorrevisão (30/12) | ajuste de alcance empurrava quem anda para dentro dos móveis | motor | `aproxima()` só mexe em quem está parado e até 0,9 m. |

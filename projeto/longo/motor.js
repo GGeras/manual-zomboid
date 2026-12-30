@@ -6,6 +6,7 @@ import { sombras, umaLuz, VEL } from '../cenarios.js';
 import * as MUNDO from './mundo.js';
 import { criaLook, criaAgua, criaVida } from './look.js';
 import { criaTelhados } from './telhado.js';
+import { criaSimula } from './simula.js';
 import { criaCidade } from './cidade.js';
 import { assenta, criaContato } from './contato.js';
 import { perfil, quadroDe, andante, CONTATO_GOLPE, PE_NO_CHAO } from './passo.js';
@@ -188,9 +189,9 @@ export async function video(R) {
     if (def.pavimento) MUNDO.pavimento(c, m.raiz);
     m.raiz.position.set(O.x, 0, O.z); m.solidos.position.set(O.x, 0, O.z); scene.add(m.raiz); m.solidos.updateMatrixWorld(true);
     m.raiz.traverse(o => { if (o.isMesh && !o.isInstancedMesh && o !== m.ter.malha && !o.userData.semLuz) { o.castShadow = o.receiveShadow = true; } }); umaLuz(m.raiz);
-    TELHADOS.monta(c, m.raiz, O);
+    const casas = TELHADOS.monta(c, m.raiz, O, def.fechada);
     const agua = criaAgua(m.ter, MUNDO.NIVEL_AGUA); if (agua) { m.raiz.add(agua.malha); agua.U.uOrig.value.set(O.x, O.z); }
-    L[nome] = { ...m, pav, G: m.raiz, O, agua, W: c.largura, H: c.profundidade, cena: c };
+    L[nome] = { ...m, pav, G: m.raiz, O, agua, W: c.largura, H: c.profundidade, cena: c, casas: def.fechada ? casas : null };
   }
 
   const CIDADE = criaCidade({ THREE, altura: MUNDO.ALTURA_PAREDE });
@@ -231,6 +232,7 @@ export async function video(R) {
   for (const l of Object.values(L)) assenta(l.raiz);   // sombra de contato de tudo que está parado no chão
   sombras(S.g); S.g.visible = false;
   const APOIO = criaContato(scene);
+  const SIMULA = criaSimula(scene, P);
 
   // boia, linha de pesca e anel de destaque do item que a fala cita
   const BOIA = (() => { const g = new THREE.Group(); const c = new THREE.Mesh(new THREE.SphereGeometry(.075, 12, 10), new THREE.MeshLambertMaterial({ color: '#d8362a' })); const b = new THREE.Mesh(new THREE.SphereGeometry(.06, 12, 8), new THREE.MeshLambertMaterial({ color: '#f2eee2' })); b.position.y = .06; g.add(c, b); scene.add(g); g.visible = false; return g; })();
@@ -323,7 +325,7 @@ export async function video(R) {
 
   // ---------- direção: figurino, rotina e câmera (dir.js) ----------
   const roupaDe = R.roupa || ((tm, cap) => tm.r || (tm.rain ? 'chuva' : R.roupas?.[cap] || 'horta'));
-  const ELENCO = await criaElenco({ PZ, scene, vestidoCom, sombras, umaLuz, monta, usadas: [...new Set(TOM.filter(t => t.a).map(t => roupaDe(t, CAPS[TOM.indexOf(t)])))] });
+  const ELENCO = await criaElenco({ PZ, scene, vestidoCom, sombras, umaLuz, monta, usadas: [...new Set(TOM.filter(t => t.a).flatMap(t => [roupaDe(t, CAPS[TOM.indexOf(t)]), ...(t.veste || []).map(v => v[1])]))] });
   { const h = Object.values(ELENCO)[0]?.h;   // onde a mão cai no contato de cada clipe de pegar (boneco na origem, de frente para +z)
     if (h) { CONTATO = {}; for (const [clip, [mao, q]] of Object.entries(PEGA_Q)) { pose(h, { x: 0, z: 0, ry: 0, clip: [clip, q, false] }); PZ.apoiar(h, 0); h.g.updateMatrixWorld(true);
       CONTATO[clip] = h.pz.bones['Bip01_' + mao + '_Hand'].getWorldPosition(new THREE.Vector3()); } } }
@@ -385,12 +387,12 @@ export async function video(R) {
     itens(k, s, u);
     if (fundo) { for (const n of fundo[6] || []) PROPS[n].visible = true; R.noFundo?.({ tm, l, s, f }); }
     const ceu = tm.ceu || 'dia-limpo', hora = ceu === 'entardecer' && tm.h < 17.2 ? 17.6 : tm.h;
-    const luz = LOOK.luz(hora, ceu, SOL_DE[l]); LOOK.agua(m.agua);
+    const luz = LOOK.luz(hora, ceu, SOL_DE[l] === undefined ? undefined : SOL_DE[l] + (tm.solGiro || 0)); LOOK.agua(m.agua);
     if (m.interior) { hemi.intensity *= .66; sun.intensity *= .9; }
     viveBichos(PZ, m, f, t);
     let ator = null, cab = null, elenco = null;
     if (tm.a) {
-      elenco = ELENCO[roupaDe(tm, CAPS[k])]; const h = elenco.h;
+      elenco = ELENCO[(tm.veste || []).reduce((r, [em, n]) => s >= em ? n : r, roupaDe(tm, CAPS[k]))]; const h = elenco.h;   // veste = [[s, roupa]]: põe a mochila no meio da tomada
       ator = atuar({ PZ, pose, h, mao: elenco.mao, base: tm.a(l, s), s, k, dur, gancho: gancho(tm, k), t, reacoes: (tm.n || []).map((n, i) => [QUANDO[k][i], Object.keys(COR).find(c => COR[c] === n[3])]) });
       if (ator.pegou) { PROPS[ator.pegou].visible = false; ANEL.visible = false; }
       h.g.updateMatrixWorld(true); penduraMao(h, elenco.mao, ator.ry); cab = h.pz.bones.Bip01_Head.getWorldPosition(new THREE.Vector3()); HOMEM = h; ULTIMO = ator;
@@ -400,6 +402,7 @@ export async function video(R) {
     const vista = () => { const r = tm.c && DIR.vista(k, atorEm); return r && { ...r, lado: desloca, W, H }; };
     R.duranteTomada?.({ tm, k, l, s, u, f, dur, vista });
     IMPACTOS.atualiza(l, tm.impactos, s);
+    SIMULA.quadro(l, tm, s, ator);
     APOIO.quadro(SOLTOS);
     if (tm.boia) {
       const puxa = ator?.clip === 's_fishingpull_centre', b = P(l, tm.boia[0], tm.boia[1], -.07 + Math.sin(t * 4.2) * .012 - (puxa ? .03 + Math.sin(t * 17) * .025 : 0));
@@ -410,12 +413,14 @@ export async function video(R) {
     rain(ator ? ator.p.x : X[l], ator ? ator.p.z : Z0, f, tm.rain || 0);
     // câmera
     let alvo;
-    if (tm.c) {
+    if (tm.c && !window.__SEMCAMERA) {
       const r = DIR.enquadra({ k, u, t, atorEm, ator: ator && { ...ator }, cab, painel: desloca, caixa: FICHA && CAPS[k] ? FICHA.caixa(k) : TEXTO && CAPS[k] && temPainel(CAPS[k]) ? CAIXA_LETREIRO : null });
       const lado = desloca + (r.desvia || 0);
       if (lado > 1) camP.setViewOffset(W, H, -lado, 0, W, H); else camP.clearViewOffset();
       const tr = IMPACTOS.tranco(tm.impactos, s); r.olho.y += tr; r.olho.x += tr * .6; r.alvo.y += tr * .4;
       TELHADOS.some(r.olho, r.alvo, r.fov, lado > 1 ? lado * 2 / W : 0); livre(r.olho, r.alvo, r.fov); alvo = r.alvo;
+      if (r.limpo) { luz.dens *= .2; luz.baixa *= .15; }   // visão de mapa: sem névoa lavando o raio visto de longe
+      if (L[l].casas?.some(c => r.olho.x > c.x0 && r.olho.x < c.x1 && r.olho.z > c.z0 && r.olho.z < c.z1 && r.olho.y < 2.5)) { luz.exp *= 1.28; luz.dens *= .5; }   // dentro de casa: o olho se acostuma
       const perto = ator && Math.hypot(ator.p.x - r.alvo.x, ator.p.z - r.alvo.z) < 2.6;
       LOOK.camera(camP, r.alvo, { foco: perto ? r.olho.distanceTo(cab) : r.olho.distanceTo(r.alvo), dof: r.dof });
       // luminária pendurada não fica na frente da câmera que olha de cima
@@ -432,6 +437,8 @@ export async function video(R) {
   const noMundo = x => x && !x.folha, luta = i => { const x = TOM[i]; return !!noMundo(x) && (CAPS[i] === 0 || !!x.rebobina || !!(x.z && x.impactos)); };
   const troca = (i, j) => noMundo(TOM[i]) && noMundo(TOM[j]) && TOM[i].l !== TOM[j].l && !TOM[i].rebobina && !TOM[j].rebobina;
   const mordidas = tm => (tm.z || []).flatMap(z => (z.linha || []).filter(g => g.clip === 'z_bite').map(g => g.em + CONTATO_GOLPE.z_bite[0] / (30 * (g.vel || 1))));
+  // tm.moodle = [[s, ícone, nível 1..4, nome]]: vale o último de cada ícone até aquele instante
+  function estados(tm, s) { const m = new Map(); for (const [em, icone, nivel, nome] of tm.moodle || []) if (s >= em) m.set(icone, { em, icone, nivel, nome }); return [...m.values()].filter(v => v.nivel > 0); }
   function etiquetas(tm, dur) {
     return (tm.aponta || []).map(([alvo, titulo, dado, f = .1, apagada]) => { const o = typeof alvo === 'string' ? PROPS[alvo] : null;
       if (typeof alvo === 'string' && !(o && o.visible)) return null;
@@ -444,8 +451,8 @@ export async function video(R) {
     if (!folhaAberta) { if (troca(k - 1, k) && s < .18) chicote = -((1 - s / .18) ** 2) * (k % 2 ? 1 : -1); else if (troca(k, k + 1) && dur - s < .14) chicote = (1 - (dur - s) / .14) ** 2 * ((k + 1) % 2 ? 1 : -1); }
     const tarja = !folhaAberta && luta(k) ? Math.min(luta(k - 1) ? 1 : s / .3, luta(k + 1) ? 1 : (dur - s) / .3) : 0;
     if (FICHA) $('ficha').style.top = 56 + Math.round(46 * tarja) + 'px';   // desce junto com a barra de cinema
-    EDICAO.quadro({ t, s, chicote, tarja, rebobina: rebobinando, socos: tm.g ? [QUANDO_G[k]] : [], golpes: rebobinando ? [] : (tm.impactos || []).map(x => x[0]),
-      mordidas: rebobinando ? [] : mordidas(tm), etiquetas: folhaAberta || rebobinando ? [] : etiquetas(tm, dur), texto: TEXTO });
+    EDICAO.quadro({ t, s, chicote, tarja, rebobina: rebobinando || s < (tm.fita || 0), rotulo: s < (tm.fita || 0) ? tm.fitaTexto : null, socos: tm.g ? [QUANDO_G[k]] : [], golpes: rebobinando ? [] : (tm.impactos || []).map(x => x[0]),
+      mordidas: rebobinando ? [] : [...mordidas(tm), ...(tm.dor || [])], moodles: rebobinando || folhaAberta ? [] : estados(tm, s), etiquetas: folhaAberta || rebobinando ? [] : etiquetas(tm, dur), texto: TEXTO });
   }
   function quadro(t) {
     t = clamp(t, 0, window.__duration);
@@ -481,6 +488,97 @@ export async function video(R) {
   }
 
   window.__seek = quadro; window.__TOMS = TOM;
+  // DISTÂNCIA DO GOLPE (30/12, Klistro: "o personagem quase sempre está muito longe quando bate"): no quadro do contato,
+  // folga (m) entre a ponta da arma (ou a mão) e o corpo do zumbi mais perto; sem zumbi, entre ela e o que a tomada toca.
+  // ---------- DISTÂNCIA DO GOLPE (30/12, Klistro: "o personagem quase sempre está muito longe quando bate") ----------
+  // No quadro do contato, a ponta da arma (ou as mãos, ou o pé) tem de estar no corpo do zumbi. calibra() mede no boneco e move o zumbi
+  // (e acerta a hora da reação) antes do primeiro quadro; window.__contatos() é o portão: folga em metros em cada golpe.
+  const VT = () => new THREE.Vector3(), OSSOS = ['Bip01_Pelvis', 'Bip01_Spine1', 'Bip01_Head'];
+  function posa(t) { window.__SEMDESENHO = window.__SEMCAMERA = true; HOMEM = null; quadro(t); window.__SEMDESENHO = window.__SEMCAMERA = false; scene.updateMatrixWorld(true); return HOMEM; }
+  function ponta(h, clip) {
+    if (/stamp/.test(clip)) return h.pz.bones.Bip01_R_Foot.getWorldPosition(VT());
+    const mao = h.pz.bones.Bip01_R_Hand.getWorldPosition(VT()), outra = h.pz.bones.Bip01_L_Hand.getWorldPosition(VT());
+    if (clip === 's_shove') return mao.add(outra).multiplyScalar(.5);
+    // a ponta é o que da arma vai mais à frente dele (o vértice mais longe da mão podia estar atrás, e o zumbi ia parar dentro dele)
+    const Q = VT(), o0 = h.g.position, sx = Math.sin(h.g.rotation.y), sz = Math.cos(h.g.rotation.y), frente = v => (v.x - o0.x) * sx + (v.z - o0.z) * sz;
+    let p = null, d = frente(mao);
+    h.pz.bones.Bip01_Prop1.traverseVisible(o => { if (!o.isMesh) return; const a = o.geometry.attributes.position; for (let i = 0; i < a.count; i++) { Q.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld); const x = frente(Q); if (x > d && Math.abs((Q.x - o0.x) * sz - (Q.z - o0.z) * sx) < .5) { d = x; p = Q.clone(); } } });
+    return p || mao;
+  }
+  function corpos() {
+    const r = [], feitos = new Set([HOMEM?.pz.bones.Bip01_Pelvis]);
+    scene.traverseVisible(o => { if (!o.isSkinnedMesh) return; const B = {}; for (const b of o.skeleton.bones) B[b.name] = b; if (!B.Bip01_Pelvis || !B.Bip01_Head || feitos.has(B.Bip01_Pelvis)) return;
+      feitos.add(B.Bip01_Pelvis); let q = o; while (q) { if (q.userData.anim) return; q = q.parent; } r.push(OSSOS.map(n => B[n].getWorldPosition(VT()))); });
+    return r;
+  }
+  const horaGolpe = g => g.em + CONTATO_GOLPE[g.clip][0] / (30 * (g.vel || 1));
+  const REAGE = /hit|stagger|death|fall|shove|flooron/;
+  // ponto de encontro no chão: a ponta recuada um palmo na direção dele (o fim do taco passa um pouco do corpo)
+  const encontro = (h, p, clip) => { const o = h.g.position, v = VT().set(p.x - o.x, 0, p.z - o.z), d = v.length() || 1; return v.multiplyScalar(Math.max(.35, d + (clip === 's_shove' ? .24 : /stamp/.test(clip) ? .12 : -.14)) / d).add(VT().set(o.x, 0, o.z)); };
+  function calibra() {
+    TOM.forEach((tm, k) => {
+      aproxima(k);
+      if (tm.folha || !tm.z || !tm.a?.segs || tm.semCalibre) return; const dur = durDe(k), linhas = tm.z.map(e => e.linha).filter(Boolean); if (!linhas.length) return;
+      const golpes = tm.a.segs.filter(g => CONTATO_GOLPE[g.clip] && horaGolpe(g) < dur).map(g => ({ g, em: horaGolpe(g), antes: g.em + .27 / (g.vel || 1) }));
+      // a reação e o sangue passam para o quadro do contato
+      const usados = new Set();
+      for (const q of golpes) { let melhor = null, d = .45;
+        linhas.forEach((l, n) => l.forEach(s => { if (!REAGE.test(s.clip) || usados.has(s) || s.em === 0) return; const x = Math.abs(s.em - q.em); if (x < d) { d = x; melhor = { s, n }; } }));
+        for (const imp of tm.impactos || []) if (Math.abs(imp[0] - q.em) < .4) { q.imp = imp; break; }
+        if (melhor) { usados.add(melhor.s); melhor.s.em = +q.em.toFixed(3); q.n = melhor.n; }
+        if (q.imp) q.imp[0] = +q.em.toFixed(3); }
+      // mede e acerta: um deslocamento por golpe em cada zumbi; entre um golpe e outro ele desliza junto com a queda
+      const chaves = linhas.map(() => []);
+      for (const q of golpes) {
+        const h = posa(T[k] + q.em); if (!h) continue; const zs = corpos(); if (!zs.length) continue;
+        const p = ponta(h, q.g.clip), alvo = encontro(h, p, q.g.clip);
+        const parte = z => z[q.g.osso ?? 1];   // 1 = peito (no chão, o resto do corpo não vai parar embaixo dele); seg.osso: 2 = cabeça
+        const perto = z => Math.hypot(parte(z).x - alvo.x, parte(z).z - alvo.z);
+        const n = q.n ?? zs.map((z, i) => i).sort((a, b) => perto(zs[a]) - perto(zs[b]))[0];
+        if (!zs[n] || perto(zs[n]) > (/floor|stamp/.test(q.g.clip) ? 2.6 : 1.6)) continue;
+        const ant = chaves[n].at(-1)?.d || [0, 0], v = parte(zs[n]);
+        chaves[n].push({ em: q.em, d: [ant[0] + alvo.x - v.x, ant[1] + alvo.z - v.z] });
+        linhas[n].desloca = (l => s => { let i = 0; while (i + 1 < l.length && s > l[i].em + .15) i++; if (!i) return l[0].d;
+          const a = l[i - 1], b = l[i], f = clamp((s - a.em - .15) / Math.max(.2, Math.min(1.1, b.em - a.em - .25))); return [a.d[0] + (b.d[0] - a.d[0]) * f, a.d[1] + (b.d[1] - a.d[1]) * f]; })(chaves[n]);
+        if (q.imp) { q.imp[1] += alvo.x - v.x; q.imp[2] += alvo.z - v.z; }
+        for (const e of tm.z) if (e.linha) delete e.f;
+      }
+    });
+    DIR.limpa();
+  }
+  // MÃO NA COISA (30/12, Klistro: "muito longe quando interage com carro"): nas ações de mexer, forçar ou abastecer, folga (m) entre a mão
+  // mais à frente e a primeira superfície diante dele. calibra() aproxima quem está longe; window.__alcance() é o portão.
+  const RM = new THREE.Raycaster(), MEXE = /loot|making|gascan|shove|lever|craftweapon|journal/;
+  function medeMao(k) {
+    const tm = TOM[k], dur = durDe(k);
+    for (const f of [.3, .55, .8]) { const h = posa(T[k] + dur * f), clip = ULTIMO?.clip || ''; if (!h || !MEXE.test(clip)) continue;
+      const o = h.g.position, F = V(Math.sin(h.g.rotation.y), 0, Math.cos(h.g.rotation.y)), m = ['Bip01_R_Hand', 'Bip01_L_Hand'].map(n => h.pz.bones[n].getWorldPosition(VT()));
+      const mao = Math.max(...m.map(v => v.clone().sub(o).dot(F))), y = (m[0].y + m[1].y) / 2, alvos = [];
+      for (const x of [L[tm.l].raiz, ...Object.values(PROPS).filter(p => p.visible)]) x.traverseVisible(q => { if (q.isMesh && !q.userData.semLuz) alvos.push(q); });
+      let d = 99; for (const dy of [0, -.25, .2, -.45]) for (const lado of [0, -.2, .2]) { RM.set(V(o.x + F.z * lado, Math.max(.3, y + dy), o.z - F.x * lado), F); RM.far = 3.2; const hit = RM.intersectObjects(alvos, false)[0]; if (hit) d = Math.min(d, hit.distance); }
+      return { k, f, l: tm.l, clip, folga: d < 99 ? +(d - mao).toFixed(2) : null, ry: h.g.rotation.y }; }
+    return null;
+  }
+  function aproxima(k) {
+    const tm = TOM[k]; if (tm.folha || !tm.a || tm.semCalibre || tm.a.segs?.some(g => CONTATO_GOLPE[g.clip] || g.para)) return;   // quem anda na tomada já vem no lugar certo (30/12: o desvio levava o caminho inteiro 2 m para dentro dos móveis)
+    const r = medeMao(k); if (!r || r.folga == null || r.folga < .25 || r.folga > .9) return;
+    const d = r.folga - .08, desvio = V(Math.sin(r.ry) * d, 0, Math.cos(r.ry) * d), a = tm.a;
+    const novo = (l, s, e) => { const q = a(l, s, e); return q && { ...q, p: q.p.clone().add(desvio) }; };
+    Object.assign(novo, a); if ('segs' in a) Object.defineProperty(novo, 'segs', { get: () => a.segs }); tm.a = novo;
+  }
+  window.__camera = () => camP.position.toArray().map(v => +v.toFixed(2));
+  window.__alcance = (ks = null) => TOM.map((tm, k) => tm.folha || !tm.a || (ks && !ks.includes(k)) ? null : medeMao(k)).filter(Boolean);
+  window.__arco = (k, i, n = 20) => { const g = TOM[k].a.segs[i], r = []; for (let q = 6; q <= n; q++) { const h = posa(T[k] + g.em + q / (30 * (g.vel || 1))), p = ponta(h, g.clip).sub(h.g.position), m = h.pz.bones.Bip01_R_Hand.getWorldPosition(VT()).sub(h.g.position), ry = h.g.rotation.y, f = v => [+(v.x * Math.sin(ry) + v.z * Math.cos(ry)).toFixed(2), +(v.x * Math.cos(ry) - v.z * Math.sin(ry)).toFixed(2), +v.y.toFixed(2)]; r.push([q, ...f(p), '/', ...f(m)].join(' ')); } return r.join(' | '); };
+  window.__contatos = (ks = null) => {
+    const saida = [];
+    TOM.forEach((tm, k) => { if (tm.folha || !tm.a?.segs || !tm.z || (ks && !ks.includes(k))) return; const dur = durDe(k);
+      for (const g of tm.a.segs) { if (!CONTATO_GOLPE[g.clip] || horaGolpe(g) >= dur) continue;
+        const h = posa(T[k] + horaGolpe(g)); if (!h) continue; const zs = corpos(); if (!zs.length) continue; const p = ponta(h, g.clip);
+        let folga = 99; for (const [a, b, c] of zs) for (const [u, v] of [[a, b], [b, c]]) { const uv = v.clone().sub(u), t = clamp(p.clone().sub(u).dot(uv) / (uv.lengthSq() || 1)), q = u.clone().addScaledVector(uv, t);
+          folga = Math.min(folga, (/floor|stamp/.test(g.clip) ? Math.hypot(p.x - q.x, p.z - q.z) : p.distanceTo(q)) - (g.clip === 's_shove' ? .3 : .2)); }
+        saida.push({ k, em: +horaGolpe(g).toFixed(2), clip: g.clip, folga: +folga.toFixed(2) }); } });
+    return saida;
+  };
   // conferência de colisão (pipeline/colisoes.mjs)
   const medir = medidor(THREE);
   window.__colide = t => { window.__SEMDESENHO = true; quadro(t); window.__SEMDESENHO = false; scene.updateMatrixWorld(true); const k = tomadaEm(t), tm = TOM[k];
@@ -497,7 +595,7 @@ export async function video(R) {
   const PISOS = { casaDentro: 'madeira', loja: 'madeira', portao: 'grama', casaSuburbio: 'grama', ...R.piso };
   window.__golpes = () => { const r = []; TOM.forEach((tm, k) => { if (tm.folha) return; const ini = T[k], dur = durDe(k), luta = !!(tm.z || tm.impactos);
     // sons da edição: fita voltando e o vento do chicote
-    if (tm.rebobina) r.push([ini, 'rebobina']); if (troca(k - 1, k)) r.push([ini - .08, 'chicote']);
+    if (tm.rebobina || tm.fita) r.push([ini, 'rebobina']); if (troca(k - 1, k)) r.push([ini - .08, 'chicote']);
     const golpes = segs => segs?.forEach(g => { const c = CONTATO_GOLPE[g.clip]; if (!c) return; const em = g.em + c[0] / (30 * (g.vel || 1)); if (em >= dur) return;
       if (c[1] !== 'mordida') r.push([ini + Math.max(0, em - .22), 'balanco']); if (luta) r.push([ini + em, c[1]]); });
     golpes(tm.a?.segs); for (const z of tm.z || []) golpes(z.linha?.filter(g => g.clip === 'z_bite'));
@@ -529,5 +627,5 @@ export async function video(R) {
     return { ...base, modais, personagem: [x, y, Math.max(...xs) - x, Math.max(...ys) - y].map(Math.round), clipe: ULTIMO.clip, pos: [ULTIMO.p.x, ULTIMO.p.z] }; };
   await Promise.all([...(window.__TILES || []), document.fonts.ready]);
   await Promise.all([...document.images].map(i => i.decode().catch(() => {})));
-  (R.fotos || []).forEach(tira); quadro(0); window.__pronto = true; window.__liberar();
+  (R.fotos || []).forEach(tira); calibra(); quadro(0); window.__pronto = true; window.__liberar();
 }

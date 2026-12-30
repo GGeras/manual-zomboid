@@ -5,9 +5,10 @@ import { linha, coreo } from './longo/luta.js';
 import { perfil, andante, quadroDe } from './longo/passo.js';
 import { anima, salta, lembra, repoe } from './longo/vivo.js';
 import { jornada, CLIPES_JORNADA } from './longo/jornada.js';
-import { CAP3, CAP6, PREVIA, CLIPES_CENAS, montaCenas } from './longo-saque.cenas.js';
+import { criaBichos } from './longo/bichos.js';
+import { CAP3, CAP6, PREVIA, CLIPES_CENAS, montaCenas, restauraJanelas } from './longo-saque.cenas.js';
 import { FICHAS } from './longo-saque.fichas.js';
-import { ruina, criaFauna } from './longo/apocalipse.js';
+import { ruina } from './longo/apocalipse.js';
 import { cenaComodo, decora, preparaArte, patio, ITENS_COMODO } from './longo/interiores.js';
 import { zumbiDoTraje } from './extra/zumbis.js';
 
@@ -18,18 +19,24 @@ const X = { casaDentro: 500, casaSuburbio: 700, rua: 900, carros: 1100, portao: 
 const obj = (item, x, z, extra = {}) => ({ item, x, z, andar: 0, rot: 0, w: 1, d: 1, uid: item + x + z, ...extra });
 const chao = (W, H, tex) => { const pisos = []; for (let x = 0; x < W; x++) for (let z = 0; z < H; z++) pisos.push({ x, z, andar: 0, tex: tex(x, z) }); return pisos; };
 const arvores = lista => lista.map(([x, z, a]) => obj('vegetacao.arvore_' + a, x, z));
+const moitas = lista => lista.map(([x, z], i) => obj('vegetacao.f_bushes_' + (i % 3 + 1), x, z));
+const canteiros = lista => lista.map(([x, z]) => obj('vegetacao.f_flowerbed', x, z));
 const BORDA = [[2, 2, 'americanlinden_xl'], [9, 1, 'virginiapine_jumbo'], [18, 2, 'dogwood_jumbo'], [27, 1, 'riverbirch_jumbo'], [1, 19, 'canadianhemlock_jumbo'], [29, 18, 'easternredbud_xl']];
 // estacionamento: os cinco carros da fala, lado a lado
 const CARROS = ['car_smallcar', 'car_normal', 'car_suv', 'car_van', 'car_stepvan'];
 const carrosCena = { largura: 32, profundidade: 24, paredes: [], pisos: chao(32, 24, (x, z) => x >= 2 && x <= 29 && z >= 5 && z <= 17 ? 'asfalto' : 'grama'),
-  objetos: [...CARROS.map((c, n) => obj('veiculo.' + c, 6 + n * 4.6, 8.5, { cor: ['vermelho', 'azul', 'verde', 'branco', 'amarelo'][n] })), ...arvores(BORDA)] };
+  objetos: [...CARROS.map((c, n) => obj('veiculo.' + c, 6 + n * 4.6, 8.5, { cor: ['vermelho', 'azul', 'verde', 'branco', 'amarelo'][n] })), ...arvores(BORDA),
+    ...moitas([[1, 7], [2, 12], [1, 15], [29, 8], [30, 13], [4, 19], [9, 19], [23, 19], [28, 19]]), ...arvores([[1, 10, 'yellowwood_normal'], [30, 5, 'carolinasilverbell_xl'], [3, 21, 'americanholly_muda'], [30, 17, 'cockspurhawthorn_normal']]),
+    ...canteiros([[2, 9], [29, 11]])] };
 // quintal com cerca e portão (a volta)
 const portaoCena = { largura: 30, profundidade: 26, pisos: chao(30, 26, (x, z) => z >= 17 ? 'asfalto' : x >= 12 && x <= 14 ? 'terra' : 'grama'),
-  paredes: [...Array.from({ length: 19 }, (_, n) => 4 + n).filter(x => x !== 13).map(x => ({ x, z: 13, lado: 'n', tex: 'cerca_madeira' }))],
-  objetos: [obj('veiculo.car_van', 20, 19, { rot: 1, cor: 'azul' }), ...arvores([[3, 3, 'americanlinden_xl'], [10, 2, 'virginiapine_jumbo'], [21, 3, 'dogwood_jumbo'], [2, 17, 'riverbirch_jumbo'], [26, 10, 'canadianhemlock_jumbo']])] };
+  paredes: [...Array.from({ length: 19 }, (_, n) => 4 + n).filter(x => x !== 13).map(x => ({ x, z: 13, lado: 'n', tex: x < 13 ? 'cerca_madeira' : 'cerca_arame' }))],
+  objetos: [obj('veiculo.car_van', 20, 19, { rot: 1, cor: 'azul' }), ...arvores([[3, 3, 'americanlinden_xl'], [10, 2, 'virginiapine_jumbo'], [21, 3, 'dogwood_jumbo'], [2, 17, 'riverbirch_jumbo'], [26, 10, 'canadianhemlock_jumbo'],
+    [6, 10, 'easternredbud_normal'], [17, 8, 'yellowwood_normal'], [24, 6, 'carolinasilverbell_normal'], [7, 16, 'dogwood_muda'], [23, 15, 'cockspurhawthorn_muda'], [1, 9, 'americanholly_normal']]),
+    ...moitas([[4, 12], [6, 12], [9, 12], [17, 12], [19, 12], [22, 12], [4, 15], [25, 14], [27, 16], [15, 9], [8, 6]]), ...canteiros([[11, 12], [16, 12], [21, 14]])] };
 // cômodos de saque (longo/interiores.js): o mesmo miolo (i 5..17, j 10..19) em todos
-const COMODOS = { loja: { piso: 'madeira', parede: 'bege' }, mercado: { piso: 'cozinha', parede: 'branca_rodape' }, garagem: { piso: 'concreto', parede: 'tijolo' }, vestiario: { piso: 'cozinha', parede: 'verde_claro' } };
-const MAPAS = [{ nome: 'casaDentro' }, { nome: 'casaSuburbio', ajusta: c => { c.objetos = c.objetos.filter(o => !(o.x === 9 && o.z === 20)); } }, { nome: 'rua' }, { nome: 'carros', cena: carrosCena }, { nome: 'portao', cena: portaoCena }, ...Object.entries(COMODOS).map(([nome, c]) => ({ nome, cena: cenaComodo(c) }))].map(m => ({ ...m, pavimento: true, arte: true }));
+const COMODOS = { loja: { piso: 'madeira', parede: 'bege', lados: 'siding' }, mercado: { piso: 'cozinha', parede: 'branca_rodape', lados: 'azul_claro' }, garagem: { piso: 'concreto', parede: 'tijolo', lados: 'tabua_vermelha' }, vestiario: { piso: 'cozinha', parede: 'verde_claro', lados: 'reboco_creme' } };
+const MAPAS = [{ nome: 'casaDentro' }, { nome: 'casaSuburbio', fechada: true, ajusta: c => { c.objetos = c.objetos.filter(o => !(o.x === 9 && o.z === 20)); } }, { nome: 'rua' }, { nome: 'carros', cena: carrosCena }, { nome: 'portao', cena: portaoCena }, ...Object.entries(COMODOS).map(([nome, c]) => ({ nome, cena: cenaComodo(c) }))].map(m => ({ ...m, pavimento: true, arte: true }));
 
 // ---------- itens do jogo ----------
 const TAMANHOS = { alice_pack_ground: .62, bighikingbag_ground: .62, hikingbag_ground: .5, duffelbag_ground: .66, schoolbag_ground: .44, plasticbag_ground: .34, garbagebag_ground: .55, craftedframepack_lrg_grnd: .72,
@@ -49,12 +56,11 @@ function porta(chave, l, i, j) {
   for (const z of [.04, -.04]) { for (const y of [.55, 1.55]) caixa(.66, .72, .012, friso, 0, y, z); caixa(.06, .06, .08, metal, .36, 1.05, z); }
   g.position.copy(P(l, i, j - .5)); sombras(g); umaLuz(g); scene.add(g); g.visible = false; fixo(chave, g, .2);
 }
-// um tipo de bicho por tomada, conforme o lugar; nunca com zumbi em cena
+// bichos do lugar (longo/bichos.js): nas tomadas ao ar livre; fora as de demonstração (pilha, mapa) para não poluir a explicação
 let FAUNA = null;
-const FAUNA_DE = { rua: ['veado', null, 'rato'], carros: ['guaxinim', null, null], portao: ['veado', null, 'guaxinim'], casaSuburbio: ['guaxinim', 'rato', null] };   // só ao ar livre: entre as prateleiras o bicho atravessava móvel
-function fauna({ tm, k, l, s, f, vista }) {
-  FAUNA.esconde(); const esp = FAUNA_DE[l]?.[k % FAUNA_DE[l].length]; if (!esp || tm.z || tm.folha || !tm.c) return;
-  FAUNA.mostra({ especie: esp, l, k, vista, s, lado: k % 2 ? 1 : -1 });
+function fauna({ tm, k, l, s, dur, vista }) {
+  FAUNA.esconde(); if (tm.folha || !tm.c || tm.blocos || tm.planos?.some(p => p.tipo === 'mapa')) return;
+  FAUNA.mostra({ tm, l, k, vista, s, dur });
 }
 
 async function monta() {
@@ -65,12 +71,12 @@ async function monta() {
   const paredesDe = async n => (await (await fetch(`./assets/sandbox/${n}.cena.json`)).json()).paredes || [];
   const RUINA = {
     rua: { areas: [[2, 18.5, 40, 2.6], [2, 24.2, 40, 2.6]], matoEm: [[2, 18.2, 40, 1.8], [2, 25, 40, 2], [3, 21.6, 36, 2]], carros: [['car_carnormal_burnt', 6, 19, .3], ['car_pickupburnt', 24, 19.4, -2.9], ['car_suv_burnt', 33, 25.5, 1.2]], paredes: await paredesDe('rua') },
-    casaSuburbio: { areas: [[2, 2, 24, 4], [2, 14, 24, 5]], matoEm: [[1, 1, 28, 5], [1, 13, 28, 8], [1, 6, 4, 7]], carros: [['car_smallcar_burnt', 21, 16, .5]], paredes: (await paredesDe('casaSuburbio')).filter(q => q.abertura !== 'janela') },
+    casaSuburbio: { casa: [6, 11, 20, 21], areas: [[2, 2, 24, 4], [2, 14, 24, 5]], matoEm: [[1, 1, 28, 5], [1, 13, 28, 8], [1, 6, 4, 7]], carros: [['car_smallcar_burnt', 21, 16, .5]], paredes: (await paredesDe('casaSuburbio')).filter(q => q.abertura !== 'janela') },
     carros: { areas: [[2, 12.8, 26, 4.2]], matoEm: [[2, 5.4, 26, 1.6], [2, 13.5, 26, 3.5]] },
     portao: { areas: [[2, 17.5, 26, 6]], matoEm: [[1, 14, 10, 3], [16, 14, 12, 3], [2, 17.5, 26, 5]], carros: [['car_van_burnt', 6, 21, 2.9]], paredes: [] },
   };
   for (const [l, o] of Object.entries(RUINA)) { const g = await ruina(L[l], { ...o, semente: l.length * 37 }); g.traverse(m => { if (m.isMesh && !m.isInstancedMesh) umaLuz(m); }); }
-  FAUNA = criaFauna(L);
+  FAUNA = criaBichos(L);
   await preparaArte();
   for (const l of Object.keys(COMODOS)) { const g = decora(l, L[l]); sombras(g); umaLuz(g); }
   BOLSAS.forEach(([k, n], i) => poe(k, n, 'loja', 8.4 + i * .92, 14.7, { ry: (i % 3 - 1) * .25 }));
@@ -82,6 +88,7 @@ async function monta() {
   // de volta em casa (cap. 8): a mesma mesa, na cozinha
   poe('agua2', 'waterbottlefull', 'casaDentro', MESA[0] + .15, MESA[1], { y: TMESA }); poe('pao2', 'bread', 'casaDentro', MESA[0] + .5, MESA[1], { y: TMESA });
   poe('bMilitar2', 'alice_pack_ground', 'casaDentro', 9.6, 14.7); poe('bArmacao2', 'craftedframepack_lrg_grnd', 'casaDentro', 11.4, 14.7);
+  poe('largada', 'duffelbag_ground', 'rua', 13.15, 22.2, { ry: .6 }); poe('largada2', 'plasticbag_ground', 'rua', 13.75, 22.95);   // o que ele larga para correr (cap. 2)
   poe('chave', 'carkeys', 'carros', 7.0, 12.2); poe('galao', 'jerrycan', 'carros', 9.4, 11.6); poe('galao2', 'jerrycan', 'portao', 18.6, 17.4);
   for (const [i, nome] of ['Police', 'Nurse', 'Inmate', 'AmbulanceDriver', 'Fireman'].entries()) {
     const h = await zumbiDoTraje(nome, scene, { sexo: 'M', seed: i + 2 }); sombras(h.g); umaLuz(h.g); h.g.visible = false; ZUMBIS.push(h);
@@ -105,7 +112,7 @@ function zumbis({ tm, l, s, f, t }) {
 // ---------- o que ele segura ----------
 function maos(h, { naMao, naMaoItem, pendura }) {
   naMao('peca', PZ.propMesh('w_crowbar')); naMao('machado', PZ.propMesh('w_axe', 'fireaxe')); naMao('katana', PZ.propMesh('katana', 'katana')); naMao('lenha', PZ.propMesh('w_woodaxe')); naMao('marreta', PZ.propMesh('w_sledgehammer'));
-  naMaoItem('lanterna', 'handtorch', .26); naMaoItem('chave', 'carkeys', .14); naMaoItem('agua', 'waterbottlefull', .26, .45);
+  naMaoItem('lanterna', 'handtorch', .26); naMaoItem('chave', 'carkeys', .14); naMaoItem('agua', 'waterbottlefull', .26, .45); naMaoItem('pao', 'bread', .2, .4);
   // bolsas e galão pendem da mão pela alça (nunca presos ao giro do osso)
   pendura('sacola', 'plasticbag_ground', .42, true); pendura('saco', 'garbagebag_ground', .62, true);   // mão secundária, como no jogo
   pendura('galao', 'jerrycan', .42); pendura('viagem', 'duffelbag_ground', .55); pendura('escola', 'schoolbag_ground', .42);
@@ -121,6 +128,11 @@ const saque = (de, ate, c1 = 's_takerack', c2 = 's_lootmid', o = {}) => { const 
 const bolsas = ['bEscola', 'bViagem', 'bTrilha', 'bGrande', 'bMilitar', 'bArmacao'], armas = ARMAS.map(a => a[0]);
 // atalhos de cenário: D = dentro de casa · S = frente da casa · RU = rua · CA = carros · PO = portão
 const D = (o) => ({ l: 'casaDentro', h: 10, ...o }), S = o => ({ l: 'casaSuburbio', h: 9, ...o }), RU = o => ({ l: 'rua', h: 14, ...o }), CA = o => ({ l: 'carros', h: 11, ...o }), PO = o => ({ l: 'portao', h: 17.6, ceu: 'entardecer', ...o });
+// prova de mochila (30/12): chega de costas, agacha, pega do chão, VESTE e mostra; o espaço empilha ao lado
+const prova = (x, chave, roupa, blocos, o) => D({ r: 'saqueCasa', veste: [[1.55, roupa]], p: bolsas,
+  a: coreo([{ em: 0, clip: 's_walk', loop: 1, de: [x + .55, 16.6], para: [x, 15.45], anda: 1.35 }, { em: .95, clip: 's_lootlow', ry: PI, mistura: .2 }, { em: 2.25, clip: 's_idle', loop: 1, ry: PI, mistura: .35 }, { em: 3.5, clip: 's_idle', loop: 1, ry: PI / 2, mistura: .3 }, { em: 4.4, clip: 's_emoteyes', ry: .25, mistura: .3 }]),
+  vivo: ({ s }) => { if (s >= 1.55 && PROPS[chave]) PROPS[chave].visible = false; },
+  blocos: blocos.map(b => ({ i: x + .85, j: 15.35, cor: '#e8a13c', ...b })), c: [[24, 20, 4.0], [4, 18, 3.8]], al: [[x + .5, .85, 15.25]], planos: [{ ate: .62 }, { c: [[-12, 14, 3.5], [-24, 12, 3.3]], al: [[x + .55, .95, 15.3]] }], ...o });
 const k = (icone, rotulo, valor, cor = B, m = .3) => [icone, rotulo, valor, cor, m];
 const TOM = [
   // 0 — abertura
@@ -130,41 +142,104 @@ const TOM = [
   CA({ a: vai([2.5, 13], [8, 12.6], { clip: 's_lootmid', ry: PI }), c: [[30, 26, 16], [-14, 20, 11]], al: [[14, .8, 9], [11, .8, 10]], n: [k('Item_Backpack', 'A SAÍDA COMPLETA', 'Carregar, armar e ir', B, .2), k('Item_CarKey', 'E AINDA', 'Dirigir, entrar, lutar e voltar', B, .7)] }),
   PO({ a: fica([13, 15.6], PI, 's_idle'), c: [[28, 16, 6], [8, 14, 4.4]], al: [[13, 1, 14.4]], n: [k('Item_Door', 'NO FIM', 'Conferência antes do portão', A, .4)] }),
   // 1 — a mochila
-  D({ a: fica([10.5, 13.6], 0, 's_lootlow'), c: [[30, 38, 5.6], [8, 34, 4.6]], al: [[10.6, .3, 14.4]], p: bolsas, n: [k('Item_Backpack', 'ANTES DE SAIR', 'Guardar não é vestir', A, .5)] }),
-  D({ a: fica([10.5, 13.6], 0, 's_emoteshrug'), c: [[-30, 18, 3.6], [-8, 16, 2.8]], al: ['a', .95], p: ['bMilitar'], n: [k('Item_AliceBag', 'NO INVENTÁRIO', 'Não ajuda: pesa tudo e a bolsa', R, .4)] }),
-  D({ a: fica([10.5, 13.6], .3, 's_idle', { mao: 'viagem' }), c: [[36, 16, 3.4], [12, 14, 2.7]], al: ['a', .9], r: 'saque', n: [k('Item_Duffelbag', 'VESTIDA OU NA MÃO', 'O peso de dentro cai', Vd, .45)] }),
-  D({ aponta: [['bMilitar', 'ESPAÇO · ALÍVIO', '28 · −85%', .45]], c: [[24, 44, 3.6], [-10, 40, 3.0]], al: [[9.4, .2, 14.7], [11.6, .2, 14.7]], p: bolsas, n: [k('Item_Backpack', 'CADA BOLSA', 'Quanto cabe e quanto alivia', B, .35)] }),
-  D({ aponta: [['bEscola', 'MOCHILA PEQUENA', '15 · −70%', .1]], c: [[18, 36, 1.8], [-6, 32, 1.45]], al: [[8.4, .15, 14.7]], p: ['bEscola', 'bViagem'], n: [k('Item_Backpack', 'MOCHILA PEQUENA', 'Cabe 15 · alivia 70%', B, .25)] }),
-  D({ aponta: [['bEscola', 'MOCHILA PEQUENA', '15 · −70%', .1, 1], ['bViagem', 'BOLSA DE VIAGEM', '18 · −65%', .1]], c: [[20, 36, 2.1], [-8, 30, 1.7]], al: [[9.32, .15, 14.7]], p: ['bEscola', 'bViagem', 'bTrilha'], n: [k('Item_Duffelbag', 'BOLSA DE VIAGEM', 'Cabe 18', B, .15), k('Item_Duffelbag', 'BOLSA DE VIAGEM', 'Alivia 65%', B, .65)] }),
-  D({ aponta: [['bViagem', 'BOLSA DE VIAGEM', '18 · −65%', .1, 1], ['bGrande', 'GRANDE DE TRILHA', '22 · −80%', .1]], c: [[16, 36, 2.1], [-8, 30, 1.7]], al: [[11.16, .2, 14.7]], p: ['bTrilha', 'bGrande', 'bMilitar'], n: [k('Item_BigHiking_Blue', 'GRANDE DE TRILHA', 'Cabe 22', B, .15), k('Item_BigHiking_Blue', 'GRANDE DE TRILHA', 'Alivia 80%', B, .65)] }),
-  D({ aponta: [['bGrande', 'GRANDE DE TRILHA', '22 · −80%', .1, 1], ['bMilitar', 'MILITAR', '28 · −85%', .1]], c: [[22, 34, 2.2], [-6, 28, 1.7]], al: [[12.08, .25, 14.7]], p: ['bGrande', 'bMilitar', 'bArmacao'], n: [k('Item_AliceBag', 'MOCHILA MILITAR', 'Cabe 28', Vd, .15), k('Item_AliceBag', 'MOCHILA MILITAR', 'Alivia 85%', Vd, .65)] }),
-  D({ aponta: [['bMilitar', 'MILITAR', '28 · −85%', .1, 1], ['bArmacao', 'COM ARMAÇÃO', '35 · −75%', .1]], c: [[-24, 32, 2.3], [4, 28, 1.8]], al: [[13.0, .3, 14.7]], p: ['bMilitar', 'bArmacao'], n: [k('Item_Framepack_Large', 'GRANDE COM ARMAÇÃO', 'Cabe 35 · alivia 75% · fabricar', A, .25)] }),
-  D({ aponta: [['bArmacao', 'CHEIA, PESA', '9,95', .2], ['bMilitar', 'CHEIA, PESA', '4,8', .65]], a: fica([12.6, 13.7], 0, 's_lootlow'), c: [[40, 24, 4.2], [14, 22, 3.2]], al: [[12.5, .5, 14.2]], p: ['bMilitar', 'bArmacao'], n: [k('Item_Framepack_Large', 'CHEIA, A DE ARMAÇÃO', 'Pesa quase 10 em você', R, .2), k('Item_AliceBag', 'CHEIA, A MILITAR', 'Pesa 4,8', Vd, .7)] }),
-  D({ a: fica([10.5, 13.6], 0, 's_thumbsup'), c: [[20, 18, 3.6], [38, 14, 2.6]], al: ['a', 1.1], p: bolsas, n: [k('Item_Backpack', 'TRAÇO ORGANIZADO', 'Bolsa cabe 30% a mais', Vd, .4)] }),
-  D({ aponta: [['bMilitar', 'ESPAÇO', '28 → 36', .1]], c: [[30, 40, 2.4], [6, 34, 1.9]], al: [[12.08, .25, 14.7]], p: ['bMilitar'], g: ['28 → 36', 'MILITAR COM O ORGANIZADO', Vd, .55, 'Item_AliceBag'] }),
-  D({ a: fica([10.5, 13.6], 0, 's_idle'), c: [[-40, 26, 4.6], [-12, 24, 3.6]], al: [[10.6, .5, 14.4]], p: bolsas, n: [k('Item_AliceBag', 'MAIOR NEM SEMPRE', 'Olhe o alívio', A, .5)] }),
+  // 6: agacha, pega a Militar do chão e VESTE (antes solta, depois nas costas)
+  prova(12.08, 'bMilitar', 'bolsaMilitar', [], { n: [k('Item_Backpack', 'ANTES DE SAIR', 'Guardar não é vestir', A, .5)] }),
+  // 7: guardada no inventário — o que vai dentro e mais a própria bolsa, tudo empilhado em cima dele
+  D({ a: coreo([{ em: 0, clip: 's_idle', loop: 1, de: [11.3, 15.6], ry: .15 }, { em: 2.2, clip: 's_emotewipebrow', mistura: .3 }, { em: 4.0, clip: 's_emotebentdouble', mistura: .35 }]), r: 'saqueCasa', p: ['bMilitar'],
+    blocos: [{ em: .5, i: 12.2, j: 15.2, n: 20, cor: '#e8a13c', rotulo: 'o que está dentro' }, { em: 2.6, i: 10.3, j: 15.3, n: 6, cor: '#ff5a48', rotulo: '+ a própria bolsa' }],
+    planos: [{ ate: 1 }], c: [[20, 16, 4.0], [-6, 14, 3.5]], al: [[11.3, .85, 15.3]], n: [k('Item_AliceBag', 'NO INVENTÁRIO', 'Não ajuda: pesa tudo e a bolsa', R, .4)] }),
+  // 8: veste nas costas e o peso de dentro cai; depois pega outra na mão
+  D({ a: coreo([{ em: 0, clip: 's_idle', loop: 1, de: [11.0, 15.6], ry: .15 }, { em: 2.6, clip: 's_lootmid', ry: PI, mistura: .3 }, { em: 3.6, clip: 's_idle_bag', loop: 1, ry: .35, mistura: .3, mao: 'viagem' }]), r: 'saque', p: ['bViagem'],
+    vivo: ({ s }) => { if (s >= 3.2 && PROPS.bViagem) PROPS.bViagem.visible = false; },
+    blocos: [{ em: .2, i: 11.75, j: 15.2, n: 20, alivio: .7, alivioEm: 1.5, cor: '#e8a13c', rotulo: 'peso solto', depois: 'vestida: cai' }],
+    planos: [{ ate: 1 }], c: [[24, 16, 3.9], [-4, 14, 3.4]], al: [[11.4, .85, 15.3]], n: [k('Item_Duffelbag', 'VESTIDA OU NA MÃO', 'O peso de dentro cai', Vd, .45)] }),
+  // 9: dois números por bolsa — o espaço enche, o alívio tira
+  D({ a: coreo([{ em: 0, clip: 's_walk', loop: 1, de: [8.8, 15.7], para: [10.6, 15.7], anda: 1.0 }, { em: 2.0, clip: 's_lootlow', ry: PI, mistura: .3 }, { em: 3.8, clip: 's_emoteyes', ry: .2, mistura: .3 }]), r: 'saqueCasa', p: bolsas,
+    blocos: [{ em: .6, i: 9.3, j: 15.6, n: 28, cor: '#8ecbff', rotulo: 'ESPAÇO' }, { em: 2.3, i: 12.1, j: 15.6, n: 28, alivio: .85, alivioEm: 3.3, cor: '#e8a13c', rotulo: 'PESO', depois: 'ALÍVIO' }],
+    planos: [{ ate: 1 }], c: [[18, 24, 4.6], [-8, 22, 4.0]], al: [[10.7, .7, 15.3]], n: [k('Item_Backpack', 'CADA BOLSA', 'Quanto cabe e quanto alivia', B, .35)] }),
+  // 10 a 14: cada uma vestida na hora em que é citada, com o espaço empilhado e o alívio saindo da pilha
+  prova(8.4, 'bEscola', 'bolsaEscola', [{ em: 1.9, n: 15, alivio: .7, alivioEm: 3.3, rotulo: 'cabe 15', depois: '−70%' }], { n: [k('Item_Backpack', 'MOCHILA PEQUENA', 'Cabe 15 · alivia 70%', B, .25)] }),
+  prova(9.32, 'bViagem', 'bolsaViagem', [{ em: 1.9, n: 18, alivio: .65, alivioEm: 3.8, rotulo: 'cabe 18', depois: '−65%' }], { n: [k('Item_Duffelbag', 'BOLSA DE VIAGEM', 'Cabe 18', B, .15), k('Item_Duffelbag', 'BOLSA DE VIAGEM', 'Alivia 65%', B, .65)] }),
+  prova(11.16, 'bGrande', 'bolsaGrande', [{ em: 1.9, n: 22, alivio: .8, alivioEm: 3.8, rotulo: 'cabe 22', depois: '−80%' }], { n: [k('Item_BigHiking_Blue', 'GRANDE DE TRILHA', 'Cabe 22', B, .15), k('Item_BigHiking_Blue', 'GRANDE DE TRILHA', 'Alivia 80%', B, .65)] }),
+  prova(12.08, 'bMilitar', 'bolsaMilitar', [{ em: 1.9, n: 28, alivio: .85, alivioEm: 3.8, rotulo: 'cabe 28', depois: '−85%' }], { n: [k('Item_AliceBag', 'MOCHILA MILITAR', 'Cabe 28', Vd, .15), k('Item_AliceBag', 'MOCHILA MILITAR', 'Alivia 85%', Vd, .65)] }),
+  prova(13.0, 'bArmacao', 'bolsaArmacao', [{ em: 1.9, n: 35, alivio: .75, alivioEm: 3.8, rotulo: 'cabe 35', depois: '−75%' }], { n: [k('Item_Framepack_Large', 'GRANDE COM ARMAÇÃO', 'Cabe 35 · alivia 75% · fabricar', A, .25)] }),
+  // 15: cheias, o que sobra de peso nas costas
+  D({ a: coreo([{ em: 0, clip: 's_idle', loop: 1, de: [11.2, 15.6], ry: .15 }, { em: 1.6, clip: 's_emotebentdouble', mistura: .35 }, { em: 3.6, clip: 's_idle', loop: 1, mistura: .35 }, { em: 4.4, clip: 's_emoteyes', ry: -.3, mistura: .3 }]), r: 'saqueCasa', veste: [[0, 'bolsaArmacao'], [3.8, 'bolsaMilitar']], p: [],
+    blocos: [{ em: .4, i: 10.0, j: 15.2, n: 10, cor: '#ff5a48', rotulo: 'armação: 9,95' }, { em: 3.9, i: 12.3, j: 15.2, n: 5, cor: '#63d86a', rotulo: 'militar: 4,8' }],
+    planos: [{ ate: 1 }], c: [[16, 18, 4.2], [-10, 16, 3.7]], al: [[11.2, .85, 15.3]], n: [k('Item_Framepack_Large', 'CHEIA, A DE ARMAÇÃO', 'Pesa quase 10 em você', R, .2), k('Item_AliceBag', 'CHEIA, A MILITAR', 'Pesa 4,8', Vd, .7)] }),
+  // 16: Organizado — a mesma bolsa passa a levar mais
+  D({ a: coreo([{ em: 0, clip: 's_idlemaking_surface', loop: 1, de: [11.2, 15.5], ry: PI }, { em: 2.6, clip: 's_thumbsup', ry: .2, mistura: .3 }]), r: 'saque', p: bolsas,
+    blocos: [{ em: .3, i: 10.0, j: 15.3, n: 20, cor: '#cfc6b0', rotulo: 'sem o traço' }, { em: 1.8, i: 12.4, j: 15.3, n: 26, cor: '#63d86a', rotulo: 'Organizado: +30%' }],
+    planos: [{ ate: 1 }], c: [[22, 20, 4.2], [-4, 18, 3.7]], al: [[11.2, .8, 15.3]], n: [k('Item_Backpack', 'TRAÇO ORGANIZADO', 'Bolsa cabe 30% a mais', Vd, .4)] }),
+  // 17: a Militar, 28 → 36
+  D({ a: coreo([{ em: 0, clip: 's_idle', loop: 1, de: [11.2, 15.6], ry: .1 }, { em: 2.8, clip: 's_emoteyes', ry: -.2, mistura: .3 }]), r: 'saqueCasa', veste: [[0, 'bolsaMilitar']], p: [],
+    blocos: [{ em: .2, i: 10.0, j: 15.3, n: 28, cor: '#cfc6b0', rotulo: 'Militar: 28' }, { em: 1.6, i: 12.4, j: 15.3, n: 36, cor: '#63d86a', rotulo: 'com Organizado: 36' }],
+    planos: [{ ate: 1 }], c: [[20, 18, 4.3], [-8, 16, 3.8]], al: [[11.2, .9, 15.3]], g: ['28 → 36', 'MILITAR COM O ORGANIZADO', Vd, .55, 'Item_AliceBag'] }),
+  // 18: a maior não ganha — o alívio decide o que sobra nas costas
+  D({ a: coreo([{ em: 0, clip: 's_idle', loop: 1, de: [11.2, 15.7], ry: .1 }, { em: 2.4, clip: 's_emoteno', ry: .55, mistura: .3 }, { em: 3.8, clip: 's_thumbsup', ry: -.55, mistura: .3 }]), r: 'saqueCasa', p: [],
+    veste: [[0, 'bolsaArmacao'], [3.5, 'bolsaMilitar']],
+    blocos: [{ em: .2, i: 12.4, j: 15.3, n: 35, alivio: .75, alivioEm: 1.5, cor: '#e8a13c', rotulo: 'armação: 35', depois: 'sobra mais' }, { em: .5, i: 10.45, j: 15.45, n: 28, alivio: .85, alivioEm: 2.6, cor: '#e8a13c', rotulo: 'militar: 28', depois: 'sobra menos' }],
+    planos: [{ ate: 1 }], c: [[14, 18, 4.4], [-8, 16, 3.9]], al: [[11.2, .9, 15.3]], n: [k('Item_AliceBag', 'MAIOR NEM SEMPRE', 'Olhe o alívio', A, .5)] }),
   D({ l: 'loja', a: saque([9.8, 13.2], [8.2, 11.25]), c: [[52, 18, 6.2], [28, 14, 4.2]], al: [[10.4, .9, 12], [8.6, 1, 11.4]], n: [k('Item_Map', 'ONDE ACHAR', 'Loja de camping primeiro', B, .4)] }),
-  D({ c: [[0, 46, 5.4], [26, 40, 4.4]], al: [[10.0, .2, 14.7], [10.8, .2, 14.7]], p: bolsas, n: [k('Item_AliceBag', 'NA LOJA PODE TER', 'Militar, trilha, viagem e pequena', Vd, .2)] }),
-  D({ l: 'vestiario', a: saque([10.2, 12.4], [9.25, 11.2], 's_lootmid', 's_lootlow'), c: [[30, 30, 5.4], [14, 26, 4.4]], al: [[9.6, .8, 11.6]], p: ['bEscola'], n: [k('Item_Backpack', 'ARMÁRIO DE ESCOLA', 'Pode ter a Pequena', B, .35)] }),
-  D({ a: fica([11.6, 13.2], 0, 's_idleplasticbag', { mao: 'sacola' }), r: 'saqueCasa', c: [[26, 16, 3.6], [48, 14, 2.6]], al: ['a', .85], n: [k('Item_Plasticbag', 'SACOLA NA MÃO', 'Alivia metade', Vd, .5)] }),
-  D({ a: fica([12.4, 13.0], 0, 's_idle_bag', { mao: 'saco' }), r: 'saqueCasa', c: [[-30, 18, 3.8], [-6, 16, 2.8]], al: ['a', .8], n: [k('Item_Garbagebag', 'SACO DE LIXO', 'Cabe 20 · metade · usa a mão', B, .3)] }),
-  // 2 — o peso
-  D({ l: 'mercado', a: saque([12.4, 12.8], [11, 11.3], 's_loothigh', 's_lootmid'), c: [[-52, 20, 6.6], [-34, 16, 5.2]], al: [[11.6, .9, 12], [11, 1.05, 11.3]], n: [k('Item_AliceBag', 'A MOCHILA ALIVIA', 'Mas existe um limite', A, .45)] }),
-  RU({ a: fica([10, 22.6], .7, 's_emotewipebrow'), c: [[52, 14, 4.2], [30, 12, 3.0]], al: ['a', 1.05], n: [k('Item_Backpack', 'PASSOU DO LIMITE', 'Aviso: Carga Pesada', R, .4)] }),
-  RU({ a: vai([10, 22.6], [12.2, 22.6], { clip: 's_idle' }), c: [[78, 12, 5], [52, 10, 3.6]], al: ['a', .9], n: [k('Item_Backpack', 'COM MAIS PESO', 'Sobrecarga Extrema', R, .4)] }),
-  RU({ a: fica([12.2, 22.6], .4, 's_emotewipebrow'), c: [[-20, 20, 4], [8, 18, 3.0]], al: ['a', .95], n: [k('Item_Bandage', 'SOBRECARGA ALTA', 'Perde vida e cansa mais', R, .3)] }),
-  RU({ h: 16.5, a: fica([12.2, 22.8], .6, 's_sitground'), c: [[40, 28, 4], [66, 24, 3.0]], al: ['a', .45], n: [k('Item_Backpack', 'LONGE DE CASA', 'Sente no chão: o dano para', Vd, .4)] }),
+  D({ c: [[0, 46, 5.4], [26, 40, 4.4]], al: [[10.0, .2, 14.7], [10.8, .2, 14.7]], p: bolsas, aponta: [['bMilitar', 'MILITAR', '', .15], ['bGrande', 'DE TRILHA', '', .36], ['bViagem', 'DE VIAGEM', '', .57], ['bEscola', 'PEQUENA', '', .76]], n: [k('Item_AliceBag', 'NA LOJA PODE TER', 'Militar, trilha, viagem e pequena', Vd, .2)] }),
+  D({ l: 'vestiario', a: saque([10.2, 12.4], [9.25, 11.55], 's_lootmid', 's_lootlow'), c: [[30, 30, 5.4], [14, 26, 4.4]], al: [[9.6, .8, 11.6]], p: ['bEscola'], n: [k('Item_Backpack', 'ARMÁRIO DE ESCOLA', 'Pode ter a Pequena', B, .35)] }),
+  D({ a: fica([11.6, 13.2], 0, 's_idleplasticbag', { mao: 'sacola' }), r: 'saqueCasa', planos: [{ ate: 1 }], blocos: [{ em: 1.2, i: 12.5, j: 13.2, n: 12, alivio: .5, alivioEm: 2.8, cor: '#e8a13c', rotulo: 'dentro da sacola', depois: '−50%' }], c: [[26, 16, 3.6], [48, 14, 2.9]], al: [[12.0, .8, 13.2]], n: [k('Item_Plasticbag', 'SACOLA NA MÃO', 'Alivia metade', Vd, .5)] }),
+  D({ a: fica([12.4, 13.0], 0, 's_idle_bag', { mao: 'saco' }), r: 'saqueCasa', planos: [{ ate: 1 }], blocos: [{ em: .6, i: 13.5, j: 13.1, n: 20, alivio: .5, alivioEm: 4.2, cor: '#e8a13c', rotulo: 'cabe 20', depois: '−50%' }], c: [[-30, 18, 3.8], [-6, 16, 3.0]], al: [[12.7, .8, 13.1]], n: [k('Item_Garbagebag', 'SACO DE LIXO', 'Cabe 20 · metade · usa a mão', B, .3)] }),
+  // 2 — o peso (30/12, Klistro: "simulações muito fracas e rápidas, sem sentido"): cada fala tem a sua demonstração, na hora dita.
+  // Pilha = o peso ou a capacidade; o que passa do LIMITE fica vermelho; aviso do jogo aparece na lateral; ele sente e reage.
+  D({ l: 'mercado', r: 'bolsaMilitar', a: saque([12.4, 12.8], [11, 11.3], 's_loothigh', 's_lootmid'),
+    blocos: [{ em: .5, i: 12.3, j: 11.9, n: 8, cresce: [[1.9, 12], [2.9, 16], [3.9, 23]], col: 4, limite: 20, cor: '#e8a13c', rotulo: 'o que você carrega' }],
+    c: [[-34, 14, 4.6], [-20, 12, 4.0]], al: [[11.35, .85, 11.6]], planos: [{ ate: 1 }], n: [k('Item_AliceBag', 'A MOCHILA ALIVIA', 'Mas existe um limite', A, .45)] }),
+  RU({ r: 'bolsaMilitar', a: coreo([{ em: 0, clip: 's_walk_bag', loop: 1, de: [9.4, 22.6], para: [11, 22.6], anda: .85 }, { em: 2, clip: 's_idle', loop: 1, ry: PI - .35, mistura: .35 }, { em: 3.6, clip: 's_emotewipebrow', ry: PI - .35, mistura: .3 }], { mao: 'viagem' }),
+    moodle: [[2, 'Status_HeavyLoad', 1, 'Carga Pesada']], blocos: [{ em: .2, i: 9.7, j: 22.4, n: 19, cresce: [[2, 22]], col: 4, limite: 20, cor: '#e8a13c' }],
+    c: [[196, 9, 4.4], [208, 8, 3.9]], al: [[10.35, .9, 22.6]], planos: [{ ate: 1 }], n: [k('Item_Backpack', 'PASSOU DO LIMITE', 'Aviso: Carga Pesada', R, .4)] }),
+  RU({ r: 'bolsaTudo', a: coreo([{ em: 0, clip: 's_walk_bag', loop: 1, de: [10.8, 22.6], para: [12, 22.6], anda: .6 }, { em: 2, clip: 's_walk_bag', loop: 1, de: [12, 22.6], para: [12.45, 22.6], anda: .28 }, { em: 3.6, clip: 's_emoteheavybreathing', ry: PI + .5, mistura: .35 }], { mao: ['viagem', 'sacola'] }),
+    moodle: [[.3, 'Status_HeavyLoad', 1, 'Carga Pesada'], [1.4, 'Status_HeavyLoad', 2, 'Sobrecarga'], [2.5, 'Status_HeavyLoad', 3, 'Sobrecarga Elevada'], [3.6, 'Status_HeavyLoad', 4, 'Sobrecarga Extrema']],
+    blocos: [{ em: 0, i: 9.9, j: 22.4, n: 22, cresce: [[1.4, 26], [2.5, 30], [3.6, 34]], col: 4, limite: 20, cor: '#e8a13c' }],
+    c: [[198, 11, 5.0], [186, 10, 4.4]], al: [[11.2, .9, 22.6]], planos: [{ ate: 1 }], n: [k('Item_Backpack', 'COM MAIS PESO', 'Sobrecarga Extrema', R, .4)] }),
+  RU({ r: 'bolsaTudo', a: coreo([{ em: 0, clip: 's_emoteheavybreathing', de: [12.4, 22.6], ry: PI + .3 }, { em: 2.6, clip: 's_emotepaintorso', ry: PI + .3, mistura: .3 }, { em: 4.7, clip: 's_emoteheavybreathing', ry: PI + .3, mistura: .35 }], { mao: ['viagem', 'sacola'] }),
+    moodle: [[0, 'Status_HeavyLoad', 4, 'Sobrecarga Extrema'], [1.6, 'Mood_Exhausted', 2, 'Esforço Intenso'], [4.4, 'Mood_Exhausted', 3, 'Esforço Excessivo']],
+    blocos: [{ em: .3, i: 11.1, j: 22.45, n: 16, col: 4, cor: '#63d86a', rotulo: 'vida', perde: 7, perdeEm: 2, ritmo: .55 }],
+    c: [[190, 10, 3.9], [172, 8, 3.3]], al: [[11.75, .85, 22.6]], planos: [{ ate: 1 }], n: [k('Item_Bandage', 'SOBRECARGA ALTA', 'Perde vida e cansa mais', R, .3)] }),
+  RU({ h: 16.5, r: 'bolsaTudo', a: coreo([{ em: 0, clip: 's_walk_bag', loop: 1, de: [13.4, 22.8], para: [12.6, 22.8], anda: .6 }, { em: 1.35, clip: 's_sitground_in', ry: PI + .5, mistura: .3 }, { em: 3.35, clip: 's_sitground', loop: 1, ry: PI + .5, mistura: .35 }]),
+    moodle: [[0, 'Status_HeavyLoad', 4, 'Sobrecarga Extrema']],
+    blocos: [{ em: 0, i: 11.4, j: 22.6, n: 9, cresce: [[.45, 8], [1.05, 7], [1.65, 6], [2.25, 5]], col: 4, cor: '#63d86a', rotulo: 'vida', alivioEm: 2.3, depois: 'dano parou' }],
+    c: [[188, 16, 4.0], [164, 14, 3.3]], al: [[12.0, .65, 22.8]], planos: [{ ate: 1 }], n: [k('Item_Backpack', 'LONGE DE CASA', 'Sente no chão: o dano para', Vd, .4)] }),
   D({ l: 'mercado', a: saque([7, 13], [8, 11.3], 's_takerack', 's_loothigh'), c: [[56, 22, 6.8], [34, 18, 5.8]], al: [[8.4, .95, 11.6]], n: [k('Item_Backpack', 'O SEU LIMITE', 'Força e o estado do corpo', B, .4)] }),
-  D({ a: fica([9.2, 15.6], .5, 's_lootlow'), c: [[34, 26, 4.2], [12, 22, 3.2]], al: ['a', .5], p: [], n: [k('Item_Backpack', 'TRAÇO FORTE', 'Capacidade × 1,25', Vd, .2), k('Item_Backpack', 'MUSCULOSO', 'Capacidade × 1,5', Vd, .75)] }),
-  D({ a: fica([10.5, 13.6], -.4, 's_emoteshrug'), c: [[-30, 16, 3.6], [-52, 14, 2.8]], al: ['a', 1.0], n: [k('Item_Backpack', 'FRACO E FRANZINO', 'Fazem o contrário', R, .35)] }),
-  D({ c: [[10, 44, 3.6], [34, 36, 2.8]], al: [[11.6, .2, 14.2]], p: ['bMilitar', 'bArmacao', 'saco', 'sacola'], g: ['20 → 3,6', 'O MESMO SAQUE NA MILITAR VESTIDA', Vd, .45, 'Item_AliceBag'] }),
-  D({ a: fica([10.5, 11.7], 0, 's_eat1hand', { mao: 'agua' }), r: 'saqueCasa', c: [[30, 18, 3.4], [6, 16, 2.6]], al: ['a', 1.1], p: ['agua', 'pao'], toca: ['agua'], n: [k('Item_Bread', 'FOME E SEDE FORTES', 'Tiram capacidade', R, .25), k('Item_Bread', 'ANTES DE SAIR', 'Coma e beba', Vd, .75)] }),
-  D({ a: fica([10.5, 13.6], .5, 's_emotewipebrow'), c: [[46, 14, 3.4], [22, 12, 2.6]], al: ['a', 1.1], n: [k('Item_Bandage', 'FERIMENTO', 'Tira até 3 de capacidade', R, .4)] }),
-  D({ a: fica([10.5, 13.6], 0, 's_idle'), r: 'saque', c: [[150, 20, 4], [205, 16, 3.0]], al: ['a', 1.0], p: ['transversal', 'colete', 'sacola'], n: [k('Item_AliceBag', 'DÁ PARA SOMAR', 'Costas, transversal, peito e mãos', B, .3)] }),
-  D({ c: [[20, 38, 2.0], [-10, 32, 1.6]], al: [[10.2, .15, 14.7], [11.1, .15, 14.7]], p: ['colete', 'transversal'], n: [k('Item_Backpack', 'COLETE DE CARGA', 'Cabe pouco · alivia 85%', Vd, .3)] }),
-  RU({ a: vai([8, 22.6], [12, 22.6], { clip: 's_idle' }, { mao: 'viagem' }), c: [[60, 14, 5.4], [84, 12, 4.4]], al: ['a', .85], n: [k('Item_Duffelbag', 'CADA BOLSA', 'Deixa você mais lento', A, .4)] }),
-  RU({ a: vai([12, 22.6], [13.6, 22.6], { clip: 's_idle' }, { mao: 'viagem' }), c: [[24, 12, 4.4], [2, 10, 3.4]], al: ['a', .9], n: [k('Item_Duffelbag', 'CHEIA', 'Atrasa 50% mais que vazia', R, .4)] }),
-  RU({ h: 18, ceu: 'entardecer', a: anda([22, 22.6], [6, 22.6], 's_run', 2.4), c: [[30, 16, 7], [8, 12, 5]], al: ['a', .9], n: [k('Item_Backpack', 'NA VOLTA', 'Só as bolsas que vai encher', A, .45)] }),
+  D({ l: 'loja', r: 'bolsaMilitar', a: coreo([{ em: 0, clip: 's_idle', loop: 1, de: [10.1, 15.5], ry: .25 }, { em: .9, clip: 's_emotetiredstretch2h', ry: .25, mistura: .3 }, { em: 3.6, clip: 's_thumbsup', ry: .25, mistura: .3 }]),
+    blocos: [{ em: .1, i: 11.3, j: 15.4, n: 20, col: 5, cor: '#d9cdb2', rotulo: 'o seu limite', cresce: [[1.8, 25, 'Forte +25%', '#63d86a'], [4.5, 30, 'Musculoso +50%', '#7ec8ff']] }],
+    c: [[10, 10, 4.2], [-8, 9, 3.8]], al: [[10.7, .9, 15.45]], planos: [{ ate: 1 }], n: [k('Item_Backpack', 'TRAÇO FORTE', 'Capacidade × 1,25', Vd, .2), k('Item_Backpack', 'MUSCULOSO', 'Capacidade × 1,5', Vd, .75)] }),
+  D({ l: 'loja', r: 'bolsaGrande', a: coreo([{ em: 0, clip: 's_walk_bag', loop: 1, de: [9.3, 15.5], para: [10.2, 15.5], anda: .6 }, { em: 1.5, clip: 's_emoteheavybreathing', ry: .2, mistura: .35 }, { em: 4, clip: 's_emoteshrug', ry: .2, mistura: .3 }]),
+    blocos: [{ em: .1, i: 11.4, j: 15.4, n: 20, col: 5, cor: '#d9cdb2', rotulo: 'o seu limite', cresce: [[1.2, 18, 'Fraco −10%', '#ffb03a'], [2.6, 15, 'Franzino −25%', '#ff4a3d']] }],
+    c: [[14, 12, 4.2], [32, 10, 3.8]], al: [[10.75, .85, 15.45]], planos: [{ ate: 1 }], n: [k('Item_Backpack', 'FRACO E FRANZINO', 'Fazem o contrário', R, .35)] }),
+  D({ l: 'loja', r: 'saqueCasa', veste: [[3.5, 'bolsaMilitar']], a: coreo([{ em: 0, clip: 's_walk', loop: 1, de: [8.6, 16.3], para: [9.8, 15.5], anda: 1.2 }, { em: 1.4, clip: 's_idle', loop: 1, ry: .2, mistura: .35 }, { em: 2.6, clip: 's_lootlow', ry: PI, mistura: .25 }, { em: 4.2, clip: 's_emoteyes', ry: .2, mistura: .3 }]),
+    blocos: [{ em: 1.5, i: 11.25, j: 15.4, n: 20, col: 4, cor: '#e8a13c', rotulo: '20 soltos', alivio: .8, alivioEm: 4.3, depois: '3,6 na Militar' }],
+    c: [[20, 14, 4.4], [2, 12, 3.8]], al: [[10.5, .85, 15.45]], planos: [{ ate: 1 }], g: ['20 → 3,6', 'O MESMO SAQUE NA MILITAR VESTIDA', Vd, .45, 'Item_AliceBag'] }),
+  D({ l: 'mercado', r: 'saqueCasa', a: coreo([{ em: 0, clip: 's_idle', loop: 1, de: [10.5, 11.9], ry: .3 }, { em: 2.9, clip: 's_idleeating1hand', ry: .3, mistura: .3, mao: 'pao' }, { em: 4.4, clip: 's_idledrinkpopcan', loop: 1, ry: .3, mistura: .3, mao: 'agua' }]),
+    moodle: [[.25, 'Status_Hunger', 3, 'Fome Intensa'], [.9, 'Status_Thirst', 3, ''], [3.9, 'Status_Hunger', 0], [4.9, 'Status_Thirst', 0]],
+    blocos: [{ em: 0, i: 11.6, j: 11.9, n: 14, col: 4, cor: '#d9cdb2', rotulo: 'capacidade', cresce: [[1.7, 12], [2.3, 10], [3.9, 12, 'volta', '#63d86a'], [4.9, 14, 'volta', '#63d86a']] }],
+    c: [[16, 12, 3.9], [-4, 10, 3.4]], al: [[11.0, .95, 11.9]], planos: [{ ate: 1 }], p: [], n: [k('Item_Bread', 'FOME E SEDE FORTES', 'Tiram capacidade', R, .25), k('Item_Bread', 'ANTES DE SAIR', 'Coma e beba', Vd, .75)] }),
+  D({ l: 'mercado', r: 'saqueCasa', a: coreo([{ em: 0, clip: 's_walklightlimpr', loop: 1, de: [9.2, 12.2], para: [10.3, 12.0], anda: .7 }, { em: 1.6, clip: 's_emotepainleftarm', ry: .35, mistura: .3 }, { em: 4.3, clip: 's_emotepaintorso', ry: .35, mistura: .35 }]),
+    moodle: [[.3, 'Status_InjuredMajor', 3, '']],
+    blocos: [{ em: .2, i: 11.5, j: 11.9, n: 12, col: 4, cor: '#d9cdb2', rotulo: 'capacidade', cresce: [[2.4, 11, 'até −3', '#ff4a3d'], [2.9, 10], [3.4, 9]] }],
+    c: [[18, 12, 4.0], [-2, 10, 3.5]], al: [[10.85, .9, 11.95]], planos: [{ ate: 1 }], n: [k('Item_Bandage', 'FERIMENTO', 'Tira até 3 de capacidade', R, .4)] }),
+  D({ l: 'loja', r: 'bolsaMilitar', veste: [[2.5, 'bolsaDupla'], [3.7, 'bolsaTudo']], a: coreo([{ em: 0, clip: 's_walk', loop: 1, de: [9.6, 16.6], para: [10.2, 15.5], anda: 1.2 }, { em: 1.15, clip: 's_idle', loop: 1, ry: PI + .4, mistura: .3 }, { em: 2.3, clip: 's_idle', loop: 1, ry: -.5, mistura: .4 }, { em: 3.6, clip: 's_emotewipetorso02', ry: .15, mistura: .3 }, { em: 5.2, clip: 's_idle', loop: 1, ry: .15, mistura: .3, mao: ['viagem', 'sacola'] }]),
+    blocos: [{ em: 1.5, i: 11.5, j: 15.4, n: 14, col: 6, cor: '#e8a13c', rotulo: 'mochila', cresce: [[2.6, 20, '+ transversal', '#7ec8ff'], [3.9, 23, '+ colete no peito', '#63d86a'], [5.3, 36, '+ uma em cada mão', '#d9a0ff']] }],
+    c: [[8, 12, 4.4], [-8, 10, 4.0]], al: [[10.8, .9, 15.45]], planos: [{ ate: 1 }], n: [k('Item_AliceBag', 'DÁ PARA SOMAR', 'Costas, transversal, peito e mãos', B, .3)] }),
+  D({ l: 'loja', r: 'saqueCasa', veste: [[1.0, 'bolsaColete']], a: coreo([{ em: 0, clip: 's_idle', loop: 1, de: [10.3, 15.5], ry: PI }, { em: .7, clip: 's_emotewipetorso02', ry: .15, mistura: .4 }, { em: 3.4, clip: 's_thumbsup', ry: .15, mistura: .3 }]),
+    blocos: [{ em: 1.4, i: 11.15, j: 15.45, n: 5, col: 5, cor: '#e8a13c', rotulo: 'cabe 5', alivio: .8, alivioEm: 3.5, depois: '85% mais leve' }],
+    c: [[16, 8, 3.0], [2, 6, 2.6]], al: [[10.7, 1.0, 15.45]], planos: [{ ate: 1 }], n: [k('Item_Backpack', 'COLETE DE CARGA', 'Cabe pouco · alivia 85%', Vd, .3)] }),
+  RU({ r: 'bolsaMilitar', a: coreo([{ em: 0, clip: 's_walk_bag', loop: 1, de: [8.2, 22.9], para: [13.6, 22.9], anda: .94 }], { mao: 'viagem' }),
+    corrida: { em: .5, i: 8.4, j: 21.6, v: 1.06, larga: .65, raias: [['sem bolsa', 1, '#63d86a'], ['com bolsa', .88, '#ffb03a']] },
+    c: [[184, 32, 5.4], [174, 30, 5.0]], al: ['a', .4], planos: [{ ate: 1 }], n: [k('Item_Duffelbag', 'CADA BOLSA', 'Deixa você mais lento', A, .4)] }),
+  RU({ r: 'bolsaTudo', a: coreo([{ em: 0, clip: 's_walk_bag', loop: 1, de: [8.6, 23.2], para: [13.6, 23.2], anda: .86 }], { mao: ['viagem', 'sacola'] }),
+    corrida: { em: .3, i: 8.4, j: 21.4, v: 1.06, larga: .62, raias: [['sem bolsa', 1, '#63d86a'], ['Militar vazia', .9, '#ffb03a'], ['Militar cheia', .82, '#ff4a3d']] },
+    c: [[184, 34, 5.6], [192, 32, 5.2]], al: ['a', .4], planos: [{ ate: 1 }], n: [k('Item_Duffelbag', 'CHEIA', 'Atrasa 50% mais que vazia', R, .4)] }),
+  RU({ h: 18, ceu: 'entardecer', r: 'bolsaMilitar', a: coreo([{ em: 0, clip: 's_walk_bag', loop: 1, de: [15.6, 22.6], para: [13.4, 22.6], anda: 1.0, mao: ['viagem', 'sacola'] }, { em: 2.2, clip: 's_lootlow', ry: OESTE, mistura: .2 }, { em: 3.1, clip: 's_run_bag', loop: 1, de: [13.4, 22.6], para: [6.5, 22.6], anda: 2.1, mistura: .25, mao: null }]),
+    vivo: ({ s }) => { const sacos = [PROPS.largada, PROPS.largada2]; for (const [n, o] of sacos.entries()) if (o) o.visible = s >= 2.75 + n * .2; },
+    z: [{ roupa: 'civil', linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [18.4, 22.9], para: [13.6, 22.7], anda: .72, ry: OESTE }] }],
+    moodle: [[.2, 'Status_MovementRestricted', 2, 'Movimento Restrito'], [3.0, 'Status_MovementRestricted', 0]],
+    c: [[186, 16, 6.2], [164, 14, 5.6]], al: [[13, .8, 22.6]], planos: [{ ate: .55 }, { c: [[232, 10, 4.6], [248, 9, 4.0]], al: ['a', .9] }], n: [k('Item_Backpack', 'NA VOLTA', 'Só as bolsas que vai encher', A, .45)] }),
   // 3 — a arma
   D({ aponta: [['peca', 'PÉ DE CABRA', 'fôlego 2', .25], ['machado', 'BOMBEIRO', 'fôlego 3', .45], ['lenha', 'PARA LENHA', 'fôlego 9', .65], ['marreta', 'MARRETA', 'fôlego 24', .8]], a: fica([10.5, 11.7], 0, 's_lootmid'), c: [[28, 34, 3.6], [6, 30, 2.8]], al: [[10.5, .85, 12.5]], p: armas, n: [k('Item_Crowbar', 'O QUE VAI NA MÃO', 'Arma é peso e fôlego', A, .5)] }),
   D({ a: fica([10.5, 13.6], 0, 's_idle', { mao: 'peca' }), c: [[24, 14, 3.4], [42, 10, 2.5]], al: ['a', 1.05], n: [k('Item_Crowbar', 'PÉ DE CABRA', 'A escolha de quem vai longe', Vd, .3)] }),
@@ -180,21 +255,67 @@ const TOM = [
     z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [13, 22.8], para: [12, 22.8], anda: .6, ry: OESTE }, { em: 2.0, clip: 'z_staggerbackfall', raiz: true, mistura: .1 }] }, { linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [14.6, 24.4], para: [12.3, 23.7], anda: .42, ry: OESTE }] }, { linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [15.6, 21.2], para: [13, 21.9], anda: .42, ry: OESTE }] }], c: [[-20, 34, 7], [14, 30, 6]], al: [[11.8, .7, 22.8]], n: [k('Item_DeadPerson_MaleZombie', 'PADRÃO APOCALIPSE', 'Um zumbi por golpe', R, .5)] }),
   D({ c: [[10, 50, 1.7], [-18, 44, 1.35]], al: [[9.94, TMESA, 12.6]], p: ['peca', 'fita', 'cola'], n: [k('Item_Crowbar', 'O PÉ DE CABRA', 'Não aceita fita nem cola', A, .4)] }),
   D({ c: [[24, 48, 1.9], [0, 42, 1.5]], al: [[10.3, TMESA, 12.75]], p: ['machado', 'fita', 'cola', 'colam'], n: [k('Item_DuctTape', 'MACHADO DE BOMBEIRO', 'Aceita fitas e cola', Vd, .35)] }),
-  // 4 — o caminho
-  RU({ a: anda([6, 22.6], [10, 22.6], 's_walksneak', .8, { mao: 'peca', fim: 's_idle' }), z: [[20, 22.4, 'z_idle', { ry: PI / 2 }]], c: [[58, 14, 6], [40, 12, 4.6]], al: ['a', .8], n: [k('Item_Map', 'SEM CHAMAR ATENÇÃO', 'Zumbi ouve e vê', A, .5)] }),
-  RU({ a: anda([4, 23.6], [14, 23.6], 's_run', 3.0), c: [[14, 34, 9], [-14, 30, 7.4]], al: ['a', .9], g: ['14', 'QUADRADOS: PASSO NA CORRIDA RÁPIDA', R, .5, 'Item_BootsARmy'] }),
-  RU({ a: anda([6, 22.6], [12, 22.6], 's_run', 1.6), c: [[70, 14, 5.4], [46, 12, 4.4]], al: ['a', .85], n: [k('Item_BootsARmy', 'CORRENDO', '11 quadrados', R, .1), k('Item_BootsARmy', 'ANDANDO', '7 quadrados', A, .45), k('Item_BootsARmy', 'AGACHADO', '4 quadrados', Vd, .75)] }),
-  D({ a: vai([8.4, 15.6], [12, 15.6], { clip: 's_idle' }), c: [[30, 30, 5], [6, 26, 4]], al: ['a', .7], g: ['½', 'DENTRO DE CASA, O ALCANCE', Vd, .35, 'Item_Door'] }),
-  RU({ a: anda([6.8, 22.6], [11, 22.6], 's_walksneak', .7, { fim: 's_sneakidle' }), z: [[19, 22.4, 'z_idle', { ry: -PI / 2 }]], c: [[36, 20, 5.6], [12, 18, 4.4]], al: ['a', .7], n: [k('Item_DeadPerson_MaleZombie', 'HABILIDADE', 'Furtividade', B, .1), k('Item_DeadPerson_MaleZombie', 'FURTIVIDADE MAIOR', 'Menos notam', Vd, .6)] }),
-  RU({ a: fica([11, 22.6], PI / 2, 's_idle'), z: [[14.6, 22.6]], c: [[196, 24, 5.6], [168, 20, 4.6]], al: [[12.8, .9, 22.6]], n: [k('Item_DeadPerson_MaleZombie', 'PERTO, EM PÉ, ANDANDO', 'Menos de 5: chance triplica', R, .5)] }),
-  RU({ a: anda([11, 22.6], [12.6, 23.4], 's_walksneak', .5), z: [[15.6, 22.2, 'z_idle', { ry: -PI / 2 }]], c: [[-30, 22, 4.6], [-6, 20, 3.8]], al: ['a', .7], n: [k('Item_BootsARmy', 'PERTO DELES', 'Ande agachado', Vd, .3)] }),
-  RU({ a: anda([9.2, 22.6], [12.4, 22.6], 's_walksneak', .6, { mao: 'peca', fim: 's_sneakidle' }), z: [[14.4, 22.6, 'z_idle', { ry: PI / 2 }]], c: [[-6, 24, 6], [16, 20, 5]], al: [[13, .9, 22.6]], n: [k('Item_DeadPerson_MaleZombie', 'BEM ATRÁS', 'Não é visto', Vd, .2), k('Item_DeadPerson_MaleZombie', 'DE FRENTE', 'A chance dispara', R, .7)] }),
-  RU({ h: 12, a: fica([10, 22.6], .5, 's_idle'), z: [[12.6, 22.6]], c: [[40, 24, 7], [64, 20, 5.4]], al: [[11.5, .9, 22.6]], n: [k('Item_Flashlight', 'LUZ NO SEU QUADRADO', 'Mais claro, mais fácil de ver', A, .5)] }),
-  RU({ h: 1, ceu: 'noite-lua', a: fica([10, 22.6], PI / 2, 's_idlesneakflashlight', { mao: 'lanterna' }), z: [[15, 22.6, 'z_idle', { ry: PI / 2 }]], c: [[30, 18, 5], [8, 16, 4]], al: ['a', .8], n: [k('Item_Flashlight', 'ESCURO TOTAL', 'Ele não vê, mas você precisa', A, .35)] }),
-  D({ c: [[12, 48, 1.7], [-16, 42, 1.35]], al: [[10.15, TMESA, 12.65]], p: ['lanterna'], n: [k('Item_Flashlight', 'LANTERNA', '15 quadrados', B, .2), k('Item_Flashlight', 'LANTERNA REFORÇADA', '25 quadrados', Vd, .7)] }),
-  D({ a: fica([10.5, 13.6], .4, 's_idle', { mao: 'lanterna' }), h: 21, ceu: 'noite-lua', c: [[30, 14, 3.4], [52, 12, 2.6]], al: ['a', 1.0], n: [k('Item_Flashlight', 'NA MOCHILA OU INVENTÁRIO', 'Apaga sozinha', R, .2), k('Item_Flashlight', 'NA MÃO', 'Fica acesa', Vd, .75)] }),
-  D({ c: [[-14, 40, 1.8], [10, 34, 1.4]], al: [[10.15, TMESA, 12.65]], p: ['lanterna'], g: ['27 h+', 'DE JOGO COM CARGA CHEIA', Vd, .55, 'Item_Flashlight'] }),
-  CA({ a: anda([3, 12.4], [10.6, 12.4], 's_walksneak', 1.0), z: [[12.8, 3.4]], c: [[24, 14, 9], [-8, 12, 7]], al: ['a', .8], n: [k('Item_CarDoorFront', 'CARRO NO MEIO', 'Atrapalha a visão do zumbi', Vd, .35)] }),
+  // 4 — o caminho (30/12, Klistro: "demonstrações muito fracas e sem sincronia"): o barulho, o olhar do zumbi e a lanterna aparecem no
+  // chão na hora em que são ditos; o zumbi ouve, vira e reage; ele muda o passo junto com a fala.
+  RU({ a: coreo([{ em: 0, clip: 's_walksneak', loop: 1, de: [6.4, 22.6], para: [9.6, 22.6], anda: .55 }], { mao: 'peca' }),
+    z: [{ linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [14.8, 22.6], ry: LESTE }, { em: 3.7, clip: 'z_idle', loop: 1, ry: OESTE, mistura: .6 }] }],
+    ondas: [{ em: 2.9, segue: true, r: 6, cor: '#ffb03a', rotulo: 'ele escuta', az: .5 }], avisos: [{ em: 3.5, i: 14.8, j: 22.6, texto: '?' }],
+    cones: [{ em: 4.5, i: 14.8, j: 22.6, ry: -PI / 2, abre: 70, r: 6.5, cor: '#ff5a4d', rotulo: 'ele enxerga' }],
+    c: [[192, 24, 9.5], [176, 22, 8.6]], al: [[11.4, .7, 22.6]], planos: [{ ate: 1 }], n: [k('Item_Map', 'SEM CHAMAR ATENÇÃO', 'Zumbi ouve e vê', A, .5)] }),
+  RU({ a: coreo([{ em: 0, clip: 's_walk', loop: 1, de: [5.5, 22.6], para: [6.8, 22.6], anda: 1.0 }, { em: 1.3, clip: 's_run', loop: 1, para: [17.5, 22.6], anda: 2.5, mistura: .25 }]),
+    z: [{ linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [21.5, 22.2], ry: LESTE }, { em: 2.9, clip: 'z_idle', loop: 1, ry: OESTE, mistura: .5 }] }, { linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [15.5, 25], ry: LESTE }, { em: 2.5, clip: 'z_walk', loop: 1, para: [14, 23.6], anda: .7, mistura: .4 }] }, { linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [33, 22.6], ry: LESTE }] }],
+    ondas: [{ em: 1.4, segue: true, r: 14, cor: '#ff5a4d', rotulo: '14 quadrados', grande: true, az: 2.3, avisa: [[15.5, 25], [21.5, 22.2]] }],
+    c: [[30, 12, 5], [12, 10, 4.4]], al: ['a', .8], planos: [{ ate: .3 }, { tipo: 'mapa', c: [[180, 66, 30], [180, 64, 29]], al: [[15, .2, 22.8]] }], g: ['14', 'QUADRADOS: PASSO NA CORRIDA RÁPIDA', R, .7, 'Item_BootsARmy'] }),
+  RU({ a: coreo([{ em: 0, clip: 's_run', loop: 1, de: [6, 22.6], para: [9.4, 22.6], anda: 1.8 }, { em: 1.9, clip: 's_walk', loop: 1, para: [10.9, 22.6], anda: .95, mistura: .25 }, { em: 3.5, clip: 's_walksneak', loop: 1, para: [11.7, 22.6], anda: .45, mistura: .3 }]),
+    z: [{ linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [17.2, 22.3], ry: LESTE }, { em: .9, clip: 'z_idle', loop: 1, ry: OESTE, mistura: .4 }] }, { linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [15.4, 24.7], ry: LESTE }, { em: 2.4, clip: 'z_idle', loop: 1, ry: OESTE - .5, mistura: .4 }] }, { linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [14.6, 22.6], ry: LESTE }, { em: 3.9, clip: 'z_idle', loop: 1, ry: OESTE, mistura: .4 }] }],
+    ondas: [{ em: .2, ate: 1.9, segue: true, r: 11, cor: '#ff7a3c', rotulo: 'correndo: 11', grande: true, az: 2.4, avisa: [[17.2, 22.3], [15.4, 24.7], [14.6, 22.6]] },
+      { em: 1.9, ate: 3.5, segue: true, r: 7, cor: '#ffc23c', rotulo: 'andando: 7', grande: true, az: 2.4, avisa: [[15.4, 24.7], [14.6, 22.6]] },
+      { em: 3.5, segue: true, r: 4, cor: '#63d86a', rotulo: 'agachado: 4', grande: true, az: 2.4, avisa: [[14.6, 22.6]] }],
+    c: [[180, 68, 22], [180, 66, 21]], al: [[12, .2, 22.8]], planos: [{ ate: 1, tipo: 'mapa' }], n: [k('Item_BootsARmy', 'CORRENDO', '11 quadrados', R, .1), k('Item_BootsARmy', 'ANDANDO', '7 quadrados', A, .45), k('Item_BootsARmy', 'AGACHADO', '4 quadrados', Vd, .75)] }),
+  D({ a: coreo([{ em: 0, clip: 's_walk', loop: 1, de: [8.8, 15.6], para: [11.2, 15.6], anda: .7 }]),
+    ondas: [{ em: .2, segue: true, r: 7, cor: '#9aa0a6', forca: .5, rotulo: 'na rua', az: 2.6 }, { em: 1.5, segue: true, r: 3.5, cor: '#63d86a', rotulo: 'dentro: metade', grande: true, az: 3.6 }],
+    c: [[180, 68, 17], [180, 66, 16]], al: [[10.2, .2, 15.4]], planos: [{ ate: 1, tipo: 'mapa' }], g: ['½', 'DENTRO DE CASA, O ALCANCE', Vd, .6, 'Item_Door'] }),
+  RU({ a: coreo([{ em: 0, clip: 's_idle', loop: 1, de: [9.6, 22.6], ry: LESTE }, { em: 1.3, clip: 's_walksneak', loop: 1, para: [10.4, 22.6], anda: .4, mistura: .4 }]),
+    z: [{ linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [16, 22.6], ry: OESTE }] }],
+    cones: [{ em: .1, i: 16, j: 22.6, ry: -PI / 2, abre: 60, r: [[0, 8], [1.5, 5.6], [4.2, 3.8]], cor: '#ff5a4d', onde: .55, rotulos: [[0, 'em pé: vê longe', '#ff5a4d'], [1.5, 'agachado: menos', '#ffc23c'], [4.2, '+ Furtividade: menos ainda', '#63d86a']] }],
+    avisos: [{ em: .4, ate: 1.6, i: 16, j: 22.6 }, { em: 1.9, ate: 4.1, i: 16, j: 22.6, texto: '?', cor: '#ffc23c' }],
+    c: [[190, 30, 8.6], [172, 28, 8.0]], al: [[12.4, .5, 22.6]], planos: [{ ate: 1 }], n: [k('Item_DeadPerson_MaleZombie', 'HABILIDADE', 'Furtividade', B, .1), k('Item_DeadPerson_MaleZombie', 'FURTIVIDADE MAIOR', 'Menos notam', Vd, .6)] }),
+  RU({ a: coreo([{ em: 0, clip: 's_walk', loop: 1, de: [7.4, 22.6], para: [11.3, 22.6], anda: .72 }, { em: 5.5, clip: 's_emotespooked', ry: LESTE, mistura: .2 }]),
+    z: [{ linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [15, 22.6], ry: OESTE }, { em: 4.3, clip: 'z_walk', loop: 1, para: [12.9, 22.6], anda: .6, mistura: .4 }] }],
+    ondas: [{ em: .3, i: 15, j: 22.6, r: 5, cor: '#ff5a4d', rotulo: '5 quadrados', az: 2.5, forca: .75 }],
+    visao: [{ em: 3.6, i: 15, j: 22.6, para: 'ele' }], avisos: [{ em: 3.7, i: 15, j: 22.6, texto: '×3' }],
+    c: [[186, 40, 11], [180, 38, 10.4]], al: [[11.8, .4, 22.6]], planos: [{ ate: 1 }], n: [k('Item_DeadPerson_MaleZombie', 'PERTO, EM PÉ, ANDANDO', 'Menos de 5: chance triplica', R, .5)] }),
+  RU({ a: anda([11, 22.6], [12.6, 23.4], 's_walksneak', .5), z: [[15.6, 22.2, 'z_idle', { ry: -PI / 2 }]], c: [[-30, 22, 4.6], [-6, 20, 3.8]], al: ['a', .7], n: [k('Item_BootsARmy', 'PERTO DELES', 'Ande agachado', Vd, .3)] }),   // fala fora do roteiro (CORTA)
+  RU({ a: coreo([{ em: 0, clip: 's_walksneak', loop: 1, de: [9.4, 22.6], para: [11.6, 22.6], anda: .45, mao: 'peca' }, { em: 4.3, clip: 's_idlebat', loop: 1, mistura: .3 }], { mao: 'peca' }),
+    z: [{ linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [13.6, 22.6], ry: LESTE }, { em: 2.8, clip: 'z_turnl180_alerted', mistura: .2 }, { em: 3.7, clip: 'z_idle', loop: 1, ry: OESTE, mistura: .3 }, { em: 4.3, clip: 'z_lunge', mistura: .2 }] }],
+    cones: [{ em: .2, i: 13.6, j: 22.6, ry: [[0, PI / 2], [3.1, -PI / 2]], abre: 100, r: 5, cor: '#ff5a4d', onde: .75, rotulos: [[0, 'ele olha para lá', '#ffc23c'], [3.1, 'de frente', '#ff5a4d']] }],
+    avisos: [{ em: .5, ate: 2.7, segue: true, texto: 'não vê', cor: '#63d86a' }, { em: 3.4, i: 13.6, j: 22.6 }],
+    c: [[184, 30, 7.4], [170, 28, 6.8]], al: [[12.2, .5, 22.6]], planos: [{ ate: 1 }], n: [k('Item_DeadPerson_MaleZombie', 'BEM ATRÁS', 'Não é visto', Vd, .2), k('Item_DeadPerson_MaleZombie', 'DE FRENTE', 'A chance dispara', R, .7)] }),
+  RU({ h: 19.3, ceu: 'entardecer', a: coreo([{ em: 0, clip: 's_walk', loop: 1, de: [8, 22.6], para: [11.4, 22.6], anda: .6 }]),
+    z: [{ linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [15.6, 22.6], ry: OESTE }] }],
+    ondas: [{ em: .2, ate: 2, segue: true, r: .8, cor: '#56647d', forca: 1.6 }, { em: 2, ate: 4, segue: true, r: .8, cor: '#d9b25a', forca: 1.6 }, { em: 4, segue: true, r: .8, cor: '#fff08a', forca: 1.8 }],
+    cones: [{ em: .2, i: 15.6, j: 22.6, ry: -PI / 2, abre: 55, r: [[0, 3], [2, 5.2], [4, 8]], cor: '#ff5a4d', onde: .6, rotulos: [[0, 'no escuro', '#8fa0bd'], [2, 'meia-luz', '#ffc23c'], [4, 'no claro: fácil ver', '#ff5a4d']] }],
+    avisos: [{ em: 4.6, i: 15.6, j: 22.6 }],
+    c: [[188, 34, 10], [174, 32, 9.4]], al: [[13.4, .4, 22.6]], planos: [{ ate: 1 }], n: [k('Item_Flashlight', 'LUZ NO SEU QUADRADO', 'Mais claro, mais fácil de ver', A, .5)] }),
+  RU({ h: 1, ceu: 'noite-lua', a: coreo([{ em: 0, clip: 's_walksneak', loop: 1, de: [8.6, 22.6], para: [9.6, 22.6], anda: .4, mao: null }, { em: 2.6, clip: 's_idlesneakflashlight', loop: 1, ry: LESTE, mistura: .3, mao: 'lanterna' }]),
+    z: [{ linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [14.8, 22.6], ry: OESTE }] }],
+    cones: [{ em: .2, i: 14.8, j: 22.6, ry: -PI / 2, abre: 70, r: 1.6, cor: '#8fa0bd', rotulo: 'ele não enxerga', onde: .9, alto: 2.45 }, { em: 2.7, segue: true, abre: 45, r: 7.5, cor: '#ffe27a', rotulo: 'você enxerga', onde: .55 }],
+    c: [[188, 28, 9.4], [174, 26, 8.8]], al: [[13.4, .6, 22.6]], planos: [{ ate: 1 }], n: [k('Item_Flashlight', 'ESCURO TOTAL', 'Ele não vê, mas você precisa', A, .35)] }),
+  RU({ h: 1, ceu: 'noite-lua', a: coreo([{ em: 0, clip: 's_idlesneakflashlight', loop: 1, de: [6.5, 22.6], ry: LESTE }, { em: 2.4, clip: 's_walksneak', loop: 1, para: [9.4, 22.6], anda: .7, ry: LESTE, mistura: .3 }], { mao: 'lanterna' }),
+    z: [{ linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [15, 22.4], ry: OESTE }] }, { linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [21, 23.2], para: [19.6, 23.2], anda: .35, ry: OESTE }] }, { linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [29, 22.4], ry: OESTE }] }],
+    cones: [{ em: .4, i: 6.5, j: 22.6, ry: PI / 2, abre: 34, r: [[0, 15], [3, 25]], cor: '#ffe27a', onde: .9, rotulos: [[0, 'Lanterna: 15', '#ffe27a'], [3, 'Reforçada: 25', '#ffffff']] }],
+    c: [[0, 66, 34], [0, 64, 32]], al: [[17.5, .2, 22.8]], planos: [{ ate: 1, tipo: 'mapa' }], n: [k('Item_Flashlight', 'LANTERNA', '15 quadrados', B, .2), k('Item_Flashlight', 'LANTERNA REFORÇADA', '25 quadrados', Vd, .7)] }),
+  RU({ h: 22, ceu: 'noite-lua', a: coreo([{ em: 0, clip: 's_idlesneakflashlight', loop: 1, de: [10, 22.6], ry: LESTE, mao: 'lanterna' }, { em: 1.1, clip: 's_emoteyes', ry: LESTE - .5, mistura: .25, mao: null }, { em: 2.9, clip: 's_idlesneakflashlight', loop: 1, ry: LESTE, mistura: .3, mao: 'lanterna' }]),
+    cones: [{ em: .1, ate: 1.3, segue: true, ry: PI / 2, abre: 45, r: 6, cor: '#ffe27a', rotulo: 'na mão: acesa', onde: .7 }, { em: 3.1, segue: true, ry: PI / 2, abre: 45, r: 6, cor: '#ffe27a', onde: .7, rotulos: [[3.1, 'na mão: acesa', '#ffe27a'], [4.3, 'ou presa no corpo', '#ffffff']] }],
+    avisos: [{ em: 1.4, ate: 2.9, segue: true, texto: 'guardada: apaga', cor: '#9aa0a6' }],
+    c: [[196, 22, 6.6], [182, 20, 6.0]], al: [[11.6, .8, 22.6]], planos: [{ ate: 1 }], n: [k('Item_Flashlight', 'NA MOCHILA OU INVENTÁRIO', 'Apaga sozinha', R, .2), k('Item_Flashlight', 'NA MÃO', 'Fica acesa', Vd, .75)] }),
+  RU({ h: 23, ceu: 'noite-lua', a: coreo([{ em: 0, clip: 's_idlesneakflashlight', loop: 1, de: [10.2, 22.6], ry: PI - .55 }, { em: 2.6, clip: 's_idlesneakflashlight', loop: 1, ry: PI + .25, mistura: .8 }, { em: 4.1, clip: 's_emoteyes', ry: PI - .1, mistura: .3 }], { mao: 'lanterna' }),
+    blocos: [{ em: .3, i: 8.9, j: 22.5, n: 1, cresce: [[.5, 27]], pinga: .11, col: 9, cor: '#ffd86a', rotulo: 'horas acesa' }],
+    c: [[186, 14, 5.2], [176, 12, 4.6]], al: [[9.6, .8, 22.6]], planos: [{ ate: 1 }], g: ['27 h+', 'DE JOGO COM CARGA CHEIA', Vd, .6, 'Item_Flashlight'] }),
+  CA({ a: coreo([{ em: 0, clip: 's_walksneak', loop: 1, de: [6.2, 12.3], para: [10.6, 12.3], anda: 1.1 }, { em: 4.0, clip: 's_sneakidle', loop: 1, ry: PI, mistura: .4 }]),
+    z: [{ linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [10.6, 4.6], ry: 0 }] }],
+    visao: [{ em: .6, i: 10.6, j: 4.6, para: 'ele', corta: 3.4, em2: [10.6, 7.6], y: 1.3 }], avisos: [{ em: 1.2, ate: 3.4, i: 10.6, j: 4.6 }, { em: 3.9, i: 10.6, j: 4.6, texto: '?', cor: '#63d86a' }],
+    c: [[24, 30, 11.5], [10, 26, 10.4]], al: [[10.2, .6, 8.8]], planos: [{ ate: 1 }], n: [k('Item_CarDoorFront', 'CARRO NO MEIO', 'Atrapalha a visão do zumbi', Vd, .35)] }),
   // 5 — o carro
   CA({ a: vai([3, 12.6], [6, 11.4], { clip: 's_idle', ry: PI }), c: [[34, 22, 12], [8, 18, 8]], al: [[10, .8, 9], [7, .8, 9]], n: [k('Item_CarKey', 'O CARRO', 'Encurta a ida, traz mais', Vd, .4)] }),
   CA({ c: [[-36, 30, 17], [30, 26, 14]], al: [[14, .8, 8.5], [18, .8, 8.5]], g: ['~50%', 'DOS CARROS NASCE TRANCADA', R, .4, 'Item_CarKey'] }),
@@ -227,38 +348,38 @@ const TOM = [
   D({ h: 12, a: fica([12.1, 13.6], 0, 's_lootlow'), r: 'saque', c: [[44, 30, 4], [20, 26, 3.2]], al: [[12, .4, 14.4]], p: ['bMilitar', 'bArmacao', 'sacola'], n: [k('Item_AliceBag', 'ENCHA PRIMEIRO', 'A mochila vestida', Vd, .25)] }),
   // 7 — a luta: coreografada (longo/luta.js). Cada golpe tem preparo, contato e reação no mesmo quadro; quem cai fica no chão.
   // contato medido nos clipes: taco quadro 8 · empurrão 9 · golpe no chão 11 · pisão 12
-  RU({ h: 16.5, a: coreo([{ em: 0, clip: 's_walksneak', loop: 1, de: [7.4, 22.8], para: [10.4, 22.8], dur: 2.6, ry: LESTE }, { em: 2.6, clip: 's_idlebat', loop: 1, mistura: .4 }], { mao: 'peca' }),
-    z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [15.4, 22.4], para: [12.4, 22.8], anda: .75, ry: OESTE }, { em: 4, clip: 'z_lunge', mistura: .3 }] }],
+  RU({ h: 16.5, a: coreo([{ em: 0, clip: 's_walksneak', loop: 1, de: [7.4, 22.8], para: [10.4, 22.8], dur: 2.6, ry: LESTE }, { em: 2.6, clip: 's_idlebat', loop: 1, mistura: .4 }, { em: 3.3, clip: 's_walkbwdaimbat', loop: 1, ry: LESTE, para: [9.8, 22.8], anda: .8, mistura: .25 }, { em: 4.3, clip: 's_shove', mistura: .12 }], { mao: 'peca' }),
+    z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [15.4, 22.4], para: [10.8, 22.8], anda: 1.15, ry: OESTE }, { em: 3.9, clip: 'z_lunge', mistura: .25 }, { em: 4.6, clip: 'z_shovestagger_2m', raiz: true, mistura: .1 }] }],
     c: [[62, 12, 6], [20, 9, 4.4]], al: [[11.4, 1, 22.8]], umPlano: true, n: [k('Item_DeadPerson_MaleZombie', 'NA SAÍDA', 'Alguém acha você', A, .5)] }),
-  RU({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [10.6, 22.8], ry: LESTE }, { em: 1.5, clip: 's_attackbat', vel: .6, mistura: .25 }, { em: 3.2, clip: 's_breath2h', loop: 1, mistura: .5 }], { mao: 'peca' }),
-    z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [13.6, 22.8], para: [11.75, 22.8], anda: 1.0, ry: OESTE }, { em: 1.95, clip: 'z_hitreact_headright', mistura: .08 }, { em: 3.7, clip: 'z_lunge', mistura: .3 }] }],
-    impactos: [[1.95, 11.65, 22.8, 1.6]], c: [[24, 8, 3.8], [-6, 6, 3.0]], al: [[11.2, 1.1, 22.8]], n: [k('Item_Crowbar', 'CANSADO', 'O golpe bate muito fraco', R, .4)] }),
-  RU({ a: coreo([{ em: 0, clip: 's_breath2h', loop: 1, de: [10.6, 22.8], ry: LESTE }, { em: .5, clip: 's_attackbat', vel: .55 }, { em: 2.4, clip: 's_attackbat', vel: .45, mistura: .3 }], { mao: 'peca' }),
-    z: [{ linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [11.8, 22.8], ry: OESTE }, { em: 1, clip: 'z_hitreact_headright', vel: 1.4, mistura: .08 }, { em: 3, clip: 'z_hitreact_uppercut', vel: 1.6, mistura: .1 }] }],
-    impactos: [[1, 11.7, 22.8, 1.6], [3, 11.7, 22.8, 1.55]], c: [[-32, 7, 3.4], [-4, 10, 2.8]], al: [[11.2, 1.15, 22.8]], n: [k('Item_Crowbar', 'SEM FÔLEGO', 'Dano cai pela metade', R, .15), k('Item_Crowbar', 'EXAUSTÃO', 'O dano quase some', R, .7)] }),
-  RU({ a: coreo([{ em: 0, clip: 's_yawn', de: [10.6, 22.8], ry: .9 }, { em: 2.6, clip: 's_wipe', mistura: .3 }]),
-    z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [15.2, 22.6], para: [12.6, 22.8], anda: .55, ry: OESTE }] }],
+  RU({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [10.6, 22.8], ry: LESTE }, { em: 1.5, clip: 's_attackbat', vel: .6, mistura: .25 }, { em: 3.0, clip: 's_breath2h', loop: 1, mistura: .5 }, { em: 3.8, clip: 's_walkbwdaimbat', loop: 1, ry: LESTE, para: [9.7, 22.8], anda: .8, mistura: .25 }, { em: 4.75, clip: 's_shove', mistura: .12 }], { mao: 'peca' }),
+    z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [13.6, 22.8], para: [11.75, 22.8], anda: 1.0, ry: OESTE }, { em: 1.95, clip: 'z_hitreact_headright', mistura: .08 }, { em: 3.0, clip: 'z_walk', loop: 1, para: [10.55, 22.8], anda: 1.0, mistura: .3 }, { em: 4.3, clip: 'z_lunge', mistura: .25 }, { em: 5.05, clip: 'z_staggerback', raiz: true, mistura: .1 }] }],
+    impactos: [[1.95, 11.65, 22.8, 1.6]], c: [[24, 10, 4.6], [-4, 9, 4.2]], al: [[10.6, 1.0, 22.8]], n: [k('Item_Crowbar', 'CANSADO', 'O golpe bate muito fraco', R, .4)] }),
+  RU({ a: coreo([{ em: 0, clip: 's_breath2h', loop: 1, de: [10.6, 22.8], ry: LESTE }, { em: .5, clip: 's_attackbat', vel: .55 }, { em: 2.4, clip: 's_attackbat', vel: .45, mistura: .3 }, { em: 3.9, clip: 's_emotebentdouble', mistura: .3 }, { em: 4.6, clip: 's_walkbwdaimbat', loop: 1, ry: LESTE, para: [9.8, 22.8], anda: .8, mistura: .3 }, { em: 5.55, clip: 's_shove', vel: .8, mistura: .15 }], { mao: 'peca' }),
+    z: [{ linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [11.8, 22.8], ry: OESTE }, { em: 1, clip: 'z_hitreact_headright', vel: 1.4, mistura: .08 }, { em: 3, clip: 'z_hitreact_uppercut', vel: 1.6, mistura: .1 }, { em: 4.0, clip: 'z_walk', loop: 1, para: [10.6, 22.8], anda: 1.0, mistura: .3 }, { em: 5.1, clip: 'z_lunge', mistura: .25 }, { em: 5.95, clip: 'z_staggerback', raiz: true, mistura: .1 }] }],
+    impactos: [[1, 11.7, 22.8, 1.6], [3, 11.7, 22.8, 1.55]], c: [[-32, 7, 3.4], [-4, 10, 2.8]], al: [[11.2, 1.15, 22.8]], planos: [{ ate: .55 }, { c: [[196, 16, 4.6], [208, 14, 4.2]], al: [[10.4, .9, 22.8]] }], n: [k('Item_Crowbar', 'SEM FÔLEGO', 'Dano cai pela metade', R, .15), k('Item_Crowbar', 'EXAUSTÃO', 'O dano quase some', R, .7)] }),
+  RU({ a: coreo([{ em: 0, clip: 's_yawn', de: [10.6, 22.8], ry: .9 }, { em: 1.7, clip: 's_wipe', mistura: .3 }, { em: 2.8, clip: 's_emotespooked', olha: [12.6, 22.8], mistura: .15 }]),
+    z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [15.2, 22.6], para: [11.6, 22.8], anda: 1.05, ry: OESTE }, { em: 3.3, clip: 'z_lunge', mistura: .2 }] }],
     c: [[62, 10, 3.6], [34, 8, 2.8]], al: ['a', 1.25], n: [k('Item_AlarmClock', 'SONO', 'Enfraquece igual: saia descansado', A, .3)] }),
   RU({ semVaria: true, umPlano: true, a: coreo([{ em: 0, clip: 's_sitground_in', de: [10.6, 22.8], ry: .7 }, { em: 2.3, clip: 's_sitground', loop: 1, mistura: .3 }]),
     c: [[196, 16, 3.6], [164, 12, 2.8]], al: ['a', .6], g: ['5×', 'O FÔLEGO VOLTA MAIS RÁPIDO SENTADO', Vd, .55, 'Item_Backpack'] }),
   RU({ a: coreo([{ em: 0, clip: 's_run', loop: 1, de: [12.6, 22.8], para: [7, 22.8], anda: 2.6, ry: OESTE }]),
     z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [15, 22.8], para: [11.5, 22.8], anda: .7, ry: OESTE }] }],
     c: [[60, 8, 5], [28, 14, 5.5]], al: ['a', 1], umPlano: true, n: [k('Item_BootsARmy', 'SÓ SENTE', 'Depois de abrir distância', A, .2)] }),
-  RU({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [10.4, 22.8], ry: LESTE }, { em: .7, clip: 's_shove', mistura: .12 }, { em: 1.6, clip: 's_walksneak', loop: 1, para: [11.5, 22.8], anda: .8, mistura: .25 }, { em: 3.5, clip: 's_shove', mistura: .15 }, { em: 4.6, clip: 's_idlebat', loop: 1, mistura: .3 }]),
-    z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [11.9, 22.8], para: [11.35, 22.8], anda: .55, ry: OESTE }, { em: .9, clip: 'z_staggerback', raiz: true, vel: 1.2, mistura: .1 }, { em: 3.7, clip: 'z_staggerbackfall', raiz: true, mistura: .12 }] }],
-    c: [[6, 9, 4.6], [-28, 14, 4.2]], al: [[11.9, .9, 22.8]], umPlano: true, n: [k('Item_DeadPerson_MaleZombie', 'EMPURRE: BARRA DE ESPAÇO', 'Cambaleando, cai no próximo', Vd, .3)] }),
-  RU({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [13.25, 22.8], ry: OESTE }, { em: .2, clip: 's_attackfloorstamp_bat', mistura: .12 }, { em: 1.5, clip: 's_attackfloorstamp_bat', mistura: .12 }], { mao: 'peca' }),
-    z: [{ linha: [{ em: 0, clip: 'z_staggerbackfall', quadro: 50, de: [12, 22.8], ry: OESTE }, { em: .6, clip: 'z_hitreact_flooronback', mistura: .08 }, { em: 1.9, clip: 'z_hitreact_flooronback', mistura: .08 }] }],
-    impactos: [[.6, 12.75, 22.8, .2], [1.9, 12.75, 22.8, .2]], c: [[14, 22, 3.2], [-14, 16, 2.6]], al: [[12.7, .5, 22.8]], umPlano: true, n: [k('Item_BootsARmy', 'NO CHÃO, PISE', 'O pisão não gasta a arma', Vd, .4)] }),
-  RU({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [13.25, 22.8], ry: OESTE }, { em: .8, clip: 's_attackfloorstamp_bat', mistura: .15 }, { em: 2.6, clip: 's_attackfloorstamp_bat', mistura: .15 }, { em: 4, clip: 's_idlebat', loop: 1, mistura: .4 }], { mao: 'peca' }),
-    z: [{ linha: [{ em: 0, clip: 'z_staggerbackfall', quadro: 50, de: [12, 22.8], ry: OESTE }, { em: 1.2, clip: 'z_hitreact_flooronback', mistura: .08 }, { em: 3, clip: 'z_hitreact_flooronback', mistura: .08 }] }],
-    impactos: [[1.2, 12.75, 22.8, .2], [3, 12.75, 22.8, .2]], c: [[-24, 6, 2.6], [-6, 10, 2.2]], al: [[12.9, .4, 22.8]], umPlano: true, n: [k('Item_BootsARmy', 'BOTA MILITAR', 'Pisa 5 vezes mais forte', Vd, .35)] }),
-  RU({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [13.7, 22.8], ry: OESTE }, { em: .6, clip: 's_attackfloorbat', mistura: .15 }, { em: 2.8, clip: 's_attackfloorbat', mistura: .2 }, { em: 4.6, clip: 's_idlebat', loop: 1, mistura: .4 }], { mao: 'peca' }),
-    z: [{ linha: [{ em: 0, clip: 'z_staggerbackfall', quadro: 50, de: [12, 22.8], ry: OESTE }, { em: .97, clip: 'z_hitreact_flooronback', mistura: .08 }, { em: 3.17, clip: 'z_hitreact_flooronback', mistura: .08 }] }],
-    impactos: [[.97, 12.75, 22.8, .2], [3.17, 12.75, 22.8, .2]], c: [[30, 26, 4], [-20, 18, 3.2]], al: [[12.9, .5, 22.8]], umPlano: true, n: [k('Item_Crowbar', 'NO CAÍDO, MIRE O CHÃO', 'Vale pelo menos 5 vezes mais', Vd, .35)] }),
-  RU({ a: coreo([{ em: 0, clip: 's_walksneak', loop: 1, de: [9.2, 22.8], para: [11.5, 22.8], dur: 1.7, ry: LESTE }, { em: 1.7, clip: 's_attackbat', mistura: .15 }, { em: 3, clip: 's_idlebat', loop: 1, mistura: .4 }], { mao: 'peca' }),
+  RU({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [10.4, 22.8], ry: LESTE }, { em: .7, clip: 's_shove', mistura: .12 }, { em: 1.6, clip: 's_walksneak', loop: 1, para: [11.5, 22.8], anda: .8, mistura: .25 }, { em: 3.5, clip: 's_shove', mistura: .15 }, { em: 4.25, clip: 's_walk', loop: 1, para: [13.0, 22.8], anda: 1.8, mistura: .2 }, { em: 5.15, clip: 's_attackfloorstamp_bat', mistura: .2 }, { em: 6.4, clip: 's_idleaimbat', loop: 1, olha: [15.5, 23.8], mistura: .3 }], { mao: 'peca' }),
+    z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [11.9, 22.8], para: [11.35, 22.8], anda: .55, ry: OESTE }, { em: .9, clip: 'z_staggerback', raiz: true, vel: 1.2, mistura: .1 }, { em: 3.7, clip: 'z_staggerbackfall', raiz: true, mistura: .12 }, { em: 5.75, clip: 'z_hitreact_flooronback', mistura: .08 }] }, { linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [17.5, 24.6], para: [13.6, 23.6], anda: .6, ry: OESTE }] }],
+    c: [[194, 16, 5.4], [172, 18, 4.8]], al: [[12.3, .7, 22.8]], planos: [{ ate: .6 }, { c: [[164, 28, 4.6], [150, 30, 4.2]], al: [[13.3, .4, 22.8]] }], umPlano: true, n: [k('Item_DeadPerson_MaleZombie', 'EMPURRE: BARRA DE ESPAÇO', 'Cambaleando, cai no próximo', Vd, .3)] }),
+  RU({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [13.25, 22.8], ry: OESTE }, { em: .2, clip: 's_attackfloorstamp_bat', mistura: .12 }, { em: 1.5, clip: 's_attackfloorstamp_bat', mistura: .12 }, { em: 2.8, clip: 's_idleaimbat', loop: 1, olha: [10.6, 23.2], mistura: .25 }, { em: 3.4, clip: 's_walkbwdaimbat', loop: 1, para: [14.3, 22.6], anda: .8, olha: [10.6, 23.2], mistura: .2 }], { mao: 'peca' }),
+    z: [{ linha: [{ em: 0, clip: 'z_staggerbackfall', quadro: 50, de: [12, 22.8], ry: OESTE }, { em: .6, clip: 'z_hitreact_flooronback', mistura: .08 }, { em: 1.9, clip: 'z_hitreact_flooronback', mistura: .08 }] }, { linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [7.6, 23.8], para: [11.0, 23.1], anda: .75, ry: LESTE }] }],
+    impactos: [[.6, 12.75, 22.8, .2], [1.9, 12.75, 22.8, .2]], c: [[168, 26, 5.0], [192, 24, 4.6]], al: [[12.2, .4, 22.8]], planos: [{ ate: .6 }, { c: [[204, 24, 5.4], [214, 22, 5.0]], al: [[11.8, .5, 22.9]] }], umPlano: true, n: [k('Item_BootsARmy', 'NO CHÃO, PISE', 'O pisão não gasta a arma', Vd, .4)] }),
+  RU({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [13.25, 22.8], ry: OESTE }, { em: .8, clip: 's_attackfloorstamp_bat', mistura: .15 }, { em: 2.6, clip: 's_attackfloorstamp_bat', mistura: .15 }, { em: 4.1, clip: 's_attackfloorstamp_bat', mistura: .15 }, { em: 5.4, clip: 's_emotewipebrow', mistura: .3 }], { mao: 'peca' }),
+    z: [{ linha: [{ em: 0, clip: 'z_staggerbackfall', quadro: 50, de: [12, 22.8], ry: OESTE }, { em: 1.2, clip: 'z_hitreact_flooronback', mistura: .08 }, { em: 3, clip: 'z_hitreact_flooronback', mistura: .08 }, { em: 4.5, clip: 'z_hitreact_flooronback', mistura: .08 }] }],
+    impactos: [[1.2, 12.75, 22.8, .2], [3, 12.75, 22.8, .2], [4.5, 12.75, 22.8, .2]], c: [[-24, 6, 2.6], [-6, 10, 2.2]], al: [[12.9, .4, 22.8]], umPlano: true, n: [k('Item_BootsARmy', 'BOTA MILITAR', 'Pisa 5 vezes mais forte', Vd, .35)] }),
+  RU({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [13.7, 22.8], ry: OESTE }, { em: .6, clip: 's_attackfloorbat', mistura: .15, osso: 2 }, { em: 2.8, clip: 's_attackfloorbat', mistura: .2, osso: 2 }, { em: 4.7, clip: 's_attackfloorbat', mistura: .2, osso: 2 }, { em: 6.3, clip: 's_emotewipebrow', mistura: .3 }], { mao: 'peca' }),
+    z: [{ linha: [{ em: 0, clip: 'z_staggerbackfall', quadro: 50, de: [12, 22.8], ry: OESTE }, { em: .97, clip: 'z_hitreact_flooronback', mistura: .08 }, { em: 3.17, clip: 'z_hitreact_flooronback', mistura: .08 }, { em: 5.07, clip: 'z_hitreact_flooronback', mistura: .08 }] }],
+    impactos: [[.97, 12.75, 22.8, .2], [3.17, 12.75, 22.8, .2], [5.07, 12.75, 22.8, .2]], c: [[30, 26, 4], [-20, 18, 3.2]], al: [[12.9, .5, 22.8]], umPlano: true, n: [k('Item_Crowbar', 'NO CAÍDO, MIRE O CHÃO', 'Vale pelo menos 5 vezes mais', Vd, .35)] }),
+  RU({ a: coreo([{ em: 0, clip: 's_walksneak', loop: 1, de: [9.2, 22.8], para: [11.5, 22.8], dur: 1.7, ry: LESTE }, { em: 1.7, clip: 's_attackbat', mistura: .15 }, { em: 3.0, clip: 's_lootlow', mistura: .35 }, { em: 4.5, clip: 's_idlebat', loop: 1, olha: [8, 25], mistura: .3 }], { mao: 'peca' }),
     z: [{ linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [12.7, 22.8], ry: LESTE }, { em: 1.97, clip: 'z_hitdeath_headtopbehind', raiz: true, mistura: .08 }] }],
-    impactos: [[1.97, 12.65, 22.8, 1.6]], c: [[20, 10, 4.4], [-18, 8, 3.4]], al: [[12, 1, 22.8]], umPlano: true, n: [k('Item_Crowbar', 'PELAS COSTAS OU DE LADO', 'O golpe rende 50% a mais', Vd, .35)] }),
+    impactos: [[1.97, 12.65, 22.8, 1.6]], c: [[190, 18, 5.0], [162, 22, 4.4]], al: [[12.2, .5, 22.8]], planos: [{ ate: .55 }, { c: [[150, 30, 4.2], [140, 32, 3.8]], al: [[12.6, .3, 22.8]] }], umPlano: true, n: [k('Item_Crowbar', 'PELAS COSTAS OU DE LADO', 'O golpe rende 50% a mais', Vd, .35)] }),
   RU({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [10.6, 22.8], ry: LESTE }, { em: 2.2, clip: 's_shove', mistura: .15 }, { em: 3.1, clip: 's_idlebat', loop: 1, mistura: .3 },
       { em: 3.9, clip: 's_hitreact', olha: [11.0, 23.6], mistura: .15 }, { em: 4.7, clip: 's_walkbwdaimbat', para: [9.2, 22.3], anda: .8, olha: [11.2, 23.2], mistura: .25 }]),
     z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [13.6, 22.2], para: [11.6, 22.6], anda: .9 , olha: [10.6, 22.8] }, { em: 2.5, clip: 'z_staggerback', raiz: true, vel: 1.2, mistura: .1 }, { em: 4.4, clip: 'z_walk', loop: 1, para: [10.6, 22.3], anda: .55, mistura: .3 }] },
@@ -269,13 +390,13 @@ const TOM = [
       { linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [10.4, 24.9], para: [10.6, 23.55], anda: .9, olha: [10.6, 22.8] }, { em: 1.6, clip: 'z_lunge', olha: [10.6, 22.8], mistura: .2 }] },
       { linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [9.6, 20.8], para: [10.3, 22.1], anda: .9, olha: [10.6, 22.8] }, { em: 1.8, clip: 'z_lunge', olha: [10.6, 22.8], mistura: .2 }] }],
     impactos: [[1.6, 10.85, 22.8, 1.45]], c: [[22, 46, 6], [6, 36, 4.4]], al: [[10.8, .6, 22.8]], planos: [{ ate: .55, tipo: 'tomada' }, { tipo: 'topo', c: [[-55, 40, 3.0], [-55, 40, 3.0]], al: [[10.8, .4, 22.8]] }], n: [k('Item_DeadPerson_MaleZombie', '3 ATACANDO JUNTOS', 'No padrão, você cai e morre', R, .35)] }),
-  RU({ a: coreo([{ em: 0, clip: 's_walkbwdaimbat', loop: 1, de: [12, 22.8], para: [9.6, 22.8], dur: 2.6, ry: LESTE }, { em: 2.6, clip: 's_attackbat', mistura: .15 }, { em: 3.8, clip: 's_idlebat', loop: 1, mistura: .3 }], { mao: 'peca' }),
+  RU({ a: coreo([{ em: 0, clip: 's_walkbwdaimbat', loop: 1, de: [12, 22.8], para: [9.6, 22.8], dur: 2.6, ry: LESTE }, { em: 2.6, clip: 's_attackbat', mistura: .15 }, { em: 3.6, clip: 's_walkbwdaimbat', loop: 1, ry: LESTE, para: [8.6, 22.8], anda: .95, mistura: .25 }, { em: 4.8, clip: 's_attackbat', mistura: .12 }], { mao: 'peca' }),
     z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [13.4, 22.8], para: [10.75, 22.8], anda: .92, ry: OESTE }, { em: 2.87, clip: 'z_staggerbackfall', raiz: true, mistura: .1 }] },
-      { linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [16.4, 23.6], para: [13.4, 23.1], anda: .65, ry: OESTE }] }],
-    impactos: [[2.87, 10.7, 22.8, 1.6]], c: [[10, 24, 8], [-22, 14, 5.4]], al: ['a', .9], umPlano: true, n: [k('Item_Map', 'NÃO LUTE PARADO', 'Recue e pegue um por vez', Vd, .3)] }),
-  RU({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [10.6, 22.8], ry: LESTE }, { em: 2.2, clip: 's_attackbat', vel: .75, mistura: .2 }, { em: 4, clip: 's_lootlow', mistura: .35 }, { em: 6, clip: 's_idlebat', loop: 1, mistura: .3 }], { mao: 'peca' }),
-    z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [13.6, 22.8], para: [11.75, 22.8], anda: .75, ry: OESTE }, { em: 2.56, clip: 'z_staggerback', raiz: true, mistura: .1 }, { em: 4.6, clip: 'z_walk', loop: 1, mistura: .3 }] }],
-    impactos: [[2.56, 11.65, 22.8, 1.6]], umPlano: true, c: [[12, 26, 4.8], [-6, 30, 3.6]], al: ['a', .8], n: [k('Item_Duffelbag', 'COM CARGA PESADA', 'Menos crítico: largue a sacola', A, .35)] }),
+      { linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [16.4, 23.6], para: [9.6, 22.9], anda: 1.4, ry: OESTE }, { em: 5.17, clip: 'z_staggerbackfall', raiz: true, mistura: .1 }] }],
+    impactos: [[2.87, 10.7, 22.8, 1.6], [5.17, 10.2, 22.9, 1.6]], c: [[10, 24, 8], [-22, 14, 5.4]], al: ['a', .9], umPlano: true, n: [k('Item_Map', 'NÃO LUTE PARADO', 'Recue e pegue um por vez', Vd, .3)] }),
+  RU({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [10.6, 22.8], ry: LESTE }, { em: 2.2, clip: 's_attackbat', vel: .75, mistura: .2 }, { em: 4, clip: 's_lootlow', mistura: .35 }, { em: 5.6, clip: 's_idleaimbat', loop: 1, mistura: .3 }, { em: 6.2, clip: 's_attackbat', mistura: .12 }, { em: 7.4, clip: 's_emotewipebrow', mistura: .3 }], { mao: 'peca' }),
+    z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [13.6, 22.8], para: [11.75, 22.8], anda: .75, ry: OESTE }, { em: 2.56, clip: 'z_staggerback', raiz: true, mistura: .1 }, { em: 4.4, clip: 'z_walk', loop: 1, para: [11.3, 22.8], anda: .55, mistura: .3 }, { em: 6.57, clip: 'z_staggerbackfall', raiz: true, mistura: .1 }] }],
+    impactos: [[2.56, 11.65, 22.8, 1.6], [6.57, 11.5, 22.8, 1.6]], umPlano: true, c: [[12, 26, 4.8], [-6, 30, 3.6]], al: ['a', .8], planos: [{ ate: .42 }, { c: [[170, 20, 5.0], [188, 18, 4.6]], al: [[11.0, .8, 22.8]] }], n: [k('Item_Duffelbag', 'COM CARGA PESADA', 'Menos crítico: largue a sacola', A, .35)] }),
   // 8 — a volta
   CA({ h: 17.2, a: vai([3, 12.8], [8, 12.4], { clip: 's_idle' }, { mao: 'viagem' }), c: [[40, 18, 9], [14, 14, 6.4]], al: ['a', .8], n: [k('Item_AliceBag', 'A VOLTA', 'Carregado e cansado', A, .4)] }),
   PO({ a: vai([10.4, 17], [13, 14.2], { clip: 's_idle', ry: PI }), c: [[36, 20, 7], [10, 16, 5]], al: [[12, .9, 14]], n: [k('Item_Door', 'CORRENDO OU CARREGADO', 'Pular cerca derruba', R, .2), k('Item_Door', 'NA VOLTA', 'Use o portão', Vd, .7)] }),
@@ -320,7 +441,10 @@ TOM.forEach((tm, i) => { if (tm.l !== 'casaDentro' || tm.folha || CAPS[i] > 4) r
 TOM.forEach(tm => { if (tm.a?.saque) tm.umPlano = true; });
 
 // luz de abandono: céu fechado nos capítulos de tensão (caminho, porta, luta), sol baixo e quente nos outros
-TOM.forEach((tm, i) => { if (!['rua', 'carros', 'portao', 'casaSuburbio'].includes(tm.l) || tm.ceu) return; if ([4, 6, 7].includes(CAPS[i])) tm.ceu = 'dia-nublado'; else tm.h = 16.6; });
+// cada capítulo com a sua hora, céu e direção do sol (30/12, Klistro: "direção do sol, iluminação, sombra"): manhã no peso, meio-dia na
+// arma, nublado no caminho e na porta, tarde no carro, luz baixa e de lado na luta e na volta
+const CLIMA = { 2: { h: 9, sol: 50 }, 3: { h: 11.8, sol: -25 }, 4: { ceu: 'dia-nublado' }, 5: { h: 15.2, sol: -55 }, 6: { ceu: 'dia-nublado' }, 7: { h: 17.2, ceu: 'entardecer', sol: -35 }, 8: { h: 17.9, ceu: 'entardecer', sol: 35 } };
+TOM.forEach((tm, i) => { if (!['rua', 'carros', 'portao', 'casaSuburbio'].includes(tm.l) || tm.ceu) return; const c = CLIMA[CAPS[i]] || { h: 16.6 }; if (c.ceu) tm.ceu = c.ceu; if (c.h) tm.h = c.h; tm.solGiro = c.sol || 0; });
 
 // portão de retenção: modal sobre o personagem (câmera mais aberta) e plano parado acima de 7 s (ganha o segundo ângulo)
 for (const k of [3, 70, 75, 76, 95, 98, 109, 125]) if (TOM[k]?.c) TOM[k].c = TOM[k].c.map(([a, e, d]) => [a, e, d * 1.3]);
@@ -415,8 +539,8 @@ const sai = ({ s }) => { L.carros.raiz.children.filter(c => /car_smallcar/.test(
 const ABERTURA = [
   // ABERTURA A FRIO (29/12, Klistro: "início muito fraco"): começa na briga, mostra o fim errado, rebobina até a mochila.
   // fala 0: um zumbi na frente — empurra, acerta, ele cai
-  RU({ h: 17.2, ceu: 'entardecer', r: 'saque', vento: 2, a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [10.6, 22.8], ry: LESTE }, { em: 1.1, clip: 's_shove', mistura: .12 }, { em: 2.1, clip: 's_attackbat', mistura: .15 }, { em: 3.4, clip: 's_idlebat', loop: 1, mistura: .3 }], { mao: 'peca' }),
-    z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [12.3, 22.8], para: [11.35, 22.8], anda: .85, ry: OESTE }, { em: 1.35, clip: 'z_staggerback', raiz: true, vel: 1.2, mistura: .1 }, { em: 2.35, clip: 'z_staggerbackfall', raiz: true, mistura: .1 }] }],
+  RU({ h: 17.2, ceu: 'entardecer', r: 'saque', vento: 2, a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [10.6, 22.8], ry: LESTE }, { em: 1.1, clip: 's_shove', mistura: .12 }, { em: 2.1, clip: 's_attackbat', mistura: .15 }, { em: 2.95, clip: 's_walk', loop: 1, para: [11.8, 22.8], anda: 1.7, mistura: .2 }, { em: 3.7, clip: 's_attackfloorstamp_bat', mistura: .15 }, { em: 4.85, clip: 's_idleaimbat', loop: 1, olha: [14.6, 23.6], mistura: .3 }], { mao: 'peca' }),
+    z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [12.3, 22.8], para: [11.35, 22.8], anda: .85, ry: OESTE }, { em: 1.35, clip: 'z_staggerback', raiz: true, vel: 1.2, mistura: .1 }, { em: 2.35, clip: 'z_staggerbackfall', raiz: true, mistura: .1 }, { em: 4.3, clip: 'z_hitreact_flooronback', mistura: .08 }] }, { linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [16.0, 20.4], para: [12.6, 22.0], anda: .75, ry: OESTE }] }],
     impactos: [[2.37, 11.9, 22.8, 1.5]], al: [[11.2, 1, 22.8]], g: ['1', 'ZUMBI NA FRENTE: VOCÊ SE VIRA', Vd, .3, 'Item_DeadPerson_MaleZombie'],
     planos: [{ ate: .26, c: [[-38, 5, 2.3], [-30, 4, 1.8]], al: [[11.9, 1.4, 22.8]] }, { ate: .62, c: [[10, 6, 3.6], [-6, 6, 3.1]], al: [[11.1, .9, 22.8]] }, { c: [[38, 20, 4.4], [24, 14, 3.4]], al: [[11.6, .6, 22.8]] }] }),
   // fala 1: três juntos — cercado, mordido, no chão
@@ -445,6 +569,7 @@ const ABERTURA = [
 ];
 for (const tm of ABERTURA) if (tm.planos) { tm.c = tm.planos[0].c; tm.al ??= tm.planos[0].al; }
 // capítulos 3 (arma) e 6 (porta): cenas encadeadas, no lugar das tomadas antigas (índices da lista antes da abertura)
+for (const [cap, c] of [[CAP3, CLIMA[3]], [CAP6, CLIMA[6]]]) for (const tm of cap) if (['rua', 'portao', 'casaSuburbio'].includes(tm.l) && !tm.ceu) Object.assign(tm, c.ceu ? { ceu: c.ceu } : { h: c.h }, { solGiro: c.sol || 0 });
 TOM.splice(39, CAP3.length, ...CAP3); TOM.splice(80, CAP6.length, ...CAP6);
 TOM.splice(0, 5, ...ABERTURA);
 anima(TOM, ABERTURA.length);
@@ -464,9 +589,9 @@ await video({
   antes: tempos => jornada(TOM, { ...tempos, de: ABERTURA.length }),   // ele chega, age, reage e sai em toda tomada simples
   lugares: X, z0: Z0, mapas: MAPAS, itens: NOMES, tamanhos: TAMANHOS, maos, monta: montaPiloto, tomadas: TOM, capitulos: CAPITULOS,
   roupa: (tm, cap) => tm.r || (cap === 1 || cap === 3 ? 'saqueCasa' : 'saque'),
-  clipes: [...CLIPES_JORNADA, ...CLIPES_CENAS, 's_idleplasticbag', 's_idle_bag', 's_walk_bag', 's_takerack', 's_loothigh', 's_unpackbox', 's_lootmid', 's_lootlow', 's_walk', 's_walksneak', 's_idlesneakflashlight', 's_idlegascan_refuelcar', 's_attackfloorbat', 'z_shovestagger_2m', 's_idlebat', 's_attackbat', 's_attackfloorstamp_bat', 's_walkbwdaimbat', 's_yawn', 's_wipe', 's_hitreact', 's_death', 's_breath2h', 's_shove', 's_run', 's_sitground_in', 's_sitground',
-    'z_walk', 'z_idle', 'z_lunge', 'z_bite', 'z_staggerback', 'z_staggerbackfall', 'z_hitreact_headright', 'z_hitreact_uppercut', 'z_hitreact_flooronback', 'z_hitdeath_headtopbehind'],
-  duranteTomada: o => { zumbis(o); fauna(o); vivo(o); },
+  clipes: [...CLIPES_JORNADA, ...CLIPES_CENAS, 's_idleplasticbag', 's_idle_bag', 's_walk_bag', 's_takerack', 's_loothigh', 's_unpackbox', 's_lootmid', 's_lootlow', 's_walk', 's_walksneak', 's_idlesneakflashlight', 's_idlegascan_refuelcar', 's_attackfloorbat', 'z_shovestagger_2m', 's_idlebat', 's_attackbat', 's_attackfloorstamp_bat', 's_walkbwdaimbat', 's_yawn', 's_wipe', 's_hitreact', 's_death', 's_breath2h', 's_shove', 's_run', 's_sitground_in', 's_sitground', 's_sitground', 's_emoteheavybreathing', 's_emotepaintorso', 's_emotepainleftarm', 's_walklightlimpr', 's_idleeating1hand', 's_idledrinkpopcan', 's_emotetiredstretch2h', 's_emotewipetorso02', 's_run_bag', 's_sprint_bag',
+    'z_walk', 'z_idle', 'z_turnl180_alerted', 'z_lunge', 'z_bite', 'z_staggerback', 'z_staggerbackfall', 'z_hitreact_headright', 'z_hitreact_uppercut', 'z_hitreact_flooronback', 'z_hitdeath_headtopbehind'],
+  duranteTomada: o => { restauraJanelas(); zumbis(o); fauna(o); vivo(o); },
   zonas: { loja: [[11, 14, 9]], mercado: [[11, 14, 9]], garagem: [[11, 14, 9]], vestiario: [[11, 14, 9]], casaSuburbio: [[13, 8.5, 2.5], [9, 9.5, 1.5]], portao: [[13, 14, 3], [13, 17, 3]], carros: [[14, 11, 12]], rua: [[13, 22.8, 7]] },
   flores: { carros: 160, portao: 260 },
   // fundo de cidade nos lugares abertos (casas vizinhas e postes com fios)

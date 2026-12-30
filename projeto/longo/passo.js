@@ -8,4 +8,4 @@ export const PE_NO_CHAO = 10;   // o pé toca o chão a cada 10 quadros (ciclo d
 export const perfil = (t, dur, r = .25) => { r = Math.min(r, dur / 2.5); if (t <= 0) return 0; if (t >= dur) return 1; const v = 1 / (dur - r);
   return t < r ? v * t * t / (2 * r) : t > dur - r ? 1 - v * (dur - t) ** 2 / (2 * r) : v * (t - r / 2); };
 // quadro em que o golpe encosta, por clipe (medido): contato = em + q / (30 × vel)
-export const CONTATO_GOLPE = { s_attackbat: [8, 'taco'], s_attackfloorbat: [12, 'chao'], s_attackfloorstamp_bat: [12, 'pisao'], s_shove: [6, 'empurrao'], s_attack2h: [21, 'taco'], s_attack1h: [9, 'taco'], z_bite: [14, 'mordida'] };
+export const CONTATO_GOLPE = { s_attackbat: [11, 'taco'], s_attackfloorbat: [13, 'chao'], s_attackfloorstamp_bat: [18, 'pisao'], s_shove: [9, 'empurrao'], s_attack2h: [24, 'taco'], s_attack1h: [9, 'taco'], z_bite: [14, 'mordida'] };

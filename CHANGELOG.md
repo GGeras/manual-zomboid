@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-30 · klistro (Claude) · longo "saque" v12 (sem render): 21 bichos que pastam, percebem e fogem (`longo/bichos.js`), mato, moitas, flores e árvores variados, paredes e sol por capítulo; demonstrações na hora da fala (`longo/simula.js`, avisos do jogo); lutas em cadeia com golpe encostando (portão no `conferir.mjs`); casa fechada com teto e pulo pela janela
 - 2026-12-30 · klistro (Claude) · longo "saque" v11.1: texto da abertura acima do personagem, último passo termina antes do fim, cabeça dentro do quadro ao arrumar a mochila
 - 2026-12-30 · klistro (Claude) · longo "saque" v11: ficha de dados animada nas explicações (40 fichas, `longo/ficha.js` + `longo-saque.fichas.js`); roteiro de 130 para 121 falas; páginas de capítulo de 2,2 s; luta com 2 e 3 zumbis com ângulo do alto, reação e zumbi andando; câmeras e poses corrigidas
 - 2026-12-30 · klistro (Claude) · longo "saque" v10.1: câmera fora de armário, carro e parede de fundo; pé deslizando e andar parado zerados; colisões zeradas; texto some ao mudar de lugar; plano único só até 6,8 s

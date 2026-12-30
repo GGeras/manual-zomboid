@@ -1,31 +1,42 @@
 // longo/apocalipse.js (kit) — CIDADE ABANDONADA (26/12, Klistro: "tudo destruído, velho, vegetação assumindo áreas urbanas, ratos, guaxinim,
 // veados ao fundo"). ruina(): mato rasgando o asfalto, rachaduras, entulho, folhas, carros queimados (malha do jogo), trepadeiras e janelas
-// pregadas. criaFauna(): um bicho por vez, ao fundo do plano, só nas tomadas sem zumbi. Tudo determinístico.
+// pregadas. Os bichos ficam em bichos.js. Tudo determinístico.
 import { THREE, PZ } from '../engine.js';
 import { item, scene } from './motor.js';
+import { instancias as plantio, touceira, roseta, mats, vivo, junta, arbustos } from './mundo.js';
 
 const R = n => { const v = Math.sin(n * 57.31 + 4.7) * 43758.5453; return v - Math.floor(v); };
 const lam = (c, o = {}) => new THREE.MeshLambertMaterial({ color: c, ...o });
 
-// moita: lâminas curvas com a ponta mais clara (uma geometria, centenas de instâncias)
-function moitaGeo() {
-  const p = [], c = [], base = new THREE.Color('#2f4a1c'), ponta = new THREE.Color('#9aa650');
-  for (let i = 0; i < 11; i++) { const a = R(i) * 6.28, r = R(i + 30) * .11, h = .16 + R(i + 60) * .24, x = Math.cos(a) * r, z = Math.sin(a) * r, lx = Math.cos(a + 1.57) * .016, lz = Math.sin(a + 1.57) * .016, tx = x + Math.cos(a) * h * .5, tz = z + Math.sin(a) * h * .5;
-    p.push(x - lx, 0, z - lz, x + lx, 0, z + lz, tx, h, tz); for (const k of [base, base, ponta]) c.push(k.r, k.g, k.b); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.computeVertexNormals(); return g;
-}
 function instancias(g, geo, mat, lista) {
   const m = new THREE.InstancedMesh(geo, mat, lista.length), d = new THREE.Object3D();
   lista.forEach(([x, y, z, s, ry, rx = 0, sy = s], i) => { d.position.set(x, y, z); d.rotation.set(rx, ry, 0); d.scale.set(s, sy, s); d.updateMatrix(); m.setMatrixAt(i, d.matrix); });
   m.castShadow = m.receiveShadow = true; g.add(m); return m;
 }
-// área = [x0, z0, largura, profundidade] em coordenadas locais do mapa
+// área = [x0, z0, largura, profundidade] em coordenadas locais do mapa. VARIEDADE (30/12, Klistro: "1 vegetação replicada não é aceitável"):
+// capim verde, capim seco alto, tufo baixo, folha larga, erva rasteira, flor do mato e moita, cada touceira de um tipo (com capim no meio).
 function mato(g, areas, semente, densidade) {
-  const lista = [];
+  const P = mats(), folha = vivo(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), .02);
+  const tipos = [
+    [touceira(14, .34, .016, .14, 61, '#35561c', '#b3c558'), P.capim, .5, 1.4],
+    [touceira(10, .55, .012, .1, 67, '#4d5a22', '#c9b868'), P.capim, .5, 1.15],
+    [touceira(9, .17, .02, .11, 5, '#2f4714', '#8aa844'), P.capim, .7, 1.5],
+    [roseta(6, .2, .12, .14, .06, '#3f7030', '#8fbc5a', 4), folha, .6, 1.3],
+    [roseta(9, .12, .065, .05, .05, '#59682a', '#b6c46a', 9), folha, .7, 1.5],
+  ];
+  const flor = junta([0, 1, 2, 3, 4].map(i => { const q = new THREE.CircleGeometry(.026, 7); q.rotateX(-Math.PI / 2 + (i - 2) * .18); q.translate(Math.cos(i * 2.4) * .09, .24 + (i % 3) * .04, Math.sin(i * 2.4) * .09); return q; }));
+  const cores = ['#f4f1e6', '#f0c83c', '#b77ad0', '#e8697a'], tons = ['#ffffff', '#e9f0c8', '#cfe0a8', '#f6e2a6', '#dfeac0'];
+  const listas = tipos.map(() => []), flores = cores.map(() => []), moitas = [];
   areas.forEach(([x0, z0, w, d], a) => { const n = Math.round(w * d * densidade);   // em touceiras: o mato nasce nas frestas, não espalhado igual
-    for (let i = 0; i < n; i++) { const s = semente + a * 977 + i, cx = x0 + R(s) * w, cz = z0 + R(s + .5) * d, q = 1 + Math.floor(R(s + .7) * 6);
-      for (let k = 0; k < q; k++) lista.push([cx + (R(s + k) - .5) * .8, 0, cz + (R(s + k + .3) - .5) * .35, .5 + R(s + k + .6) * .9, R(s + k + .9) * 6.28]); } });
-  instancias(g, moitaGeo(), lam('#ffffff', { vertexColors: true, side: THREE.DoubleSide }), lista);
+    for (let i = 0; i < n; i++) { const s = semente + a * 977 + i, cx = x0 + R(s) * w, cz = z0 + R(s + .5) * d, q = 1 + Math.floor(R(s + .7) * 6), dono = Math.floor(R(s + .2) * tipos.length);
+      if (R(s + .9) > .965) { moitas.push({ x: cx, z: cz, s: .3 + R(s + .4) * .25, bagas: false }); continue; }
+      for (let k = 0; k < q; k++) { const t = R(s + k + .15) < .7 ? dono : 0, [, , s0, s1] = tipos[t], p = { x: cx + (R(s + k) - .5) * .8, z: cz + (R(s + k + .3) - .5) * .35, s: s0 + R(s + k + .6) * (s1 - s0), ry: R(s + k + .9) * 6.28, cor: tons[Math.floor(R(s + k + .45) * tons.length)] };
+        listas[t].push(p); }
+      if (R(s + .35) > .9) { const c = Math.floor(R(s + .65) * cores.length); for (let k = 0; k < 3; k++) flores[c].push({ x: cx + (R(s * 2 + k) - .5) * .5, z: cz + (R(s * 3 + k) - .5) * .3, s: .7 + R(s + k) * .6, ry: R(s + k * 2) * 6.28 }); } } });
+  tipos.forEach(([geo, mat], t) => g.add(plantio(geo, mat, listas[t], true)));
+  const cabo = touceira(6, .27, .007, .06, 33, '#3a5a1c', '#7d9c3a');
+  cores.forEach((c, i) => { if (!flores[i].length) return; g.add(plantio(cabo, P.capim, flores[i]), plantio(flor, vivo(new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: .1, side: THREE.DoubleSide }), .1), flores[i])); });
+  arbustos(moitas, g);
 }
 function rachaduras(g, areas, semente) {
   const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.strokeStyle = 'rgba(12,10,8,.85)';
@@ -45,18 +56,20 @@ function entulho(g, areas, semente) {
   const geo = new THREE.CircleGeometry(.05, 5); geo.rotateX(-Math.PI / 2); instancias(g, geo, lam('#8a6a2c', { side: THREE.DoubleSide }), folha);
 }
 // trepadeira subindo parede e tábuas pregadas nas janelas (paredes no formato da Sandbox: {x, z, lado, abertura})
-function paredesVelhas(g, paredes, semente, fracao = .35) {
+// lado de dentro de uma casa em que se entra: mato e reboco caído ficam só por fora
+const porDentro = (casa, x, z) => casa && x > casa[0] && x < casa[2] && z > casa[1] && z < casa[3];
+function paredesVelhas(g, paredes, semente, fracao = .35, casa = null) {
   const folhas = [], tabua = lam('#6b4c2e');
   paredes.forEach((q, i) => {
     if (q.andar) return; const s = semente + i, ao = q.lado === 'o', em = (u, y, fora) => ao ? [q.x + fora, y, q.z + u] : [q.x + u, y, q.z + fora];
     if (q.abertura === 'janela' && R(s) < .7) for (const [y, inc] of [[1.25, .28], [1.7, -.22]]) for (const lado of [-.12, .12]) { const m = new THREE.Mesh(new THREE.BoxGeometry(1.06, .15, .03), tabua); m.position.set(...em(.5, y, lado)); m.rotation.set(0, ao ? Math.PI / 2 : 0, 0); m.rotateZ(inc); m.castShadow = true; g.add(m); }
     if (R(s + .5) > fracao || q.abertura) return; const alto = .7 + R(s + .7) * 1.6;
-    for (const lado of [-.11, .11]) for (let k = 0; k < 70; k++) { const y = R(s * 3 + k) * R(s + k * 2) * alto + .02, u = R(s + k) * (1 - y / 3.2) + R(s) * y / 3.2; folhas.push([...em(u, y, lado + Math.sign(lado) * R(k + s) * .03), .5 + R(k) * .8, (ao ? Math.PI / 2 : 0) + (lado < 0 ? Math.PI : 0), R(k + .5) - .5]); }
+    for (const lado of [-.11, .11]) if (!porDentro(casa, ao ? q.x + lado : q.x + .5, ao ? q.z + .5 : q.z + lado)) for (let k = 0; k < 70; k++) { const y = R(s * 3 + k) * R(s + k * 2) * alto + .02, u = R(s + k) * (1 - y / 3.2) + R(s) * y / 3.2; folhas.push([...em(u, y, lado + Math.sign(lado) * R(k + s) * .03), .5 + R(k) * .8, (ao ? Math.PI / 2 : 0) + (lado < 0 ? Math.PI : 0), R(k + .5) - .5]); }
   });
   const geo = new THREE.CircleGeometry(.075, 6); if (folhas.length) instancias(g, geo, lam('#3f6226', { side: THREE.DoubleSide }), folhas);
 }
 // parede ferida: fuligem, reboco caído até o tijolo e o entulho no pé
-function feridas(g, paredes, semente) {
+function feridas(g, paredes, semente, casa = null) {
   const pinta = (tijolo) => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
     const forma = (r) => { x.beginPath(); for (let i = 0; i <= 18; i++) { const a = i / 18 * 6.283, q = r * (.55 + R(i * 7 + (tijolo ? 3 : 9)) * .55); x[i ? 'lineTo' : 'moveTo'](128 + Math.cos(a) * q, 128 + Math.sin(a) * q); } x.closePath(); };
     if (tijolo) { x.save(); forma(118); x.clip(); x.fillStyle = '#3a2a22'; x.fillRect(0, 0, 256, 256); for (let y = 0; y < 256; y += 24) for (let px = (y / 24) % 2 * -24; px < 256; px += 48) { x.fillStyle = `hsl(14,${34 + R(px + y) * 12}%,${22 + R(px * 3 + y) * 12}%)`; x.fillRect(px + 2, y + 2, 44, 20); } x.restore(); forma(118); x.strokeStyle = 'rgba(20,12,8,.9)'; x.lineWidth = 7; x.stroke(); }
@@ -65,7 +78,7 @@ function feridas(g, paredes, semente) {
   const mats = [pinta(true), pinta(false)], geo = new THREE.PlaneGeometry(1, 1), pedra = [];
   paredes.forEach((q, i) => {
     const s = semente + i * 3; if (q.andar || q.abertura || R(s) > .45) return; const ao = q.lado === 'o', k = R(s + 1) < .55 ? 0 : 1, tam = .55 + R(s + 2) * .7, y = .3 + R(s + 3) * 1.3;
-    for (const lado of [-.19, .19]) { const m = new THREE.Mesh(geo, mats[k]); m.position.set(ao ? q.x + lado : q.x + .5, y, ao ? q.z + .5 : q.z + lado); m.rotation.y = (ao ? Math.PI / 2 : 0) + (lado < 0 ? Math.PI : 0); m.scale.set(Math.min(1, tam), tam * .9, 1); g.add(m); }
+    for (const lado of [-.19, .19]) { if (porDentro(casa, ao ? q.x + lado : q.x + .5, ao ? q.z + .5 : q.z + lado)) continue; const m = new THREE.Mesh(geo, mats[k]); m.position.set(ao ? q.x + lado : q.x + .5, y, ao ? q.z + .5 : q.z + lado); m.rotation.y = (ao ? Math.PI / 2 : 0) + (lado < 0 ? Math.PI : 0); m.scale.set(Math.min(1, tam), tam * .9, 1); g.add(m); }
     if (!k) for (let j = 0; j < 9; j++) { const u = R(s + j), f = (R(s + j + .5) - .5) * .8; pedra.push([ao ? q.x + f : q.x + u, .03, ao ? q.z + u : q.z + f, .04 + R(j + s) * .1, R(j) * 6, R(j + 1) * 3]); }
   });
   if (pedra.length) instancias(g, new THREE.DodecahedronGeometry(1, 0), lam('#7a5c4c', { flatShading: true }), pedra);
@@ -75,62 +88,9 @@ export function encardir(raiz) {
   raiz.traverse(m => { if (!m.isMesh || !m.material?.color) return; let q = m, carro = false; while (q) { if (/^veiculo/.test(q.userData.uid || '')) carro = true; q = q.parent; } if (!carro) return;
     m.material = m.material.clone(); m.material.color.multiply(new THREE.Color('#8d7a62')); if (m.material.shininess !== undefined) m.material.shininess = 2; });
 }
-export async function ruina(L, { areas = [], matoEm = areas, paredes = [], carros = [], semente = 7, densidade = .85, lixo = true } = {}) {
+export async function ruina(L, { areas = [], matoEm = areas, paredes = [], carros = [], semente = 7, densidade = .85, lixo = true, casa = null } = {}) {
   const g = new THREE.Group(); g.userData.uid = 'ruina';
-  rachaduras(g, areas, semente); if (lixo) entulho(g, areas, semente + 100); mato(g, matoEm, semente + 200, densidade); paredesVelhas(g, paredes, semente + 300, .6); feridas(g, paredes, semente + 400); encardir(L.raiz);
+  rachaduras(g, areas, semente); if (lixo) entulho(g, areas, semente + 100); mato(g, matoEm, semente + 200, densidade); paredesVelhas(g, paredes, semente + 300, .6, casa); feridas(g, paredes, semente + 400, casa); encardir(L.raiz);
   for (const [tipo, x, z, ry] of carros) { await PZ.loadVeiculos([tipo]); const v = PZ.vehicle(tipo, 'vermelho', {}); v.position.set(x, -.04, z); v.rotation.y = ry; v.userData.uid = 'sucata'; g.add(v); mato(g, [[x - 2, z - 1.1, 4, 2.2]], semente + x, 2.2); }
   L.raiz.add(g); return g;
-}
-
-// um bicho por tomada, ao fundo, andando e comendo. A posição é do MUNDO (decidida uma vez pela tomada), nunca da câmera: preso à câmera ele
-// deslizava junto com o movimento dela (29/12, Klistro: "guaxinim deslizando e bugando"). O quadro segue a distância andada (pé no chão),
-// o caminho passa só por lugar livre (parede, carro, móvel) e o corpo encosta no chão (chao = o quanto a malha afunda).
-// passo = m por quadro do clipe de andar, medido na malha
-const BICHO = { veado: { malha: 'A_doe', clipe: 'doe', s: 1.94, longe: 4.2, vel: .7, anda: 3.5, passo: .048, chao: .03 },
-  guaxinim: { malha: 'A_raccoon', clipe: 'raccoon', s: 1.94, longe: 3.4, vel: .42, anda: 4, passo: .022, chao: .005 },
-  rato: { malha: 'A_rat', clipe: 'rat', s: 1.94, longe: 2.2, vel: .6, anda: 2.5, passo: .017, chao: .065 } };
-export function criaFauna(L) {
-  const feitos = new Map(), planos = new Map(), Q = [];
-  const livre = (m, x, z) => m.livre(x - m.O.x, z - m.O.z, .3) && !(m.raiz.userData.pegadas || []).some(p => Math.hypot(x - m.O.x - p.x, z - m.O.z - p.z) < p.r + .25);
-  // ao fundo do assunto, atravessando o quadro: só onde a câmera da tomada o enxerga, fora de trás do painel e sem parede nem carro na frente
-  const RC = new THREE.Raycaster(), paredes = new Map();
-  // o que tapa a vista: paredes e peças do mapa mais os carros do cenário (os do pátio não estão em solidos)
-  const tapa = m => { let v = paredes.get(m); if (!v) { m.raiz.updateMatrixWorld(true); v = [...m.solidos.children]; m.raiz.traverse(o => { if (/^(veiculo|sucata)/.test(o.userData.uid || '')) v.push(o); }); paredes.set(m, v); } return v; };
-  const olheiro = new THREE.PerspectiveCamera(40, 16 / 9, .05, 500);
-  function caminho(e, m, r, lado) {
-    const { olho, alvo, fov, W, H } = r, total = e.vel * e.anda, n = Math.hypot(alvo.x - olho.x, alvo.z - olho.z) || 1, fx = (alvo.x - olho.x) / n, fz = (alvo.z - olho.z) / n, dx = -fz, dz = fx;
-    olheiro.fov = fov; olheiro.aspect = W / H; olheiro.position.copy(olho); olheiro.lookAt(alvo);
-    if (r.lado > 1) olheiro.setViewOffset(W, H, -r.lado, 0, W, H); else olheiro.clearViewOffset();
-    olheiro.updateProjectionMatrix(); olheiro.updateMatrixWorld(true);
-    const visto = (x, z) => { const p = new THREE.Vector3(x, .3, z), v = p.clone().sub(olho), d = v.length(); p.project(olheiro);
-      const px = (p.x + 1) / 2, py = (1 - p.y) / 2;
-      if (p.z > 1 || d > 17 || px < (r.lado > 1 ? .33 : .05) || px > .95 || py < .16 || py > .94) return false;
-      RC.set(olho, v.divideScalar(d)); RC.far = d - .4; return !RC.intersectObjects(tapa(m), true).length; };
-    for (const longe of [1, .7, 1.35, .4, .15, 1.8, -.15]) for (const l of [lado, -lado]) for (const fora of [.45, .75, .2, 1.05, 0]) {
-      const x = alvo.x + fx * e.longe * longe + dx * l * e.longe * fora, z = alvo.z + fz * e.longe * longe + dz * l * e.longe * fora, vx = -dx * l, vz = -dz * l;
-      if ([.4, 1].every(q => visto(x + vx * total * q, z + vz * total * q)) && [0, .25, .5, .75, 1].every(q => livre(m, x + vx * total * q, z + vz * total * q))) return { x, z, vx, vz };
-    }
-    return null;
-  }
-  const pose = (o, e, nome, f) => { const c = e.clipe + nome; const tem = PZ.MODELS.clips[c] ? c : e.clipe + '_idle'; if (PZ.MODELS.clips[tem]) PZ.animalClip(o, tem, f, true); };
-  return {
-    esconde() { for (const o of feitos.values()) o.visible = false; },
-    mostra({ especie, l, k, vista, s, lado = 1 }) {
-      const e = BICHO[especie], chave = k + especie;
-      let c = planos.get(chave); if (c === undefined) { const r = vista(); planos.set(chave, c = r ? caminho(e, L[l], r, lado) : null); }
-      if (!c) return;
-      let o = feitos.get(l + especie);
-      if (!o) { o = PZ.animalPZ(e.malha, e.s); o.traverse(m => { if (m.isMesh) m.castShadow = m.receiveShadow = true; }); scene.add(o); feitos.set(l + especie, o); }
-      const d = e.vel * Math.min(s, e.anda);
-      o.visible = true; o.position.set(c.x + c.vx * d, e.chao, c.z + c.vz * d); o.rotation.y = Math.atan2(c.vx, c.vz);
-      if (s <= e.anda) pose(o, e, '_walk', d / e.passo);
-      else {   // parou: come (entra misturado, sem pulo de pose)
-        const q = Math.min(1, (s - e.anda) / .35);
-        if (q < 1) { pose(o, e, '_walk', d / e.passo); o.userData.anim.order.forEach((b, i) => (Q[i] ??= b.quaternion.clone()).copy(b.quaternion)); }
-        pose(o, e, '_eat', (s - e.anda) * 24);
-        if (q < 1) o.userData.anim.order.forEach((b, i) => b.quaternion.slerp(Q[i], 1 - q));
-      }
-      o.updateMatrixWorld(true);
-    },
-  };
 }

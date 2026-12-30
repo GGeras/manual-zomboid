@@ -21,6 +21,9 @@ export const ROUPAS = {
   // saída para saquear: em casa sem mochila; na rua com a Mochila Militar
   saqueCasa: ['Shirt_Denim', 'Trousers_CamoGreen', 'Shoes_ArmyBoots'],
   saque: ['Jacket_ArmyCamoGreen', 'Trousers_CamoGreen', 'Shoes_ArmyBoots', 'Bag_ALICEpack_Army'],
+  // uma mochila vestida de cada tipo (30/12, Klistro: "exemplos visuais muito simples"): a bolsa que a fala cita aparece nas costas
+  ...Object.fromEntries(Object.entries({ bolsaEscola: ['Bag_SchoolBag'], bolsaViagem: ['Bag_DuffelBag'], bolsaGrande: ['Bag_BigHikingBag'], bolsaTrilha: ['Bag_HikingBag'], bolsaMilitar: ['Bag_ALICEpack_Army'],
+    bolsaArmacao: ['Bag_CraftedFramepack_Lrg'], bolsaColete: ['Bag_ChestRig'], bolsaDupla: ['Bag_ALICEpack_Army', 'Bag_Satchel_Military'], bolsaTudo: ['Bag_ALICEpack_Army', 'Bag_Satchel_Military', 'Bag_ChestRig'] }).map(([n, b]) => [n, ['Shirt_Denim', 'Trousers_CamoGreen', 'Shoes_ArmyBoots', ...b]])),
 };
 export async function criaElenco({ PZ, scene, vestidoCom, sombras, umaLuz, usadas, monta }) {
   const pele = { skin: PZ.SOBREVIVENTE.skin, hair: 'short', hairColor: PZ.SOBREVIVENTE.hairColor, bat: false, seed: 1, hd: true, fino: true,
@@ -160,6 +163,8 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
     perto: (tm, u, e) => ({ alvo: alvoTomada(tm, .9, tm._ator), az: tm.c[1][0] - 34 + 18 * e, el: clamp(tm.c[1][1] + 4, 20, 42), dist: clamp(tm.c[1][2] * .55, .75, 3.2) * lerp(1.1, .94, e), fov: 30, dof: 1 }),
     rasante: (tm, u, e) => ({ alvo: alvoTomada(tm, .9, tm._ator).add(V(0, .06, 0)), az: tm.c[1][0] + 56 - 20 * e, el: 10, dist: clamp(tm.c[1][2] * .85, 1.1, 4.5), fov: 40, dof: .9 }),
     orbita: (tm, u, e) => ({ alvo: alvoTomada(tm, .9, tm._ator), az: tm.c[1][0] + 40 - 22 * e, el: clamp(tm.c[1][1] + 5, 14, 34), dist: tm.c[1][2] * lerp(1.08, .94, e), fov: 40, dof: .3 }),
+    // visão de mapa (simulações): de cima, parada, sem desviar de árvore nem parede
+    mapa: (tm, u, e) => ({ alvo: alvoTomada(tm, e, tm._ator), az: tm.c[1][0] - 5 + 10 * e, el: tm.c[1][1], dist: tm.c[1][2] * lerp(.95, 1.04, e), fov: 42, dof: 0, limpo: true }),
     alta: (tm, u, e) => ({ alvo: alvoTomada(tm, .9, tm._ator), az: tm.c[1][0] - 10 + 24 * e, el: 60, dist: clamp(tm.c[1][2] * 1.05, 1.9, 9), fov: 36, dof: .25 }),
   };
   // corte da tomada em planos (fixo por tomada)
@@ -175,6 +180,7 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
     const cortes = n === 3 ? [0, .38, .69, 1] : n === 2 ? [0, .54, 1] : [0, 1];
     const grande = !tm.a && ampla(tm);
     return Array.from({ length: n }, (_, i) => { let tipo = i === 0 ? 'tomada' : tm.a ? COM[nc++ % COM.length] : grande ? 'orbita' : SEM[ns++ % SEM.length];
+      if (tipo !== 'tomada' && tm.a && tm.z?.some(z => z.linha)) tipo = 'lado';   // luta: nunca close; o perfil mostra quem bate e quem leva
       if (tipo === 'rosto' && semRosto(tm)) tipo = 'lado';   // ex.: a vara passa na frente do rosto
       return { u0: cortes[i], u1: cortes[i + 1], tipo }; });
   });
@@ -184,25 +190,40 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
   const pede = (tm, pl, ul, u, ator, cab, k, ajuste) => { tm._ator = ator && pl.meio ? comPasso(ator, pl.meio, pl.meia) : ator; const e = sm(ul * .9 + .05), v = pl.c || pl.al ? Object.assign(Object.create(tm), { c: pl.c || tm.c, al: pl.al || tm.al, _ator: tm._ator }) : tm, r = pl.tipo === 'escrito' ? PLANOS.tomada(v, ul) : PLANOS[pl.tipo](v, u, e, ator, cab, k); r.az += (ul - .5) * 2.5 * (k % 2 ? 1 : -1) + ajuste.az; r.dist *= (1.025 - .05 * e) * (r.perto ? 1 : afasta(tm));   // nenhum plano parado: avança devagar; com ele em cena, mais aberto
     r.el = Math.min(75, r.el + ajuste.el); r.dist *= ajuste.d; r.olho = esfera(r.alvo, r.az, r.el, r.dist); return r; };
   const AZ = [0, 22, -22, 45, -45], VOLTA = [70, -70, 105, -105, 150, -150, 180], EL = [0, 8, 17, 28];
+  // CASA FECHADA (30/12, Klistro: "parede invisível, falta teto visto por fora"): no mapa marcado `fechada`, parede não some.
+  // Por fora a câmera fica do lado de fora, sem parede no meio; dentro, ela entra no cômodo, abaixo do teto.
+  const casaDe = (m, p) => (m.casas || []).find(c => p.x > c.x0 && p.x < c.x1 && p.z > c.z0 && p.z < c.z1) || null;
+  const atravessa = (l, a, b) => paredes[l].some(w => { const t = cruza([a.x, a.z], [b.x, b.z], w.a, w.b, 0); return t >= 0 && t <= .98; });
+  const distSeg = (p, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = clamp(((p.x - a[0]) * dx + (p.z - a[1]) * dz) / (dx * dx + dz * dz || 1)); return Math.hypot(p.x - a[0] - dx * t, p.z - a[1] - dz * t); };
+  const casaLivre = (tm, m, r) => { const dentro = casaDe(m, r.alvo), olho = casaDe(m, r.olho);
+    if (dentro) { if (olho !== dentro || paredes[tm.l].some(w => distSeg(r.olho, w.a, w.b) < .35)) return false;
+      // nem pelo vão da porta: três olhares (meio e 0,9 m para cada lado do assunto) sem parede, senão a moldura toma o quadro
+      const dx = r.alvo.x - r.olho.x, dz = r.alvo.z - r.olho.z, n = Math.hypot(dx, dz) || 1, rx = -dz / n, rz = dx / n;
+      return [-.9, 0, .9].every(o => !atravessa(tm.l, r.olho, { x: r.alvo.x + rx * o, z: r.alvo.z + rz * o })); }
+    return !olho && !atravessa(tm.l, r.olho, r.alvo); };
   // primeiro ângulo livre (sem peça nem árvore na frente) no começo, meio e fim do plano
   function ajusta(tm, pl, k, i, amostras) {
     const chave = k + ':' + i; if (cache.has(chave)) return cache.get(chave);
+    if (pl.tipo === 'mapa') { const livre = { az: 0, el: 0, d: 1 }; cache.set(chave, livre); return livre; }
     const m = L[tm.l]; let achou = null;
     // 2º e 3º planos tentam primeiro o ajuste do 1º (sem pular de lado); dar a volta no assunto é o último recurso
     const antes = i > 0 && cache.get(k + ':0'), cand = antes ? [antes] : [];
     for (const d of [1, .78]) for (const el of EL) for (const az of AZ) cand.push({ az, el, d });
     for (const d of [1, .78, .62]) for (const el of EL) for (const az of VOLTA) cand.push({ az, el, d });
+    if (m.casas) for (const d of [.62, .5, .4]) for (const el of [0, -6, 8]) for (const az of [...AZ, ...VOLTA]) cand.push({ az, el, d });
     for (const aj of cand) {
-      const ok = amostras.every(a => { const r = pede(tm, pl, a.ul, a.u, a.ator, a.cab, k, aj); return !tapadoPorArvore(m, r.olho, r.alvo) && !tapadoPorPeca(m, r.olho, r.alvo); });
+      const ok = amostras.every(a => { const r = pede(tm, pl, a.ul, a.u, a.ator, a.cab, k, aj); if (m.casas) { fecha(m, r); if (!casaLivre(tm, m, r)) return false; } return !tapadoPorArvore(m, r.olho, r.alvo) && !tapadoPorPeca(m, r.olho, r.alvo); });
       if (ok) { achou = aj; break; }
     }
     if (!achou) { achou = { az: 0, el: 20, d: .8 }; console.warn('longo: sem ângulo livre', chave, pl.tipo); }
     cache.set(chave, achou); return achou;
   }
+  // dentro da casa: abaixo do teto e, mais perto, lente mais aberta
+  function fecha(m, r) { if (!casaDe(m, r.alvo)) return; r.olho.y = Math.min(r.olho.y, 2.3); const d = r.olho.distanceTo(r.alvo); if (d < 2.8) r.fov = Math.min(60, r.fov * (1 + (2.8 - d) * .22)); }
   // paredes entre o olho e o alvo saem (parede móvel)
-  const cruza = (p, q, a, b) => { const d = (q[0] - p[0]) * (b[1] - a[1]) - (q[1] - p[1]) * (b[0] - a[0]); if (Math.abs(d) < 1e-6) return -1;
+  const cruza = (p, q, a, b, folga = .3) => { const d = (q[0] - p[0]) * (b[1] - a[1]) - (q[1] - p[1]) * (b[0] - a[0]); if (Math.abs(d) < 1e-6) return -1;
     const t = ((a[0] - p[0]) * (b[1] - a[1]) - (a[1] - p[1]) * (b[0] - a[0])) / d, s = ((a[0] - p[0]) * (q[1] - p[1]) - (a[1] - p[1]) * (q[0] - p[0])) / d;
-    return t >= 0 && t <= 1.02 && s >= -.3 && s <= 1.3 ? t : -1; };
+    return t >= 0 && t <= 1.02 && s >= -folga && s <= 1 + folga ? t : -1; };
   function cortaParedes(l, vistas) {
     for (const w of paredes[l]) {
       const sai = vistas.some(({ olho, alvo }) => { const dx = alvo.x - olho.x, dz = alvo.z - olho.z, n = Math.hypot(dx, dz) || 1, rx = -dz / n, rz = dx / n;
@@ -250,11 +271,12 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
       const amostras = [0, .125, .25, .375, .5, .625, .75, .875, 1].map(x => { const uu = lerp(pl.u0, pl.u1, x), at = atorEm(uu); return { ul: x, u: uu, ator: at, cab: at ? V(at.p.x, at.alturaCab, at.p.z) : null }; });
       const aj = ajusta(tm, pl, k, i, amostras);
       const vistas = amostras.map(a => pede(tm, pl, a.ul, a.u, a.ator, a.cab, k, aj));
-      cortaParedes(tm.l, vistas);
+      const m = L[tm.l];
+      if (pl.tipo === 'mapa') this.repoe(tm.l); else if (m.casas) { vistas.forEach(q => fecha(m, q)); if (vistas.every(q => casaLivre(tm, m, q))) this.repoe(tm.l); else cortaParedes(tm.l, vistas); } else cortaParedes(tm.l, vistas);
       // a câmera segue a média de meio segundo do personagem: tranco de clipe não sacode o quadro
       let liso = ator; if (ator?.p) { const du = .25 / Math.max(.6, durDe(k)), viz = [atorEm(clamp(u - du)), ator, atorEm(clamp(u + du))].filter(x => x?.p);
         liso = { ...ator, p: viz.reduce((m, x) => m.add(x.p), V(0, 0, 0)).multiplyScalar(1 / viz.length) }; }
-      const r = pede(tm, pl, ul, u, liso, cab, k, aj);
+      const r = pede(tm, pl, ul, u, liso, cab, k, aj); if (L[tm.l].casas) fecha(L[tm.l], r);
       if ((painel || caixa) && !desvios.has(k + ':' + i)) { const am = [0, .25, .5, .75, 1].map(x => { const uu = lerp(pl.u0, pl.u1, x), at = atorEm(uu); return { ul: x, u: uu, ator: at, cab: at ? V(at.p.x, at.alturaCab, at.p.z) : null }; });
         const precisa = desvio(k + ':' + i, am.map(a => pede(tm, pl, a.ul, a.u, a.ator, a.cab, k, aj)), am, painel, caixa || undefined);
         // o segundo ângulo joga o personagem para trás do painel e não há como afastar: o plano volta à câmera da tomada
@@ -272,6 +294,8 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
       if (sobe > 0) { r.alvo.y += sobe * tgf * prof * .9; r.fov *= 1 + sobe * .3; }
       return r;
     },
+    // esquece o que foi enquadrado (a calibração do golpe move gente antes do primeiro quadro)
+    limpa() { cache.clear(); desvios.clear(); for (const l of planos) for (const p of l || []) { delete p.meio; delete p.meia; } },
     // todas as paredes de volta (fotos aéreas)
     repoe(l) { for (const w of paredes[l]) { w.vis.visible = true; if (w.sol) w.sol.visible = true; for (const o of w.presos) o.visible = true; } },
   };
