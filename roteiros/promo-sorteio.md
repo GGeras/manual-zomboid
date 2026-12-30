@@ -54,3 +54,18 @@ Este sorteio não é patrocinado nem administrado pelo Instagram, pela Valve ou 
 - Sorteio em uma rede só (Instagram): dá para conferir o comentário, a marcação e os dois seguidores.
 - 1 dupla vencedora, 1 jogo para cada.
 - Sem pedir curtida nem compartilhamento: só as duas regras do Klistro.
+
+## Takes montados (30/12, sem render) — `projeto/ep99.*`
+EP99 = número só da promo, fora da série. Ver quadros: `node pipeline/quadros_tomadas.mjs 99 <pasta>`.
+
+| take | s | ação | ao fundo |
+|---|---|---|---|
+| 1 | 0–3 | 2 golpes; amigo chega correndo e derruba o zumbi de trás | zumbis vagando, fogueira |
+| 2 | 3–7 | costas com costas, golpes alternados | zumbis |
+| 3 | 7–11 | os dois andam até a fogueira | zumbis |
+| 4 | 11–15 | ele senta no tronco; amigo chama e acena | guaxinim |
+| 5 | 15–18 | latas na mão, joinha | lampiões |
+| 6 | 18–21 | amigo cuida do fogo, ele vigia | fogueira |
+| 7 | 21–25 | zumbi volta; amigo sai, termina como o take 1 | zumbis |
+
+**Pendente antes da prévia:** portões (`saltos.mjs`, `cena_portoes.mjs`) ainda acusam erros (mão perto do rosto com o taco, trancos, planos repetidos, saltos no corte); voz e tempos.

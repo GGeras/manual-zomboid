@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-30 · klistro (Claude) · Promo do sorteio: 7 takes montados em `projeto/ep99.*` (dupla, luta, fogueira, fundo vivo), sem render; portões ainda com erros. Por quê: preparar cenário e takes.
 - 2026-12-30 · klistro (Claude) · Roteiro (rascunho) do vídeo do sorteio de 2 Project Zomboid: `roteiros/promo-sorteio.md`. Por quê: divulgar o perfil e ganhar comentário e seguidor.
 - 2026-12-30 · klistro (Claude) · Padrão de edição do EP73 para os próximos: "segue o manual" sozinho no convite, cartão com todo o conteúdo da tomada, modelo do `novo_ep.py` com `EP.edicao`/`acao`/`marcar`, `canal/edicao-dinamica.md` e `CLAUDE.md`. Por quê: pedido de salvar a lógica do vídeo postado.
 - 2026-12-30 · klistro (Claude) · EP73 publicado (roteiro marcado `publicado`). Por quê: Klistro postou o final dublado.
