@@ -65,7 +65,7 @@ export function criaEdicao({ THREE, main, gl, camera }) {
         v.copy(e.p).project(camera); if (v.z > 1) continue;
         const x = 960 + ((v.x + 1) * 960 - 960) * escala + desl, y = 540 + ((1 - v.y) * 540 - 540) * escala;
         if (x < 40 || x > 1880 || y < 60 || y > 1020) continue;
-        const o = etiqueta(n++); o.d.children[0].textContent = e.titulo; o.d.children[1].textContent = e.dado;
+        const o = etiqueta(n++); o.d.children[0].textContent = e.titulo; o.d.children[1].textContent = e.dado; o.d.children[1].style.display = e.dado ? '' : 'none';
         o.d.style.display = 'block'; const w = o.d.offsetWidth, alt = o.d.offsetHeight;
         let bx = clamp(x - w / 2, q.texto ? 60 : 610, 1900 - w), by = clamp(y - 170 - alt / 2, 110, 940);
         if (q.texto && bx < 800 && by < 320) by = 320;   // o letreiro fica em cima à esquerda

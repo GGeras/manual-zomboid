@@ -15,6 +15,7 @@ import { rain } from '../sets.js';
 import { medidor } from '../colisao.js';
 import { criaModais, quandoDito, COR } from './modal.js';
 import { criaLetreiro, CAIXA_LETREIRO } from './letreiro.js';
+import { criaFichas } from './ficha.js';
 import { criaImpactos } from './luta.js';
 import { criaElenco, criaDiretor, atuar, viveBichos } from './dir.js';
 
@@ -263,7 +264,7 @@ export async function video(R) {
   const voz = t => { const x = Math.max(0, t * VOZ.fps), i = Math.floor(x); return lerp(VOZ.env[i] || 0, VOZ.env[i + 1] || 0, x - i) / 99; };   // interpolado: a 60 fps a modal não repete o quadro
   const QUANDO = [], QUANDO_G = [], notas = [];
   TOM.forEach((t, k) => { const dur = durDe(k), fala = VOZ.palavras[k]; let antes = -1;
-    QUANDO[k] = (t.n || []).map(([ic, r, v, cor, m, barra]) => {
+    QUANDO[k] = (R.fichas && CAPS[k] ? [] : t.n || []).map(([ic, r, v, cor, m, barra]) => {
       const dito = quandoDito(fala, [v, r], antes + .4);
       let em = dito != null ? Math.max(T[k] + .12, dito - .18) : T[k] + m * Math.max(1, dur - .6);
       em = Math.min(Math.max(em, antes + .5), T[k] + Math.max(.2, dur - Math.min(.9, dur * .4))); antes = em;
@@ -280,12 +281,16 @@ export async function video(R) {
   const TEXTO = R.estilo === 'texto';   // informação direto na cena (letreiro.js) em vez do painel lateral
   const MOD = (TEXTO ? criaLetreiro : criaModais)({ painel: $('painel'), grande: $('grande'), caps: CAP_NOME.map((nome, c) => ({ nome, icone: CAP_IC[c] })), notas, voz, calmo: R.calmo });
 
-  // nós do mapa de capítulos (capítulo 0 = abertura, sem página); o capítulo c abre com 3,2 s de mapa
+  // nós do mapa de capítulos (capítulo 0 = abertura, sem página); o capítulo c abre com o mapa (R.mapaDur, padrão 3,2 s)
   const PASSO = R.nos?.length > 1 ? Math.min(190, 1520 / (R.nos.length - 1)) : 0;
   const NOS = (R.nos || []).map((n, i) => [...n, 960 - PASSO * (R.nos.length - 1) / 2 + i * PASSO, i % 2 ? 400 : 710]);
-  const temMapa = c => c >= 1 && c <= NOS.length;
+  const temMapa = c => c >= 1 && c <= NOS.length, MAPA = R.mapaDur ?? 3.2;
+  // ficha (ficha.js): a modal de dados dos capítulos, presa ao número da fala (tm.linha, quando houve fala cortada)
+  const FICHA = R.fichas && criaFichas({ el: $('ficha'), fichas: R.fichas, linhaDe: TOM.map((t, k) => t.linha ?? (R.partes ? R.partes[k] : k) + 1), T, fimDe, VOZ, voz, CAPS, capNome: CAP_NOME,
+    capInicio: c => T[capIni[c]] + (temMapa(c) ? MAPA - .15 : .2) });
+  window.__fichas = FICHA ? FICHA.cards.map(c => ({ id: c.id, ini: +c.ini.toFixed(2), fim: +c.fim.toFixed(2), linhas: c.linhas.flatMap(l => [l.em, l.em2, ...(l.chips || [])]).filter(x => x != null).sort((a, b) => a - b).map(x => +x.toFixed(2)) })) : [];
   function painel(k, t) {
-    const c = CAPS[k], t0 = Math.max(T[capIni[c]] + (temMapa(c) ? 3.2 : .3), notas.find(n => n.cap === c)?.em ?? 0), fim = fimDe(CAPS.lastIndexOf(c)), folhaK = TOM[k].folha;
+    const c = CAPS[k], t0 = Math.max(T[capIni[c]] + (temMapa(c) ? MAPA : .3), notas.find(n => n.cap === c)?.em ?? 0), fim = fimDe(CAPS.lastIndexOf(c)), folhaK = TOM[k].folha;
     const op = !folhaK && temPainel(c) && notas.some(n => n.cap === c && t >= n.em) ? sm((t - t0) / .25) * (1 - sm((t - (fim - .4)) / .35)) : 0;
     MOD.painel({ t, cap: c, op, t0 });
   }
@@ -310,7 +315,7 @@ export async function video(R) {
     const tm = TOM[k], c = CAPS[k], dur = durDe(k); let op = 0;
     if (tm.folha === 'mapa-todo') { mapa(-1, clamp(s / (dur * .85)), R.mapa.titulo, R.mapa.sub); op = sm(s / .25) * (1 - sm((s - dur + .3) / .3)); }
     else if (tm.folha) op = R.paginas[tm.folha]({ k, s, dur, tm, continua: TOM[k + 1]?.folha === tm.folha });
-    else if (temMapa(c) && k === capIni[c] && s < 3.2) { mapa(c - 1, clamp(s / 2.4), CAP_NOME[c], 'CAPÍTULO ' + c); op = sm(s / .2) * (1 - sm((s - 2.7) / .5)); }
+    else if (temMapa(c) && k === capIni[c] && s < MAPA) { mapa(c - 1, clamp(s / (MAPA * .75)), CAP_NOME[c], 'CAPÍTULO ' + c); op = sm(s / .2) * (1 - sm((s - MAPA + .5) / .5)); }
     // a página é um cartão sobre o mundo (que continua vivo em volta), não uma tela parada; página que continua da tomada anterior não reentra
     const chega = tm.folha && TOM[k - 1]?.folha === tm.folha ? 1 : sm(s / .6);
     folha.style.opacity = op; folha.style.transform = `translateY(${Math.sin((T[k] + s) * 1.1) * 4 + (1 - chega) * 30}px) scale(${.8 + .06 * (1 - chega)}) rotate(${(1 - chega) * -1.4}deg)`; return op;
@@ -323,7 +328,7 @@ export async function video(R) {
     if (h) { CONTATO = {}; for (const [clip, [mao, q]] of Object.entries(PEGA_Q)) { pose(h, { x: 0, z: 0, ry: 0, clip: [clip, q, false] }); PZ.apoiar(h, 0); h.g.updateMatrixWorld(true);
       CONTATO[clip] = h.pz.bones['Bip01_' + mao + '_Hand'].getWorldPosition(new THREE.Vector3()); } } }
   const DIR = criaDiretor({ THREE, L, P, TOM, V, durDe, ...(R.direcao || {}) });
-  const gancho = (tm, k) => tm.n?.length ? QUANDO[k][0] / durDe(k) : tm.g ? QUANDO_G[k] / durDe(k) : .35;
+  const gancho = (tm, k) => QUANDO[k]?.length ? QUANDO[k][0] / durDe(k) : tm.g ? QUANDO_G[k] / durDe(k) : .35;
 
   // quando cada item entra em cena (cai no lugar quando a fala chega nele); só os que não estavam na tomada anterior
   const lista = (tm, u) => (typeof tm.p === 'function' ? tm.p(u) : tm.p) || [];
@@ -406,7 +411,7 @@ export async function video(R) {
     // câmera
     let alvo;
     if (tm.c) {
-      const r = DIR.enquadra({ k, u, t, atorEm, ator: ator && { ...ator }, cab, painel: desloca, caixa: TEXTO && CAPS[k] && temPainel(CAPS[k]) ? CAIXA_LETREIRO : null });
+      const r = DIR.enquadra({ k, u, t, atorEm, ator: ator && { ...ator }, cab, painel: desloca, caixa: FICHA && CAPS[k] ? FICHA.caixa(k) : TEXTO && CAPS[k] && temPainel(CAPS[k]) ? CAIXA_LETREIRO : null });
       const lado = desloca + (r.desvia || 0);
       if (lado > 1) camP.setViewOffset(W, H, -lado, 0, W, H); else camP.clearViewOffset();
       const tr = IMPACTOS.tranco(tm.impactos, s); r.olho.y += tr; r.olho.x += tr * .6; r.alvo.y += tr * .4;
@@ -438,6 +443,7 @@ export async function video(R) {
     let chicote = 0;
     if (!folhaAberta) { if (troca(k - 1, k) && s < .18) chicote = -((1 - s / .18) ** 2) * (k % 2 ? 1 : -1); else if (troca(k, k + 1) && dur - s < .14) chicote = (1 - (dur - s) / .14) ** 2 * ((k + 1) % 2 ? 1 : -1); }
     const tarja = !folhaAberta && luta(k) ? Math.min(luta(k - 1) ? 1 : s / .3, luta(k + 1) ? 1 : (dur - s) / .3) : 0;
+    if (FICHA) $('ficha').style.top = 56 + Math.round(46 * tarja) + 'px';   // desce junto com a barra de cinema
     EDICAO.quadro({ t, s, chicote, tarja, rebobina: rebobinando, socos: tm.g ? [QUANDO_G[k]] : [], golpes: rebobinando ? [] : (tm.impactos || []).map(x => x[0]),
       mordidas: rebobinando ? [] : mordidas(tm), etiquetas: folhaAberta || rebobinando ? [] : etiquetas(tm, dur), texto: TEXTO });
   }
@@ -446,6 +452,7 @@ export async function video(R) {
     const k = tomadaEm(t), s = t - T[k];
     painel(k, t); desloca = 248 * (!TEXTO && temPainel(CAPS[k]) && !TOM[k].folha ? 1 : 0);
     const folhaOp = folhas(k, s, t);
+    FICHA?.quadro(t, folhaOp > .5 || !CAPS[k] || !!TOM[k].g);
     // rebobinar (tm.rebobina = [primeira, última tomada]): o mundo volta no tempo, do fim da última ao começo da primeira
     let kc = k, sc = s, tc = t; const volta = TOM[k].rebobina;
     if (volta) { tc = lerp(fimDe(volta[1]) - .05, T[volta[0]] + .25, sm(s / Math.max(.6, durDe(k) - .1))); kc = tomadaEm(tc); sc = tc - T[kc]; }
@@ -509,9 +516,9 @@ export async function video(R) {
       if (folga > .05 || folga < -.06) maus.push({ k, nome, folga: +folga.toFixed(2) }); }
     return maus; };
   // portão de retenção (longo/eventos.mjs): caixas das modais e do personagem na tela, para acusar modal por cima, cabeça cortada e ação repetida
-  window.__eventos = t => { quadro(t); scene.updateMatrixWorld(); camP.updateMatrixWorld(); const k = tomadaEm(t), tm = TOM[k], base = { t, k, l: tm.l, folha: !!tm.folha, tapado: +$('folha').style.opacity > .5, ...(TEXTO ? { estilo: 'texto', painel: +$('painel').style.opacity > .5, grande: +$('grande').style.opacity > .5, cartao: $('painel').dataset.nota || '' } : {}), carros: !!R.mapas.find(m => m.nome === tm.l)?.cena?.objetos.some(o => o.item.startsWith('veiculo.')), itens: lista(tm, clamp((t - T[k]) / durDe(k))).length, zumbi: !!tm.z }, op = id => +$(id).style.opacity;
+  window.__eventos = t => { quadro(t); scene.updateMatrixWorld(); camP.updateMatrixWorld(); const k = tomadaEm(t), tm = TOM[k], base = { t, k, l: tm.l, folha: !!tm.folha, tapado: +$('folha').style.opacity > .5, ...(TEXTO ? { estilo: 'texto', painel: +$('painel').style.opacity > .5 || +($('ficha')?.style.opacity || 0) > .5, grande: +$('grande').style.opacity > .5, cartao: $('ficha')?.dataset.nota || $('painel').dataset.nota || '' } : {}), carros: !!R.mapas.find(m => m.nome === tm.l)?.cena?.objetos.some(o => o.item.startsWith('veiculo.')), itens: lista(tm, clamp((t - T[k]) / durDe(k))).length, zumbi: !!tm.z }, op = id => +$(id).style.opacity;
     const caixa = e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round); };
-    const modais = []; if (op('painel') > .5) modais.push(caixa($('painel'))); if (op('grande') > .5) modais.push(caixa($('grande').firstChild));
+    const modais = []; if (op('painel') > .5) modais.push(caixa($('painel'))); if ($('ficha') && op('ficha') > .5) { const f = [...$('ficha').children].find(e => e.style.display === 'block'); if (f) modais.push(caixa(f)); } if (op('grande') > .5) modais.push(caixa($('grande').firstChild));
     if (!tm.a || op('folha') > .5) return { ...base, modais, personagem: null };
     // a largura só conta o que está na altura da tela (osso fora dela estica a caixa); a altura conta tudo (cabeça cortada)
     const v = new THREE.Vector3(), xs = [], ys = [], poeXY = () => { if (v.clone().applyMatrix4(camP.matrixWorldInverse).z > -.2) return; v.project(camP); /* osso atrás da câmera não conta */ const py = (1 - v.y) * H / 2; ys.push(py); if (py >= 0 && py <= H) xs.push((v.x + 1) * W / 2); };

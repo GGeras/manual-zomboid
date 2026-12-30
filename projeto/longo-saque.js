@@ -6,6 +6,7 @@ import { perfil, andante, quadroDe } from './longo/passo.js';
 import { anima, salta, lembra, repoe } from './longo/vivo.js';
 import { jornada, CLIPES_JORNADA } from './longo/jornada.js';
 import { CAP3, CAP6, PREVIA, CLIPES_CENAS, montaCenas } from './longo-saque.cenas.js';
+import { FICHAS } from './longo-saque.fichas.js';
 import { ruina, criaFauna } from './longo/apocalipse.js';
 import { cenaComodo, decora, preparaArte, patio, ITENS_COMODO } from './longo/interiores.js';
 import { zumbiDoTraje } from './extra/zumbis.js';
@@ -184,10 +185,10 @@ const TOM = [
   RU({ a: anda([4, 23.6], [14, 23.6], 's_run', 3.0), c: [[14, 34, 9], [-14, 30, 7.4]], al: ['a', .9], g: ['14', 'QUADRADOS: PASSO NA CORRIDA RÁPIDA', R, .5, 'Item_BootsARmy'] }),
   RU({ a: anda([6, 22.6], [12, 22.6], 's_run', 1.6), c: [[70, 14, 5.4], [46, 12, 4.4]], al: ['a', .85], n: [k('Item_BootsARmy', 'CORRENDO', '11 quadrados', R, .1), k('Item_BootsARmy', 'ANDANDO', '7 quadrados', A, .45), k('Item_BootsARmy', 'AGACHADO', '4 quadrados', Vd, .75)] }),
   D({ a: vai([8.4, 15.6], [12, 15.6], { clip: 's_idle' }), c: [[30, 30, 5], [6, 26, 4]], al: ['a', .7], g: ['½', 'DENTRO DE CASA, O ALCANCE', Vd, .35, 'Item_Door'] }),
-  RU({ a: anda([8, 22.6], [11, 22.6], 's_walksneak', .7), z: [[19, 22.4, 'z_idle', { ry: -PI / 2 }]], c: [[36, 20, 5.6], [12, 18, 4.4]], al: ['a', .7], n: [k('Item_DeadPerson_MaleZombie', 'HABILIDADE', 'Furtividade', B, .1), k('Item_DeadPerson_MaleZombie', 'FURTIVIDADE MAIOR', 'Menos notam', Vd, .6)] }),
-  RU({ a: fica([11, 22.6], PI / 2, 's_idle'), z: [[14.6, 22.6]], c: [[0, 20, 6], [24, 18, 4.8]], al: [[12.8, .9, 22.6]], n: [k('Item_DeadPerson_MaleZombie', 'PERTO, EM PÉ, ANDANDO', 'Menos de 5: chance triplica', R, .5)] }),
+  RU({ a: anda([6.8, 22.6], [11, 22.6], 's_walksneak', .7, { fim: 's_sneakidle' }), z: [[19, 22.4, 'z_idle', { ry: -PI / 2 }]], c: [[36, 20, 5.6], [12, 18, 4.4]], al: ['a', .7], n: [k('Item_DeadPerson_MaleZombie', 'HABILIDADE', 'Furtividade', B, .1), k('Item_DeadPerson_MaleZombie', 'FURTIVIDADE MAIOR', 'Menos notam', Vd, .6)] }),
+  RU({ a: fica([11, 22.6], PI / 2, 's_idle'), z: [[14.6, 22.6]], c: [[196, 24, 5.6], [168, 20, 4.6]], al: [[12.8, .9, 22.6]], n: [k('Item_DeadPerson_MaleZombie', 'PERTO, EM PÉ, ANDANDO', 'Menos de 5: chance triplica', R, .5)] }),
   RU({ a: anda([11, 22.6], [12.6, 23.4], 's_walksneak', .5), z: [[15.6, 22.2, 'z_idle', { ry: -PI / 2 }]], c: [[-30, 22, 4.6], [-6, 20, 3.8]], al: ['a', .7], n: [k('Item_BootsARmy', 'PERTO DELES', 'Ande agachado', Vd, .3)] }),
-  RU({ a: anda([10, 22.6], [12.4, 22.6], 's_walksneak', .6, { mao: 'peca' }), z: [[14.4, 22.6, 'z_idle', { ry: PI / 2 }]], c: [[-6, 24, 6], [16, 20, 5]], al: [[13, .9, 22.6]], n: [k('Item_DeadPerson_MaleZombie', 'BEM ATRÁS', 'Não é visto', Vd, .2), k('Item_DeadPerson_MaleZombie', 'DE FRENTE', 'A chance dispara', R, .7)] }),
+  RU({ a: anda([9.2, 22.6], [12.4, 22.6], 's_walksneak', .6, { mao: 'peca', fim: 's_sneakidle' }), z: [[14.4, 22.6, 'z_idle', { ry: PI / 2 }]], c: [[-6, 24, 6], [16, 20, 5]], al: [[13, .9, 22.6]], n: [k('Item_DeadPerson_MaleZombie', 'BEM ATRÁS', 'Não é visto', Vd, .2), k('Item_DeadPerson_MaleZombie', 'DE FRENTE', 'A chance dispara', R, .7)] }),
   RU({ h: 12, a: fica([10, 22.6], .5, 's_idle'), z: [[12.6, 22.6]], c: [[40, 24, 7], [64, 20, 5.4]], al: [[11.5, .9, 22.6]], n: [k('Item_Flashlight', 'LUZ NO SEU QUADRADO', 'Mais claro, mais fácil de ver', A, .5)] }),
   RU({ h: 1, ceu: 'noite-lua', a: fica([10, 22.6], PI / 2, 's_idlesneakflashlight', { mao: 'lanterna' }), z: [[15, 22.6, 'z_idle', { ry: PI / 2 }]], c: [[30, 18, 5], [8, 16, 4]], al: ['a', .8], n: [k('Item_Flashlight', 'ESCURO TOTAL', 'Ele não vê, mas você precisa', A, .35)] }),
   D({ c: [[12, 48, 1.7], [-16, 42, 1.35]], al: [[10.15, TMESA, 12.65]], p: ['lanterna'], n: [k('Item_Flashlight', 'LANTERNA', '15 quadrados', B, .2), k('Item_Flashlight', 'LANTERNA REFORÇADA', '25 quadrados', Vd, .7)] }),
@@ -238,8 +239,8 @@ const TOM = [
   RU({ a: coreo([{ em: 0, clip: 's_yawn', de: [10.6, 22.8], ry: .9 }, { em: 2.6, clip: 's_wipe', mistura: .3 }]),
     z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [15.2, 22.6], para: [12.6, 22.8], anda: .55, ry: OESTE }] }],
     c: [[62, 10, 3.6], [34, 8, 2.8]], al: ['a', 1.25], n: [k('Item_AlarmClock', 'SONO', 'Enfraquece igual: saia descansado', A, .3)] }),
-  RU({ a: coreo([{ em: 0, clip: 's_sitground_in', de: [10.6, 22.8], ry: .7 }, { em: 2.3, clip: 's_sitground', loop: 1, mistura: .3 }]),
-    c: [[24, 18, 4.2], [56, 10, 2.8]], al: ['a', .6], g: ['5×', 'O FÔLEGO VOLTA MAIS RÁPIDO SENTADO', Vd, .55, 'Item_Backpack'] }),
+  RU({ semVaria: true, umPlano: true, a: coreo([{ em: 0, clip: 's_sitground_in', de: [10.6, 22.8], ry: .7 }, { em: 2.3, clip: 's_sitground', loop: 1, mistura: .3 }]),
+    c: [[196, 16, 3.6], [164, 12, 2.8]], al: ['a', .6], g: ['5×', 'O FÔLEGO VOLTA MAIS RÁPIDO SENTADO', Vd, .55, 'Item_Backpack'] }),
   RU({ a: coreo([{ em: 0, clip: 's_run', loop: 1, de: [12.6, 22.8], para: [7, 22.8], anda: 2.6, ry: OESTE }]),
     z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [15, 22.8], para: [11.5, 22.8], anda: .7, ry: OESTE }] }],
     c: [[60, 8, 5], [28, 14, 5.5]], al: ['a', 1], umPlano: true, n: [k('Item_BootsARmy', 'SÓ SENTE', 'Depois de abrir distância', A, .2)] }),
@@ -258,15 +259,16 @@ const TOM = [
   RU({ a: coreo([{ em: 0, clip: 's_walksneak', loop: 1, de: [9.2, 22.8], para: [11.5, 22.8], dur: 1.7, ry: LESTE }, { em: 1.7, clip: 's_attackbat', mistura: .15 }, { em: 3, clip: 's_idlebat', loop: 1, mistura: .4 }], { mao: 'peca' }),
     z: [{ linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [12.7, 22.8], ry: LESTE }, { em: 1.97, clip: 'z_hitdeath_headtopbehind', raiz: true, mistura: .08 }] }],
     impactos: [[1.97, 12.65, 22.8, 1.6]], c: [[20, 10, 4.4], [-18, 8, 3.4]], al: [[12, 1, 22.8]], umPlano: true, n: [k('Item_Crowbar', 'PELAS COSTAS OU DE LADO', 'O golpe rende 50% a mais', Vd, .35)] }),
-  RU({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [10.6, 22.8], ry: LESTE }, { em: 2.2, clip: 's_shove', mistura: .15 }, { em: 3.1, clip: 's_idlebat', loop: 1, mistura: .3 }]),
-    z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [13.6, 22.2], para: [11.6, 22.6], anda: .9 , olha: [10.6, 22.8] }, { em: 2.5, clip: 'z_staggerback', raiz: true, vel: 1.2, mistura: .1 }] },
-      { linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [12.4, 25.2], para: [11.0, 23.6], anda: .8, olha: [10.6, 22.8] }, { em: 2.7, clip: 'z_lunge', olha: [10.6, 22.8], mistura: .25 }] }],
-    c: [[4, 40, 7], [26, 30, 5]], al: [[11.4, .8, 23]], umPlano: true, n: [k('Item_DeadPerson_MaleZombie', '2 DE FRENTE', 'Sair sem ferida fica difícil', R, .35)] }),
+  RU({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [10.6, 22.8], ry: LESTE }, { em: 2.2, clip: 's_shove', mistura: .15 }, { em: 3.1, clip: 's_idlebat', loop: 1, mistura: .3 },
+      { em: 3.9, clip: 's_hitreact', olha: [11.0, 23.6], mistura: .15 }, { em: 4.7, clip: 's_walkbwdaimbat', para: [9.2, 22.3], anda: .8, olha: [11.2, 23.2], mistura: .25 }]),
+    z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [13.6, 22.2], para: [11.6, 22.6], anda: .9 , olha: [10.6, 22.8] }, { em: 2.5, clip: 'z_staggerback', raiz: true, vel: 1.2, mistura: .1 }, { em: 4.4, clip: 'z_walk', loop: 1, para: [10.6, 22.3], anda: .55, mistura: .3 }] },
+      { linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [12.4, 25.2], para: [11.0, 23.6], anda: .8, olha: [10.6, 22.8] }, { em: 2.7, clip: 'z_lunge', olha: [10.6, 22.8], mistura: .25 }, { em: 4.9, clip: 'z_walk', loop: 1, para: [9.8, 22.9], anda: .6, mistura: .3 }] }],
+    c: [[4, 40, 7], [26, 30, 5]], al: [[11.4, .8, 23]], planos: [{ ate: .52, tipo: 'topo', c: [[4, 40, 4.6], [26, 30, 4.4]] }, { tipo: 'topo', c: [[-80, 40, 3.4], [-80, 40, 3.4]], al: ['a', .8] }], n: [k('Item_DeadPerson_MaleZombie', '2 DE FRENTE', 'Sair sem ferida fica difícil', R, .35)] }),
   RU({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [10.6, 22.8], ry: LESTE }, { em: 1.6, clip: 's_hitreact', mistura: .15 }, { em: 2.5, clip: 's_death', mistura: .25 }]),
     z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [12.8, 22.8], para: [11.35, 22.8], anda: 1.0, ry: OESTE }, { em: 1.3, clip: 'z_lunge', mistura: .2 }, { em: 2.5, clip: 'z_bite', mistura: .25 }] },
       { linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [10.4, 24.9], para: [10.6, 23.55], anda: .9, olha: [10.6, 22.8] }, { em: 1.6, clip: 'z_lunge', olha: [10.6, 22.8], mistura: .2 }] },
       { linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [9.6, 20.8], para: [10.3, 22.1], anda: .9, olha: [10.6, 22.8] }, { em: 1.8, clip: 'z_lunge', olha: [10.6, 22.8], mistura: .2 }] }],
-    impactos: [[1.6, 10.85, 22.8, 1.45]], c: [[22, 46, 6], [6, 36, 4.4]], al: [[10.8, .6, 22.8]], umPlano: true, n: [k('Item_DeadPerson_MaleZombie', '3 ATACANDO JUNTOS', 'No padrão, você cai e morre', R, .35)] }),
+    impactos: [[1.6, 10.85, 22.8, 1.45]], c: [[22, 46, 6], [6, 36, 4.4]], al: [[10.8, .6, 22.8]], planos: [{ ate: .55, tipo: 'tomada' }, { tipo: 'topo', c: [[-55, 40, 3.0], [-55, 40, 3.0]], al: [[10.8, .4, 22.8]] }], n: [k('Item_DeadPerson_MaleZombie', '3 ATACANDO JUNTOS', 'No padrão, você cai e morre', R, .35)] }),
   RU({ a: coreo([{ em: 0, clip: 's_walkbwdaimbat', loop: 1, de: [12, 22.8], para: [9.6, 22.8], dur: 2.6, ry: LESTE }, { em: 2.6, clip: 's_attackbat', mistura: .15 }, { em: 3.8, clip: 's_idlebat', loop: 1, mistura: .3 }], { mao: 'peca' }),
     z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [13.4, 22.8], para: [10.75, 22.8], anda: .92, ry: OESTE }, { em: 2.87, clip: 'z_staggerbackfall', raiz: true, mistura: .1 }] },
       { linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [16.4, 23.6], para: [13.4, 23.1], anda: .65, ry: OESTE }] }],
@@ -294,13 +296,17 @@ const TOM = [
   RU({ a: anda([7, 22.8], [13, 22.8], 's_walksneak', .9, { mao: 'peca' }), z: [[20, 22.4, 'z_idle', { ry: PI / 2 }]], c: [[48, 18, 6], [24, 14, 4.6]], al: ['a', .8], n: [k('Item_Crowbar', 'ARMA, FÔLEGO E SILÊNCIO', 'Evitam muita luta', Vd, .3)] }),
   CA({ a: vai([3, 12.6], [7, 11.2], { clip: 's_lootmid', ry: PI }), c: [[30, 22, 11], [2, 18, 7]], al: [[9, .8, 9]], n: [k('Item_CarKey', 'O CARRO', 'Chave e alarme vêm primeiro', A, .4)] }),
   S({ h: 17.6, ceu: 'entardecer', a: vai([13, 9.8], [13, 6], { clip: 's_idle', ry: 0 }, {}), c: [[140, 16, 6], [168, 20, 9]], al: ['a', .9], n: [k('Item_Door', 'FICOU LÁ', 'Esperando a próxima viagem', B, .4)] }),
-  PO({ h: 7.2, ceu: 'amanhecer', a: fica([13, 11], 0, 's_idle', { mao: 'peca' }), c: [[34, 16, 5], [8, 12, 3.6]], al: ['a', 1.1], n: [k('Item_AliceBag', 'CONFIRA', 'Mochila e arma', Vd, .15), k('Item_Flashlight', 'CONFIRA TAMBÉM', 'Lanterna, comida e água', Vd, .6)] }),
-  PO({ h: 7.4, ceu: 'amanhecer', a: vai([13, 11], [13, 17], { clip: 's_idle', ry: 0 }, { mao: 'peca' }), c: [[24, 14, 6], [6, 18, 9]], al: ['a', .9], g: ['SAIA LEVE', 'PARA VOLTAR PESADO', Vd, .2, 'Item_AliceBag'] }),
-  RU({ h: 18, ceu: 'entardecer', a: vai([8, 22.8], [16, 22.8], { clip: 's_idle' }), c: [[-70, 14, 5], [-90, 40, 18]], al: ['a', .9], n: [k('Item_Map', 'PRÓXIMO DO MANUAL', 'Da camiseta à armadura', A, .2)] }),
+  PO({ h: 17.2, ceu: 'entardecer', a: fica([13, 11], 0, 's_idle', { mao: 'peca' }), c: [[34, 14, 4], [8, 10, 3.0]], al: ['a', 1.1], n: [k('Item_AliceBag', 'CONFIRA', 'Mochila e arma', Vd, .15), k('Item_Flashlight', 'CONFIRA TAMBÉM', 'Lanterna, comida e água', Vd, .6)] }),
+  PO({ h: 17.3, ceu: 'entardecer', a: vai([13, 11], [13, 17], { clip: 's_idle', ry: 0 }, { mao: 'peca' }), c: [[22, 10, 3.8], [-6, 12, 5]], al: ['a', .9], g: ['SAIA LEVE', 'PARA VOLTAR PESADO', Vd, .2, 'Item_AliceBag'] }),
+  RU({ h: 18, ceu: 'entardecer', a: vai([8, 22.8], [16, 22.8], { clip: 's_idle' }), c: [[-70, 12, 4.6], [-90, 26, 10]], al: ['a', .9], n: [k('Item_Map', 'PRÓXIMO DO MANUAL', 'Da camiseta à armadura', A, .2)] }),
 ];
 
 // ---------- onde cada cena de dentro acontece (os cômodos têm o mesmo miolo, então as posições valem) ----------
+// CORTE DE 30/12 (Klistro: "encurte o vídeo, mas não deixe vazio/plano"): saem as falas 29, 59, 80, 88 e o resumo 123-127 (numeração
+// de antes do corte). As tomadas saem só no fim; os ajustes por índice continuam valendo, então CAPS volta a ter uma entrada por tomada.
+const CORTA = [29, 59, 80, 88, 123, 124, 125, 126, 127];
 const CAPS = await (await fetch('./longo-saque.caps.json')).json();
+for (const f of CORTA) CAPS.splice(f - 1, 0, CAPS[f - 2]);
 const BOLSA_CENA = new Set(['bEscola', 'bViagem', 'bTrilha', 'bGrande', 'bMilitar', 'bArmacao', 'saco', 'sacola', 'colete', 'transversal']), MESA_CENA = new Set([...ARMAS.map(a => a[0]), 'fita', 'cola', 'colam', 'lanterna']);
 TOM.forEach((tm, i) => { if (tm.l !== 'casaDentro' || tm.folha || CAPS[i] > 4) return;
   const p = Array.isArray(tm.p) ? tm.p : [], c = CAPS[i];
@@ -382,7 +388,7 @@ const HEROI = [10.5, 13.0], monte = MONTE.map(m => 'm_' + m[0]);
 const montaAntes = monta;
 const montaPiloto = async () => { const r = await montaAntes();
   for (const [k, n, dx, dz, ry] of MONTE) poe('m_' + k, n, 'loja', HEROI[0] + dx, HEROI[1] + dz, { ry, lado: n === 'producebox_large' ? .6 : undefined });
-  poe('mochP', 'alice_pack_ground', 'loja', HEROI[0] + .75, HEROI[1] + .15, { ry: -.5, y: -.16 });
+  poe('mochP', 'alice_pack_ground', 'loja', HEROI[0] + .75, HEROI[1] + .15, { ry: -.5 });
   montaCenas();
   return r; };
 const LJ = o => ({ l: 'loja', h: 10, entra: false, tremor: 2.2, ...o }), aqui = (clip, o) => fica(HEROI, 0, clip, o);
@@ -445,8 +451,16 @@ anima(TOM, ABERTURA.length);
 TOM[ABERTURA.length + 26].umPlano = false;   // LR07: 7 s num ângulo só é demais
 
 TOM[ABERTURA.length + 24].semLado = TOM[ABERTURA.length + 24].semSaida = true;   // a mochila de viagem fica no chão ao lado dele
+// o corte é o ÚLTIMO passo. tm.linha = número da fala antes do corte.
+{ let f = -1; TOM.forEach(tm => { tm.linha = (tm.parte ? f : ++f) + 1; }); }
+for (let k = TOM.length - 1; k >= 0; k--) if (CORTA.includes(TOM[k].linha)) TOM.splice(k, 1);
+// a etiqueta no objeto só diz o NOME (o número está na ficha); as de título genérico somem
+for (const tm of TOM) if (tm.aponta && tm.linha > 5) tm.aponta = tm.aponta.filter(x => !/^(ESPAÇO|CHEIA)/.test(x[1])).map(([alvo, nome, , f, ap]) => [alvo, nome, '', f, ap]);
+// o número grande que virou linha da ficha sai da cena (um foco por vez); ficam os do gancho e o do fim
+for (const tm of TOM) { if (tm.g && tm.linha > 5 && tm.linha !== 129) delete tm.g; delete tm.linha; }
+
 await video({
-  id: 'saque', calmo: true, estilo: 'texto',
+  id: 'saque', calmo: true, estilo: 'texto', fichas: FICHAS, mapaDur: 2.2,
   antes: tempos => jornada(TOM, { ...tempos, de: ABERTURA.length }),   // ele chega, age, reage e sai em toda tomada simples
   lugares: X, z0: Z0, mapas: MAPAS, itens: NOMES, tamanhos: TAMANHOS, maos, monta: montaPiloto, tomadas: TOM, capitulos: CAPITULOS,
   roupa: (tm, cap) => tm.r || (cap === 1 || cap === 3 ? 'saqueCasa' : 'saque'),

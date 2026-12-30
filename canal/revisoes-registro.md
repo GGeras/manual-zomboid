@@ -381,3 +381,5 @@ Primeiro 16:9. Bruno: "o melhor conteúdo criado no projeto inteiro". As regras 
 | longo saque | revisão do v3 (27/12) | ruína fraca, placa cortada, corpos amontoados, modal sobre o personagem | motor | `apocalipse.js` (feridas, encardir); câmera mais aberta nas modais; segundo plano nos parados. |
 | EP70 | Klistro | takes vazios e repetitivos (ritmo e retenção) | pontual | Tomadas espalhadas pelo lugar (milharal, casa, bancada, composteiras, tomates); vira regra se voltar. |
 | longo saque | defeitos da prévia (29/12) | modal sobre o personagem e cabeça cortada | motor | `dir.js`: o quadro desvia do painel e acompanha a cabeça; medido por `eventos.mjs`. |
+| longo saque v11 | Klistro (30/12) | pouca informação na tela e risco de perder retenção | motor | `longo/ficha.js`: ficha por assunto, linha nova na palavra dita, número contando; roteiro encurtado (121 falas). Seção "Ficha de dados" em `canal/longo/retencao-e-modal.md`. |
+| longo saque v11 | autorrevisão (30/12) | zumbi na frente da lente e personagem parado na luta | pontual | `planos` do alto nas tomadas de 2 e 3 zumbis; segundo golpe, recuo e zumbis andando. |

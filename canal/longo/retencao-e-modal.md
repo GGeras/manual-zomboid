@@ -6,9 +6,13 @@ Não se repete aqui: cena e direção (`cena-camera-ambiente.md`), gancho e pont
 Portão: `python ferramentas/retencao_longo.py <final.mp4> --srt <legendas.srt> [--eventos eventos.json]`. ERRO = pior que o entregue. AVISO = meta a superar.
 Prioridade: P0 não publica sem; P1 é a meta de cada vídeo; P2 é acabamento e processo. O entregue passa: 0 ERRO, 66 AVISO (74 com os eventos da página).
 
-## Sem painel: letreiro (`R.estilo = 'texto'`, 30/12)
-Klistro, sobre o saque v9: "troque a modal por outra ideia ou remova". No `saque`, `projeto/longo/letreiro.js` escreve direto na cena: rótulo e valor em cima à esquerda, sem caixa nem histórico; na abertura, uma palavra grande embaixo; número grande sem cartão.
-Valem LM04 (cor é categoria), LM07, LM08, LM12 e LM17. LM01 a LM03, LM06 e LM09 são do painel e não se aplicam. O portão lê o que está na tela pelo `eventos.json` (sem `--eventos` não mede).
+## Ficha de dados (`longo-<id>.fichas.js`, `longo/ficha.js`; 30/12)
+Klistro: "implemente a modal nas explicações, com dados/números de forma dinâmica". No `saque` a ficha substitui o painel e o letreiro (só o capítulo 0 usa letreiro).
+- Uma ficha por assunto, 600 px em 56,56 (desce 46 px com a barra de cinema); fica até a próxima do capítulo.
+- Cada linha entra na palavra dita (`diz`); `diz2` revela o segundo valor; as anteriores apagam, a atual fica acesa; número conta até o valor.
+- Tipos: `barra`, `duplo`, `marca`, `par`, `chips`, `grade`, `zumbis`, `nota`; efeitos `metade` e `foco`. Todo dado com id de `info-validada/` no comentário.
+- Meta: linha nova ou destaque a cada 9 s no máximo (LM10); número grande e ficha não competem (LM13); a câmera tira o personagem de trás da ficha (LM08).
+- O portão lê a ficha pelo `eventos.json` (`estilo: 'texto'`; sem `--eventos` não mede). LM01 a LM03, LM06 e LM09 são do painel antigo e não se aplicam.
 
 ## P0: a modal dinâmica
 | ID | Regra | Como se mede | Quem confere | Origem |
@@ -59,7 +63,7 @@ Valem LM04 (cor é categoria), LM07, LM08, LM12 e LM17. LM01 a LM03, LM06 e LM09
 | LM15 | Histórico e progresso sempre à vista: 3 vagas (pontilhadas quando vazias), chip N/M que pula na troca, um pedaço por dica na cor dela. | folha de quadros | revisor: revisor-retencao | vídeo 1 |
 | LM16 | Número grande: um por vez, valor 90 px, legenda 26 px, ícone 92 px em palco de 156, barra de 2,6 s. | folha de quadros | revisor: revisor-retencao | vídeo 1: 22 números |
 | LM17 | O número que salta não encosta na palavra vizinha nem na borda. | quadro 0,45 s depois da entrada | revisor: revisor-retencao | visto: 06:30 "40quadrados", 02:16 "2 SEMANAS"; corrigido no kit (`modal.js`) |
-| LR15 | Todo capítulo abre com o mapa (3,2 s): onde estamos e o que falta. | 1 página por capítulo | manual | vídeo 1: 9 páginas |
+| LR15 | Todo capítulo abre com o mapa (3,2 s; 2,2 s com `R.mapaDur`): onde estamos e o que falta. | 1 página por capítulo | manual | vídeo 1: 9 páginas |
 | LR18 | 48 h depois de publicar, ver no Studio a retenção aos 30 s, os picos e as quedas. Cada queda com mm:ss vira achado em `canal/revisoes-registro.md`. | linha no registro | manual | indicativo do YouTube Help |
 
 ## Medidas do entregue (base dos limites)
