@@ -67,7 +67,8 @@ export function criaEdicao({ THREE, main, gl, camera }) {
         if (x < 40 || x > 1880 || y < 60 || y > 1020) continue;
         const o = etiqueta(n++); o.d.children[0].textContent = e.titulo; o.d.children[1].textContent = e.dado;
         o.d.style.display = 'block'; const w = o.d.offsetWidth, alt = o.d.offsetHeight;
-        let bx = clamp(x - w / 2, 610, 1900 - w), by = clamp(y - 170 - alt / 2, 110, 940);
+        let bx = clamp(x - w / 2, q.texto ? 60 : 610, 1900 - w), by = clamp(y - 170 - alt / 2, 110, 940);
+        if (q.texto && bx < 800 && by < 320) by = 320;   // o letreiro fica em cima à esquerda
         for (let k = 0; k < 8 && usadas.some(u => bx < u.x + u.w + 14 && bx + w + 14 > u.x && by < u.y + u.h + 12 && by + alt + 12 > u.y); k++) by = by - alt - 16 > 110 ? by - alt - 16 : by + (alt + 16) * (k + 2);
         usadas.push({ x: bx, y: by, w, h: alt });
         o.d.style.left = bx + 'px'; o.d.style.top = (by + (1 - a) * 22) + 'px'; o.d.style.opacity = a * (e.apagada ? .62 : 1);

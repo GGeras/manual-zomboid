@@ -14,6 +14,7 @@ import { vestidoCom } from '../extra/zumbis.js';
 import { rain } from '../sets.js';
 import { medidor } from '../colisao.js';
 import { criaModais, quandoDito, COR } from './modal.js';
+import { criaLetreiro, CAIXA_LETREIRO } from './letreiro.js';
 import { criaImpactos } from './luta.js';
 import { criaElenco, criaDiretor, atuar, viveBichos } from './dir.js';
 
@@ -36,10 +37,12 @@ export const P = (l, i, j, y = 0) => V(X[l] + .5 + i, y, Z0 + .5 + j);
 // ---------- atores: (segundos na tomada, duração) -> posição e clipe ----------
 const PV = (l, a) => P(l, a[0], a[1]);
 const RY = (de, para) => face(de.x, de.z, para.x, para.z);
-export const fica = (a, olha, clip = 's_idle', o = {}) => (l) => { const p = PV(l, a); return { p, ry: typeof olha === 'number' ? olha : RY(p, PV(l, olha)), clip, ...o }; };
-export const vai = (a, b, depois = {}, o = {}) => (l, t) => { const de = PV(l, a), ate = PV(l, b), dist = de.distanceTo(ate), dur = dist / VEL.s_walk;
+// simples = o que a tomada pede (onde, para onde olha, o que faz): jornada.js monta a coreografia em cima disto
+export const fica = (a, olha, clip = 's_idle', o = {}) => Object.assign((l) => { const p = PV(l, a); return { p, ry: typeof olha === 'number' ? olha : RY(p, PV(l, olha)), clip, ...o }; },
+  { simples: { ate: a, ...(typeof olha === 'number' ? { ry: olha } : { olha }), clip, mao: o.mao } });
+export const vai = (a, b, depois = {}, o = {}) => Object.assign((l, t) => { const de = PV(l, a), ate = PV(l, b), dist = de.distanceTo(ate), dur = dist / VEL.s_walk;
   if (t < dur) { const q = perfil(t, dur); return { p: de.clone().lerp(ate, q), ry: RY(de, ate), clip: 's_walk', andou: dist * q, ...o }; }
-  return { p: ate, ry: depois.olha ? RY(ate, PV(l, depois.olha)) : depois.ry ?? RY(de, ate), clip: depois.clip || 's_idle', t: t - dur, veio: dist, vindo: 's_walk', ...o, ...(depois.mao ? { mao: depois.mao } : {}) }; };
+  return { p: ate, ry: depois.olha ? RY(ate, PV(l, depois.olha)) : depois.ry ?? RY(de, ate), clip: depois.clip || 's_idle', t: t - dur, veio: dist, vindo: 's_walk', ...o, ...(depois.mao ? { mao: depois.mao } : {}) }; }, { simples: { de: a, ate: b, olha: depois.olha, ry: depois.ry, clip: depois.clip, mao: depois.mao ?? o.mao } });
 
 // INTERAÇÃO (27/12, Klistro: ações dos Shorts no longo; o faz/encosta/maos do tomada.js): a: pega('chave', [i, j]) → anda até onde a mão do clipe
 // do jogo cai em cima do objeto, se abaixa ou alcança conforme a altura, e no quadro do contato o objeto sai do lugar e fica na mão.
@@ -163,7 +166,7 @@ export async function video(R) {
     's_fishingidle', 's_fishingcast', 's_fishingpull_centre', 's_fishingstrike', 's_idlechopfood', 's_idlepour_cookingpot', 's_idlepour_bowl', 's_idlehammer_surface', 's_idlemaking_surface', 's_emotewipebrow', 's_emotewipehead', 's_petchicken', 's_dig_hoe', 's_idlerake', 's_water_gardenspray', 's_idlecrafttyinglow', 's_loothigh', ...(R.clipes || []));
   X = R.lugares; Z0 = R.z0 ?? 500;
   if (R.varia) variaTomadas(TOM);
-  await R.antes?.();
+  await R.antes?.({ T, END, CAPS });
 
   // ---------- itens do jogo ----------
   const IDX = (await import('../assets/pz/itens/_index.js')).default; TAM = await ler('./assets/pz/tamanho_jogo.json');
@@ -264,7 +267,7 @@ export async function video(R) {
       const dito = quandoDito(fala, [v, r], antes + .4);
       let em = dito != null ? Math.max(T[k] + .12, dito - .18) : T[k] + m * Math.max(1, dur - .6);
       em = Math.min(Math.max(em, antes + .5), T[k] + Math.max(.2, dur - Math.min(.9, dur * .4))); antes = em;
-      notas.push({ cap: CAPS[k], em, ic: icone(ic), r, v, cor, barra, fala });
+      notas.push({ cap: CAPS[k], em, fim: fimDe(k), some: T[TOM.findIndex((x, i) => i > k && x.g && !x.n?.length)] ?? Infinity, ic: icone(ic), r, v, cor, barra, fala });   // some: o próximo número grande toma o lugar do letreiro
       return em - T[k];
     });
     if (t.g) { const dito = t.g[3] < .05 ? null : quandoDito(fala, [t.g[0], t.g[1]]); QUANDO_G[k] = dito != null && dito - T[k] < dur - 1.2 ? Math.max(.1, dito - T[k] - .2) : t.g[3] * dur;
@@ -274,7 +277,8 @@ export async function video(R) {
   notas.forEach((n, i) => { const p = notas[i + 1]; n.ate = p && p.cap === n.cap ? p.em : fimDe(CAPS.lastIndexOf(n.cap)); });
   const capIni = []; CAPS.forEach((c, k) => { if (capIni[c] === undefined) capIni[c] = k; });
   const temPainel = c => notas.some(n => n.cap === c);
-  const MOD = criaModais({ painel: $('painel'), grande: $('grande'), caps: CAP_NOME.map((nome, c) => ({ nome, icone: CAP_IC[c] })), notas, voz, calmo: R.calmo });
+  const TEXTO = R.estilo === 'texto';   // informação direto na cena (letreiro.js) em vez do painel lateral
+  const MOD = (TEXTO ? criaLetreiro : criaModais)({ painel: $('painel'), grande: $('grande'), caps: CAP_NOME.map((nome, c) => ({ nome, icone: CAP_IC[c] })), notas, voz, calmo: R.calmo });
 
   // nós do mapa de capítulos (capítulo 0 = abertura, sem página); o capítulo c abre com 3,2 s de mapa
   const PASSO = R.nos?.length > 1 ? Math.min(190, 1520 / (R.nos.length - 1)) : 0;
@@ -288,7 +292,7 @@ export async function video(R) {
   function grande(k, s, some) {
     const g = TOM[k].g; if (!g) { MOD.grande({ g: null }); return; }
     const [v, sub, cor, , ic] = g, d = s - QUANDO_G[k], a = sm(d / .18) * (1 - sm((s - durDe(k) + .18) / .18));
-    MOD.grande({ g: [v, sub, cor, icone(ic || CAP_IC[CAPS[k]])], a: some ? 0 : a, d, t: T[k] + s, comPainel: !!CAPS[k] || temPainel(CAPS[k]) });
+    MOD.grande({ g: [v, sub, cor, icone(ic || CAP_IC[CAPS[k]])], a: some ? 0 : a, d, t: T[k] + s, cap: CAPS[k], comPainel: !!CAPS[k] || temPainel(CAPS[k]) });
   }
 
   for (const n of R.imagens || []) IMG[n] = await carregaImg(n);
@@ -363,7 +367,7 @@ export async function video(R) {
   const SOL_DE = {}; { const az = {}; for (const tm of TOM) if (tm.c) (az[tm.l] ??= []).push(tm.c[0][0]); for (const [l, v] of Object.entries(az)) { v.sort((a, b) => a - b); SOL_DE[l] = v[v.length >> 1] + 45; } Object.assign(SOL_DE, R.sol); }
   const alturaCab = c => /lootlow|sit/.test(c) ? .95 : /lootmid|dig|water|making/.test(c) ? 1.3 : 1.52;
   const ORBITA = R.orbita || [24, 24, 19, 26, 34];   // câmera externa das páginas: [i, j, distância, rumo, altura]
-  let desloca = 0;
+  let desloca = 0, SUSPENSOS = null;
   function cenario(k, s, t) {
     const tm = TOM[k], dur = durDe(k), u = clamp(s / dur), f = t * FPS;   // sem arredondar (60 fps)
     const fundo = (tm.folha && R.fundos?.[tm.folha]?.(tm)) || null, l = fundo ? fundo[0] : tm.l, m = L[l];
@@ -386,7 +390,7 @@ export async function video(R) {
       if (ator.pegou) { PROPS[ator.pegou].visible = false; ANEL.visible = false; }
       h.g.updateMatrixWorld(true); penduraMao(h, elenco.mao, ator.ry); cab = h.pz.bones.Bip01_Head.getWorldPosition(new THREE.Vector3()); HOMEM = h; ULTIMO = ator;
     }
-    const atorEm = tm.a ? uu => { const b = tm.a(l, uu * dur); return { ...b, alturaCab: alturaCab(b.clip) }; } : () => null;
+    const atorEm = tm.a ? uu => { const b = tm.a(l, uu * dur); return { ...b, alturaCab: b.alt ?? alturaCab(b.clip) }; } : () => null;
     // vista: o quadro previsto da tomada (câmera + deslocamento do painel), para o episódio pôr coisas onde aparecem
     const vista = () => { const r = tm.c && DIR.vista(k, atorEm); return r && { ...r, lado: desloca, W, H }; };
     R.duranteTomada?.({ tm, k, l, s, u, f, dur, vista });
@@ -402,13 +406,16 @@ export async function video(R) {
     // câmera
     let alvo;
     if (tm.c) {
-      const r = DIR.enquadra({ k, u, t, atorEm, ator: ator && { ...ator }, cab, painel: desloca });
+      const r = DIR.enquadra({ k, u, t, atorEm, ator: ator && { ...ator }, cab, painel: desloca, caixa: TEXTO && CAPS[k] && temPainel(CAPS[k]) ? CAIXA_LETREIRO : null });
       const lado = desloca + (r.desvia || 0);
       if (lado > 1) camP.setViewOffset(W, H, -lado, 0, W, H); else camP.clearViewOffset();
       const tr = IMPACTOS.tranco(tm.impactos, s); r.olho.y += tr; r.olho.x += tr * .6; r.alvo.y += tr * .4;
       TELHADOS.some(r.olho, r.alvo, r.fov, lado > 1 ? lado * 2 / W : 0); livre(r.olho, r.alvo, r.fov); alvo = r.alvo;
       const perto = ator && Math.hypot(ator.p.x - r.alvo.x, ator.p.z - r.alvo.z) < 2.6;
       LOOK.camera(camP, r.alvo, { foco: perto ? r.olho.distanceTo(cab) : r.olho.distanceTo(r.alvo), dof: r.dof });
+      // luminária pendurada não fica na frente da câmera que olha de cima
+      SUSPENSOS ??= Object.values(L).flatMap(x => { const a = []; x.raiz.traverse(o => { if (o.userData.suspenso) a.push(o); }); return a; });
+      for (const o of SUSPENSOS) o.visible = camP.position.y < o.userData.suspenso - .25;
     } else {   // fundo das páginas: a câmera externa dá a volta no lugar que a página está explicando
       const [i, j, dist, az, el] = fundo ? fundo.slice(1, 6) : ORBITA, a = (az + s * 3.4) * Math.PI / 180, e = el * Math.PI / 180, d = dist * (1.04 - .06 * u);
       DIR.repoe(l); alvo = P(l, i, j, .3); camP.clearViewOffset(); TELHADOS.some(V(alvo.x + d * Math.cos(e) * Math.sin(a), alvo.y + d * Math.sin(e), alvo.z + d * Math.cos(e) * Math.cos(a)), alvo); livre(V(alvo.x + d * Math.cos(e) * Math.sin(a), alvo.y + d * Math.sin(e), alvo.z + d * Math.cos(e) * Math.cos(a)), alvo, 40); LOOK.camera(camP, alvo, { dof: .3 }); }
@@ -432,12 +439,12 @@ export async function video(R) {
     if (!folhaAberta) { if (troca(k - 1, k) && s < .18) chicote = -((1 - s / .18) ** 2) * (k % 2 ? 1 : -1); else if (troca(k, k + 1) && dur - s < .14) chicote = (1 - (dur - s) / .14) ** 2 * ((k + 1) % 2 ? 1 : -1); }
     const tarja = !folhaAberta && luta(k) ? Math.min(luta(k - 1) ? 1 : s / .3, luta(k + 1) ? 1 : (dur - s) / .3) : 0;
     EDICAO.quadro({ t, s, chicote, tarja, rebobina: rebobinando, socos: tm.g ? [QUANDO_G[k]] : [], golpes: rebobinando ? [] : (tm.impactos || []).map(x => x[0]),
-      mordidas: rebobinando ? [] : mordidas(tm), etiquetas: folhaAberta || rebobinando ? [] : etiquetas(tm, dur) });
+      mordidas: rebobinando ? [] : mordidas(tm), etiquetas: folhaAberta || rebobinando ? [] : etiquetas(tm, dur), texto: TEXTO });
   }
   function quadro(t) {
     t = clamp(t, 0, window.__duration);
     const k = tomadaEm(t), s = t - T[k];
-    painel(k, t); desloca = 248 * (temPainel(CAPS[k]) && !TOM[k].folha ? 1 : 0);
+    painel(k, t); desloca = 248 * (!TEXTO && temPainel(CAPS[k]) && !TOM[k].folha ? 1 : 0);
     const folhaOp = folhas(k, s, t);
     // rebobinar (tm.rebobina = [primeira, última tomada]): o mundo volta no tempo, do fim da última ao começo da primeira
     let kc = k, sc = s, tc = t; const volta = TOM[k].rebobina;
@@ -502,7 +509,7 @@ export async function video(R) {
       if (folga > .05 || folga < -.06) maus.push({ k, nome, folga: +folga.toFixed(2) }); }
     return maus; };
   // portão de retenção (longo/eventos.mjs): caixas das modais e do personagem na tela, para acusar modal por cima, cabeça cortada e ação repetida
-  window.__eventos = t => { quadro(t); scene.updateMatrixWorld(); camP.updateMatrixWorld(); const k = tomadaEm(t), tm = TOM[k], base = { t, k, l: tm.l, folha: !!tm.folha, tapado: +$('folha').style.opacity > .5, carros: !!R.mapas.find(m => m.nome === tm.l)?.cena?.objetos.some(o => o.item.startsWith('veiculo.')), itens: lista(tm, clamp((t - T[k]) / durDe(k))).length, zumbi: !!tm.z }, op = id => +$(id).style.opacity;
+  window.__eventos = t => { quadro(t); scene.updateMatrixWorld(); camP.updateMatrixWorld(); const k = tomadaEm(t), tm = TOM[k], base = { t, k, l: tm.l, folha: !!tm.folha, tapado: +$('folha').style.opacity > .5, ...(TEXTO ? { estilo: 'texto', painel: +$('painel').style.opacity > .5, grande: +$('grande').style.opacity > .5, cartao: $('painel').dataset.nota || '' } : {}), carros: !!R.mapas.find(m => m.nome === tm.l)?.cena?.objetos.some(o => o.item.startsWith('veiculo.')), itens: lista(tm, clamp((t - T[k]) / durDe(k))).length, zumbi: !!tm.z }, op = id => +$(id).style.opacity;
     const caixa = e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round); };
     const modais = []; if (op('painel') > .5) modais.push(caixa($('painel'))); if (op('grande') > .5) modais.push(caixa($('grande').firstChild));
     if (!tm.a || op('folha') > .5) return { ...base, modais, personagem: null };

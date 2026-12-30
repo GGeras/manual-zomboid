@@ -83,9 +83,10 @@ function arara(g, x, z, ry, semente) {
   for (let i = 0; i < 9; i++) { const px = -.52 + i * .13, m = pintada(tons[(i + semente) % tons.length], i + semente); bloco(a, .06, .62 + R(i + semente) * .2, .42, m, px, .72, 0, (R(i) - .5) * .14); bloco(a, .03, .13, .1, m, px, 1.34, 0); }
 }
 function luminaria(g, x, z, y = 2.45, raio = 2.2) {
-  bloco(g, .02, .35, .02, cor('#222'), x, y - .05, z);
-  const cupula = new THREE.Mesh(new THREE.ConeGeometry(.22, .18, 16, 1, true), cor('#2e3b36', { side: THREE.DoubleSide })); cupula.position.set(x, y - .1, z); g.add(cupula);
-  const lamp = new THREE.Mesh(new THREE.SphereGeometry(.07, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 2.5, 1.5) })); lamp.position.set(x, y - .17, z); g.add(lamp);
+  const peca = new THREE.Group(); peca.userData.suspenso = y; g.add(peca);   // some quando a câmera está acima dela (longo/motor.js)
+  bloco(peca, .02, .35, .02, cor('#222'), x, y - .05, z);
+  const cupula = new THREE.Mesh(new THREE.ConeGeometry(.22, .18, 16, 1, true), cor('#2e3b36', { side: THREE.DoubleSide })); cupula.position.set(x, y - .1, z); peca.add(cupula);
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(.07, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 2.5, 1.5) })); lamp.position.set(x, y - .17, z); peca.add(lamp);
   poca(g, x, .04, z, raio, 'rgba(255,190,110,', .16);
   const L = new THREE.PointLight('#ffbe76', 5.5, 6.5, 1.6); L.position.set(x, y - .3, z); g.add(L);
 }

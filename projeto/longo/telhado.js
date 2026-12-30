@@ -70,7 +70,7 @@ export function criaTelhados({ THREE, altura = 2.45 }) {
     // monta os telhados de um mapa (cena.paredes) dentro da raiz dele, que está em origem
     monta(cena, raiz, origem) { casas(cena).forEach((c, k) => { const g = telhado(c, k + cena.largura); raiz.add(g); todos.push({ g, origem }); }); },
     // qualquer bloco que deve sumir como o telhado (casa do fundo)
-    bloco(g, caixa, origem) { g.userData.caixa = g.userData.cobre = caixa; todos.push({ g, origem }); },
+    bloco(g, caixa, origem) { g.userData.caixa = g.userData.cobre = caixa; g.userData.fundo = true; todos.push({ g, origem }); },
     // coisa fina (poste, fio): pontos ao longo dela; some quando qualquer um cai no quadro na frente do assunto
     fino(g, pontos, origem) { finos.push({ g, pontos, origem }); },
     // fov vertical e des = desvio do quadro (setViewOffset) em coordenada de tela
@@ -84,7 +84,10 @@ export function criaTelhados({ THREE, altura = 2.45 }) {
         // colado na câmera vira um paredão no canto do quadro: sai também
         const dentro = g.userData.caixa.containsPoint(O) || g.userData.caixa.containsPoint(A) || g.userData.cobre.distanceToPoint(O) < 3.2, longe = O.distanceTo(A);
         raio.origin.copy(O); raio.direction.copy(A).sub(O).normalize();
-        const frente = raio.intersectBox(g.userData.cobre, ponto) && ponto.distanceTo(O) < longe;
+        let frente = raio.intersectBox(g.userData.cobre, ponto) && ponto.distanceTo(O) < longe;
+        // casa do fundo também sai quando ocupa a parte de baixo do quadro (vira um tampo na frente da cena)
+        if (!frente && g.userData.fundo) for (const q of [-.7, 0, .7]) { raio.direction.copy(di).addScaledVector(la, q * th).addScaledVector(ci, -.65 * tv).normalize();
+          if (raio.intersectBox(g.userData.cobre, ponto) && ponto.distanceTo(O) < longe + 2) { frente = true; break; } }
         g.visible = !(dentro || frente);
       }
     },

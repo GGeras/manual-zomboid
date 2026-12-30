@@ -6,6 +6,10 @@ Não se repete aqui: cena e direção (`cena-camera-ambiente.md`), gancho e pont
 Portão: `python ferramentas/retencao_longo.py <final.mp4> --srt <legendas.srt> [--eventos eventos.json]`. ERRO = pior que o entregue. AVISO = meta a superar.
 Prioridade: P0 não publica sem; P1 é a meta de cada vídeo; P2 é acabamento e processo. O entregue passa: 0 ERRO, 66 AVISO (74 com os eventos da página).
 
+## Sem painel: letreiro (`R.estilo = 'texto'`, 30/12)
+Klistro, sobre o saque v9: "troque a modal por outra ideia ou remova". No `saque`, `projeto/longo/letreiro.js` escreve direto na cena: rótulo e valor em cima à esquerda, sem caixa nem histórico; na abertura, uma palavra grande embaixo; número grande sem cartão.
+Valem LM04 (cor é categoria), LM07, LM08, LM12 e LM17. LM01 a LM03, LM06 e LM09 são do painel e não se aplicam. O portão lê o que está na tela pelo `eventos.json` (sem `--eventos` não mede).
+
 ## P0: a modal dinâmica
 | ID | Regra | Como se mede | Quem confere | Origem |
 |---|---|---|---|---|

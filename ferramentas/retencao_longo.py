@@ -231,8 +231,23 @@ class Achados:
             self.poe('AVISO', a, b, regra, f'{msg} (meta {av})')
 
 
+def do_texto(s, eventos):
+    """vídeo com letreiro (sem painel): o que está na tela vem da página (eventos.json), não da cor do painel"""
+    q = eventos['quadros']
+    n = len(s['d'])
+    idx = np.clip(np.searchsorted([x['t'] for x in q], np.arange(n) / FPS + 1e-6, 'right') - 1, 0, len(q) - 1)
+    s = dict(s)
+    s['painel'] = np.array([0 if q[i].get('painel') else -1 for i in idx])
+    s['num'] = np.array([0 if q[i].get('grande') else -1 for i in idx])
+    trocas = {int(round(float(x['cartao']) * FPS)) for x in q if x.get('painel') and x.get('cartao')}
+    return s, sorted(c for c in trocas if 0 <= c < n)
+
+
 def avalia(s, srt=None, eventos=None):
     A, seg = Achados(), lambda i: i / FPS
+    trocas = None
+    if eventos and eventos['quadros'] and eventos['quadros'][0].get('estilo') == 'texto':
+        s, trocas = do_texto(s, eventos)
     n = len(s['d'])
     fim = float(s['duracao'])
     folha = s['folha'].astype(bool)
@@ -242,7 +257,7 @@ def avalia(s, srt=None, eventos=None):
     jan_p = trechos(s['painel'] >= 0, 5, 8)
     jan_n = trechos(s['num'] >= 0, 4, 2)
     cs = cortes(s['d'], folha)
-    cartoes = trocas_cartao(s, jan_p)
+    cartoes = trocas_cartao(s, jan_p) if trocas is None else sorted({a for a, _ in jan_p} | {c for c in trocas if any(a <= c < b for a, b in jan_p)})
     modal = folha.copy()
     for a, b in jan_p + jan_n:
         modal[a:b] = True

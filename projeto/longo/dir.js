@@ -57,9 +57,14 @@ function reacaoEm(PZ, reacoes, tau, k) {
 export function atuar({ PZ, pose, h, mao, base, s, k, dur, gancho, t, reacoes = [] }) {
   for (const o of Object.values(mao)) o.visible = false;
   let ry = base.ry, olhar = 0, mix = null, clip, fr, loop = true, segMao = base.mao;
-  if (base.direto) {   // coreografia (luta.js): o quadro já vem pronto; sem rotina de gestos nem respiro por cima
+  h.camadaUp = null; h.olhar = base.olhar || 0;
+  const mostra = m => { for (const k2 of [m].flat()) if (k2 && mao[k2]) mao[k2].visible = true; };
+  if (base.direto) {   // coreografia (luta.js, jornada.js): o quadro já vem pronto; sem rotina de gestos nem respiro por cima
+    // reação à dica por cima do que ele faz: de pé, tronco e braços; agachado ou de mão ocupada, só a cabeça
+    const r = base.reage && reacaoEm(PZ, reacoes, s, k);
+    if (r && r.w > 0) h.camadaUp = [r.clip, r.fr, false, r.w, base.emPe && !segMao ? undefined : /Neck|Head/];
     h.olharY = 0; pose(h, { x: base.p.x, z: base.p.z, ry, clip: base.direto }); PZ.apoiar(h, 0);
-    if (segMao && mao[segMao]) mao[segMao].visible = true; return { ...base, mao: segMao };
+    mostra(segMao); return { ...base, mao: segMao };
   }
   if (andante(base.clip) && PASSO[base.clip]) { clip = base.clip; fr = base.andou != null ? quadroDe(clip, base.andou) : s * FPS; }
   else {
@@ -88,7 +93,7 @@ export function atuar({ PZ, pose, h, mao, base, s, k, dur, gancho, t, reacoes = 
   h.olharY = olhar + Math.sin(t * 1.7) * .035;
   pose(h, { x: base.p.x, z: base.p.z, ry, clip: mix ? [clip, fr, loop, null, mix] : [clip, fr, loop] });
   PZ.apoiar(h, 0);
-  if (segMao && mao[segMao]) mao[segMao].visible = true;
+  mostra(segMao);
   return { ...base, ry, clip, mao: segMao };
 }
 
@@ -102,11 +107,14 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
   const paredes = {};   // lugar -> [{ vis, sol, a: [x, z], b: [x, z] }]
   for (const [nome, m] of Object.entries(L)) {
     const vis = m.raiz.children.filter(o => /^parede_(?!cerca)/.test(o.userData.uid || '')), sol = m.solidos.children.filter(o => /^parede_(?!cerca)/.test(o.userData.uid || ''));
-    paredes[nome] = vis.map((o, i) => { const x = o.position.x + m.O.x, z = o.position.z + m.O.z, deLado = Math.abs(o.rotation.y) > .1; return { vis: o, sol: sol[i], a: [x, z], b: deLado ? [x, z + 1] : [x + 1, z] }; });
+    paredes[nome] = vis.map((o, i) => { const x = o.position.x + m.O.x, z = o.position.z + m.O.z, deLado = Math.abs(o.rotation.y) > .1; return { vis: o, sol: sol[i], a: [x, z], b: deLado ? [x, z + 1] : [x + 1, z], presos: [] }; });
+    // armário de cima sai junto com a parede em que está pregado (senão fica solto no ar, na frente da câmera)
+    m.raiz.updateMatrixWorld(true); m.raiz.traverse(o => { if (!/^movel\./.test(o.userData.uid || '')) return; const cx = new THREE.Box3().setFromObject(o); if (cx.isEmpty() || cx.min.y < 1.2) return; const c = cx.getCenter(new THREE.Vector3());
+      let perto = null, menor = .8; for (const w of paredes[nome]) { const d = Math.hypot((w.a[0] + w.b[0]) / 2 - c.x, (w.a[1] + w.b[1]) / 2 - c.z); if (d < menor) { menor = d; perto = w; } } perto?.presos.push(o); });
     m.solidosRaio = []; m.solidos.updateMatrixWorld(true);
-    m.solidos.children.forEach(o => { if (!/^parede_|mourao/.test(o.userData.uid || '')) { const caixa = new THREE.Box3().setFromObject(o).expandByScalar(.3); o.traverse(x => { if (x.isMesh) { x.userData.caixa = caixa; m.solidosRaio.push(x); } }); } });
+    m.solidos.children.forEach(o => { if (!/^parede_|mourao/.test(o.userData.uid || '')) { const caixa = new THREE.Box3().setFromObject(o).expandByScalar(.3), carro = /^(veiculo|sucata)/.test(o.userData.uid || ''); o.traverse(x => { if (x.isMesh) { x.userData.caixa = caixa; x.userData.carro = carro; m.solidosRaio.push(x); } }); } });
     // os carros do cenário não estão em solidos: sem isto um táxi ficava no meio do quadro
-    m.raiz.updateMatrixWorld(true); m.raiz.traverse(o => { if (/^veiculo/.test(o.userData.uid || '')) { const caixa = new THREE.Box3().setFromObject(o).expandByScalar(.2); o.traverse(x => { if (x.isMesh) { x.userData.caixa = caixa; m.solidosRaio.push(x); } }); } });
+    m.raiz.updateMatrixWorld(true); m.raiz.traverse(o => { if (/^(veiculo|sucata)/.test(o.userData.uid || '')) { const caixa = new THREE.Box3().setFromObject(o).expandByScalar(.2); o.traverse(x => { if (x.isMesh) { x.userData.caixa = caixa; x.userData.carro = true; m.solidosRaio.push(x); } }); } });
   }
   const tapadoPorArvore = (m, olho, alvo) => { const d = olho.distanceTo(alvo), n = Math.ceil(d / .5); for (const a of m.arvores) { const s = a.s || 1, x = a.x + m.O.x, z = a.z + m.O.z;
       if (Math.hypot(x - (olho.x + alvo.x) / 2, z - (olho.z + alvo.z) / 2) > d / 2 + 3 * s) continue;
@@ -115,7 +123,10 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
     return false; };
   const tapadoPorPeca = (m, olho, alvo) => { const dir = alvo.clone().sub(olho), d = dir.length(); RC.set(olho, dir.divideScalar(d)); RC.near = 0; RC.far = Math.max(0, d - .55);
     if (RC.intersectObjects(m.solidosRaio, false).some(h => !h.object.userData.caixa?.containsPoint(alvo))) return true;
-    for (const e of [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]]) { RC.set(olho, V(...e)); RC.far = .3; if (RC.intersectObjects(m.solidosRaio, false).length) return true; } return false; };
+    // carro também não pode esconder da cintura para baixo
+    const baixo = alvo.clone().setY(Math.min(alvo.y, .7)).sub(olho), db = baixo.length(); RC.set(olho, baixo.divideScalar(db)); RC.far = Math.max(0, db - .55);
+    if (RC.intersectObjects(m.solidosRaio, false).some(h => h.object.userData.carro && !h.object.userData.caixa?.containsPoint(alvo))) return true;
+    for (const e of [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, -1, 0]]) { RC.set(olho, V(...e)); RC.far = e[1] ? .5 : .3; if (RC.intersectObjects(m.solidosRaio, false).length) return true; } return false; };   // para baixo: capô ou teto de carro logo sob a câmera
 
   const comprime = (el, d) => d > 9 ? Math.min(el, 8 + (el - 8) * .4) : d > 4.5 ? Math.min(el, 8 + (el - 8) * .55) : d > 3 ? el * .82 : el;
   const esfera = (alvo, az, el, d) => { const a = az * D2R, e = el * D2R; return V(alvo.x + d * Math.cos(e) * Math.sin(a), Math.max(.14, alvo.y + d * Math.sin(e)), alvo.z + d * Math.cos(e) * Math.cos(a)); };
@@ -123,7 +134,15 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
   const alvoTomada = (tm, q, ator) => { const al0 = tm.al[0], al1 = tm.al[1], um = Array.isArray(al0) ? alvoDe(tm.l, al0, ator) : alvoDe(tm.l, tm.al, ator); return al1 && Array.isArray(al1) ? um.lerp(alvoDe(tm.l, al1, ator), q) : um; };
 
   // tipos de plano: (u da tomada, ul do plano, ator, cabeça) -> { alvo, az, el, dist, fov, dof }
+  // meio = ângulo, altura e distância médios da tomada (os planos de cinema partem deles, sempre do mesmo lado da ação)
+  const meio = tm => { const [a, b] = tm.c; return { az: (a[0] + b[0]) / 2, el: (a[1] + b[1]) / 2, d: Math.sqrt(a[2] * b[2]) }; };
   const PLANOS = {
+    // PLANOS DE CINEMA (29/12, Klistro: "gostei das câmeras dos takes iniciais e finais, utilizar mais no vídeo"): um movimento só por plano
+    grua: (tm, u, e) => { const m = meio(tm); return { alvo: alvoTomada(tm, e, tm._ator), az: m.az + lerp(-4, 4, e), el: clamp(lerp(m.el - 9, m.el + 20, e), 4, 58), dist: m.d * lerp(.85, 1.5, e), fov: 38, dof: .25 }; },
+    desce: (tm, u, e) => { const m = meio(tm), q = 1 - e; return { alvo: alvoTomada(tm, e, tm._ator), az: m.az + lerp(-4, 4, e), el: clamp(lerp(m.el - 5, m.el + 24, q), 4, 58), dist: m.d * lerp(.95, 1.55, q), fov: 38, dof: .25 }; },
+    topo: (tm, u, e) => { const m = meio(tm); return { alvo: alvoTomada(tm, e, tm._ator), az: m.az + lerp(8, 22, e), el: 54, dist: clamp(m.d * 1.15, 3.6, 9) * lerp(1.06, .94, e), fov: 36, dof: .2 }; },
+    heroi: (tm, u, e, at, cab) => { const m = meio(tm), h = at?.alt ?? cab?.y ?? 1.55; return { alvo: at ? V(at.p.x, clamp(h * .64, .45, 1), at.p.z) : alvoTomada(tm, .5, tm._ator), az: m.az + lerp(-34, -24, e), el: 4, dist: clamp(m.d * .72, 2.5, 4.2) * lerp(1.07, .93, e), fov: 44, dof: .55, perto: 1 }; },
+    detalhe: (tm, u, e, at, cab) => { const m = meio(tm), h = at?.alt ?? cab?.y ?? 1.55; return { alvo: at ? V(at.p.x + Math.sin(at.ry) * .35, clamp(h - .55, .35, 1), at.p.z + Math.cos(at.ry) * .35) : alvoTomada(tm, .9, tm._ator), az: m.az + lerp(46, 34, e), el: 17, dist: lerp(2.0, 1.65, e), fov: 32, dof: 1, perto: 1 }; },
     tomada: (tm, u) => { const q = sm(u * .92 + .04), [a, b] = tm.c;
       // um movimento calmo: no máximo 10° de giro, 8° de altura e 18% de distância por plano (girar em volta dava tontura)
       const perto = (x, y, max) => { const m = (x + y) / 2, v = clamp(y - x, -max, max); return lerp(m - v / 2, m + v / 2, q); }, r = clamp(b[2] / a[2], .85, 1.18), meio = Math.sqrt(a[2] * b[2]);
@@ -144,8 +163,8 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
   const planos = TOM.map((tm, k) => {
     if (tm.folha || !tm.c) return null;
     // planos escritos na tomada: tm.planos = [{ ate: fração, c: [de, para], al }] (cortes e ângulos escolhidos à mão)
-    if (tm.planos) return tm.planos.map((q, i, l) => ({ u0: i ? l[i - 1].ate : 0, u1: q.ate ?? 1, tipo: 'escrito', c: q.c, al: q.al || tm.al }));
-    if (tm.auto) return planosAuto(tm, durDe(k), { k, novo: k === 0 || TOM[k - 1].l !== tm.l || !!TOM[k - 1].folha }).map((q, i, l) => ({ u0: i ? l[i - 1].ate : 0, u1: q.ate, tipo: 'escrito', c: q.c, al: tm.al }));
+    if (tm.planos) return tm.planos.map((q, i, l) => ({ u0: i ? l[i - 1].ate : 0, u1: q.ate ?? 1, tipo: q.tipo || 'escrito', c: q.c || tm.c, al: q.al || tm.al }));
+    if (tm.auto) return planosAuto(tm, durDe(k), { k, novo: k === 0 || TOM[k - 1].l !== tm.l || !!TOM[k - 1].folha }).map((q, i, l) => ({ u0: i ? l[i - 1].ate : 0, u1: q.ate, tipo: q.tipo || 'escrito', c: q.c, al: tm.al }));
     const dur = durDe(k), n = tm.umPlano ? 1 : dur >= 8 ? 3 : dur >= 4.3 ? 2 : 1;
     const cortes = n === 3 ? [0, .38, .69, 1] : n === 2 ? [0, .54, 1] : [0, 1];
     const grande = !tm.a && ampla(tm);
@@ -156,7 +175,7 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
 
   // quem anda não fica preso no centro do quadro (virava esteira: pernas mexendo e o mundo parado): a câmera segue o meio do caminho e só parte dele
   const comPasso = (ator, meio, meia) => { if (!ator || !meio || meia < .5) return ator; const f = Math.max(.35, 1 - 1.2 / meia); return { ...ator, p: meio.clone().lerp(ator.p, f) }; };
-  const pede = (tm, pl, ul, u, ator, cab, k, ajuste) => { tm._ator = ator && pl.meio ? comPasso(ator, pl.meio, pl.meia) : ator; const e = sm(ul * .9 + .05), r = pl.tipo === 'escrito' ? PLANOS.tomada(Object.assign(Object.create(tm), { c: pl.c, al: pl.al, _ator: tm._ator }), ul) : PLANOS[pl.tipo](tm, u, e, ator, cab, k); r.az += (ul - .5) * 2.5 * (k % 2 ? 1 : -1) + ajuste.az; r.dist *= (1.025 - .05 * e) * afasta(tm);   // nenhum plano parado: avança devagar; com ele em cena, mais aberto
+  const pede = (tm, pl, ul, u, ator, cab, k, ajuste) => { tm._ator = ator && pl.meio ? comPasso(ator, pl.meio, pl.meia) : ator; const e = sm(ul * .9 + .05), v = pl.c || pl.al ? Object.assign(Object.create(tm), { c: pl.c || tm.c, al: pl.al || tm.al, _ator: tm._ator }) : tm, r = pl.tipo === 'escrito' ? PLANOS.tomada(v, ul) : PLANOS[pl.tipo](v, u, e, ator, cab, k); r.az += (ul - .5) * 2.5 * (k % 2 ? 1 : -1) + ajuste.az; r.dist *= (1.025 - .05 * e) * (r.perto ? 1 : afasta(tm));   // nenhum plano parado: avança devagar; com ele em cena, mais aberto
     r.el = Math.min(75, r.el + ajuste.el); r.dist *= ajuste.d; r.olho = esfera(r.alvo, r.az, r.el, r.dist); return r; };
   const AZ = [0, 22, -22, 45, -45], VOLTA = [70, -70, 105, -105, 150, -150, 180], EL = [0, 8, 17, 28];
   // primeiro ângulo livre (sem peça nem árvore na frente) no começo, meio e fim do plano
@@ -183,13 +202,13 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
       const sai = vistas.some(({ olho, alvo }) => { const dx = alvo.x - olho.x, dz = alvo.z - olho.z, n = Math.hypot(dx, dz) || 1, rx = -dz / n, rz = dx / n;
         const mx = (w.a[0] + w.b[0]) / 2, mz = (w.a[1] + w.b[1]) / 2; if (Math.hypot(mx - olho.x, mz - olho.z) < .9) return true;
         return [-1.5, -.75, 0, .75, 1.5].some(o => { const t = cruza([olho.x + rx * o * .4, olho.z + rz * o * .4], [alvo.x + rx * o, alvo.z + rz * o], w.a, w.b); return t >= 0 && lerp(olho.y, alvo.y, t) < 3.1; }); });
-      w.vis.visible = !sai; if (w.sol) w.sol.visible = !sai;
+      w.vis.visible = !sai; if (w.sol) w.sol.visible = !sai; for (const o of w.presos) o.visible = !sai;
     }
   }
   // LM08 (29/12): a modal nunca por cima do personagem. O quadro anda para o lado o que faltar para o corpo sair de trás do painel,
   // um valor só por plano (sem tremer), sem empurrar o personagem para fora da direita. base = deslocamento que o motor já dá.
   const desvios = new Map(), olheiro = new THREE.PerspectiveCamera(40, 16 / 9, .05, 500);
-  function desvio(chave, vistas, amostras, base) {
+  function desvio(chave, vistas, amostras, base, { borda = 590, alto: teto = 660 } = {}) {
     let esq = 1e9, dir = -1e9;
     vistas.forEach((r, j) => {
       const a = amostras[j].ator; if (!a) return;
@@ -200,11 +219,11 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
         if (v.clone().applyMatrix4(olheiro.matrixWorldInverse).z > -.2) continue;   // atrás da câmera
         v.project(olheiro); const px = (v.x + 1) * 960 + base, py = (1 - v.y) * 540;
         if (py < 0 || py > 1080) continue;
-        dir = Math.max(dir, px); if (py < 660) esq = Math.min(esq, px);
+        dir = Math.max(dir, px); if (py < teto) esq = Math.min(esq, px);
       }
     });
-    const d = Math.round(clamp(Math.min(590 - esq, 2200 - dir), 0, 640));
-    desvios.set(chave, d); return 590 - esq;   // quanto precisaria andar para sair de trás do painel
+    const d = Math.round(clamp(Math.min(borda - esq, 2200 - dir), 0, 640));
+    desvios.set(chave, d); return borda - esq;   // quanto precisaria andar para sair de trás do painel
   }
   return {
     planos,
@@ -217,11 +236,11 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
       return pede(tm, pl, a.ul, a.u, a.ator, a.cab, k, aj);
     },
     // ator(u) devolve a posição/rumo do personagem numa fração da tomada (para escolher o ângulo)
-    enquadra({ k, u, t, atorEm, ator, cab, painel = 0 }) {
+    enquadra({ k, u, t, atorEm, ator, cab, painel = 0, caixa = null }) {
       const tm = TOM[k], lista = planos[k]; let i = 0; while (i + 1 < lista.length && u >= lista[i].u1) i++;
       const pl = lista[i], ul = clamp((u - pl.u0) / (pl.u1 - pl.u0));
       if (pl.meio === undefined) { const a = atorEm(pl.u0), b = atorEm(pl.u1), m = atorEm((pl.u0 + pl.u1) / 2); pl.meio = m?.p ? m.p.clone() : null; pl.meia = a?.p && b?.p ? a.p.distanceTo(b.p) / 2 : 0; }
-      const amostras = [0, .5, 1].map(x => { const uu = lerp(pl.u0, pl.u1, x), at = atorEm(uu); return { ul: x, u: uu, ator: at, cab: at ? V(at.p.x, at.alturaCab, at.p.z) : null }; });
+      const amostras = [0, .25, .5, .75, 1].map(x => { const uu = lerp(pl.u0, pl.u1, x), at = atorEm(uu); return { ul: x, u: uu, ator: at, cab: at ? V(at.p.x, at.alturaCab, at.p.z) : null }; });
       const aj = ajusta(tm, pl, k, i, amostras);
       const vistas = amostras.map(a => pede(tm, pl, a.ul, a.u, a.ator, a.cab, k, aj));
       cortaParedes(tm.l, vistas);
@@ -229,11 +248,11 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
       let liso = ator; if (ator?.p) { const du = .25 / Math.max(.6, durDe(k)), viz = [atorEm(clamp(u - du)), ator, atorEm(clamp(u + du))].filter(x => x?.p);
         liso = { ...ator, p: viz.reduce((m, x) => m.add(x.p), V(0, 0, 0)).multiplyScalar(1 / viz.length) }; }
       const r = pede(tm, pl, ul, u, liso, cab, k, aj);
-      if (painel && !desvios.has(k + ':' + i)) { const am = [0, .25, .5, .75, 1].map(x => { const uu = lerp(pl.u0, pl.u1, x), at = atorEm(uu); return { ul: x, u: uu, ator: at, cab: at ? V(at.p.x, at.alturaCab, at.p.z) : null }; });
-        const precisa = desvio(k + ':' + i, am.map(a => pede(tm, pl, a.ul, a.u, a.ator, a.cab, k, aj)), am, painel);
+      if ((painel || caixa) && !desvios.has(k + ':' + i)) { const am = [0, .25, .5, .75, 1].map(x => { const uu = lerp(pl.u0, pl.u1, x), at = atorEm(uu); return { ul: x, u: uu, ator: at, cab: at ? V(at.p.x, at.alturaCab, at.p.z) : null }; });
+        const precisa = desvio(k + ':' + i, am.map(a => pede(tm, pl, a.ul, a.u, a.ator, a.cab, k, aj)), am, painel, caixa || undefined);
         // o segundo ângulo joga o personagem para trás do painel e não há como afastar: o plano volta à câmera da tomada
-        if (precisa > 660 && pl.tipo === 'escrito' && pl.c !== tm.c) { pl.c = tm.c; cache.delete(k + ':' + i); desvios.delete(k + ':' + i); return this.enquadra({ k, u, t, atorEm, ator, cab, painel }); } }
-      r.desvia = painel ? desvios.get(k + ':' + i) : 0;
+        if (precisa > 660 && pl.tipo === 'escrito' && pl.c !== tm.c) { pl.c = tm.c; cache.delete(k + ':' + i); desvios.delete(k + ':' + i); return this.enquadra({ k, u, t, atorEm, ator, cab, painel, caixa }); } }
+      r.desvia = painel || caixa ? desvios.get(k + ':' + i) : 0;
       // câmera na mão só onde há briga; no resto é câmera de tripé com um respiro que mal se vê
       const amp = Math.min(.012, r.dist * .0009) * Math.min(1.6, tm.tremor || 1) * (tm.z && tm.impactos ? 1 : .3);
       r.olho.x += (Math.sin(t * .93) + Math.sin(t * 1.9) * .35) * amp; r.olho.y += Math.sin(t * 1.27 + 1) * amp * .6; r.olho.z += Math.cos(t * .71) * amp;
@@ -247,7 +266,7 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
       return r;
     },
     // todas as paredes de volta (fotos aéreas)
-    repoe(l) { for (const w of paredes[l]) { w.vis.visible = true; if (w.sol) w.sol.visible = true; } },
+    repoe(l) { for (const w of paredes[l]) { w.vis.visible = true; if (w.sol) w.sol.visible = true; for (const o of w.presos) o.visible = true; } },
   };
 }
 

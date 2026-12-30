@@ -8,18 +8,26 @@ export const repoe = () => { for (const [o, b] of ORIG) { o.position.copy(b.p); 
 
 // CÂMERA DE CINEMA (29/12, Klistro: "meio tontura"; "takes mais longe, duração melhor, o cenário nos ângulos"): o primeiro plano é sempre
 // aberto, um movimento só por plano (avanço lento, sem girar em volta), corte só quando a tomada é longa e sempre do mesmo lado da ação.
-// planos: { ate: fração, c: [[az, altura, distância] de, para] } a partir do plano da tomada. novo = primeira tomada no lugar; k varia o ângulo.
+// planos: { ate: fração, tipo?, c: [[az, altura, distância] de, para] } a partir do plano da tomada. novo = primeira tomada no lugar; k varia.
+// (29/12, Klistro: "gostei das câmeras do começo e do fim") com ele em cena os cortes passam pelos planos de cinema do diretor:
+// grua que desce ao chegar num lugar, herói baixo, rosto na reação, detalhe nas mãos, de cima; sem ele, aberto, médio e baixo.
 export function cortes(tm, dur, { novo = false, k = 0 } = {}) {
   const [a, b] = tm.c, az = (a[0] + b[0]) / 2, el = (a[1] + b[1]) / 2, d = Math.sqrt(a[2] * b[2]);
   const q = (giro, alt, dist) => [az + giro, Math.max(4, Math.min(58, alt)), d * dist];
   // altura do plano aberto: a da tomada, rasante (céu e telhados) ou de cima (o desenho do lugar)
   const alto = d < 2.6 ? el : [el, Math.max(6, el - 11), Math.min(38, el + 11)][k % 3];
-  const geral = novo && d >= 2.6 ? { c: [q(-3, el + 8, 1.55), q(3, el + 4, 1.28)] } : { c: [q(-2.5, alto, 1.16), q(2.5, alto, 1.02)] };
-  if (dur < 4.5) return [{ ...geral, ate: 1 }];
-  const lado = k % 2 ? 1 : -1, medio = { c: [q(32 * lado, el + 6, 1), q(32 * lado, el + 6, .92)] };
-  if (dur < 8.5) return [{ ...geral, ate: .55 }, { ...medio, ate: 1 }];
-  const baixo = { c: [q(-24 * lado, el - 9, 1.02), q(-24 * lado, el - 9, 1.1)] };
-  return [{ ...geral, ate: .4 }, { ...medio, ate: .71 }, { ...baixo, ate: 1 }];
+  const geral = { c: [q(-2.5, alto, 1.16), q(2.5, alto, 1.02)] }, lado = k % 2 ? 1 : -1;
+  const medio = { c: [q(32 * lado, el + 6, 1), q(32 * lado, el + 6, .92)] }, baixo = { c: [q(-24 * lado, el - 9, 1.02), q(-24 * lado, el - 9, 1.1)] };
+  const t = tipo => ({ tipo, c: tm.c });
+  let lista;
+  if (!tm.a) lista = dur < 4.5 ? [geral] : dur < 8.5 ? [geral, medio] : [geral, medio, baixo];
+  else {
+    const abre = novo && d >= 2.6 ? t('desce') : [geral, t('heroi'), t('topo'), medio][k % 4];
+    const meio = [t('heroi'), t('rosto'), t('detalhe'), medio][(k + 1) % 4], fecha = [t('grua'), t('detalhe'), baixo][k % 3];
+    lista = dur < 4.2 ? [abre] : dur < 7.5 ? [abre, meio] : [abre, meio, fecha];
+  }
+  const corta = lista.length === 3 ? [.4, .71, 1] : lista.length === 2 ? [.54, 1] : [1];
+  return lista.map((p, i) => ({ ...p, ate: corta[i] }));
 }
 
 const ACOES = { loja: ['s_lootmid', 's_lootlow'], mercado: ['s_loothigh', 's_lootmid'], garagem: ['s_lootmid', 's_idlemaking_surface'], vestiario: ['s_loothigh', 's_lootlow'],
@@ -39,7 +47,7 @@ function ronda(a, clips) {
 }
 
 // zumbis ao longe, andando na faixa de trás de cada lugar aberto
-const AO_LONGE = { rua: [[3, 18.9, 30, 19.1], [34, 25.4, 8, 25.2]], carros: [[3, 16.2, 27, 16.4], [28, 15.2, 6, 15.6]], portao: [[3, 20, 26, 20.4], [25, 22, 6, 21.6]], casaSuburbio: [[3, 17.4, 24, 17], [23, 18.4, 5, 18]] };
+const AO_LONGE = { rua: [[3, 18.9, 30, 19.1], [34, 25.4, 8, 25.2]], carros: [[3, 16.2, 27, 16.4], [28, 15.2, 6, 15.6]], portao: [[3, 20, 26, 20.4], [25, 22, 6, 21.6]], casaSuburbio: [[3, 26, 24, 26.4], [28, 27, 8, 26.6]] };   // nos fundos: a faixa antiga (z 17) passava por dentro da casa
 
 export function anima(TOM, de = 0) {
   TOM.forEach((tm, k) => {
