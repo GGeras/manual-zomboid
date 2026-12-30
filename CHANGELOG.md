@@ -4,6 +4,17 @@ Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima.
 
 - 2026-12-30 · klistro (Claude) · Promo do sorteio: 7 takes montados em `projeto/ep99.*` (dupla, luta, fogueira, fundo vivo), sem render; portões ainda com erros. Por quê: preparar cenário e takes.
 - 2026-12-30 · klistro (Claude) · Roteiro (rascunho) do vídeo do sorteio de 2 Project Zomboid: `roteiros/promo-sorteio.md`. Por quê: divulgar o perfil e ganhar comentário e seguidor.
+- 2026-12-30 · klistro (Claude) · EP74: final 1080×1920 com voz real, portão APROVADA, capa v5, release em rascunho ep74-final; roteiro em `final`. Por quê: Klistro pediu o final para postar.
+- 2026-12-30 · klistro (Claude) · EP74: enquadramento da T9 como o aprovado e PISCA do banco aceito. Por quê: a queda adiantada mudou o ponto da câmera.
+- 2026-12-30 · klistro (Claude) · EP74: 2 exceções PISCA na T9 (50,1 s). Por quê: quadros iguais; o portão pegou o zoom lento no grão.
+- 2026-12-30 · klistro (Claude) · EP74: zumbi cai na T9, ordem 14% → 39% na T10, cartão da T3 vermelho, T4 "atacando a menos de 1 quadrado", contador não anima faixa nem 1, capa v5. Por quê: achados dos revisores.
+- 2026-12-30 · klistro (Claude) · EP74: joinha da T7 volta suave ao repouso e exceções declaradas (PISCA conferido quadro a quadro; pausa da T3). Por quê: portão final.
+- 2026-12-30 · klistro (Claude) · EP74: `n74.tempos.txt` com a pausa da T3. Por quê: o previa.bat e o final.bat reaplicavam os tempos antigos sobre o cfg.
+- 2026-12-30 · klistro (Claude) · EP74: 0,6 s de pausa no áudio em 23,1 s (fim da T3). Por quê: T3 estava rápida demais (3,6 palavras/s); sem gerar voz nova.
+- 2026-12-30 · klistro (Claude) · EP74: correção dos portões (pausa maior na T3, 2º zumbi mais cedo, luz e moita, ids do cartão no portão de ritmo). Por quê: a prévia do PC veio com 28 erros.
+- 2026-12-30 · klistro (Claude) · EP74: tempos das palavras (`PAL`) medidos pela voz real (Whisper). Por quê: legenda e cartões no tempo da fala.
+- 2026-12-30 · klistro (Claude) · EP74: áudio da voz do ElevenLabs (n74*.mp3, tempos e cortes) no git (LFS). Por quê: a prévia renderiza no PC com a voz real.
+- 2026-12-30 · klistro (Claude) · EP74 com a voz do ElevenLabs (Tygas, SIM do Klistro): tempos, T3 (exame) e T11 (câmera) ajustados. Por quê: seguir o padrão do EP73. Áudio em project-files/ep74 (LFS bloqueado na nuvem).
 - 2026-12-30 · klistro (Claude) · Padrão de edição do EP73 para os próximos: "segue o manual" sozinho no convite, cartão com todo o conteúdo da tomada, modelo do `novo_ep.py` com `EP.edicao`/`acao`/`marcar`, `canal/edicao-dinamica.md` e `CLAUDE.md`. Por quê: pedido de salvar a lógica do vídeo postado.
 - 2026-12-30 · klistro (Claude) · EP73 publicado (roteiro marcado `publicado`). Por quê: Klistro postou o final dublado.
 - 2026-12-30 · klistro (Claude) · EP73 com a voz do ElevenLabs (Tygas): tempos, pausas e a bebida da T3 ajustados à voz nova. Por quê: pedido do final com a dublagem final. Áudio não vai no git (LFS bloqueado na nuvem): fica em project-files/ep73.
