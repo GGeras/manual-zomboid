@@ -406,7 +406,7 @@ export async function video(R) {
       const lado = desloca + (r.desvia || 0);
       if (lado > 1) camP.setViewOffset(W, H, -lado, 0, W, H); else camP.clearViewOffset();
       const tr = IMPACTOS.tranco(tm.impactos, s); r.olho.y += tr; r.olho.x += tr * .6; r.alvo.y += tr * .4;
-      TELHADOS.some(r.olho, r.alvo); livre(r.olho, r.alvo, r.fov); alvo = r.alvo;
+      TELHADOS.some(r.olho, r.alvo, r.fov, lado > 1 ? lado * 2 / W : 0); livre(r.olho, r.alvo, r.fov); alvo = r.alvo;
       const perto = ator && Math.hypot(ator.p.x - r.alvo.x, ator.p.z - r.alvo.z) < 2.6;
       LOOK.camera(camP, r.alvo, { foco: perto ? r.olho.distanceTo(cab) : r.olho.distanceTo(r.alvo), dof: r.dof });
     } else {   // fundo das páginas: a câmera externa dá a volta no lugar que a página está explicando

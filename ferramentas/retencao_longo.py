@@ -74,6 +74,12 @@ def _cor(regiao):
     return -1
 
 
+def _faixa(q, esq, dir_):
+    """faixa do número grande: a mesma cor nas duas pontas (um objeto colorido na cena não conta)"""
+    c = _cor(q[197:205, esq:esq + 7])
+    return c if c >= 0 and _cor(q[197:205, dir_:dir_ + 7]) == c else -1
+
+
 def medir(video):
     """decodifica uma vez e devolve os sinais por amostra"""
     w, h, dur = sonda(video)
@@ -103,9 +109,9 @@ def medir(video):
         painel = _cor(pn[75:90, 16:23]) if not folha else -1
         num = -1
         if not folha:
-            num = _cor(q[197:205, 250:257])
+            num = _faixa(q, 250, 390)
             if num < 0 and painel < 0:
-                num = _cor(q[197:205, 164:171])
+                num = _faixa(q, 164, 308)
         # diferença só do MUNDO (sem a área do painel nem a do número grande)
         mask = np.ones((27, 48), bool)
         visto = 0 if painel >= 0 else visto + 1

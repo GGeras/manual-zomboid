@@ -416,7 +416,7 @@ const ABERTURA = [
       { linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [10.4, 24.2], para: [10.6, 23.5], anda: .9, olha: [10.6, 22.8] }, { em: .55, clip: 'z_lunge', olha: [10.6, 22.8], mistura: .15 }] },
       { linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [9.6, 21.6], para: [10.25, 22.2], anda: .9, olha: [10.6, 22.8] }, { em: .65, clip: 'z_lunge', olha: [10.6, 22.8], mistura: .15 }] }],
     impactos: [[1.35, 10.85, 22.8, 1.45]], al: [[10.7, .8, 22.8]], g: ['3', 'AO MESMO TEMPO: VOCÊ CAI E MORRE', R, .3, 'Item_DeadPerson_MaleZombie'],
-    planos: [{ ate: .32, c: [[20, 62, 5.2], [42, 56, 4.2]], al: [[10.7, .5, 22.8]] }, { ate: .62, c: [[34, 6, 2.8], [46, 6, 2.3]], al: [[10.7, 1.2, 22.8]] }, { c: [[-30, 14, 3.4], [-46, 32, 4.6]], al: [[10.7, .5, 22.8]] }] }),
+    planos: [{ ate: .32, c: [[20, 62, 5.2], [42, 56, 4.2]], al: [[10.7, .5, 22.8]] }, { ate: .62, c: [[34, 30, 3.6], [46, 32, 3.1]], al: [[10.7, .45, 22.8]] }, { c: [[-30, 38, 3.8], [-46, 50, 4.8]], al: [[10.7, .35, 22.8]] }] }),
   // fala 2: o tempo volta até antes da saída
   RU({ rebobina: [0, 1], r: 'saque', umPlano: true, n: [k('Item_Backpack', 'COMEÇA ANTES', 'Na hora de arrumar a mochila', A, .3)], c: [[0, 10, 4], [0, 10, 4]], al: [[11, 1, 22.8]] }),
   LJ({ parte: 'arrumar', r: 'saqueCasa', umPlano: true, a: aqui('s_lootlow'), p: ['mochP', ...monte], vivo: guarda(.3, .2), c: [[58, 20, 2.4], [34, 16, 1.7]], al: [[11.0, .3, 13.4]] }),
