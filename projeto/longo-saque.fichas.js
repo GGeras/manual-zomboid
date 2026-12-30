@@ -13,7 +13,7 @@ export const FICHAS = [
     marca(6, 'guardar', 2, 'Guardar não é vestir'),
     marca(7, 'guardada', 0, 'Guardada no inventário', 'pesa tudo'),
     marca(7, 'mais', 0, 'E a própria bolsa', 'pesa junto'),
-    marca(8, 'vista', 1, 'Vestida ou na mão'),
+    marca(8, 'vista', 1, 'Vestida ou na mão', undefined, { ic: 'Item_Backpack' }),
     marca(8, 'cai', 1, 'O peso de dentro', 'cai'),
   ] },
   // carga-mochilas, moc-tabela
@@ -32,7 +32,7 @@ export const FICHAS = [
     barra(15, 'quatro', 'Grande de Trilha', 4.85, 10, { cor: 'V', ic: 'Item_BigHiking_Blue' }),
   ] },
   // moc-organizado, moc-cheia
-  { id: 'organizado', ic: 'Item_AliceBag', titulo: 'TRAÇO ORGANIZADO', cor: 'V', linhas: [
+  { id: 'organizado', ic: 'trait_organized', titulo: 'TRAÇO ORGANIZADO', cor: 'V', linhas: [
     L(16, 'trinta', 'par', { lab: 'Toda bolsa cabe', de: '100%', para: '130%' }),
     L(17, 'pula', 'par', { lab: 'Mochila Militar', de: '28', para: '36' }),
     nota(17, 'trinta', 'Militar cheia com 36 pesa 6'),
@@ -54,32 +54,32 @@ export const FICHAS = [
   // moc-sacola
   { id: 'semmochila', ic: 'Item_Plasticbag', titulo: 'SEM MOCHILA', cor: 'A', linhas: [
     barra(22, 'Sacola', 'Sacola Plástica: alivia', 50, 100, { suf: '%', ic: 'Item_Plasticbag', cor: 'V' }),
-    marca(22, 'metade', 2, 'Cabe 8, vai na mão'),
+    marca(22, 'metade', 2, 'Cabe 8, vai na mão', undefined, { ic: 'Item_Plasticbag' }),
     barra(23, 'Lixo', 'Saco de Lixo: cabe', 20, 35, { ic: 'Item_Garbagebag' }),
-    marca(23, 'mão', 0, 'Alivia 50%, ocupa a mão'),
+    marca(23, 'mão', 0, 'Alivia 50%, ocupa a mão', undefined, { ic: 'Item_Garbagebag' }),
   ] },
 
   // ---------- 2 · o peso ----------
   // carga-niveis, carga-dano
-  { id: 'avisos', ic: 'Status_HeavyLoad', titulo: 'AVISOS DE CARGA', cor: 'A', ate: 28, linhas: [
+  { id: 'avisos', ic: 'Status_HeavyLoad', nivel: 2, titulo: 'AVISOS DE CARGA', cor: 'A', ate: 28, linhas: [
     marca(24, 'limite', 2, 'Todo personagem tem limite'),
-    barra(25, 'Carga', 'Carga Pesada', 1, 4, { val: 'nível 1', cor: 'A', ic: 'Status_HeavyLoad' }),
-    barra(26, 'subindo', 'Sobrecarga', 2, 4, { val: 'nível 2', cor: 'A' }),
-    barra(26, 'Sobrecarga', 'Sobrecarga Elevada', 3, 4, { val: 'nível 3', cor: 'R' }),
-    barra(26, 'Extrema', 'Sobrecarga Extrema', 4, 4, { val: 'nível 4', cor: 'R' }),
+    barra(25, 'Carga', 'Carga Pesada', 1, 4, { val: 'nível 1', cor: 'A', ic: 'Status_HeavyLoad', nivel: 1 }),
+    barra(26, 'subindo', 'Sobrecarga', 2, 4, { val: 'nível 2', cor: 'A', ic: 'Status_HeavyLoad', nivel: 2 }),
+    barra(26, 'Sobrecarga', 'Sobrecarga Elevada', 3, 4, { val: 'nível 3', cor: 'R', ic: 'Status_HeavyLoad', nivel: 3 }),
+    barra(26, 'Extrema', 'Sobrecarga Extrema', 4, 4, { val: 'nível 4', cor: 'R', ic: 'Status_HeavyLoad', nivel: 4 }),
     marca(27, 'vida', 0, 'Na alta, a vida cai', 'e cansa'),
     marca(28, 'Sente', 1, 'Sentar para o dano', 'longe de casa'),
   ] },
   // carga-traco
   { id: 'limite', ic: 'trait_strong', titulo: 'SEU LIMITE, POR TRAÇO', cor: 'B', ate: 30, linhas: [
-    barra(29, 'Forte', 'Forte', 1.25, 1.5, { pre: '×', cor: 'V' }),
-    barra(29, 'Musculoso', 'Musculoso', 1.5, 1.5, { pre: '×', cor: 'V' }),
-    barra(30, 'Fraco', 'Fraco', 0.9, 1.5, { pre: '×', cor: 'A' }),
-    barra(30, 'Franzino', 'Franzino', 0.75, 1.5, { pre: '×', cor: 'R' }),
+    barra(29, 'Forte', 'Forte', 1.25, 1.5, { pre: '×', cor: 'V' , ic: 'trait_stout', tipo: 'bom' }),
+    barra(29, 'Musculoso', 'Musculoso', 1.5, 1.5, { pre: '×', cor: 'V' , ic: 'trait_strong', tipo: 'bom' }),
+    barra(30, 'Fraco', 'Fraco', 0.9, 1.5, { pre: '×', cor: 'A' , ic: 'trait_feeble', tipo: 'ruim' }),
+    barra(30, 'Franzino', 'Franzino', 0.75, 1.5, { pre: '×', cor: 'R' , ic: 'trait_weak', tipo: 'ruim' }),
   ] },
   // moc-exemplo-20
   { id: 'vinte', ic: 'Item_AliceBag', titulo: 'OS MESMOS 20 DE ITENS', cor: 'V', linhas: [
-    barra(31, 'Vinte', 'Soltos no inventário', 20, 20, { cor: 'R' }),
+    barra(31, 'Vinte', 'Soltos no inventário', 20, 20, { cor: 'R', ic: 'Item_CannedCorn' }),
     barra(31, 'inventário', 'Saco de Lixo na mão', 10, 20, { cor: 'A', ic: 'Item_Garbagebag' }),
     barra(31, 'vira', 'Grande com Armação', 6.2, 20, { ic: 'Item_Framepack_Large' }),
     barra(31, 'três', 'Grande de Trilha', 4.45, 20, { ic: 'Item_BigHiking_Blue' }),
@@ -87,16 +87,16 @@ export const FICHAS = [
   ] },
   // carga-moodle
   { id: 'rouba', ic: 'Status_Hunger', titulo: 'TIRA CAPACIDADE', cor: 'R', ate: 33, linhas: [
-    barra(32, 'Fome', 'Fome forte', 2, 3, { pre: '−', val: 'até −2', cor: 'A', ic: 'Status_Hunger' }),
-    barra(32, 'sede', 'Sede forte', 2, 3, { val: 'até −2', cor: 'A', ic: 'Status_Thirst' }),
+    barra(32, 'Fome', 'Fome forte', 2, 3, { pre: '−', val: 'até −2', cor: 'A', ic: 'Status_Hunger', nivel: 3 }),
+    barra(32, 'sede', 'Sede forte', 2, 3, { val: 'até −2', cor: 'A', ic: 'Status_Thirst', nivel: 3 }),
     marca(32, 'Coma', 1, 'Coma e beba antes de sair'),
-    barra(33, 'Machucado', 'Ferimento', 3, 3, { val: 'até −3', cor: 'R', ic: 'Status_InjuredMajor' }),
+    barra(33, 'Machucado', 'Ferimento', 3, 3, { val: 'até −3', cor: 'R', ic: 'Status_InjuredMajor', nivel: 3 }),
   ] },
   // moc-extras
   { id: 'somar', ic: 'Item_ChestRig', titulo: 'DÁ PARA SOMAR', cor: 'Az', ate: 35, linhas: [
-    L(34, 'somar', 'chips', { itens: [['Costas', 'Item_Backpack', 'mochila'], ['Transversal', 'Item_Backpack', 'transversal'], ['Peito', 'Item_ChestRig', 'colete'], ['Mão', 'Item_Duffelbag', 'uma'], ['Mão', 'Item_Plasticbag', 'mão']] }),
+    L(34, 'somar', 'chips', { itens: [['Costas', 'Item_Backpack', 'mochila'], ['Transversal', 'Item_Satchel_Leather', 'transversal'], ['Peito', 'Item_ChestRig', 'colete'], ['Mão', 'Item_Duffelbag', 'uma'], ['Mão', 'Item_Plasticbag', 'mão']] }),
     barra(35, 'Colete', 'Colete de Carga: alivia', 85, 100, { suf: '%', cor: 'V', ic: 'Item_ChestRig' }),
-    barra(35, 'pouco', 'Mas só cabe', 5, 35, { cor: 'A' }),
+    barra(35, 'pouco', 'Mas só cabe', 5, 35, { cor: 'A', ic: 'Item_ChestRig' }),
   ] },
   // moc-lentidao
   { id: 'veloc', ic: 'Status_MovementRestricted', titulo: 'BOLSA DEIXA MAIS LENTO', cor: 'A', ate: 38, linhas: [
@@ -112,7 +112,7 @@ export const FICHAS = [
   // armcc-desgaste-exemplos (nível 0)
   { id: 'dura', ic: 'Item_Crowbar', titulo: 'QUANTO A ARMA DURA', cor: 'V', ate: 43, linhas: [
     marca(39, 'arma', 2, 'Arma é peso e fôlego'),
-    marca(40, 'Cabra', 1, 'Vai longe? Pé de Cabra'),
+    marca(40, 'Cabra', 1, 'Vai longe? Pé de Cabra', undefined, { ic: 'Item_Crowbar' }),
     barra(41, 'mil', 'Pé de Cabra', 1050, 1050, { cor: 'V', ic: 'Item_Crowbar' }),
     barra(42, 'cabo', 'Machado de Bombeiro', 455, 1050, { cor: 'A', ic: 'Item_Axe' }),
     barra(43, 'Katana', 'Katana', 150, 1050, { cor: 'R', ic: 'Item_Katana' }),
@@ -127,16 +127,16 @@ export const FICHAS = [
   ] },
   // armcc-duas-maos, combate-duas-maos-dano, combate-ataque-multiplo
   { id: 'maos', ic: 'Item_Crowbar', titulo: 'DUAS MÃOS', cor: 'A', ate: 49, linhas: [
-    marca(46, 'duas', 2, 'Pé de Cabra pede duas'),
-    barra(47, 'ocupada', 'Dano com uma ocupada', 50, 100, { pre: '≤', suf: '%', cor: 'R' }),
-    marca(48, 'sacola', 0, 'Sacola na mão atrapalha', 'decida antes'),
+    marca(46, 'duas', 2, 'Pé de Cabra pede duas', undefined, { ic: 'Item_Crowbar' }),
+    barra(47, 'ocupada', 'Dano com uma ocupada', 50, 100, { pre: '≤', suf: '%', cor: 'R', ic: 'Item_Crowbar' }),
+    marca(48, 'sacola', 0, 'Sacola na mão atrapalha', 'decida antes', { ic: 'Item_Plasticbag' }),
     L(49, 'golpe', 'zumbis', { n: 1, lab: 'No Apocalipse', val: '1 golpe, 1 zumbi', cor: 'A' }),
   ] },
   // armcc-reparo
   { id: 'reparo', ic: 'Item_DuctTape', titulo: 'CONSERTO', cor: 'B', linhas: [
-    marca(50, 'Cabra', 0, 'Pé de Cabra', 'sem conserto'),
-    marca(50, 'aceita', 0, 'Katana', 'sem conserto'),
-    marca(51, 'Bombeiro', 1, 'Machado de Bombeiro', 'conserta'),
+    marca(50, 'Cabra', 0, 'Pé de Cabra', 'sem conserto', { ic: 'Item_Crowbar' }),
+    marca(50, 'aceita', 0, 'Katana', 'sem conserto', { ic: 'Item_Katana' }),
+    marca(51, 'Bombeiro', 1, 'Machado de Bombeiro', 'conserta', { ic: 'Item_Axe' }),
     L(51, 'fita', 'chips', { itens: [['Fita Adesiva', 'Item_DuctTape', 'adesiva'], ['Fita Isolante', 'Item_DuctTape', 'isolante'], ['Cola', 'Item_Glue', 'cola']] }),
   ] },
 
@@ -165,9 +165,9 @@ export const FICHAS = [
   { id: 'lanterna', ic: 'Item_Flashlight', titulo: 'LANTERNA', cor: 'B', ate: 64, linhas: [
     barra(61, 'quinze', 'Lanterna', 15, 25, { suf: ' quad.', ic: 'Item_Flashlight' }),
     barra(61, 'Reforçada', 'Lanterna Reforçada', 25, 25, { suf: ' quad.', cor: 'V', ic: 'Item_Flashlight2' }),
-    marca(62, 'Guardada', 0, 'Guardada', 'apaga'),
-    marca(62, 'mão', 1, 'Na mão ou presa no corpo', 'acesa'),
-    barra(63, 'vinte', 'Carga cheia (comum)', 27, 27, { val: '27 h 40' }),
+    marca(62, 'Guardada', 0, 'Guardada', 'apaga', { ic: 'Item_Flashlight' }),
+    marca(62, 'mão', 1, 'Na mão ou presa no corpo', 'acesa', { ic: 'Item_Flashlight' }),
+    barra(63, 'vinte', 'Carga cheia (comum)', 27, 27, { val: '27 h 40', ic: 'Item_Flashlight' }),
     marca(64, 'carros', 1, 'Carro no meio tapa a visão'),
   ] },
 
@@ -178,8 +178,8 @@ export const FICHAS = [
     L(66, 'metade', 'grade', { lab: 'Nascem trancados', n: 50, pre: '~', cor: 'A' }),
   ] },
   { id: 'chave', ic: 'Item_CarKey', titulo: 'ONDE ESTÁ A CHAVE', cor: 'B', ate: 68, linhas: [
-    marca(67, 'ignição', 1, 'Aberto: na ignição'),
-    marca(67, 'porta-luvas', 1, 'Aberto: no porta-luvas'),
+    marca(67, 'ignição', 1, 'Aberto: na ignição', undefined, { ic: 'Item_CarKey' }),
+    marca(67, 'porta-luvas', 1, 'Aberto: no porta-luvas', undefined, { ic: 'Item_CarKey' }),
     marca(68, 'móvel', 2, 'Trancado: num móvel'),
     marca(68, 'zumbi', 2, 'Trancado: zumbi por perto'),
     marca(68, 'chão', 2, 'Trancado: caída no chão'),
@@ -196,7 +196,7 @@ export const FICHAS = [
   { id: 'ligacao', ic: 'Item_Screwdriver', titulo: 'LIGAÇÃO DIRETA', cor: 'Az', ate: 74, linhas: [
     barra(73, 'Elétrica', 'Elétrica', 1, 10, { pre: 'nível ' }),
     barra(73, 'Mecânica', 'Mecânica', 2, 10, { pre: 'nível ' }),
-    marca(74, 'Ladrão', 1, 'Traço Ladrão', 'dispensa os dois'),
+    marca(74, 'Ladrão', 1, 'Ladrão', 'dispensa os dois', { ic: 'profession_burglar2', tipo: 'bom' }),
   ] },
   // veic-gasolina-inicio, veic-gasolina-quantidade
   { id: 'tanque', ic: 'Item_CarGastank', titulo: 'COMBUSTÍVEL', cor: 'A', linhas: [
@@ -209,11 +209,11 @@ export const FICHAS = [
   // ---------- 6 · a porta ----------
   // barr-forcar-porta
   { id: 'forcar', ic: 'Item_Door', titulo: 'FORÇAR A PORTA', cor: 'A', ate: 81, linhas: [
-    marca(78, 'trancada', 0, 'Porta trancada'),
+    marca(78, 'trancada', 0, 'Porta trancada', undefined, { ic: 'Item_Door' }),
     barra(79, 'zero', 'Força 0', 1, 40, { suf: '%', cor: 'R' }),
     barra(80, 'cinco', 'Força 5', 6, 40, { suf: '%', cor: 'A' }),
     barra(80, 'oito', 'Força 8 ou mais', 20, 40, { suf: '%', cor: 'V' }),
-    barra(81, 'Ladrão', 'Ladrão soma', 20, 40, { pre: '+', suf: ' pontos', cor: 'V' }),
+    barra(81, 'Ladrão', 'Ladrão soma', 20, 40, { pre: '+', suf: ' pontos', cor: 'V', ic: 'profession_burglar2', tipo: 'bom' }),
     nota(81, 'cima', 'Chance por tentativa'),
   ] },
   // barr-porta-barulho, zum-janela-barulho, zum-janela-vida
@@ -238,10 +238,10 @@ export const FICHAS = [
   // combate-cansaco-dano, folego-sentado
   { id: 'cansado', ic: 'Status_DifficultyBreathing', titulo: 'DANO DO GOLPE CANSADO', cor: 'R', ate: 94, linhas: [
     barra(91, 'zumbi', 'Descansado', 100, 100, { suf: '%', cor: 'V' }),
-    barra(92, 'fraco', 'Sem Fôlego', 50, 100, { suf: '%', cor: 'A', ic: 'Status_DifficultyBreathing' }),
-    barra(93, 'metade', 'Esforço Intenso', 20, 100, { suf: '%', cor: 'A' }),
-    barra(93, 'Exaustão', 'Exaustão', 5, 100, { suf: '%', cor: 'R', ic: 'Mood_Exhausted' }),
-    marca(94, 'sono', 0, 'Sono corta do mesmo jeito', 'descanse'),
+    barra(92, 'fraco', 'Sem Fôlego', 50, 100, { suf: '%', cor: 'A', ic: 'Status_DifficultyBreathing', nivel: 2 }),
+    barra(93, 'metade', 'Esforço Intenso', 20, 100, { suf: '%', cor: 'A', ic: 'Status_DifficultyBreathing', nivel: 3 }),
+    barra(93, 'Exaustão', 'Exaustão', 5, 100, { suf: '%', cor: 'R', ic: 'Status_DifficultyBreathing', nivel: 4 }),
+    marca(94, 'sono', 0, 'Sono corta do mesmo jeito', 'descanse', { ic: 'Mood_Sleepy', nivel: 2 }),
   ] },
   { id: 'sentar', ic: 'Status_DifficultyBreathing', titulo: 'RECUPERAR O FÔLEGO', cor: 'V', ate: 96, linhas: [
     barra(95, 'Sentado', 'Sentado', 5, 5, { pre: '×', cor: 'V' }),
@@ -272,8 +272,8 @@ export const FICHAS = [
     nota(104, 'vez', 'Números com arma nível 2'),
   ] },
   { id: 'critico', ic: 'Status_HeavyLoad', titulo: 'PESADO NA LUTA', cor: 'A', linhas: [
-    marca(105, 'Carga', 0, 'Carga Pesada', 'menos críticos'),
-    marca(105, 'Largue', 1, 'Apertou? Largue a sacola'),
+    marca(105, 'Carga', 0, 'Carga Pesada', 'menos críticos', { ic: 'Status_HeavyLoad', nivel: 1 }),
+    marca(105, 'Largue', 1, 'Apertou? Largue a sacola', undefined, { ic: 'Item_Plasticbag' }),
   ] },
 
   // ---------- 8 · a volta ----------
@@ -281,7 +281,7 @@ export const FICHAS = [
   { id: 'cerca', ic: 'Status_HeavyLoad', titulo: 'CAIR NA CERCA', cor: 'R', ate: 107, linhas: [
     marca(106, 'voltar', 2, 'Pesado, cansado e com pressa'),
     barra(107, 'correndo', 'Pular correndo: soma', 10, 40, { pre: '+', suf: '%', cor: 'A' }),
-    barra(107, 'Carga', 'Carga Pesada: soma', 13, 40, { pre: '+', suf: '%', cor: 'R' }),
+    barra(107, 'Carga', 'Carga Pesada: soma', 13, 40, { pre: '+', suf: '%', cor: 'R', ic: 'Status_HeavyLoad', nivel: 1 }),
     marca(107, 'portão', 1, 'Use o portão'),
   ] },
   // veic-smallcar, veic-carnormal, veic-suv, veic-van, veic-stepvan
@@ -297,8 +297,8 @@ export const FICHAS = [
   // acao-bomba-rende, ferr-galao-de-gasolina, acao-abastecer
   { id: 'gas', ic: 'Item_CarGastank', titulo: 'GASOLINA', cor: 'A', ate: 115, linhas: [
     barra(113, 'bomba', 'Direto da bomba', 25, 25, { pre: '+', suf: '%', cor: 'V' }),
-    marca(114, 'Galão', 0, 'No galão', 'sem bônus'),
-    barra(114, 'vinte', 'O galão leva', 20, 20, { suf: ' L' }),
+    marca(114, 'Galão', 0, 'No galão', 'sem bônus', { ic: 'Item_Petrol' }),
+    barra(114, 'vinte', 'O galão leva', 20, 20, { suf: ' L', ic: 'Item_Petrol' }),
     marca(115, 'outro', 2, 'Tira de outro carro'),
     marca(115, 'dobro', 0, 'Demora contra despejar', '2×'),
   ] },
@@ -312,10 +312,10 @@ export const FICHAS = [
 
   // ---------- 9 · fechamento ----------
   { id: 'conferencia', ic: 'Item_Map', titulo: 'ANTES DO PORTÃO', cor: 'V', linhas: [
-    marca(119, 'mochila', 1, 'Mochila vestida'),
-    marca(119, 'arma', 1, 'Arma na mão'),
-    marca(119, 'lanterna', 1, 'Lanterna carregada'),
-    marca(119, 'comida', 1, 'Comida e água'),
+    marca(119, 'mochila', 1, 'Mochila vestida', undefined, { ic: 'Item_AliceBag' }),
+    marca(119, 'arma', 1, 'Arma na mão', undefined, { ic: 'Item_Crowbar' }),
+    marca(119, 'lanterna', 1, 'Lanterna carregada', undefined, { ic: 'Item_Flashlight' }),
+    marca(119, 'comida', 1, 'Comida e água', undefined, { ic: 'Item_WaterBottle_Full' }),
   ] },
   { id: 'proximo', ic: 'Item_Map', titulo: 'PRÓXIMO VÍDEO', cor: 'Az', linhas: [
     marca(121, 'camiseta', 2, 'Da camiseta à armadura'),

@@ -6,6 +6,7 @@ import './capas/roupa66.js';   // e a do EP66
 import './capas/roupa68.js';   // e a do EP68
 import './capas/roupa69.js';   // e a do EP69
 import './capas/roupa70.js';   // e a do EP70
+import './capas/roupa74.js';   // e a do EP74
 import { THREE, PZ, scene, cam, setCam, frame, draw, pose, S, Z, light, puff, sparks, burst, hitFx, waves, gen, dust, strike, swoosh, flashAt, prop, box, U } from './engine.js';
 import { cena } from './tiles.js';
 import { fire, potAt, pot, FIRE as FIRE_, inHand, rain } from './sets.js';
@@ -65,6 +66,14 @@ const FRIDGE = prop(new THREE.Group());
 const CAN = prop(PZ.itemModel('gascan')); scene.add(CAN);
 const CAPA43_RY = +(new URLSearchParams(location.search).get('ry') ?? 3.0);
 const SC = {
+  // 74 Outro zumbi, mordida tripla: roupa do vídeo, golpe de taco no meio do arco e dois zumbis juntos à frente
+  '74': async () => { const [x, z] = A(0, 0), N = (k, v) => +(q.get(k) ?? v); await PZ.addClips('s_attackbat');
+    const bt = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_bat', 'baseballbat')); bt.visible = true;
+    const ax = x + N('ax', 1.45), az = z + N('az', -.35), bx = x + N('bx', -.35), bz = z + N('bz', 1.45);
+    pose(S, { x, z, ry: N('ry', face(x, z, (ax + bx) / 2, (az + bz) / 2)), clip: ['s_attackbat', N('f', 4), false] }); S.bat.visible = false; S.hammer.visible = false; if (S.pz.meshes.pack) S.pz.meshes.pack.visible = false; PZ.apoiar(S, 0); PZ.sync(S);
+    pose(Z[1], { x: ax, z: az, ry: face(ax, az, x, z), ph: .4, amp: .3, attack: .45 });
+    pose(Z[4], { x: bx, z: bz, ry: face(bx, bz, x, z), ph: 2.1, amp: .3, attack: .35 });
+    fit([S, Z[1], Z[4]], N('fill', .84)); },
   // 73 Dois ícones, um quarto do golpe (B42.22): roupa do vídeo, golpe de Taco de Beisebol do jogo no meio do arco
   '73': async () => { const [x, z] = A(0, 0), cl = q.get('clip') || 's_attackbat'; await PZ.addClips(cl);
     const bt = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_bat', 'baseballbat')); bt.visible = true;

@@ -164,7 +164,7 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
     rasante: (tm, u, e) => ({ alvo: alvoTomada(tm, .9, tm._ator).add(V(0, .06, 0)), az: tm.c[1][0] + 56 - 20 * e, el: 10, dist: clamp(tm.c[1][2] * .85, 1.1, 4.5), fov: 40, dof: .9 }),
     orbita: (tm, u, e) => ({ alvo: alvoTomada(tm, .9, tm._ator), az: tm.c[1][0] + 40 - 22 * e, el: clamp(tm.c[1][1] + 5, 14, 34), dist: tm.c[1][2] * lerp(1.08, .94, e), fov: 40, dof: .3 }),
     // visão de mapa (simulações): de cima, parada, sem desviar de árvore nem parede
-    mapa: (tm, u, e) => ({ alvo: alvoTomada(tm, e, tm._ator), az: tm.c[1][0] - 5 + 10 * e, el: tm.c[1][1], dist: tm.c[1][2] * lerp(.95, 1.04, e), fov: 42, dof: 0, limpo: true }),
+    mapa: (tm, u, e) => ({ alvo: alvoTomada(tm, e, tm._ator), az: tm.c[1][0] - 7 + 14 * e, el: tm.c[1][1], dist: tm.c[1][2] * lerp(1.07, .91, e), fov: 42, dof: 0, limpo: true }),
     alta: (tm, u, e) => ({ alvo: alvoTomada(tm, .9, tm._ator), az: tm.c[1][0] - 10 + 24 * e, el: 60, dist: clamp(tm.c[1][2] * 1.05, 1.9, 9), fov: 36, dof: .25 }),
   };
   // corte da tomada em planos (fixo por tomada)
@@ -183,6 +183,31 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
       if (tipo !== 'tomada' && tm.a && tm.z?.some(z => z.linha)) tipo = 'lado';   // luta: nunca close; o perfil mostra quem bate e quem leva
       if (tipo === 'rosto' && semRosto(tm)) tipo = 'lado';   // ex.: a vara passa na frente do rosto
       return { u0: cortes[i], u1: cortes[i + 1], tipo }; });
+  });
+
+  // LR07 (30/12, prévia v12): plano acima de 5,3 s, mesmo o escrito à mão, ganha um segundo ângulo (mais perto e de lado),
+  // cortando na fração em que a tomada mostra a próxima informação.
+  const PLANO_MAX = 4.6, DIVIDE = 5.3;   // dividir só acima de 5,3 s: cortar um de 4,4 s ao meio deixava picado
+  planos.forEach((lista, k) => {
+    if (!lista) return;
+    const tm = TOM[k], dur = durDe(k), deixas = (tm.n || []).map(x => x[4]).filter(x => typeof x === 'number');
+    planos[k] = lista.flatMap(pl => {
+      const len = (pl.u1 - pl.u0) * dur;
+      if (len <= DIVIDE) return [pl];
+      const mapa = pl.tipo === 'mapa';
+      const n = Math.ceil(len / PLANO_MAX), saida = [];
+      let ant = pl.u0;
+      for (let j = 0; j < n; j++) {
+        const resto = n - 1 - j, meio = ant + (pl.u1 - ant) / (resto + 1);
+        const min = Math.max(ant + 1.6 / dur, pl.u1 - resto * PLANO_MAX / dur), max = Math.min(ant + PLANO_MAX / dur, pl.u1 - resto * 1.6 / dur);
+        const fim = resto ? deixas.filter(x => x >= min && x <= max).sort((a, b) => Math.abs(a - meio) - Math.abs(b - meio))[0] ?? clamp(meio, min, max) : pl.u1;
+        // o mapa só aproxima (o desenho continua virado para o mesmo lado)
+        const lado = (k + j) % 2 ? 1 : -1, [a, b] = pl.c || tm.c, v = q => mapa ? [q[0], q[1] - 6, q[2] * (j % 2 ? .66 : 1)] : [q[0] + 28 * lado, q[1] + 7, q[2] * (j % 2 ? (q[2] < 3.2 ? 1.3 : .72) : 1.12)];   // plano já perto abre em vez de fechar
+        saida.push(j ? { u0: ant, u1: fim, tipo: mapa ? 'mapa' : 'escrito', c: [v(a), v(b)], al: pl.al || tm.al } : { ...pl, u1: fim });
+        ant = fim;
+      }
+      return saida;
+    });
   });
 
   // quem anda não fica preso no centro do quadro (virava esteira: pernas mexendo e o mundo parado): a câmera segue o meio do caminho e só parte dele
@@ -235,7 +260,7 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
   // LM08 (29/12): a modal nunca por cima do personagem. O quadro anda para o lado o que faltar para o corpo sair de trás do painel,
   // um valor só por plano (sem tremer), sem empurrar o personagem para fora da direita. base = deslocamento que o motor já dá.
   const desvios = new Map(), olheiro = new THREE.PerspectiveCamera(40, 16 / 9, .05, 500);
-  function desvio(chave, vistas, amostras, base, { borda = 590, alto: teto = 660 } = {}) {
+  function desvio(chave, vistas, amostras, base, { borda = 590, alto: teto = 660 } = {}, direita = null) {
     let esq = 1e9, dir = -1e9;
     vistas.forEach((r, j) => {
       const a = amostras[j].ator; if (!a) return;
@@ -249,8 +274,10 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
         dir = Math.max(dir, px); if (py < teto) esq = Math.min(esq, px);
       }
     });
-    const d = Math.round(clamp(Math.min(borda - esq, 2200 - dir), 0, 640));
-    desvios.set(chave, d); return borda - esq;   // quanto precisaria andar para sair de trás do painel
+    let d = clamp(Math.min(borda - esq, 2200 - dir), 0, 640);
+    // selo do item à direita (selos.js): o personagem também não fica atrás dele; espremido entre os dois, fica no meio
+    if (direita != null && dir > direita) { const preciso = base || borda > 0 ? borda - esq : -1e9, folga = direita - dir; d = Math.min(Math.max(d, 0), folga); if (d < preciso) d = (preciso + folga) / 2; d = clamp(d, -520, 640); }
+    desvios.set(chave, Math.round(d)); return borda - esq;   // quanto precisaria andar para sair de trás do painel
   }
   return {
     planos,
@@ -263,7 +290,7 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
       return pede(tm, pl, a.ul, a.u, a.ator, a.cab, k, aj);
     },
     // ator(u) devolve a posição/rumo do personagem numa fração da tomada (para escolher o ângulo)
-    enquadra({ k, u, t, atorEm, ator, cab, painel = 0, caixa = null }) {
+    enquadra({ k, u, t, atorEm, ator, cab, painel = 0, caixa = null, direita = null }) {
       const tm = TOM[k], lista = planos[k]; let i = 0; while (i + 1 < lista.length && u >= lista[i].u1) i++;
       const pl = lista[i], ul = clamp((u - pl.u0) / (pl.u1 - pl.u0));
       if (pl.meio === undefined) { const a = atorEm(pl.u0), b = atorEm(pl.u1), m = atorEm((pl.u0 + pl.u1) / 2); pl.meio = m?.p ? m.p.clone() : null; pl.meia = a?.p && b?.p ? a.p.distanceTo(b.p) / 2 : 0; }
@@ -277,11 +304,12 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
       let liso = ator; if (ator?.p) { const du = .25 / Math.max(.6, durDe(k)), viz = [atorEm(clamp(u - du)), ator, atorEm(clamp(u + du))].filter(x => x?.p);
         liso = { ...ator, p: viz.reduce((m, x) => m.add(x.p), V(0, 0, 0)).multiplyScalar(1 / viz.length) }; }
       const r = pede(tm, pl, ul, u, liso, cab, k, aj); if (L[tm.l].casas) fecha(L[tm.l], r);
-      if ((painel || caixa) && !desvios.has(k + ':' + i)) { const am = [0, .25, .5, .75, 1].map(x => { const uu = lerp(pl.u0, pl.u1, x), at = atorEm(uu); return { ul: x, u: uu, ator: at, cab: at ? V(at.p.x, at.alturaCab, at.p.z) : null }; });
-        const precisa = desvio(k + ':' + i, am.map(a => pede(tm, pl, a.ul, a.u, a.ator, a.cab, k, aj)), am, painel, caixa || undefined);
+      const lim = direita ? direita(pl.u0, pl.u1) : null;
+      if ((painel || caixa || lim != null) && !desvios.has(k + ':' + i)) { const am = [0, .25, .5, .75, 1].map(x => { const uu = lerp(pl.u0, pl.u1, x), at = atorEm(uu); return { ul: x, u: uu, ator: at, cab: at ? V(at.p.x, at.alturaCab, at.p.z) : null }; });
+        const precisa = desvio(k + ':' + i, am.map(a => pede(tm, pl, a.ul, a.u, a.ator, a.cab, k, aj)), am, painel, caixa || (painel ? undefined : { borda: -1e9 }), lim);
         // o segundo ângulo joga o personagem para trás do painel e não há como afastar: o plano volta à câmera da tomada
-        if (precisa > 660 && pl.tipo === 'escrito' && pl.c !== tm.c) { pl.c = tm.c; cache.delete(k + ':' + i); desvios.delete(k + ':' + i); return this.enquadra({ k, u, t, atorEm, ator, cab, painel, caixa }); } }
-      r.desvia = painel || caixa ? desvios.get(k + ':' + i) : 0;
+        if (precisa > 660 && pl.tipo === 'escrito' && pl.c !== tm.c) { pl.c = tm.c; cache.delete(k + ':' + i); desvios.delete(k + ':' + i); return this.enquadra({ k, u, t, atorEm, ator, cab, painel, caixa, direita }); } }
+      r.desvia = desvios.get(k + ':' + i) || 0;
       // câmera na mão só onde há briga; no resto é câmera de tripé com um respiro que mal se vê
       const amp = Math.min(.012, r.dist * .0009) * Math.min(1.6, tm.tremor || 1) * (tm.z && tm.impactos ? 1 : .3);
       r.olho.x += (Math.sin(t * .93) + Math.sin(t * 1.9) * .35) * amp; r.olho.y += Math.sin(t * 1.27 + 1) * amp * .6; r.olho.z += Math.cos(t * .71) * amp;

@@ -28,7 +28,7 @@
   0.8,
   0.7,
   1.2,
-  0.7,
+  1.3,
   0.7,
   1.2,
   1.2,
@@ -113,40 +113,54 @@
   ]
  },
  "aceitos": [
-  [0, 3, "TÍTULO REPETE A MODAL", "gancho da T0: o número é o próprio gancho; o título diz a perda completa (D26)"],
+  [50.0, 50.2, "PISCA: Mesh(PlaneGeometry, MeshLambertMaterial)", "quadros comparados a olho (f e f+1, 30/12): iguais; só o zoom lento da T9 mexe o grão da grama e a borda do banco"],
+  [50.0, 50.2, "PISCA: furniture_seating_outdoor_01", "quadros comparados a olho (f e f+1, 30/12): iguais; só o zoom lento da T9 mexe o grão da grama e a borda do banco"],
+  [4.8, 5.05, "PISCA: Mesh(PlaneGeometry, MeshLambertMaterial)", "quadros f e f+1 comparados à mão (30/12): a diferença é a sombra de contato que acompanha o boneco (e granulado fino da grama na T11); nada pisca na tela; o vídeo ainda passa no PISCA NO VÍDEO"],
+  [23.6, 29.25, "PISCA: Mesh(PlaneGeometry, MeshLambertMaterial)", "quadros f e f+1 comparados à mão (30/12): a diferença é a sombra de contato que acompanha o boneco (e granulado fino da grama na T11); nada pisca na tela; o vídeo ainda passa no PISCA NO VÍDEO"],
+  [36.1, 40.9, "PISCA: Mesh(PlaneGeometry, MeshLambertMaterial)", "quadros f e f+1 comparados à mão (30/12): a diferença é a sombra de contato que acompanha o boneco (e granulado fino da grama na T11); nada pisca na tela; o vídeo ainda passa no PISCA NO VÍDEO"],
+  [44.95, 48.85, "PISCA: Mesh(PlaneGeometry, MeshLambertMaterial)", "quadros f e f+1 comparados à mão (30/12): a diferença é a sombra de contato que acompanha o boneco (e granulado fino da grama na T11); nada pisca na tela; o vídeo ainda passa no PISCA NO VÍDEO"],
+  [61.0, 61.25, "PISCA: Mesh(PlaneGeometry, MeshLambertMaterial)", "quadros f e f+1 comparados à mão (30/12): a diferença é a sombra de contato que acompanha o boneco (e granulado fino da grama na T11); nada pisca na tela; o vídeo ainda passa no PISCA NO VÍDEO"],
+  [61.0, 61.25, "PISCA: furniture_seating_outdoor_01_0", "quadros f e f+1 comparados à mão (30/12): banco parado e igual nos dois; diferença de granulado fino, não pisca"],
+  [18.8, 18.95, "PAUSA LONGA", "1,3 s: 0,1 s acima do máximo; com 1,2 s a T3 passa de 3,2 palavras/s e a voz real já está gerada"],
   [
    0,
-   80.82,
+   3.2,
+   "TÍTULO REPETE A MODAL",
+   "gancho da T0: o número é o próprio gancho; o título diz a perda completa (D26)"
+  ],
+  [
+   0,
+   72.6,
    "MÃO NO ROSTO",
    "golpe e guarda do taco do próprio jogo (s_attackbat, s_shove_bat, s_bitedefend_bat): o braço passa junto à cabeça, como no jogo"
   ],
   [
    0,
-   80.82,
+   72.6,
    "TRANCO: mão",
    "clipe de golpe do próprio jogo (empurrão, taco): o impacto é seco em 1 quadro, como no jogo"
   ],
   [
-   1.89,
-   2.83,
+   2.01,
+   3.02,
    "PÉ ESCORREGANDO",
    "clipe de golpe do próprio jogo (empurrão, taco): o impacto é seco em 1 quadro, como no jogo"
   ],
   [
-   42.69,
-   43.71,
+   39.7,
+   40.52,
    "TRANCO: pé",
    "clipe de golpe do próprio jogo (empurrão, taco): o impacto é seco em 1 quadro, como no jogo"
   ],
   [
-   6.5,
-   6.8,
+   6.7,
+   7.2,
    "CABEÇA AOS TRANCOS",
    "clipe de golpe do próprio jogo (empurrão, taco): o impacto é seco em 1 quadro, como no jogo"
   ],
   [
-   17.61,
-   19.2,
+   17.55,
+   19.09,
    "EXPRESSÃO CURTA",
    "a expressão de susto dura 19 de 20 quadros até o corte"
   ],
@@ -163,76 +177,100 @@
    "s_bitedefend_bat e s_hitreact_01 são a defesa e a reação do próprio jogo com o zumbi em cima dele: não é personagem parado"
   ],
   [
-   70.74,
-   90.82,
+   62.59,
+   82.6,
    "KIT: PARADO AO LADO DO ZUMBI T12",
    "s_bitedefend_bat e s_hitreact_01 são a defesa e a reação do próprio jogo com o zumbi em cima dele: não é personagem parado"
   ],
   [
-   30.2,
-   40.43,
+   28.77,
+   37.9,
    "KIT: PARADO AO LADO DO ZUMBI T5",
    "s_bitedefend_bat é a defesa do próprio jogo com os dois zumbis em cima dele: não é personagem parado"
   ],
   [
    0,
-   5.7,
+   5.98,
    "SPRITE PIXELADO",
    "close do gancho (h ≤ 4,8 exigido pelo portão do gancho): a textura da malha do jogo é pequena"
   ],
   [
-   70.2,
-   78.2,
+   62.16,
+   69.98,
    "SPRITE PIXELADO",
    "mesmo quadro do gancho (loop): textura pequena da malha do jogo"
   ],
   [
-   37.7,
-   39.72,
+   35.63,
+   37.34,
    "PRIMEIRO PLANO GRANDE",
    "1 de 60 raios: o ombro de um dos três zumbis do cerco cruza a frente dele no instante em que a fala é 'três juntos'"
   ],
   [
-   57.3,
-   60.21,
+   51.16,
+   53.65,
    "ROSTO TAPADO PELO ITEM",
    "é o golpe do taco do próprio jogo (s_attackbat): o taco passa na frente do rosto no balanço"
   ],
   [
-   6.3,
-   6.8,
+   6.55,
+   7.03,
    "CABEÇA AOS TRANCOS",
    "reação do próprio jogo à pancada (s_hitreact_01): a cabeça vira seco"
   ],
   [
-   61.08,
-   62.52,
+   54.43,
+   55.72,
    "NADA NOVO NA TELA",
    "ele gira 144° para encarar o zumbi que vem pelas costas, na fala 'vigie as costas': a ação é a novidade (o portão só conta elemento e câmera)"
   ],
   [
-   71.4,
-   72.4,
+   63.12,
+   63.98,
    "NADA NOVO NA TELA",
    "fim do resumo: o zumbi empurrado ainda cambaleia na tela; a tomada corta em seguida para a pergunta final"
   ],
   [
-   59.15,
-   60.6,
+   52.71,
+   54.0,
    "PÉ ESCORREGANDO",
    "3,01 cm num único quadro (máx 3,00) no giro para o zumbi das costas"
   ],
   [
-   16.5,
-   17.5,
+   16.45,
+   17.44,
    "MODAL ANTES DA PALAVRA",
    "o contador da mordida entra 0,4 s antes de 'mordida, cem' e sobe de 25 a 100 enquanto a voz diz o número; precisa ficar 2 s na tela"
   ],
   [
-   59.5,
-   66,
+   53.02,
+   58.81,
    "QUEM CORTADO NA BORDA",
    "o zumbi que vem pelas costas entra andando pela borda direita; cabeça e tronco visíveis, assunto da fala é o personagem vigiar as costas"
+  ],
+  [
+   26.7,
+   50.7,
+   "MODAL ANTES DA PALAVRA",
+   "a modal do kit fica escondida atrás do cartão (EP ≥ 74): quem aparece é o cartão, com tempo próprio"
+  ],
+  [
+   0.5,
+   3.0,
+   "LUZ PULOU",
+   "clarão do impacto do golpe (impacto do kit, T26): acende no quadro do contato, como o acerto do jogo"
+  ],
+  [
+   60.5,
+   60.7,
+   "PÉ ESCORREGANDO",
+   "clipe de empurrão do próprio jogo: 3,5 cm num único quadro na entrada do golpe"
+  ],
+  [
+   33.8,
+   34.3,
+   "NADA NOVO NA TELA",
+   "os empurrões nos dois zumbis estão na tela: a ação é a novidade (o portão só conta elemento e câmera)"
   ]
  ]
 }

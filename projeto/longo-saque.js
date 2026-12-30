@@ -8,6 +8,7 @@ import { jornada, CLIPES_JORNADA } from './longo/jornada.js';
 import { criaBichos } from './longo/bichos.js';
 import { CAP3, CAP6, PREVIA, CLIPES_CENAS, montaCenas, restauraJanelas } from './longo-saque.cenas.js';
 import { FICHAS } from './longo-saque.fichas.js';
+import { SELOS } from './longo-saque.selos.js';
 import { ruina } from './longo/apocalipse.js';
 import { cenaComodo, decora, preparaArte, patio, ITENS_COMODO } from './longo/interiores.js';
 import { zumbiDoTraje } from './extra/zumbis.js';
@@ -359,7 +360,7 @@ const TOM = [
     impactos: [[1, 11.7, 22.8, 1.6], [3, 11.7, 22.8, 1.55]], c: [[-32, 7, 3.4], [-4, 10, 2.8]], al: [[11.2, 1.15, 22.8]], planos: [{ ate: .55 }, { c: [[196, 16, 4.6], [208, 14, 4.2]], al: [[10.4, .9, 22.8]] }], n: [k('Item_Crowbar', 'SEM FÔLEGO', 'Dano cai pela metade', R, .15), k('Item_Crowbar', 'EXAUSTÃO', 'O dano quase some', R, .7)] }),
   RU({ a: coreo([{ em: 0, clip: 's_yawn', de: [10.6, 22.8], ry: .9 }, { em: 1.7, clip: 's_wipe', mistura: .3 }, { em: 2.8, clip: 's_emotespooked', olha: [12.6, 22.8], mistura: .15 }]),
     z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [15.2, 22.6], para: [11.6, 22.8], anda: 1.05, ry: OESTE }, { em: 3.3, clip: 'z_lunge', mistura: .2 }] }],
-    c: [[62, 10, 3.6], [34, 8, 2.8]], al: ['a', 1.25], n: [k('Item_AlarmClock', 'SONO', 'Enfraquece igual: saia descansado', A, .3)] }),
+    c: [[-16, 10, 4.2], [6, 8, 3.6]], al: ['a', 1.25], n: [k('Item_AlarmClock', 'SONO', 'Enfraquece igual: saia descansado', A, .3)] }),
   RU({ semVaria: true, umPlano: true, a: coreo([{ em: 0, clip: 's_sitground_in', de: [10.6, 22.8], ry: .7 }, { em: 2.3, clip: 's_sitground', loop: 1, mistura: .3 }]),
     c: [[196, 16, 3.6], [164, 12, 2.8]], al: ['a', .6], g: ['5×', 'O FÔLEGO VOLTA MAIS RÁPIDO SENTADO', Vd, .55, 'Item_Backpack'] }),
   RU({ a: coreo([{ em: 0, clip: 's_run', loop: 1, de: [12.6, 22.8], para: [7, 22.8], anda: 2.6, ry: OESTE }]),
@@ -585,7 +586,7 @@ for (const tm of TOM) if (tm.aponta && tm.linha > 5) tm.aponta = tm.aponta.filte
 for (const tm of TOM) { if (tm.g && tm.linha > 5 && tm.linha !== 129) delete tm.g; delete tm.linha; }
 
 await video({
-  id: 'saque', calmo: true, estilo: 'texto', fichas: FICHAS, mapaDur: 2.2,
+  id: 'saque', calmo: true, estilo: 'texto', fichas: FICHAS, selos: SELOS, mapaDur: 2.2,
   antes: tempos => jornada(TOM, { ...tempos, de: ABERTURA.length }),   // ele chega, age, reage e sai em toda tomada simples
   lugares: X, z0: Z0, mapas: MAPAS, itens: NOMES, tamanhos: TAMANHOS, maos, monta: montaPiloto, tomadas: TOM, capitulos: CAPITULOS,
   roupa: (tm, cap) => tm.r || (cap === 1 || cap === 3 ? 'saqueCasa' : 'saque'),

@@ -17,6 +17,7 @@ import { medidor } from '../colisao.js';
 import { criaModais, quandoDito, COR } from './modal.js';
 import { criaLetreiro, CAIXA_LETREIRO } from './letreiro.js';
 import { criaFichas } from './ficha.js';
+import { criaSelos } from './selos.js';
 import { criaImpactos } from './luta.js';
 import { criaElenco, criaDiretor, atuar, viveBichos } from './dir.js';
 
@@ -291,6 +292,10 @@ export async function video(R) {
   const FICHA = R.fichas && criaFichas({ el: $('ficha'), fichas: R.fichas, linhaDe: TOM.map((t, k) => t.linha ?? (R.partes ? R.partes[k] : k) + 1), T, fimDe, VOZ, voz, CAPS, capNome: CAP_NOME,
     capInicio: c => T[capIni[c]] + (temMapa(c) ? MAPA - .15 : .2) });
   window.__fichas = FICHA ? FICHA.cards.map(c => ({ id: c.id, ini: +c.ini.toFixed(2), fim: +c.fim.toFixed(2), linhas: c.linhas.flatMap(l => [l.em, l.em2, ...(l.chips || [])]).filter(x => x != null).sort((a, b) => a - b).map(x => +x.toFixed(2)) })) : [];
+  // selos (selos.js): o ícone grande do jogo quando a fala cita item, traço, profissão ou aviso; com moodle na tela, o selo desce
+  const SELOS = R.selos && criaSelos({ main: $('main'), selos: R.selos, linhaDe: TOM.map((t, k) => t.linha ?? (R.partes ? R.partes[k] : k) + 1), T, fimDe, VOZ,
+    moodleEm: (a, b, ic) => TOM.some((tm, k) => { if (!tm.moodle || tm.folha) return false; for (let x = Math.max(a, T[k]); x < Math.min(b, fimDe(k)); x += .1) if (estados(tm, x - T[k]).some(v => !ic || v.icone === ic)) return true; return false; }) });
+  window.__selos = SELOS ? SELOS.grupos.map(g => ({ ini: +g.ini.toFixed(2), fim: +g.fim.toFixed(2), nomes: g.map(s => s.nome) })) : [];
   function painel(k, t) {
     const c = CAPS[k], t0 = Math.max(T[capIni[c]] + (temMapa(c) ? MAPA : .3), notas.find(n => n.cap === c)?.em ?? 0), fim = fimDe(CAPS.lastIndexOf(c)), folhaK = TOM[k].folha;
     const op = !folhaK && temPainel(c) && notas.some(n => n.cap === c && t >= n.em) ? sm((t - t0) / .25) * (1 - sm((t - (fim - .4)) / .35)) : 0;
@@ -414,15 +419,18 @@ export async function video(R) {
     // câmera
     let alvo;
     if (tm.c && !window.__SEMCAMERA) {
-      const r = DIR.enquadra({ k, u, t, atorEm, ator: ator && { ...ator }, cab, painel: desloca, caixa: FICHA && CAPS[k] ? FICHA.caixa(k) : TEXTO && CAPS[k] && temPainel(CAPS[k]) ? CAIXA_LETREIRO : null });
+      const r = DIR.enquadra({ k, u, t, atorEm, ator: ator && { ...ator }, cab, painel: desloca, caixa: FICHA && CAPS[k] ? FICHA.caixa(k) : TEXTO && CAPS[k] && temPainel(CAPS[k]) ? CAIXA_LETREIRO : null,
+        direita: SELOS && ((u0, u1) => SELOS.limite(T[k] + u0 * durDe(k), T[k] + u1 * durDe(k))) });
       const lado = desloca + (r.desvia || 0);
-      if (lado > 1) camP.setViewOffset(W, H, -lado, 0, W, H); else camP.clearViewOffset();
+      if (Math.abs(lado) > 1) camP.setViewOffset(W, H, -lado, 0, W, H); else camP.clearViewOffset();
       const tr = IMPACTOS.tranco(tm.impactos, s); r.olho.y += tr; r.olho.x += tr * .6; r.alvo.y += tr * .4;
-      TELHADOS.some(r.olho, r.alvo, r.fov, lado > 1 ? lado * 2 / W : 0); livre(r.olho, r.alvo, r.fov); alvo = r.alvo;
+      TELHADOS.some(r.olho, r.alvo, r.fov, Math.abs(lado) > 1 ? lado * 2 / W : 0); livre(r.olho, r.alvo, r.fov); alvo = r.alvo;
       if (r.limpo) { luz.dens *= .2; luz.baixa *= .15; }   // visão de mapa: sem névoa lavando o raio visto de longe
       if (L[l].casas?.some(c => r.olho.x > c.x0 && r.olho.x < c.x1 && r.olho.z > c.z0 && r.olho.z < c.z1 && r.olho.y < 2.5)) { luz.exp *= 1.28; luz.dens *= .5; }   // dentro de casa: o olho se acostuma
       const perto = ator && Math.hypot(ator.p.x - r.alvo.x, ator.p.z - r.alvo.z) < 2.6;
       LOOK.camera(camP, r.alvo, { foco: perto ? r.olho.distanceTo(cab) : r.olho.distanceTo(r.alvo), dof: r.dof });
+      const ficha = FICHA && CAPS[k] ? FICHA.caixa(k) : null;
+      SIMULA.livra(camP, [...(ficha ? [[0, 0, ficha.borda, ficha.alto]] : []), ...(SELOS?.areas(t) || [])]);
       // luminária pendurada não fica na frente da câmera que olha de cima
       SUSPENSOS ??= Object.values(L).flatMap(x => { const a = []; x.raiz.traverse(o => { if (o.userData.suspenso) a.push(o); }); return a; });
       for (const o of SUSPENSOS) o.visible = camP.position.y < o.userData.suspenso - .25;
@@ -450,7 +458,7 @@ export async function video(R) {
     let chicote = 0;
     if (!folhaAberta) { if (troca(k - 1, k) && s < .18) chicote = -((1 - s / .18) ** 2) * (k % 2 ? 1 : -1); else if (troca(k, k + 1) && dur - s < .14) chicote = (1 - (dur - s) / .14) ** 2 * ((k + 1) % 2 ? 1 : -1); }
     const tarja = !folhaAberta && luta(k) ? Math.min(luta(k - 1) ? 1 : s / .3, luta(k + 1) ? 1 : (dur - s) / .3) : 0;
-    if (FICHA) $('ficha').style.top = 56 + Math.round(46 * tarja) + 'px';   // desce junto com a barra de cinema
+    if (FICHA) $('ficha').style.top = 56 + Math.round(46 * sm(tarja)) + 'px';   // desce junto com a barra de cinema (sm limita: sem isso o cartão caía até o meio da tela)
     EDICAO.quadro({ t, s, chicote, tarja, rebobina: rebobinando || s < (tm.fita || 0), rotulo: s < (tm.fita || 0) ? tm.fitaTexto : null, socos: tm.g ? [QUANDO_G[k]] : [], golpes: rebobinando ? [] : (tm.impactos || []).map(x => x[0]),
       mordidas: rebobinando ? [] : [...mordidas(tm), ...(tm.dor || [])], moodles: rebobinando || folhaAberta ? [] : estados(tm, s), etiquetas: folhaAberta || rebobinando ? [] : etiquetas(tm, dur), texto: TEXTO });
   }
@@ -460,6 +468,7 @@ export async function video(R) {
     painel(k, t); desloca = 248 * (!TEXTO && temPainel(CAPS[k]) && !TOM[k].folha ? 1 : 0);
     const folhaOp = folhas(k, s, t);
     FICHA?.quadro(t, folhaOp > .5 || !CAPS[k] || !!TOM[k].g);
+    SELOS?.quadro(t, folhaOp > .5 || !!TOM[k].rebobina);
     // rebobinar (tm.rebobina = [primeira, última tomada]): o mundo volta no tempo, do fim da última ao começo da primeira
     let kc = k, sc = s, tc = t; const volta = TOM[k].rebobina;
     if (volta) { tc = lerp(fimDe(volta[1]) - .05, T[volta[0]] + .25, sm(s / Math.max(.6, durDe(k) - .1))); kc = tomadaEm(tc); sc = tc - T[kc]; }
@@ -602,6 +611,7 @@ export async function video(R) {
     if (!tm.a) return; let ant = null;
     for (let s = 0; s < dur; s += 1 / 30) { const q = tm.a(tm.l, s, 1.9), f = !andante(q.clip) ? null : q.direto ? (andante(q.direto[0]) ? q.direto[1] : null) : q.andou != null ? quadroDe(q.clip, q.andou) : null;
       const b = f == null ? null : Math.floor(f / PE_NO_CHAO); if (b != null && ant != null && b !== ant) r.push([ini + s, 'passo_' + (PISOS[tm.l] || 'concreto')]); ant = b; } });
+    if (SELOS) r.push(...SELOS.tempos());
     return r.sort((a, b) => a[0] - b[0]).map(([t, q]) => [+t.toFixed(3), q]); };
   window.__apoio = t => { quadro(t); const k = tomadaEm(t), tm = TOM[k], maus = []; if (!L[tm.l] || tm.folha) return maus;
     scene.updateMatrixWorld(true);
@@ -616,7 +626,7 @@ export async function video(R) {
   // portão de retenção (longo/eventos.mjs): caixas das modais e do personagem na tela, para acusar modal por cima, cabeça cortada e ação repetida
   window.__eventos = t => { quadro(t); scene.updateMatrixWorld(); camP.updateMatrixWorld(); const k = tomadaEm(t), tm = TOM[k], base = { t, k, l: tm.l, folha: !!tm.folha, tapado: +$('folha').style.opacity > .5, ...(TEXTO ? { estilo: 'texto', painel: +$('painel').style.opacity > .5 || +($('ficha')?.style.opacity || 0) > .5, grande: +$('grande').style.opacity > .5, cartao: $('ficha')?.dataset.nota || $('painel').dataset.nota || '' } : {}), carros: !!R.mapas.find(m => m.nome === tm.l)?.cena?.objetos.some(o => o.item.startsWith('veiculo.')), itens: lista(tm, clamp((t - T[k]) / durDe(k))).length, zumbi: !!tm.z }, op = id => +$(id).style.opacity;
     const caixa = e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round); };
-    const modais = []; if (op('painel') > .5) modais.push(caixa($('painel'))); if ($('ficha') && op('ficha') > .5) { const f = [...$('ficha').children].find(e => e.style.display === 'block'); if (f) modais.push(caixa(f)); } if (op('grande') > .5) modais.push(caixa($('grande').firstChild));
+    const modais = []; if (op('painel') > .5) modais.push(caixa($('painel'))); if ($('ficha') && op('ficha') > .5) { const f = [...$('ficha').children].find(e => e.style.display === 'block'); if (f) modais.push(caixa(f)); } if (SELOS) modais.push(...SELOS.caixas()); if (op('grande') > .5) modais.push(caixa($('grande').firstChild));
     if (!tm.a || op('folha') > .5) return { ...base, modais, personagem: null };
     // a largura só conta o que está na altura da tela (osso fora dela estica a caixa); a altura conta tudo (cabeça cortada)
     const v = new THREE.Vector3(), xs = [], ys = [], poeXY = () => { if (v.clone().applyMatrix4(camP.matrixWorldInverse).z > -.2) return; v.project(camP); /* osso atrás da câmera não conta */ const py = (1 - v.y) * H / 2; ys.push(py); if (py >= 0 && py <= H) xs.push((v.x + 1) * W / 2); };
@@ -627,5 +637,6 @@ export async function video(R) {
     return { ...base, modais, personagem: [x, y, Math.max(...xs) - x, Math.max(...ys) - y].map(Math.round), clipe: ULTIMO.clip, pos: [ULTIMO.p.x, ULTIMO.p.z] }; };
   await Promise.all([...(window.__TILES || []), document.fonts.ready]);
   await Promise.all([...document.images].map(i => i.decode().catch(() => {})));
+  await Promise.all([FICHA?.pronto, SELOS?.pronto]);
   (R.fotos || []).forEach(tira); calibra(); quadro(0); window.__pronto = true; window.__liberar();
 }

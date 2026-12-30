@@ -26,7 +26,7 @@ const CSS = `
 #ed-estado { position: absolute; right: 44px; top: 150px; z-index: 10; display: flex; flex-direction: column; align-items: flex-end; gap: 14px; }
 #ed-estado > div { display: flex; align-items: center; gap: 14px; }
 #ed-estado b { font: 800 30px/1.1 Inter, sans-serif; color: #fff; background: rgba(12,10,9,.82); border-radius: 10px; padding: 10px 16px; white-space: nowrap; }
-#ed-estado canvas { width: 104px; height: 104px; image-rendering: pixelated; filter: drop-shadow(0 6px 12px rgba(0,0,0,.55)); }
+#ed-estado canvas { width: 132px; height: 132px; filter: drop-shadow(0 6px 12px rgba(0,0,0,.55)); }
 `;
 
 export function criaEdicao({ THREE, main, gl, camera }) {
@@ -40,12 +40,12 @@ export function criaEdicao({ THREE, main, gl, camera }) {
   const estado = cria('ed-estado', ''), avisos = new Map(), ARTE = new Map();
   const arte = n => { if (!ARTE.has(n)) { const i = new Image(); i.src = `./assets/moodles/${n}.png`; ARTE.set(n, i); } return ARTE.get(n); };
   for (const n of ['_Moodles_BGsolid', '_Moodles_BGoutline', 'Status_HeavyLoad']) arte(n);
-  const aviso = icone => { if (!avisos.has(icone)) { const d = document.createElement('div'); d.innerHTML = '<b></b><canvas width="64" height="64"></canvas>'; estado.appendChild(d); avisos.set(icone, d); arte(icone); } return avisos.get(icone); };
+  const aviso = icone => { if (!avisos.has(icone)) { const d = document.createElement('div'); d.innerHTML = '<b></b><canvas width="132" height="132"></canvas>'; estado.appendChild(d); avisos.set(icone, d); arte(icone); } return avisos.get(icone); };
   function poeAviso(m, idade) { const d = aviso(m.icone), c = d.lastChild.getContext('2d'), k = m.nivel / 4, cor = `rgb(${[.5 + .5 * k, .5 - .5 * k, .5 - .5 * k].map(v => Math.round(v * 255)).join(',')})`;
     d.firstChild.textContent = m.nome || ''; d.firstChild.style.display = m.nome ? '' : 'none';
-    c.clearRect(0, 0, 64, 64); c.globalCompositeOperation = 'source-over';
-    const fundo = arte('_Moodles_BGsolid'); if (fundo.complete && fundo.naturalWidth) { c.drawImage(fundo, 0, 0, 64, 64); c.globalCompositeOperation = 'source-in'; c.fillStyle = cor; c.fillRect(0, 0, 64, 64); c.globalCompositeOperation = 'source-over'; }
-    for (const a of [arte('_Moodles_BGoutline'), arte(m.icone)]) if (a.complete && a.naturalWidth) c.drawImage(a, 0, 0, 64, 64);
+    c.clearRect(0, 0, 132, 132); c.globalCompositeOperation = 'source-over';
+    const fundo = arte('_Moodles_BGsolid'); if (fundo.complete && fundo.naturalWidth) { c.drawImage(fundo, 0, 0, 132, 132); c.globalCompositeOperation = 'source-in'; c.fillStyle = cor; c.fillRect(0, 0, 132, 132); c.globalCompositeOperation = 'source-over'; }
+    for (const a of [arte('_Moodles_BGoutline'), arte(m.icone)]) if (a.complete && a.naturalWidth) c.drawImage(a, 0, 0, 132, 132);
     const pulo = idade < .45 ? 1 + .3 * Math.exp(-idade * 9) * Math.cos(idade * 26) : 1; d.style.display = 'flex'; d.lastChild.style.transform = `scale(${pulo.toFixed(3)})`; d.style.opacity = sm(idade / .2); }
   const feitas = [];   // etiquetas e traços reaproveitados
   const etiqueta = i => {

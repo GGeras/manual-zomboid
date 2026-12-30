@@ -9,6 +9,7 @@ Prioridade: P0 não publica sem; P1 é a meta de cada vídeo; P2 é acabamento e
 ## Ficha de dados (`longo-<id>.fichas.js`, `longo/ficha.js`; 30/12)
 Klistro: "implemente a modal nas explicações, com dados/números de forma dinâmica". No `saque` a ficha substitui o painel e o letreiro (só o capítulo 0 usa letreiro).
 - Uma ficha por assunto, 600 px em 56,56 (desce 46 px com a barra de cinema); fica até a próxima do capítulo.
+- Selos (`longo-<id>.selos.js`, `longo/selos.js`): 1 a 3 em cima à direita, 4 ou mais na fileira de baixo; aviso que já está na tela como moodle não repete (LM19).
 - Cada linha entra na palavra dita (`diz`); `diz2` revela o segundo valor; as anteriores apagam, a atual fica acesa; número conta até o valor.
 - Tipos: `barra`, `duplo`, `marca`, `par`, `chips`, `grade`, `zumbis`, `nota`; efeitos `metade` e `foco`. Todo dado com id de `info-validada/` no comentário.
 - Meta: linha nova ou destaque a cada 9 s no máximo (LM10); número grande e ficha não competem (LM13); a câmera tira o personagem de trás da ficha (LM08).
@@ -35,7 +36,7 @@ Klistro: "implemente a modal nas explicações, com dados/números de forma din�
 | LR02 | Nos primeiros 30 s, no máximo 8 s sem cartão nem número grande. | meta 8 s, ERRO 19 s | portão: retencao_longo.py | pior trecho do entregue: 18,1 s (00:09) |
 | LR05 | Informação nova na tela (cartão, número ou página) a cada 6 s. | meta 6 s, ERRO 10 s, fora das páginas | portão: retencao_longo.py | entregue: média 3,3 s, pior 9,0 s; Bruno 25/12: "absorver a informação do vídeo mais detalhada/animada" |
 | LR06 | Modal ou página em 90% do tempo ou mais; nunca 8 s sem nenhuma. | 90% (ERRO 85%); 8 s (ERRO 12 s) | portão: retencao_longo.py | entregue 91% e 8,2 s |
-| LR07 | O plano troca em até 4 s; média até 3,5 s (direção: LC2). | meta 4 e 3,5 s; ERRO 7 e 4,5 s | portão: retencao_longo.py | entregue: máximo 4,3 s, média 2,8 s; Bruno 25/12: "maior variação de ângulos" |
+| LR07 | O plano troca em até 4 s; média até 3,5 s (direção: LC2). | meta 4 e 3,5 s; ERRO 7 e 4,5 s | portão: retencao_longo.py | entregue: máximo 4,3 s, média 2,8 s; Bruno 25/12: "maior variação de ângulos". O kit divide sozinho plano acima de 5,3 s (`longo/dir.js`) |
 
 ## P1: meta de cada vídeo
 | ID | Regra | Como se mede | Quem confere | Origem |
@@ -46,6 +47,7 @@ Klistro: "implemente a modal nas explicações, com dados/números de forma din�
 | LR09 | Página 2D até 8 s seguidos; fecho longo volta ao mundo no meio. | ERRO 24 s | portão: retencao_longo.py | entregue 20,8 s (09:55) |
 | LR10 | Depois da página de capítulo, 1ª modal (painel ou número) em até 5 s. | ERRO 12 s | portão: retencao_longo.py | entregue 4,8 s |
 | LM18 | Depois da página de capítulo, o painel em até 5 s. | ERRO 20 s | portão: retencao_longo.py | entregue 15,2 s na mata (05:29) |
+| LM19 | Item, traço, profissão e aviso citados aparecem com o ícone do jogo grande, na palavra dita. | folha de quadros | revisor: revisor-retencao | saque v13 (Klistro) |
 | LR11 | Voz sem buraco maior que 2,2 s (respiros: LH15). | com `--srt`; ERRO 3 s | portão: retencao_longo.py | entregue até 1,8 s |
 | LR12 | A cabeça do personagem nunca sai do quadro (LC8). | `--eventos` ou folha | revisor: revisor-retencao | entregue: 01:12 sem cabeça |
 | LR13 | Personagem não fica na mesma ação e no mesmo lugar por mais de 4 s (LP3). | `--eventos` ou folha | revisor: revisor-retencao | Bruno 25/12: "evitando ao máximo de deixar o personagem parado" |

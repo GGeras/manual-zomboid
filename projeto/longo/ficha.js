@@ -5,27 +5,35 @@
 // Linhas: barra · duplo (duas barras) · marca (✓ ✕ •) · par (de → para) · chips · grade (100 pontos) · zumbis · nota; efeitos sem
 // linha própria: metade (divide as barras) e foco (acende uma coluna). Tudo é função pura do tempo (sem animação CSS).
 import { quandoDito, COR } from './modal.js';
+import { icone, ehMoodle, caminhoIcone } from './selos.js';
 const clamp = v => Math.max(0, Math.min(1, v)), sm = v => { v = clamp(v); return v * v * (3 - 2 * v); };
 const mola = v => { v = clamp(v); return v >= 1 ? 1 : 1 - Math.pow(2, -9 * v) * Math.cos(v * 9.5); };
 const sai = v => { v = clamp(v); return 1 - (1 - v) ** 3; };
 const div = (pai, cls, html = '') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; pai.appendChild(d); return d; };
-const src = n => /^(Mood|Status)_/.test(n) ? `./assets/moodles/${n}.png` : `./assets/items/${n}.png`;
-const img = (n, px, cls = '') => n ? `<img class="${cls}" src="${src(n)}" style="width:${px}px;height:${px}px">` : '';
+// ícone do jogo no tamanho grande (30/12, Klistro): traço em múltiplo de 18 (pixel nítido); aviso vira moodle com fundo (ligaMoodles)
+const tam = (n, px) => /^trait_/.test(n) ? Math.round(px / 18) * 18 : px;
+const img = (n, px, cls = '', nivel = 0) => n ? `<img class="${cls}${ehMoodle(n) ? ' fx-m' : ''}" data-n="${n}" data-nivel="${nivel}" src="${caminhoIcone(n)}" style="width:${tam(n, px)}px;height:${tam(n, px)}px">` : '';
+// a casa do ícone nas linhas, igual à do inventário; o anel diz o tipo do traço (verde bom, vermelho ruim)
+const casa = (l, px) => l.ic ? `<span class="fx-s ${l.tipo || ''}">${img(l.ic, px, '', l.nivel)}</span>` : '';
+const ligaMoodles = (raiz, prontos) => raiz.querySelectorAll('img.fx-m').forEach(i => { const m = icone(i.dataset.n, parseFloat(i.style.width), +i.dataset.nivel || 2); m.el.className = i.className; prontos.push(m.pronto); i.replaceWith(m.el); });
+// chips quebram em linhas: a altura da fileira sai da largura de cada um
+const linhasDeChips = itens => itens.reduce((a, [t]) => { const w = 84 + t.length * 11.6; if (a.x + w > 550) { a.n++; a.x = w + 8; } else a.x += w + 8; return a; }, { n: 1, x: 0 }).n;
+const alturaDe = l => l.t === 'chips' ? 18 + (l.lab ? 30 : 0) + linhasDeChips(l.itens) * 64 : ALTURA[l.t];
 const cor = c => COR[c] || c || COR.B;
 const PATH = { 1: 'M8 24L19 35L38 11', 0: 'M11 11L35 35M35 11L11 35', 2: 'M23 9L23 28M23 37L23 38' };
 // número em português: mesmas casas do alvo (com 1 casa se a metade der quebrado), milhar com ponto
 const casas = n => (String(n).split('.')[1] || '').length;
 const fmt = (v, c) => { const [i, d] = v.toFixed(c).split('.'); return i.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (d ? ',' + d : ''); };
 
-const ALTURA = { barra: 70, duplo: 62, marca: 56, par: 116, chips: 100, grade: 172, zumbis: 92, nota: 46, metade: 0, foco: 0 };
+const ALTURA = { barra: 84, duplo: 74, marca: 64, par: 116, chips: 146, grade: 172, zumbis: 104, nota: 46, metade: 0, foco: 0 };
 export const LARGURA_FICHA = 600;
-const TOPO = 56, ESQ = 56, CAB = 112;
+const TOPO = 56, ESQ = 56, CAB = 130;
 
 // fichas: [{ id, ic, titulo, cor, colunas?, ate? (fala), linhas: [{ f (fala), diz, m, t, ...dados }] }]
 // linhaDe[k] = número da fala da tomada k (1..n); T[k] início; fimDe(k) fim; VOZ.palavras[k]; capInicio(c) = quando o cartão pode entrar
 export function criaFichas({ el, fichas, linhaDe, T, fimDe, VOZ, voz, CAPS, capNome, capInicio }) {
   const tomadasDa = f => linhaDe.reduce((a, l, k) => (l === f && a.push(k), a), []);
-  const cards = [];
+  const cards = [], prontos = [];
   for (const fc of fichas) {
     let antes = -1e9;
     const linhas = [];
@@ -51,7 +59,7 @@ export function criaFichas({ el, fichas, linhaDe, T, fimDe, VOZ, voz, CAPS, capN
   // ---------- DOM (uma vez) ----------
   for (const c of cards) {
     const k = cor(c.cor), e = c.el = div(el, 'fx'); e.style.setProperty('--c', k);
-    const cab = div(e, 'fx-cab'); c.icone = div(cab, 'fx-ic', img(c.ic, 58)); const tit = div(cab, 'fx-tit');
+    const cab = div(e, 'fx-cab'); c.icone = div(cab, 'fx-ic', img(c.ic, 80, '', c.nivel)); const tit = div(cab, 'fx-tit');
     div(tit, 'fx-k', `CAP. ${c.cap} · ${capNome[c.cap]}`); div(tit, 'fx-t', c.titulo);
     c.prog = div(div(e, 'fx-prog'), '');
     if (c.colunas) c.cols = div(e, 'fx-cols', `<span></span>${c.colunas.map(n => `<b>${n}</b>`).join('')}`);
@@ -62,19 +70,19 @@ export function criaFichas({ el, fichas, linhaDe, T, fimDe, VOZ, voz, CAPS, capN
       const r = l.el = div(corpo, `fx-r fx-${l.t}`); r.style.setProperty('--l', lc);
       const x = l.x = div(r, 'fx-in');
       if (l.t === 'barra') {
-        x.innerHTML = `<div class="fx-lin">${img(l.ic, 36)}<span class="fx-l">${l.lab}</span><span class="fx-v"></span></div><div class="fx-trilho"><i></i></div>`;
+        x.innerHTML = `${casa(l, 52)}<div class="fx-col"><div class="fx-lin"><span class="fx-l">${l.lab}</span><span class="fx-v"></span></div><div class="fx-trilho"><i></i></div></div>`;
         const v = x.querySelector('.fx-v'), b = x.querySelector('i');
         l.anima = (d, mult) => { const n = l.n ?? 0, meio = mult < 1, q = meio ? 1 : sai((d - .08) / .8), places = meio ? (Number.isInteger(n / 2) ? 0 : 1) : casas(n);
           v.textContent = l.val ?? (l.pre || '') + fmt(n * mult * q, places) + (l.suf || '');
           b.style.width = `${Math.max(1.5, 100 * clamp(l.frac ?? n / l.max) * mult * sai((d - .05) / .9))}%`; };
       } else if (l.t === 'duplo') {
-        x.innerHTML = `${img(l.ic, 40)}<span class="fx-l">${l.lab}</span><div class="fx-mini a"><div class="fx-trilho"><i></i></div><b></b></div><div class="fx-mini b"><div class="fx-trilho"><i></i></div><b></b></div>`;
+        x.innerHTML = `${casa(l, 52)}<span class="fx-l">${l.lab}</span><div class="fx-mini a"><div class="fx-trilho"><i></i></div><b></b></div><div class="fx-mini b"><div class="fx-trilho"><i></i></div><b></b></div>`;
         const [a, b] = [...x.querySelectorAll('.fx-mini')];
         l.anima = (d, m, t) => { const q = sai((d - .1) / .8), q2 = l.em2 == null ? q : sai((t - l.em2) / .8); a.querySelector('i').style.width = `${100 * l.a / c.maxA * q}%`; b.querySelector('i').style.width = `${100 * l.b / c.maxB * q2}%`;
           a.querySelector('b').textContent = fmt(l.a * q, 0); const v = b.querySelector('b'); v.textContent = l.em2 != null && t < l.em2 ? '?' : fmt(l.b * q2, 0) + '%'; v.style.display = 'inline-block'; v.style.transform = l.em2 != null && t >= l.em2 ? `scale(${1 + .25 * Math.sin(Math.PI * clamp((t - l.em2) / .5))})` : ''; };
       } else if (l.t === 'marca') {
         const m = l.ok === 1 ? '#8fe04a' : l.ok === 0 ? '#ff5a64' : '#ffb020';
-        x.innerHTML = `<svg width="34" height="34" viewBox="0 0 46 46"><circle cx="23" cy="23" r="22" fill="${m}"/><path d="${PATH[l.ok ?? 2]}" fill="none" stroke="#14110d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="80"/></svg><span class="fx-l">${l.lab}</span>${l.val ? `<span class="fx-v" style="color:${m}">${l.val}</span>` : ''}`;
+        x.innerHTML = `<svg width="34" height="34" viewBox="0 0 46 46"><circle cx="23" cy="23" r="22" fill="${m}"/><path d="${PATH[l.ok ?? 2]}" fill="none" stroke="#14110d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="80"/></svg>${casa(l, 46)}<span class="fx-l">${l.lab}</span>${l.val ? `<span class="fx-v" style="color:${m}">${l.val}</span>` : ''}`;
         const p = x.querySelector('path'), s = x.querySelector('svg'), v = x.querySelector('.fx-v');
         l.anima = d => { p.style.strokeDashoffset = 80 * (1 - sm((d - .12) / .4)); s.style.transform = `scale(${mola((d - .02) / .5)})`; if (v) { v.style.opacity = sm((d - .25) / .2); v.style.transform = `translateX(${(1 - mola((d - .25) / .45)) * 24}px)`; } };
       } else if (l.t === 'par') {
@@ -83,7 +91,7 @@ export function criaFichas({ el, fichas, linhaDe, T, fimDe, VOZ, voz, CAPS, capN
         l.anima = d => { de.style.opacity = sm(d / .2); seta.style.opacity = sm((d - .35) / .2); seta.style.transform = `translateX(${(1 - mola((d - .35) / .45)) * -30}px)`;
           const a = mola((d - .55) / .55); para.style.opacity = sm((d - .55) / .12); para.style.transform = `scale(${.4 + .6 * a})`; };
       } else if (l.t === 'chips') {
-        x.innerHTML = `${l.lab ? `<div class="fx-l">${l.lab}</div>` : ''}<div class="fx-cs">${l.itens.map(([t, ic]) => `<span>${img(ic, 30)}${t}</span>`).join('')}</div>`;
+        x.innerHTML = `${l.lab ? `<div class="fx-l">${l.lab}</div>` : ''}<div class="fx-cs">${l.itens.map(([t, ic]) => `<span>${img(ic, 48)}${t}</span>`).join('')}</div>`;
         const cs = [...x.querySelectorAll('.fx-cs span')];
         l.chips = l.itens.map(([, , diz], i) => { const q = diz ? quandoDito(VOZ.palavras[l.k], [diz], l.em - .1) : null; return q != null ? q - .12 : l.em + .15 + i * .28; });
         l.anima = (d, m, t) => cs.forEach((s, i) => { const t0 = l.chips[i], a = mola((t - t0) / .45); s.style.opacity = sm((t - t0) / .12); s.style.transform = `scale(${.5 + .5 * a})`; });
@@ -92,21 +100,23 @@ export function criaFichas({ el, fichas, linhaDe, T, fimDe, VOZ, voz, CAPS, capN
         const v = x.querySelector('.fx-v'), ds = [...x.querySelectorAll('.fx-dots i')];
         l.anima = d => { const q = sai((d - .15) / 1.3) * l.n; v.innerHTML = `${l.pre || ''}<b>${Math.round(q)}</b> em 100`; ds.forEach((p, i) => { const on = i < q; p.style.background = on ? lc : ''; p.style.transform = on ? `scale(${1 + .5 * Math.max(0, 1 - (q - i) / 5)})` : ''; }); };
       } else if (l.t === 'zumbis') {
-        x.innerHTML = `<div class="fx-zs">${[0, 1, 2].map(i => img('Item_DeadPerson_MaleZombie', 58, i < l.n ? 'on' : 'off')).join('')}</div><div class="fx-zt"><span class="fx-l">${l.lab}</span><span class="fx-v">${l.val}</span></div>`;
+        x.innerHTML = `<div class="fx-zs">${[0, 1, 2].map(i => img('Item_DeadPerson_MaleZombie', 68, i < l.n ? 'on' : 'off')).join('')}</div><div class="fx-zt"><span class="fx-l">${l.lab}</span><span class="fx-v">${l.val}</span></div>`;
         const zs = [...x.querySelectorAll('.fx-zs img')], v = x.querySelector('.fx-v');
         l.anima = d => { zs.forEach((z, i) => { if (i >= l.n) return; const a = mola((d - .1 - i * .22) / .45); z.style.opacity = sm((d - .1 - i * .22) / .1); z.style.transform = `translateY(${(1 - a) * -22}px) rotate(${Math.sin(d * 5 + i) * 3}deg)`; }); v.style.opacity = sm((d - .3 - l.n * .2) / .2); };
       } else if (l.t === 'nota') {
         x.innerHTML = `<b>+</b><span>${l.txt}</span>`; l.anima = () => {};
       }
     }
+    ligaMoodles(e, prontos);
+    for (const l of c.linhas) if (l.x) l.s = l.x.querySelector('.fx-s');
     c.maxA = Math.max(1, ...c.linhas.filter(l => l.t === 'duplo').map(l => l.a)); c.maxB = 100;
     c.metade = c.linhas.find(l => l.t === 'metade');
   }
 
   const cardEm = t => cards.find(c => t >= c.ini && t < c.fim);
-  const altura = (c, ate) => CAB + (c.colunas ? 34 : 0) + 22 + c.linhas.reduce((a, l) => a + (l.em < ate ? ALTURA[l.t] : 0), 0);
+  const altura = (c, ate) => CAB + (c.colunas ? 34 : 0) + 22 + c.linhas.reduce((a, l) => a + (l.em < ate ? alturaDe(l) : 0), 0);
   return {
-    cards,
+    cards, pronto: Promise.all(prontos),
     // caixa que o cartão ocupa na tomada k (a câmera tira o personagem de trás dela); null sem cartão
     caixa(k) {
       const a = T[k], b = fimDe(k), c = cards.find(c => c.ini < b - .4 && c.fim > a + .4);
@@ -135,7 +145,8 @@ export function criaFichas({ el, fichas, linhaDe, T, fimDe, VOZ, voz, CAPS, capN
         if (!l.el) continue;
         const d = t - l.em, h = sm(d / .34);
         l.el.style.display = d >= 0 ? 'block' : 'none'; if (d < 0) continue;
-        l.el.style.height = `${ALTURA[l.t] * h}px`;
+        l.el.style.height = `${alturaDe(l) * h}px`;
+        if (l.s) l.s.style.transform = `scale(${1 + .45 * Math.max(0, 1 - d / .55)}) rotate(${Math.sin(d * 10) * 10 * Math.exp(-d * 3.5)}deg)`;   // o ícone chega grande e assenta
         const velho = l !== atual ? sm((t - atual.em) / .35) : 0;
         l.x.style.opacity = sm((d - .05) / .18) * (1 - .34 * velho);
         l.x.style.transform = `translateX(${(1 - mola((d - .03) / .5)) * -40}px)`;

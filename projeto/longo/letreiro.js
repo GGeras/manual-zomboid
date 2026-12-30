@@ -17,7 +17,7 @@ export function criaLetreiro({ painel, grande, caps, notas, voz }) {
   const barra = div(painel, 'lt-barra'), cab = div(painel, 'lt-cab'), nome = div(cab, 'lt-nome'), pontos = div(cab, 'lt-pontos'), palco = div(painel, 'lt-palco');
   for (const n of notas) {
     const palavras = n.v.replace(/<[^>]+>/g, '').split(' ');
-    n.el = div(palco, 'lt-nota', `<div class="lt-r">${n.r}</div><div class="lt-l">${img(n.ic, 72)}<div class="lt-v${n.v.length > (n.cap ? 30 : 22) ? ' p' : ''}" style="color:${n.cor}">${palavras.map(w => `<span class="w">${w}</span>`).join(' ')}</div></div>`);
+    n.el = div(palco, 'lt-nota', `<div class="lt-r">${n.r}</div><div class="lt-l">${img(n.ic, 104)}<div class="lt-v${n.v.length > (n.cap ? 30 : 22) ? ' p' : ''}" style="color:${n.cor}">${palavras.map(w => `<span class="w">${w}</span>`).join(' ')}</div></div>`);
     n.spans = [...n.el.querySelectorAll('.w')].map(s => ({ s, dito: quandoDito(n.fala, [s.textContent]) }));
   }
   let capAtual = -1, marcas = [];
@@ -55,7 +55,7 @@ export function criaLetreiro({ painel, grande, caps, notas, voz }) {
       grande.classList.toggle('centro', cap === 0);
       const [v, sub, cor, ic] = g;
       if (grande.dataset.k !== v + sub) { grande.dataset.k = v + sub;
-        grande.innerHTML = `<div class="ltg"><div class="lt-sombra"></div><div class="ltg-l">${img(ic, 116)}<div class="ltg-v${v.length > 8 ? ' p' : ''}" style="color:${cor}">${v}</div></div><i class="ltg-risco" style="background:${cor}"></i><div class="ltg-s">${sub}</div></div>`; }
+        grande.innerHTML = `<div class="ltg"><div class="lt-sombra"></div><div class="ltg-l">${img(ic, 160)}<div class="ltg-v${v.length > 8 ? ' p' : ''}" style="color:${cor}">${v}</div></div><i class="ltg-risco" style="background:${cor}"></i><div class="ltg-s">${sub}</div></div>`; }
       const c = grande.firstChild, e = mola(d / .5), v0 = voz(t);
       c.style.transform = `translateY(${(1 - e) * 40}px) scale(${1 + (1 - e) * .22 + v0 * .012})`;
       c.querySelector('.ltg-risco').style.transform = `scaleX(${sm((d - .1) / .6)})`;

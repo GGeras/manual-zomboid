@@ -38,8 +38,13 @@ export function criaSimula(scene, P) {
   const cone = n => cones[n] ??= { chao: poe(new THREE.Mesh(new THREE.BufferGeometry(), base({}))), borda: poe(new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ transparent: true, depthWrite: false, fog: false })), 3), chave: '' };
   // pilha de caixinhas (espaço da bolsa / peso sentido): 4 de frente x 1 de fundo, sobe linha a linha
   const pilhas = [], cubo = new THREE.BoxGeometry(.13, .13, .13), aresta = new THREE.EdgesGeometry(cubo);
+  // volume sem depender da luz da cena (lê de dia e de noite): topo claro, frente e lados mais escuros
+  cubo.setAttribute('color', new THREE.Float32BufferAttribute([.7, .7, 1.12, .45, .9, .78].flatMap(v => Array(4).fill([v, v, v]).flat()), 3));
+  const mancha = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const q = c.getContext('2d'), g = q.createRadialGradient(32, 32, 6, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = g; q.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+  const chao = new THREE.PlaneGeometry(1, 1); chao.rotateX(-Math.PI / 2);
+  const sombras = [], sombra = n => sombras[n] ??= poe(new THREE.Mesh(chao, base({ map: mancha, color: '#000' })), 1);
   const pilha = n => pilhas[n] ??= [];
-  const caixinha = (lista, i) => { if (!lista[i]) { const m = poe(new THREE.Mesh(cubo, base({ depthWrite: true })), 4), a = new THREE.LineSegments(aresta, new THREE.LineBasicMaterial({ color: '#15130f', transparent: true, fog: false })); a.userData.semLuz = true; m.add(a); lista[i] = m; } return lista[i]; };
+  const caixinha = (lista, i) => { if (!lista[i]) { const m = poe(new THREE.Mesh(cubo, base({ depthWrite: true, vertexColors: true })), 4), a = new THREE.LineSegments(aresta, new THREE.LineBasicMaterial({ color: '#15130f', transparent: true, fog: false })); a.userData.semLuz = true; m.add(a); lista[i] = m; } return lista[i]; };
   const setas = [], bico = new THREE.BufferGeometry(); bico.setAttribute('position', new THREE.Float32BufferAttribute([.3, 0, 0, -.16, 0, -.24, -.04, 0, 0, .3, 0, 0, -.04, 0, 0, -.16, 0, .24], 3));
   const tira = new THREE.PlaneGeometry(1, .14); tira.rotateX(-Math.PI / 2);
   const linhas = [], linhaG = new THREE.BoxGeometry(.035, .035, 1);
@@ -47,8 +52,22 @@ export function criaSimula(scene, P) {
   const barras = [], barraG = new THREE.BoxGeometry(1, .03, .17);
   const linhaDe = n => barras[n] ??= poe(new THREE.Mesh(barraG, base({ color: '#ff4a3d', depthWrite: false })), 5);
   const seta = n => setas[n] ??= { ponta: poe(new THREE.Mesh(bico, base({})), 3), rastro: poe(new THREE.Mesh(tira, base({}))) };
-  function esconde() { for (const m of linhas) if (m) m.visible = false; for (const m of barras) if (m) m.visible = false; for (const o of setas) if (o) for (const m of Object.values(o)) m.visible = false; for (const l of pilhas) if (l) for (const m of l) if (m) m.visible = false; for (const o of ondas) if (o) for (const m of Object.values(o)) m.visible = false; for (const c of cones) if (c) c.chao.visible = c.borda.visible = false; for (const s of textos.values()) s.visible = false; }
+  // rótulo da demonstração não fica por baixo da ficha nem do selo: anda para o lado, na mesma altura e profundidade
+  const PV3 = new THREE.Vector3(), DIREITA = new THREE.Vector3();
+  function livra(cam, caixas) {
+    const e = cam.projectionMatrix.elements; cam.updateMatrixWorld(); DIREITA.setFromMatrixColumn(cam.matrixWorld, 0);
+    for (const s of textos.values()) {
+      if (!s.visible) continue;
+      const fundo = -PV3.copy(s.position).applyMatrix4(cam.matrixWorldInverse).z; if (fundo <= 0) continue;
+      PV3.copy(s.position).project(cam); const x = (PV3.x + 1) * 960, y = (1 - PV3.y) * 540, meia = s.scale.x * e[0] * 480, alto = s.scale.y * e[5] * 270;
+      let nx = x + meia > 0 && x - meia < 1920 ? Math.min(Math.max(x, 16 + meia), 1904 - meia) : x;   // cortado na borda: entra inteiro
+      for (const [bx, by, bw, bh] of caixas) if (!(nx + meia <= bx || nx - meia >= bx + bw || y + alto <= by || y - alto >= by + bh)) nx = bx < 960 ? bx + bw + 12 + meia : bx - 12 - meia;
+      if (Math.abs(nx - x) > 1) s.position.addScaledVector(DIREITA, (nx - x) / (e[0] * 960) * fundo);
+    }
+  }
+  function esconde() { for (const m of linhas) if (m) m.visible = false; for (const m of barras) if (m) m.visible = false; for (const o of setas) if (o) for (const m of Object.values(o)) m.visible = false; for (const l of pilhas) if (l) for (const m of l) if (m) m.visible = false; for (const m of sombras) if (m) m.visible = false; for (const o of ondas) if (o) for (const m of Object.values(o)) m.visible = false; for (const c of cones) if (c) c.chao.visible = c.borda.visible = false; for (const s of textos.values()) s.visible = false; }
   return {
+    livra,
     esconde,
     // ator = posição e rumo do personagem (para segue: true)
     quadro(l, tm, s, ator) {
@@ -74,6 +93,7 @@ export function criaSimula(scene, P) {
         const c = P(l, w.i, w.j), lista = pilha(n), cor = w.cor || '#e8d9b0', some = w.ate === undefined ? 1 : sm((w.ate - s) / .3), leva = w.n * (w.alivio || 0), da = s - (w.alivioEm ?? w.em + 1.1), yaw = w.giro || 0;
         const passos = [[w.em, w.n, w.rotulo, cor], ...(w.cresce || [])], total = Math.max(...passos.map(p => p[1])), agora = passos.filter(p => s >= p[0]), atual = agora.at(-1)[1];
         const larg = w.col || (total > 24 ? 6 : 4), lim = w.limite ?? Infinity, ex = Math.cos(yaw), ez = -Math.sin(yaw);
+        const sm0 = sombra(n); sm0.position.set(c.x, .02, c.z); sm0.rotation.y = yaw; sm0.scale.set(larg * .15 + .42, 1, .46); sm0.material.opacity = .5 * some * sm(d / .35); sm0.visible = true;
         for (let i = 0; i < total; i++) { const m = caixinha(lista, i), col = i % larg, lin = Math.floor(i / larg), k0 = passos.findIndex(p => p[1] > i);
           const antes = k0 > 0 ? Math.max(...passos.slice(0, k0).map(p => p[1])) : 0;
           let volta = null; if (i < atual) for (let k = agora.length - 1; k > 0; k--) if (agora[k - 1][1] <= i && agora[k][1] > i) { if (k > k0) volta = k; break; }
@@ -82,7 +102,8 @@ export function criaSimula(scene, P) {
           let saiu = null; if (i >= atual) for (let k = agora.length - 1; k >= 0 && agora[k][1] <= i; k--) saiu = agora[k][0];
           const perdida = w.perde && i >= w.n - w.perde && s >= w.perdeEm && (w.voltaEm === undefined || s < w.voltaEm), q = perdida ? sm((s - w.perdeEm - (w.n - 1 - i) * (w.ritmo ?? .08)) / .35) : saiu !== null ? sm((s - saiu - (total - 1 - i) * .04) / .35) : 0;
           const alivia = i >= w.n - Math.round(leva) && i < w.n, a = alivia ? sm((da - (w.n - 1 - i) * .03) / .5) : 0, dx = (col - (larg - 1) / 2) * .15, passou = i >= lim, bate = passou ? 1 + .14 * Math.max(0, Math.sin(s * 9 - i)) : 1;
-          m.position.set(c.x + ex * dx, .08 + lin * .15 + (passou ? .03 : 0) + (1 - e) * .5 + a * .55, c.z + ez * dx); m.rotation.set(0, yaw + a * 1.2, 0); m.scale.setScalar((.4 + .6 * e) * (1 - .45 * a) * bate);
+          m.position.set(c.x + ex * dx, .08 + lin * .15 + (passou ? .03 : 0) + (1 - e) * .5 + a * .55, c.z + ez * dx); m.rotation.set(0, yaw + a * 1.2, 0); { const tam = (.4 + .6 * e) * (1 - .45 * a) * bate, pouso = s - ent - .2, amassa = pouso > 0 && pouso < .22 ? Math.sin(Math.PI * pouso / .22) : 0;   // pousa amassando
+            m.scale.set(tam * (1 + .16 * amassa), tam * (1 - .3 * amassa), tam * (1 + .16 * amassa)); }
           m.material.color.set(a > 0 ? '#63d86a' : passou ? '#ff4a3d' : (volta !== null ? agora[volta][3] : passos[k0][3]) || cor); m.material.opacity = some * (1 - .85 * a); m.children[0].material.opacity = some * (1 - a) * .8; m.visible = true;
           if (q > 0) { m.material.color.set('#ff4a3d'); m.position.x += q * .34 * ex; m.position.z += q * .34 * ez; m.position.y -= Math.min(q * .28, m.position.y - .07); m.rotation.z = -q * .9; m.material.opacity = some * (1 - .45 * q); } }
         const alto = .08 + Math.ceil(Math.max(Math.min(atual, total), lim === Infinity ? 0 : lim) / larg) * .15 + .22;

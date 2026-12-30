@@ -108,7 +108,9 @@ GOLPES = {'balanco': (['batSwing.wav'], -24), 'taco': (['bathit.wav'], -19), 'ch
           'passo_madeira': ([f'PZ_WoodFoot_0{i}.wav' for i in range(1, 4)], -31),
           'passo_grama': ([f'PZ_grassFoot_0{i}.wav' for i in range(1, 6)], -32),
           # edição: fita voltando (o som de abrir a mochila ao contrário) e o vento do chicote
-          'rebobina': (['PZ_OpenBag.wav'], -20), 'chicote': (['batSwing.wav'], -30)}
+          'rebobina': (['PZ_OpenBag.wav'], -20), 'chicote': (['batSwing.wav'], -30),
+          # selo do item/traço (selos.js): o sopro curto na palavra falada
+          'selo': (['PZ_FoodSwoosh.wav'], -27), 'selo_traco': (['PZ_FoodSwoosh.wav'], -24)}
 arq = f'{SAIDA}/golpes.json'
 if os.path.exists(arq):
     n = {}
