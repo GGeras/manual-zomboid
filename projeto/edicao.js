@@ -2,6 +2,7 @@
 // Planos, etiquetas, troca com item e "segue o manual" vêm do cfg; golpe, sentar e marcação vêm da cena (acao e marcar), no quadro exato.
 // O close é da câmera do jogo (setViewOffset na ortográfica): o 3D é redesenhado em resolução cheia, a interface fica parada.
 import { THREE, cam, cv, S, scene } from './engine.js';
+import { cartao, cartoes, quadroCartoes, doKit } from './cartao.js';
 
 let ACAO = null, MARCA = null;
 // AÇÃO EM CENA (golpe, empurrão, sentar): de/ate/contatos em quadros da tomada. Dentro dela não há corte nem close: quadro aberto, quem age e o alvo inteiros e nítidos; o contato dá um soco curto de câmera
@@ -9,7 +10,9 @@ export function acao(lf, de, ate, o = {}) { if (lf >= de && lf < ate) ACAO = { l
 // MARCAÇÃO NO CHÃO (o quadrado do cursor do jogo) no ladrilho de destino, ANTES da ação: some antes do contato
 export function marcar(lf, de, ate, pos) { if (lf >= de && lf < ate) MARCA = { u: (lf - de) / 30, falta: (ate - lf) / 30, pos }; }
 
-if (window.EP?.edicao) {
+// do EP74 em diante a camada liga sozinha só para o cartão (as modais do kit viram cartão); closes, trocas e "segue" só com EP.edicao
+const EPN = +(/ep(\d+)\.html$/.exec(location.pathname)?.[1] || 0);
+if (window.EP?.edicao || (EPN >= 74 && EPN < 900)) {
   const L = 1080, A = 1920;
   const lerp = (a, b, t) => a + (b - a) * t;
   const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), suave = v => { v = lim(v); return v * v * (3 - 2 * v); };
@@ -28,40 +31,24 @@ if (window.EP?.edicao) {
   const icone = (n, px) => `<img src="${arte(n)}" style="width:${px}px;height:${px}px;image-rendering:pixelated;vertical-align:middle">`;
   // API do cfg. plano(k, i, fim, alvo, z): da palavra i da tomada k até "fim" (segundos)
   const ALT = { rosto: 760, maos: 900, corpo: 860, quadro: 960 };   // o assunto fica acima do cartão
-  const cartoes = [], subidas = [];
+  const subidas = [];
   const API = { T,
     sobe: (a, b, px) => subidas.push({ a, b, px }),   // tomada de perto com cartão: o quadro sobe (fixo na tomada) e o assunto fica inteiro
     plano: (a, b, alvo = 'corpo', z = 1.6) => planos.push({ a, b, z: Math.min(1.55, z), alvo, y: ALT[alvo], x: 540 }),
     etiqueta: (t, texto, { ic, cor = RED, y = 1090, dur = 1.3 } = {}) => palavras.push({ t, dur, e: el(`position:fixed;left:50%;top:${y}px;z-index:30;display:none;white-space:nowrap;background:rgba(14,12,12,.9);border:3px solid rgba(239,229,207,.4);border-left:18px solid ${cor};padding:16px 36px 16px 26px;font:900 100px/1 Inter,sans-serif;color:${BONE};letter-spacing:-1px`, (ic ? icone(ic, 100) + '<span style="display:inline-block;width:20px"></span>' : '') + `<span style="vertical-align:middle">${texto}</span>`) }),
     troca: (t, ic) => trocas.push({ t, ic }),
     seguir: (a, b, o) => seguir.push({ a, b, ...o }),
-    // CARTÃO ÚNICO (lugar, largura e tipografia fixos). o = { ic, titulo, cor, linhas: [{ t, ic, lab, val, cor }], modo: 'troca' | 'lado' | 'lista', notas: [[ic, rótulo, valor]] }
-    cartao: (a, b, o) => {
-      const cor = COR[o.cor] || BONE, e = el(`position:fixed;left:90px;width:900px;bottom:350px;box-sizing:border-box;z-index:30;display:none;background:rgba(14,12,12,.93);border:3px solid rgba(239,229,207,.35);border-left:16px solid ${cor};border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.6);color:${BONE};white-space:nowrap;overflow:hidden`);
-      const peca = (css, html, pai) => { const d = document.createElement('div'); d.style.cssText = css; d.innerHTML = html; pai.append(d); return d; };
-      peca('display:flex;align-items:center;gap:18px;padding:18px 28px 0;font:800 36px/1.2 var(--mono);letter-spacing:2px', (o.ic ? icone(o.ic, 56) : '') + `<span>${o.titulo}</span>`, e);
-      const modo = o.modo || 'troca', corpo = peca(modo === 'lado' ? 'display:flex;gap:18px;padding:14px 28px 20px' : modo === 'lista' ? 'padding:10px 28px 16px' : 'position:relative;height:104px;margin:8px 28px 14px', '', e);
-      // TEMPO DE LEITURA (Klistro, 30/12: umas lentas, outras aparecem e somem): cada destaque fica 1,8 s ou mais (adianta a palavra se faltar);
-      // o 1º entra junto com o cartão; o rodapé entra um dado por vez e fica 2,4 s ou mais
-      const ts = o.linhas.map(l => l.t); for (let i = ts.length - 1, lim = b; i >= 0; i--) { ts[i] = Math.max(a, Math.min(ts[i], lim - 1.8)); lim = o.juntas ? b : ts[i]; }
-      if (modo === 'troca') ts[0] = a;
-      if (b - a < 3) console.warn(`EDIÇÃO: cartão rápido em ${a.toFixed(2)} s (${(b - a).toFixed(1)} s)`);
-      if (!o.juntas) ts.forEach((t, i) => { if ((ts[i + 1] ?? b) - t < 1.7) console.warn(`EDIÇÃO: destaque rápido em ${t.toFixed(2)} s`); });
-      const linhas = o.linhas.map((l, i) => { const c = COR[l.cor || o.cor] || BONE;
-        const d = modo === 'lado' ? peca('flex:1;min-width:0;background:rgba(239,229,207,.08);border-radius:10px;padding:12px 8px;text-align:center', `<div style="font:800 32px/1.2 var(--mono)">${l.lab}</div><div class="fit" style="display:inline-block;margin-top:6px;font:900 72px/1.1 Inter,sans-serif;color:${c}">${l.val}</div>`, corpo)
-          : modo === 'lista' ? peca('display:flex;align-items:center;gap:20px;height:72px;font:900 50px/1 Inter,sans-serif', icone(l.ic, 58) + `<span class="fit" style="display:inline-block">${l.val}</span>`, corpo)
-          : peca('position:absolute;left:0;top:0;width:100%;height:104px;display:flex;align-items:center', `<span class="fit" style="display:inline-block;font:900 78px/1.1 Inter,sans-serif;letter-spacing:-1px;color:${c}">${l.val}</span>`, corpo);
-        return { t: ts[i], d }; });
-      const notas = (o.notas || []).map(([ic, lab, val], i) => ({ t: Math.max(a + .25, Math.min(a + 1.1 + i * 1.1, b - 2.4)), d: peca(`display:flex;align-items:center;gap:14px;margin:0 28px;padding:12px 0;border-top:2px solid rgba(239,229,207,.18);font:800 30px/1.2 var(--mono)`, (ic ? icone(ic, 40) : '') + `<span class="fit" style="display:inline-block">${lab}</span><span style="flex:1"></span><span style="color:#ffb020;font:900 34px/1 Inter,sans-serif">${val}</span>`, e) }));
-      cartoes.push({ a, b, e, modo, linhas, notas }); } };
-  let cartao, cursor;
+    cartao };   // cartão único: cartao.js
+  let convite, cursor, escondidos = [];
   const monta = () => {
-    window.EP.edicao(API);
+    window.EP.edicao?.(API);
+    const kit = window.__CARTOES || [];
+    if (!cartoes.length) { doKit(kit, T, window.EP.END, window.__CUTS.length); escondidos = kit.map(r => document.getElementById(r.id)).filter(Boolean); }
     if (palavras.length > 2) console.warn(`EDIÇÃO: ${palavras.length} etiquetas (máximo 2)`);
     if (trocas.length > 4) console.warn(`EDIÇÃO: ${trocas.length} trocas com item (máximo 4)`);
     planos.forEach(p => { if (p.b - p.a < .7) console.warn(`EDIÇÃO: plano curto em ${p.a.toFixed(2)} s`); });
     const q = seguir[0]; if (!q) return;
-    cartao = el('position:fixed;left:130px;top:1110px;width:820px;box-sizing:border-box;min-height:380px;z-index:31;display:none;background:#0e0c0c;border:3px solid rgba(239,229,207,.4);border-top:10px solid #e0263f;padding:28px 24px 30px;text-align:center;color:#efe5cf;font:900 52px/1.15 Inter,sans-serif', `<img src="./assets/logo/icone-132.png" style="height:110px"><div style="font:800 28px/1 var(--mono);letter-spacing:4px;color:#e0263f;margin-top:8px">MANUAL ZOMBOID</div><div style="margin-top:14px;font-size:72px">SEGUE O MANUAL</div><div style="margin-top:12px;font:800 34px/1.2 var(--mono)"><img src="${arte(q.ic)}" style="height:54px;vertical-align:middle;margin-right:12px">A SEGUIR: ${q.texto}</div><div class="bt" style="display:inline-block;margin-top:22px;padding:18px 60px;background:#d8283f;border:4px solid #0b0806;font:900 56px/1 Inter,sans-serif">SEGUIR</div>`);
+    convite = el('position:fixed;left:130px;top:1110px;width:820px;box-sizing:border-box;min-height:380px;z-index:31;display:none;background:#0e0c0c;border:3px solid rgba(239,229,207,.4);border-top:10px solid #e0263f;padding:28px 24px 30px;text-align:center;color:#efe5cf;font:900 52px/1.15 Inter,sans-serif', `<img src="./assets/logo/icone-132.png" style="height:110px"><div style="font:800 28px/1 var(--mono);letter-spacing:4px;color:#e0263f;margin-top:8px">MANUAL ZOMBOID</div><div style="margin-top:14px;font-size:72px">SEGUE O MANUAL</div><div style="margin-top:12px;font:800 34px/1.2 var(--mono)"><img src="${arte(q.ic)}" style="height:54px;vertical-align:middle;margin-right:12px">A SEGUIR: ${q.texto}</div><div class="bt" style="display:inline-block;margin-top:22px;padding:18px 60px;background:#d8283f;border:4px solid #0b0806;font:900 56px/1 Inter,sans-serif">SEGUIR</div>`);
     cursor = el('position:fixed;z-index:32;display:none;width:84px;height:84px', '<svg viewBox="0 0 10 10" width="84" height="84"><path d="M1 0.5L8.5 5.2L5.2 5.9L7 9L5.4 9.7L3.8 6.5L1 8.6Z" fill="#fff" stroke="#0b0806" stroke-width=".55"/></svg>');
   };
   // chicote: borrão só de lado
@@ -108,20 +95,12 @@ if (window.EP?.edicao) {
     voa.style.display = n < 0 ? 'none' : 'block';
     if (n >= 0) { const u = f - .5, x = 270 - u * 2300 * (0.35 + 2.2 * u * u), esc = 1.55 - 1.6 * u * u; voa.style.backgroundImage = `url(${arte(trocas[n].ic)})`; voa.style.transform = `translate(${x}px, ${690 + u * 260}px) rotate(${-40 * u}deg) scale(${esc})`; }
     marca();
-    document.querySelectorAll('[data-tela="ficha"],[data-tela="modal"]').forEach(e => { e.style.visibility = 'hidden'; });   // o conteúdo delas vai no cartão único
-    cartoes.forEach(c => { const on = s >= c.a && s < c.b; c.e.style.display = on ? 'block' : 'none'; if (!on) return;
-      const i = suave((s - c.a) / .25); c.e.style.opacity = i * suave((c.b - s) / .18); c.e.style.transform = `translateY(${(1 - i) * 30}px)`;
-      const vivas = c.linhas.filter(l => s >= l.t), ult = vivas[vivas.length - 1] || c.linhas[0];
-      c.linhas.forEach(l => { const v = suave((s - l.t) / .22);
-        if (c.modo === 'troca') { l.d.style.opacity = l === ult ? suave((s - Math.max(c.a, l.t)) / .22) : 0; l.d.style.transform = `translateY(${l === ult ? (1 - v) * 24 : 0}px)`; if (l === c.linhas[0] && l === ult) l.d.style.opacity = 1; }
-        else { l.d.style.opacity = c.modo === 'lado' ? .5 + .5 * v : v; if (c.modo === 'lado') l.d.querySelector('.fit').style.opacity = v; l.d.style.transform = `scale(${1 + .06 * Math.sin(Math.PI * lim((s - l.t) / .4))})`; } });
-      c.notas.forEach(n => { n.d.style.opacity = suave((s - n.t) / .25); });
-      c.e.querySelectorAll('.fit').forEach(f => { const pai = f.parentElement, sobra = c.modo === 'lado' && pai.style.textAlign === 'center' ? pai.clientWidth - 16 : pai.clientWidth - [...pai.children].reduce((n, x) => x === f || x.style.flex === '1 1 0%' ? n : n + x.offsetWidth + 16, 0);
-        const k = Math.min(1, sobra / f.offsetWidth); f.style.transformOrigin = pai.style.textAlign === 'center' ? 'center' : 'left center'; f.style.transform = k < 1 ? `scale(${k})` : ''; }); });
+    escondidos.forEach(x => { x.style.visibility = 'hidden'; });   // o conteúdo delas está no cartão
+    quadroCartoes(s);
     palavras.forEach(q => { const d = s - q.t, on = d >= 0 && d < q.dur; q.e.style.display = on ? 'block' : 'none'; if (on) { q.e.style.opacity = suave((q.dur - d) / .12); q.e.style.transform = `translateX(-50%) scale(${.4 + .6 * mola(d / .22)})`; } });
-    seguir.forEach(q => { const on = s >= q.a && s < q.b, d = s - q.a; cartao.style.display = cursor.style.display = on ? 'block' : 'none'; if (!on) return;
-      cartao.style.transform = `translateY(${(1 - mola(d / .4)) * 120}px) scale(${.7 + .3 * mola(d / .4)})`; cartao.style.opacity = Math.min(1, d / .15) * suave((q.b - s) / .25);
+    seguir.forEach(q => { const on = s >= q.a && s < q.b, d = s - q.a; convite.style.display = cursor.style.display = on ? 'block' : 'none'; if (!on) return;
+      convite.style.transform = `translateY(${(1 - mola(d / .4)) * 120}px) scale(${.7 + .3 * mola(d / .4)})`; convite.style.opacity = Math.min(1, d / .15) * suave((q.b - s) / .25);
       const f = suave((d - .5) / .8), clique = decai(s, q.a + 1.35, 10); cursor.style.left = (900 - 340 * f + 60 * Math.sin(Math.PI * f)) + 'px'; cursor.style.top = (1750 - 360 * f) + 'px';
-      const bt = cartao.querySelector('.bt'); bt.style.transform = `scale(${1 - .14 * clique})`; if (d >= 1.45) { bt.style.background = '#3f9b33'; bt.textContent = 'SEGUINDO ✓'; cursor.style.display = 'none'; } else { bt.style.background = '#d8283f'; bt.textContent = 'SEGUIR'; } });
+      const bt = convite.querySelector('.bt'); bt.style.transform = `scale(${1 - .14 * clique})`; if (d >= 1.45) { bt.style.background = '#3f9b33'; bt.textContent = 'SEGUINDO ✓'; cursor.style.display = 'none'; } else { bt.style.background = '#d8283f'; bt.textContent = 'SEGUIR'; } });
   };
 }

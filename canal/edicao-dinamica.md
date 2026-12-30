@@ -1,11 +1,11 @@
 # Edição dinâmica — padrão dos Shorts (Klistro, 29/12; referência: EP73)
 
-Vale para episódio novo. Liga com `EP.edicao` no `epNN.cfg.js` (modelo: `ep73.cfg.js`); motor: `projeto/edicao.js`.
+Cartão: liga sozinho do EP74 em diante (`projeto/cartao.js`). Closes, trocas e "segue o manual": só com `EP.edicao` no `epNN.cfg.js` (modelo: `ep73.cfg.js`; motor: `projeto/edicao.js`).
 
 ## Peças
 | peça | onde | uso |
 |---|---|---|
-| cartão (`cartao`) | cfg | lugar único: título, destaque na palavra da fala e rodapé com o dado extra; modos `troca`, `lado` e `lista` |
+| cartão (`cartao`) | cfg ou automático | lugar único: assunto no topo, linhas com forma na palavra da fala e rodapé "+" |
 | close (`plano`) | cfg | rosto ou corpo, entre as ações; entra e sai em 0,45 s |
 | subida (`sobe`) | cfg | tomada de perto com cartão: o quadro sobe e o personagem fica inteiro |
 | ação (`acao`) | cena | golpe e sentar: sem close nem troca |
@@ -13,11 +13,25 @@ Vale para episódio novo. Liga com `EP.edicao` no `epNN.cfg.js` (modelo: `ep73.c
 | troca com item (`troca`) | cfg | só quando o assunto muda |
 | segue o manual (`seguir`) | cfg | no convite falado |
 
-## Modal (Klistro, 29/12)
-- Melhorar sem tirar conteúdo ("não é para remover tudo"): o que seria modal e nota lateral vai no mesmo cartão.
-- Um cartão por vez, mesma largura e base (90–990, base em y 1570); destaque 78 px, rodapé 30–34 px.
-- Entra junto com a fala, com o primeiro dado já escrito.
-- Tempo (Klistro, 30/12): destaque de 1,8 s ou mais (adianta a palavra se faltar) e cartão de 3 s ou mais; o motor ajusta e avisa. Rodapé entra um dado por vez e fica 2,4 s ou mais.
+## Modal (Klistro, 29 e 30/12)
+- Melhorar sem tirar conteúdo: a modal de baixo e a nota lateral vão no mesmo cartão.
+- Um cartão por vez, mesma largura e base (90–990, base em y 1570).
+- **Entender de relance:** o dado ganha forma antes de virar frase.
+
+| dado | forma no cartão |
+|---|---|
+| proporção ou comparação (%, metade, ×N) | barra, com o valor em cima dela |
+| nível ou pontos | quadradinhos acesos |
+| causa → efeito, lado a lado | colunas com ícone e seta |
+| fazer ou não fazer | ✓ verde, ✕ vermelho |
+| o resto | frase curta com ícone |
+
+- Cor: vermelho é ruim, verde é o que fazer, amarelo é atenção.
+- Nada some antes do cartão: as linhas se somam. O rodapé "+" é o dado extra, em palavra comum ("DANO CAI A 20%", não "GOLPE ×0,2").
+- Barra sem número na tabela não mostra número.
+- Tempo: o 1º dado entra com o cartão, o último fica 1,8 s ou mais, cartão de 3 s ou mais; o motor ajusta e avisa. Rodapé um por vez, 2,4 s ou mais.
+- Do EP74 em diante o roteiro segue igual (`Q.bloco`, `Q.notas`): o motor converte. T0 sem cartão.
+- Limite: o `tela.mjs` mede as modais do kit, não o cartão; conferir o cartão em quadros.
 
 ## Câmera (Klistro, 29/12: transições davam tontura, mas quadro parado ficou pior)
 - Close até 1,55, com entrada e saída suaves e alvo fixo (seguir o osso treme).

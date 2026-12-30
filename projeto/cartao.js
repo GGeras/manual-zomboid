@@ -1,0 +1,131 @@
+// CARTÃO ÚNICO dos Shorts (Klistro, 30/12: entender de relance). Uma caixa, sempre no mesmo lugar: o assunto no cabeçalho, o que
+// acontece em linhas com forma (barra, quadradinhos, colunas, ✓/✕) e o dado extra no rodapé, marcado com "+". Padrão: canal/edicao-dinamica.md.
+// EP73 declara os cartões no cfg (EP.edicao); do EP74 em diante as modais e notas do kit (Q.bloco, Q.notas) viram cartão sozinhas (doKit).
+const BONE = '#efe5cf';
+const COR = { v: '#8fe04a', a: '#ffb020', r: '#ff4257', b: BONE, '#e0263f': '#ff4257' };
+const cor = c => COR[c] || c || BONE;
+const lim = v => Math.min(1, Math.max(0, v)), suave = v => { v = lim(v); return v * v * (3 - 2 * v); };
+const src = n => n.includes('/') ? `./assets/${n}.png` : /^(Mood|Status)_/.test(n) ? `./assets/moodles/${n}.png`
+  : `./assets/items/${/^(Item_|trait_|profession_)/.test(n) ? n : window.PZ_ITENS?.[n]?.[0] ?? n}.png`;
+const img = (n, px) => n ? `<img src="${src(n)}" style="width:${px}px;height:${px}px;image-rendering:pixelated;flex:none">` : '';
+const d = (css, html, pai) => { const e = document.createElement('div'); e.style.cssText = css; e.innerHTML = html || ''; pai.append(e); return e; };
+// texto que encolhe quando não cabe no espaço dele
+const fit = (css, txt) => `<span class="fit" style="display:inline-block;transform-origin:left center;${css}">${txt}</span>`;
+const vaga = (html, extra = '') => `<div style="flex:1;min-width:0;${extra}">${html}</div>`;
+const NUM = css => `font:900 ${css}px/1.1 Inter,sans-serif;letter-spacing:-.5px`, ROT = css => `font:800 ${css}px/1.2 var(--mono);letter-spacing:1px`;
+
+export const cartoes = [];
+
+// LINHAS: { t, val, ic, cor } texto · { t, ok, val, ic } conferência · { lab, ic, base, passos: [{ t, frac, val, cor }] } barra
+// · { quadros: n, lab, ic, passos: [{ t, on, val, cor }] } quadradinhos · { colunas: [{ t, ic, lab, val, cor, seta }] } · { t, html }
+const eventos = l => l.passos || l.colunas || [l];
+function linha(l, o, pai) {
+  const C = x => cor(x || o.cor);
+  if (l.colunas) {
+    const box = d('display:flex;align-items:stretch;justify-content:center;gap:14px', '', pai);
+    const cs = l.colunas.map(c => { let seta = null; if (c.seta) seta = d(`flex:none;align-self:center;${NUM(56)};color:${BONE}`, '→', box);
+      const e = d('flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(239,229,207,.08);border-radius:10px;padding:12px 8px;text-align:center', '', box);
+      if (c.ic) d('height:64px', img(c.ic, 64), e);
+      const lab = c.lab && d('width:100%', fit(c.val != null ? ROT(30) : NUM(44), c.lab), e);
+      const val = c.val != null && d('width:100%', fit(`${NUM(58)};color:${C(c.cor)}`, c.val), e);
+      if (!val && lab) lab.firstChild.style.color = C(c.cor);
+      return { c, e, seta, val, lab }; });
+    return s => cs.forEach(({ c, e, seta, val, lab }) => { const v = suave((s - c.t) / .25); e.style.opacity = .35 + .65 * v; (val || lab).style.opacity = v; if (seta) seta.style.opacity = v; e.style.transform = `scale(${1 + .05 * Math.sin(Math.PI * lim((s - c.t) / .4))})`; });
+  }
+  if (l.passos && !l.quadros) {   // barra: o nome em cima, o valor à direita e a barra cheia na proporção
+    const box = d('', '', pai), topo = d('display:flex;align-items:center;gap:14px;height:62px', '', box);
+    if (l.ic) d('flex:none', img(l.ic, 50), topo);
+    topo.insertAdjacentHTML('beforeend', vaga(fit(ROT(34), l.lab)));
+    const val = d('flex:none', '', topo);
+    const trilho = d('height:24px;border-radius:12px;background:rgba(239,229,207,.14);overflow:hidden', '', box), barra = d('height:100%;border-radius:12px', '', trilho);
+    return s => { let f = l.base ?? 0, p = null; for (const q of l.passos) { if (s < q.t) break; f += (q.frac - f) * suave((s - q.t) / .5); p = q; }
+      barra.style.width = (100 * f) + '%'; barra.style.background = C(p?.cor); const h = p ? p.val : ''; if (val.dataset.v !== h) { val.dataset.v = h; val.innerHTML = `<span style="${NUM(54)};color:${C(p?.cor)}">${h}</span>`; }
+      val.style.opacity = p ? suave((s - p.t) / .2) : 0; };
+  }
+  if (l.quadros) {   // contagem que se vê: N quadradinhos, os acesos na cor
+    const box = d('display:flex;align-items:center;gap:14px;height:72px', '', pai);
+    if (l.ic) d('flex:none', img(l.ic, 56), box);
+    box.insertAdjacentHTML('beforeend', `<div style="flex:none;${ROT(34)};min-width:150px">${l.lab || ''}</div>`);
+    const qs = Array.from({ length: l.quadros }, () => d('flex:none;width:46px;height:46px;border-radius:8px;border:3px solid rgba(239,229,207,.35)', '', box));
+    box.insertAdjacentHTML('beforeend', vaga('', 'text-align:right'));
+    const val = box.lastChild;
+    return s => { let p = null; for (const q of l.passos) if (s >= q.t) p = q;
+      const on = p?.on ?? 0, u = p ? s - p.t : 0;
+      qs.forEach((q, i) => { const aceso = i < on && u >= i * .08; q.style.background = aceso ? C(p.cor) : 'transparent'; q.style.borderColor = aceso ? C(p.cor) : 'rgba(239,229,207,.35)'; });
+      const h = p?.val ?? ''; if (val.dataset.v !== h) { val.dataset.v = h; val.innerHTML = fit(`${NUM(52)};color:${C(p?.cor)};transform-origin:right center`, h); }
+      val.style.opacity = p ? suave(u / .2) : 0; };
+  }
+  const box = d('display:flex;align-items:center;gap:18px;min-height:74px', '', pai);
+  if (l.html) { box.innerHTML = vaga(l.html, 'font:900 52px/1.1 Inter,sans-serif'); box.querySelectorAll('img').forEach(i => { i.style.margin = '0'; i.style.flex = 'none'; }); }
+  else {
+    const marca = l.ok == null ? '' : `<div style="flex:none;width:52px;text-align:center;${NUM(54)};color:${l.ok ? COR.v : COR.r}">${l.ok ? '✓' : '✕'}</div>`;
+    box.innerHTML = marca + img(l.ic, 58) + vaga(fit(`${NUM(l.ok == null ? 64 : 48)};color:${l.ok == null ? C(l.cor) : cor(l.cor || 'b')}`, l.val));
+  }
+  return s => { const v = suave((s - l.t) / .22); box.style.opacity = v; box.style.transform = `translateY(${(1 - v) * 18}px)`; };
+}
+
+export function cartao(a, b, o) {
+  const borda = cor(o.cor), e = d(`position:fixed;left:90px;width:900px;bottom:350px;box-sizing:border-box;z-index:30;display:none;background:rgba(14,12,12,.94);border:3px solid rgba(239,229,207,.35);border-left:16px solid ${borda};border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.6);color:${BONE};white-space:nowrap;overflow:hidden`, '', document.body);
+  d('display:flex;align-items:center;gap:16px;padding:16px 28px 12px;border-bottom:3px solid ' + borda + '55', img(o.ic, 56) + vaga(fit(ROT(38), o.titulo)), e);
+  // TEMPO DE LEITURA (Klistro, 30/12: umas lentas, outras aparecem e somem): o 1º dado entra com o cartão; o último fica 1,8 s ou mais;
+  // entre um e outro 0,8 s ou mais (adianta a palavra se faltar). Nada some antes do cartão.
+  const linhas = o.linhas.map(l => ({ ...l, ...(l.passos && { passos: l.passos.map(p => ({ ...p })) }), ...(l.colunas && { colunas: l.colunas.map(c => ({ ...c })) }) }));
+  const ev = linhas.flatMap(eventos).sort((x, y) => x.t - y.t);
+  for (let i = ev.length - 1, fim = b; i >= 0; i--) { ev[i].t = Math.max(a, Math.min(ev[i].t, o.juntas ? b - 1.8 : fim - (i === ev.length - 1 ? 1.8 : .8))); fim = ev[i].t; }
+  if (ev[0]) ev[0].t = a;
+  if (b - a < 3) console.warn(`EDIÇÃO: cartão rápido em ${a.toFixed(2)} s (${(b - a).toFixed(1)} s)`);
+  const corpo = d('display:flex;flex-direction:column;gap:12px;padding:12px 28px 16px', '', e), atualiza = linhas.map(l => linha(l, o, corpo));
+  const notas = (o.notas || []).map((n, i) => ({ t: Math.max(a + .25, Math.min(a + 1.1 + i * 1.1, b - 2.4)), d: d('display:flex;align-items:center;gap:14px;margin:0 28px;padding:10px 0;border-top:2px solid rgba(239,229,207,.18)',
+    `<div style="flex:none;${NUM(40)};color:rgba(239,229,207,.55)">+</div>` + img(n.ic, 40) +
+    vaga((n.titulo ? `<div>${fit(`${ROT(24)};color:rgba(239,229,207,.6)`, n.titulo)}</div>` : '') + `<div>${fit(ROT(30), n.lab)}</div>`) +
+    `<div style="flex:none;${NUM(36)};color:#ffb020">${n.val}</div>`, e) }));
+  cartoes.push({ a, b, e, atualiza, notas });
+}
+
+export function quadroCartoes(s) {
+  cartoes.forEach(c => { const on = s >= c.a && s < c.b; c.e.style.display = on ? 'block' : 'none'; if (!on) return;
+    const i = suave((s - c.a) / .25); c.e.style.opacity = i * suave((c.b - s) / .18); c.e.style.transform = `translateY(${(1 - i) * 30}px)`;
+    c.atualiza.forEach(f => f(s));
+    c.notas.forEach(n => { n.d.style.opacity = suave((s - n.t) / .25); });
+    c.e.querySelectorAll('.fit').forEach(f => { const max = f.parentElement.clientWidth; if (!max || !f.offsetWidth) return; const k = Math.min(1, max / f.offsetWidth); f.style.transform = k < 1 ? `scale(${k})` : ''; }); });
+}
+
+// ---------- modais e notas do kit (EP74 em diante) viram o mesmo cartão ----------
+const pct = v => /^([\d,]+)%$/.exec(v ?? '')?.[1].replace(',', '.'), vez = v => /^×([\d,]+)$/.exec(v ?? '')?.[1].replace(',', '.');
+function doBloco(h, linhas) {
+  const s = f => (f ?? h.at) / 30, barra = (t, lab, ic, frac, val, c) => ({ lab, ic, passos: [{ t, frac, val, cor: c }] });
+  const colunas = (cs, seta) => ({ colunas: cs.map((c, i) => ({ t: s(c.at), ic: c.n, lab: c.lab ?? c.faixa, val: c.val, cor: c.cor, seta: seta(i) })) });
+  const max = Math.max(...linhas.flatMap(L => (L.conta || []).map(c => c.ate)));   // a mesma régua para todas as contagens do cartão
+  return linhas.flatMap(L => {
+    if (L.frase != null) {
+      const t = s(L.at), txt = String(L.frase), c = L.cor || h.cor;
+      if (txt.includes('<div')) return [{ t, html: txt }];
+      let m = /^(?:(.*?):? )?([+−])(\d+) PONTOS$/.exec(txt);
+      if (m) return [{ quadros: +m[3], lab: m[1] || 'PONTOS', passos: [{ t, on: +m[3], val: m[2] + m[3], cor: c }] }];
+      m = /^(?:(.*?): )?(SOLDAGEM|COSTURA|MECÂNICA) (\d+)$/.exec(txt);
+      if (m) return [{ quadros: +m[3], lab: m[1] || m[2], passos: [{ t, on: +m[3], val: m[3], cor: c }] }];
+      return [{ t, val: txt, cor: c }];
+    }
+    if (L.conta) return L.conta.map(c => barra(s(c.at), c.lab, c.n, c.un === '%' ? c.ate / 100 : c.ate / max, `${c.ate}${c.un || ''}`, c.cor || h.cor));
+    if (L.cel) {
+      const cs = L.cel.filter(c => !c.s), setas = L.cel.map((c, i) => c.s ? null : !!L.cel[i - 1]?.s).filter(x => x !== null);
+      if (cs.every(c => pct(c.val))) return cs.map(c => barra(s(c.at), c.lab, c.n, pct(c.val) / 100, c.val, c.cor || h.cor));
+      if (cs.every(c => vez(c.val))) { const max = Math.max(...cs.map(c => +vez(c.val))); return cs.map(c => barra(s(c.at), c.lab, c.n, vez(c.val) / max, c.val, c.cor || h.cor)); }
+      return [colunas(cs, i => setas[i])];
+    }
+    if (L.lados) return L.lados.every(c => pct(c.val)) ? L.lados.map(c => barra(s(c.at), c.faixa || c.lab, c.n, pct(c.val) / 100, c.val, c.cor || (c.certo ? 'v' : 'r'))) : [colunas(L.lados, () => false)];
+    if (L.muda) return [colunas(L.muda, i => i > 0)];
+    if (L.lista) return L.lista.map(c => ({ t: s(c.at), ok: c.ok !== false, ic: c.n, val: c.txt, cor: c.cor }));
+    console.warn('EDIÇÃO: linha de modal sem forma no cartão: ' + Object.keys(L).join(','));
+    return [];
+  });
+}
+export function doKit(regs, T, END, NF) {
+  for (let k = 1; k < NF; k++) {   // T0 é o gancho: sem modal (T25/T26)
+    const bl = regs.find(r => r.k === k && r.h), nt = regs.find(r => r.k === k && r.nota);
+    if (!bl) continue;
+    const n = nt?.nota, it = n?.itens?.[0];
+    cartao(T(k) + .2, (k + 1 < NF ? T(k + 1) : END) - .2, { ic: bl.h.n, titulo: bl.h.titulo, cor: bl.h.cor, linhas: doBloco(bl.h, bl.linhas),
+      notas: it ? [{ ic: it[0], titulo: n.titulo, lab: it[1], val: it[2] }] : [] });
+  }
+}

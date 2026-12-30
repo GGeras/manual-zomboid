@@ -52,7 +52,6 @@ window.EP = {
     P(3, 9, T(4) - .1, 'corpo', 1.45);
     P(4, 8, T(5) - .1, 'corpo', 1.4);
     troca(T(5), 'Mood_Sleepy');
-    seguir(T(7) + .5, T(8) - .25, { ic: 'Item_Bandage', texto: 'ARRANHÃO OU MORDIDA?' });
     troca(T(8), 'Item_Pillow'); P(8, 3, T(8, 8), 'rosto', 1.4);
     troca(T(10), 'Item_BaseballBat'); plano(T(10) + .4, T(11) - .2, 'corpo', 1.45);
     P(11, 3, this.END + .1, 'rosto', 1.45);
@@ -60,17 +59,19 @@ window.EP = {
     const FO = 'Status_DifficultyBreathing', SO = 'Mood_Sleepy', FM = 'Status_Hunger', SD = 'Status_Thirst', CG = 'Status_HeavyLoad';
     const fim = k => (k < 11 ? T(k + 1) : this.END) - .2;
     const C = (k, o, a = T(k) + .2, b = fim(k)) => cartao(a, b, o);   // o cartão entra com a fala da tomada
-    C(0, { ic: 'Item_BaseballBat', titulo: 'FORÇA DO GOLPE', cor: 'r', linhas: [{ t: 0, val: 'INTEIRA', cor: 'b' }, { t: T(0, 3), val: 'METADE' }], notas: [[FO, 'ACENDE COM FÔLEGO', '75% OU MENOS'], [FO, 'EXAUSTÃO EM', '10% OU MENOS']] }, .15, T(1, 3) - .1);
-    C(1, { ic: FO, titulo: 'SEM FÔLEGO', cor: 'a', linhas: [{ t: T(1, 3), val: 'É UM MOODLE' }, { t: T(1, 9), val: 'COMO VOCÊ ESTÁ' }], notas: [[FO, 'ESFORÇO INTENSO', 'GOLPE ×0,2'], [FO, 'EXAUSTÃO', 'GOLPE ×0,05']] }, T(1, 3));
-    C(2, { ic: FM, titulo: 'FOME', cor: 'a', linhas: [{ t: T(2, 1), val: 'SEM COMER → ÍCONE' }, { t: T(2, 13), val: '4 NÍVEIS' }], notas: [[FM, 'DA FOME ZERO: FOME LEVE', '≈4,7 H'], [SD, 'SEDE LEVE', '≈4,2 H']] });
-    C(3, { ic: FM, titulo: 'FOME E SEDE LEVE', cor: 'v', linhas: [{ t: T(3), val: '1º NÍVEL' }, { t: T(3, 11), val: 'MESMA CARGA' }, { t: T(3, 15), val: 'COMA E BEBA' }], notas: [[SD, 'ÁGUA LIMPA NO INVENTÁRIO', 'BEBE SOZINHO'], [FM, 'COM SACIADO', 'FOME NÃO SOBE']] });
-    C(4, { ic: CG, titulo: 'SEGUNDO NÍVEL', cor: 'r', linhas: [{ t: T(4, 3), val: 'CARGA ↓' }], notas: [[CG, 'CAPACIDADE NO NÍVEL 2', '−1'], [CG, 'NO NÍVEL 3', '−2']] });
-    C(5, { ic: 'Item_BaseballBat', titulo: 'GOLPE FRACO', cor: 'r', linhas: [{ t: T(5, 4), val: 'JÁ NO 1º NÍVEL' }, { t: T(5, 12), val: 'FÔLEGO E SONO' }], notas: [[SO, 'SONO E FÔLEGO', 'PIORAM O TIRO'], [SO, 'SENTADO, SONO SOBE', '÷1,5']] });
-    C(6, { ic: 'Item_BaseballBat', titulo: 'GOLPE CORPO A CORPO', cor: 'r', modo: 'lado', linhas: [{ t: T(6, 4), lab: 'UM ÍCONE', val: 'METADE', cor: 'a' }, { t: T(6, 16), lab: 'OS DOIS', val: '1/4' }], notas: [[SO, 'NÍVEL 2 + NÍVEL 2', 'GOLPE ×0,04'], [FO, 'ESFORÇO EXCESSIVO', 'GOLPE ×0,1']] }, T(6, 4) - .3);
-    C(8, { ic: SO, titulo: 'SONOLÊNCIA', cor: 'v', linhas: [{ t: T(8, 4), val: 'SÓ SAI DORMINDO' }, { t: T(8, 9), val: 'CAMA CONFORTÁVEL' }], notas: [[SO, 'ZUMBI PERTO', 'NÃO DEIXA DORMIR'], [SO, 'DORMINDO, JOGANDO SOZINHO', 'VIDA 10×']] });
-    C(9, { ic: FO, titulo: 'FÔLEGO: PARE DE LUTAR', cor: 'v', modo: 'lado', linhas: [{ t: T(9, 6), lab: 'EM PÉ', val: 'DEVAGAR', cor: 'a' }, { t: T(9, 11), lab: 'SENTADO', val: '5×' }], notas: [[SO, 'COM SONO', 'FÔLEGO VOLTA MENOS'], [CG, 'SOBRECARGA ALTA', 'SENTAR PARA O DANO']] }, T(9, 6) - .3);
-    C(10, { titulo: 'A REGRA', cor: 'v', modo: 'lista', linhas: [{ t: T(10, 1), ic: FM, val: 'COMA E BEBA' }, { t: T(10, 7), ic: FO, val: 'SEM FÔLEGO, DESCANSE' }, { t: T(10, 10), ic: SO, val: 'COM SONO, DURMA' }], notas: [[FO, 'CHANCE: SEM FÔLEGO', '−5'], [CG, 'CARGA PESADA', '−5']] }, T(10, 1) - .2);
-    cartao(T(11) + .2, this.END + .9, { ic: 'Item_BaseballBat', titulo: 'TAMBÉM CORTA O GOLPE', cor: 'a', modo: 'lista', juntas: true, linhas: [{ t: T(11) + .2, ic: 'Mood_Panicked', val: 'PÂNICO 2: −0,2' }, { t: T(11) + .2, ic: 'Mood_Stressed', val: 'ESTRESSE 2: −0,2' }] });
+    const barra = (lab, t, frac, val, cor, base = 1) => ({ lab, base, passos: [{ t, frac, val, cor }] });
+    C(0, { ic: 'Item_BaseballBat', titulo: 'FORÇA DO SEU GOLPE', cor: 'r', linhas: [{ lab: 'GOLPE', base: 1, passos: [{ t: .15, frac: 1, val: 'INTEIRO', cor: 'b' }, { t: T(0, 3), frac: .5, val: 'METADE', cor: 'r' }] }], notas: [{ ic: FO, lab: 'ACENDE COM FÔLEGO', val: '75% OU MENOS' }, { ic: FO, lab: 'EXAUSTÃO EM', val: '10% OU MENOS' }] }, .15, T(1, 3) - .1);
+    C(1, { ic: FO, titulo: 'SEM FÔLEGO', cor: 'a', linhas: [{ t: T(1, 3), ic: FO, val: 'É UM MOODLE' }, { t: T(1, 9), val: 'AVISA COMO VOCÊ ESTÁ', cor: 'b' }], notas: [{ ic: FO, lab: 'ESFORÇO INTENSO: DANO CAI A', val: '20%' }, { ic: FO, lab: 'EXAUSTÃO: DANO CAI A', val: '5%' }] }, T(1, 3));
+    C(2, { ic: FM, titulo: 'FOME', cor: 'a', linhas: [{ t: T(2, 1), ic: FM, val: 'SEM COMER → ÍCONE' }, { quadros: 4, lab: 'NÍVEIS', passos: [{ t: T(2, 13), on: 4, val: '4' }] }], notas: [{ ic: FM, lab: 'SEM COMER: FOME LEVE EM', val: '≈4,7 H' }, { ic: SD, lab: 'SEM BEBER: SEDE LEVE EM', val: '≈4,2 H' }] });
+    C(3, { ic: FM, titulo: 'FOME E SEDE LEVE', cor: 'v', linhas: [{ quadros: 4, lab: 'NÍVEL', passos: [{ t: T(3), on: 1, val: '1º' }, { t: T(3, 11), on: 1, val: 'MESMO PESO' }] }, { t: T(3, 15), ok: true, val: 'COMA E BEBA LOGO', cor: 'v' }], notas: [{ ic: SD, lab: 'COM ÁGUA LIMPA NA MOCHILA', val: 'BEBE SOZINHO' }, { ic: FM, lab: 'COM SACIADO', val: 'FOME NÃO SOBE' }] });
+    C(4, { ic: CG, titulo: 'FOME OU SEDE: NÍVEL 2', cor: 'r', linhas: [{ quadros: 4, lab: 'NÍVEL', passos: [{ t: T(4), on: 2, val: '2º' }] }, barra('PESO QUE VOCÊ CARREGA', T(4, 10), .65, 'MENOS', 'r')], notas: [{ ic: CG, lab: 'CAPACIDADE NO NÍVEL 2', val: '−1' }, { ic: CG, lab: 'CAPACIDADE NO NÍVEL 3', val: '−2' }] });
+    C(5, { ic: 'Item_BaseballBat', titulo: 'GOLPE FRACO JÁ NO 1º', cor: 'r', linhas: [{ colunas: [{ t: T(5, 1), ic: FO, lab: 'SEM FÔLEGO', cor: 'r' }, { t: T(5, 15), ic: SO, lab: 'SONOLÊNCIA', cor: 'r' }] }, barra('DANO DO GOLPE', T(5, 4), .5, 'CAI', 'r')], notas: [{ ic: SO, lab: 'SONO E FÔLEGO NO TIRO', val: 'PIORA' }, { ic: SO, lab: 'SENTADO, O SONO SOBE', val: '1,5× MAIS LENTO' }] });
+    C(6, { ic: 'Item_BaseballBat', titulo: 'DANO DO GOLPE', cor: 'r', linhas: [barra('UM DOS DOIS ÍCONES', T(6, 4), .5, 'METADE', 'a'), barra('OS DOIS JUNTOS', T(6, 16), .25, '1/4', 'r')], notas: [{ ic: SO, lab: 'NÍVEL 2 + NÍVEL 2: CAI A', val: '4%' }, { ic: FO, lab: 'ESFORÇO EXCESSIVO: CAI A', val: '10%' }] }, T(6, 4) - .3);
+    seguir(T(7) + .5, T(8) - .25, { ic: 'Item_Bandage', texto: 'ARRANHÃO OU MORDIDA?' });
+    C(8, { ic: SO, titulo: 'COMO TIRAR O SONO', cor: 'v', linhas: [{ colunas: [{ t: T(8, 4), ic: SO, lab: 'SONO' }, { t: T(8, 6), ic: 'Item_Pillow', lab: 'SÓ DORMINDO', cor: 'v', seta: true }] }, { t: T(8, 9), ok: true, val: 'CAMA CONFORTÁVEL É MELHOR', cor: 'v' }], notas: [{ ic: SO, lab: 'ZUMBI PERTO', val: 'NÃO DEIXA DORMIR' }, { ic: SO, lab: 'DORMINDO (SOLO), VIDA VOLTA', val: '10× MAIS' }] });
+    C(9, { ic: FO, titulo: 'FÔLEGO VOLTA', cor: 'v', linhas: [barra('EM PÉ, PARADO', T(9, 6), .2, 'DEVAGAR', 'a', 0), barra('SENTADO', T(9, 11), 1, '5× MAIS RÁPIDO', 'v', 0)], notas: [{ ic: SO, lab: 'COM SONO', val: 'VOLTA MENOS' }, { ic: CG, lab: 'SOBRECARGA ALTA: SENTAR', val: 'PARA O DANO' }] }, T(9, 6) - .3);
+    C(10, { titulo: 'O QUE FAZER', cor: 'v', linhas: [{ t: T(10, 1), ok: true, ic: FM, val: 'COMA E BEBA' }, { t: T(10, 7), ok: true, ic: FO, val: 'SEM FÔLEGO: DESCANSE' }, { t: T(10, 10), ok: true, ic: SO, val: 'COM SONO: DURMA' }], notas: [{ ic: FO, lab: 'CHANCE DE CRÍTICO, POR NÍVEL', val: '−5' }, { ic: CG, lab: 'CARGA PESADA TAMBÉM', val: '−5' }] }, T(10, 1) - .2);
+    cartao(T(11) + .2, this.END + .9, { ic: 'Item_BaseballBat', titulo: 'TAMBÉM CORTA O GOLPE', cor: 'a', juntas: true, linhas: [{ t: T(11) + .2, ok: false, ic: 'Mood_Panicked', val: 'PÂNICO NÍVEL 2: −0,2' }, { t: T(11) + .2, ok: false, ic: 'Mood_Stressed', val: 'ESTRESSE NÍVEL 2: −0,2' }] });
   },
   extras(H) {
     H.moodle(0, 'pz:Status_DifficultyBreathing', '', -40, false, null, 620, 1);
