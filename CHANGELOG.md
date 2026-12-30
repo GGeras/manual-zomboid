@@ -23,6 +23,7 @@ Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima.
 - 2026-12-27 · klistro (Claude) · longo "saque", 3º lote: ruína mais forte (paredes feridas, carros encardidos, mais mato), placa inteira, luta sem corpos amontoados, modais e planos parados ajustados.
 - 2026-12-27 · klistro (Claude) · longo "saque", 2º lote: cidade em apocalipse e animais ao fundo (`longo/apocalipse.js`), loot escasso, sacola e saco na mão secundária, ninguém congela no fim do golpe.
 - 2026-12-27 · klistro (Claude) · longo "saque": execução refeita a pedido: lutas coreografadas com zumbi que reage (`longo/luta.js`), loja, mercado, garagem, vestiário e pátio cheios de itens (`longo/interiores.js`), cenas de saque nas prateleiras, objetos presos à mesa e à mão (portão novo no `conferir.mjs`: objeto no ar), fala mais calma (`ritmo`, `respiro`) e modais limpos (`calmo`). Ainda sem render.
+- 2026-12-30 · klistro (Claude) · EP74: publicado. Por quê: Klistro postou o vídeo.
 - 2026-12-30 · klistro (Claude) · EP74: final 1080×1920 com voz real, portão APROVADA, capa v5, release em rascunho ep74-final; roteiro em `final`. Por quê: Klistro pediu o final para postar.
 - 2026-12-30 · klistro (Claude) · EP74: enquadramento da T9 como o aprovado e PISCA do banco aceito. Por quê: a queda adiantada mudou o ponto da câmera.
 - 2026-12-30 · klistro (Claude) · EP74: 2 exceções PISCA na T9 (50,1 s). Por quê: quadros iguais; o portão pegou o zoom lento no grão.
