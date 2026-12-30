@@ -190,7 +190,7 @@ const TOMADAS = [
     som(SOMBOR, { q: 4, causa: 'S', motivo: 'o maçarico na chapa', db: -18 });
     som('object_barricade_metal_hit_01', { q: qm + 16, causa: 'S', motivo: 'a chave na roda', db: -14 });
     som('bathit', { q: qz, causa: 'S', motivo: 'a chave no zumbi', db: -8 });
-    camera(c, meio(RODA, W(16.0, 11.0), .5), zoom(lf, len, FE * 2.05, FE * 1.77), .4, .4); },
+    camera(c, meio(RODA, W(16.0, 11.0), .5), zoom(lf, len, FE * 2.15, FE * 1.87), .4, .4); },
   // T9: mesmo táxi, mexe no capô
   (lf, f, len, c) => { hora(9.44, 9.49); mostra();
     const t1 = 34, a = W(15.9, 12.1), p = andar(lf, a, CAPO, t1);   // chega ao capô, trabalha
@@ -198,7 +198,7 @@ const TOMADAS = [
     maos({ R: 'wrench' });
     som('PZ_FootSteps_Concrete_01', { q: 4, causa: 'S', motivo: 'o passo no cascalho', db: -18 });
     som('object_barricade_metal_hit_01', { q: t1 + 14, causa: 'S', motivo: 'a chave no motor', db: -14 });
-    camera(c, meio(CAPO, W(16.0, 10.4), .25), zoom(lf, len, FE * 2.65, FE * 2.3), .4, .2); },
+    camera(c, meio(CAPO, W(16.0, 10.4), .25), zoom(lf, len, FE * 2.75, FE * 2.42), .4, .2); },
   // T10: volta à porta, pega maçarico e chapa
   (lf, f, len, c) => { hora(9.49, 9.54); const q1 = na(10, 'uso'), q2 = na(10, 'quatro'); mostra(FRENTE_ITENS, lf < len - 24 ? ['maca10', 'chapa10'] : []); rato(lf, [W(35.6, 12.45), W(37.4, 12.6)]);
     bate(FRENTE_P, lf, []);
