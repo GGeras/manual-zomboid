@@ -428,7 +428,7 @@ const ABERTURA = [
     planos: [{ ate: .32, c: [[20, 62, 5.2], [42, 56, 4.2]], al: [[10.7, .5, 22.8]] }, { ate: .62, c: [[34, 30, 3.6], [46, 32, 3.1]], al: [[10.7, .45, 22.8]] }, { c: [[-30, 38, 3.8], [-46, 50, 4.8]], al: [[10.7, .35, 22.8]] }] }),
   // fala 2: o tempo volta até antes da saída
   RU({ rebobina: [0, 1], r: 'saque', umPlano: true, n: [k('Item_Backpack', 'COMEÇA ANTES', 'Na hora de arrumar a mochila', A, .3)], c: [[0, 10, 4], [0, 10, 4]], al: [[11, 1, 22.8]] }),
-  LJ({ parte: 'arrumar', r: 'saqueCasa', umPlano: true, a: aqui('s_lootlow'), p: ['mochP', ...monte], vivo: guarda(.3, .2), c: [[58, 20, 2.4], [34, 16, 1.7]], al: [[11.0, .3, 13.4]] }),
+  LJ({ parte: 'arrumar', r: 'saqueCasa', umPlano: true, a: aqui('s_lootlow'), p: ['mochP', ...monte], vivo: guarda(.3, .2), c: [[58, 20, 3.6], [34, 18, 3.0]], al: [[11.0, .95, 13.4]] }),
   // fala 3: um plano por capítulo, na palavra em que ele é dito
   LJ({ r: 'saqueCasa', umPlano: true, g: ['A SAÍDA PARA SAQUEAR', 'VAMOS REFAZER A SAÍDA INTEIRA', B, 0, 'Item_Backpack'], a: aqui('s_emotewipebrow'), p: ['mochP', ...monte], c: [[-40, 30, 4.4], [-28, 26, 3.6]], al: ['a', .6] }),
   LJ({ parte: 'Mochila', n: [k('Item_Backpack', 'PASSO 1', 'Mochila', Az, 0), k('Item_Duffelbag', 'PASSO 2', 'Peso', Az, .5)], r: 'saqueCasa', umPlano: true, a: aqui('s_lootmid'), p: ['mochP', ...monte], toca: monte, vivo: guarda(.05, .09), c: [[52, 18, 3.6], [44, 16, 3.1]], al: [[11.0, .3, 13.4]] }),
@@ -440,7 +440,7 @@ const ABERTURA = [
     z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [12.4, 22.8], para: [12, 22.8], anda: .8, ry: OESTE }, { em: .27, clip: 'z_staggerbackfall', raiz: true, mistura: .1 }] }], c: [[24, 14, 5.0], [36, 12, 4.6]], al: [[11.7, 1, 22.8]] }),
   { ...PREVIA.volta(), parte: 'volta', umPlano: true, n: [k('Item_CarGastank', 'PASSO 8', 'Volta', Az, 0)] },
   // fala 4: a conferência antes do portão
-  PO({ r: 'saque', vento: 2.2, tremor: 2, a: coreo([{ em: 0, clip: 's_walk', loop: true, de: [13, 17.6], para: [13, 15.2], anda: 1.25 }, { em: 1.9, clip: 's_emotewipebrow', de: [13, 15.2], ry: PI, mistura: .3 }, { em: 3.5, clip: 's_walk', loop: true, de: [13, 15.2], para: [13, 13.8], anda: .7, mistura: .3 }]), z: [[5, 20.5, 'z_walk', { para: [12, 19.5], vel: .7 }], [21, 21, 'z_walk', { para: [15, 19.8], vel: .6 }]], n: [k('Item_Door', 'NO FIM', 'Conferência antes do portão', A, .4)], al: [[13, 1, 14.4]],
+  PO({ alto: true, r: 'saque', vento: 2.2, tremor: 2, a: coreo([{ em: 0, clip: 's_walk', loop: true, de: [13, 17.6], para: [13, 15.2], anda: 1.25 }, { em: 1.9, clip: 's_emotewipebrow', de: [13, 15.2], ry: PI, mistura: .3 }, { em: 3.5, clip: 's_walk', loop: true, de: [13, 15.2], para: [13, 13.8], anda: .7, mistura: .3 }]), z: [[5, 20.5, 'z_walk', { para: [12, 19.5], vel: .7 }], [21, 21, 'z_walk', { para: [15, 19.8], vel: .6 }]], n: [k('Item_Door', 'NO FIM', 'Conferência antes do portão', A, .4)], al: [[13, 1, 14.4]],
     planos: [{ ate: .38, c: [[26, 10, 2.4], [10, 8, 2.0]], al: ['a', 1.4] }, { ate: .7, c: [[196, 14, 3.4], [178, 10, 2.8]], al: ['a', 1.2] }, { c: [[30, 18, 7], [8, 16, 5]], al: [[13, 1, 14.4]] }] }),
 ];
 for (const tm of ABERTURA) if (tm.planos) { tm.c = tm.planos[0].c; tm.al ??= tm.planos[0].al; }

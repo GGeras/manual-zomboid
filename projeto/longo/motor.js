@@ -268,7 +268,7 @@ export async function video(R) {
       const dito = quandoDito(fala, [v, r], antes + .4);
       let em = dito != null ? Math.max(T[k] + .12, dito - .18) : T[k] + m * Math.max(1, dur - .6);
       em = Math.min(Math.max(em, antes + .5), T[k] + Math.max(.2, dur - Math.min(.9, dur * .4))); antes = em;
-      notas.push({ cap: CAPS[k], em, fim: fimDe(k), some: Math.min(T[TOM.findIndex((x, i) => i > k && x.g && !x.n?.length)] ?? Infinity, R.estilo === 'texto' ? T[TOM.findIndex((x, i) => i > k && x.l !== t.l)] ?? Infinity : Infinity), ic: icone(ic), r, v, cor, barra, fala });   // some: o próximo número grande toma o lugar do letreiro, e mudar de lugar apaga o texto do lugar anterior
+      notas.push({ cap: CAPS[k], em, fim: fimDe(k), some: Math.min(T[TOM.findIndex((x, i) => i > k && x.g && !x.n?.length)] ?? Infinity, R.estilo === 'texto' ? T[TOM.findIndex((x, i) => i > k && x.l !== t.l)] ?? Infinity : Infinity), ic: icone(ic), r, v, cor, barra, fala, alto: t.alto });   // some: o próximo número grande toma o lugar do letreiro, e mudar de lugar apaga o texto do lugar anterior
       return em - T[k];
     });
     if (t.g) { const dito = t.g[3] < .05 ? null : quandoDito(fala, [t.g[0], t.g[1]]); QUANDO_G[k] = dito != null && dito - T[k] < dur - 1.2 ? Math.max(.1, dito - T[k] - .2) : t.g[3] * dur;
