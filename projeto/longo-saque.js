@@ -74,7 +74,7 @@ async function monta() {
   poe('sacola', 'plasticbag_ground', 'loja', 11.6, 14.1); poe('saco', 'garbagebag_ground', 'loja', 13.3, 14.4);
   poe('colete', 'chestrig_ground', 'loja', 10.2, 14.7); poe('transversal', 'satchel_military_ground', 'loja', 11.1, 14.7); poe('pochete', 'fannypack_ground', 'loja', 12.9, 14.6);
   ARMAS.forEach(([k, n], i) => poe(k, n, 'garagem', MESA[0], MESA[1] - .24 + i * .12, { y: TMESA, ry: n === 'fireaxe' ? Math.PI / 2 : 0 }));
-  poe('fita', 'ducttape', 'garagem', MESA[0] - .2, MESA[1] + .28, { y: TMESA }); poe('cola', 'glue', 'garagem', MESA[0] + .06, MESA[1] + .28, { y: TMESA }); poe('colam', 'woodglue', 'garagem', MESA[0] + .3, MESA[1] + .28, { y: TMESA });
+  poe('fita', 'ducttape', 'garagem', MESA[0] - .2, MESA[1] + .28, { y: TMESA }); poe('cola', 'glue', 'garagem', MESA[0] + .06, MESA[1] + .28, { y: TMESA }); poe('colam', 'woodglue', 'garagem', MESA[0] - .42, MESA[1] + .28, { y: TMESA });
   poe('lanterna', 'handtorch', 'garagem', MESA[0] - .35, MESA[1] + .05, { y: TMESA }); poe('agua', 'waterbottlefull', 'mercado', MESA[0] + .15, MESA[1], { y: TMESA }); poe('pao', 'bread', 'mercado', MESA[0] + .5, MESA[1], { y: TMESA });
   // de volta em casa (cap. 8): a mesma mesa, na cozinha
   poe('agua2', 'waterbottlefull', 'casaDentro', MESA[0] + .15, MESA[1], { y: TMESA }); poe('pao2', 'bread', 'casaDentro', MESA[0] + .5, MESA[1], { y: TMESA });
@@ -212,8 +212,8 @@ const TOM = [
   S({ a: fica([13, 9.5], 0, 's_shove'), c: [[238, 14, 3.8], [214, 12, 3.0]], al: ['a', 1.0], n: [k('Item_Door', 'FORÇAR NO NÍVEL 0', '1% por tentativa', R, .5)] }),
   S({ a: fica([13, 9.5], 0, 's_shove'), c: [[126, 16, 3.8], [148, 14, 3.0]], al: ['a', 1.0], n: [k('Item_Door', 'FORÇA 5', '6% por tentativa', A, .15), k('Item_Door', 'FORÇA 8 EM DIANTE', '20% por tentativa', Vd, .6)] }),
   S({ a: fica([13, 9.55], 0, 's_thumbsup'), c: [[196, 12, 3.2], [172, 10, 2.6]], al: ['a', 1.15], n: [k('Item_Door', 'LADRÃO', 'Soma 20 pontos', Vd, .3)] }),
-  S({ a: fica([13, 9.7], 0, 's_attack2h', { mao: 'peca' }), z: [[22, 4, 'z_walk', { para: [15.6, 8.8], vel: .9 }]], c: [[150, 24, 8], [130, 20, 6]], al: [[14, .9, 9]], g: ['20', 'QUADRADOS: PORTA DERRUBADA', R, .5, 'Item_Door'] }),
-  S({ a: fica([10, 10.1], 0, 's_attack1h', { mao: 'peca' }), umPlano: true, c: [[214, 18, 4.4], [192, 16, 3.4]], al: ['a', 1.0], n: [k('Item_DrinkingGlass', 'JANELA QUEBRADA', '10 quadrados, metade da porta', A, .3)] }),
+  S({ a: fica([13, 9.5], 0, 's_attack2h', { mao: 'peca' }), z: [[22, 4, 'z_walk', { para: [15.6, 8.8], vel: .9 }]], c: [[150, 24, 8], [130, 20, 6]], al: [[14, .9, 9]], g: ['20', 'QUADRADOS: PORTA DERRUBADA', R, .5, 'Item_Door'] }),
+  S({ a: fica([10, 9.2], 0, 's_attack1h', { mao: 'peca' }), umPlano: true, c: [[214, 18, 4.4], [192, 16, 3.4]], al: ['a', 1.0], n: [k('Item_DrinkingGlass', 'JANELA QUEBRADA', '10 quadrados, metade da porta', A, .3)] }),
   S({ a: fica([8.4, 10.0], 0, 's_idle'), c: [[206, 14, 3.6], [180, 12, 2.8]], al: [[8.6, 1.1, 10.8]], n: [k('Item_DrinkingGlass', 'VIDRO SIMPLES', 'Metade da vida do duplo', B, .4)] }),
   S({ a: fica([13, 9.2], .9, 's_emoteshrug'), c: [[140, 18, 5], [160, 16, 4]], al: ['a', 1.0], n: [k('Item_Door', 'ESCOLHA', 'Insistir ou fazer barulho', A, .3)] }),
   S({ a: vai([13, 9.8], [8.6, 9.8], { clip: 's_lootmid', ry: 0 }), c: [[190, 18, 6], [216, 16, 4.8]], al: ['a', .9], n: [k('Item_Door', 'OUTRA ENTRADA', 'Teste portas e janelas', Vd, .3)] }),
@@ -249,7 +249,7 @@ const TOM = [
     impactos: [[.6, 12.75, 22.8, .2], [1.9, 12.75, 22.8, .2]], c: [[14, 22, 3.2], [-14, 16, 2.6]], al: [[12.7, .5, 22.8]], umPlano: true, n: [k('Item_BootsARmy', 'NO CHÃO, PISE', 'O pisão não gasta a arma', Vd, .4)] }),
   RU({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [13.25, 22.8], ry: OESTE }, { em: .8, clip: 's_attackfloorstamp_bat', mistura: .15 }, { em: 2.6, clip: 's_attackfloorstamp_bat', mistura: .15 }, { em: 4, clip: 's_idlebat', loop: 1, mistura: .4 }], { mao: 'peca' }),
     z: [{ linha: [{ em: 0, clip: 'z_staggerbackfall', quadro: 50, de: [12, 22.8], ry: OESTE }, { em: 1.2, clip: 'z_hitreact_flooronback', mistura: .08 }, { em: 3, clip: 'z_hitreact_flooronback', mistura: .08 }] }],
-    impactos: [[1.2, 12.75, 22.8, .2], [3, 12.75, 22.8, .2]], c: [[-52, 6, 2.6], [-24, 10, 2.2]], al: [[12.9, .4, 22.8]], umPlano: true, n: [k('Item_BootsARmy', 'BOTA MILITAR', 'Pisa 5 vezes mais forte', Vd, .35)] }),
+    impactos: [[1.2, 12.75, 22.8, .2], [3, 12.75, 22.8, .2]], c: [[-24, 6, 2.6], [-6, 10, 2.2]], al: [[12.9, .4, 22.8]], umPlano: true, n: [k('Item_BootsARmy', 'BOTA MILITAR', 'Pisa 5 vezes mais forte', Vd, .35)] }),
   RU({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [13.7, 22.8], ry: OESTE }, { em: .6, clip: 's_attackfloorbat', mistura: .15 }, { em: 2.8, clip: 's_attackfloorbat', mistura: .2 }, { em: 4.6, clip: 's_idlebat', loop: 1, mistura: .4 }], { mao: 'peca' }),
     z: [{ linha: [{ em: 0, clip: 'z_staggerbackfall', quadro: 50, de: [12, 22.8], ry: OESTE }, { em: .97, clip: 'z_hitreact_flooronback', mistura: .08 }, { em: 3.17, clip: 'z_hitreact_flooronback', mistura: .08 }] }],
     impactos: [[.97, 12.75, 22.8, .2], [3.17, 12.75, 22.8, .2]], c: [[30, 26, 4], [-20, 18, 3.2]], al: [[12.9, .5, 22.8]], umPlano: true, n: [k('Item_Crowbar', 'NO CAÍDO, MIRE O CHÃO', 'Vale pelo menos 5 vezes mais', Vd, .35)] }),
@@ -271,7 +271,7 @@ const TOM = [
     impactos: [[2.87, 10.7, 22.8, 1.6]], c: [[10, 24, 8], [-22, 14, 5.4]], al: ['a', .9], umPlano: true, n: [k('Item_Map', 'NÃO LUTE PARADO', 'Recue e pegue um por vez', Vd, .3)] }),
   RU({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [10.6, 22.8], ry: LESTE }, { em: 2.2, clip: 's_attackbat', vel: .75, mistura: .2 }, { em: 4, clip: 's_lootlow', mistura: .35 }, { em: 6, clip: 's_idlebat', loop: 1, mistura: .3 }], { mao: 'peca' }),
     z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [13.6, 22.8], para: [11.75, 22.8], anda: .75, ry: OESTE }, { em: 2.56, clip: 'z_staggerback', raiz: true, mistura: .1 }, { em: 4.6, clip: 'z_walk', loop: 1, mistura: .3 }] }],
-    impactos: [[2.56, 11.65, 22.8, 1.6]], c: [[30, 18, 4.8], [6, 12, 3.6]], al: ['a', .8], n: [k('Item_Duffelbag', 'COM CARGA PESADA', 'Menos crítico: largue a sacola', A, .35)] }),
+    impactos: [[2.56, 11.65, 22.8, 1.6]], umPlano: true, c: [[12, 26, 4.8], [-6, 30, 3.6]], al: ['a', .8], n: [k('Item_Duffelbag', 'COM CARGA PESADA', 'Menos crítico: largue a sacola', A, .35)] }),
   // 8 — a volta
   CA({ h: 17.2, a: vai([3, 12.8], [8, 12.4], { clip: 's_idle' }, { mao: 'viagem' }), c: [[40, 18, 9], [14, 14, 6.4]], al: ['a', .8], n: [k('Item_AliceBag', 'A VOLTA', 'Carregado e cansado', A, .4)] }),
   PO({ a: vai([10.4, 17], [13, 14.2], { clip: 's_idle', ry: PI }), c: [[36, 20, 7], [10, 16, 5]], al: [[12, .9, 14]], n: [k('Item_Door', 'CORRENDO OU CARREGADO', 'Pular cerca derruba', R, .2), k('Item_Door', 'NA VOLTA', 'Use o portão', Vd, .7)] }),
@@ -408,7 +408,7 @@ const ABERTURA = [
   // fala 0: um zumbi na frente — empurra, acerta, ele cai
   RU({ h: 17.2, ceu: 'entardecer', r: 'saque', vento: 2, a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [10.6, 22.8], ry: LESTE }, { em: 1.1, clip: 's_shove', mistura: .12 }, { em: 2.1, clip: 's_attackbat', mistura: .15 }, { em: 3.4, clip: 's_idlebat', loop: 1, mistura: .3 }], { mao: 'peca' }),
     z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [12.3, 22.8], para: [11.35, 22.8], anda: .85, ry: OESTE }, { em: 1.35, clip: 'z_staggerback', raiz: true, vel: 1.2, mistura: .1 }, { em: 2.35, clip: 'z_staggerbackfall', raiz: true, mistura: .1 }] }],
-    impactos: [[2.37, 11.9, 22.8, 1.5]], al: [[11.2, 1, 22.8]], g: ['1', 'ZUMBI NA FRENTE: VOCÊ SE VIRA', Vd, .02, 'Item_DeadPerson_MaleZombie'],
+    impactos: [[2.37, 11.9, 22.8, 1.5]], al: [[11.2, 1, 22.8]], g: ['1', 'ZUMBI NA FRENTE: VOCÊ SE VIRA', Vd, .3, 'Item_DeadPerson_MaleZombie'],
     planos: [{ ate: .26, c: [[-38, 5, 2.3], [-30, 4, 1.8]], al: [[11.9, 1.4, 22.8]] }, { ate: .62, c: [[10, 6, 3.6], [-6, 6, 3.1]], al: [[11.1, .9, 22.8]] }, { c: [[38, 20, 4.4], [24, 14, 3.4]], al: [[11.6, .6, 22.8]] }] }),
   // fala 1: três juntos — cercado, mordido, no chão
   RU({ h: 17.3, ceu: 'entardecer', r: 'saque', vento: 2.6, tremor: 2.8, a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [10.6, 22.8], ry: LESTE }, { em: .55, clip: 's_hitreact', mistura: .12 }, { em: 1.25, clip: 's_death', mistura: .2 }], { mao: 'peca' }),
@@ -418,19 +418,15 @@ const ABERTURA = [
     impactos: [[1.35, 10.85, 22.8, 1.45]], al: [[10.7, .8, 22.8]], g: ['3', 'AO MESMO TEMPO: VOCÊ CAI E MORRE', R, .3, 'Item_DeadPerson_MaleZombie'],
     planos: [{ ate: .32, c: [[20, 62, 5.2], [42, 56, 4.2]], al: [[10.7, .5, 22.8]] }, { ate: .62, c: [[34, 6, 2.8], [46, 6, 2.3]], al: [[10.7, 1.2, 22.8]] }, { c: [[-30, 14, 3.4], [-46, 32, 4.6]], al: [[10.7, .5, 22.8]] }] }),
   // fala 2: o tempo volta até antes da saída
-  RU({ rebobina: [0, 1], r: 'saque', umPlano: true, c: [[0, 10, 4], [0, 10, 4]], al: [[11, 1, 22.8]] }),
+  RU({ rebobina: [0, 1], r: 'saque', umPlano: true, n: [k('Item_Backpack', 'COMEÇA ANTES', 'Na hora de arrumar a mochila', A, .3)], c: [[0, 10, 4], [0, 10, 4]], al: [[11, 1, 22.8]] }),
   LJ({ parte: 'arrumar', r: 'saqueCasa', umPlano: true, a: aqui('s_lootlow'), p: ['mochP', ...monte], vivo: guarda(.3, .2), c: [[58, 20, 2.4], [34, 16, 1.7]], al: [[11.0, .3, 13.4]] }),
   // fala 3: um plano por capítulo, na palavra em que ele é dito
-  LJ({ r: 'saqueCasa', umPlano: true, a: aqui('s_emotewipebrow'), p: ['mochP', ...monte], c: [[-40, 30, 4.4], [-28, 26, 3.6]], al: ['a', .6] }),
-  LJ({ parte: 'Mochila', r: 'saqueCasa', umPlano: true, a: aqui('s_lootmid'), p: ['mochP', ...monte], vivo: guarda(.05, .07), c: [[58, 16, 2.6], [40, 14, 2.1]], al: [[11.0, .25, 13.4]] }),
-  LJ({ parte: 'peso', r: 'saque', umPlano: true, a: faz({ em: 0, clip: 's_walk', de: HEROI, para: [11.6, 14.2], anda: 1.5, ry: .8 }), p: ['m_gal'], c: [[196, 18, 2.6], [172, 14, 2.1]], al: ['a', 1.2] }),
-  D({ l: 'garagem', parte: 'arma', r: 'saque', umPlano: true, a: fica([10.5, 11.7], 0, 's_attack1h', { mao: 'peca' }), p: ['machado', 'fita', 'cola'], c: [[-34, 12, 2.6], [-14, 10, 2.1]], al: ['a', 1.1] }),
-  RU({ h: 16.5, parte: 'caminho', r: 'saque', umPlano: true, a: vai([9, 22.6], [14, 22.6]), c: [[18, 3, 3.2], [34, 4, 3.0]], al: ['a', .7] }),
-  CA({ parte: 'carro', umPlano: true, tremor: 3, vivo: sai, c: [[48, 12, 6.4], [28, 10, 5.4]], al: [[6, .8, 9.8]] }),
-  S({ parte: 'porta', r: 'saque', umPlano: true, a: coreo([{ em: 0, clip: 's_lootmid', de: [13, 11.2], ry: PI }, { em: .35, clip: 's_walk', loop: true, de: [13, 11.2], para: [13, 9.6], anda: 1.7 }]), vivo: abre(.15), p: ['porta'], c: [[34, 14, 3.4], [12, 12, 2.7]], al: ['a', 1.1] }),
-  RU({ h: 16.5, parte: 'luta', r: 'saque', umPlano: true, a: coreo([{ em: 0, clip: 's_attackbat', de: [11, 22.8], ry: LESTE }], { mao: 'peca' }), impactos: [[.27, 12.0, 22.8, 1.6]],
-    z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [12.4, 22.8], para: [12, 22.8], anda: .8, ry: OESTE }, { em: .27, clip: 'z_staggerbackfall', raiz: true, mistura: .1 }] }], c: [[-18, 8, 3.8], [4, 8, 3.2]], al: [[11.7, 1, 22.8]] }),
-  PO({ parte: 'volta', r: 'saque', umPlano: true, a: vai([13, 19], [13, 15], { clip: 's_idle' }), c: [[200, 16, 6], [184, 12, 4.6]], al: ['a', 1.0] }),
+  LJ({ r: 'saqueCasa', umPlano: true, n: [k('Item_Map', 'VAMOS REFAZER', 'A saída inteira', B, .3)], a: aqui('s_emotewipebrow'), p: ['mochP', ...monte], c: [[-40, 30, 4.4], [-28, 26, 3.6]], al: ['a', .6] }),
+  LJ({ parte: 'Mochila', n: [k('Item_Backpack', 'PASSO 1', 'Mochila', Az, 0), k('Item_Duffelbag', 'PASSO 2', 'Peso', Az, .5)], r: 'saqueCasa', umPlano: true, a: aqui('s_lootmid'), p: ['mochP', ...monte], vivo: guarda(.05, .09), c: [[52, 18, 3.6], [44, 16, 3.1]], al: [[11.0, .3, 13.4]] }),
+  RU({ h: 16.5, parte: 'arma', n: [k('Item_Crowbar', 'PASSO 3', 'Arma', Az, 0), k('Item_BootsARmy', 'PASSO 4', 'Caminho', Az, .5)], r: 'saque', umPlano: true, a: vai([9, 22.6], [13, 22.6], {}, { mao: 'peca' }), c: [[24, 6, 6.5], [32, 6, 6]], al: ['a', .9] }),
+  CA({ parte: 'carro', n: [k('Item_CarKey', 'PASSO 5', 'Carro', Az, 0), k('Item_Door', 'PASSO 6', 'Porta', Az, .5)], umPlano: true, tremor: 1, vivo: sai, c: [[40, 14, 9], [32, 12, 8]], al: [[6, .8, 9.8]] }),
+  RU({ h: 16.5, parte: 'luta', n: [k('Item_DeadPerson_MaleZombie', 'PASSO 7', 'Luta', Az, 0), k('Item_CarGastank', 'PASSO 8', 'Volta', Az, .6)], r: 'saque', umPlano: true, a: coreo([{ em: 0, clip: 's_attackbat', de: [11, 22.8], ry: LESTE }], { mao: 'peca' }), impactos: [[.27, 12.0, 22.8, 1.6]],
+    z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [12.4, 22.8], para: [12, 22.8], anda: .8, ry: OESTE }, { em: .27, clip: 'z_staggerbackfall', raiz: true, mistura: .1 }] }], c: [[-10, 10, 5.6], [2, 10, 5]], al: [[11.7, 1, 22.8]] }),
   // fala 4: a conferência antes do portão
   PO({ r: 'saque', vento: 2.2, tremor: 2, a: coreo([{ em: 0, clip: 's_walk', loop: true, de: [13, 17.6], para: [13, 15.2], anda: 1.25 }, { em: 1.9, clip: 's_emotewipebrow', de: [13, 15.2], ry: PI, mistura: .3 }, { em: 3.5, clip: 's_walk', loop: true, de: [13, 15.2], para: [13, 13.8], anda: .7, mistura: .3 }]), z: [[5, 20.5, 'z_walk', { para: [12, 19.5], vel: .7 }], [21, 21, 'z_walk', { para: [15, 19.8], vel: .6 }]], n: [k('Item_Door', 'NO FIM', 'Conferência antes do portão', A, .4)], al: [[13, 1, 14.4]],
     planos: [{ ate: .38, c: [[26, 10, 2.4], [10, 8, 2.0]], al: ['a', 1.4] }, { ate: .7, c: [[196, 14, 3.4], [178, 10, 2.8]], al: ['a', 1.2] }, { c: [[30, 18, 7], [8, 16, 5]], al: [[13, 1, 14.4]] }] }),
@@ -438,7 +434,7 @@ const ABERTURA = [
 for (const tm of ABERTURA) if (tm.planos) { tm.c = tm.planos[0].c; tm.al ??= tm.planos[0].al; }
 TOM.splice(0, 5, ...ABERTURA);
 anima(TOM, ABERTURA.length);
-TOM[36].auto = false;   // o corte de perto entrava na prateleira
+TOM[36].umPlano = false;   // LR07: 7 s num ângulo só é demais
 
 await video({
   varia: true,
@@ -450,6 +446,12 @@ await video({
   duranteTomada: o => { zumbis(o); fauna(o); vivo(o); },
   zonas: { loja: [[11, 14, 9]], mercado: [[11, 14, 9]], garagem: [[11, 14, 9]], vestiario: [[11, 14, 9]], casaSuburbio: [[13, 8.5, 2.5], [9, 9.5, 1.5]], portao: [[13, 14, 3], [13, 17, 3]], carros: [[14, 11, 12]], rua: [[13, 22.8, 7]] },
   flores: { carros: 160, portao: 260 },
+  // fundo de cidade nos lugares abertos (casas vizinhas e postes com fios)
+  cidade: {
+    rua: { casas: [[4, 29, 8, 5], [16, 31, 7, 5], [27, 29, 9, 5], [41, 31, 8, 5]], postes: [{ z: 17.7, de: 3, ate: 45, cada: 7 }] },
+    casaSuburbio: { casas: [[0, 22, 5, 5], [24, 12, 7, 6], [23, 23, 8, 5]], postes: [{ z: 4, de: 2, ate: 30, cada: 7 }] },
+    carros: { casas: [[1, 20, 7, 5], [12, 21, 8, 5], [24, 20, 7, 5]], postes: [{ z: 17.6, de: 1, ate: 29, cada: 7 }] },
+  },
   nos: NOS, mapa: { titulo: 'A SAÍDA PARA SAQUEAR', sub: 'PROJECT ZOMBOID · BUILD 42' },
   imagens: CAPITULOS.map(c => c[1]),
   fotos: FOTOS,

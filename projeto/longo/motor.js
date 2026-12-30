@@ -5,6 +5,8 @@ import { THREE, PZ, pose, scene, U, hemi, sun, S, frame, draw, livre, camP, W, H
 import { sombras, umaLuz, VEL } from '../cenarios.js';
 import * as MUNDO from './mundo.js';
 import { criaLook, criaAgua, criaVida } from './look.js';
+import { criaTelhados } from './telhado.js';
+import { criaCidade } from './cidade.js';
 import { assenta, criaContato } from './contato.js';
 import { perfil, quadroDe, andante, CONTATO_GOLPE, PE_NO_CHAO } from './passo.js';
 import { criaEdicao } from './edicao.js';
@@ -172,6 +174,7 @@ export async function video(R) {
 
   // ---------- mundo 3D (mundo.js): o desenho dos mapas da Sandbox montado sem nenhum sprite isométrico ----------
   await MUNDO.preparaMundo(THREE, PZ, item);
+  const TELHADOS = criaTelhados({ THREE, altura: MUNDO.ALTURA_PAREDE });
   for (const def of R.mapas) {
     const nome = def.nome, c = typeof def.cena === 'object' ? def.cena : await ler(def.cena || `./assets/sandbox/${nome}.cena.json`);
     def.ajusta?.(c);
@@ -181,9 +184,13 @@ export async function video(R) {
     if (def.pavimento) MUNDO.pavimento(c, m.raiz);
     m.raiz.position.set(O.x, 0, O.z); m.solidos.position.set(O.x, 0, O.z); scene.add(m.raiz); m.solidos.updateMatrixWorld(true);
     m.raiz.traverse(o => { if (o.isMesh && !o.isInstancedMesh && o !== m.ter.malha && !o.userData.semLuz) { o.castShadow = o.receiveShadow = true; } }); umaLuz(m.raiz);
+    TELHADOS.monta(c, m.raiz, O);
     const agua = criaAgua(m.ter, MUNDO.NIVEL_AGUA); if (agua) { m.raiz.add(agua.malha); agua.U.uOrig.value.set(O.x, O.z); }
     L[nome] = { ...m, pav, G: m.raiz, O, agua, W: c.largura, H: c.profundidade, cena: c };
   }
+
+  const CIDADE = criaCidade({ THREE, altura: MUNDO.ALTURA_PAREDE });
+  for (const [l, o] of Object.entries(R.cidade || {})) if (L[l]) { CIDADE(L[l], o, TELHADOS); L[l].raiz.traverse(m => { if (m.isMesh && !m.isInstancedMesh && /casa-fundo|poste/.test(m.parent?.userData.uid || '')) umaLuz(m); }); }
 
   // ---------- objetos, bichos e enfeites do vídeo ----------
   const AVULSOS = (await R.monta?.())?.avulsos || [];   // [objeto, quando(tm)]: fora de PROPS, visível só nas tomadas que pedem
@@ -256,11 +263,12 @@ export async function video(R) {
     QUANDO[k] = (t.n || []).map(([ic, r, v, cor, m, barra]) => {
       const dito = quandoDito(fala, [v, r], antes + .4);
       let em = dito != null ? Math.max(T[k] + .12, dito - .18) : T[k] + m * Math.max(1, dur - .6);
-      em = Math.min(Math.max(em, antes + .5), T[k] + Math.max(.2, dur - .9)); antes = em;
+      em = Math.min(Math.max(em, antes + .5), T[k] + Math.max(.2, dur - Math.min(.9, dur * .4))); antes = em;
       notas.push({ cap: CAPS[k], em, ic: icone(ic), r, v, cor, barra, fala });
       return em - T[k];
     });
-    if (t.g) { const dito = t.g[3] < .05 ? null : quandoDito(fala, [t.g[0], t.g[1]]); QUANDO_G[k] = dito != null && dito - T[k] < dur - 1.2 ? Math.max(.1, dito - T[k] - .2) : t.g[3] * dur; }
+    if (t.g) { const dito = t.g[3] < .05 ? null : quandoDito(fala, [t.g[0], t.g[1]]); QUANDO_G[k] = dito != null && dito - T[k] < dur - 1.2 ? Math.max(.1, dito - T[k] - .2) : t.g[3] * dur;
+      QUANDO_G[k] = Math.max(.1, Math.min(QUANDO_G[k], dur - 1.9)); }   // número grande sempre com tempo de ler (LM12)
   });
   notas.sort((a, b) => a.em - b.em);
   notas.forEach((n, i) => { const p = notas[i + 1]; n.ate = p && p.cap === n.cap ? p.em : fimDe(CAPS.lastIndexOf(n.cap)); });
@@ -273,7 +281,7 @@ export async function video(R) {
   const NOS = (R.nos || []).map((n, i) => [...n, 960 - PASSO * (R.nos.length - 1) / 2 + i * PASSO, i % 2 ? 400 : 710]);
   const temMapa = c => c >= 1 && c <= NOS.length;
   function painel(k, t) {
-    const c = CAPS[k], t0 = T[capIni[c]] + (temMapa(c) ? 3.2 : .3), fim = fimDe(CAPS.lastIndexOf(c)), folhaK = TOM[k].folha;
+    const c = CAPS[k], t0 = Math.max(T[capIni[c]] + (temMapa(c) ? 3.2 : .3), notas.find(n => n.cap === c)?.em ?? 0), fim = fimDe(CAPS.lastIndexOf(c)), folhaK = TOM[k].folha;
     const op = !folhaK && temPainel(c) && notas.some(n => n.cap === c && t >= n.em) ? sm((t - t0) / .25) * (1 - sm((t - (fim - .4)) / .35)) : 0;
     MOD.painel({ t, cap: c, op, t0 });
   }
@@ -398,12 +406,12 @@ export async function video(R) {
       const lado = desloca + (r.desvia || 0);
       if (lado > 1) camP.setViewOffset(W, H, -lado, 0, W, H); else camP.clearViewOffset();
       const tr = IMPACTOS.tranco(tm.impactos, s); r.olho.y += tr; r.olho.x += tr * .6; r.alvo.y += tr * .4;
-      livre(r.olho, r.alvo, r.fov); alvo = r.alvo;
+      TELHADOS.some(r.olho, r.alvo); livre(r.olho, r.alvo, r.fov); alvo = r.alvo;
       const perto = ator && Math.hypot(ator.p.x - r.alvo.x, ator.p.z - r.alvo.z) < 2.6;
       LOOK.camera(camP, r.alvo, { foco: perto ? r.olho.distanceTo(cab) : r.olho.distanceTo(r.alvo), dof: r.dof });
     } else {   // fundo das páginas: a câmera externa dá a volta no lugar que a página está explicando
       const [i, j, dist, az, el] = fundo ? fundo.slice(1, 6) : ORBITA, a = (az + s * 3.4) * Math.PI / 180, e = el * Math.PI / 180, d = dist * (1.04 - .06 * u);
-      DIR.repoe(l); alvo = P(l, i, j, .3); camP.clearViewOffset(); livre(V(alvo.x + d * Math.cos(e) * Math.sin(a), alvo.y + d * Math.sin(e), alvo.z + d * Math.cos(e) * Math.cos(a)), alvo, 40); LOOK.camera(camP, alvo, { dof: .3 }); }
+      DIR.repoe(l); alvo = P(l, i, j, .3); camP.clearViewOffset(); TELHADOS.some(V(alvo.x + d * Math.cos(e) * Math.sin(a), alvo.y + d * Math.sin(e), alvo.z + d * Math.cos(e) * Math.cos(a)), alvo); livre(V(alvo.x + d * Math.cos(e) * Math.sin(a), alvo.y + d * Math.sin(e), alvo.z + d * Math.cos(e) * Math.cos(a)), alvo, 40); LOOK.camera(camP, alvo, { dof: .3 }); }
     const vida = R.vida?.({ tm, k, cap: CAPS[k], l, m, luz, t }) || {};   // fogueira acesa, vapor de panela
     VIDA.atualiza({ t, alvo, olho: camP.position, L: luz, chuva: luz.chuva, fogos: vida.fogos || [], vapor: vida.vapor || null });
   }
@@ -452,6 +460,7 @@ export async function video(R) {
     antes?.();
     LOOK.luz(hora, 'dia-limpo'); LOOK.agua(L[l].agua);
     const alvo = P(l, i, j, y), a = az * Math.PI / 180, e = el * Math.PI / 180;
+    TELHADOS.some(V(alvo.x + dist * Math.cos(e) * Math.sin(a), alvo.y + dist * Math.sin(e), alvo.z + dist * Math.cos(e) * Math.cos(a)), alvo);
     camP.clearViewOffset(); livre(V(alvo.x + dist * Math.cos(e) * Math.sin(a), alvo.y + dist * Math.sin(e), alvo.z + dist * Math.cos(e) * Math.cos(a)), alvo, 38); LOOK.camera(camP, alvo, { dof: .3 }); draw();
     const c = document.createElement('canvas'); c.width = 640; c.height = 360; c.getContext('2d').drawImage(cv, 0, 0, 640, 360); FOTOS[id] = c;
     VIDA.grupo.visible = true;
