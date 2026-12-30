@@ -1,0 +1,200 @@
+{
+ "id": "sorteio",
+ "titulo": "Ele voltaria por você?",
+ "roteiro": "roteiros/curta-sorteio.md",
+ "fps": 30,
+ "look": "noite",
+ "fim": 20.0,
+ "saida": "sorteio",
+ "html": "epsorteio.html",
+ "logo_fim": false,
+ "planos": [
+  {
+   "t": 0,
+   "camera": "marco",
+   "marco": "amigo",
+   "fixo": true,
+   "angulo": -0.75,
+   "dist": [
+    2.6,
+    1.9
+   ],
+   "altura": 0.85,
+   "alvoY": 0.8,
+   "lente": 38,
+   "nota": "o amigo caído, horda chegando"
+  },
+  {
+   "t": 1.6,
+   "camera": "fixo",
+   "olho": [
+    -1.9,
+    0.7,
+    3.9
+   ],
+   "olho2": [
+    -1.1,
+    0.75,
+    3.5
+   ],
+   "alvoY": 1.0,
+   "lente": 40,
+   "nota": "ele na porta da picape ligada"
+  },
+  {
+   "t": 3.0,
+   "camera": "rosto",
+   "dist": [
+    1.5,
+    1.05
+   ],
+   "lente": 34,
+   "nota": "ele olha para trás"
+  },
+  {
+   "t": 4.4,
+   "camera": "marco",
+   "marco": "amigo",
+   "fixo": true,
+   "angulo": 1.42,
+   "dist": [
+    11.4,
+    10.9
+   ],
+   "altura": 2.1,
+   "alvoY": 0.8,
+   "lente": 30,
+   "nota": "por trás dele: o amigo e a horda no farol"
+  },
+  {
+   "t": 5.6,
+   "camera": "fixo",
+   "olho": [
+    -2.0,
+    0.5,
+    3.2
+   ],
+   "olho2": [
+    -7.0,
+    0.5,
+    3.0
+   ],
+   "alvoY": 0.95,
+   "lente": 44,
+   "nota": "ele corre de volta, travelling baixo"
+  },
+  {
+   "t": 7.0,
+   "camera": "marco",
+   "marco": "golpe1",
+   "fixo": true,
+   "angulo": -0.45,
+   "orbita": 0.25,
+   "dist": [
+    3.3,
+    2.8
+   ],
+   "altura": 1.0,
+   "alvoY": 1.0,
+   "lente": 40,
+   "nota": "golpe 1"
+  },
+  {
+   "t": 8.2,
+   "camera": "marco",
+   "marco": "golpe2",
+   "fixo": true,
+   "angulo": 2.75,
+   "orbita": -0.3,
+   "dist": [
+    3.6,
+    3.2
+   ],
+   "altura": 0.6,
+   "alvoY": 1.0,
+   "lente": 44,
+   "nota": "golpe 2, contra o farol"
+  },
+  {
+   "t": 9.4,
+   "camera": "cima",
+   "atras": 1.5,
+   "lado": 1.0,
+   "altura": [
+    5.5,
+    7.5
+   ],
+   "rumo": -1.57,
+   "lente": 46,
+   "nota": "de cima: o cerco"
+  },
+  {
+   "t": 10.6,
+   "camera": "marco",
+   "marco": "amigo",
+   "fixo": true,
+   "angulo": -0.55,
+   "dist": [
+    2.9,
+    2.5
+   ],
+   "altura": 0.6,
+   "alvoY": 0.95,
+   "lente": 40,
+   "nota": "o amigo levanta"
+  },
+  {
+   "t": 11.8,
+   "camera": "fixo",
+   "olho": [
+    -1.9,
+    0.6,
+    2.6
+   ],
+   "olho2": [
+    -1.6,
+    0.8,
+    2.8
+   ],
+   "alvoY": 1.0,
+   "lente": 48,
+   "nota": "os dois correm para a picape"
+  },
+  {
+   "t": 13.4,
+   "camera": "marco",
+   "marco": "carro",
+   "fixo": true,
+   "angulo": -1.42,
+   "dist": [
+    8.5,
+    9.5
+   ],
+   "altura": [
+    2.4,
+    3.4
+   ],
+   "alvoY": 0.8,
+   "lente": 34,
+   "nota": "a picape sai de ré, horda ficando"
+  },
+  {
+   "t": 15.2,
+   "camera": "marco",
+   "marco": "carro",
+   "fixo": true,
+   "angulo": -1.57,
+   "dist": [
+    9,
+    10.5
+   ],
+   "altura": [
+    3,
+    4.2
+   ],
+   "alvoY": 1.0,
+   "lente": 34,
+   "nota": "cartão do sorteio sobre a estrada"
+  }
+ ]
+}
