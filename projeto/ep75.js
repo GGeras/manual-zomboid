@@ -92,8 +92,8 @@ const rato = (lf, pts) => andaBicho(RATO, pts, lf, 'rat_walk', { vel: .45 });
 const ZG = await zumbiDoTraje('Sanitation_M', scene); umaLuz(ZG.g); sombras(ZG.g); ZG.g.visible = false;
 
 umaLuz(C.G); sombras(C.G); sombras(S.g); umaLuz(S.g);
-C.G.traverse(o => { if (!o.isMesh || !o.material) return; for (const m of [].concat(o.material)) if (m.color && !m.userData.fundo) { m.userData.fundo = 1; m.color.multiplyScalar(.45); } });   // fundo um pouco mais escuro: ele se destaca do concreto claro
-mundoDoJogo(C.G, CENA.objetos, catalogo); cenario(C.G); luz({ estacao: 'outono', sol: .8, solForte: true, ganho: 1.45 });
+C.G.traverse(o => { if (!o.isMesh || !o.material) return; for (const m of [].concat(o.material)) if (m.color && !m.userData.fundo) { m.userData.fundo = 1; m.color.multiplyScalar(.68); } });   // fundo um pouco mais escuro: ele se destaca do concreto claro
+mundoDoJogo(C.G, CENA.objetos, catalogo); cenario(C.G); luz({ estacao: 'outono', sol: .8, solForte: true, ganho: 1.6 });
 lamps.forEach(l => { l.intensity = 0; l.visible = false; });
 
 // ---------- ajudas ----------
@@ -162,7 +162,7 @@ const TOMADAS = [
     som(SOMBOR, { q: q + 8, causa: 'S', motivo: 'o maçarico na chapa', db: -16 });
     camera(c, meio(LAT, W(35.6, 12.0), .5), zoom(lf, len, FE * 2.0, FE * 1.45), .46, .35); },
   // T5: entra andando no corredor, costurando
-  (lf, f, len, c) => { hora(9.24, 9.29); const t1 = Math.max(36, na(5, 'caminho')), a = W(29.8, 17.4), p = andar(lf, a, COR, t1); mostra(CORR, ['maca5']); rato(lf, [W(30.4, 15.6), W(32.6, 15.3)]);
+  (lf, f, len, c) => { hora(9.24, 9.29); const t1 = Math.max(42, na(5, 'caminho')), a = W(29.6, 17.55), p = andar(lf, a, COR, t1); mostra(CORR, ['maca5']); rato(lf, [W(30.4, 15.6), W(32.6, 15.3)]);
     const qc = Math.max(t1 + 10, na(5, 'Costureiro') - 6);
     seq(lf, f, p, lf < t1 ? rumo(a, COR) : lerp(rumo(a, COR), R_COR, sm((lf - t1) / 14)), [[0, 's_walk', { loop: true, vel: .8 }], [t1, 's_idle', { loop: true, mis: 14 }], [qc, 'SewingCloth', { loop: true, vel: .9, mis: 16 }]]);
     maos({ R: 'needle', L: 'rippedsheets' });
