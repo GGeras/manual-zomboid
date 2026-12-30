@@ -7,6 +7,8 @@ const cor = c => COR[c] || c || BONE;
 const lim = v => Math.min(1, Math.max(0, v)), suave = v => { v = lim(v); return v * v * (3 - 2 * v); };
 const src = n => n.includes('/') ? `./assets/${n}.png` : /^(Mood|Status)_/.test(n) ? `./assets/moodles/${n}.png`
   : `./assets/items/${/^(Item_|trait_|profession_)/.test(n) ? n : window.PZ_ITENS?.[n]?.[0] ?? n}.png`;
+// ÍCONE GRANDE E PADRÃO (Klistro, 30/12): item, profissão e traço sempre nestes tamanhos (cabeçalho, linha, rodapé)
+const IC = { topo: 80, linha: 84, rodape: 64 };
 const img = (n, px) => n ? `<img src="${src(n)}" style="width:${px}px;height:${px}px;image-rendering:pixelated;flex:none">` : '';
 const d = (css, html, pai) => { const e = document.createElement('div'); e.style.cssText = css; e.innerHTML = html || ''; pai.append(e); return e; };
 // texto que encolhe quando não cabe no espaço dele
@@ -41,7 +43,7 @@ function linha(l, o, pai) {
     const box = d('display:flex;align-items:stretch;justify-content:center;gap:14px', '', pai);
     const cs = l.colunas.map(c => { let seta = null; if (c.seta) seta = d(`flex:none;align-self:center;${NUM(56)};color:${BONE}`, '→', box);
       const e = d('flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(239,229,207,.08);border-radius:10px;padding:12px 8px;text-align:center', '', box);
-      if (c.ic) d('height:64px', img(c.ic, 64), e);
+      if (c.ic) d(`height:${IC.topo}px`, img(c.ic, IC.topo), e);
       const lab = c.lab && d('width:100%', fit(c.val != null ? ROT(30) : NUM(44), c.lab), e);
       const val = c.val != null && d('width:100%', fit(`${NUM(58)};color:${C(c.cor)}`, c.val), e);
       if (!val && lab) lab.firstChild.style.color = C(c.cor);
@@ -50,8 +52,8 @@ function linha(l, o, pai) {
     return s => { abre(box, suave((s - ini) / .25)); cs.forEach(({ c, e, seta, val, lab }) => { const v = suave((s - c.t) / .25); e.style.opacity = .35 + .65 * v; marca(val || lab); (val || lab).style.opacity = v; if (seta) seta.style.opacity = v; e.style.transform = `scale(${1 + .05 * Math.sin(Math.PI * lim((s - c.t) / .4))})`; if (val) poeTexto(val.firstChild, conta(c.val, (s - c.t) / .6)); }); };
   }
   if (l.passos && !l.quadros) {   // barra: o nome em cima, o valor à direita e a barra cheia na proporção
-    const box = d('', '', pai), topo = d('display:flex;align-items:center;gap:14px;height:62px', '', box);
-    if (l.ic) d('flex:none', img(l.ic, 50), topo);
+    const box = d('', '', pai), topo = d('display:flex;align-items:center;gap:14px;height:' + (l.ic ? IC.linha : 62) + 'px', '', box);
+    if (l.ic) d('flex:none', img(l.ic, IC.linha), topo);
     topo.insertAdjacentHTML('beforeend', vaga(fit(ROT(34), l.lab)));
     const val = d('flex:none', '', topo);
     const trilho = d('height:24px;border-radius:12px;background:rgba(239,229,207,.14);overflow:hidden', '', box), barra = d('height:100%;border-radius:12px', '', trilho);
@@ -60,8 +62,8 @@ function linha(l, o, pai) {
       val.style.opacity = p ? suave((s - p.t) / .2) : 0; };
   }
   if (l.quadros) {   // contagem que se vê: N quadradinhos, os acesos na cor
-    const box = d('display:flex;align-items:center;gap:14px;height:72px', '', pai);
-    if (l.ic) d('flex:none', img(l.ic, 56), box);
+    const box = d('display:flex;align-items:center;gap:14px;height:' + (l.ic ? IC.linha : 72) + 'px', '', pai);
+    if (l.ic) d('flex:none', img(l.ic, IC.linha), box);
     box.insertAdjacentHTML('beforeend', `<div style="flex:none;${ROT(34)};min-width:150px">${l.lab || ''}</div>`);
     const qs = Array.from({ length: l.quadros }, () => d('flex:none;width:46px;height:46px;border-radius:8px;border:3px solid rgba(239,229,207,.35)', '', box));
     box.insertAdjacentHTML('beforeend', vaga('', 'text-align:right'));
@@ -76,7 +78,7 @@ function linha(l, o, pai) {
   if (l.html) { box.innerHTML = vaga(l.html, 'font:900 52px/1.1 Inter,sans-serif'); box.querySelectorAll('img').forEach(i => { i.style.margin = '0'; i.style.flex = 'none'; }); }
   else {
     const marca = l.ok == null ? '' : `<div style="flex:none;width:52px;text-align:center;${NUM(54)};color:${l.ok ? COR.v : COR.r}">${l.ok ? '✓' : '✕'}</div>`;
-    box.innerHTML = marca + img(l.ic, 58) + vaga(fit(`${NUM(l.ok == null ? 64 : 48)};color:${l.ok == null ? C(l.cor) : cor(l.cor || 'b')}`, l.val));
+    box.innerHTML = marca + img(l.ic, IC.linha) + vaga(fit(`${NUM(l.ok == null ? 64 : 48)};color:${l.ok == null ? C(l.cor) : cor(l.cor || 'b')}`, l.val));
   }
   const num = !l.html && box.querySelector('.fit');
   marca(box);
@@ -85,7 +87,7 @@ function linha(l, o, pai) {
 
 export function cartao(a, b, o) {
   const borda = cor(o.cor), e = d(`position:fixed;left:90px;width:900px;bottom:350px;box-sizing:border-box;z-index:30;display:none;background:rgba(14,12,12,.94);border:3px solid rgba(239,229,207,.35);border-left:16px solid ${borda};border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.6);color:${BONE};white-space:nowrap;overflow:hidden`, '', document.body);
-  d('display:flex;align-items:center;gap:16px;padding:16px 28px 12px;border-bottom:3px solid ' + borda + '55', img(o.ic, 56) + vaga(fit(ROT(38), o.titulo)), e);
+  d('display:flex;align-items:center;gap:16px;padding:8px 28px;border-bottom:3px solid ' + borda + '55', img(o.ic, IC.topo) + vaga(fit(ROT(38), o.titulo)), e);
   // TEMPO DE LEITURA (Klistro, 30/12: umas lentas, outras aparecem e somem): o 1º dado entra com o cartão; o último fica 1,8 s ou mais;
   // entre um e outro 0,8 s ou mais (adianta a palavra se faltar). Nada some antes do cartão.
   const linhas = o.linhas.map(l => ({ ...l, ...(l.passos && { passos: l.passos.map(p => ({ ...p })) }), ...(l.colunas && { colunas: l.colunas.map(c => ({ ...c })) }) }));
@@ -95,9 +97,9 @@ export function cartao(a, b, o) {
   if (b - a < 3) console.warn(`EDIÇÃO: cartão rápido em ${a.toFixed(2)} s (${(b - a).toFixed(1)} s)`);
   const corpo = d('display:flex;flex-direction:column;gap:12px;padding:12px 28px 16px', '', e), atualiza = linhas.map(l => linha(l, o, corpo));
   const notas = (o.notas || []).map((n, i) => ({ t: Math.max(a + .25, Math.min(a + 1.1 + i * 1.1, b - 2.4)), d: d('display:flex;align-items:center;gap:14px;margin:0 28px;padding:10px 0;border-top:2px solid rgba(239,229,207,.18)',
-    `<div style="flex:none;${NUM(40)};color:rgba(239,229,207,.55)">+</div>` + img(n.ic, 40) +
-    vaga((n.titulo ? `<div>${fit(`${ROT(28)};color:rgba(239,229,207,.7)`, n.titulo)}</div>` : '') + `<div>${fit(ROT(34), n.lab)}</div>`) +
-    `<div class="v" style="flex:none;${NUM(42)};color:#ffb020">${n.val}</div>`, e), val: n.val }));
+    `<div style="flex:none;${NUM(40)};color:rgba(239,229,207,.55)">+</div>` + img(n.ic, IC.rodape) +
+    vaga((n.titulo ? `<div>${fit(`${ROT(30)};color:rgba(239,229,207,.7)`, n.titulo)}</div>` : '') +
+      `<div>${fit(ROT(40), `${n.lab} <b class="v" style="${NUM(48)};color:#ffb020">${n.val}</b>`)}</div>`), e), val: n.val }));
   cartoes.push({ a, b, e, atualiza, notas });
 }
 
