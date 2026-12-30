@@ -2,7 +2,7 @@
 ep: 74
 tema: Arranhão, corte e mordida: o que cada ferida faz e o que decide entre elas
 responsavel: bruno
-status: validado
+status: final
 nicho: Cidade e rua
 build: B42.22
 fatos: [zum-ataque-ferida, zum-ataque-grupo, zum-ataque-costas, zum-ataque-onde, zum-arrastar, med-chance, med-knox-prazo, med-knox-painel, med-knox-mal-estar, med-mordida-inicio, cost-defesa, combate-pisao, combate-empurrao, combate-empurrao-derrubar, combate-costas-dano]
