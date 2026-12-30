@@ -43,7 +43,8 @@ if (window.EP?.edicao || (EPN >= 74 && EPN < 900)) {
   const monta = () => {
     window.EP.edicao?.(API);
     const kit = window.__CARTOES || [];
-    if (!cartoes.length) { doKit(kit, T, window.EP.END, window.__CUTS.length); escondidos = kit.map(r => document.getElementById(r.id)).filter(Boolean); }
+    if (!cartoes.length) doKit(kit, T, window.EP.END, window.__CUTS.length);
+    escondidos = kit.map(r => document.getElementById(r.id)).filter(Boolean);   // o cartão é a cara das modais do kit
     if (palavras.length > 2) console.warn(`EDIÇÃO: ${palavras.length} etiquetas (máximo 2)`);
     if (trocas.length > 4) console.warn(`EDIÇÃO: ${trocas.length} trocas com item (máximo 4)`);
     planos.forEach(p => { if (p.b - p.a < .7) console.warn(`EDIÇÃO: plano curto em ${p.a.toFixed(2)} s`); });

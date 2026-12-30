@@ -73,8 +73,40 @@ window.EP = {
     C(10, { titulo: 'O QUE FAZER', cor: 'v', linhas: [{ t: T(10, 1), ok: true, ic: FM, val: 'COMA E BEBA' }, { t: T(10, 7), ok: true, ic: FO, val: 'SEM FÔLEGO: DESCANSE' }, { t: T(10, 10), ok: true, ic: SO, val: 'COM SONO: DURMA' }], notas: [{ ic: FO, lab: 'CHANCE DE CRÍTICO, POR NÍVEL', val: '−5' }, { ic: CG, lab: 'CARGA PESADA TAMBÉM', val: '−5' }] }, T(10, 1) - .2);
     cartao(T(11) + .2, this.END + .9, { ic: 'Item_BaseballBat', titulo: 'TAMBÉM CORTA O GOLPE', cor: 'a', juntas: true, linhas: [{ t: T(11) + .2, ok: false, ic: 'Mood_Panicked', val: 'PÂNICO NÍVEL 2: −0,2' }, { t: T(11) + .2, ok: false, ic: 'Mood_Stressed', val: 'ESTRESSE NÍVEL 2: −0,2' }] });
   },
+  // modais e notas do kit: a fonte do dado (os portões leem daqui). Na tela aparecem no cartão de edicao(), acima
   extras(H) {
-    H.moodle(0, 'pz:Status_DifficultyBreathing', '', -40, false, null, 620, 1);
-    H.moodle(11, 'pz:Status_DifficultyBreathing', '', H.modal.fr(11, 0), false, null, 620, 1);
+    const Q = H.modal, { fr, V, A, R, B, esconde } = Q, E = window.EP, ini = i => fr(i, 0) + 2, dur = i => Math.round(((i + 1 < E.T.length ? E.T[i + 1] : E.END) - E.T[i]) * 30);
+    const na = (i, frag) => { const t = TXT[i], p = t.indexOf(frag); if (p < 0) throw new Error('fala ' + i + ' sem "' + frag + '"');
+      const w = t.slice(0, p).split(/\s+/).filter(Boolean).length, fal = Math.max(.5, dur(i) / 30 - (E.pausas[i] || 0));
+      const seg = E.PAL[i] && E.PAL[i][w] != null ? E.PAL[i][w] : p / t.length * fal;
+      return Math.max(ini(i), Math.min(fr(i, 0) + Math.round(seg * 30) - 2, fr(i, 0) + dur(i) - 30)); };
+    const b = (k, h, linhas) => { const p = linhas[0], c0 = (p.cel || p.conta || p.muda || p.lados || p.lista || [p])[0]; if (c0.at > h.at + 4) h.at = c0.at - 4; else c0.at = h.at + 4; h.cresce = true; const id = Q.bloco(k, h, linhas); const ats = [h.at]; (function v(o) { if (Array.isArray(o)) o.forEach(v); else if (o && typeof o === 'object') { if (o.at != null) ats.push(o.at); Object.values(o).forEach(v); } })(linhas); if (k + 1 < NF) esconde(id, Math.max(fr(k + 1, 0), Math.max(...ats) + 62)); return id; };
+    const nota = (k, titulo, itens, at) => Q.notas(k, { titulo, cor: A, itens, at: Math.min(at ?? ini(k) + 12, fr(k, 0) + Math.max(14, dur(k) - 140)), ate: k + 1 < NF ? fr(k + 1, 0) : null });
+    nota(0, "ACENDE COM", [["Status_DifficultyBreathing", "FÔLEGO", "75% OU MENOS"], ["Status_DifficultyBreathing", "EXAUSTÃO EM", "10% OU MENOS"]].map((v, j) => [...v, j ? V : B]), na(0, "golpe"));
+    nota(1, "NÍVEIS SEGUINTES", [["Status_DifficultyBreathing", "ESFORÇO INTENSO", "GOLPE ×0,2"], ["Status_DifficultyBreathing", "EXAUSTÃO", "GOLPE ×0,05"]].map((v, j) => [...v, j ? V : B]), na(1, "aviso"));
+    nota(2, "DA FOME ZERO", [["Status_Hunger", "FOME LEVE", "≈4,7 H"], ["Status_Thirst", "SEDE LEVE", "≈4,2 H"]].map((v, j) => [...v, j ? V : B]), na(2, "níveis"));
+    nota(3, "PARA SABER", [["Status_Thirst", "ÁGUA LIMPA NO INVENTÁRIO", "BEBE SOZINHO"], ["Status_Hunger", "COM SACIADO", "FOME NÃO SOBE"]].map((v, j) => [...v, j ? V : B]), na(3, "beba"));
+    nota(4, "CAPACIDADE", [["Status_HeavyLoad", "NÍVEL 2", "−1"], ["Status_HeavyLoad", "NÍVEL 3", "−2"]].map((v, j) => [...v, j ? V : B]), na(4, "carrega"));
+    nota(5, "TAMBÉM CONTA", [["Mood_Sleepy", "SONO E FÔLEGO", "PIORAM O TIRO"], ["Mood_Sleepy", "SENTADO, SONO SOBE", "÷1,5"]].map((v, j) => [...v, j ? V : B]), na(5, "enfraquecem"));
+    nota(6, "PIOR AINDA", [["Mood_Sleepy", "NÍVEL 2 + NÍVEL 2", "GOLPE ×0,04"], ["Status_DifficultyBreathing", "ESFORÇO EXCESSIVO", "GOLPE ×0,1"]].map((v, j) => [...v, j ? V : B]), na(6, "Juntos"));
+    nota(7, "EMPURRÃO", [["Status_DifficultyBreathing", "CHANCE DE DERRUBAR", "−5 POR NÍVEL DE FÔLEGO"], ["", "TECLA", "ESPAÇO"]].map((v, j) => [...v, j ? V : B]), na(7, "Segue"));
+    nota(8, "ANTES DE DEITAR", [["Mood_Sleepy", "ZUMBI PERTO", "NÃO DEIXA DORMIR"], ["Mood_Sleepy", "DORMINDO, JOGANDO SOZINHO", "VIDA 10×"]].map((v, j) => [...v, j ? V : B]), na(8, "cama"));
+    nota(9, "ATENÇÃO AO SONO", [["Mood_Sleepy", "COM SONO", "FÔLEGO VOLTA MENOS"], ["Status_HeavyLoad", "SOBRECARGA ALTA", "SENTAR INTERROMPE O DANO"]].map((v, j) => [...v, j ? V : B]), na(9, "devagar"));
+    nota(10, "CRÍTICO", [["Status_DifficultyBreathing", "SEM FÔLEGO", "−5 DE CHANCE"], ["Status_HeavyLoad", "CARGA PESADA", "−5 DE CHANCE"]].map((v, j) => [...v, j ? V : B]), na(10, "descanse"));
+    nota(11, "OUTRO QUE CORTA", [["Mood_Panicked", "PÂNICO NÍVEL 2", "−0,2 NO GOLPE"], ["Mood_Stressed", "ESTRESSE NÍVEL 2", "−0,2 NO GOLPE"]].map((v, j) => [...v, j ? V : B]), na(11, "ícone"));
+    const FO = 'Status_DifficultyBreathing', SO = 'Mood_Sleepy', FM = 'Status_Hunger', SD = 'Status_Thirst';
+    H.moodle(0, 'pz:' + FO, '', -40, false, null, 620, 1);
+    H.moodle(11, 'pz:' + FO, '', fr(11, 0), false, null, 620, 1);
+    b(0, { n: 'Item_BaseballBat', titulo: 'FORÇA DO GOLPE', cor: R, at: na(0, 'golpe') - 20 }, [{ muda: [{ n: 'Item_BaseballBat', lab: 'GOLPE', val: 'INTEIRA', at: na(0, 'golpe') - 20 }, { n: 'Item_BaseballBat', lab: 'GOLPE', val: 'METADE', cor: R, at: na(0, 'metade') }] }]);
+    b(1, { n: 'Item_BaseballBat', titulo: 'SEM FÔLEGO', cor: A, at: na(1, 'Sem Fôlego') }, [{ frase: 'MOODLE: COMO O PERSONAGEM ESTÁ', cor: A, fs: 34, at: na(1, 'aviso') }]);
+    b(2, { n: 'Item_BeansOpen', titulo: 'FOME', cor: A, at: na(2, 'ícone') }, [{ frase: 'SEM COMER → ÍCONE', cor: A, at: na(2, 'ícone') }, { frase: '4 NÍVEIS', cor: A, at: na(2, 'quatro') }]);
+    b(3, { n: 'Item_WaterBottle', titulo: 'FOME E SEDE LEVE', cor: V, at: na(3, 'primeiro') }, [{ frase: '1º NÍVEL: CARGA IGUAL', cor: V, at: na(3, 'mesmo') }]);
+    b(4, { n: 'Item_BeansOpen', titulo: 'SEGUNDO NÍVEL', cor: R, at: na(4, 'segundo') }, [{ frase: 'CARGA ↓', cor: R, at: na(4, 'peso') }]);
+    b(5, { n: 'Item_BaseballBat', titulo: 'JÁ NO 1º NÍVEL', cor: R, at: na(5, 'golpe') }, [{ frase: 'SEM FÔLEGO + SONOLÊNCIA', cor: R, fs: 34, at: na(5, 'Sonolência') }]);
+    b(6, { n: 'Item_BaseballBat', titulo: 'GOLPE CORPO A CORPO', cor: R, at: na(6, 'golpe') }, [{ lados: [{ certo: false, faixa: 'UM ÍCONE', lab: 'GOLPE', val: 'METADE', cor: A, at: na(6, 'metade') }, { certo: false, faixa: 'OS DOIS', lab: 'GOLPE', val: '1/4', at: na(6, 'quarto') }] }]);
+    b(7, { n: 'Item_BaseballBat', titulo: 'ANTES QUE SEJA TARDE', cor: A, at: na(7, 'próximo') }, [{ frase: 'ARRANHÃO', cor: A, at: na(7, 'arranhão') }, { frase: 'OU MORDIDA?', cor: R, at: na(7, 'mordida') }]);
+    b(8, { n: 'Item_BaseballBat', titulo: 'SONOLÊNCIA', cor: V, at: na(8, 'sono') }, [{ frase: 'SÓ SAI DORMINDO', cor: V, at: na(8, 'dormindo') }]);
+    b(9, { n: 'Item_BaseballBat', titulo: 'FÔLEGO', cor: V, at: na(9, 'Em pé') }, [{ muda: [{ lab: 'EM PÉ', val: 'DEVAGAR', at: na(9, 'Em pé') }, { lab: 'SENTADO', val: '5×', cor: V, at: na(9, 'cinco') }] }]);
+    b(10, { n: 'Item_BeansOpen', titulo: 'A REGRA', cor: V, at: na(10, 'coma') }, [{ lista: [{ n: 'Item_BeansOpen', txt: 'COMA E BEBA', ok: true, at: na(10, 'ícone') }, { n: 'Item_WaterBottle', txt: 'SEM FÔLEGO, DESCANSE', ok: true, at: na(10, 'descanse') }, { n: 'Item_BaseballBat', txt: 'COM SONO, DURMA', ok: true, at: na(10, 'durma') }] }]);
   },
 };
