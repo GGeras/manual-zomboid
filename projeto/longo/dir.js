@@ -114,18 +114,23 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
     m.solidosRaio = []; m.solidos.updateMatrixWorld(true);
     m.solidos.children.forEach(o => { if (!/^parede_|mourao/.test(o.userData.uid || '')) { const caixa = new THREE.Box3().setFromObject(o).expandByScalar(.3), carro = /^(veiculo|sucata)/.test(o.userData.uid || ''); o.traverse(x => { if (x.isMesh) { x.userData.caixa = caixa; x.userData.carro = carro; m.solidosRaio.push(x); } }); } });
     // os carros do cenário não estão em solidos: sem isto um táxi ficava no meio do quadro
-    m.raiz.updateMatrixWorld(true); m.raiz.traverse(o => { if (/^(veiculo|sucata)/.test(o.userData.uid || '')) { const caixa = new THREE.Box3().setFromObject(o).expandByScalar(.2); o.traverse(x => { if (x.isMesh) { x.userData.caixa = caixa; x.userData.carro = true; m.solidosRaio.push(x); } }); } });
+    m.raiz.updateMatrixWorld(true); m.raiz.traverse(o => { if (/^(veiculo|sucata)/.test(o.userData.uid || '')) { const caixa = new THREE.Box3().setFromObject(o).expandByScalar(.2), sobre = caixa.clone().expandByScalar(.8); o.traverse(x => { if (x.isMesh) { x.userData.sobre = sobre; x.userData.caixa = caixa; x.userData.carro = true; m.solidosRaio.push(x); } }); } });
+    // móvel alto da decoração (armário, estante) não está em solidos: sem isto a câmera entrava no armário do vestiário (30/12)
+    m.raiz.traverse(o => { if (!o.userData.movel && !/^movel\./.test(o.userData.uid || '')) return; const cx = new THREE.Box3().setFromObject(o); if (cx.isEmpty() || cx.min.y > 1.2 || cx.max.y - cx.min.y < 1.4) return;   // banco, mesa e sacola não escondem ninguém
+      const miolo = cx.clone(), caixa = cx.expandByScalar(.25), sobre = caixa.clone(); sobre.max.y += .7; o.traverse(x => { if (x.isMesh && !x.userData.caixa) { x.userData.miolo = miolo; x.userData.sobre = sobre; x.userData.caixa = caixa; x.userData.alto = true; m.solidosRaio.push(x); } }); });
+    m.raiz.traverse(o => { if (!o.userData.tapa) return; const miolo = new THREE.Box3().setFromObject(o), caixa = miolo.clone().expandByScalar(.25); o.userData.miolo = miolo; o.userData.caixa = caixa; o.userData.alto = true; m.solidosRaio.push(o); });
   }
   const tapadoPorArvore = (m, olho, alvo) => { const d = olho.distanceTo(alvo), n = Math.ceil(d / .5); for (const a of m.arvores) { const s = a.s || 1, x = a.x + m.O.x, z = a.z + m.O.z;
       if (Math.hypot(x - (olho.x + alvo.x) / 2, z - (olho.z + alvo.z) / 2) > d / 2 + 3 * s) continue;
       for (let i = 0; i <= n; i++) { const f = i / n * Math.max(0, 1 - 1.6 / d), px = lerp(olho.x, alvo.x, f), py = lerp(olho.y, alvo.y, f), pz = lerp(olho.z, alvo.z, f);
         const h = Math.hypot(px - x, pz - z); if ((h < 1.75 * s && py > 1.15 * s && py < 6.2 * s) || (h < .3 * s && py < 1.6 * s)) return true; } }
     return false; };
-  const tapadoPorPeca = (m, olho, alvo) => { const dir = alvo.clone().sub(olho), d = dir.length(); RC.set(olho, dir.divideScalar(d)); RC.near = 0; RC.far = Math.max(0, d - .55);
-    if (RC.intersectObjects(m.solidosRaio, false).some(h => !h.object.userData.caixa?.containsPoint(alvo))) return true;
-    // carro também não pode esconder da cintura para baixo
+  const tapadoPorPeca = (m, olho, alvo) => { if (m.solidosRaio.some(x => (x.userData.alto || x.userData.carro) && (x.userData.sobre || x.userData.caixa).containsPoint(olho) && !(x.userData.miolo || x.userData.caixa).containsPoint(alvo))) return true;   // olho dentro do móvel ou rente por cima (tampo ou capô tomava a tela)
+    const dir = alvo.clone().sub(olho), d = dir.length(); RC.set(olho, dir.divideScalar(d)); RC.near = 0; RC.far = Math.max(0, d - .55);
+    if (RC.intersectObjects(m.solidosRaio, false).some(h => !(h.object.userData.miolo || h.object.userData.caixa)?.containsPoint(alvo))) return true;
+    // carro e armário também não podem esconder da cintura para baixo
     const baixo = alvo.clone().setY(Math.min(alvo.y, .7)).sub(olho), db = baixo.length(); RC.set(olho, baixo.divideScalar(db)); RC.far = Math.max(0, db - .55);
-    if (RC.intersectObjects(m.solidosRaio, false).some(h => h.object.userData.carro && !h.object.userData.caixa?.containsPoint(alvo))) return true;
+    if (RC.intersectObjects(m.solidosRaio, false).some(h => (h.object.userData.carro || h.object.userData.alto) && !(h.object.userData.miolo || h.object.userData.caixa)?.containsPoint(alvo))) return true;
     for (const e of [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, -1, 0]]) { RC.set(olho, V(...e)); RC.far = e[1] ? .5 : .3; if (RC.intersectObjects(m.solidosRaio, false).length) return true; } return false; };   // para baixo: capô ou teto de carro logo sob a câmera
 
   const comprime = (el, d) => d > 9 ? Math.min(el, 8 + (el - 8) * .4) : d > 4.5 ? Math.min(el, 8 + (el - 8) * .55) : d > 3 ? el * .82 : el;
@@ -165,7 +170,8 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
     // planos escritos na tomada: tm.planos = [{ ate: fração, c: [de, para], al }] (cortes e ângulos escolhidos à mão)
     if (tm.planos) return tm.planos.map((q, i, l) => ({ u0: i ? l[i - 1].ate : 0, u1: q.ate ?? 1, tipo: q.tipo || 'escrito', c: q.c || tm.c, al: q.al || tm.al }));
     if (tm.auto) return planosAuto(tm, durDe(k), { k, novo: k === 0 || TOM[k - 1].l !== tm.l || !!TOM[k - 1].folha }).map((q, i, l) => ({ u0: i ? l[i - 1].ate : 0, u1: q.ate, tipo: q.tipo || 'escrito', c: q.c, al: tm.al }));
-    const dur = durDe(k), n = tm.umPlano ? 1 : dur >= 8 ? 3 : dur >= 4.3 ? 2 : 1;
+    // plano único só até 6,8 s: acima disso o mesmo enquadramento cansa (retenção: limite de 7 s)
+    const dur = durDe(k), n = tm.umPlano ? (dur >= 6.8 ? 2 : 1) : dur >= 8 ? 3 : dur >= 4.3 ? 2 : 1;
     const cortes = n === 3 ? [0, .38, .69, 1] : n === 2 ? [0, .54, 1] : [0, 1];
     const grande = !tm.a && ampla(tm);
     return Array.from({ length: n }, (_, i) => { let tipo = i === 0 ? 'tomada' : tm.a ? COM[nc++ % COM.length] : grande ? 'orbita' : SEM[ns++ % SEM.length];
@@ -240,7 +246,8 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
       const tm = TOM[k], lista = planos[k]; let i = 0; while (i + 1 < lista.length && u >= lista[i].u1) i++;
       const pl = lista[i], ul = clamp((u - pl.u0) / (pl.u1 - pl.u0));
       if (pl.meio === undefined) { const a = atorEm(pl.u0), b = atorEm(pl.u1), m = atorEm((pl.u0 + pl.u1) / 2); pl.meio = m?.p ? m.p.clone() : null; pl.meia = a?.p && b?.p ? a.p.distanceTo(b.p) / 2 : 0; }
-      const amostras = [0, .25, .5, .75, 1].map(x => { const uu = lerp(pl.u0, pl.u1, x), at = atorEm(uu); return { ul: x, u: uu, ator: at, cab: at ? V(at.p.x, at.alturaCab, at.p.z) : null }; });
+      // nove instantes: com cinco, um carro passava entre a câmera e ele sem ser visto
+      const amostras = [0, .125, .25, .375, .5, .625, .75, .875, 1].map(x => { const uu = lerp(pl.u0, pl.u1, x), at = atorEm(uu); return { ul: x, u: uu, ator: at, cab: at ? V(at.p.x, at.alturaCab, at.p.z) : null }; });
       const aj = ajusta(tm, pl, k, i, amostras);
       const vistas = amostras.map(a => pede(tm, pl, a.ul, a.u, a.ator, a.cab, k, aj));
       cortaParedes(tm.l, vistas);

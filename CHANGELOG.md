@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-30 · klistro (Claude) · longo "saque" v10.1: câmera fora de armário, carro e parede de fundo; pé deslizando e andar parado zerados; colisões zeradas; texto some ao mudar de lugar; plano único só até 6,8 s
 - 2026-12-30 · klistro (Claude) · longo "saque" v10: capítulos da arma e da porta refeitos com cenas encadeadas; o personagem chega, age, reage e sai; câmeras de grua, topo e detalhe no vídeo todo; painel lateral trocado por texto direto na cena (`longo/letreiro.js`, `R.estilo = 'texto'`); abertura com um lugar por passo e o título. Por quê: notas do Klistro sobre a v9.
 - 2026-12-29 · klistro (Claude) · longo "saque": poste e fio não passam mais na frente da câmera; queda da abertura visível acima do cartão; o portão de retenção não confunde mais objeto colorido com número grande.
 - 2026-12-29 · klistro (Claude) · longo "saque" v9: câmera sem tontura (sem giro, menos cortes, tremor só em luta) e mais aberta; telhados nas casas, casas ao fundo e postes com fios; 5 colisões, cartões na abertura e número grande com tempo de leitura.

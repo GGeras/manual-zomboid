@@ -43,6 +43,8 @@ function lambril(g, x0, z0, w, d, mat) {
   const rod = cor('#2c2118');
   bloco(g, w, .86, .03, mat, x0 + w / 2, 0, z0 + .105); bloco(g, w, .05, .06, rod, x0 + w / 2, .86, z0 + .11); bloco(g, w, .1, .05, rod, x0 + w / 2, 0, z0 + .12);
   bloco(g, .03, .86, d, mat, x0 + .105, 0, z0 + d / 2); bloco(g, .06, .05, d, rod, x0 + .11, .86, z0 + d / 2);
+  // o rodameio não é "parede_" (não sai com ela): o diretor precisa saber que por trás dele não se vê nada
+  for (const q of g.children.slice(-5)) q.userData.tapa = true;
 }
 const PISO = { loja: ['tabuas', '#5d4630'], mercado: ['ladrilho', '#57695e'], garagem: ['concreto', '#55524b'], vestiario: ['ladrilho', '#41566a'] };
 const bloco = (g, w, h, d, m, x = 0, y = 0, z = 0, ry = 0) => { const q = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); q.position.set(x, y + h / 2, z); q.rotation.y = ry; q.castShadow = q.receiveShadow = true; g.add(q); return q; };
@@ -65,7 +67,7 @@ export async function preparaArte() {
   const { movel3d } = await import('../cena.js');
   for (const a of Object.values(ARTE)) { const g = await movel3d(a.s); if (!g) throw new Error('interiores: sem modelo 3D de ' + a.s); a.modelo = comLuz(g); }
 }
-const movelJogo = (g, a, x, y, z, ry = 0) => { const o = a.modelo.clone(); o.position.set(x, y, z); o.rotation.y = ry; o.traverse(m => { if (m.isMesh) m.castShadow = m.receiveShadow = true; }); g.add(o); return o; };
+const movelJogo = (g, a, x, y, z, ry = 0) => { const o = a.modelo.clone(); o.position.set(x, y, z); o.rotation.y = ry; o.userData.movel = true; o.traverse(m => { if (m.isMesh) m.castShadow = m.receiveShadow = true; }); g.add(o); return o; };
 // estante de parede ou gôndola do jogo, com os itens nas prateleiras; (x, z) = centro, com o fundo a .21 atrás dele
 function estante(g, x, z, ry, { tipo = 'prateleira', itens = [], tam = .24, semente = 1 }) {
   const a = ARTE[tipo], e = new THREE.Group(); e.position.set(x, 0, z); e.rotation.y = ry; g.add(e);

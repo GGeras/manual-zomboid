@@ -26,6 +26,9 @@ function zumbisDe(tm, s) {
   }).filter(Boolean);
 }
 
+// duração de um trecho andado contando a arrancada e a freada: o pico não passa da velocidade do passo (quina curta ia a 2,7 m/s e o pé deslizava, 30/12)
+const tempo = (d, v) => { const x = d / v; return x >= .375 ? x + .25 : x / .6; };
+
 export function jornada(TOM, { T, END, CAPS, de = 0, mapas = 8 }) {
   const durDe = k => (k + 1 < T.length ? T[k + 1] : END) - T[k];
   const tile = (l, p) => { const o = P(l, 0, 0); return [p.x - o.x, p.z - o.z]; };
@@ -60,9 +63,9 @@ export function jornada(TOM, { T, END, CAPS, de = 0, mapas = 8 }) {
     let total = 0; for (let i = 1; i < via.length; i++) total += dist(via[i - 1], via[i]);
     let t = t0, p = S;
     if (total > .35) {
-      const vel = clamp(total / Math.max(.8, (dur - t0) * .42), 1.15, 1.9);
+      const vel = clamp(total / Math.max(.8, (dur - t0) * .42), 1.15, 1.7);
       for (let i = 1; i < via.length; i++) { const d = dist(via[i - 1], via[i]); if (d < .05) continue;
-        segs.push({ em: t, clip: anda, loop: 1, de: i === 1 ? via[0] : undefined, para: via[i], anda: vel, mistura: .25 }); olhares.push([t, perto ? 'zumbi' : 'frente']); t += d / vel; p = via[i]; }
+        segs.push({ em: t, clip: anda, loop: 1, de: i === 1 ? via[0] : undefined, para: via[i], anda: vel, dur: tempo(d, vel), mistura: .25 }); olhares.push([t, perto ? 'zumbi' : 'frente']); t += tempo(d, vel); p = via[i]; }
     } else { p = S0; }
     const tA = t;
     // FUTURO: sai para onde a próxima começa (só se sobra tempo para a ação)
@@ -96,7 +99,7 @@ export function jornada(TOM, { T, END, CAPS, de = 0, mapas = 8 }) {
       } else if (tipo === 'lado') {
         if (resta < 1.6 || FIXO.test(base) || PRESO.test(base) || tm.semLado || entre(pos)) continue;
         const s = n % 2 ? -lado : lado, alvoP = [pos[0] + Math.cos(R) * .75 * s, pos[1] - Math.sin(R) * .75 * s], d = dist(pos, alvoP);
-        segs.push({ em: t, clip: 's_walk', loop: 1, para: alvoP, anda: 1.15, mistura: .2 }); olhares.push([t, 'frente']); t += d / 1.15; pos = alvoP;
+        segs.push({ em: t, clip: 's_walk', loop: 1, para: alvoP, anda: 1.15, dur: tempo(d, 1.15), mistura: .2 }); olhares.push([t, 'frente']); t += tempo(d, 1.15); pos = alvoP;
         segs.push({ em: t, clip: acoes[(k + i) % acoes.length], loop: 1, ry: R, mistura: .3 }); olhares.push([t, 'frente']); t += Math.min(1.6, tF - t);
       } else {
         const c = acoes[(k + i + 1) % acoes.length];
@@ -105,7 +108,7 @@ export function jornada(TOM, { T, END, CAPS, de = 0, mapas = 8 }) {
     }
     if (cauda) {
       const alvoP = [pos[0] + Math.sin(cauda.dir) * cauda.d, pos[1] + Math.cos(cauda.dir) * cauda.d];
-      segs.push({ em: cauda.em, clip: anda, loop: 1, para: alvoP, anda: 1.2, mistura: .25 }); olhares.push([cauda.em, 'frente']);
+      segs.push({ em: cauda.em, clip: anda, loop: 1, para: alvoP, anda: 1.2, dur: tempo(cauda.d, 1.2), mistura: .25 }); olhares.push([cauda.em, 'frente']);
     }
     if (!segs.length) segs.push({ em: 0, clip: base, loop: 1, de: S0, ry: R });
     else if (segs[0].de === undefined) { segs[0].de = p === S0 && total <= .35 ? S0 : S; if (segs[0].ry === undefined && !segs[0].para) segs[0].ry = R; }
