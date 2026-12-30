@@ -171,7 +171,7 @@ const TOMADAS = [
     camera(c, meio(a, de(a, ry, 1.2), .6), zoom(lf, len, MEIO * 1.1, MEIO * 1.05), 1.1); },
   // T9: o segundo empurrão derruba
   (lf, f, len, c) => { hora(17.22, 17.23); const q = na(9, 'derruba');
-    const ry = FR, q0 = Math.max(2, q - 14), a0 = P(29.3, 37.0), p = recua(a0, ry, Math.min(lf, q0 - 8), .006), a = recua(a0, ry, q0 - 8, .006), z1 = de(a, ry, 1.15);
+    const ry = FR, q0 = Math.max(2, q - 45), a0 = P(29.3, 37.0), p = recua(a0, ry, Math.min(lf, q0 - 8), .006), a = recua(a0, ry, q0 - 8, .006), z1 = de(a, ry, 1.15);
     zumbiEm(Z['00'], z1, ry + Math.PI, [[q0 + 8, 'z_death']]);
     zumbiAnda(Z['06'], de(a, ry - .5, 3.6), de(a, ry - .5, 1.6), lf, .006, 2);
     seq(lf, f, lf < q0 + 28 ? p : recua(a, ry, lf - q0 - 28), ry, [ANDA, [q0, 's_shove_bat', { mis: 16 }], volta(q0 + 28)]); ARMA();

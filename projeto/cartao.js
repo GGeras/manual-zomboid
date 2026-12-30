@@ -15,7 +15,8 @@ const vaga = (html, extra = '') => `<div style="flex:1;min-width:0;${extra}">${h
 const NUM = css => `font:900 ${css}px/1.1 Inter,sans-serif;letter-spacing:-.5px`, ROT = css => `font:800 ${css}px/1.2 var(--mono);letter-spacing:1px`;
 
 // NÚMERO QUE CONTA (Klistro, 30/12: dado dinâmico): o número do texto sobe de 0 até o valor em 0,6 s. Ordinal (1º) e fração (1/4) não contam.
-const conta = (txt, u) => u >= 1 ? String(txt) : String(txt).replace(/(?<![\d,\/])\d+(,\d+)?(?![\d,]*[º\/])/g,
+// faixa ("12 A 18") e valor 1 não contam: a subida mostrava número que não existe (EP74, 30/12: "10 A 15 H", "0 QUADRADO")
+const conta = (txt, u) => u >= 1 || /\d\s+A\s+\d|^1(?!\d)/i.test(txt) ? String(txt) : String(txt).replace(/(?<![\d,\/])\d+(,\d+)?(?![\d,]*[º\/])/g,
   (m, dec) => (parseFloat(m.replace(',', '.')) * suave(u)).toFixed(dec ? dec.length - 1 : 0).replace('.', ',').padStart(m.length, '\u2007'));
 const salto = u => `scale(${1 + .1 * Math.sin(Math.PI * lim(u))})`;   // estalo curto quando o valor chega
 const poeTexto = (e, txt) => { if (e && e.textContent !== txt) e.textContent = txt; };

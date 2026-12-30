@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-30 · klistro (Claude) · EP74: zumbi cai na T9, ordem 14% → 39% na T10, cartão da T3 vermelho, T4 "atacando a menos de 1 quadrado", contador não anima faixa nem 1, capa v5. Por quê: achados dos revisores.
 - 2026-12-30 · klistro (Claude) · EP74: joinha da T7 volta suave ao repouso e exceções declaradas (PISCA conferido quadro a quadro; pausa da T3). Por quê: portão final.
 - 2026-12-30 · klistro (Claude) · EP74: `n74.tempos.txt` com a pausa da T3. Por quê: o previa.bat e o final.bat reaplicavam os tempos antigos sobre o cfg.
 - 2026-12-30 · klistro (Claude) · EP74: 0,6 s de pausa no áudio em 23,1 s (fim da T3). Por quê: T3 estava rápida demais (3,6 palavras/s); sem gerar voz nova.

@@ -53,7 +53,7 @@ window.EP = {
     nota(1, "ZUMBI EM PÉ", A, [["Status_InjuredMinor", "NUNCA FERE", "PERNA NEM PÉ"], ["", "PODE FERIR", "BRAÇO, TRONCO, PESCOÇO"]].map(x => [...x, A]));
     nota(2, "MORDIDA CHEGA", A, [["Status_InjuredMinor", "JÁ CHEGA", "SANGRA"], ["", "FERIDA", "INFECTADA"]].map(x => [...x, A]));
     nota(3, "SE FOR O VÍRUS", A, [["Mood_Nauseous", "MAL-ESTAR", "12 A 18 H"], ["", "NÁUSEA", "24 A 36 H"]].map(x => [...x, A]));
-    nota(4, "CONTA COMO JUNTO", A, [["Mood_Zombified", "A MENOS DE", "1 QUADRADO"], ["", "E JÁ", "ATACANDO"]].map(x => [...x, A]));
+    nota(4, "CONTA COMO JUNTO", A, [["Mood_Zombified", "ATACANDO A MENOS DE", "1 QUADRADO"]].map(x => [...x, A]));
     nota(5, "DEFESA DA ROUPA", A, [["Status_InjuredMinor", "É A CHANCE DE", "NÃO FERIR"], ["", "CAMADAS SOMAM", "ATÉ 100"]].map((x, i) => [...x, A, ...(i ? [na(5, 'cem')] : [])]));
     nota(6, "NO SANDBOX", A, [["Mood_Dead", "ZUMBI DE FORÇA FRACA", "SÃO 6"], ["", "SENTADO NO CHÃO", "NÃO VALE"]].map(x => [...x, A]));
     nota(7, "CASCA GROSSA", A, [["", "CHANCE DE ESCAPAR", "20%"], ["", "PELE FRÁGIL", "12%"]].map(x => [...x, A]));
@@ -66,14 +66,14 @@ window.EP = {
     b(0, { n: Z, titulo: 'MORDIDA (DE FRENTE)', cor: R, at: na(0, 'triplica') }, [{ cel: [{ lab: '1 ZUMBI', val: '×1', derivado: 'base da comparação', at: na(0, 'segundo') }, { s: '→', at: na(0, 'triplica') }, { lab: '2 ZUMBIS', val: '×3', derivado: '44 ÷ 14 = 3,1', cor: R, borda: R, at: na(0, 'triplica') }] }]);
     b(1, { n: F, titulo: 'O ZUMBI FERE', cor: A, at: na(1, 'arranhão') }, [{ cel: [{ lab: 'ARRANHADO', at: na(1, 'arranhão') }, { lab: 'CORTE', at: na(1, 'corte') }, { lab: 'MORDIDO', cor: R, borda: R, at: na(1, 'mordida') }] }]);
     b(2, { n: Z, titulo: 'PASSA O VÍRUS (EM 100)', cor: R, at: na(2, 'sete') }, [{ conta: [{ lab: 'ARRANHÃO', de: 0, ate: 7, un: '%', cor: A, at: na(2, 'sete') }] }, { conta: [{ lab: 'CORTE', de: 7, ate: 25, un: '%', cor: A, at: na(2, 'vinte') }] }, { conta: [{ lab: 'MORDIDA', de: 25, ate: 100, un: '%', cor: R, at: na(2, 'mordida, cem') }] }]);
-    b(3, { n: Z, titulo: 'ABA SAÚDE', cor: V, at: na(3, 'cura') }, [{ frase: 'SEM CURA', cor: R, at: na(3, 'cura') }, { frase: 'ABA SAÚDE: NADA', cor: R, at: na(3, 'Saúde') }]);
+    b(3, { n: Z, titulo: 'ABA SAÚDE', cor: R, at: na(3, 'cura') }, [{ frase: 'SEM CURA', cor: R, at: na(3, 'cura') }, { frase: 'ABA SAÚDE: NADA', cor: R, at: na(3, 'Saúde') }]);
     b(4, { n: Z, titulo: 'ATAQUE', cor: A, at: na(4, 'quantos') }, [{ frase: 'QUANTOS JUNTOS?', cor: A, at: na(4, 'quantos') }]);
     b(5, { n: Z, titulo: 'FERIMENTO QUE É MORDIDA', cor: R, at: na(5, 'catorze') }, [{ conta: [{ lab: '1 ZUMBI', de: 0, ate: 14, un: '%', cor: A, at: na(5, 'catorze') }, { lab: '2 ZUMBIS', de: 14, ate: 44, un: '%', cor: R, at: na(5, 'quarenta') }] }]);
     b(6, { n: 'Mood_Dead', titulo: 'CERCADO', cor: R, at: na(6, 'três') }, [{ cel: [{ lab: '3 JUNTOS', n: Z, at: na(6, 'três') }, { s: '→', at: na(6, 'e morre') }, { lab: 'MORTE', n: 'Mood_Dead', cor: R, borda: R, at: na(6, 'e morre') }] }]);
     b(7, { n: TACO, titulo: 'ANTES QUE SEJA TARDE', cor: A, at: na(7, 'profissão') }, [{ frase: 'PRÓXIMO: PROFISSÃO E PONTOS', cor: A, at: na(7, 'profissão') }]);
     b(8, { n: TACO, titulo: 'EMPURRÃO', cor: V, at: na(8, 'barra') }, [{ frase: 'BARRA DE ESPAÇO', cor: A, at: na(8, 'barra') }, { frase: 'EMPURRE O ZUMBI', cor: V, at: na(8, 'empurre') }]);
     b(9, { n: TACO, titulo: 'CAMBALEANDO', cor: V, at: na(9, 'cambalear') }, [{ frase: 'EMPURRE DE NOVO → CAI', cor: V, at: na(9, 'outro') }]);
-    b(10, { n: Z, titulo: 'MORDIDAS EM 100 FERIDAS', cor: R, at: na(10, 'trinta') }, [{ lados: [{ certo: true, faixa: 'DE FRENTE', val: '14%', derivado: 'chance de frente, já dita na T5', at: na(10, 'ali') }, { certo: false, faixa: 'COSTAS', val: '39%', at: na(10, 'trinta') }] }]);
+    b(10, { n: Z, titulo: 'MORDIDAS EM 100 FERIDAS', cor: R, at: na(10, 'ali') }, [{ lados: [{ certo: true, faixa: 'DE FRENTE', val: '14%', derivado: 'chance de frente, já dita na T5', at: na(10, 'ali') }, { certo: false, faixa: 'COSTAS', val: '39%', at: na(10, 'trinta') }] }]);
     b(11, { n: TACO, titulo: 'RESUMO', cor: V, at: na(11, 'trás') }, [{ lista: [{ n: Z, txt: 'PELAS COSTAS', ok: false, at: na(11, 'trás') }, { n: Z, txt: 'DOIS JUNTOS', derivado: 'a fala diz "em dupla"', ok: false, at: na(11, 'dupla') }] }]);
     // T12: sem modal (loop com o quadro 0)
   },
