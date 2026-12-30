@@ -387,3 +387,5 @@ Primeiro 16:9. Bruno: "o melhor conteúdo criado no projeto inteiro". As regras 
 | longo saque v12 | Klistro (30/12) | golpe longe do zumbi, luta sem reação | motor | contato calibrado no motor; portão no `conferir.mjs`. Regra LP8. |
 | longo saque v12 | Klistro (30/12) | demonstrações fracas e fora de sincronia | motor | `longo/simula.js` presa à palavra dita. Regra LP9. |
 | longo saque v12 | autorrevisão (30/12) | ajuste de alcance empurrava quem anda para dentro dos móveis | motor | `aproxima()` só mexe em quem está parado e até 0,9 m. |
+| longo saque v12.1 | prévia v12 no PC (30/12) | 6 planos acima de 7 s: demonstrações com plano único forçado | motor | `dir.js` divide todo plano acima de 5,3 s, também o escrito à mão e o de mapa. Regra LR07. |
+| longo saque v12.1 | prévia v12 no PC (30/12) | manchas redondas escuras na parede, folhas parecendo bolinhas | motor | `apocalipse.js`: fuligem em escorrido, folha com ponta e ângulo variado. |

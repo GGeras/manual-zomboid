@@ -27,7 +27,7 @@ function janela(i) {
 const quebra = (i, em) => ({ s }) => { if (s >= em) for (const o of janela(i)) o.visible = false; };
 export const restauraJanelas = () => { for (const l of JANELAS.values()) for (const o of l) o.visible = true; };
 // porta que cede: tomba para dentro pela soleira
-const derruba = (chave, em) => ({ s }) => { const o = PROPS[chave]; if (!o) return; const b = lembra(o), q = sm((s - em) / .45); o.rotation.order = 'YXZ'; o.rotation.x = -(Math.cos(o.rotation.y) >= 0 ? 1 : -1) * q * 1.5; o.position.y = b.p.y + .05 * q; };
+const derruba = (chave, em) => ({ s }) => { const o = PROPS[chave]; if (!o) return; const b = lembra(o), q = sm((s - em) / .45); o.rotation.order = 'YXZ'; o.rotation.x = -(Math.cos(o.rotation.y) >= 0 ? 1 : -1) * q * 1.5; o.position.y = b.p.y + .012 * q; o.position.x = b.p.x - .8 * q; };
 // zumbi parado que ouve: vira para o barulho e vem (quando = 99: está fora do raio e não ouve)
 const alerta = (de, fonte, quando, anda_ = 'z_walk') => { const d = Math.hypot(fonte[0] - de[0], fonte[1] - de[1]), m = [de[0] + (fonte[0] - de[0]) / d * 4.5, de[1] + (fonte[1] - de[1]) / d * 4.5];
   return { linha: [{ em: 0, clip: 'z_idle', loop: 1, de, ry: Math.atan2(de[0] - fonte[0], de[1] - fonte[1]) + .7 }, { em: quando, clip: 'z_idle', loop: 1, olha: fonte, mistura: .45 }, anda(quando + .7, undefined, m, 1.0, { clip: anda_ })] }; };
@@ -147,30 +147,30 @@ export const CAP6 = [
     p: [porta], vivo: treme(porta, [5.0], .5), n: [k('Item_Door', 'PARE E SIGA A PÉ', 'A porta está trancada', A, .5)],
     ...cam([[196, 18, 4.6], [220, 14, 3.8]], ['a', .9], ['desce', 1]) }),
   // 81: nível 0: mete o Pé de Cabra na fresta e força; a porta só geme; esfrega o braço e faz que não
-  S({ a: coreo([anda(0, [13, 9.6], [13, 10.15], 1.1, { ry: SUL }), seg(.55, 's_idleleveropenmid', { loop: true, ry: SUL, mistura: .3 }), seg(3.9, 's_emotepainleftarm', { ry: .35, mistura: .3 }), seg(4.9, 's_emoteno', { ry: .2, mistura: .3 })], { mao: 'peca' }),
+  S({ a: coreo([anda(0, [13, 9.6], [13, 9.78], 1.1, { ry: SUL }), seg(.55, 's_idleleveropenmid', { loop: true, ry: SUL, mistura: .3 }), seg(3.9, 's_emotepainleftarm', { ry: .35, mistura: .3 }), seg(4.9, 's_emoteno', { ry: .2, mistura: .3 })], { mao: 'peca' }),
     toca: [porta], p: [porta], vivo: treme(porta, [1.3, 2.1, 2.9, 3.5], .9), n: [k('Item_Door', 'FORÇAR NO NÍVEL 0', '1% por tentativa', VM, .5)],
     ...cam([[216, 12, 3.4], [196, 10, 2.9]], [[13, 1.25, 10.4]], ['escrito', .55], ['escrito', 1, [[250, 8, 2.6], [236, 8, 2.3]], ['a', 1.15]]) }),
   // 82: força em cima e embaixo, com mais corpo; a porta treme mais, mas segura
-  S({ a: coreo([seg(0, 's_idleleveropenhigh', { de: [13, 10.15], ry: SUL, loop: true, vel: 1.3 }), seg(2.1, 's_idleleveropenlow', { loop: true, vel: 1.5, mistura: .25 }), seg(3.9, 's_emoteheavybreathing', { loop: true, ry: .4, mistura: .3 })], { mao: 'peca' }),
+  S({ a: coreo([seg(0, 's_idleleveropenhigh', { de: [13, 9.85], ry: SUL, loop: true, vel: 1.3 }), seg(2.1, 's_idleleveropenlow', { loop: true, vel: 1.5, mistura: .25 }), seg(3.9, 's_emoteheavybreathing', { loop: true, ry: .4, mistura: .3 })], { mao: 'peca' }),
     toca: [porta], p: [porta], vivo: treme(porta, [.6, 1.2, 1.7, 2.6, 3.1, 3.5], 1.4), n: [k('Item_Door', 'FORÇA 5', '6% por tentativa', A, .15), k('Item_Door', 'FORÇA 8 EM DIANTE', '20% por tentativa', VD, .6)],
     ...cam([[130, 14, 3.4], [150, 12, 2.9]], [[13, 1.25, 10.4]], ['escrito', .5], ['escrito', 1, [[228, 30, 3.2], [212, 24, 2.8]]]) }),
   // 83: Ladrão: alavanca rápida e certeira, a folha estala; ele para e faz que sim
-  S({ a: coreo([seg(0, 's_idleaimbat', { de: [13, 10.15], ry: SUL }), seg(.35, 's_idleleveropenmid', { loop: true, vel: 1.8, mistura: .25 }), seg(2.5, 's_emoteyes', { ry: .5, mistura: .3 })], { mao: 'peca' }),
+  S({ a: coreo([seg(0, 's_idleaimbat', { de: [13, 9.85], ry: SUL }), seg(.35, 's_idleleveropenmid', { loop: true, vel: 1.8, mistura: .25 }), seg(2.5, 's_emoteyes', { ry: .5, mistura: .3 })], { mao: 'peca' }),
     toca: [porta], p: [porta], vivo: treme(porta, [.8, 1.25, 1.75, 2.25], 1.7), n: [k('Item_Door', 'LADRÃO', 'Soma 20 pontos', VD, .3)],
     ...cam([[232, 14, 3.2], [214, 12, 2.8]], [[13, 1.25, 10.4]], ['escrito', .65], ['rosto', 1]) }),
   // 84: derruba a porta a golpes: o anel de 20 quadrados abre no chão e quem está dentro dele vira e vem
-  S({ a: coreo([seg(0, 's_idleaimbat', { de: [13, 9.75], ry: SUL }), seg(.25, 's_attackbat', { mistura: .1 }), seg(1.45, 's_attackbat', { mistura: .1 }), seg(2.7, 's_idlebat', { ry: NORTE, mistura: .35 }), seg(3.4, 's_idleaimbat', { ry: NORTE - .5, mistura: .3, vigia: [20, 2] })], { mao: 'peca' }),
+  S({ a: coreo([seg(0, 's_idleaimbat', { de: [13, 9.55], ry: SUL }), seg(.25, 's_attackbat', { mistura: .1 }), seg(1.45, 's_attackbat', { mistura: .1 }), seg(2.7, 's_idlebat', { ry: NORTE, mistura: .35 }), seg(3.4, 's_idleaimbat', { ry: NORTE - .5, mistura: .3, vigia: [20, 2] })], { mao: 'peca' }),
     toca: [porta], p: [porta], vivo: treme(porta, [.62, 1.82], 1.8), ondas: [{ em: .62, i: 13, j: 10.5, r: 20, cor: '#ff5a48', rotulo: '20 quadrados', grande: true, az: 2.6, avisa: [[4.5, 2.5], [20.5, 3.0], [27, 9.5], [9.0, 1.2]] }],
     z: [alerta([4.5, 2.5], [13, 10.5], .9), alerta([20.5, 3.0], [13, 10.5], 1.1, 'z_walk2'), alerta([27, 9.5], [13, 10.5], 1.3, 'z_walk3'), alerta([9.0, 1.2], [13, 10.5], 1.0)],
     ...cam([[170, 16, 4.4], [190, 18, 4.0]], [[13, 1.1, 9.9]], ['escrito', .36], ['mapa', 1, [[172, 68, 34], [180, 68, 34]], [[13, .2, 6]]]) }),
   // 85: na janela, o anel é a metade: 10 quadrados (o de 20 fica apagado para comparar)
-  S({ a: coreo([anda(0, [12.2, 9.8], [10, 10.05], 1.9, { ry: undefined }), seg(1.2, 's_windowsmash', { ry: SUL, mistura: .2 }), seg(2.9, 's_idleaimbat', { ry: NORTE + .6, mistura: .35, vigia: [4, 4] })], { mao: 'peca' }),
+  S({ a: coreo([anda(0, [12.2, 9.8], [10, 9.68], 1.9, { ry: undefined }), seg(1.2, 's_windowsmash', { ry: SUL, mistura: .2 }), seg(2.9, 's_idleaimbat', { ry: NORTE + .6, mistura: .35, vigia: [4, 4] })], { mao: 'peca' }),
     vivo: junta(vidro(10, 10.45, 1.9), quebra(10, 1.9)), ondas: [{ em: 0, i: 10, j: 10.5, r: 20, cor: '#ff5a48', forca: .28 }, { em: 1.9, i: 10, j: 10.5, r: 10, cor: '#ffb02e', rotulo: '10 quadrados', grande: true, az: 2.6, avisa: [[5.0, 4.5], [15.5, 4.0]] }],
     z: [alerta([5.0, 4.5], [10, 10.5], 2.2), alerta([15.5, 4.0], [10, 10.5], 2.4, 'z_walk2'), alerta([29, 3.0], [10, 10.5], 99)],
     n: [k('Item_DrinkingGlass', 'JANELA QUEBRADA', '10 quadrados, metade da porta', A, .3)],
     ...cam([[196, 12, 3.6], [184, 12, 3.2]], [[10, 1.35, 10.4]], ['escrito', .55], ['mapa', 1, [[172, 68, 26], [180, 68, 26]], [[11, .2, 7]]]) }),
   // 86: o vidro duplo aguenta a pancada; o simples cede na primeira — ele limpa a moldura e pula para dentro
-  S({ a: coreo([seg(0, 's_idleaimbat', { de: [10, 9.85], ry: SUL }), seg(.15, 's_attackbat', { mistura: .1 }), anda(1.15, [10, 9.85], [8, 9.9], 2.1, { ry: undefined }), seg(2.15, 's_attackbat', { ry: SUL, mistura: .12 }),
+  S({ a: coreo([seg(0, 's_idleaimbat', { de: [10, 9.65], ry: SUL }), seg(.15, 's_attackbat', { mistura: .1 }), anda(1.15, [10, 9.65], [8, 9.65], 2.1, { ry: undefined }), seg(2.15, 's_attackbat', { ry: SUL, mistura: .12 }),
       { em: 3.15, clip: 's_climbwindowstart', para: [8, 10.4], dur: .53, mistura: .15, ry: SUL }, { em: 3.68, clip: 's_climbwindowend', para: [8, 11.45], dur: 1.2, mistura: .08, ry: SUL }], { mao: 'peca' }),
     vivo: junta(vidro(8, 10.45, 2.52, 11), quebra(8, 2.52)), p: [],
     aponta: [[[8, 2.15, 10.45], 'VIDRO SIMPLES', '', .05], [[10, 2.15, 10.45], 'VIDRO DUPLO', '', .1]],

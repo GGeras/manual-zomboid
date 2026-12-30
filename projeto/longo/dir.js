@@ -164,7 +164,7 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
     rasante: (tm, u, e) => ({ alvo: alvoTomada(tm, .9, tm._ator).add(V(0, .06, 0)), az: tm.c[1][0] + 56 - 20 * e, el: 10, dist: clamp(tm.c[1][2] * .85, 1.1, 4.5), fov: 40, dof: .9 }),
     orbita: (tm, u, e) => ({ alvo: alvoTomada(tm, .9, tm._ator), az: tm.c[1][0] + 40 - 22 * e, el: clamp(tm.c[1][1] + 5, 14, 34), dist: tm.c[1][2] * lerp(1.08, .94, e), fov: 40, dof: .3 }),
     // visão de mapa (simulações): de cima, parada, sem desviar de árvore nem parede
-    mapa: (tm, u, e) => ({ alvo: alvoTomada(tm, e, tm._ator), az: tm.c[1][0] - 5 + 10 * e, el: tm.c[1][1], dist: tm.c[1][2] * lerp(.95, 1.04, e), fov: 42, dof: 0, limpo: true }),
+    mapa: (tm, u, e) => ({ alvo: alvoTomada(tm, e, tm._ator), az: tm.c[1][0] - 7 + 14 * e, el: tm.c[1][1], dist: tm.c[1][2] * lerp(1.07, .91, e), fov: 42, dof: 0, limpo: true }),
     alta: (tm, u, e) => ({ alvo: alvoTomada(tm, .9, tm._ator), az: tm.c[1][0] - 10 + 24 * e, el: 60, dist: clamp(tm.c[1][2] * 1.05, 1.9, 9), fov: 36, dof: .25 }),
   };
   // corte da tomada em planos (fixo por tomada)
@@ -183,6 +183,31 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
       if (tipo !== 'tomada' && tm.a && tm.z?.some(z => z.linha)) tipo = 'lado';   // luta: nunca close; o perfil mostra quem bate e quem leva
       if (tipo === 'rosto' && semRosto(tm)) tipo = 'lado';   // ex.: a vara passa na frente do rosto
       return { u0: cortes[i], u1: cortes[i + 1], tipo }; });
+  });
+
+  // LR07 (30/12, prévia v12): plano acima de 5,3 s, mesmo o escrito à mão, ganha um segundo ângulo (mais perto e de lado),
+  // cortando na fração em que a tomada mostra a próxima informação.
+  const PLANO_MAX = 4.6, DIVIDE = 5.3;   // dividir só acima de 5,3 s: cortar um de 4,4 s ao meio deixava picado
+  planos.forEach((lista, k) => {
+    if (!lista) return;
+    const tm = TOM[k], dur = durDe(k), deixas = (tm.n || []).map(x => x[4]).filter(x => typeof x === 'number');
+    planos[k] = lista.flatMap(pl => {
+      const len = (pl.u1 - pl.u0) * dur;
+      if (len <= DIVIDE) return [pl];
+      const mapa = pl.tipo === 'mapa';
+      const n = Math.ceil(len / PLANO_MAX), saida = [];
+      let ant = pl.u0;
+      for (let j = 0; j < n; j++) {
+        const resto = n - 1 - j, meio = ant + (pl.u1 - ant) / (resto + 1);
+        const min = Math.max(ant + 1.6 / dur, pl.u1 - resto * PLANO_MAX / dur), max = Math.min(ant + PLANO_MAX / dur, pl.u1 - resto * 1.6 / dur);
+        const fim = resto ? deixas.filter(x => x >= min && x <= max).sort((a, b) => Math.abs(a - meio) - Math.abs(b - meio))[0] ?? clamp(meio, min, max) : pl.u1;
+        // o mapa só aproxima (o desenho continua virado para o mesmo lado)
+        const lado = (k + j) % 2 ? 1 : -1, [a, b] = pl.c || tm.c, v = q => mapa ? [q[0], q[1] - 6, q[2] * (j % 2 ? .66 : 1)] : [q[0] + 28 * lado, q[1] + 7, q[2] * (j % 2 ? (q[2] < 3.2 ? 1.3 : .72) : 1.12)];   // plano já perto abre em vez de fechar
+        saida.push(j ? { u0: ant, u1: fim, tipo: mapa ? 'mapa' : 'escrito', c: [v(a), v(b)], al: pl.al || tm.al } : { ...pl, u1: fim });
+        ant = fim;
+      }
+      return saida;
+    });
   });
 
   // quem anda não fica preso no centro do quadro (virava esteira: pernas mexendo e o mundo parado): a câmera segue o meio do caminho e só parte dele

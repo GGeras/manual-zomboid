@@ -10,7 +10,7 @@ const lam = (c, o = {}) => new THREE.MeshLambertMaterial({ color: c, ...o });
 
 function instancias(g, geo, mat, lista) {
   const m = new THREE.InstancedMesh(geo, mat, lista.length), d = new THREE.Object3D();
-  lista.forEach(([x, y, z, s, ry, rx = 0, sy = s], i) => { d.position.set(x, y, z); d.rotation.set(rx, ry, 0); d.scale.set(s, sy, s); d.updateMatrix(); m.setMatrixAt(i, d.matrix); });
+  lista.forEach(([x, y, z, s, ry, rx = 0, sy = s, rz = 0], i) => { d.position.set(x, y, z); d.rotation.set(rx, ry, rz); d.scale.set(s, sy, s); d.updateMatrix(); m.setMatrixAt(i, d.matrix); });
   m.castShadow = m.receiveShadow = true; g.add(m); return m;
 }
 // área = [x0, z0, largura, profundidade] em coordenadas locais do mapa. VARIEDADE (30/12, Klistro: "1 vegetação replicada não é aceitável"):
@@ -64,16 +64,19 @@ function paredesVelhas(g, paredes, semente, fracao = .35, casa = null) {
     if (q.andar) return; const s = semente + i, ao = q.lado === 'o', em = (u, y, fora) => ao ? [q.x + fora, y, q.z + u] : [q.x + u, y, q.z + fora];
     if (q.abertura === 'janela' && R(s) < .7) for (const [y, inc] of [[1.25, .28], [1.7, -.22]]) for (const lado of [-.12, .12]) { const m = new THREE.Mesh(new THREE.BoxGeometry(1.06, .15, .03), tabua); m.position.set(...em(.5, y, lado)); m.rotation.set(0, ao ? Math.PI / 2 : 0, 0); m.rotateZ(inc); m.castShadow = true; g.add(m); }
     if (R(s + .5) > fracao || q.abertura) return; const alto = .7 + R(s + .7) * 1.6;
-    for (const lado of [-.11, .11]) if (!porDentro(casa, ao ? q.x + lado : q.x + .5, ao ? q.z + .5 : q.z + lado)) for (let k = 0; k < 70; k++) { const y = R(s * 3 + k) * R(s + k * 2) * alto + .02, u = R(s + k) * (1 - y / 3.2) + R(s) * y / 3.2; folhas.push([...em(u, y, lado + Math.sign(lado) * R(k + s) * .03), .5 + R(k) * .8, (ao ? Math.PI / 2 : 0) + (lado < 0 ? Math.PI : 0), R(k + .5) - .5]); }
+    for (const lado of [-.11, .11]) if (!porDentro(casa, ao ? q.x + lado : q.x + .5, ao ? q.z + .5 : q.z + lado)) for (let k = 0; k < 70; k++) { const y = R(s * 3 + k) * R(s + k * 2) * alto + .02, u = R(s + k) * (1 - y / 3.2) + R(s) * y / 3.2; folhas.push([...em(u, y, lado + Math.sign(lado) * R(k + s) * .03), .5 + R(k) * .8, (ao ? Math.PI / 2 : 0) + (lado < 0 ? Math.PI : 0), R(k + .5) - .5, undefined, Math.PI + (R(k + s * 2) - .5) * 2.4]); }
   });
-  const geo = new THREE.CircleGeometry(.075, 6); if (folhas.length) instancias(g, geo, lam('#3f6226', { side: THREE.DoubleSide }), folhas);
+  const folha = new THREE.Shape(); folha.moveTo(0, -.085); folha.quadraticCurveTo(.085, -.035, 0, .11); folha.quadraticCurveTo(-.085, -.035, 0, -.085);   // com ponta: hexágono lia como bolinha
+  const geo = new THREE.ShapeGeometry(folha, 4); if (folhas.length) instancias(g, geo, lam('#3f6226', { side: THREE.DoubleSide }), folhas);
 }
 // parede ferida: fuligem, reboco caído até o tijolo e o entulho no pé
 function feridas(g, paredes, semente, casa = null) {
   const pinta = (tijolo) => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
     const forma = (r) => { x.beginPath(); for (let i = 0; i <= 18; i++) { const a = i / 18 * 6.283, q = r * (.55 + R(i * 7 + (tijolo ? 3 : 9)) * .55); x[i ? 'lineTo' : 'moveTo'](128 + Math.cos(a) * q, 128 + Math.sin(a) * q); } x.closePath(); };
     if (tijolo) { x.save(); forma(118); x.clip(); x.fillStyle = '#3a2a22'; x.fillRect(0, 0, 256, 256); for (let y = 0; y < 256; y += 24) for (let px = (y / 24) % 2 * -24; px < 256; px += 48) { x.fillStyle = `hsl(14,${34 + R(px + y) * 12}%,${22 + R(px * 3 + y) * 12}%)`; x.fillRect(px + 2, y + 2, 44, 20); } x.restore(); forma(118); x.strokeStyle = 'rgba(20,12,8,.9)'; x.lineWidth = 7; x.stroke(); }
-    else { const gr = x.createRadialGradient(128, 128, 8, 128, 128, 126); gr.addColorStop(0, 'rgba(8,6,5,.85)'); gr.addColorStop(.6, 'rgba(14,10,8,.5)'); gr.addColorStop(1, 'rgba(14,10,8,0)'); x.fillStyle = gr; x.fillRect(0, 0, 256, 256); }
+    // escorrido de chuva e fuligem: riscos finos para baixo (a mancha redonda parecia furo ou bug na parede)
+    else for (let i = 0; i < 28; i++) { const px = 38 + R(i * 3 + 1) * 176, y0 = 16 + R(i + 4) * 60, h = 70 + R(i * 7 + 2) * 160, gr = x.createLinearGradient(0, y0, 0, y0 + h);
+      gr.addColorStop(0, 'rgba(22,16,11,.3)'); gr.addColorStop(1, 'rgba(22,16,11,0)'); x.fillStyle = gr; x.fillRect(px, y0, 3 + R(i * 5 + 2) * 9, h); }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshLambertMaterial({ map: t, transparent: true, depthWrite: false }); };
   const mats = [pinta(true), pinta(false)], geo = new THREE.PlaneGeometry(1, 1), pedra = [];
   paredes.forEach((q, i) => {

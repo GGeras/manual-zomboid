@@ -35,7 +35,7 @@ Klistro: "implemente a modal nas explicações, com dados/números de forma din�
 | LR02 | Nos primeiros 30 s, no máximo 8 s sem cartão nem número grande. | meta 8 s, ERRO 19 s | portão: retencao_longo.py | pior trecho do entregue: 18,1 s (00:09) |
 | LR05 | Informação nova na tela (cartão, número ou página) a cada 6 s. | meta 6 s, ERRO 10 s, fora das páginas | portão: retencao_longo.py | entregue: média 3,3 s, pior 9,0 s; Bruno 25/12: "absorver a informação do vídeo mais detalhada/animada" |
 | LR06 | Modal ou página em 90% do tempo ou mais; nunca 8 s sem nenhuma. | 90% (ERRO 85%); 8 s (ERRO 12 s) | portão: retencao_longo.py | entregue 91% e 8,2 s |
-| LR07 | O plano troca em até 4 s; média até 3,5 s (direção: LC2). | meta 4 e 3,5 s; ERRO 7 e 4,5 s | portão: retencao_longo.py | entregue: máximo 4,3 s, média 2,8 s; Bruno 25/12: "maior variação de ângulos" |
+| LR07 | O plano troca em até 4 s; média até 3,5 s (direção: LC2). | meta 4 e 3,5 s; ERRO 7 e 4,5 s | portão: retencao_longo.py | entregue: máximo 4,3 s, média 2,8 s; Bruno 25/12: "maior variação de ângulos". O kit divide sozinho plano acima de 5,3 s (`longo/dir.js`) |
 
 ## P1: meta de cada vídeo
 | ID | Regra | Como se mede | Quem confere | Origem |
