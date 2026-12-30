@@ -32,7 +32,7 @@ for (let x = 14, i = 0; x < 36; x += 1.6) for (let z = 30; z < 43; z += 1.6, i++
     SPOTS.every(([a, b]) => { const u = -(jx - a + jz - b) / Math.SQRT2, v = (jx - a - (jz - b)) / Math.SQRT2; return Math.hypot(jx - a, jz - b) > 1.4 && !(Math.abs(v) < 1.3 && u > -2.5 && u < 5); }))
     if (![29, 54, 55].includes(i)) CENA.objetos.push({ uid: 'tufo' + i, item: TUFOS[i % 3], categoria: 'vegetacao', x: jx, z: jz, andar: 0, rot: 0, w: 1, d: 1 }); }
 // moitas e tufos na grama do outro lado da calçada do gancho (o quadro 0 e a volta têm lugar)
-[[22.3, 32.6], [25.1, 36.9], [21.8, 33.5], [27.4, 34.6]].forEach(([x, z], i) => CENA.objetos.push({ uid: 'moita' + i, item: i % 2 ? 'vegetacao.d_generic_1_34' : 'vegetacao.f_bushes_1_73', categoria: 'vegetacao', x, z, andar: 0, rot: 0, w: 1, d: 1 }));
+[[22.3, 32.6], [25.1, 36.9], [21.3, 33.2], [27.4, 34.6]].forEach(([x, z], i) => CENA.objetos.push({ uid: 'moita' + i, item: i % 2 ? 'vegetacao.d_generic_1_34' : 'vegetacao.f_bushes_1_73', categoria: 'vegetacao', x, z, andar: 0, rot: 0, w: 1, d: 1 }));
 CENA.objetos.push({ uid: 'mesa', item: 'movel.carpentry_01_32', categoria: 'movel', x: 14, z: 32, andar: 0, rot: 0, w: 1, d: 1 });
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 }), C = MAPA.C;
 const P = (x, z, y = 0) => new THREE.Vector3(X0 + x + .5, y, Z0 + z + .5);
@@ -136,7 +136,7 @@ const TOMADAS = [
     const ry = FR, a = P(21.6, 35.8), av = Math.min(lf, q) * .012, p = de(a, ry, av - Math.max(0, lf - q) * V);
     const z1 = de(a, ry, q * .012 + 2.0);
     zumbiAnda(Z['05'], de(z1, ry, q * .006), a, lf, .006, 0);
-    if (lf >= q - 30) zumbiAnda(Z['12'], de(z1, ry - .8, 1.6), de(a, ry - .2, .5), lf - (q - 30), .014, 1);
+    if (lf >= q - 75) zumbiAnda(Z['12'], de(z1, ry - .8, 1.0), de(a, ry - .2, .5), lf - (q - 75), .012, 1);
     seq(lf, f, p, ry, [[0, 's_walknoaimbat', { loop: true, vel: .8 }], [q, AIM, { loop: true, vel: .7, mis: 14 }]]); ARMA();
     for (let t = q; t < len - 12; t += 16) som('PZ_FootSteps_Concrete_01', { q: t, causa: Z['12'].g, motivo: 'passo do zumbi.12', db: -22 });
     camera(c, meio(p, z1, .4), zoom(lf, len, ABERTO * 1.34, ABERTO * 1.42), .55); },
@@ -171,7 +171,7 @@ const TOMADAS = [
     camera(c, meio(a, de(a, ry, 1.2), .6), zoom(lf, len, MEIO * 1.1, MEIO * 1.05), 1.1); },
   // T9: o segundo empurrão derruba
   (lf, f, len, c) => { hora(17.22, 17.23); const q = na(9, 'derruba');
-    const ry = FR, q0 = Math.max(2, q - 14), a0 = P(27.5, 37.5), p = recua(a0, ry, Math.min(lf, q0 - 8), .006), a = recua(a0, ry, q0 - 8, .006), z1 = de(a, ry, 1.15);
+    const ry = FR, q0 = Math.max(2, q - 14), a0 = P(29.3, 37.0), p = recua(a0, ry, Math.min(lf, q0 - 8), .006), a = recua(a0, ry, q0 - 8, .006), z1 = de(a, ry, 1.15);
     zumbiEm(Z['00'], z1, ry + Math.PI, [[q0 + 8, 'z_death']]);
     zumbiAnda(Z['06'], de(a, ry - .5, 3.6), de(a, ry - .5, 1.6), lf, .006, 2);
     seq(lf, f, lf < q0 + 28 ? p : recua(a, ry, lf - q0 - 28), ry, [ANDA, [q0, 's_shove_bat', { mis: 16 }], volta(q0 + 28)]); ARMA();

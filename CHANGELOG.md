@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-30 · klistro (Claude) · EP74: correção dos portões (pausa maior na T3, 2º zumbi mais cedo, luz e moita, ids do cartão no portão de ritmo). Por quê: a prévia do PC veio com 28 erros.
 - 2026-12-30 · klistro (Claude) · EP74: tempos das palavras (`PAL`) medidos pela voz real (Whisper). Por quê: legenda e cartões no tempo da fala.
 - 2026-12-30 · klistro (Claude) · EP74: áudio da voz do ElevenLabs (n74*.mp3, tempos e cortes) no git (LFS). Por quê: a prévia renderiza no PC com a voz real.
 - 2026-12-30 · klistro (Claude) · EP74 com a voz do ElevenLabs (Tygas, SIM do Klistro): tempos, T3 (exame) e T11 (câmera) ajustados. Por quê: seguir o padrão do EP73. Áudio em project-files/ep74 (LFS bloqueado na nuvem).
