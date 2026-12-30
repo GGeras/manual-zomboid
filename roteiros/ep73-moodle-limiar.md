@@ -2,7 +2,7 @@
 ep: 73
 tema: Moodles: o ícone que corta a força do golpe e quando cada um já está custando
 responsavel: bruno
-status: validado
+status: publicado
 nicho: Mata e sobrevivência
 build: B42.22
 fatos: [combate-cansaco-dano, moodle-folego-limiar, moodle-icone, moodle-fome-limiar, moodle-nivel1-gratis, carga-moodle, moodle-sono-limiar, sono-descanso, folego-sentado, fome-tempo-moodle, agua-tempo-moodle, peso-agua-auto, combate-tiro-moodles, sono-sobe-acordado, combate-empurrao-derrubar, combate-empurrao, sono-bloqueio, sono-cura, carga-dano, combate-critico-chance, combate-panico-dano]
