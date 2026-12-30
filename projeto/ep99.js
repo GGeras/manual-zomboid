@@ -12,7 +12,7 @@ const { lerp, clamp } = U;
 const ler = url => fetch(url, { cache: 'no-store' }).then(r => r.json());
 
 [...scene.children].forEach(c => { if (!c.isLight) c.visible = false; });
-const CLIPES = ['s_idle', 's_walk', 's_walkbat', 's_idlebat', 's_attackbat', 's_idleaimbat', 's_runbat', 's_idle_heavybreathing_bat', 's_satchairin', 's_thumbsup', 's_emotecomehere', 's_emotewavehi', 's_emoteyes', 's_emoteclap', 's_lootmid', 's_lootlow'];
+const CLIPES = ['s_idle', 's_walk', 's_walkbat', 's_idlebat', 's_attackbat', 's_idleaimbat', 's_runbat', 's_idle_heavybreathing_bat', 's_breath', 's_satchairin', 's_thumbsup', 's_emotecomehere', 's_emotewavehi', 's_emoteyes', 's_emoteclap', 's_lootmid', 's_lootlow'];
 prepara(...CLIPES);
 await preparaElenco(...CLIPES);
 await PZ.addClips('z_idle', 'z_walk', 'z_walk2', 'z_walk3', 'z_hit', 'z_bite_start', 'z_shovestagger_2m', 'z_death');
@@ -57,11 +57,11 @@ const FOGO = porUid('g11'), LAMPIAO = porUid('g6');
 if (FOGO) lampiao(FOGO, { item: 'fogueira', raio: 6, brilho: { x: P(19.6, 20.6).x, y: .35, z: P(19.6, 20.6).z, tam: .9 } });
 if (LAMPIAO) lampiao(LAMPIAO, { id: 'objeto.lantern_hurricane', desde: 19 });
 // lampiões no chão: rosto e roupa legíveis à noite
-const LAMPS = [[18.6, 22.0], [14.2, 22.8], [21.8, 23.6]].map(([x, z], i) => { const m = PZ.itemModel('lantern_hurricane', 'lantern_hurricane'), g = new THREE.Group(); const t = new THREE.Box3().setFromObject(m, true).getSize(new THREE.Vector3()); m.scale.multiplyScalar(tamanho('lantern_hurricane') * TAM_K / Math.max(t.x, t.y, t.z)); g.add(m); scene.add(g); g.position.copy(P(x, z)); g.updateMatrixWorld(true); g.position.y -= new THREE.Box3().setFromObject(g, true).min.y; g.userData.uid = 'lamp' + i; umaLuz(g); sombras(g); lampiao(g, { id: 'lamp' + i, desde: 19 }); return g; });
+const LAMPS = [[17.2, 23.8], [14.2, 22.8], [21.8, 23.6]].map(([x, z], i) => { const m = PZ.itemModel('lantern_hurricane', 'lantern_hurricane'), g = new THREE.Group(); const t = new THREE.Box3().setFromObject(m, true).getSize(new THREE.Vector3()); m.scale.multiplyScalar(tamanho('lantern_hurricane') * TAM_K / Math.max(t.x, t.y, t.z)); g.add(m); scene.add(g); g.position.copy(P(x, z)); g.updateMatrixWorld(true); g.position.y -= new THREE.Box3().setFromObject(g, true).min.y; g.userData.uid = 'lamp' + i; umaLuz(g); sombras(g); lampiao(g, { id: 'lamp' + i, desde: 19 }); return g; });
 if (!LAMPS.length) throw new Error('sem lampião');
 
 // ---------- ajudas ----------
-const FE = PLANO.fechado, FR = Math.PI * .56;
+const FE = PLANO.fechado, FR = Math.PI * .62;
 const de = (p, a, d) => p.clone().addScaledVector(new THREE.Vector3(Math.sin(a), 0, Math.cos(a)), d);
 const ry = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
 const meio = (a, b, k = .5) => a.clone().lerp(b, k);
@@ -83,7 +83,7 @@ const fundo = (lf, f, area, longe) => vida(lf, f, { zumbis: FUNDO, semente: 9, a
 
 const F = P(16.6, 21.6), ZF = de(F, FR, .98), H0 = de(F, FR + Math.PI, .7), HB = de(H0, FR + Math.PI, .95);
 const AREA = [11.0, 14.0, 16.5, 20.0], LONGE = { x: F.x, z: F.z, r: 3 };
-const FOGO_S = P(18.7, 22.4), FOGO_A = P(19.9, 23.0), BANCO = P(21.38, 22.55);
+const FOGO_S = P(18.7, 22.4), FOGO_A = P(19.9, 23.0), FIM_A = P(19.7, 21.3), BANCO = P(21.38, 22.55);
 const AREA2 = AREA, LONGE2 = { x: FOGO_A.x, z: FOGO_A.z, r: 3.4 };
 const TACO = { R: 'baseballbat' };
 
@@ -91,7 +91,7 @@ const TOMADAS = [
   // T0 gancho: golpe logo no 1º segundo; o amigo chega correndo e acerta o que vinha por trás
   (lf, f, len, c) => { const h1 = 14, h3 = 48, h2 = 62;
     zumbiEm(ZA, ZF, ry(ZF, F), [[-20, 'z_bite_start'], [h1, 'z_shovestagger_2m'], [h3, 'z_shovestagger_2m']], { fundo: true, recua: .3 });
-    seqKit(lf, f, F, FR, [[-12, 's_idlebat', L], [h1 - 7, 's_attackbat', { vel: .9, mis: 14 }], [h1 + 18, 's_idlebat', { loop: true, mis: 14 }], [h3 - 7, 's_attackbat', { vel: .9, mis: 12 }], [h3 + 18, 's_idleaimbat', { loop: true, mis: 12 }]], { novo: true, semGesto: true, semGiro: true, ancora: true });
+    seqKit(lf, f, F, FR, [[-12, 's_idle', L], [h1 - 7, 's_attackbat', { vel: .9, mis: 14 }], [h1 + 18, 's_idle', { loop: true, mis: 18 }], [h3 - 9, 's_attackbat', { vel: .8, mis: 26 }], [h3 + 18, 's_idle', { loop: true, mis: 18 }]], { novo: true, semGesto: true, semGiro: true, ancora: true });
     maos(TACO); segura('taco');
     const a0 = P(13.2, 23.4), t = 40, pa = a0.clone().lerp(H0, clamp(lf / t));
     amigo(lf, pa, lf < t ? ry(a0, H0) : lerp(ry(a0, H0), FR - Math.PI, sm((lf - t) / 10)), [[0, 's_runbat', L], [t, 's_idlebat', L], [h2 - 9, 's_attackbat', { vel: .9 }], [h2 + 18, 's_idlebat', L]]);
@@ -99,55 +99,55 @@ const TOMADAS = [
     fundo(lf, f, AREA, LONGE);
     toca('batSwing', h3 - 5, 'S', 'taco'); toca('zombiehit1', h3 + 1, ZA.g, 'acerta de novo', -12); toca('batSwing', h1 - 5, 'S', 'taco'); toca('zombiehit1', h1 + 1, ZA.g, 'acerta', -12); toca('batSwing', h2 - 5, AM.g, 'taco do amigo'); toca('zombiehit1', h2 + 1, ZB.g, 'o amigo acerta', -12); fogo(2);
     const k = impacto(lf, [h1, h3], ZF, { dir: FR }) * impacto(lf, h2, HB, { dir: FR + Math.PI });
-    camera(c, meio(F, ZF, .5).lerp(H0, sm((lf - 24) / 30) * .55), lerp(FE * 1.25, FE * 1.05, sm(lf / 24)) * lerp(1, 1.35, sm((lf - 30) / 40)) * k, .52); },
+    camera(c, meio(F, ZF, .5).lerp(H0, sm((lf - 20) / 55) * .4), lerp(FE * 1.6, FE * 1.5, sm(lf / 30)) * k, .52); },
   // T1: costas com costas, golpes alternados
-  (lf, f, len, c) => { const hs = [14, 52, 90], ha = [32, 70, 108];
-    zumbiEm(ZA, ZF, ry(ZF, F), [[hs[0], 'z_shovestagger_2m'], [hs[1], 'z_shovestagger_2m'], [hs[2], 'z_death']]);
+  (lf, f, len, c) => { const hs = [16, 76], ha = [32, 70, 108];
+    zumbiEm(ZA, ZF, ry(ZF, F), [[hs[0], 'z_shovestagger_2m'], [hs[1], 'z_death']]);
     zumbiEm(ZB, HB, FR, [[ha[0], 'z_shovestagger_2m'], [ha[1], 'z_shovestagger_2m'], [ha[2], 'z_death']]);
-    seqKit(lf, f, F, FR, [[0, 's_idlebat', L], ...hs.flatMap(h => [[h - 7, 's_attackbat', { vel: .9, mis: 14 }], [h + 18, 's_idlebat', { loop: true, mis: 14 }]])], { novo: true, semGesto: true, semGiro: true, ancora: true });
+    seqKit(lf, f, F, FR, [[0, 's_idle', L], ...hs.flatMap(h => [[h - 9, 's_attackbat', { vel: .8, mis: 26 }], [h + 24, 's_idle', { loop: true, mis: 20 }]])], { novo: true, semGesto: true, semGiro: true, ancora: true });
     maos(TACO); segura('taco');
     amigo(lf, H0, FR - Math.PI, [[0, 's_idlebat', L], ...ha.flatMap(h => [[h - 9, 's_attackbat', { vel: .9 }], [h + 18, 's_idlebat', L]])]);
     fundo(lf, f, AREA, LONGE);
     hs.forEach(t => { toca('batSwing', t - 5, 'S', 'taco'); toca('zombiehit1', t + 1, ZA.g, 'acerta', -12); }); ha.forEach(t => { toca('batSwing', t - 5, AM.g, 'taco do amigo'); toca('zombiehit1', t + 1, ZB.g, 'acerta', -12); });
     const k = impacto(lf, hs, ZF, { dir: FR }) * impacto(lf, ha, HB, { dir: FR + Math.PI });
     acao(lf, 4, len - 4, { contatos: [...hs, ...ha].sort((a, b) => a - b) });
-    camera(c, meio(F, H0, .5), zoom(lf, len, FE * 1.42, FE * 1.22) * k, .5); },
+    camera(c, meio(F, H0, .5), zoom(lf, len, FE * 1.5, FE * 1.45) * k, .5); },
   // T2: os dois andam até a fogueira
-  (lf, f, len, c) => { const t = len - 26, a = P(15.6, 22.6), b = P(16.4, 23.6), ps = a.clone().lerp(FOGO_S, clamp(lf / t)), pa = b.clone().lerp(FOGO_A, clamp(lf / t));
-    seqKit(lf, f, ps, lf < t ? ry(a, FOGO_S) : lerp(ry(a, FOGO_S), ry(FOGO_S, FOGO_A), sm((lf - t) / 14)), [[-20, 's_walk', { loop: true, vel: .8 }], [t, 's_idle', { loop: true, mis: 14 }]], { novo: true, semGesto: true, semGiro: true, ancora: true });
-    maos(TACO); segura('taco');
-    amigo(lf, pa, lf < t ? ry(b, FOGO_A) : lerp(ry(b, FOGO_A), ry(FOGO_A, FOGO_S), sm((lf - t) / 14)), [[-20, 's_walk', L], [t, 's_idle', L]]);
+  (lf, f, len, c) => { const t = len - 26, a = P(15.6, 22.6), b = P(16.5, 21.5), ps = a.clone().lerp(FOGO_S, clamp(lf / t)), pa = b.clone().lerp(FIM_A, clamp(lf / t));
+    seqKit(lf, f, ps, lf < t ? ry(a, FOGO_S) : lerp(ry(a, FOGO_S), ry(FOGO_S, FIM_A), sm((lf - t) / 14)), [[-31, 's_walk', { loop: true, vel: .75 }], [t, 's_idle', { loop: true, mis: 14 }]], { novo: true, semGesto: true, semGiro: true, ancora: true });
+    maos({}); segura('taco');
+    amigo(lf, pa, lf < t ? ry(b, FIM_A) : lerp(ry(b, FIM_A), ry(FIM_A, FOGO_S), sm((lf - t) / 14)), [[-20, 's_walk', L], [t, 's_idle', L]]);
     fundo(lf, f, AREA2, LONGE2); fogo(2);
-    camera(c, meio(ps, pa, .5).lerp(P(19.4, 21.8), .25), zoom(lf, len, FE * 2.0, FE * 1.55), .5); },
+    camera(c, meio(ps, pa, .5).lerp(P(19.4, 21.8), .1), zoom(lf, len, FE * 2.75, FE * 2.6), .5); },
   // T3: ele senta no tronco; o amigo chama para a câmera e acena
   (lf, f, len, c) => { seqKit(lf, f, BANCO, Math.PI / 2, [[0, 's_satchairin', { vel: .9 }]], { novo: true, semGesto: true, semGiro: true, ancora: true });
     maos({}); segura(null); const p = P(20.75, 23.15);
     amigo(lf, p, Math.PI / 4, [[0, 's_idle', L], [24, 's_emotecomehere', { vel: .8 }], [70, 's_emotewavehi', { vel: .8 }]]);
-    fundo(lf, f, AREA2, LONGE2); guax(lf, P(22.6, 24.3), P(23.4, 23.7), len); fogo(2); expr({ olha: 'camera', peso: .8 });
-    camera(c, meio(BANCO, p, .5), zoom(lf, len, FE * 1.35, FE * 1.12), .52); },
+    fundo(lf, f, AREA2, LONGE2); guax(lf, P(22.2, 23.9), P(22.7, 23.4), len); fogo(2); expr({ olha: 'camera', peso: .8 });
+    camera(c, meio(BANCO, p, .5), zoom(lf, len, FE * 1.32, FE * 1.24), .52); },
   // T4: um pra cada: os dois de lata na mão, joinha e palmas
   (lf, f, len, c) => { const ps = P(19.75, 22.85), pa = P(20.4, 22.2);
     seqKit(lf, f, ps, Math.PI / 4, [[0, 's_idle', L], [30, 's_thumbsup', { vel: .8 }]], { novo: true, semGesto: true, semGiro: true, ancora: true });
     maos({ L: 'canopen' }); segura('lata');
     amigo(lf, pa, Math.PI / 4, [[0, 's_idle', L], [46, 's_emoteyes', { vel: .8 }]]);
     fundo(lf, f, AREA2, LONGE2); fogo(2); expr({ olha: 'camera', peso: .9 });
-    camera(c, meio(ps, pa, .5), zoom(lf, len, FE * 1.05, FE * .9), .56); },
+    camera(c, meio(ps, pa, .5), zoom(lf, len, FE * .95, FE * .9), .56); },
   // T5: o amigo cuida da fogueira, ele vigia a mata
-  (lf, f, len, c) => { const ps = P(18.9, 21.9), pa = P(20.0, 21.3);
-    seqKit(lf, f, ps, -Math.PI * .5, [[0, 's_idlebat', L]], { novo: true, semGesto: true, semGiro: true, ancora: true });
+  (lf, f, len, c) => { const ps = P(18.9, 21.9), pa = P(20.0, 21.3); // vigia de 3/4 para a câmera
+    seqKit(lf, f, ps, 0, [[0, 's_idlebat', L]], { novo: true, semGesto: true, semGiro: true, ancora: true });
     maos(TACO); segura(null);
     amigo(lf, pa, ry(pa, P(19.6, 20.6)), [[0, 's_lootlow', L]]);
     fundo(lf, f, AREA2, LONGE2); fogo(2);
-    camera(c, meio(ps, pa, .5), zoom(lf, len, FE * 1.8, FE * 1.55), .5); },
+    camera(c, meio(ps, pa, .5), zoom(lf, len, FE * 1.82, FE * 1.74), .5); },
   // T6: os zumbis voltam; os dois se armam e o quadro termina como o 1º (loop)
-  (lf, f, len, c) => { const t = len - 30, z0 = de(F, FR, 2.8);
-    if (lf < t) zumbiAnda(ZA, z0, ZF, lf, 1.75 / t, 0); else zumbiEm(ZA, ZF, ry(ZF, F), [[len - 20, 'z_bite_start']], { fundo: true });
-    seqKit(lf, f, F, FR, [[0, 's_idlebat', L]], { novo: true, semGesto: true, semGiro: true, ancora: true });
+  (lf, f, len, c) => { const t = len - 34, h = len - 44, z0 = de(F, FR, 2.8);
+    if (lf < t) zumbiAnda(ZA, z0, ZF, lf, 1.75 / t, 0); else zumbiEm(ZA, ZF, ry(ZF, F), [[h, 'z_shovestagger_2m']], { fundo: true, recua: .3 });
+    seqKit(lf, f, F, FR, [[0, 's_idle', L], [30, 's_breath', { loop: true, mis: 16 }], [h - 9, 's_attackbat', { vel: .8, mis: 26 }], [h + 22, 's_idle', { loop: true, mis: 20 }]], { novo: true, semGesto: true, semGiro: true, ancora: true });
     maos(TACO); segura('taco');
     const a0 = P(13.2, 23.4), pa = H0.clone().lerp(a0, sm((lf - len + 36) / 36));
     amigo(lf, pa, lf < len - 36 ? FR - Math.PI : ry(a0, H0), [[0, 's_idlebat', L], [len - 36, 's_runbat', L]]);
-    fundo(lf, f, AREA, LONGE); toca('zombierand2', 6, ZA.g, 'gemido', -18); fogo(2);
-    camera(c, meio(F, ZF, .5), lerp(FE * 1.7, FE * 1.25, sm((lf - len + 60) / 58)), .52); },
+    fundo(lf, f, AREA, LONGE); toca('batSwing', h - 5, 'S', 'taco'); toca('zombiehit1', h + 1, ZA.g, 'acerta', -12); toca('zombierand2', 6, ZA.g, 'gemido', -18); fogo(2);
+    camera(c, meio(F, ZF, .5), lerp(FE * 1.62, FE * 1.55, sm((lf - len + 60) / 58)), .52); },
 ];
 const HORAS = [[21.5, 21.52], [21.53, 21.56], [21.58, 21.61], [21.63, 21.66], [21.68, 21.7], [21.72, 21.74], [21.76, 21.78]];
 rodar(TOMADAS.map((fn, k) => (lf, f, len, c) => { hora(...HORAS[k]); cabeca([{ de: -99, ate: 9999, cima: 5 }], lf); fn(lf, f, len, c); }), {

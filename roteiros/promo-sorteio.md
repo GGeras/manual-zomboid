@@ -68,4 +68,4 @@ EP99 = número só da promo, fora da série. Ver quadros: `node pipeline/quadros
 | 6 | 18–21 | amigo cuida do fogo, ele vigia | fogueira |
 | 7 | 21–25 | zumbi volta; amigo sai, termina como o take 1 | zumbis |
 
-**Pendente antes da prévia:** portões (`saltos.mjs`, `cena_portoes.mjs`) ainda acusam erros (mão perto do rosto com o taco, trancos, planos repetidos, saltos no corte); voz e tempos.
+**Pendente antes da prévia:** `saltos.mjs` com 8 avisos (trancos curtos no golpe, taco perto do rosto na tela no take 2, corte 2→3); `cena_portoes.mjs` sem erro; voz e tempos.
