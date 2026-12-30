@@ -64,19 +64,30 @@ export function criaTelhados({ THREE, altura = 2.45 }) {
     return g;
   }
 
-  const todos = [], raio = new THREE.Ray(), ponto = new THREE.Vector3(), O = new THREE.Vector3(), A = new THREE.Vector3();
+  const todos = [], finos = [], raio = new THREE.Ray(), ponto = new THREE.Vector3(), O = new THREE.Vector3(), A = new THREE.Vector3();
+  const UP = new THREE.Vector3(0, 1, 0), di = new THREE.Vector3(), la = new THREE.Vector3(), ci = new THREE.Vector3(), v = new THREE.Vector3();
   return {
     // monta os telhados de um mapa (cena.paredes) dentro da raiz dele, que está em origem
     monta(cena, raiz, origem) { casas(cena).forEach((c, k) => { const g = telhado(c, k + cena.largura); raiz.add(g); todos.push({ g, origem }); }); },
     // qualquer bloco que deve sumir como o telhado (casa do fundo)
-    bloco(g, caixa, origem) { g.userData.caixa = g.userData.cobre = caixa; todos.push({ g, origem }); },
-    some(olho, alvo) {
+    bloco(g, caixa, origem) { g.userData.caixa = g.userData.cobre = caixa; g.userData.fundo = true; todos.push({ g, origem }); },
+    // coisa fina (poste, fio): pontos ao longo dela; some quando qualquer um cai no quadro na frente do assunto
+    fino(g, pontos, origem) { finos.push({ g, pontos, origem }); },
+    // fov vertical e des = desvio do quadro (setViewOffset) em coordenada de tela
+    some(olho, alvo, fov = 40, des = 0) {
+      di.set(alvo.x - olho.x, alvo.y - olho.y, alvo.z - olho.z); const ate = di.length() + .5; di.normalize(); la.crossVectors(di, UP).normalize(); ci.crossVectors(la, di);
+      const tv = Math.tan(fov * Math.PI / 360), th = tv * 16 / 9;
+      for (const { g, pontos, origem } of finos) g.visible = !pontos.some(p => { v.set(p.x + origem.x - olho.x, p.y - olho.y, p.z + origem.z - olho.z); const f = v.dot(di), x = v.dot(la) / (f * th);
+        return f > 0 && f < ate && x > -1.12 - des && x < 1.12 - des && Math.abs(v.dot(ci)) < f * tv * 1.12; });
       for (const { g, origem } of todos) {
         O.set(olho.x - origem.x, olho.y, olho.z - origem.z); A.set(alvo.x - origem.x, alvo.y, alvo.z - origem.z);
         // colado na câmera vira um paredão no canto do quadro: sai também
         const dentro = g.userData.caixa.containsPoint(O) || g.userData.caixa.containsPoint(A) || g.userData.cobre.distanceToPoint(O) < 3.2, longe = O.distanceTo(A);
         raio.origin.copy(O); raio.direction.copy(A).sub(O).normalize();
-        const frente = raio.intersectBox(g.userData.cobre, ponto) && ponto.distanceTo(O) < longe;
+        let frente = raio.intersectBox(g.userData.cobre, ponto) && ponto.distanceTo(O) < longe;
+        // casa do fundo também sai quando ocupa a parte de baixo do quadro (vira um tampo na frente da cena)
+        if (!frente && g.userData.fundo) for (const q of [-.7, 0, .7]) { raio.direction.copy(di).addScaledVector(la, q * th).addScaledVector(ci, -.65 * tv).normalize();
+          if (raio.intersectBox(g.userData.cobre, ponto) && ponto.distanceTo(O) < longe + 2) { frente = true; break; } }
         g.visible = !(dentro || frente);
       }
     },

@@ -37,13 +37,15 @@ export function criaCidade({ THREE, altura = 2.45 }) {
     for (const { z, de, ate, cada = 8 } of postes) {
       let antes = null;
       for (let x = de, i = 0; x <= ate; x += cada, i++) {
-        const g = new THREE.Group(); g.userData.uid = 'poste'; const topo = 5.6;
+        const g = new THREE.Group(); g.userData.uid = 'poste'; const topo = 5.6, pontos = [];
+        for (let y = 0; y <= topo; y += .35) pontos.push(new THREE.Vector3(x, y, z));
         peca(g, new THREE.CylinderGeometry(.09, .13, topo, 8), madeira, x, topo / 2, z).rotation.z = (R(x + z) - .5) * .06;
         peca(g, new THREE.BoxGeometry(.1, .1, 1.3), madeira, x, topo - .35, z);
         for (const l of [-.55, .55]) peca(g, new THREE.CylinderGeometry(.035, .05, .12, 6), louca, x, topo - .25, z + l);
         if (antes != null) for (const l of [-.55, .55]) { let p = new THREE.Vector3(antes, topo - .2, z + l);
-          for (let n = 1; n <= 5; n++) { const f = n / 5, q = new THREE.Vector3(antes + (x - antes) * f, topo - .2 - Math.sin(f * Math.PI) * .45, z + l); tubo(g, p, q, .012, fio); p = q; } }
-        antes = x; L.raiz.add(g); telhados?.bloco(g, new THREE.Box3(new THREE.Vector3(x - .2, 0, z - .65), new THREE.Vector3(x + .2, topo, z + .65)), L.O);
+          for (let n = 1; n <= 5; n++) { const f = n / 5, q = new THREE.Vector3(antes + (x - antes) * f, topo - .2 - Math.sin(f * Math.PI) * .45, z + l); tubo(g, p, q, .012, fio);
+            for (let m = 0; m < 4; m++) pontos.push(p.clone().lerp(q, m / 4)); p = q; } }
+        antes = x; L.raiz.add(g); telhados?.fino(g, pontos, L.O);
       }
     }
   };

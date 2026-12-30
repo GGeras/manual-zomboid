@@ -18,7 +18,7 @@ Módulos: direção (`longo/dir.js`), mundo (`longo/mundo.js`), look (`longo/loo
 | LC8 | Quando ele se levanta, a câmera sobe e abre: a cabeça não sai do quadro. | folha de quadros | revisor: revisor-camera-luz-cenario | vídeo 1 |
 | LC9 | Com o painel lateral, o assunto fica no meio da área livre (quadro deslocado 248 px). | assunto nunca atrás do painel | revisor: revisor-camera-luz-cenario | vídeo 1 |
 | LC10 | Entre falas, corte seco. Capítulo abre com o mapa por 3,2 s sobre o mundo vivo. O fim apaga em 1 s. | ver os cortes de capítulo | manual | vídeo 1 |
-| LC11 | Afastada: ao ar livre 1,6× a distância da decupagem e entre paredes 1,3×. A primeira tomada de um lugar é a mais aberta. Telhado, casa do fundo e poste saem quando tapam o assunto ou colam na câmera. | plano aberto mostra o lugar | revisor: revisor-camera-luz-cenario | 29/12: "uso do cenário para ângulos cinematográficos" |
+| LC11 | Afastada: ao ar livre 1,6× a distância da decupagem e entre paredes 1,3×. A primeira tomada de um lugar é a mais aberta. Telhado e casa do fundo saem quando tapam o assunto ou colam na câmera; poste e fio, quando caem no quadro na frente do assunto. | plano aberto mostra o lugar | revisor: revisor-camera-luz-cenario | 29/12: "uso do cenário para ângulos cinematográficos" |
 
 Tipos de plano (distância em quadrados):
 | Plano | Elevação | Distância | Campo de visão |
@@ -46,7 +46,7 @@ Tipos de plano (distância em quadrados):
 | LA9 | Uma luz só para tudo: tabela por hora e clima. O mesmo sol vale para céu, sombra, água, neblina e acabamento. Nenhuma luz ajustada por tomada. | tomada só informa `h` e `ceu` | revisor: revisor-camera-luz-cenario | 25/12: "cada take/elemento está reagindo com a iluminação de uma forma" |
 | LA10 | A hora anda com a história e o clima tem causa na fala (chuva quando se fala de chuva). | `h` e `ceu` por fala | revisor: revisor-continuidade | vídeo 1: manhã ao entardecer e noite de lua |
 | LA11 | Profundidade: sombra projetada e de contato, contraluz, neblina de distância e rasteira, fundo desfocado. | plano perto e plano aberto | revisor: revisor-camera-luz-cenario | 25/12: "iluminação respectiva"; "falta dimensão" |
-| LA12 | Casa dos mapas tem telhado (telhado.js, achada pelas paredes); lugar aberto tem casa vizinha e postes com fios ao fundo (R.cidade). | plano aberto sem caixa sem teto | revisor: revisor-camera-luz-cenario | 29/12: "revise os telhados das casas" |
+| LA15 | Casa dos mapas tem telhado (telhado.js, achada pelas paredes); lugar aberto tem casa vizinha e postes com fios ao fundo (R.cidade). | plano aberto sem caixa sem teto | revisor: revisor-camera-luz-cenario | 29/12: "revise os telhados das casas" |
 | LA12 | Acabamento de cinema liberado no longo: brilho, cor pela hora, vinheta leve e grão. A regra L14 (sem vinheta) segue só nas dicas 9:16. | igual no vídeo inteiro | manual | 25/12: "mais shaders/bonito"; `CLAUDE.md` 17 |
 | LA13 | Brilho médio de 55 a 85; cada meio segundo entre 35 e 140, inclusive mapas e folhas de papel. | `medir_video.py <final.mp4>` sem achado | portão: medir_video.py | padrão do canal; vídeo 1: média 78, mapa aos 00:14 estourou (141) |
 | LA14 | Mundo vivo: pólen, pássaros, borboletas e folhas de dia; vaga-lumes à noite; fogo e vapor onde se cozinha; bichos andam e comem. | 2 quadros mudam mesmo sem o personagem | revisor: revisor-camera-luz-cenario | 25/12: "como se cada segundo fosse um segundo da vida real" |

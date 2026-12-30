@@ -78,7 +78,7 @@ export function encardir(raiz) {
 export async function ruina(L, { areas = [], matoEm = areas, paredes = [], carros = [], semente = 7, densidade = .85, lixo = true } = {}) {
   const g = new THREE.Group(); g.userData.uid = 'ruina';
   rachaduras(g, areas, semente); if (lixo) entulho(g, areas, semente + 100); mato(g, matoEm, semente + 200, densidade); paredesVelhas(g, paredes, semente + 300, .6); feridas(g, paredes, semente + 400); encardir(L.raiz);
-  for (const [tipo, x, z, ry] of carros) { await PZ.loadVeiculos([tipo]); const v = PZ.vehicle(tipo, 'vermelho', {}); v.position.set(x, -.04, z); v.rotation.y = ry; g.add(v); mato(g, [[x - 2, z - 1.1, 4, 2.2]], semente + x, 2.2); }
+  for (const [tipo, x, z, ry] of carros) { await PZ.loadVeiculos([tipo]); const v = PZ.vehicle(tipo, 'vermelho', {}); v.position.set(x, -.04, z); v.rotation.y = ry; v.userData.uid = 'sucata'; g.add(v); mato(g, [[x - 2, z - 1.1, 4, 2.2]], semente + x, 2.2); }
   L.raiz.add(g); return g;
 }
 
@@ -95,7 +95,7 @@ export function criaFauna(L) {
   // ao fundo do assunto, atravessando o quadro: só onde a câmera da tomada o enxerga, fora de trás do painel e sem parede nem carro na frente
   const RC = new THREE.Raycaster(), paredes = new Map();
   // o que tapa a vista: paredes e peças do mapa mais os carros do cenário (os do pátio não estão em solidos)
-  const tapa = m => { let v = paredes.get(m); if (!v) { m.raiz.updateMatrixWorld(true); v = [...m.solidos.children]; m.raiz.traverse(o => { if (/^veiculo/.test(o.userData.uid || '')) v.push(o); }); paredes.set(m, v); } return v; };
+  const tapa = m => { let v = paredes.get(m); if (!v) { m.raiz.updateMatrixWorld(true); v = [...m.solidos.children]; m.raiz.traverse(o => { if (/^(veiculo|sucata)/.test(o.userData.uid || '')) v.push(o); }); paredes.set(m, v); } return v; };
   const olheiro = new THREE.PerspectiveCamera(40, 16 / 9, .05, 500);
   function caminho(e, m, r, lado) {
     const { olho, alvo, fov, W, H } = r, total = e.vel * e.anda, n = Math.hypot(alvo.x - olho.x, alvo.z - olho.z) || 1, fx = (alvo.x - olho.x) / n, fz = (alvo.z - olho.z) / n, dx = -fz, dz = fx;
