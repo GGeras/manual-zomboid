@@ -18,6 +18,7 @@ Ler este arquivo, `README.md` e `COLABORACAO.md` antes de trabalhar.
 - **Limite de 2 revisões** (Klistro, 29/12): depois de 2 revisões completas, sai a prévia com a lista do que sobrou (`sobrou.txt`), sem continuar zerando. Roteiro e voz continuam barrando; o final exige APROVADA.
 
 - **Régua de qualidade = EP61** (Bruno, 22/12): todo vídeo novo entrega pelo menos o que está em `canal/padrao-de-qualidade.md` (60 fps, sombra só 3D, ação contínua, fala × ação × tela juntas). Ler antes de montar.
+- **Edição dinâmica** (Klistro, 29/12): episódio novo segue `canal/edicao-dinamica.md` (referência EP73): closes parados, golpe e sentar sem corte, troca com item, "segue o manual".
 
 ## 1. Nunca inventar dados do jogo
 - Todo dado do jogo (regra, número, item, habilidade, moodle, menu, texto de ajuda) vem **só** de `info-validada/`. Não achou = não existe.

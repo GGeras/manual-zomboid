@@ -42,6 +42,22 @@ window.EP = {
     { i: 10, a: "A REGRA", b: "DO GOLPE", col: "green", size: 104 },
     { i: 11, a: "QUAL ÍCONE", b: "ESTAVA ACESO?", col: "yellow", size: 88 },
   ],
+  // edição dinâmica (canal/edicao-dinamica.md). Golpe e sentar mandam na câmera (acao, na cena); aqui ficam os closes parados entre as ações
+  edicao({ T, plano, etiqueta, troca, seguir }) {
+    const P = (k, i, fim, alvo, z) => plano(T(k, i), fim, alvo, z);
+    plano(0, .5, 'maos', 2); P(0, 3, T(1), 'rosto', 1.8);
+    P(1, 7, T(2), 'rosto', 2.1);
+    troca(T(2), 'Item_CannedCorn'); P(2, 9, T(2, 12), 'rosto', 2);
+    P(3, 9, T(3, 15), 'corpo', 1.6); P(3, 15, T(4), 'rosto', 2.1); etiqueta(T(3, 15), 'COMA E BEBA', { ic: 'Item_WaterBottle', cor: '#8fe04a', dur: 1.5 });
+    P(4, 8, T(5), 'corpo', 2);
+    troca(T(5), 'Mood_Sleepy'); P(5, 11, T(6), 'rosto', 2);
+    P(6, 12, T(7), 'rosto', 1.9);
+    seguir(T(7) + .5, T(8) - .2, { ic: 'Item_Bandage', texto: 'A MORDIDA' });
+    troca(T(8), 'Item_Pillow'); P(8, 3, T(8, 7), 'rosto', 2.1);
+    P(9, 3, T(9, 8), 'rosto', 1.8); etiqueta(T(9, 3), 'PARE DE LUTAR', { ic: 'Item_BaseballBat', y: 640 });
+    troca(T(10), 'Item_BaseballBat'); plano(T(10) + .2, T(10, 6), 'corpo', 1.7); P(10, 7, T(10, 10), 'rosto', 2.2); P(10, 13, T(11), 'corpo', 1.7);
+    P(11, 3, this.END + .1, 'rosto', 2.1);
+  },
   extras(H) {
     const Q = H.modal, { fr, V, A, R, B, esconde } = Q, E = window.EP, ini = i => fr(i, 0) + 2, dur = i => Math.round(((i + 1 < E.T.length ? E.T[i + 1] : E.END) - E.T[i]) * 30);
     const na = (i, frag) => { const t = TXT[i], p = t.indexOf(frag); if (p < 0) throw new Error('fala ' + i + ' sem "' + frag + '"');

@@ -1,6 +1,6 @@
 // Runner 3D genérico: escolhe a cena pelo frame, aplica "punch" de câmera na entrada e tremida de impacto.
 import { cv, setCam as cam0, frame, draw, desenhaSo, U, Z, S, pose, light, cam, scene, THREE, PZ } from './engine.js';
-import './edicao.js';   // teste 29/12: só faz algo com ?edi= na URL
+import './edicao.js';   // edição dinâmica: só age com EP.edicao (canal/edicao-dinamica.md)
 // RELÓGIO POR TOMADA (26/12, EP ≥ 67; EP.relogio: 'tomada' | 'video'). Vento, água, poeira, câmera na mão e clipes em laço usavam o quadro
 // do VÍDEO: uma fala 0,4 s mais longa mudava todos os quadros seguintes e o render refazia o vídeo inteiro. Aqui o relógio da imagem é o da
 // tomada (lf) mais uma semente do TEXTO da fala: tomada que não mudou = quadros iguais, mesmo que ande no tempo ou entre uma fala nova.
