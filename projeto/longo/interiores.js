@@ -7,11 +7,11 @@ import { item } from './motor.js';
 import { comLuz } from './mundo.js';
 
 const R = n => { const v = Math.sin(n * 91.7 + 17.3) * 43758.5453; return v - Math.floor(v); };
-export function cenaComodo({ x0 = 5, z0 = 10, w = 12, d = 9, piso = 'madeira', parede = 'bege', W = 30, H = 28, janelas = [] }) {
+export function cenaComodo({ x0 = 5, z0 = 10, w = 12, d = 9, piso = 'madeira', parede = 'bege', lados = parede, W = 30, H = 28, janelas = [] }) {
   const pisos = []; for (let x = 0; x < W; x++) for (let z = 0; z < H; z++) pisos.push({ x, z, andar: 0, tex: x >= x0 && x < x0 + w && z >= z0 && z < z0 + d ? piso : z >= z0 + d + 2 && z < z0 + d + 7 ? 'asfalto' : z >= z0 + d && z < z0 + d + 2 ? 'calcada' : 'grama' });
   const paredes = [];
   for (let x = x0; x < x0 + w; x++) paredes.push({ x, z: z0, andar: 0, lado: 'n', tex: parede, ...(janelas.includes(x - x0) ? { abertura: 'janela' } : {}) });
-  for (let z = z0; z < z0 + d; z++) { paredes.push({ x: x0, z, andar: 0, lado: 'o', tex: parede }); paredes.push({ x: x0 + w, z, andar: 0, lado: 'o', tex: parede, ...((z - z0) % 3 === 1 ? { abertura: 'janela' } : {}) }); }
+  for (let z = z0; z < z0 + d; z++) { paredes.push({ x: x0, z, andar: 0, lado: 'o', tex: lados }); paredes.push({ x: x0 + w, z, andar: 0, lado: 'o', tex: lados, ...((z - z0) % 3 === 1 ? { abertura: 'janela' } : {}) }); }
   return { largura: W, profundidade: H, andares: 1, pisos, paredes, objetos: [[2, 3], [22, 4], [3, 22], [25, 21], [27, 9]].map(([x, z], i) => ({ item: 'vegetacao.arvore_' + ['americanlinden_xl', 'virginiapine_jumbo', 'dogwood_jumbo'][i % 3], x, z, andar: 0, rot: 0, w: 1, d: 1, uid: 'a' + i })) };
 }
 

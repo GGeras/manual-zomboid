@@ -28,6 +28,7 @@ export function criaLetreiro({ painel, grande, caps, notas, voz }) {
       painel.dataset.nota = atual ? atual.em.toFixed(3) : '';
       if (!atual || (cap === 0 && t >= atual.fim) || t >= atual.some) { painel.style.opacity = 0; painel.dataset.nota = ''; }
       painel.classList.toggle('chamada', cap === 0);
+      painel.classList.toggle('alto', cap === 0 && !!atual?.alto);   // personagem de corpo inteiro embaixo: a chamada sobe
       if (cap !== capAtual) { capAtual = cap; nome.textContent = cap ? `CAP. ${cap} · ${caps[cap].nome}` : '';
         pontos.innerHTML = cap ? '<i><b></b></i>'.repeat(meus.length) : ''; marcas = [...pontos.querySelectorAll('b')]; }
       const d = atual ? t - atual.em : 9, cor = atual ? atual.cor : '#efe5cf';

@@ -18,7 +18,7 @@ const M = {}; const TX = {};
 const lam = (map, o = {}) => new THREE.MeshLambertMaterial({ map, ...o });
 const cor = (c, o = {}) => new THREE.MeshLambertMaterial({ color: c, ...o });
 // folha/capim: sem virar a normal no verso (senão o lado de trás fica preto) e com vento
-function vivo(mat, amp = .06, porAltura = true) {
+export function vivo(mat, amp = .06, porAltura = true) {
   mat.onBeforeCompile = sh => { sh.uniforms.uT = uT; sh.uniforms.uVento = uVento;
     sh.vertexShader = 'uniform float uT; uniform float uVento;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       vec4 wp0 = vec4(transformed, 1.0);
@@ -81,7 +81,7 @@ export function instancias(geo, mat, lista, sombra = false) {
 }
 
 // ---------- capim, folhas, plantas ----------
-function touceira(laminas, altura, largura, abre, semente, base = '#2f4714', ponta = '#a5bb4a') {
+export function touceira(laminas, altura, largura, abre, semente, base = '#2f4714', ponta = '#a5bb4a') {
   const P = [], N = [], C = [], I = []; const c0 = new THREE.Color(base), c1 = new THREE.Color(ponta), c = new THREE.Color(); let v = 0;
   for (let b = 0; b < laminas; b++) { const a = R(semente + b) * 6.283, r = R(semente + b + .3) * abre, h = altura * (.55 + R(semente + b + .6) * .65), cai = .25 + R(semente + b + .9) * .55, dir = a + (R(b + 4) - .5);
     const ox = Math.cos(a) * r, oz = Math.sin(a) * r, lx = -Math.sin(dir) * largura, lz = Math.cos(dir) * largura, seg = 3;
@@ -137,7 +137,7 @@ export function arvores(lista, raiz, colisores, altura = () => 0) {
 
 // ---------- lavoura ----------
 const PLANTA = {};
-function mats() {
+export function mats() {
   if (PLANTA.ok) return PLANTA; const f = (a, b, forma, s, amp = .03) => vivo(lam(folhas(a, b, forma, s), { alphaTest: .45, side: THREE.DoubleSide, vertexColors: true }), amp);
   PLANTA.folhaBatata = f('#2f5c22', '#74a13c', 'folha', 61); PLANTA.folhaTomate = f('#2a5220', '#5f8f32', 'folha', 77); PLANTA.folhaMoranga = f('#2d5a24', '#6fa044', 'folha', 91);
   PLANTA.folhaCenoura = f('#3b7a2a', '#8cc04a', 'agulha', 13); PLANTA.florBranca = vivo(lam(folhas('#e9e6da', '#ffffff', 'flor', 4), { alphaTest: .45, side: THREE.DoubleSide, emissive: '#555550' }), .03);
@@ -151,7 +151,7 @@ function folhaLarga(comp, larg, sobe, cai, cor0, cor1) {
     if (s) for (const k of [0, 1]) I.push(v - 3 + k, v - 2 + k, v + k, v - 2 + k, v + 1 + k, v + k); v += 3; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); g.setIndex(I); g.computeVertexNormals(); return g;
 }
-const roseta = (n, comp, larg, sobe, cai, c0, c1, s = 0) => junta(Array.from({ length: n }, (_, i) => { const g = folhaLarga(comp * (.8 + R(s + i) * .35), larg, sobe * (.7 + R(s + i + .5) * .7), cai, c0, c1); g.rotateY(i * 2.39996 + R(s) * 6); return g; }));
+export const roseta = (n, comp, larg, sobe, cai, c0, c1, s = 0) => junta(Array.from({ length: n }, (_, i) => { const g = folhaLarga(comp * (.8 + R(s + i) * .35), larg, sobe * (.7 + R(s + i + .5) * .7), cai, c0, c1); g.rotateY(i * 2.39996 + R(s) * 6); return g; }));
 // lavoura de um conjunto de ladrilhos: {x, z, c: cultura}
 export function lavoura(tiles, raiz) {
   const P = mats(), mLarga = vivo(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), .012);

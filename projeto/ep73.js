@@ -6,6 +6,7 @@ import { montarSandbox } from './cena.js';
 import { rodar, palavra, prepara, seq as seqKit, encosta, maos, hora, luz, som, cenario, sm, mundoDoJogo, zumbiEm, zumbiAnda, impacto, poe, bichoDoJogo, lampiao, maoEm, tamanho, TAM_K, expr, ESC, PLANO } from './tomada.js';
 import { firme, contatos, cabeca } from './firme.js';
 import { zumbiDoTraje } from './extra/zumbis.js';
+import { acao, marcar } from './edicao.js';
 const { lerp, clamp } = U;
 const ler = url => fetch(url, { cache: 'no-store' }).then(r => r.json());
 const DEC = (await ler('./ep73.tomadas.json')).tomadas;
@@ -104,19 +105,21 @@ const CAMA = P(13.9, 16.3);
 const olha = () => expr({ olha: 'camera', peso: .8 });
 const TOMADAS = [
   // T0 gancho: taco baixo → golpe 1 (o zumbi cambaleia e não cai) → golpe 2 (segue de pé)
-  (lf, f, len, c) => { const h1 = 16, h2 = Math.min(len - 40, Math.max(48, na(0, 'golpe')));
+  (lf, f, len, c) => { const h1 = 16, h2 = Math.min(len - 34, Math.max(48, na(0, 'golpe')));
     zumbiEm(Z05, ZF, ry(ZF, F), [[-24, 'z_bite_start'], [h1, 'z_shovestagger_2m'], [h2, 'z_shovestagger_2m']], { fundo: true, recua: .3 });
     seq(lf, f, F, FR, [[-12, 's_idle', { loop: true }], [h1 - 7, 's_attackbat', { vel: .9, mis: 18 }], [h1 + 16, 's_idle', { loop: true, mis: 14 }], [h2 - 7, 's_attackbat', { vel: .9, mis: 18 }], [Math.min(len - 10, h2 + 12), 's_idle', { loop: true, mis: 12 }]]);
     maos(BAT);
     [h1, h2].forEach((t, i) => { toca('batSwing', t - 5, 'S', 'taco na descida do golpe ' + (i + 1)); toca('zombiehit1', t + 1, Z05.g, 'o taco acerta o zumbi, que fica de pé', -13); });
     const k = impacto(lf, [h1, h2], ZF, { dir: FR });
+    acao(lf, 8, h2 + 22, { contatos: [h1, h2 + 2] });
     camera(c, meio(F, ZF, .62), lerp(GANCHO[0], GANCHO[1], sm(lf / 36)) * 1.0 * lerp(1, 1.18, sm((lf - 36) / 66)) * k, .5, .12); },
   // T1: empurra e derruba, recua com o taco baixo e para
   (lf, f, len, c) => { const q = 8, p = F;
     zumbiEm(Z05, ZF, ry(ZF, F), [[q + 8, 'z_death']]);
     seq(lf, f, p, FR, [[0, 's_idle', { loop: true }], [q, 's_shove_bat', { mis: 22, vel: .9 }], [q + 40, 's_idle', { loop: true, mis: 16 }], [na(1, 'personagem'), 's_breath', { loop: true, mis: 16 }]]);
     maos(BAT);
-    toca('zombieimpact', q + 6, Z05.g, 'empurrão no zumbi', -13); toca('outofbreath', Math.min(len - 20, na(1, 'personagem')), 'S', 'personagem puxa o ar'); olha();
+    toca('zombieimpact', q + 6, Z05.g, 'empurrão no zumbi', -13); toca('male_outofbreath_01', Math.min(len - 20, na(1, 'personagem')), 'S', 'personagem puxa o ar'); olha();
+    acao(lf, 0, q + 34, { contatos: [q + 6] });
     camera(c, meio(p, ZF, .2).add(new THREE.Vector3(1.2, 0, -.6)), zoom(lf, len, FE * 3, FE * 2.9), .46, .9); },
   // T2: anda até a mesa; um zumbi ao longe
   (lf, f, len, c) => { const a = P(12.6, 14.3), t1 = len - 24, p = a.clone().lerp(AM, clamp(lf / t1));
@@ -125,12 +128,12 @@ const TOMADAS = [
     mostra(MESA, 'gravetos'); maos({}); olha();
     camera(c, meio(p, AM, .35), zoom(lf, len, ALTO * .95, ALTO * .9)); },
   // T3: na mesa: pega a lata, come e bebe
-  (lf, f, len, c) => { const a = na(3, 'primeiro'), q1 = Math.max(26, a), q2 = q1 + 34, q3 = Math.max(q2 + 30, na(3, 'Sede Leve')), q4 = Math.max(q3 + 60, na(3, 'beba') + 30), q5 = Math.min(len - 18, Math.max(q4 + 36, na(3, 'logo')));
+  (lf, f, len, c) => { const a = na(3, 'primeiro'), q1 = Math.max(26, a - 14), q2 = q1 + 30, q3 = Math.max(q2 + 24, na(3, 'Sede Leve')), q4 = Math.max(q3 + 60, na(3, 'beba') + 30), q5 = Math.min(len - 18, Math.max(q4 + 36, na(3, 'logo')));
     mostra('lamp1', 'lamp2', 'lamp3', 'livro', lf >= q2 && lf < q4 ? [] : ['lata'], lf >= q4 && lf < q5 - 8 ? [] : ['garrafa']);
     seq(lf, f, AM, Math.PI / 2, [[0, 's_idle', { loop: true }], pega('Loot', q2, P(15.65, 14.1, MESA_Y + .08), 'R', { q0: 40 }),
-      [q2 + 8, 'Eat:can', { mis: 30, vel: .9 }], [q3 + 20, 'Drink', { vel: 1.5, mis: 24 }], [q5 + 16, 's_idle', { loop: true, mis: 14 }]]);
+      [q2 + 8, 'Eat:can', { mis: 30, vel: .9 }], [q3 + 20, 'Drink', { vel: 1.6, mis: 28 }], [q5 + 16, 's_idle', { loop: true, mis: 14 }]]);
     maos({}, [{ q: q2, mao: 'R', pega: 'canopen' }, { q: q4, mao: 'R', larga: 'canopen' }, { q: q4 + 1, mao: 'R', pega: 'waterbottle' }, { q: q5 - 8, mao: 'R', larga: 'waterbottle' }]);
-    toca('eating', q2 + 20, 'S', 'come da lata'); toca('drinking', q3 + 34, 'S', 'bebe da garrafa');
+    toca('PZ_Eating', q2 + 20, 'S', 'come da lata'); toca('PZ_Drinking', q3 + 34, 'S', 'bebe da garrafa');
     camera(c, meio(AM, P(16, 14.3), .6), zoom(lf, len, PERTO * 1.02, PERTO * .96), .46, .5); },
   // T4: segundo nível: carrega o feixe de gravetos, devagar, e para
   (lf, f, len, c) => { const t1 = Math.max(60, na(4, 'menos')), a = P(18.4, 23.2), p = a.clone().lerp(TR, clamp(lf / t1));
@@ -145,7 +148,8 @@ const TOMADAS = [
     if (lf < qg - 4) zumbiAnda(ANDA_Z, de(F, FR, 2.3), zp, lf, 1.28 / (qg - 4), 1); else zumbiEm(ANDA_Z, zp, ry(zp, F), [[qg + 8, 'z_shovestagger_2m']], { recua: .3 }); zumbiEm(LENH, P(13.5 + lf * .005, 24), 2.0, [], { fundo: true });
     seq(lf, f, F, FR, [[0, 's_idle', { loop: true }], [24, 's_breath', { loop: true, mis: 16 }], [qg, 's_attackbat', { vel: .9, mis: 22 }], [qg + 21, 's_idle', { loop: true, mis: 12 }]]);
     maos(BAT);
-    toca('outofbreath', 8, 'S', 'personagem puxa o ar'); toca('batSwing', qg + 2, 'S', 'taco na descida'); toca('zombiehit2', qg + 8, ANDA_Z.g, 'acerta a andarilha, que fica de pé', -13); fogo(2); olha();
+    toca('male_outofbreath_01', 8, 'S', 'personagem puxa o ar'); toca('batSwing', qg + 2, 'S', 'taco na descida'); toca('zombiehit2', qg + 8, ANDA_Z.g, 'acerta a andarilha, que fica de pé', -13); fogo(2); olha();
+    acao(lf, qg - 20, qg + 34, { z: 1.12, contatos: [qg + 8] });
     camera(c, meio(F, zp, .4), zoom(lf, len, FE * 2.34, FE * 2.26)); },
   // T6 virada: golpe, golpe (cambaleia) e empurrão que derruba
   (lf, f, len, c) => { const q1 = Math.max(16, na(6, 'golpe') - 8), q3 = Math.min(len - 44, Math.max(q1 + 70, na(6, 'quarto') - 8)), zp = de(F, FR, 1.02);
@@ -153,24 +157,27 @@ const TOMADAS = [
     seq(lf, f, F, FR, [[0, 's_idle', { loop: true }], [q1, 's_attackbat', { vel: .9, mis: 22 }], [q1 + 21, 's_idle', { loop: true, mis: 12 }], [q3, 's_attackbat', { vel: .9, mis: 22 }], [q3 + 21, 's_idle', { loop: true, mis: 14 }]]);
     maos(BAT);
     toca('zombierand3', 2, GUARDA.g, 'a zumbi avança', -18); toca('batSwing', q1 + 3, 'S', '1º golpe'); toca('zombiehit1', q1 + 9, GUARDA.g, '1º golpe, de pé', -13); toca('zombieimpact', q3 + 6, GUARDA.g, 'empurrão derruba', -13);
+    acao(lf, q1 - 6, q1 + 30, { z: 1.12, contatos: [q1 + 9] }); acao(lf, q3 - 8, q3 + 36, { z: 1.12, contatos: [q3 + 8] });
     camera(c, meio(F, zp, .5), zoom(lf, len, FE * 1.58, FE * 1.52), .46, .7); },
   // T7: convite: examina o antebraço
   (lf, f, len, c) => { caido(GUARDA, de(F, FR, 1.5), 1.2, 'z_floorback'); caido(Z05, de(F, FR + .9, 1.6), .4, 'z_floorback');
     seq(lf, f, F, lerp(FR, Math.PI / 4, sm(lf / 30)), [[0, 's_idle', { loop: true }], [Math.max(10, Math.min(na(7, 'arranhão') - 20, len - 110)), 'MedicalCheck', {}]]);
-    maos({}); toca('outofbreath', 6, 'S', 'puxa o ar depois da luta'); fogo(2);
+    maos({}); toca('male_outofbreath_01', 6, 'S', 'puxa o ar depois da luta'); fogo(2);
     camera(c, meio(F, P(19, 21), .4), zoom(lf, len, FE * 2.4, FE * 2.3)); },
   // T8: vai até a cama, boceja e senta na beirada
   (lf, f, len, c) => { const a = P(15.3, 17.7), t1 = Math.max(60, na(8, 'sono') - 4), qs = Math.max(t1 + 50, na(8, 'cama') - 10), p = a.clone().lerp(CAMA, clamp(lf / (t1 + 10)));
     guax(lf, 20.8, 19);
     seq(lf, f, p, lf < t1 ? ry(a, CAMA) : lerp(ry(a, CAMA), Math.PI / 2, sm((lf - t1) / 20)), [[-20, 's_walk', { loop: true, vel: .68 }], [t1, 's_yawn', { mis: 24 }], [qs, 's_satchairin', { vel: .9, mis: 14 }]]);
     mostra('lamp1', 'lamp2', 'lamp3', 'livro'); maos({});
+    marcar(lf, t1 - 30, qs, CAMA); acao(lf, qs - 8, qs + 54, { z: 1.3, alvo: 'corpo' });
     camera(c, meio(p, CAMA, .35), zoom(lf, len, MEIO * 1.12, MEIO * 1.02)); },
   // T9: anda até o banco de tronco, respira em pé e senta nele
   (lf, f, len, c) => { const t1 = 48, qb = Math.max(t1 + 20, na(9, 'pé') - 10), qs = Math.max(qb + 50, na(9, 'Sentado') - 6), a = P(22.6, 23.4), p = a.clone().lerp(BANCO, clamp(lf / (t1 + 8)));
     mostra('lamp1', 'lamp2', 'lamp3', 'gravetos', 'tacoTronco'); guax(lf, 25.4, 20);
     seq(lf, f, p, lf < t1 ? ry(a, BANCO) : lerp(ry(a, BANCO), Math.PI / 2 - 2 * Math.PI, sm((lf - t1) / 26)), [[-20, 's_walk', { loop: true, vel: .6 }], [t1, 's_idle', { loop: true, mis: 18 }], [qb, 's_breath', { loop: true, mis: 16 }], [qs, 's_satchairin', { vel: .9, mis: 20 }]]);
     maos({});
-    toca('outofbreath', qb + 4, 'S', 'em pé puxa o ar'); toca('sigh', qs + 30, 'S', 'senta e solta o ar'); fogo(2);
+    toca('male_outofbreath_01', qb + 4, 'S', 'em pé puxa o ar'); toca('BH_MalePlayer_SubtleReliefSigh_01', qs + 30, 'S', 'senta e solta o ar'); fogo(2);
+    marcar(lf, qb, qs, BANCO); acao(lf, qs - 8, qs + 54, { z: 1.3, alvo: 'corpo' });
     camera(c, meio(p, P(19.8, 21.3), .2), zoom(lf, len, FE * 1.62, FE * 1.5), .5); },
   // T10: segue sentado no banco (descansar é o conselho)
   (lf, f, len, c) => { mostra('lamp1', 'lamp2', 'lamp3', 'gravetos', 'tacoTronco');

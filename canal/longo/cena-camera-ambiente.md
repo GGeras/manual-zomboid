@@ -46,6 +46,7 @@ Tipos de plano (distância em quadrados):
 | LA9 | Uma luz só para tudo: tabela por hora e clima. O mesmo sol vale para céu, sombra, água, neblina e acabamento. Nenhuma luz ajustada por tomada. | tomada só informa `h` e `ceu` | revisor: revisor-camera-luz-cenario | 25/12: "cada take/elemento está reagindo com a iluminação de uma forma" |
 | LA10 | A hora anda com a história e o clima tem causa na fala (chuva quando se fala de chuva). | `h` e `ceu` por fala | revisor: revisor-continuidade | vídeo 1: manhã ao entardecer e noite de lua |
 | LA11 | Profundidade: sombra projetada e de contato, contraluz, neblina de distância e rasteira, fundo desfocado. | plano perto e plano aberto | revisor: revisor-camera-luz-cenario | 25/12: "iluminação respectiva"; "falta dimensão" |
+| LA16 | VARIEDADE: nunca 1 bicho, 1 planta ou 1 parede repetidos. Ao ar livre, um grupo diferente de bichos por tomada (`longo/bichos.js`: pastam, percebem e fogem de gente e zumbi); capim, folha larga, flor, moita e árvore misturados; paredes e cercas diferentes; hora, céu e sol mudam por capítulo, nunca no meio dele. | folha de quadros | revisor: revisor-camera-luz-cenario | 30/12: "ISSO NÃO É ACEITÁVEL, existe uma GRANDE variação de itens" |
 | LA15 | Casa dos mapas tem telhado (telhado.js, achada pelas paredes); lugar aberto tem casa vizinha e postes com fios ao fundo (R.cidade). | plano aberto sem caixa sem teto | revisor: revisor-camera-luz-cenario | 29/12: "revise os telhados das casas" |
 | LA12 | Acabamento de cinema liberado no longo: brilho, cor pela hora, vinheta leve e grão. A regra L14 (sem vinheta) segue só nas dicas 9:16. | igual no vídeo inteiro | manual | 25/12: "mais shaders/bonito"; `CLAUDE.md` 17 |
 | LA13 | Brilho médio de 55 a 85; cada meio segundo entre 35 e 140, inclusive mapas e folhas de papel. | `medir_video.py <final.mp4>` sem achado | portão: medir_video.py | padrão do canal; vídeo 1: média 78, mapa aos 00:14 estourou (141) |
@@ -60,6 +61,8 @@ Tipos de plano (distância em quadrados):
 | LP4 | Gesto uma vez só, na palavra dita; antes e depois, olhando o assunto. | ver a fala com o áudio | revisor: revisor-personagem-objetos | vídeo 1 |
 | LP5 | A ação é a do assunto; a ferramenta aparece na mão só no trecho que a usa. | item na mão × clipe | revisor: revisor-personagem-objetos | `regras-de-cena.md` P1 e P5 |
 | LP6 | Nada atravessa nada: corpo, item na mão e câmera. Varredura a cada 0,2 s, zero achado. | `node pipeline/colisoes.mjs longo-comida.html` | portão: colisoes.mjs | 25/12: "evite personagem atravessando elementos"; vídeo 1: sem colisão |
+| LP8 | Golpe, mão e pé ENCOSTAM no alvo; na luta, cada golpe tem a reação do outro e logo vem a próxima ação. | `conferir.mjs` (golpe a mais de 0,35 m = erro); `window.__alcance()` | portão: conferir.mjs | 30/12: "muito longe quando bate"; "uma reação/ação após a outra" |
+| LP9 | Regra dita = demonstração na cena na hora da palavra (`longo/simula.js`: ondas de barulho, campo de visão, pilha de peso, corrida, linha de visão; avisos do jogo na tela). | folha de quadros com o áudio | revisor: revisor-fala-e-tela | 30/12: "simulações fracas, rápidas, sem sincronia" |
 | LP7 | O rosto reage no perigo e no ganho (`projeto/expressoes.js`). | ao menos 1 por capítulo | manual | melhoria: no vídeo 1 só a capa usa; Bruno 22/12 (P27) |
 
 | Capítulo ou situação | Roupa |

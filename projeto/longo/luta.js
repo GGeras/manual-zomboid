@@ -12,7 +12,7 @@ import { andante, quadroDe, perfil } from './passo.js';
 const clamp = (t, a = 0, b = 1) => Math.max(a, Math.min(b, t)), sm = t => { t = clamp(t); return t * t * (3 - 2 * t); };
 const FPS = 30;
 const n = c => (PZ.MODELS.clips[c] || {}).n || 2;
-const quadro = (g, t) => { const f = (g.quadro || 0) + Math.max(0, t) * FPS * (g.vel || 1); return g.loop ? f % (n(g.clip) - 1) : Math.min(n(g.clip) - 1, f); };
+const quadro = (g, t) => { const f = (g.quadro || 0) + Math.max(0, t) * FPS * (g.vel || 1); return g.loop ? f % (n(g.clip) - 1) : Math.max(0, Math.min(n(g.clip) - 1, f)); };
 // quanto o clipe do jogo anda para a frente até o quadro f (o pz zera esse deslocamento no corpo; aqui ele vira posição)
 function raiz(clip, f, escala) {
   const d = PZ.MODELS.clips[clip]?.b?.Bip01; if (!d || !d.t.length) return 0;
@@ -23,7 +23,7 @@ const giro = (a, b, q) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * q;
 
 const FICA = /death|fall|flooron|sitground|_in$/;
 export function linha(segs, o = {}) {
-  return (l, s, escala = 1.9) => {
+  const crua = (l, s, escala = 1.9) => {
     let x = 0, z = 0, ry = 0, ant = null;
     for (let i = 0; i < segs.length; i++) {
       const g = segs[i], prox = segs[i + 1], atual = !prox || s < prox.em, t = (atual ? s : prox.em) - g.em;
@@ -63,6 +63,8 @@ export function linha(segs, o = {}) {
       x = px; z = pz; ry = mira; ant = { ...g, ate: t, fr: anda ? f : undefined };
     }
   };
+  // segs.desloca(s) = correção de distância do golpe (contato calibrado no boneco, motor.js)
+  return (l, s, escala) => { const r = crua(l, s, escala), d = segs.desloca?.(s); if (d) { r.x += d[0]; r.z += d[1]; } return r; };
 }
 
 // ator coreografado, no formato de tomada do motor: a: coreo([...], { mao: 'peca' })
@@ -77,7 +79,7 @@ export const coreo = (segs, o = {}) => {
     const q = j < 0 ? 0 : sm((s - segs[j].em) / .4), olhar = j < 0 ? 0 : cabeca(j - 1) * (1 - q) + cabeca(j) * q;
     const clip = r.clip || r.spec[0];
     return { p: new THREE.Vector3(r.x, 0, r.z), ry: r.ry, clip, direto: r.spec, mao, olhar, reage: o.reage, emPe: !/loot|sit|dig|craft|making|journal|chop/.test(clip) };
-  }, { ...(o.saque ? { saque: true } : {}) });
+  }, { segs, ...(o.saque ? { saque: true } : {}) });   // segs: o som do golpe (__golpes) e a medida da distância leem daqui
 };
 
 // SANGUE e TRANCO DE CÂMERA no quadro do contato: impactos = [[segundo, i, j, altura]]

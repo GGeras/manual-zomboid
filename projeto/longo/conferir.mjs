@@ -51,6 +51,8 @@ try {
     for (const [k, q] of Object.entries(por)) { if (q.max > .5) erros.add(`andar: tomada ${k}: anda sem sair do lugar por ${q.max.toFixed(1)} s`); if (q.np > 8 && q.pe / q.np > .8) erros.add(`andar: tomada ${k}: pé de apoio deslizando a ${(q.pe / q.np).toFixed(2)} m/s`); }
     console.log(`conferir: andar medido em ${Object.keys(por).length} tomada(s): ${Object.entries(por).map(([k, q]) => k + '=' + (q.np ? (q.pe / q.np).toFixed(2) : '-')).join(' ')}`);
   }
+  // GOLPE LONGE (30/12, Klistro: "quase sempre muito longe do zumbi quando bate"): arma ou pé a mais de 0,35 m do corpo (mais de 3 m é golpe em porta ou janela)
+  for (const g of await p.evaluate(() => window.__contatos ? window.__contatos() : [])) if (g.folga > .35 && g.folga < 3) erros.add(`golpe longe: tomada ${g.k}, ${g.clip} aos ${g.em} s, ${g.folga} m do zumbi`);
   console.log(`conferir: ${meios.length} tomadas, ${d.toFixed(1)} s`);
 } catch (e) { abriu = false; erros.add('a página não ficou pronta: ' + String(e.message).split('\n')[0]); }
 await b.close();

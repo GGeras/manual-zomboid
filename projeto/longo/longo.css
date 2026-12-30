@@ -100,6 +100,7 @@ html, body, #main { margin: 0; padding: 0; width: 1920px; height: 1080px; overfl
 .letreiro .w { display: inline-block; transform-origin: 50% 80%; }
 /* abertura: uma palavra grande embaixo, no meio */
 #painel.letreiro.chamada { left: 0; width: 1920px; max-width: none; top: auto; bottom: 96px; height: 200px; padding: 0; }
+#painel.letreiro.chamada.alto { top: 108px; bottom: auto; }
 .letreiro.chamada .lt-barra, .letreiro.chamada .lt-cab { display: none; }
 .letreiro.chamada .lt-palco { margin: 0; height: 100%; }
 .letreiro.chamada .lt-nota { left: 0; right: 0; width: auto; max-width: none; text-align: center; }
