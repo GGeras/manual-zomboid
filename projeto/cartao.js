@@ -14,6 +14,18 @@ const fit = (css, txt) => `<span class="fit" style="display:inline-block;transfo
 const vaga = (html, extra = '') => `<div style="flex:1;min-width:0;${extra}">${html}</div>`;
 const NUM = css => `font:900 ${css}px/1.1 Inter,sans-serif;letter-spacing:-.5px`, ROT = css => `font:800 ${css}px/1.2 var(--mono);letter-spacing:1px`;
 
+// NÚMERO QUE CONTA (Klistro, 30/12: dado dinâmico): o número do texto sobe de 0 até o valor em 0,6 s. Ordinal (1º) e fração (1/4) não contam.
+const conta = (txt, u) => u >= 1 ? String(txt) : String(txt).replace(/(?<![\d,\/])\d+(,\d+)?(?![\d,]*[º\/])/g,
+  (m, dec) => (parseFloat(m.replace(',', '.')) * suave(u)).toFixed(dec ? dec.length - 1 : 0).replace('.', ',').padStart(m.length, '\u2007'));
+const salto = u => `scale(${1 + .1 * Math.sin(Math.PI * lim(u))})`;   // estalo curto quando o valor chega
+const poeTexto = (e, txt) => { if (e && e.textContent !== txt) e.textContent = txt; };
+// LINHA QUE ABRE: o cartão cresce junto com o dado (sem buraco esperando a fala). v de 0 a 1; pad = respiro vertical próprio
+function abre(e, v, pad = 0, gap = 12) {
+  if (v >= 1) { if (e.style.maxHeight) { e.style.maxHeight = e.style.marginTop = e.style.minHeight = e.style.overflow = ''; if (pad) e.style.paddingTop = e.style.paddingBottom = pad + 'px'; } return; }
+  e.style.overflow = 'hidden'; e.style.minHeight = '0'; e.style.maxHeight = (110 * v) + 'px'; e.style.marginTop = (-gap * (1 - v)) + 'px';
+  if (pad) e.style.paddingTop = e.style.paddingBottom = (pad * v) + 'px';
+}
+
 export const cartoes = [];
 
 // LINHAS: { t, val, ic, cor } texto · { t, ok, val, ic } conferência · { lab, ic, base, passos: [{ t, frac, val, cor }] } barra
@@ -30,7 +42,8 @@ function linha(l, o, pai) {
       const val = c.val != null && d('width:100%', fit(`${NUM(58)};color:${C(c.cor)}`, c.val), e);
       if (!val && lab) lab.firstChild.style.color = C(c.cor);
       return { c, e, seta, val, lab }; });
-    return s => cs.forEach(({ c, e, seta, val, lab }) => { const v = suave((s - c.t) / .25); e.style.opacity = .35 + .65 * v; (val || lab).style.opacity = v; if (seta) seta.style.opacity = v; e.style.transform = `scale(${1 + .05 * Math.sin(Math.PI * lim((s - c.t) / .4))})`; });
+    const ini = Math.min(...cs.map(x => x.c.t));
+    return s => { abre(box, suave((s - ini) / .25)); cs.forEach(({ c, e, seta, val, lab }) => { const v = suave((s - c.t) / .25); e.style.opacity = .35 + .65 * v; (val || lab).style.opacity = v; if (seta) seta.style.opacity = v; e.style.transform = `scale(${1 + .05 * Math.sin(Math.PI * lim((s - c.t) / .4))})`; if (val) poeTexto(val.firstChild, conta(c.val, (s - c.t) / .6)); }); };
   }
   if (l.passos && !l.quadros) {   // barra: o nome em cima, o valor à direita e a barra cheia na proporção
     const box = d('', '', pai), topo = d('display:flex;align-items:center;gap:14px;height:62px', '', box);
@@ -39,7 +52,7 @@ function linha(l, o, pai) {
     const val = d('flex:none', '', topo);
     const trilho = d('height:24px;border-radius:12px;background:rgba(239,229,207,.14);overflow:hidden', '', box), barra = d('height:100%;border-radius:12px', '', trilho);
     return s => { let f = l.base ?? 0, p = null; for (const q of l.passos) { if (s < q.t) break; f += (q.frac - f) * suave((s - q.t) / .5); p = q; }
-      barra.style.width = (100 * f) + '%'; barra.style.background = C(p?.cor); const h = p ? p.val : ''; if (val.dataset.v !== h) { val.dataset.v = h; val.innerHTML = `<span style="${NUM(54)};color:${C(p?.cor)}">${h}</span>`; }
+      barra.style.width = (100 * f) + '%'; barra.style.background = C(p?.cor); const h = p ? conta(p.val, (s - p.t) / .6) : ''; val.style.transform = p ? salto((s - p.t - .5) / .3) : ''; if (val.dataset.v !== h) { val.dataset.v = h; val.innerHTML = `<span style="${NUM(54)};color:${C(p?.cor)}">${h}</span>`; }
       val.style.opacity = p ? suave((s - p.t) / .2) : 0; };
   }
   if (l.quadros) {   // contagem que se vê: N quadradinhos, os acesos na cor
@@ -52,7 +65,7 @@ function linha(l, o, pai) {
     return s => { let p = null; for (const q of l.passos) if (s >= q.t) p = q;
       const on = p?.on ?? 0, u = p ? s - p.t : 0;
       qs.forEach((q, i) => { const aceso = i < on && u >= i * .08; q.style.background = aceso ? C(p.cor) : 'transparent'; q.style.borderColor = aceso ? C(p.cor) : 'rgba(239,229,207,.35)'; });
-      const h = p?.val ?? ''; if (val.dataset.v !== h) { val.dataset.v = h; val.innerHTML = fit(`${NUM(52)};color:${C(p?.cor)};transform-origin:right center`, h); }
+      const h = p ? conta(p.val, u / .6) : ''; val.style.transform = p ? salto((u - .5) / .3) : ''; if (val.dataset.v !== h) { val.dataset.v = h; val.innerHTML = fit(`${NUM(52)};color:${C(p?.cor)};transform-origin:right center`, h); }
       val.style.opacity = p ? suave(u / .2) : 0; };
   }
   const box = d('display:flex;align-items:center;gap:18px;min-height:74px', '', pai);
@@ -61,7 +74,8 @@ function linha(l, o, pai) {
     const marca = l.ok == null ? '' : `<div style="flex:none;width:52px;text-align:center;${NUM(54)};color:${l.ok ? COR.v : COR.r}">${l.ok ? '✓' : '✕'}</div>`;
     box.innerHTML = marca + img(l.ic, 58) + vaga(fit(`${NUM(l.ok == null ? 64 : 48)};color:${l.ok == null ? C(l.cor) : cor(l.cor || 'b')}`, l.val));
   }
-  return s => { const v = suave((s - l.t) / .22); box.style.opacity = v; box.style.transform = `translateY(${(1 - v) * 18}px)`; };
+  const num = !l.html && box.querySelector('.fit');
+  return s => { const v = suave((s - l.t) / .22); abre(box, v); box.style.opacity = v; box.style.transform = `translateY(${(1 - v) * 18}px)`; if (num) poeTexto(num, conta(l.val, (s - l.t) / .6)); };
 }
 
 export function cartao(a, b, o) {
@@ -77,8 +91,8 @@ export function cartao(a, b, o) {
   const corpo = d('display:flex;flex-direction:column;gap:12px;padding:12px 28px 16px', '', e), atualiza = linhas.map(l => linha(l, o, corpo));
   const notas = (o.notas || []).map((n, i) => ({ t: Math.max(a + .25, Math.min(a + 1.1 + i * 1.1, b - 2.4)), d: d('display:flex;align-items:center;gap:14px;margin:0 28px;padding:10px 0;border-top:2px solid rgba(239,229,207,.18)',
     `<div style="flex:none;${NUM(40)};color:rgba(239,229,207,.55)">+</div>` + img(n.ic, 40) +
-    vaga((n.titulo ? `<div>${fit(`${ROT(24)};color:rgba(239,229,207,.6)`, n.titulo)}</div>` : '') + `<div>${fit(ROT(30), n.lab)}</div>`) +
-    `<div style="flex:none;${NUM(36)};color:#ffb020">${n.val}</div>`, e) }));
+    vaga((n.titulo ? `<div>${fit(`${ROT(28)};color:rgba(239,229,207,.7)`, n.titulo)}</div>` : '') + `<div>${fit(ROT(34), n.lab)}</div>`) +
+    `<div class="v" style="flex:none;${NUM(42)};color:#ffb020">${n.val}</div>`, e), val: n.val }));
   cartoes.push({ a, b, e, atualiza, notas });
 }
 
@@ -86,7 +100,7 @@ export function quadroCartoes(s) {
   cartoes.forEach(c => { const on = s >= c.a && s < c.b; c.e.style.display = on ? 'block' : 'none'; if (!on) return;
     const i = suave((s - c.a) / .25); c.e.style.opacity = i * suave((c.b - s) / .18); c.e.style.transform = `translateY(${(1 - i) * 30}px)`;
     c.atualiza.forEach(f => f(s));
-    c.notas.forEach(n => { n.d.style.opacity = suave((s - n.t) / .25); });
+    c.notas.forEach(n => { const v = suave((s - n.t) / .25); n.d.style.opacity = v; abre(n.d, v, 10, 0); poeTexto(n.d.querySelector('.v'), conta(n.val, (s - n.t) / .6)); });
     c.e.querySelectorAll('.fit').forEach(f => { const max = f.parentElement.clientWidth; if (!max || !f.offsetWidth) return; const k = Math.min(1, max / f.offsetWidth); f.style.transform = k < 1 ? `scale(${k})` : ''; }); });
 }
 

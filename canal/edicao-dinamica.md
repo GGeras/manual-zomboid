@@ -30,6 +30,9 @@ Cartão: liga sozinho do EP74 em diante (`projeto/cartao.js`). Closes, trocas e 
 - Nada some antes do cartão: as linhas se somam. O rodapé "+" é o dado extra, em palavra comum ("DANO CAI A 20%", não "GOLPE ×0,2").
 - Barra sem número na tabela não mostra número.
 - Tempo: o 1º dado entra com o cartão, o último fica 1,8 s ou mais, cartão de 3 s ou mais; o motor ajusta e avisa. Rodapé um por vez, 2,4 s ou mais.
+- Dado dinâmico (Klistro, 30/12): o número conta de 0 até o valor em 0,6 s, com estalo na chegada (ordinal e fração não contam).
+- Sem buraco: linha de texto, colunas e rodapé abrem na hora do dado e o cartão cresce junto.
+- Close pequeno em tomada de chão perto (até 1,08): mais que isso reprova SPRITE PIXELADO.
 - Do EP74 em diante o roteiro segue igual (`Q.bloco`, `Q.notas`): o motor converte. T0 sem cartão.
 - Limite: o `tela.mjs` mede as modais do kit, não o cartão; conferir o cartão em quadros.
 

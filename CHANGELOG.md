@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-30 · klistro (Claude) · EP73 final: coreografia volta à aprovada (portões de movimento e cena zerados), cartão cresce com o dado e números contam (`projeto/cartao.js`), sons que faltavam trocados pelos do jogo; final em 1080x1920 com voz provisória, revisar.py ainda com apontamentos. Por quê: pedido de revisar animação e modais e fechar o final.
 - 2026-12-30 · klistro (Claude) · EP73: modais e notas do kit voltam ao cfg (o portão do roteiro lê delas) e ficam escondidas atrás do cartão. Por quê: com elas fora, o portão reprovava o roteiro.
 - 2026-12-30 · klistro (Claude) · Cartão novo, que se entende de relance (barras, quadradinhos, colunas, ✓/✕ e rodapé "+"), em `projeto/cartao.js`; EP73 reescrito nele e, do EP74 em diante, as modais e notas do kit viram o cartão sozinhas. Por quê: modais pouco intuitivas.
 - 2026-12-30 · klistro (Claude) · Cartão da edição com tempo de leitura (destaque 1,8 s, rodapé um a um) e tempos do EP73 revistos. Por quê: modais lentas umas, rápidas outras.

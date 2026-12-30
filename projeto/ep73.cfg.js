@@ -49,11 +49,11 @@ window.EP = {
     // closes: poucos, moderados e com entrada e saída suaves (Klistro, 29/12: cortes secos e fortes davam tontura)
     P(1, 7, T(2) - .1, 'rosto', 1.45);
     troca(T(2), 'Item_CannedCorn');
-    P(3, 9, T(4) - .1, 'corpo', 1.45);
+    P(3, 9, T(4) - .1, 'corpo', 1.08);
     P(4, 8, T(5) - .1, 'corpo', 1.4);
     troca(T(5), 'Mood_Sleepy');
     troca(T(8), 'Item_Pillow'); P(8, 3, T(8, 8), 'rosto', 1.4);
-    troca(T(10), 'Item_BaseballBat'); plano(T(10) + .4, T(11) - .2, 'corpo', 1.45);
+    troca(T(10), 'Item_BaseballBat');
     P(11, 3, this.END + .1, 'rosto', 1.45);
 
     const FO = 'Status_DifficultyBreathing', SO = 'Mood_Sleepy', FM = 'Status_Hunger', SD = 'Status_Thirst', CG = 'Status_HeavyLoad';
