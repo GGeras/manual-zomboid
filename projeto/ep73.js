@@ -105,7 +105,7 @@ const CAMA = P(13.9, 16.3);
 const olha = () => expr({ olha: 'camera', peso: .8 });
 const TOMADAS = [
   // T0 gancho: taco baixo → golpe 1 (o zumbi cambaleia e não cai) → golpe 2 (segue de pé)
-  (lf, f, len, c) => { const h1 = 16, h2 = Math.min(len - 40, Math.max(48, na(0, 'golpe')));
+  (lf, f, len, c) => { const h1 = 16, h2 = Math.min(len - 34, Math.max(48, na(0, 'golpe')));
     zumbiEm(Z05, ZF, ry(ZF, F), [[-24, 'z_bite_start'], [h1, 'z_shovestagger_2m'], [h2, 'z_shovestagger_2m']], { fundo: true, recua: .3 });
     seq(lf, f, F, FR, [[-12, 's_idle', { loop: true }], [h1 - 7, 's_attackbat', { vel: .9, mis: 18 }], [h1 + 16, 's_idle', { loop: true, mis: 14 }], [h2 - 7, 's_attackbat', { vel: .9, mis: 18 }], [Math.min(len - 10, h2 + 12), 's_idle', { loop: true, mis: 12 }]]);
     maos(BAT);
@@ -128,10 +128,10 @@ const TOMADAS = [
     mostra(MESA, 'gravetos'); maos({}); olha();
     camera(c, meio(p, AM, .35), zoom(lf, len, ALTO * .95, ALTO * .9)); },
   // T3: na mesa: pega a lata, come e bebe
-  (lf, f, len, c) => { const a = na(3, 'primeiro'), q1 = Math.max(26, a), q2 = q1 + 34, q3 = Math.max(q2 + 30, na(3, 'Sede Leve')), q4 = Math.max(q3 + 60, na(3, 'beba') + 30), q5 = Math.min(len - 18, Math.max(q4 + 36, na(3, 'logo')));
+  (lf, f, len, c) => { const a = na(3, 'primeiro'), q1 = Math.max(26, a - 14), q2 = q1 + 30, q3 = Math.max(q2 + 24, na(3, 'Sede Leve')), q4 = Math.max(q3 + 60, na(3, 'beba') + 30), q5 = Math.min(len - 18, Math.max(q4 + 36, na(3, 'logo')));
     mostra('lamp1', 'lamp2', 'lamp3', 'livro', lf >= q2 && lf < q4 ? [] : ['lata'], lf >= q4 && lf < q5 - 8 ? [] : ['garrafa']);
     seq(lf, f, AM, Math.PI / 2, [[0, 's_idle', { loop: true }], pega('Loot', q2, P(15.65, 14.1, MESA_Y + .08), 'R', { q0: 40 }),
-      [q2 + 8, 'Eat:can', { mis: 30, vel: .9 }], [q3 + 20, 'Drink', { vel: 1.5, mis: 24 }], [q5 + 16, 's_idle', { loop: true, mis: 14 }]]);
+      [q2 + 8, 'Eat:can', { mis: 30, vel: .9 }], [q3 + 20, 'Drink', { vel: 1.6, mis: 28 }], [q5 + 16, 's_idle', { loop: true, mis: 14 }]]);
     maos({}, [{ q: q2, mao: 'R', pega: 'canopen' }, { q: q4, mao: 'R', larga: 'canopen' }, { q: q4 + 1, mao: 'R', pega: 'waterbottle' }, { q: q5 - 8, mao: 'R', larga: 'waterbottle' }]);
     toca('PZ_Eating', q2 + 20, 'S', 'come da lata'); toca('PZ_Drinking', q3 + 34, 'S', 'bebe da garrafa');
     camera(c, meio(AM, P(16, 14.3), .6), zoom(lf, len, PERTO * 1.02, PERTO * .96), .46, .5); },
