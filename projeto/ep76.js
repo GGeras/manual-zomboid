@@ -48,7 +48,7 @@ mundoDoJogo(C.G, CENA.objetos, catalogo); cenario(C.G); luz({ estacao: 'inverno'
 // ---------- zumbis ----------
 const Z = ids => elenco(ids, { seed: 76 });
 document.getElementById('gl').style.filter = 'brightness(.9) contrast(1.18) saturate(1.08)';   // neve à noite estourava (Klistro, 29/12: realismo)
-const ZA = await Z(['zumbi.traje_waiter_diner_f', 'zumbi.traje_postal_m', 'zumbi.traje_teacher_f']);
+const ZA = await Z(['zumbi.traje_constructionworker_m', 'zumbi.traje_postal_m', 'zumbi.traje_teacher_f']);
 const ZB = await Z(['zumbi.traje_police_m', 'zumbi.traje_nurse_f', 'zumbi.traje_farmer_m']);
 const ZC = await Z(['zumbi.traje_generic01_m', 'zumbi.traje_constructionworker_m', 'zumbi.traje_fireman_m', 'zumbi.traje_hobbo_m', 'zumbi.traje_tourist_f', 'zumbi.traje_young_f']);
 const ZD = await Z(['zumbi.traje_chef_m', 'zumbi.traje_mechanic_m', 'zumbi.traje_doctor_m', 'zumbi.traje_gigamart_employee_f', 'zumbi.traje_ranger_m', 'zumbi.traje_young_f']);
