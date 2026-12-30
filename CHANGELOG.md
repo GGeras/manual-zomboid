@@ -4,6 +4,29 @@ Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima.
 
 - 30/12 · EP76: prévia rascunho após 2 revisões completas (reprovada em quadro, saltos, tela, cena e luz); menos véu de neve, lampiões/carro fora do caminho, zumbi do gancho vestido.
 - 29/12 · EP76: voz provisória nova (73,3 s), rotas das lutas e quedas ajustadas (rápido sem pisada em corpo), expressão da T3.
+- 2026-12-30 · klistro (Claude) · EP74: publicado. Por quê: Klistro postou o vídeo.
+- 2026-12-30 · klistro (Claude) · EP74: final 1080×1920 com voz real, portão APROVADA, capa v5, release em rascunho ep74-final; roteiro em `final`. Por quê: Klistro pediu o final para postar.
+- 2026-12-30 · klistro (Claude) · EP74: enquadramento da T9 como o aprovado e PISCA do banco aceito. Por quê: a queda adiantada mudou o ponto da câmera.
+- 2026-12-30 · klistro (Claude) · EP74: 2 exceções PISCA na T9 (50,1 s). Por quê: quadros iguais; o portão pegou o zoom lento no grão.
+- 2026-12-30 · klistro (Claude) · EP74: zumbi cai na T9, ordem 14% → 39% na T10, cartão da T3 vermelho, T4 "atacando a menos de 1 quadrado", contador não anima faixa nem 1, capa v5. Por quê: achados dos revisores.
+- 2026-12-30 · klistro (Claude) · EP74: joinha da T7 volta suave ao repouso e exceções declaradas (PISCA conferido quadro a quadro; pausa da T3). Por quê: portão final.
+- 2026-12-30 · klistro (Claude) · EP74: `n74.tempos.txt` com a pausa da T3. Por quê: o previa.bat e o final.bat reaplicavam os tempos antigos sobre o cfg.
+- 2026-12-30 · klistro (Claude) · EP74: 0,6 s de pausa no áudio em 23,1 s (fim da T3). Por quê: T3 estava rápida demais (3,6 palavras/s); sem gerar voz nova.
+- 2026-12-30 · klistro (Claude) · EP74: correção dos portões (pausa maior na T3, 2º zumbi mais cedo, luz e moita, ids do cartão no portão de ritmo). Por quê: a prévia do PC veio com 28 erros.
+- 2026-12-30 · klistro (Claude) · EP74: tempos das palavras (`PAL`) medidos pela voz real (Whisper). Por quê: legenda e cartões no tempo da fala.
+- 2026-12-30 · klistro (Claude) · EP74: áudio da voz do ElevenLabs (n74*.mp3, tempos e cortes) no git (LFS). Por quê: a prévia renderiza no PC com a voz real.
+- 2026-12-30 · klistro (Claude) · EP74 com a voz do ElevenLabs (Tygas, SIM do Klistro): tempos, T3 (exame) e T11 (câmera) ajustados. Por quê: seguir o padrão do EP73. Áudio em project-files/ep74 (LFS bloqueado na nuvem).
+- 2026-12-30 · klistro (Claude) · Padrão de edição do EP73 para os próximos: "segue o manual" sozinho no convite, cartão com todo o conteúdo da tomada, modelo do `novo_ep.py` com `EP.edicao`/`acao`/`marcar`, `canal/edicao-dinamica.md` e `CLAUDE.md`. Por quê: pedido de salvar a lógica do vídeo postado.
+- 2026-12-30 · klistro (Claude) · EP73 publicado (roteiro marcado `publicado`). Por quê: Klistro postou o final dublado.
+- 2026-12-30 · klistro (Claude) · EP73 com a voz do ElevenLabs (Tygas): tempos, pausas e a bebida da T3 ajustados à voz nova. Por quê: pedido do final com a dublagem final. Áudio não vai no git (LFS bloqueado na nuvem): fica em project-files/ep73.
+- 2026-12-30 · klistro (Claude) · EP73 final: coreografia volta à aprovada (portões de movimento e cena zerados), cartão cresce com o dado e números contam (`projeto/cartao.js`), sons que faltavam trocados pelos do jogo; final em 1080x1920 com voz provisória, revisar.py ainda com apontamentos. Por quê: pedido de revisar animação e modais e fechar o final.
+- 2026-12-30 · klistro (Claude) · EP73: modais e notas do kit voltam ao cfg (o portão do roteiro lê delas) e ficam escondidas atrás do cartão. Por quê: com elas fora, o portão reprovava o roteiro.
+- 2026-12-30 · klistro (Claude) · Cartão novo, que se entende de relance (barras, quadradinhos, colunas, ✓/✕ e rodapé "+"), em `projeto/cartao.js`; EP73 reescrito nele e, do EP74 em diante, as modais e notas do kit viram o cartão sozinhas. Por quê: modais pouco intuitivas.
+- 2026-12-30 · klistro (Claude) · Cartão da edição com tempo de leitura (destaque 1,8 s, rodapé um a um) e tempos do EP73 revistos. Por quê: modais lentas umas, rápidas outras.
+- 2026-12-30 · klistro (Claude) · EP73: volta a base da v2 (modais, notas, closes) com tudo num cartão só, closes suaves e movimento novo. Por quê: tirar tudo (entrada anterior) piorou o vídeo.
+- 2026-12-30 · klistro (Claude) · Edição dos Shorts: um cartão só (lugar e tamanho fixos), câmera parada por tomada, caminhadas em passo natural e bebida no banco (EP73); saem closes, etiquetas e notas laterais. Por quê: modais ruins e tontura na prévia v2.
+- 2026-12-29 · Edição dinâmica vira padrão (`canal/edicao-dinamica.md`, `projeto/edicao.js` por `EP.edicao`; saem as variantes `?edi=`). EP73: golpes com guarda armada e contato no quadro, sentar em cima da cama e do banco.
+- 2026-12-29 · klistro (Claude) · TESTE de edição dinâmica do Manual Minecraft no Zomboid (projeto/edicao.js, liga só com ?edi=abertura|cortes|guias|chicote|seguir, mais &canal para a identidade do canal; EP70 como base). Por quê: Klistro quer ver cada técnica antes de adotar. Variante `?edi=ep73&canal`: EP73 inteiro com os cinco itens (prévia de teste, fora do revisar.py).
 - 2026-12-29 · klistro (Claude) · EP73: coreografia refeita (lutas, sentar no banco, loop); portões de movimento de 106 erros para 0. Por quê: taco no rosto e trancos.
 - 2026-12-29 · klistro (Claude) · EP73 a EP76: plano de animação por tomada em cada roteiro (o que acontece e o que não pode); EP74 sem o clipe que distorcia (T0, T5, T12) e loop refeito; armadilha `bote-dobra-pernas`. Por quê: Klistro vai testar cada um no render.
 - 2026-12-29 · klistro (Claude) · EP73 a EP76: acabamento de realismo (luz, sombra nítida e de contato, cintura da roupa sem aro oco); regra T27. Por quê: Klistro viu textura bugada no EP75 e pediu mais realismo.

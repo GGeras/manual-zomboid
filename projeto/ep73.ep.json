@@ -1,6 +1,18 @@
 {
  "aceitos": [
-  [0, 75.5, "PLANO REPETIDO", "luta e descanso no mesmo acampamento: preferida a câmera perto a variar a altura afastando (Klistro, 29/12: distância)"],[18.9, 19.1, "CABEÇA AOS TRANCOS", "passagem do comer para o beber da garrafa na T3: 7° em um único quadro, no limite do portão"]],
+  [
+   0,
+   64.93,
+   "PLANO REPETIDO",
+   "luta e descanso no mesmo acampamento: preferida a câmera perto a variar a altura afastando (Klistro, 29/12: distância)"
+  ],
+  [
+   16.87,
+   17.04,
+   "CABEÇA AOS TRANCOS",
+   "passagem do comer para o beber da garrafa na T3: 7° em um único quadro, no limite do portão"
+  ]
+ ],
  "_ajuda": "EP73. Prévia: ferramentas/previa.bat 73",
  "num": 73,
  "nome": "Moodles que cortam o golpe",
@@ -27,14 +39,14 @@
   ]
  ],
  "pausas": [
-  0.6,
+  0.75,
   0.35,
   0.35,
   0.35,
   0.8,
   0.35,
   0.7,
-  0.8,
+  0.95,
   0.35,
   0.7,
   0.35,

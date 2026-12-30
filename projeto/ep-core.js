@@ -346,6 +346,7 @@ Object.defineProperty(H, 'modal', { configurable: true, get() {
         ent.push(ce); if (pend) { pend.dir = ce; pend = null; } a = 'c'; });
       html += '</div>'; });
     if (h.cresce && linhas.length > 1) html += '</div>'; cresce();
+    (window.__CARTOES ||= []).push({ id, k, h, linhas });   // cartão único (cartao.js, EP74 em diante)
     el('div', null, html, SC[k].sec, QUADRO + `left:140px;top:${top}px;width:800px;padding:12px 22px 14px;border-radius:12px;border-color:${h.cor ? cor + '99' : 'rgba(239,229,207,.45)'}`).id = id;
     if (k === 0 && EPN >= 73 && EPN < 900) document.getElementById(id).style.setProperty('display', 'none', 'important');   // T26 (Klistro, 29/12): gancho sem modal, a cena usa a tela
     document.getElementById(id).dataset.tela = 'modal'; if (linhas.some(L => L.lados || L.muda || L.conta || L.lista)) document.getElementById(id).dataset.did = '1';
@@ -388,6 +389,7 @@ Object.defineProperty(H, 'modal', { configurable: true, get() {
       `<div id="${ps[i]}" style="display:grid;grid-template-columns:${grande ? '1fr' : '44px 1fr'};column-gap:7px;align-items:center;padding:7px 0;border-top:2px solid rgba(239,229,207,.18)">${!ic ? '<i></i>' : /^(Mood|Status)_/.test(ic) ? `<div style="width:44px;padding:3px 0;background:url(./assets/moodles/_Moodles_BGsolid.png) center/contain no-repeat">${img(ic, 38)}</div>` : img(ic, 44)}<div style="min-width:0;text-align:${grande ? 'center' : 'left'}">` +
       (lab ? `<div style="font:800 ${grande ? 30 : 28}px/1.05 var(--mono);color:${B}">${cabe(lab)}</div>` : '') + (val ? `<div style="margin-top:${lab ? 5 : 0}px;font:900 ${grande ? 42 : 30}px/1 Inter,sans-serif;color:${c || cor}">${cabe(val)}</div>` : '') + '</div></div>').join(''),
       n.at, `left:40px;top:560px;width:260px;padding:10px 8px 6px;border-color:${cor}`); document.getElementById(id).dataset.tela = 'ficha';
+    (window.__CARTOES ||= []).push({ id, k, nota: n });
     ps.forEach((p, i) => { const a = limpo(k, n.itens[i][4] ?? n.at + 5 + i * 7); M.kf('#' + p, 'opacity', [[a, 0], [a + 7, 1, 'softLand']]); }); if (n.ate != null) esconde(id, n.ate); return id; };
   // traço do personagem com os pontos ao lado (Bruno 24/12, T22): −N vermelho = custa, +N verde = devolve. Uso: { frase: Q.traco('trait_herbalist', 'HERBALISTA', -4), at }
   const traco = (n, nome, pts, un = 'PONTOS') => `<div style="display:flex;align-items:center;gap:14px">${n ? img(n, 50) : ''}<div style="color:${B}">${nome}</div><div style="color:${pts < 0 ? R : V}">${pts < 0 ? '−' : '+'}${Math.abs(pts)}${un ? ' ' + un : ''}</div></div>`;
