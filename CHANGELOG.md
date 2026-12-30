@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-30 · klistro (Claude) · longo "saque" v13 (sem render): ícone do jogo grande em toda citação de item, traço, profissão e aviso (`longo/selos.js` + `longo-saque.selos.js`), ícones maiores nas fichas e avisos; câmera e rótulos desviam dos cartões; blocos das demonstrações com volume, sombra e pouso; ficha não cai mais para o meio da tela nas lutas
 - 2026-12-30 · klistro (Claude) · longo "saque" v12.1 (sem render): sobras da prévia v12: plano acima de 5,3 s ganha segundo ângulo (`longo/dir.js`), personagem afastado da parede no pé de cabra, porta caída tomba de lado, fuligem em escorrido e folha com ponta (`longo/apocalipse.js`), zumbi sem tampar em 09:12
 - 2026-12-30 · klistro (Claude) · longo "saque" v12 (sem render): 21 bichos que pastam, percebem e fogem (`longo/bichos.js`), mato, moitas, flores e árvores variados, paredes e sol por capítulo; demonstrações na hora da fala (`longo/simula.js`, avisos do jogo); lutas em cadeia com golpe encostando (portão no `conferir.mjs`); casa fechada com teto e pulo pela janela
 - 2026-12-30 · klistro (Claude) · longo "saque" v11.1: texto da abertura acima do personagem, último passo termina antes do fim, cabeça dentro do quadro ao arrumar a mochila

@@ -8,6 +8,7 @@ import { jornada, CLIPES_JORNADA } from './longo/jornada.js';
 import { criaBichos } from './longo/bichos.js';
 import { CAP3, CAP6, PREVIA, CLIPES_CENAS, montaCenas, restauraJanelas } from './longo-saque.cenas.js';
 import { FICHAS } from './longo-saque.fichas.js';
+import { SELOS } from './longo-saque.selos.js';
 import { ruina } from './longo/apocalipse.js';
 import { cenaComodo, decora, preparaArte, patio, ITENS_COMODO } from './longo/interiores.js';
 import { zumbiDoTraje } from './extra/zumbis.js';
@@ -585,7 +586,7 @@ for (const tm of TOM) if (tm.aponta && tm.linha > 5) tm.aponta = tm.aponta.filte
 for (const tm of TOM) { if (tm.g && tm.linha > 5 && tm.linha !== 129) delete tm.g; delete tm.linha; }
 
 await video({
-  id: 'saque', calmo: true, estilo: 'texto', fichas: FICHAS, mapaDur: 2.2,
+  id: 'saque', calmo: true, estilo: 'texto', fichas: FICHAS, selos: SELOS, mapaDur: 2.2,
   antes: tempos => jornada(TOM, { ...tempos, de: ABERTURA.length }),   // ele chega, age, reage e sai em toda tomada simples
   lugares: X, z0: Z0, mapas: MAPAS, itens: NOMES, tamanhos: TAMANHOS, maos, monta: montaPiloto, tomadas: TOM, capitulos: CAPITULOS,
   roupa: (tm, cap) => tm.r || (cap === 1 || cap === 3 ? 'saqueCasa' : 'saque'),

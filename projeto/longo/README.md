@@ -56,6 +56,7 @@ Saídas em `projeto/<saida>/` (padrão `out/longo/<id>/`): `rascunho.mp4`, `<nom
 |---|---|
 | `motor.js` | `video(R)`: monta a página (mundo, personagem, painel, número grande, folhas 2D, câmera, `__seek`) |
 | `modal.js` | painel por capítulo e número grande; a dica entra na palavra dita; cores `COR` |
+| `ficha.js` · `selos.js` | ficha de dados e selo grande com o ícone do jogo (item, traço, profissão, aviso) na palavra dita |
 | `dir.js` | figurinos (`ROUPAS`), rotina de gestos, planos de câmera, parede móvel, bichos |
 | `look.js` | céu, luz, sombra, água, chuva, acabamento |
 | `mundo.js` · `tex.js` | mapas da Sandbox em 3D (sem sprite isométrico) e texturas |

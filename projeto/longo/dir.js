@@ -260,7 +260,7 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
   // LM08 (29/12): a modal nunca por cima do personagem. O quadro anda para o lado o que faltar para o corpo sair de trás do painel,
   // um valor só por plano (sem tremer), sem empurrar o personagem para fora da direita. base = deslocamento que o motor já dá.
   const desvios = new Map(), olheiro = new THREE.PerspectiveCamera(40, 16 / 9, .05, 500);
-  function desvio(chave, vistas, amostras, base, { borda = 590, alto: teto = 660 } = {}) {
+  function desvio(chave, vistas, amostras, base, { borda = 590, alto: teto = 660 } = {}, direita = null) {
     let esq = 1e9, dir = -1e9;
     vistas.forEach((r, j) => {
       const a = amostras[j].ator; if (!a) return;
@@ -274,8 +274,10 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
         dir = Math.max(dir, px); if (py < teto) esq = Math.min(esq, px);
       }
     });
-    const d = Math.round(clamp(Math.min(borda - esq, 2200 - dir), 0, 640));
-    desvios.set(chave, d); return borda - esq;   // quanto precisaria andar para sair de trás do painel
+    let d = clamp(Math.min(borda - esq, 2200 - dir), 0, 640);
+    // selo do item à direita (selos.js): o personagem também não fica atrás dele; espremido entre os dois, fica no meio
+    if (direita != null && dir > direita) { const preciso = base || borda > 0 ? borda - esq : -1e9, folga = direita - dir; d = Math.min(Math.max(d, 0), folga); if (d < preciso) d = (preciso + folga) / 2; d = clamp(d, -520, 640); }
+    desvios.set(chave, Math.round(d)); return borda - esq;   // quanto precisaria andar para sair de trás do painel
   }
   return {
     planos,
@@ -288,7 +290,7 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
       return pede(tm, pl, a.ul, a.u, a.ator, a.cab, k, aj);
     },
     // ator(u) devolve a posição/rumo do personagem numa fração da tomada (para escolher o ângulo)
-    enquadra({ k, u, t, atorEm, ator, cab, painel = 0, caixa = null }) {
+    enquadra({ k, u, t, atorEm, ator, cab, painel = 0, caixa = null, direita = null }) {
       const tm = TOM[k], lista = planos[k]; let i = 0; while (i + 1 < lista.length && u >= lista[i].u1) i++;
       const pl = lista[i], ul = clamp((u - pl.u0) / (pl.u1 - pl.u0));
       if (pl.meio === undefined) { const a = atorEm(pl.u0), b = atorEm(pl.u1), m = atorEm((pl.u0 + pl.u1) / 2); pl.meio = m?.p ? m.p.clone() : null; pl.meia = a?.p && b?.p ? a.p.distanceTo(b.p) / 2 : 0; }
@@ -302,11 +304,12 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
       let liso = ator; if (ator?.p) { const du = .25 / Math.max(.6, durDe(k)), viz = [atorEm(clamp(u - du)), ator, atorEm(clamp(u + du))].filter(x => x?.p);
         liso = { ...ator, p: viz.reduce((m, x) => m.add(x.p), V(0, 0, 0)).multiplyScalar(1 / viz.length) }; }
       const r = pede(tm, pl, ul, u, liso, cab, k, aj); if (L[tm.l].casas) fecha(L[tm.l], r);
-      if ((painel || caixa) && !desvios.has(k + ':' + i)) { const am = [0, .25, .5, .75, 1].map(x => { const uu = lerp(pl.u0, pl.u1, x), at = atorEm(uu); return { ul: x, u: uu, ator: at, cab: at ? V(at.p.x, at.alturaCab, at.p.z) : null }; });
-        const precisa = desvio(k + ':' + i, am.map(a => pede(tm, pl, a.ul, a.u, a.ator, a.cab, k, aj)), am, painel, caixa || undefined);
+      const lim = direita ? direita(pl.u0, pl.u1) : null;
+      if ((painel || caixa || lim != null) && !desvios.has(k + ':' + i)) { const am = [0, .25, .5, .75, 1].map(x => { const uu = lerp(pl.u0, pl.u1, x), at = atorEm(uu); return { ul: x, u: uu, ator: at, cab: at ? V(at.p.x, at.alturaCab, at.p.z) : null }; });
+        const precisa = desvio(k + ':' + i, am.map(a => pede(tm, pl, a.ul, a.u, a.ator, a.cab, k, aj)), am, painel, caixa || (painel ? undefined : { borda: -1e9 }), lim);
         // o segundo ângulo joga o personagem para trás do painel e não há como afastar: o plano volta à câmera da tomada
-        if (precisa > 660 && pl.tipo === 'escrito' && pl.c !== tm.c) { pl.c = tm.c; cache.delete(k + ':' + i); desvios.delete(k + ':' + i); return this.enquadra({ k, u, t, atorEm, ator, cab, painel, caixa }); } }
-      r.desvia = painel || caixa ? desvios.get(k + ':' + i) : 0;
+        if (precisa > 660 && pl.tipo === 'escrito' && pl.c !== tm.c) { pl.c = tm.c; cache.delete(k + ':' + i); desvios.delete(k + ':' + i); return this.enquadra({ k, u, t, atorEm, ator, cab, painel, caixa, direita }); } }
+      r.desvia = desvios.get(k + ':' + i) || 0;
       // câmera na mão só onde há briga; no resto é câmera de tripé com um respiro que mal se vê
       const amp = Math.min(.012, r.dist * .0009) * Math.min(1.6, tm.tremor || 1) * (tm.z && tm.impactos ? 1 : .3);
       r.olho.x += (Math.sin(t * .93) + Math.sin(t * 1.9) * .35) * amp; r.olho.y += Math.sin(t * 1.27 + 1) * amp * .6; r.olho.z += Math.cos(t * .71) * amp;
