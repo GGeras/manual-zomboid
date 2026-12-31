@@ -1,6 +1,10 @@
-# Short que divulga o longo do Saque (quiz de 3 perguntas, ~40 s)
+# Short que divulga o longo do Saque (quiz de 3 perguntas)
 
-Cenas do longo em 9:16 (`../../longo-saque-short.html`, 720×1280) e voz real já gravada (`audio/longo-saque/narracao.mp3`), sem ElevenLabs.
-Ordem: `plan.py` (cortes) → `cap.mjs ini fim` (quadros) → `ov.mjs` (perguntas) → `aud.py` (som) → ffmpeg
-(`eq=gamma=1.15` + overlay, 30 fps). Scripts da prévia na nuvem: usam `/tmp/short` e `/home/user/manual-zomboid`;
-o Q3 (quadros 846–1055) usa dois trechos: 210,75–212,35 e 213,9–216,3 s do longo (o agachar entre eles entregava a resposta).
+Cenas do longo em 9:16 (`../../longo-saque-short.html`, 720×1280) e a voz real dele (`audio/longo-saque/narracao.mp3`), sem ElevenLabs.
+
+## v2 (atual, ~25 s)
+`v2_plan.py` (cortes presos à fala do longo; voz a 1,12×) → `v2_quadros.mjs ini fim` → `v2_monta.mjs` (gancho, cartões,
+gráficos, transições) → `v2_som.py` → `sh v2_junta.sh`. Saídas em `/tmp/short2`.
+
+## v1 (~40 s)
+`plan.py`, `cap.mjs`, `ov.mjs`, `aud.py`: feitos sobre os tempos antigos da voz (antes do v15.2 do longo).

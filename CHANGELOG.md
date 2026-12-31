@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-31 · klistro (Claude) · Short do saque v2: 25 s, gancho "3 zumbis", cartões com quebra de linha fixa, gráfico de golpes, contagem do peso e transições
 - 2026-12-31 · klistro (Claude) · Short de divulgação do longo do saque (quiz de 3 perguntas, prévia 720p30, voz real do longo, sem ElevenLabs): `projeto/capas/short-saque/`
 - 2026-12-31 · klistro (Claude) · longo "saque" v15.2 (sem render): portões zerados na nuvem na voz real: colisões (porta, janela, volta na casa, cerca, galão; contatos que são a própria ação declarados em `__colide`), pé deslizando, e legenda de fala longa sem cortar aos 12 s (falsa pausa de 3,8 s)
 - 2026-12-31 · klistro (Claude) · longo "saque" v15.1: na voz real, o tempo de cada palavra vai para onde há voz (modal e passo entram na fala, não antes); passo "Peso" com personagens e nomes acima do título
