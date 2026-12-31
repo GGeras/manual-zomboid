@@ -8,5 +8,7 @@ Cenas do longo em 9:16 (`../../longo-saque-short.html` 720×1280; `-final.html` 
 - `v2_plan.py` → `v2_quadros.mjs ini fim` → `v2_monta.mjs` → `v2_som.py` → `sh v2_junta.sh`.
 - Final: `FINAL=1 FPS=60 D=/tmp/short2f` antes dos comandos.
 
+Capa: `node capa.mjs quadro3d.jpg saida.jpg` (LOGO=caminho do logo).
+
 ## v1 (~40 s)
 `plan.py`, `cap.mjs`, `ov.mjs`, `aud.py`: voz recortada do longo, fora de uso.

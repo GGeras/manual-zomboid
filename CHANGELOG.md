@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-31 · klistro (Claude) · Short do saque: capa, legenda pt_BR e instruções de postagem
 - 2026-12-31 · klistro (Claude) · Short do saque v4: voz própria na voz do Tygas (177 créditos), tempos presos às palavras, 32,6 s, final 1080p60
 - 2026-12-31 · klistro (Claude) · Short do saque: takes e animações ajustados (27,8 s), opção 1080p60 nos scripts e texto de falas próprias (aguarda SIM do ElevenLabs)
 - 2026-12-31 · klistro (Claude) · Short do saque v3: textos e ícones maiores, antes × depois do peso, desenhos nas escolhas, respostas com mais tempo
