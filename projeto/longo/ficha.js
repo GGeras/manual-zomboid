@@ -54,6 +54,9 @@ export function criaFichas({ el, fichas, linhaDe, T, fimDe, VOZ, voz, CAPS, capN
   cards.sort((a, b) => a.ini - b.ini);
   // sem buraco entre dois assuntos do mesmo capítulo: o cartão de antes fica até o próximo entrar
   cards.forEach((c, i) => { const p = cards[i + 1]; if (p) c.fim = p.cap === c.cap && p.ini - c.fim < 6 ? p.ini - .06 : Math.min(c.fim, p.ini - .06); });
+  // RITMO (31/12, Klistro: "modal rápida demais"): o último dado fica 2,2 s no ar antes de o cartão sair; as linhas de antes abrem espaço
+  for (const c of cards) { let lim = c.fim - 2.2; for (let i = c.linhas.length - 1; i >= 0; i--) { const l = c.linhas[i];
+    if (l.em > lim) l.em = Math.max(c.ini + .25, l.ini - .8, lim); if (l.em2 != null) l.em2 = Math.max(l.em + .5, Math.min(l.em2, c.fim - 1.6)); lim = l.em - .45; } }
   const capFim = c => fimDe(CAPS.lastIndexOf(c)), capIni = c => T[CAPS.indexOf(c)];
 
   // ---------- DOM (uma vez) ----------
@@ -93,7 +96,7 @@ export function criaFichas({ el, fichas, linhaDe, T, fimDe, VOZ, voz, CAPS, capN
       } else if (l.t === 'chips') {
         x.innerHTML = `${l.lab ? `<div class="fx-l">${l.lab}</div>` : ''}<div class="fx-cs">${l.itens.map(([t, ic]) => `<span>${img(ic, 48)}${t}</span>`).join('')}</div>`;
         const cs = [...x.querySelectorAll('.fx-cs span')];
-        l.chips = l.itens.map(([, , diz], i) => { const q = diz ? quandoDito(VOZ.palavras[l.k], [diz], l.em - .1) : null; return q != null ? q - .12 : l.em + .15 + i * .28; });
+        l.chips = l.itens.map(([, , diz], i) => { const q = diz ? quandoDito(VOZ.palavras[l.k], [diz], l.em - .1) : null; return Math.min(q != null ? q - .12 : l.em + .15 + i * .28, c.fim - 1.6 + i * .15); });
         l.anima = (d, m, t) => cs.forEach((s, i) => { const t0 = l.chips[i], a = mola((t - t0) / .45); s.style.opacity = sm((t - t0) / .12); s.style.transform = `scale(${.5 + .5 * a})`; });
       } else if (l.t === 'grade') {
         x.innerHTML = `<div class="fx-lin"><span class="fx-l">${l.lab}</span><span class="fx-v"></span></div><div class="fx-dots">${'<i></i>'.repeat(100)}</div>`;

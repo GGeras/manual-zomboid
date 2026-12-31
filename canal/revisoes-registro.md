@@ -391,3 +391,7 @@ Primeiro 16:9. Bruno: "o melhor conteúdo criado no projeto inteiro". As regras 
 | longo saque v12.1 | prévia v12 no PC (30/12) | manchas redondas escuras na parede, folhas parecendo bolinhas | motor | `apocalipse.js`: fuligem em escorrido, folha com ponta e ângulo variado. |
 | longo saque v13 | Klistro (30/12) | ícones de profissão, traço e item pequenos ou ausentes | motor | `longo/selos.js`: toda citação mostra o ícone do jogo grande; fichas e avisos com ícone maior. Regra LM19. |
 | longo saque v13 | autorrevisão (30/12) | ficha descia até o meio da tela em tomada de luta | motor | `motor.js`: descida limitada por `sm(tarja)`. |
+| longo saque v14 | Klistro (31/12, notas da v13) | katana na mão com 2,3 m (malha de item sem a escala 1/1,94) | episódio | `longo-saque.js`: escala na mão. Conferir tamanho de toda malha de item presa ao osso. |
+| longo saque v14 | Klistro (31/12) | ficha some logo depois do último dado | motor | `ficha.js`: último dado fica 2,2 s no ar; as linhas de antes abrem espaço. |
+| longo saque v14 | Klistro (31/12) | sempre 3ª pessoa e troca de capítulo igual | motor | `edicao.js`: item do capítulo atravessa o corte; `dir.js`: abertura por capítulo, primeira pessoa e cortes variados. |
+| longo saque v14 | Klistro (31/12) | rua pobre, sem pintura | motor | `apocalipse.js` `pintaRua()`: faixas, meio-fio, travessia e lixo com os sprites de chão do jogo. |

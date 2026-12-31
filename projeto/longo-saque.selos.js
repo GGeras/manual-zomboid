@@ -61,7 +61,7 @@ export const SELOS = [
 
   // 8 · a volta
   s(107, 'Carga', 'Status_HeavyLoad', 'Carga Pesada', 'aviso', { nivel: 1 }),
-  s(114, 'Galão', 'Item_Petrol', 'Galão de Gasolina'),
+  s(114, 'Galão', 'Item_JerrycanMilitary', 'Galão de Gasolina'),
 
   // 9 · fechamento: a conferência em ícones
   s(119, 'mochila', MILITAR, 'Mochila', 'item', { k: 'CONFERE' }), s(119, 'arma', CABRA, 'Arma', 'item', { k: 'CONFERE' }), s(119, 'lanterna', 'Item_Flashlight', 'Lanterna', 'item', { k: 'CONFERE' }),

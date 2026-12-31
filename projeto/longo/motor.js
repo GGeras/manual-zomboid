@@ -340,7 +340,10 @@ export async function video(R) {
   { const h = Object.values(ELENCO)[0]?.h;   // onde a mão cai no contato de cada clipe de pegar (boneco na origem, de frente para +z)
     if (h) { CONTATO = {}; for (const [clip, [mao, q]] of Object.entries(PEGA_Q)) { pose(h, { x: 0, z: 0, ry: 0, clip: [clip, q, false] }); PZ.apoiar(h, 0); h.g.updateMatrixWorld(true);
       CONTATO[clip] = h.pz.bones['Bip01_' + mao + '_Hand'].getWorldPosition(new THREE.Vector3()); } } }
+  const ABRE = ['desce', 'orbita', 'topo', 'rasante', 'alta', 'heroi', 'orbita', 'desce', 'topo'];
+  capIni.forEach((k, c) => { if (c >= 1 && TOM[k] && !TOM[k].folha) TOM[k].abre = ABRE[(c - 1) % ABRE.length]; });
   const DIR = criaDiretor({ THREE, L, P, TOM, V, durDe, ...(R.direcao || {}) });
+  window.__planos = () => DIR.planos;
   const gancho = (tm, k) => QUANDO[k]?.length ? QUANDO[k][0] / durDe(k) : tm.g ? QUANDO_G[k] / durDe(k) : .35;
 
   // quando cada item entra em cena (cai no lugar quando a fala chega nele); só os que não estavam na tomada anterior
@@ -450,6 +453,7 @@ export async function video(R) {
   }
   const tomadaEm = t => { let k = 0; while (k + 1 < T.length && t >= T[k + 1] - .02) k++; return k; };
   // edição (longo/edicao.js): o que cada tomada ganha por cima
+  const capitulo = i => i > 0 && i < TOM.length && CAPS[i] !== CAPS[i - 1] && CAPS[i] >= 1 && !TOM[i].folha && !TOM[i - 1].folha;
   const noMundo = x => x && !x.folha, luta = i => { const x = TOM[i]; return !!noMundo(x) && (CAPS[i] === 0 || !!x.rebobina || !!(x.z && x.impactos)); };
   const troca = (i, j) => noMundo(TOM[i]) && noMundo(TOM[j]) && TOM[i].l !== TOM[j].l && !TOM[i].rebobina && !TOM[j].rebobina;
   const mordidas = tm => (tm.z || []).flatMap(z => (z.linha || []).filter(g => g.clip === 'z_bite').map(g => g.em + CONTATO_GOLPE.z_bite[0] / (30 * (g.vel || 1))));
@@ -464,10 +468,11 @@ export async function video(R) {
   function editar(k, s, t, rebobinando, folhaAberta) {
     const tm = TOM[k], dur = durDe(k); camP.updateMatrixWorld();
     let chicote = 0;
-    if (!folhaAberta) { if (troca(k - 1, k) && s < .18) chicote = -((1 - s / .18) ** 2) * (k % 2 ? 1 : -1); else if (troca(k, k + 1) && dur - s < .14) chicote = (1 - (dur - s) / .14) ** 2 * ((k + 1) % 2 ? 1 : -1); }
+    const atravessa = rebobinando ? null : capitulo(k) && s < .3 ? { ic: CAP_IC[CAPS[k]], q: .5 + s / .6, n: CAPS[k] } : capitulo(k + 1) && dur - s < .3 ? { ic: CAP_IC[CAPS[k + 1]], q: .5 - (dur - s) / .6, n: CAPS[k + 1] } : null;
+    if (!folhaAberta && !atravessa) { if (troca(k - 1, k) && s < .18) chicote = -((1 - s / .18) ** 2) * (k % 2 ? 1 : -1); else if (troca(k, k + 1) && dur - s < .14) chicote = (1 - (dur - s) / .14) ** 2 * ((k + 1) % 2 ? 1 : -1); }
     const tarja = !folhaAberta && luta(k) ? Math.min(luta(k - 1) ? 1 : s / .3, luta(k + 1) ? 1 : (dur - s) / .3) : 0;
     if (FICHA) $('ficha').style.top = 56 + Math.round(46 * sm(tarja)) + 'px';   // desce junto com a barra de cinema (sm limita: sem isso o cartão caía até o meio da tela)
-    EDICAO.quadro({ t, s, chicote, tarja, rebobina: rebobinando || s < (tm.fita || 0), rotulo: s < (tm.fita || 0) ? tm.fitaTexto : null, socos: tm.g ? [QUANDO_G[k]] : [], golpes: rebobinando ? [] : (tm.impactos || []).map(x => x[0]),
+    EDICAO.quadro({ t, s, chicote, item: atravessa, tarja, rebobina: rebobinando || s < (tm.fita || 0), rotulo: s < (tm.fita || 0) ? tm.fitaTexto : null, socos: tm.g ? [QUANDO_G[k]] : [], golpes: rebobinando ? [] : (tm.impactos || []).map(x => x[0]),
       mordidas: rebobinando ? [] : [...mordidas(tm), ...(tm.dor || [])], moodles: rebobinando || folhaAberta ? [] : estados(tm, s), etiquetas: folhaAberta || rebobinando ? [] : etiquetas(tm, dur), texto: TEXTO });
   }
   function quadro(t) {
@@ -612,7 +617,7 @@ export async function video(R) {
   const PISOS = { casaDentro: 'madeira', loja: 'madeira', portao: 'grama', casaSuburbio: 'grama', ...R.piso };
   window.__golpes = () => { const r = []; TOM.forEach((tm, k) => { if (tm.folha) return; const ini = T[k], dur = durDe(k), luta = !!(tm.z || tm.impactos);
     // sons da edição: fita voltando e o vento do chicote
-    if (tm.rebobina || tm.fita) r.push([ini, 'rebobina']); if (troca(k - 1, k)) r.push([ini - .08, 'chicote']);
+    if (tm.rebobina || tm.fita) r.push([ini, 'rebobina']); if (capitulo(k)) r.push([ini - .25, 'chicote']); else if (troca(k - 1, k)) r.push([ini - .08, 'chicote']);
     const golpes = segs => segs?.forEach(g => { const c = CONTATO_GOLPE[g.clip]; if (!c) return; const em = g.em + c[0] / (30 * (g.vel || 1)); if (em >= dur) return;
       if (c[1] !== 'mordida') r.push([ini + Math.max(0, em - .22), 'balanco']); if (luta) r.push([ini + em, c[1]]); });
     golpes(tm.a?.segs); for (const z of tm.z || []) golpes(z.linha?.filter(g => g.clip === 'z_bite'));
@@ -640,7 +645,8 @@ export async function video(R) {
     const v = new THREE.Vector3(), xs = [], ys = [], poeXY = () => { if (v.clone().applyMatrix4(camP.matrixWorldInverse).z > -.2) return; v.project(camP); /* osso atrás da câmera não conta */ const py = (1 - v.y) * H / 2; ys.push(py); if (py >= 0 && py <= H) xs.push((v.x + 1) * W / 2); };
     for (const osso of Object.values(HOMEM.pz.bones)) { osso.getWorldPosition(v); poeXY(); }
     HOMEM.pz.bones.Bip01_Head.getWorldPosition(v); v.y += .28; poeXY();   // topo da cabeça
-    if (!xs.length) return { ...base, modais, personagem: null };
+    const cabeca = HOMEM.pz.bones.Bip01_Head.getWorldPosition(new THREE.Vector3()).applyMatrix4(camP.matrixWorldInverse).z > -.45;   // primeira pessoa: a cabeça é a própria câmera
+    if (!xs.length || cabeca) return { ...base, modais, personagem: null };
     const x = Math.min(...xs), y = Math.min(...ys);
     return { ...base, modais, personagem: [x, y, Math.max(...xs) - x, Math.max(...ys) - y].map(Math.round), clipe: ULTIMO.clip, pos: [ULTIMO.p.x, ULTIMO.p.z] }; };
   await Promise.all([...(window.__TILES || []), document.fonts.ready]);
