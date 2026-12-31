@@ -33,7 +33,7 @@ Vídeo longo **novo**: reaproveita só fatos, kit, modelos e lugares. Uma saída
 1. No Project Zomboid, com um zumbi na sua frente, você ainda se vira.
 2. Com três atacando juntos, você cai e morre.
 3. Só que essa morte começa muito antes, na hora de arrumar a mochila.
-4. Então vamos refazer a saída inteira. Mochila, peso, arma, caminho, carro, porta, luta e volta.
+4. Então vamos refazer a saída inteira, em oito passos. Mochila. Peso. Arma. Caminho. Carro. Porta. Luta. E a volta.
 5. E no fim, tem a conferência que você faz antes de abrir o portão.
 
 ## 1. A mochila

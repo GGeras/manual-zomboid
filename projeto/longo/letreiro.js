@@ -19,9 +19,14 @@ export function criaLetreiro({ painel, grande, caps, notas, voz }) {
     const palavras = n.v.replace(/<[^>]+>/g, '').split(' ');
     n.el = div(palco, 'lt-nota', `<div class="lt-r">${n.r}</div><div class="lt-l">${img(n.ic, 104)}<div class="lt-v${n.v.length > (n.cap ? 30 : 22) ? ' p' : ''}" style="color:${n.cor}">${palavras.map(w => `<span class="w">${w}</span>`).join(' ')}</div></div>`);
     const m = /^PASSO (\d)$/.exec(n.r);
-    if (m) { n.el.classList.add('lt-passo'); n.el.innerHTML = `<div class="ps">${img(n.ic, 210)}<div class="ps-col"><div class="ps-num" style="color:${n.cor}">${m[1]} DE 8</div><div class="ps-tit">${n.v}</div><div class="ps-bar">${[1, 2, 3, 4, 5, 6, 7, 8].map(i => `<i style="background:${i <= +m[1] ? n.cor : ''}"></i>`).join('')}</div></div></div>`; }
+    if (m) { n.el.classList.add('lt-passo'); n.passo = +m[1]; n.el.innerHTML = `<div class="ps">${img(n.ic, 210)}<div class="ps-col"><div class="ps-num" style="color:${n.cor}">${m[1]} DE 8</div><div class="ps-tit">${n.v}</div></div></div>`; }
     n.spans = [...n.el.querySelectorAll('.w')].map(s => ({ s, dito: quandoDito(n.fala, [s.textContent]) }));
   }
+  // LISTA DOS PASSOS (31/12, Klistro: "nem é possível ver todos os capítulos apresentados"): os passos ditos ficam na tela, um ao lado do
+  // outro; no último, os oito aparecem juntos.
+  const passos = notas.filter(n => n.passo).sort((a, b) => a.passo - b.passo);
+  const lista = div(painel, 'lt-lista', passos.map(p => `<div class="pc" style="--cor:${p.cor}">${img(p.ic, 96)}<span>${p.v}</span></div>`).join(''));
+  const chips = [...lista.children];
   let capAtual = -1, marcas = [];
   return {
     painel({ t, cap, op, t0 }) {
@@ -31,6 +36,10 @@ export function criaLetreiro({ painel, grande, caps, notas, voz }) {
       if (!atual || (cap === 0 && t >= atual.fim) || t >= atual.some) { painel.style.opacity = 0; painel.dataset.nota = ''; }
       painel.classList.toggle('chamada', cap === 0);
       painel.classList.toggle('alto', cap === 0 && !!atual?.alto);   // personagem de corpo inteiro embaixo: a chamada sobe
+      const passo = cap === 0 && atual?.passo && t < atual.fim ? atual : null;
+      lista.style.display = passo ? 'flex' : 'none';
+      if (passo) chips.forEach((c, i) => { const dito = i < passo.passo, d0 = t - passos[i].em;
+        c.classList.toggle('on', dito); c.style.transform = `translateY(${dito ? -10 * Math.max(0, 1 - d0 / .35) : 0}px) scale(${1 + (dito ? .16 * Math.max(0, 1 - d0 / .4) : 0)})`; });
       if (cap !== capAtual) { capAtual = cap; nome.textContent = cap ? `CAP. ${cap} · ${caps[cap].nome}` : '';
         pontos.innerHTML = cap ? '<i><b></b></i>'.repeat(meus.length) : ''; marcas = [...pontos.querySelectorAll('b')]; }
       const d = atual ? t - atual.em : 9, cor = atual ? atual.cor : '#efe5cf';

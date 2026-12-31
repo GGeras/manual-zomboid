@@ -52,11 +52,29 @@ for c in sorted(set(caps)):
             a = min(max(a - p0, ant), p1 - p0 - .05); b = min(p1 - p0, max(b - p0, a + .06)); ant = a
             locais[k].append([w, a, b])
 
+# ESPAÇO (31/12, Klistro: "a apresentação dos passos ainda está muito rápida"): manifesto "espaco": {"nº da fala": {"palavras": [...], "min": s}}
+# -> entre uma palavra da lista e a seguinte passam pelo menos s segundos (silêncio posto no ponto mais quieto antes dela).
+for n, e_ in c_.get('espaco', {}).items():
+    k = int(n) - 1; y, ws, pos, idx = pecas[k], locais[k], 0, []
+    for a in e_['palavras']:
+        while pos < len(ws) and limpa(ws[pos][0]) != limpa(a): pos += 1
+        assert pos < len(ws), f'espaco: palavra "{a}" não está na fala {n}'
+        idx.append(pos); pos += 1
+    for a, b in zip(idx, idx[1:]):
+        falta = e_['min'] - (ws[b][1] - ws[a][1])
+        if falta <= 0: continue
+        i0, i1 = int(max(0, ws[b - 1][2] - .06) * SR), int(min(len(y) / SR, ws[b][1] + .04) * SR); j = SR // 200
+        corte = min(range(i0, max(i0 + 1, i1 - j), j), key=lambda i: float(np.abs(y[i:i + j]).mean())) + j // 2
+        y = np.concatenate([y[:corte], np.zeros(int(falta * SR), np.float32), y[corte:]])
+        ws[b:] = [[w, t0 + falta, t1 + falta] for w, t0, t1 in ws[b:]]
+    pecas[k] = y
+
 def respiro(i, curto):
     return 2.0 if i + 1 == len(caps) else 1.8 if caps[i + 1] != caps[i] else curto
 fala = sum(len(y) / SR for y in pecas); dentro = sum(1 for i in range(len(caps) - 1) if caps[i + 1] == caps[i])
 fixo = sum(respiro(i, 0) for i in range(len(caps)))
-curto = round(min(.8, max(.45, (ALVO - 1.5 - fala - fixo) / dentro)), 3) if ALVO and dentro else .45
+# respiro do manifesto (o mesmo das prévias aprovadas), dentro da faixa do LH15; sem ele, o da duração alvo
+curto = min(.8, max(.45, float(c_['respiro']))) if 'respiro' in c_ else round(min(.8, max(.45, (ALVO - 1.5 - fala - fixo) / dentro)), 3) if ALVO and dentro else .45
 T, t, partes, palavras = [], 0.0, [], []
 for k, y in enumerate(pecas):
     T.append(round(t, 3))

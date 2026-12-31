@@ -123,7 +123,7 @@ export function criaFichas({ el, fichas, linhaDe, T, fimDe, VOZ, voz, CAPS, capN
     // caixa que o cartão ocupa na tomada k (a câmera tira o personagem de trás dela); null sem cartão
     caixa(k) {
       const a = T[k], b = fimDe(k), c = cards.find(c => c.ini < b - .4 && c.fim > a + .4);
-      return c ? { borda: ESQ + LARGURA_FICHA + 24, alto: TOPO + altura(c, b) + 16 } : null;
+      return c ? { borda: ESQ + LARGURA_FICHA + 52, alto: TOPO + altura(c, b) + 16 } : null;   // 52: o braço e o item passam da amostra do corpo (31/12, 04:58)
     },
     quadro(t, esconde = false) {
       const c = esconde ? null : cardEm(t);

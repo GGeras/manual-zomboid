@@ -117,7 +117,7 @@ export const CAP3 = [
     impactos: [[1.55, 11.55, 14.8, 1.6]], n: [k('Item_Crowbar', 'OUTRA MÃO OCUPADA', 'Dano cai pela metade ou mais', VM, .4)],
     ...cam([[8, 12, 4.2], [-16, 10, 3.6]], ['a', .95], ['heroi', .5], ['escrito', 1]) }),
   // 48: larga a sacola no chão, ergue a arma com as duas mãos e derruba
-  PO({ h: 16.8, a: coreo([seg(0, 's_lootlow', { de: [10.6, 14.8], ry: .9, quadro: 6, mao: ['peca', 'sacola'] }), seg(.95, 's_idleaimbat', { ry: LESTE, mao: 'peca', mistura: .3 }), seg(2.0, 's_attackbat', { mistura: .1 }), anda(3.0, undefined, [11.2, 16.25], 2.4), anda(3.6, undefined, [12.35, 15.75], 2.4), seg(4.15, 's_attackfloorstamp_bat', { ry: NORTE, mistura: .2 }), seg(5.35, 's_emotewipebrow', { ry: .6, mistura: .3 })], { mao: ['peca', 'sacola'] }),
+  PO({ h: 16.8, a: coreo([seg(0, 's_lootlow', { de: [10.6, 14.8], ry: .9, quadro: 6, mao: ['peca', 'sacola'] }), seg(.95, 's_idleaimbat', { ry: LESTE, mao: 'peca', mistura: .3 }), seg(2.0, 's_attackbat', { mistura: .1 }), anda(3.0, undefined, [11.2, 16.25], 2.4), anda(3.6, undefined, [12.35, 15.75], 2.4), seg(4.15, 's_attackfloorstamp_bat', { ry: NORTE, mistura: .2 }), anda(5.05, undefined, [11.6, 15.75], 1.4), seg(5.6, 's_emotewipebrow', { ry: .6, mistura: .3 })], { mao: ['peca', 'sacola'] }),
     p: ['sacChao'], vivo: ({ s }) => { if (s < .9 && PROPS.sacChao) PROPS.sacChao.visible = false; },
     z: [zumbi(anda(0, [12.6, 14.8], [11.55, 14.8], .5, { clip: 'z_walk', ry: OESTE }), { em: 2.27, clip: 'z_staggerbackfall', raiz: true, mistura: .1 }, { em: 4.7, clip: 'z_hitreact_flooronback', mistura: .08 })],
     impactos: [[2.27, 11.55, 14.8, 1.6], [4.7, 12.6, 14.8, .2]], n: [k('Item_Plasticbag', 'SACOLA × ARMA', 'Decida antes do combate', A, .5)],
