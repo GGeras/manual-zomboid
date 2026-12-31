@@ -2,7 +2,7 @@
 ep: 75
 tema: Criação: profissão e pontos (Alfaiate, Mecânico, Soldador)
 responsavel: bruno
-status: validado
+status: publicado
 nicho: Mecânica e veículos
 build: B42.22
 fatos: [criacao-pontos-v2, criacao-saldo-negativo, perso-profissao-pontos, prof-soldador, prof-mecanico, traco-sem-soldagem, traco-costureiro, cost-tempo-nivel, barr-custo-metal]
@@ -409,7 +409,7 @@ Título do YouTube: `Alfaiate ou Soldador no Project Zomboid? (B42)`
 
 ## Animação (plano por tomada)
 
-Vale em toda tomada (regras T25 a T27):
+Vale em toda tomada:
 - Toda animação tem causa e efeito: algo acontece, ele reage, algo muda.
 - Golpe: taco arma, acerta, zumbi reage no mesmo quadro, com o som junto.
 - Corpo que anda usa clipe de andar (pé não escorrega).

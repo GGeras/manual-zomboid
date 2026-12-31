@@ -43,7 +43,7 @@ if (window.EP?.edicao || (EPN >= 74 && EPN < 900)) {
   const monta = () => {
     window.EP.edicao?.(API);
     const kit = window.__CARTOES || [];
-    if (!cartoes.length) doKit(kit, T, window.EP.END, window.__CUTS.length);
+    if (EPN >= 74 || !cartoes.length) doKit(kit, T, window.EP.END, window.__CUTS.length);
     // "segue o manual" liga sozinho na fala do convite (30/12): o cfg só declara seguir() para trocar o texto ou o tempo
     const k = (window.TXT || []).findIndex(t => /^Segue o Manual/i.test(t));
     if (!seguir.length && k >= 0) { const texto = window.TXT[k].replace(/^Segue o Manual:?\s*(no próximo,?\s*)?/i, '').replace(/[.!]+$/, '').toUpperCase();

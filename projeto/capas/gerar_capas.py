@@ -371,6 +371,10 @@ GRUPOS.append(dict(nome="SEM FORÇA", cor="#FF5C6C", fundo=("#14060a", "#3d0f18"
     # EP74 Arranhão, corte e mordida: título = gancho do vídeo
     dict(ep="74", l1="OUTRO ZUMBI", l2="MORDIDA TRIPLA", slot=1, ordem=1, area=(30, 600, 1050, 1235), res=[(30, 1370, 1050, 1530)],
          els=[("chip", "2 JUNTOS", 72, 6, "br", None)]),
+    # EP75 Profissão e pontos: capa do roteiro; chip = criacao-pontos-v2 (Soldador custa 4 pontos)
+    dict(ep="75", l1="NENHUM TRAÇO", l2="DÁ SOLDAGEM", slot=0, ordem=2, area=(30, 600, 1050, 1235), res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "profession_metalworker", 160, -8, "tl", None), ("ic", "profession_tailor", 160, 10, "tr", None),
+              ("chip", "−4 PONTOS", 72, 6, "br", None)]),
 ]))
 GRUPOS.append(dict(nome="TEASER", cor="#FF8A2A", fundo=("#0d0603", "#2e1407"), marca="DIÁRIO", eps=[
     # Teaser "Diário de sobrevivente" (10/12): capa avulsa, fora dos grupos de 3; no lugar do EP vai NOVO / 3D (anuncia os vídeos em 3D)
