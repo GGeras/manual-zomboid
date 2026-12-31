@@ -377,8 +377,9 @@ Primeiro 16:9. Bruno: "o melhor conteúdo criado no projeto inteiro". As regras 
 | EP74 | autorrevisão | empurrão e queda sem som | motor | `zumbiEm` põe `zombieImpact` no empurrão e na queda. |
 | EP74 | autorrevisão | rodapé do cartão ilegível e fora de ordem; ícones pequenos | motor | `cartao.js`: rodapé em uma frase maior, ícones `IC`. |
 | EP74 | autorrevisão | cartão do fecho com número que a voz não diz; cartão sobre as pernas; zumbi cortado na borda (T4) | pontual | conferir nos quadros dos próximos; sem portão ainda. |
-
-## 31/12/2026 — regras enxutas (Klistro)
-| episódio | quem | ajuste | decisão | o que mudou |
-|---|---|---|---|---|
-| canal | Klistro | muita regra: demora e não funciona | regra | ver CHANGELOG de 31/12 (`severidade.py`, `revisor-cena`, amostra de 10 s) |
+| EP75 | Klistro | animação de luta e movimentação do personagem ainda fracas (vídeo postado) | **regra** (`padrao-de-qualidade.md`) | alta qualidade de animação e simulação é obrigatória nos próximos EPs. |
+| EP75 | Klistro | luz bugada, animação fraca, cenário liso (v5) | pontual | tirados os ajustes de cor de material por código; chão de grama, telhado, entulho. |
+| EP75 | Klistro | zumbi ao fundo sem sentido, sombra 3D apagada, porta e solda erradas (v6) | pontual | sem zumbi ao fundo, normal da face nas paredes e sol da tarde, chapa presa na porta. |
+| EP75 | Klistro | "melhore a cena de bater no zumbi" (v8) | reforço da regra acima | dois golpes com recuo e queda, zumbi de lado para a câmera, corpo no chão na tomada seguinte. |
+| EP75 | autoanálise | `rapido.py` deu 0 erro com a página lançando exceção na cena | **motor** (pendente) | portão precisa reprovar erro de página; até lá, conferir quadros no navegador. |
+| EP75 | autoanálise | postado com `revisar.py` REPROVADA (chapa some da mão T10→T11, ficha × tabela, hora do cabeçalho, piscadas e saltos de luz) | pontual | não repetir: decupagem e cabeçalho acompanham a cena a cada mudança. |

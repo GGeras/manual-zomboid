@@ -19,7 +19,7 @@ BARRA = [
     r'\bSOM\b', r'\bSONS\b',
     # impede montar ou invalida a medida
     r'DECUPAGEM INCOMPLETA', r'ERRO decupagem', r'[Ee]rro na p[áa]gina|ERRO NA P[ÁA]GINA|^ERRO p[áa]gina', r'ERRO roteiro: port[õo]es cedo n[ãa]o rodaram',
-    r'DADOS DA P[ÁA]GINA',
+    r'DADOS DA P[ÁA]GINA', r'^ERRO\s+(Uncaught )?\w*Error\b',   # exceção da página (casa.mjs, vivo.mjs)
 ]
 _BARRA = re.compile('|'.join(BARRA))
 _ERRO = re.compile(r'ERRO\b|\s+[\d.]+ s · pose')   # a mesma conta do revisar.py (o saltos.mjs lista pose sem "ERRO")

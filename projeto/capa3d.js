@@ -7,6 +7,7 @@ import './capas/roupa68.js';   // e a do EP68
 import './capas/roupa69.js';   // e a do EP69
 import './capas/roupa70.js';   // e a do EP70
 import './capas/roupa74.js';   // e a do EP74
+import './capas/roupa75.js';   // e a do EP75
 import { THREE, PZ, scene, cam, setCam, frame, draw, pose, S, Z, light, puff, sparks, burst, hitFx, waves, gen, dust, strike, swoosh, flashAt, prop, box, U } from './engine.js';
 import { cena } from './tiles.js';
 import { fire, potAt, pot, FIRE as FIRE_, inHand, rain } from './sets.js';
@@ -66,6 +67,24 @@ const FRIDGE = prop(new THREE.Group());
 const CAN = prop(PZ.itemModel('gascan')); scene.add(CAN);
 const CAPA43_RY = +(new URLSearchParams(location.search).get('ry') ?? 3.0);
 const SC = {
+  // 75 Nenhum traço dá Soldagem: roupa do vídeo, de perfil, Maçarico do jogo na mão soldando a Chapa de Aço do jogo
+  '75': async () => { const [x, z] = A(0, 0), N = (k, v) => +(q.get(k) ?? v); await PZ.addClips('s_blowtorch'); window.__JOGO = true;
+    const o = (await import('./assets/pz/itens/Material.js')).default; await PZ.addModelos({ mesh: { metalsheet: o.mesh.metalsheet }, tex: o.tex.metalsheet ? { metalsheet: o.tex.metalsheet } : {} });
+    const ry = N('ry', -.55), W = THREE.Vector3;
+    const tc = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_blowtorch')); tc.visible = true;
+    pose(S, { x, z, ry, clip: ['s_blowtorch', N('f', 12), true] }); S.bat.visible = false; S.hammer.visible = false; if (S.pz.meshes.pack) S.pz.meshes.pack.visible = false; if (S.shadow) S.shadow.visible = false; PZ.apoiar(S, 0); PZ.sync(S);
+    const me = PZ.propMesh('metalsheet'), sh = new THREE.Group(), g = new THREE.Group(); sh.add(me); g.add(sh); me.visible = true; scene.add(g);
+    let s = new THREE.Box3().setFromObject(sh, true).getSize(new W());
+    if (s.y <= s.x && s.y <= s.z) sh.rotation.x = Math.PI / 2; else if (s.x <= s.z) sh.rotation.y = Math.PI / 2;
+    s = new THREE.Box3().setFromObject(sh, true).getSize(new W()); g.scale.setScalar(N('cm', 1.05) / Math.max(s.x, s.y));
+    g.rotation.y = ry; const d = N('d', .62); g.position.set(x + Math.sin(ry) * d, 0, z + Math.cos(ry) * d);
+    const c = new THREE.Box3().setFromObject(g, true).getCenter(new W()); g.position.y += N('h', 1.05) - c.y; g.updateMatrixWorld(true);
+    S.g.updateMatrixWorld(true); const tip = new THREE.Box3().setFromObject(tc, true).getCenter(new W()); tip.x += Math.sin(ry) * .12; tip.z += Math.cos(ry) * .12;
+    const fag = new THREE.Vector3(g.position.x - Math.sin(ry) * .04, tip.y + N('sh', .05), g.position.z - Math.cos(ry) * .04);
+    for (let i = 0; i < 46; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(.008, .008, .06), new THREE.MeshBasicMaterial({ color: i % 3 ? '#ffc04a' : '#fff6c8' })); const a = i * 2.4, r = .04 + (i % 9) * .022, up = Math.sin(i * 1.7) * r;
+      m.position.set(fag.x + Math.cos(a) * r * .6 - Math.sin(ry) * r * .4, fag.y + up, fag.z + Math.sin(a) * r * .6 - Math.cos(ry) * r * .4); m.lookAt(fag); scene.add(m); }
+    flashAt(fag.x - Math.sin(ry) * .1, fag.y, fag.z - Math.cos(ry) * .1, '#bfe0ff', N('fl', 2.4), 4);
+    fit([S, g], N('fill', .9)); },
   // 74 Outro zumbi, mordida tripla: roupa do vídeo, golpe de taco no meio do arco e dois zumbis juntos à frente
   '74': async () => { const [x, z] = A(0, 0), N = (k, v) => +(q.get(k) ?? v); await PZ.addClips('s_attackbat');
     const bt = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_bat', 'baseballbat')); bt.visible = true;
