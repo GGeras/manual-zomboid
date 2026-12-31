@@ -58,7 +58,7 @@ export function montaCenas() {
   MESA_CASA.forEach(([chave, n, i, j]) => poe(chave, n, 'casaSuburbio', i, j, { y: .74 }));
   poe('sacChao', 'plasticbag_ground', 'portao', 10.5, 14.25, { ry: .6 });
 }
-export const CLIPES_CENAS = ['s_idleleveropenmid', 's_idleleveropenhigh', 's_idleleveropenlow', 's_windowsmash', 's_climbwindowstart', 's_climbwindowend', 'z_walk2', 'z_walk3', 's_walk', 's_run', 's_idle', 's_idlebat', 's_idleaimbat', 's_walkbwdaimbat', 's_attackbat', 's_attack2h', 's_attackfloorbat', 's_shove', 's_lootmid', 's_lootlow', 's_loothigh',
+export const CLIPES_CENAS = ['s_idleleveropenmid', 's_idleleveropenhigh', 's_idleleveropenlow', 's_windowsmash', 's_climbwindowstart', 's_climbwindowend', 'z_walk2', 'z_walk3', 's_walk', 's_run', 's_idle', 's_idlebat', 's_idleaimbat', 's_walkbwdaimbat', 's_walkbwdnoaim1hand', 's_attackbat', 's_attack2h', 's_attackfloorbat', 's_shove', 's_lootmid', 's_lootlow', 's_loothigh',
   's_idlechopdowntree', 's_idle2h_heavyext01', 's_emoteheavybreathing', 's_emotebentdouble', 's_emotewipebrow', 's_emoteno', 's_thumbsup', 's_emoteyes', 's_emoteshrug', 's_emoteundecided',
   's_emotepainleftarm', 's_emotespooked', 's_idlecraftweapon2h', 's_idlewritejournal', 'z_walk', 'z_idle', 'z_doorclaw', 'z_doorshoulder', 'z_door', 'z_staggerbackfall', 'z_hitreact_headright', 'z_hitreact_flooronback'];
 
@@ -84,7 +84,7 @@ export const CAP3 = [
     p: ['peca', 'machado', 'lenha', 'katana', 'marreta'], vivo: some(.9, 'peca'), n: [k('Item_Crowbar', 'PÉ DE CABRA', 'A escolha de quem vai longe', VD, .3)],
     ...cam([[24, 34, 3.7], [10, 32, 3.3]], [[10.5, .95, 12.2]], ['escrito', .48], ['detalhe', .74], ['heroi', 1]) }),
   // 41: no quintal, um zumbi chega pelo portão: dois golpes certeiros
-  PO({ h: 16.8, a: coreo([seg(0, 's_idlebat', { de: [10.6, 15.2], ry: LESTE }), seg(1.15, 's_attackbat', { mistura: .12 }), seg(2.7, 's_attackbat', { mistura: .15 }), seg(3.7, 's_attackfloorbat', { mistura: .2 }), anda(5.0, undefined, [9.9, 15.2], .8, { clip: 's_walkbwdaimbat', ry: LESTE })], { mao: 'peca' }),
+  PO({ h: 16.8, a: coreo([seg(0, 's_idlebat', { de: [10.6, 15.2], ry: LESTE }), seg(1.15, 's_attackbat', { mistura: .12 }), seg(2.7, 's_attackbat', { mistura: .15 }), anda(3.15, undefined, [12.3, 16.1], 2.4), seg(3.75, 's_attackfloorbat', { ry: NORTE, mistura: .2 }), anda(5.0, undefined, [10.3, 16.25], .9, { clip: 's_walkbwdaimbat', ry: LESTE })], { mao: 'peca' }),
     z: [zumbi(anda(0, [13.0, 15.2], [11.55, 15.2], .95, { clip: 'z_walk', ry: OESTE }), { em: 1.42, clip: 'z_hitreact_headright', mistura: .08 }, anda(2.3, undefined, [11.4, 15.2], .5, { clip: 'z_walk', ry: OESTE }), { em: 2.97, clip: 'z_staggerbackfall', raiz: true, mistura: .1 }, { em: 4.07, clip: 'z_hitreact_flooronback', mistura: .08 })],
     impactos: [[1.42, 11.6, 15.2, 1.6], [2.97, 11.5, 15.2, 1.55], [4.07, 12.2, 15.2, .2]], g: ['1.050', 'GOLPES EM MÉDIA, SEM TREINO', VD, .55, 'Item_Crowbar'],
     ...cam([[14, 12, 4.6], [-8, 12, 4.0]], ['a', .95], ['heroi', .5], ['grua', 1]) }),
@@ -117,7 +117,7 @@ export const CAP3 = [
     impactos: [[1.55, 11.55, 14.8, 1.6]], n: [k('Item_Crowbar', 'OUTRA MÃO OCUPADA', 'Dano cai pela metade ou mais', VM, .4)],
     ...cam([[8, 12, 4.2], [-16, 10, 3.6]], ['a', .95], ['heroi', .5], ['escrito', 1]) }),
   // 48: larga a sacola no chão, ergue a arma com as duas mãos e derruba
-  PO({ h: 16.8, a: coreo([seg(0, 's_lootlow', { de: [10.6, 14.8], ry: .9, quadro: 6, mao: ['peca', 'sacola'] }), seg(.95, 's_idleaimbat', { ry: LESTE, mao: 'peca', mistura: .3 }), seg(2.0, 's_attackbat', { mistura: .1 }), anda(3.1, undefined, [12.2, 14.8], 1.7), seg(4.1, 's_attackfloorstamp_bat', { mistura: .2 }), seg(5.35, 's_emotewipebrow', { ry: .6, mistura: .3 })], { mao: ['peca', 'sacola'] }),
+  PO({ h: 16.8, a: coreo([seg(0, 's_lootlow', { de: [10.6, 14.8], ry: .9, quadro: 6, mao: ['peca', 'sacola'] }), seg(.95, 's_idleaimbat', { ry: LESTE, mao: 'peca', mistura: .3 }), seg(2.0, 's_attackbat', { mistura: .1 }), anda(3.0, undefined, [11.2, 16.25], 2.4), anda(3.6, undefined, [12.35, 15.75], 2.4), seg(4.15, 's_attackfloorstamp_bat', { ry: NORTE, mistura: .2 }), seg(5.35, 's_emotewipebrow', { ry: .6, mistura: .3 })], { mao: ['peca', 'sacola'] }),
     p: ['sacChao'], vivo: ({ s }) => { if (s < .9 && PROPS.sacChao) PROPS.sacChao.visible = false; },
     z: [zumbi(anda(0, [12.6, 14.8], [11.55, 14.8], .5, { clip: 'z_walk', ry: OESTE }), { em: 2.27, clip: 'z_staggerbackfall', raiz: true, mistura: .1 }, { em: 4.7, clip: 'z_hitreact_flooronback', mistura: .08 })],
     impactos: [[2.27, 11.55, 14.8, 1.6], [4.7, 12.6, 14.8, .2]], n: [k('Item_Plasticbag', 'SACOLA × ARMA', 'Decida antes do combate', A, .5)],

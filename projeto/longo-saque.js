@@ -11,7 +11,7 @@ import { criaBichos } from './longo/bichos.js';
 import { CAP3, CAP6, PREVIA, CLIPES_CENAS, montaCenas, restauraJanelas } from './longo-saque.cenas.js';
 import { FICHAS } from './longo-saque.fichas.js';
 import { SELOS } from './longo-saque.selos.js';
-import { ruina, quadroNaParede, pintaRua } from './longo/apocalipse.js';
+import { ruina, quadroNaParede, pintaRua, placa } from './longo/apocalipse.js';
 import { cenaComodo, decora, preparaArte, patio, ITENS_COMODO } from './longo/interiores.js';
 import { zumbiDoTraje } from './extra/zumbis.js';
 
@@ -98,13 +98,15 @@ async function monta() {
   // cidade abandonada: mato rasgando o asfalto, entulho, carros queimados, trepadeira e janela pregada
   const paredesDe = async n => (await (await fetch(`./assets/sandbox/${n}.cena.json`)).json()).paredes || [];
   const RUINA = {
-    rua: { areas: [[2, 18.5, 40, 2.6], [2, 24.2, 40, 2.6]], matoEm: [[2, 18.2, 40, 1.3], [2, 28.4, 40, 1.4], [2, 26.6, 40, 1]], densidade: .65, carros: [['car_carnormal_burnt', 6, 19, .3], ['car_pickupburnt', 24, 19.4, -2.9], ['car_suv_burnt', 33, 25.5, 1.2]], paredes: await paredesDe('rua') },
+    rua: { duro: true, areas: [[2, 18.5, 40, 2.6], [2, 24.2, 40, 2.6]], matoEm: [[2, 18.2, 40, 1.3], [2, 28.4, 40, 1.4], [2, 26.6, 40, 1]], densidade: .65, carros: [['car_carnormal_burnt', 6, 19, .3], ['car_pickupburnt', 24, 19.4, -2.9], ['car_suv_burnt', 33, 25.5, 1.2]], paredes: await paredesDe('rua') },
     casaSuburbio: { casa: [6, 11, 20, 21], areas: [[2, 2, 24, 4], [2, 14, 24, 5]], matoEm: [[1, 1, 28, 5], [1, 13, 28, 8], [1, 6, 4, 7]], carros: [['car_smallcar_burnt', 21, 16, .5]], paredes: (await paredesDe('casaSuburbio')).filter(q => q.abertura !== 'janela') },
-    carros: { areas: [[2, 12.8, 26, 4.2]], matoEm: [[2, 5.4, 26, 1.6], [2, 13.5, 26, 3.5]] },
+    carros: { duro: true, areas: [[2, 12.8, 26, 4.2]], matoEm: [[2, 5.4, 26, 1.6], [2, 13.5, 26, 3.5]] },
     portao: { areas: [[2, 17.5, 26, 6]], matoEm: [[1, 14, 10, 3], [16, 14, 12, 3], [2, 17.5, 26, 5]], carros: [['car_van_burnt', 6, 21, 2.9]], paredes: [] },
   };
   for (const [l, o] of Object.entries(RUINA)) { const g = await ruina(L[l], { ...o, semente: l.length * 37 }); g.traverse(m => { if (m.isMesh && !m.isInstancedMesh) umaLuz(m); }); }
-  await pintaRua(L.rua.raiz, [0, 20, 52, 28], { faixa: [17, 18] });
+  await pintaRua(L.rua.raiz, [0, 20, 52, 28], { faixa: [17, 18], bueiros: [[13.4, 25.2], [22.6, 21.6], [8.5, 22.4]] });
+  // placas de trânsito do jogo e tampas de bueiro (31/12, Klistro: placas e pinturas do catálogo)
+  for (const [s, x, z, rot] of [['street_decoration_01_0', 16.6, 19.3, -Math.PI / 2], ['street_decoration_01_0', 19.4, 28.6, Math.PI / 2], ['street_roadsigns_01_9', 8.4, 19.2, Math.PI / 2]]) await placa(L.rua.raiz, s, x, z, rot);
   for (const q of QUADROS) umaLuz(await quadroNaParede(L.casaSuburbio.raiz, ...q));
   { // poste de rua do jogo (lighting_outdoor_01_1) com a lâmpada e a luz dele
     const { movel3d } = await import('./cena.js'), g = MUNDO.comLuz(await movel3d('lighting_outdoor_01_1')), topo = new THREE.Box3().setFromObject(g, true).max.y;
@@ -401,13 +403,13 @@ const TOM = [
   RU({ a: coreo([{ em: 0, clip: 's_run', loop: 1, de: [12.6, 22.8], para: [7, 22.8], anda: 2.6, ry: OESTE }]),
     z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [15, 22.8], para: [11.5, 22.8], anda: .7, ry: OESTE }] }],
     c: [[60, 8, 5], [28, 14, 5.5]], al: ['a', 1], umPlano: true, n: [k('Item_BootsARmy', 'SÓ SENTE', 'Depois de abrir distância', A, .2)] }),
-  RU({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [10.4, 22.8], ry: LESTE }, { em: .7, clip: 's_shove', mistura: .12 }, { em: 1.6, clip: 's_walksneak', loop: 1, para: [11.5, 22.8], anda: .8, mistura: .25 }, { em: 3.5, clip: 's_shove', mistura: .15 }, { em: 4.25, clip: 's_walk', loop: 1, para: [13.0, 22.8], anda: 1.8, mistura: .2 }, { em: 5.15, clip: 's_attackfloorstamp_bat', mistura: .2 }, { em: 6.4, clip: 's_idleaimbat', loop: 1, olha: [15.5, 23.8], mistura: .3 }], { mao: 'peca' }),
+  RU({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [10.4, 22.8], ry: LESTE }, { em: .7, clip: 's_shove', mistura: .12 }, { em: 1.6, clip: 's_walksneak', loop: 1, para: [11.5, 22.8], anda: .8, mistura: .25 }, { em: 3.5, clip: 's_shove', mistura: .15 }, { em: 4.25, clip: 's_walk', loop: 1, para: [13.0, 22.8], anda: 1.8, mistura: .2 }, { em: 5.15, clip: 's_attackfloorstamp_bat', mistura: .2 }, { em: 6.3, clip: 's_walkbwdaimbat', loop: 1, para: [12.65, 23.5], anda: 1.2, olha: [13.5, 22.8], mistura: .25 }], { mao: 'peca' }),
     z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [11.9, 22.8], para: [11.35, 22.8], anda: .55, ry: OESTE }, { em: .9, clip: 'z_staggerback', raiz: true, vel: 1.2, mistura: .1 }, { em: 3.7, clip: 'z_staggerbackfall', raiz: true, mistura: .12 }, { em: 5.75, clip: 'z_hitreact_flooronback', mistura: .08 }] }, { linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [17.5, 24.6], para: [13.6, 23.6], anda: .6, ry: OESTE }] }],
     c: [[194, 16, 5.4], [172, 18, 4.8]], al: [[12.3, .7, 22.8]], planos: [{ ate: .6 }, { c: [[164, 28, 4.6], [150, 30, 4.2]], al: [[13.3, .4, 22.8]] }], umPlano: true, n: [k('Item_DeadPerson_MaleZombie', 'EMPURRE: BARRA DE ESPAÇO', 'Cambaleando, cai no próximo', Vd, .3)] }),
-  RU({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [13.25, 22.8], ry: OESTE }, { em: .2, clip: 's_attackfloorstamp_bat', mistura: .12 }, { em: 1.5, clip: 's_attackfloorstamp_bat', mistura: .12 }, { em: 2.8, clip: 's_idleaimbat', loop: 1, olha: [10.6, 23.2], mistura: .25 }, { em: 3.4, clip: 's_walkbwdaimbat', loop: 1, para: [14.3, 22.6], anda: .8, olha: [10.6, 23.2], mistura: .2 }], { mao: 'peca' }),
+  RU({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [13.25, 22.8], ry: OESTE }, { em: .2, clip: 's_attackfloorstamp_bat', mistura: .12 }, { em: 1.5, clip: 's_attackfloorstamp_bat', mistura: .12 }, { em: 2.8, clip: 's_idleaimbat', loop: 1, olha: [10.6, 23.2], mistura: .25 }, { em: 3.4, clip: 's_walkbwdaimbat', loop: 1, para: [14.3, 22.25], anda: .8, olha: [10.6, 23.2], mistura: .2 }], { mao: 'peca' }),
     z: [{ linha: [{ em: 0, clip: 'z_staggerbackfall', quadro: 50, de: [12, 22.8], ry: OESTE }, { em: .6, clip: 'z_hitreact_flooronback', mistura: .08 }, { em: 1.9, clip: 'z_hitreact_flooronback', mistura: .08 }] }, { linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [7.6, 23.8], para: [11.0, 23.1], anda: .75, ry: LESTE }] }],
     impactos: [[.6, 12.75, 22.8, .2], [1.9, 12.75, 22.8, .2]], c: [[168, 26, 5.0], [192, 24, 4.6]], al: [[12.2, .4, 22.8]], planos: [{ ate: .6 }, { c: [[204, 24, 5.4], [214, 22, 5.0]], al: [[11.8, .5, 22.9]] }], umPlano: true, n: [k('Item_BootsARmy', 'NO CHÃO, PISE', 'O pisão não gasta a arma', Vd, .4)] }),
-  RU({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [13.25, 22.8], ry: OESTE }, { em: .8, clip: 's_attackfloorstamp_bat', mistura: .15 }, { em: 2.6, clip: 's_attackfloorstamp_bat', mistura: .15 }, { em: 4.1, clip: 's_attackfloorstamp_bat', mistura: .15 }, { em: 5.4, clip: 's_emotewipebrow', mistura: .3 }], { mao: 'peca' }),
+  RU({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [13.25, 22.8], ry: OESTE }, { em: .8, clip: 's_attackfloorstamp_bat', mistura: .15 }, { em: 2.6, clip: 's_attackfloorstamp_bat', mistura: .15 }, { em: 4.1, clip: 's_attackfloorstamp_bat', mistura: .15 }, { em: 5.25, clip: 's_walkbwdaimbat', loop: 1, para: [13.6, 22.3], anda: 1.0, olha: [12.6, 22.9], mistura: .2 }, { em: 5.8, clip: 's_emotewipebrow', mistura: .3 }], { mao: 'peca' }),
     z: [{ linha: [{ em: 0, clip: 'z_staggerbackfall', quadro: 50, de: [12, 22.8], ry: OESTE }, { em: 1.2, clip: 'z_hitreact_flooronback', mistura: .08 }, { em: 3, clip: 'z_hitreact_flooronback', mistura: .08 }, { em: 4.5, clip: 'z_hitreact_flooronback', mistura: .08 }] }],
     impactos: [[1.2, 12.75, 22.8, .2], [3, 12.75, 22.8, .2], [4.5, 12.75, 22.8, .2]], c: [[-24, 6, 2.6], [-6, 10, 2.2]], al: [[12.9, .4, 22.8]], umPlano: true, n: [k('Item_BootsARmy', 'BOTA MILITAR', 'Pisa 5 vezes mais forte', Vd, .35)] }),
   RU({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [12.55, 23.75], ry: PI }, { em: .6, clip: 's_attackfloorbat', mistura: .15, osso: 2 }, { em: 2.8, clip: 's_attackfloorbat', mistura: .2, osso: 2 }, { em: 4.7, clip: 's_attackfloorbat', mistura: .2, osso: 2 }, { em: 6.3, clip: 's_emotewipebrow', mistura: .3 }], { mao: 'peca' }),
@@ -592,7 +594,7 @@ const sai = ({ s }) => { L.carros.raiz.children.filter(c => /car_smallcar/.test(
 const ABERTURA = [
   // ABERTURA A FRIO (29/12, Klistro: "início muito fraco"): começa na briga, mostra o fim errado, rebobina até a mochila.
   // fala 0: um zumbi na frente — empurra, acerta, ele cai
-  RU({ h: 17.2, ceu: 'entardecer', r: 'saque', vento: 2, a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [10.6, 22.8], ry: LESTE }, { em: 1.1, clip: 's_shove', mistura: .12 }, { em: 2.1, clip: 's_attackbat', mistura: .15 }, { em: 2.95, clip: 's_walk', loop: 1, para: [11.8, 22.8], anda: 1.7, mistura: .2 }, { em: 3.7, clip: 's_attackfloorstamp_bat', mistura: .15 }, { em: 4.85, clip: 's_idleaimbat', loop: 1, olha: [14.6, 23.6], mistura: .3 }], { mao: 'peca' }),
+  RU({ h: 17.2, ceu: 'entardecer', r: 'saque', vento: 2, a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [10.6, 22.8], ry: LESTE }, { em: 1.1, clip: 's_shove', mistura: .12 }, { em: 2.1, clip: 's_attackbat', mistura: .15 }, { em: 2.95, clip: 's_walk', loop: 1, para: [11.8, 22.8], anda: 1.7, mistura: .2 }, { em: 3.7, clip: 's_attackfloorstamp_bat', mistura: .15 }, { em: 4.8, clip: 's_walkbwdaimbat', loop: 1, para: [11.5, 23.45], anda: 1.4, olha: [12.4, 22.8], mistura: .2 }], { mao: 'peca' }),
     z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [12.3, 22.8], para: [11.35, 22.8], anda: .85, ry: OESTE }, { em: 1.35, clip: 'z_staggerback', raiz: true, vel: 1.2, mistura: .1 }, { em: 2.35, clip: 'z_staggerbackfall', raiz: true, mistura: .1 }, { em: 4.3, clip: 'z_hitreact_flooronback', mistura: .08 }] }, { linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [16.0, 20.4], para: [12.6, 22.0], anda: .75, ry: OESTE }] }],
     impactos: [[2.37, 11.9, 22.8, 1.5]], al: [[11.2, 1, 22.8]], g: ['1', 'ZUMBI NA FRENTE: VOCÊ SE VIRA', Vd, .3, 'Item_DeadPerson_MaleZombie'],
     planos: [{ ate: .26, c: [[-38, 5, 2.3], [-30, 4, 1.8]], al: [[11.9, 1.4, 22.8]] }, { ate: .62, c: [[10, 6, 3.6], [-6, 6, 3.1]], al: [[11.1, .9, 22.8]] }, { c: [[38, 20, 4.4], [24, 14, 3.4]], al: [[11.6, .6, 22.8]] }] }),

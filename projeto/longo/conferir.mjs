@@ -53,6 +53,9 @@ try {
   }
   // GOLPE LONGE (30/12, Klistro: "quase sempre muito longe do zumbi quando bate"): arma ou pé a mais de 0,35 m do corpo (mais de 3 m é golpe em porta ou janela)
   for (const g of await p.evaluate(() => window.__contatos ? window.__contatos() : [])) if (g.folga > .35 && g.folga < 3) erros.add(`golpe longe: tomada ${g.k}, ${g.clip} aos ${g.em} s, ${g.folga} m do zumbi`);
+  // 31/12, Klistro (saque 04:28): arma fora do golpe passando pela cabeça e personagem em cima do zumbi caído
+  for (const [k, t, , d, mao] of await p.evaluate(() => window.__armaNaCabeca ? window.__armaNaCabeca() : [])) avisos.add(`arma na cabeça: tomada ${k} aos ${t} s, ${mao} a ${d} m do meio da cabeça`);
+  for (const [k, t, d] of await p.evaluate(() => window.__noCorpo ? window.__noCorpo() : [])) erros.add(`em cima do corpo: tomada ${k} aos ${t} s, pé a ${d} m dele`);
   console.log(`conferir: ${meios.length} tomadas, ${d.toFixed(1)} s`);
 } catch (e) { abriu = false; erros.add('a página não ficou pronta: ' + String(e.message).split('\n')[0]); }
 await b.close();

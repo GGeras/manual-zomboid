@@ -18,7 +18,7 @@ const CSS = `
 #ed-cima { top: 0; } #ed-baixo { bottom: 0; }
 #ed-volta { position: absolute; z-index: 9; right: 70px; top: 130px; opacity: 0; font: 900 54px/1 Inter, sans-serif; color: #fff; letter-spacing: 4px; text-shadow: 0 3px 0 rgba(0,0,0,.6), 3px 0 0 rgba(255,40,40,.7), -3px 0 0 rgba(40,160,255,.7); }
 #ed-marcas { z-index: 9; }
-#ed-item { position: absolute; z-index: 11; left: 0; top: 0; width: 620px; height: 620px; display: none; image-rendering: pixelated; filter: drop-shadow(0 0 40px rgba(0,0,0,.75)) drop-shadow(-60px 0 30px rgba(0,0,0,.45)); }
+#ed-item { position: absolute; z-index: 11; left: 0; top: 0; width: 420px; height: 420px; display: none; image-rendering: pixelated; filter: drop-shadow(0 0 40px rgba(0,0,0,.75)) drop-shadow(-60px 0 30px rgba(0,0,0,.45)); }
 #ed-marcas svg { position: absolute; inset: 0; width: 1920px; height: 1080px; }
 .ed-etq { position: absolute; box-sizing: border-box; padding: 12px 20px 14px; border-radius: 12px; border: 2px solid rgba(239,229,207,.5); background: rgba(16,13,12,.9); box-shadow: 0 10px 26px rgba(0,0,0,.5); white-space: nowrap; }
 .ed-etq b { display: block; font: 800 22px/1.2 Inter, sans-serif; color: #cfc2a3; letter-spacing: 1px; }
@@ -78,8 +78,8 @@ export function criaEdicao({ THREE, main, gl, camera }) {
       if (q.rebobina) { risco.style.top = ((t * 1730) % 1180 - 60).toFixed(0) + 'px'; volta.style.transform = `translateX(${(Math.sin(t * 61) * 3).toFixed(1)}px)`; }
       const it = q.item;
       if (it) { const src = `./assets/items/${it.ic}.png`; if (voa.getAttribute('src') !== src) voa.src = src; const p = it.q, ida = it.n % 2 ? 1 : -1;
-        const x = 960 + ida * (p - .5) * 2700 - 310, y = 540 - 310 + Math.sin(p * Math.PI) * (it.n % 3 - 1) * 130;
-        voa.style.display = 'block'; voa.style.transform = `translate(${x.toFixed(0)}px, ${y.toFixed(0)}px) rotate(${(ida * (p - .5) * 50).toFixed(1)}deg) scale(${(.8 + Math.sin(p * Math.PI) * 1.1).toFixed(3)})`; }
+        const x = 960 + ida * (p - .5) * 2700 - 210, y = 540 - 210 + Math.sin(p * Math.PI) * (it.n % 3 - 1) * 130;
+        voa.style.display = 'block'; voa.style.transform = `translate(${x.toFixed(0)}px, ${y.toFixed(0)}px) rotate(${(ida * (p - .5) * 50).toFixed(1)}deg) scale(${(.75 + Math.sin(p * Math.PI) * .5).toFixed(3)})`; }
       else voa.style.display = 'none';
       for (const d of avisos.values()) d.style.display = 'none';
       for (const m of q.moodles || []) poeAviso(m, s - m.em);
