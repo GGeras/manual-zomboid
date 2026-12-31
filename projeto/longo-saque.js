@@ -360,9 +360,8 @@ const TOM = [
   RU({ a: coreo([{ em: 0, clip: 's_breath2h', loop: 1, de: [10.6, 22.8], ry: LESTE }, { em: .5, clip: 's_attackbat', vel: .55 }, { em: 2.4, clip: 's_attackbat', vel: .45, mistura: .3 }, { em: 3.9, clip: 's_emotebentdouble', mistura: .3 }, { em: 4.6, clip: 's_walkbwdaimbat', loop: 1, ry: LESTE, para: [9.8, 22.8], anda: .8, mistura: .3 }, { em: 5.55, clip: 's_shove', vel: .8, mistura: .15 }], { mao: 'peca' }),
     z: [{ linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [11.8, 22.8], ry: OESTE }, { em: 1, clip: 'z_hitreact_headright', vel: 1.4, mistura: .08 }, { em: 3, clip: 'z_hitreact_uppercut', vel: 1.6, mistura: .1 }, { em: 4.0, clip: 'z_walk', loop: 1, para: [10.6, 22.8], anda: 1.0, mistura: .3 }, { em: 5.1, clip: 'z_lunge', mistura: .25 }, { em: 5.95, clip: 'z_staggerback', raiz: true, mistura: .1 }] }],
     impactos: [[1, 11.7, 22.8, 1.6], [3, 11.7, 22.8, 1.55]], c: [[-32, 7, 3.4], [-4, 10, 2.8]], al: [[11.2, 1.15, 22.8]], planos: [{ ate: .55 }, { c: [[196, 16, 4.6], [208, 14, 4.2]], al: [[10.4, .9, 22.8]] }], n: [k('Item_Crowbar', 'SEM FÔLEGO', 'Dano cai pela metade', R, .15), k('Item_Crowbar', 'EXAUSTÃO', 'O dano quase some', R, .7)] }),
-  RU({ a: coreo([{ em: 0, clip: 's_yawn', de: [10.6, 22.8], ry: .9 }, { em: 1.7, clip: 's_wipe', mistura: .3 }, { em: 2.8, clip: 's_emotespooked', olha: [12.6, 22.8], mistura: .15 }]),
-    z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [15.2, 22.6], para: [11.6, 22.8], anda: 1.05, ry: OESTE }, { em: 3.3, clip: 'z_lunge', mistura: .2 }] }],
-    c: [[-16, 10, 4.2], [6, 8, 3.6]], al: ['a', 1.25], n: [k('Item_AlarmClock', 'SONO', 'Enfraquece igual: saia descansado', A, .3)] }),
+  RU({ a: coreo([{ em: 0, clip: 's_yawn', de: [10.6, 22.8], ry: .9 }, { em: 1.7, clip: 's_wipe', mistura: .3 }, { em: 3.0, clip: 's_emotetiredstretch2h', mistura: .3 }, { em: 5.2, clip: 's_yawn', mistura: .3 }]),
+    z: [], c: [[48, 10, 3.8], [30, 8, 3.0]], al: ['a', 1.2], n: [k('Item_AlarmClock', 'SONO', 'Enfraquece igual: saia descansado', A, .3)] }),
   RU({ semVaria: true, umPlano: true, a: coreo([{ em: 0, clip: 's_sitground_in', de: [10.6, 22.8], ry: .7 }, { em: 2.3, clip: 's_sitground', loop: 1, mistura: .3 }]),
     c: [[196, 16, 3.6], [164, 12, 2.8]], al: ['a', .6], g: ['5×', 'O FÔLEGO VOLTA MAIS RÁPIDO SENTADO', Vd, .55, 'Item_Backpack'] }),
   RU({ a: coreo([{ em: 0, clip: 's_run', loop: 1, de: [12.6, 22.8], para: [7, 22.8], anda: 2.6, ry: OESTE }]),
@@ -414,7 +413,10 @@ const TOM = [
   CA({ semVaria: true, a: coreo([{ em: 0, clip: 's_walk', loop: 1, de: [7.9, 11.5], para: [9.12, 9.9], anda: 1.4, mao: 'galao' }, { em: 1.45, clip: 's_idlegascan_refuelcar', loop: 1, ry: PI / 2, mistura: .3, mao: null }]),
     p: ['galaoD'], vivo: ({ s }) => { if (PROPS.galaoD) PROPS.galaoD.visible = s >= 1.6; }, c: [[168, 18, 3.6], [196, 14, 3.0]], al: ['a', .75], n: [k('Item_CarGastank', 'TIRAR DE OUTRO CARRO', 'Demora o dobro de despejar', B, .3)] }),
   PO({ a: fica([13, 15.4], PI, 's_idle'), c: [[150, 20, 6], [200, 16, 4.6]], al: ['a', 1.0], z: [[22, 24, 'z_walk', { para: [17, 21], vel: .4 }]], n: [k('Item_Door', 'CHEGANDO', 'Olhe atrás antes de abrir', A, .35)] }),
-  PO({ a: fica([13, 16], .7, 's_attackbat', { mao: 'peca' }), z: [[14.2, 17.4, 'z_idle']], c: [[-10, 22, 5.4], [-34, 18, 4.4]], al: [[13.4, .9, 16.4]], n: [k('Item_DeadPerson_MaleZombie', 'VEIO ALGUÉM JUNTO', 'Resolva longe de casa', R, .3)] }),
+  // 11:29 (31/12, Klistro: "ele deve matar o zumbi"): derruba na chegada e termina no chão, de lado para o caído
+  PO({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [13, 16], ry: .73 }, { em: .6, clip: 's_attackbat', mistura: .1 }, { em: 1.3, clip: 's_walk', loop: 1, para: [13.45, 18.1], anda: 2.0, mistura: .15 }, { em: 2.4, clip: 's_attackfloorbat', ry: 2.3, mistura: .15 }], { mao: 'peca' }),
+    z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [14.6, 17.65], para: [13.85, 16.95], anda: 1.2, ry: .73 + PI }, { em: .87, clip: 'z_staggerbackfall', raiz: true, mistura: .08 }, { em: 2.85, clip: 'z_hitreact_flooronback', mistura: .08 }] }],
+    impactos: [[.87, 13.85, 16.95, 1.6], [2.85, 14.2, 17.45, .25]], c: [[-8, 18, 4.0], [-30, 14, 3.2]], al: [[13.7, .8, 17.1]], umPlano: true, n: [k('Item_DeadPerson_MaleZombie', 'VEIO ALGUÉM JUNTO', 'Resolva longe de casa', R, .3)] }),
   D({ h: 19, a: fica([10.5, 11.7], 0, 's_eat1hand', { mao: 'agua' }), r: 'saqueCasa', c: [[30, 22, 4.4], [6, 18, 3.2]], al: ['a', 1.0], p: ['agua2', 'pao2', 'bMilitar2', 'bArmacao2'], n: [k('Item_Bread', 'EM CASA', 'Descarregue, coma e descanse', Vd, .2)] }),
   // 9 — fechamento
   D({ h: 19, folha: 'mapa-todo' }),

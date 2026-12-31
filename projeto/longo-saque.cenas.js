@@ -122,12 +122,12 @@ export const CAP3 = [
     z: [zumbi(anda(0, [12.6, 14.8], [11.55, 14.8], .5, { clip: 'z_walk', ry: OESTE }), { em: 2.27, clip: 'z_staggerbackfall', raiz: true, mistura: .1 }, { em: 4.7, clip: 'z_hitreact_flooronback', mistura: .08 })],
     impactos: [[2.27, 11.55, 14.8, 1.6], [4.7, 12.6, 14.8, .2]], n: [k('Item_Plasticbag', 'SACOLA × ARMA', 'Decida antes do combate', A, .5)],
     ...cam([[24, 16, 3.6], [-6, 14, 3.2]], ['a', .9], ['detalhe', .35], ['heroi', .7], ['grua', 1]) }),
-  // 49: três juntos: cada golpe derruba um só
-  RU({ a: coreo([seg(0, 's_idlebat', { de: [11, 22.8], ry: LESTE }), seg(1.3, 's_attackbat', { mistura: .15 }), seg(2.9, 's_idleaimbat', { ry: 2.0 }), seg(3.4, 's_attackbat', { ry: 2.0, mistura: .15 }), anda(4.6, undefined, [10.1, 22.7], 1.0, { clip: 's_walkbwdaimbat', ry: LESTE }), seg(5.5, 's_shove', { ry: 1.0, mistura: .12 })], { mao: 'peca' }),
-    z: [zumbi(anda(0, [13.2, 22.8], [12.0, 22.8], .8, { clip: 'z_walk', ry: OESTE }), { em: 1.57, clip: 'z_staggerbackfall', raiz: true, mistura: .1 }),
-      zumbi(anda(0, [13.8, 20.6], [12.1, 22.0], .6, { clip: 'z_walk', olha: [11, 22.8] }), { em: 3.67, clip: 'z_staggerbackfall', raiz: true, mistura: .1, olha: [11, 22.8] }),
-      zumbi(anda(0, [15.8, 24.2], [11.3, 23.3], .9, { clip: 'z_walk', olha: [11, 22.8] }), { em: 5.85, clip: 'z_staggerback', raiz: true, mistura: .1, olha: [11, 22.8] })],
-    impactos: [[1.57, 11.95, 22.8, 1.6], [3.67, 11.95, 22.05, 1.55]], n: [k('Item_DeadPerson_MaleZombie', 'PADRÃO APOCALIPSE', 'Um zumbi por golpe', VM, .5)],
+  // 49: três juntos: dois golpes derrubam dois; o terceiro salta nele, leva o empurrão e cai no golpe seguinte (31/12, Klistro: "chega perto sem atacar")
+  RU({ a: coreo([seg(0, 's_idlebat', { de: [11, 22.8], ry: LESTE }), seg(1.1, 's_attackbat', { mistura: .15 }), seg(2.2, 's_idleaimbat', { ry: 2.1 }), seg(2.5, 's_attackbat', { ry: 2.1, mistura: .15 }), seg(3.75, 's_shove', { ry: .8, mistura: .12 }), seg(4.55, 's_attackbat', { ry: .8, mistura: .12 }), seg(5.6, 's_emoteheavybreathing', { loop: true, mistura: .3 })], { mao: 'peca' }),
+    z: [zumbi(anda(0, [13.2, 22.8], [12.0, 22.8], 1.0, { clip: 'z_walk', ry: OESTE }), { em: 1.37, clip: 'z_staggerbackfall', raiz: true, mistura: .1 }),
+      zumbi(anda(0, [13.8, 20.6], [12.1, 22.0], .8, { clip: 'z_walk', olha: [11, 22.8] }), { em: 2.77, clip: 'z_staggerbackfall', raiz: true, mistura: .1, olha: [11, 22.8] }),
+      zumbi(anda(0, [15.8, 24.2], [11.7, 23.45], 1.15, { clip: 'z_walk2', olha: [11, 22.8] }), { em: 3.65, clip: 'z_lunge', mistura: .2, olha: [11, 22.8] }, { em: 4.05, clip: 'z_staggerback', raiz: true, mistura: .08, olha: [11, 22.8] }, { em: 4.82, clip: 'z_staggerbackfall', raiz: true, mistura: .08, olha: [11, 22.8] })],
+    impactos: [[1.37, 11.95, 22.8, 1.6], [2.77, 11.95, 22.05, 1.55], [4.05, 11.6, 23.3, 1.35], [4.82, 11.85, 23.5, 1.55]], n: [k('Item_DeadPerson_MaleZombie', 'PADRÃO APOCALIPSE', 'Um zumbi por golpe', VM, .5)],
     ...cam([[-20, 30, 6], [14, 26, 5]], ['a', .7], ['topo', .5], ['escrito', 1, [[-34, 18, 3.8], [-46, 14, 3.2]], ['a', .85]]) }),
   // 50: na bancada, a fita não entra no Pé de Cabra
   G({ a: coreo([anda(0, [11.9, 11.6], [10.5, 11.75], 1.1), seg(1.3, 's_lootmid', { ry: SUL }), seg(3.0, 's_emoteno', { ry: .3, mistura: .3 })], { mao: 'peca' }),
