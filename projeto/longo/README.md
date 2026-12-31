@@ -93,6 +93,8 @@ Do repo, também usados: `engine.js`, `pz.js`, `cenarios.js`, `colisao.js`, `pip
 | `voz_real` | `audio/longo-<id>` |
 | `saida` · `nome_saida` | `out/longo/<id>` · `longo-<id>` |
 | `pausas` | `{"nº da fala": segundos}`: tempo a mais depois da fala, para a explicação respirar |
+| `espaco` | `{"nº da fala": {"palavras": [...], "min": s}}`: na voz real, pelo menos `min` s entre uma palavra da lista e a seguinte (lista de passos que o olho acompanha) |
+| `respiro` | pausa entre falas; na voz real vale até 0,8 s |
 | `alvo_s` | sem: respiro curto de 0,45 s; com: alonga o respiro (até 0,8 s) para chegar à duração |
 | `caps`, `tempos`, `voz`, `cfg`, `som`, `pagina` | `longo-<id>.<...>` |
 
