@@ -49,3 +49,5 @@ Som: jogo + efeitos sintetizados (`projeto/epsorteio.sfx.py`), sem voz.
 Prévia: `render_par.py` (ou `cinema/pos.py --rascunho`) e depois `python epsorteio.fecha.py --rascunho` (sem filtro de cinema).
 
 v3 (31/12): placa "2 Project Zomboid de graça na Steam" no gancho e no convite, selo "2×" fixo, duas chaves e confete no cartão final. Golpes de lado, com parada no contato; vizinhos cambaleiam; terceiro golpe é um empurrão; o amigo se arrasta para trás e levanta apoiando.
+
+v4 (31/12, 22,5 s): takes em velocidade real, câmera lenta só no contato (sem quadro congelado), cortes secos na luta. Final 16,2–22,5: título, "você" e "seu amigo" na frente da picape, 3 passos um a um e o botão "Comente agora".

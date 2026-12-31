@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-31 · klistro (Claude) · Curta do sorteio v4: ritmo por take, câmera lenta suave no golpe, cortes secos na luta e cartão final limpo com os dois em cena. Por quê: o final estava artificial.
 - 2026-12-31 · klistro (Claude) · Curta do sorteio v3: golpes com contato e queda, zumbis que reagem, amigo que recua e levanta, placa grande dos 2 Project Zomboid; sem o filtro de cinema. Por quê: a ação estava artificial e o prêmio pouco claro.
 - 2026-12-31 · klistro (Claude) · Curta do sorteio com edição de alta retenção (gancho, rebobinar, escolha, textos, transições, HUD, cartões) e som; prévia 480p. Por quê: a edição estava simples.
 - 2026-12-30 · klistro (Claude) · Curta do sorteio v2: machado nas duas mãos, golpes no alcance, roupas, carro em chamas, terra do jogo e luz; sem render.
