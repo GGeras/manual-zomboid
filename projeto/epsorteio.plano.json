@@ -4,13 +4,42 @@
  "roteiro": "roteiros/curta-sorteio.md",
  "fps": 30,
  "look": "noite",
- "fim": 20.0,
+ "fim": 21.5,
  "saida": "sorteio",
  "html": "epsorteio.html",
  "logo_fim": false,
  "planos": [
   {
    "t": 0,
+   "camera": "marco",
+   "marco": "golpe2",
+   "fixo": true,
+   "angulo": 1.12,
+   "orbita": -0.2,
+   "dist": [
+    3.4,
+    2.9
+   ],
+   "altura": 1.35,
+   "alvoY": 1.0,
+   "lente": 40,
+   "nota": "gancho: o golpe em câmera lenta"
+  },
+  {
+   "t": 1.5,
+   "camera": "cima",
+   "atras": 1.5,
+   "lado": 1.0,
+   "altura": [
+    5.5,
+    7.5
+   ],
+   "rumo": -1.57,
+   "lente": 46,
+   "nota": "rebobina"
+  },
+  {
+   "t": 2.0,
    "camera": "marco",
    "marco": "amigo",
    "fixo": true,
@@ -22,10 +51,10 @@
    "altura": 0.85,
    "alvoY": 0.8,
    "lente": 38,
-   "nota": "o amigo caído, horda chegando"
+   "nota": "o amigo caído"
   },
   {
-   "t": 1.6,
+   "t": 3.4,
    "camera": "fixo",
    "olho": [
     -1.9,
@@ -39,20 +68,20 @@
    ],
    "alvoY": 1.0,
    "lente": 40,
-   "nota": "ele na porta da picape ligada"
+   "nota": "você, na picape"
   },
   {
-   "t": 3.0,
+   "t": 4.6,
    "camera": "rosto",
    "dist": [
     1.5,
     1.05
    ],
    "lente": 34,
-   "nota": "ele olha para trás"
+   "nota": "olha para trás"
   },
   {
-   "t": 4.4,
+   "t": 5.6,
    "camera": "marco",
    "marco": "amigo",
    "fixo": true,
@@ -64,10 +93,10 @@
    "altura": 2.1,
    "alvoY": 0.8,
    "lente": 30,
-   "nota": "por trás dele: o amigo e a horda no farol"
+   "nota": "escolha: fugir ou voltar"
   },
   {
-   "t": 5.6,
+   "t": 7.2,
    "camera": "fixo",
    "olho": [
     -2.0,
@@ -81,10 +110,10 @@
    ],
    "alvoY": 0.95,
    "lente": 44,
-   "nota": "ele corre de volta, travelling baixo"
+   "nota": "corre de volta"
   },
   {
-   "t": 7.0,
+   "t": 8.4,
    "camera": "marco",
    "marco": "golpe1",
    "fixo": true,
@@ -100,7 +129,7 @@
    "nota": "golpe 1"
   },
   {
-   "t": 8.2,
+   "t": 9.9,
    "camera": "marco",
    "marco": "golpe2",
    "fixo": true,
@@ -113,10 +142,10 @@
    "altura": 1.5,
    "alvoY": 1.0,
    "lente": 42,
-   "nota": "golpe 2, contra o farol"
+   "nota": "golpe 2"
   },
   {
-   "t": 9.4,
+   "t": 11.2,
    "camera": "cima",
    "atras": 1.5,
    "lado": 1.0,
@@ -129,7 +158,7 @@
    "nota": "de cima: o cerco"
   },
   {
-   "t": 10.6,
+   "t": 12.2,
    "camera": "marco",
    "marco": "amigo",
    "fixo": true,
@@ -144,7 +173,7 @@
    "nota": "o amigo levanta"
   },
   {
-   "t": 11.8,
+   "t": 13.3,
    "camera": "fixo",
    "olho": [
     -1.9,
@@ -158,10 +187,10 @@
    ],
    "alvoY": 1.0,
    "lente": 48,
-   "nota": "os dois correm para a picape"
+   "nota": "os dois correm"
   },
   {
-   "t": 13.4,
+   "t": 14.5,
    "camera": "marco",
    "marco": "carro",
    "fixo": true,
@@ -176,10 +205,10 @@
    ],
    "alvoY": 0.8,
    "lente": 34,
-   "nota": "a picape sai de ré, horda ficando"
+   "nota": "a picape sai de ré"
   },
   {
-   "t": 15.2,
+   "t": 16.0,
    "camera": "marco",
    "marco": "carro",
    "fixo": true,
@@ -194,7 +223,139 @@
    ],
    "alvoY": 1.0,
    "lente": 34,
-   "nota": "cartão do sorteio sobre a estrada"
+   "nota": "sorteio"
   }
- ]
+ ],
+ "tempo": [
+  [
+   0,
+   8.55
+  ],
+  [
+   0.3,
+   8.7
+  ],
+  [
+   1.1,
+   8.85
+  ],
+  [
+   1.5,
+   9.0
+  ],
+  [
+   1.5,
+   9.0
+  ],
+  [
+   2.0,
+   0.7
+  ],
+  [
+   3.4,
+   1.6
+  ],
+  [
+   3.4,
+   2.1
+  ],
+  [
+   4.6,
+   2.9
+  ],
+  [
+   4.6,
+   3.3
+  ],
+  [
+   5.6,
+   4.0
+  ],
+  [
+   5.6,
+   4.4
+  ],
+  [
+   7.2,
+   5.5
+  ],
+  [
+   7.2,
+   5.65
+  ],
+  [
+   8.4,
+   7.05
+  ],
+  [
+   8.4,
+   7.05
+  ],
+  [
+   8.8,
+   7.42
+  ],
+  [
+   9.4,
+   7.65
+  ],
+  [
+   9.9,
+   8.1
+  ],
+  [
+   9.9,
+   8.4
+  ],
+  [
+   10.2,
+   8.68
+  ],
+  [
+   10.7,
+   8.86
+  ],
+  [
+   11.2,
+   9.3
+  ],
+  [
+   11.2,
+   9.5
+  ],
+  [
+   12.2,
+   10.55
+  ],
+  [
+   12.2,
+   10.65
+  ],
+  [
+   13.3,
+   11.75
+  ],
+  [
+   13.3,
+   11.85
+  ],
+  [
+   14.5,
+   13.25
+  ],
+  [
+   14.5,
+   13.45
+  ],
+  [
+   16.0,
+   15.1
+  ],
+  [
+   21.5,
+   17.5
+  ]
+ ],
+ "trilha": "epsorteio.sfx.py",
+ "audio": "out/sorteio-sfx.wav"
 }

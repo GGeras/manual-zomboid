@@ -29,3 +29,21 @@ História em vez de dica: o amigo cai, a picape está ligada, ele volta. Fecho p
 Legenda e comentário fixado com as regras: `roteiros/promo-sorteio.md`.
 Visual v2: herói de couro, jeans, coturno e luvas com machado; amigo de militar com taco de pregos; carro em chamas; estrada de terra do jogo.
 Arquivos: `projeto/epsorteio.*` (planos em `epsorteio.plano.json`). Falta: trilha de sons do jogo e prévia.
+
+## Edição de alta retenção (31/12)
+21,5 s. Tempos do vídeo (o mundo é remapeado: `tempo` no plano).
+| s | tomada | texto/efeito |
+|---|---|---|
+| 0–1,5 | golpe em câmera lenta | gancho "Você voltaria pelo seu amigo?" |
+| 1,5–2 | rebobina | "8 segundos antes" |
+| 2–3,4 | amigo caído | etiqueta "Seu amigo"; "Ele caiu." |
+| 3,4–5,6 | você na picape | etiqueta "Você"; "O carro tá ligado." / "Fugir é fácil." |
+| 5,6–7,2 | escolha | FUGIR × VOLTAR com relógio |
+| 7,2–11,2 | volta e dois golpes | linhas de velocidade, tremor, clarão |
+| 11,2–14,5 | cerco, levanta, corre | "Ninguém fica pra trás." |
+| 14,5–16 | picape sai | "Marca quem voltaria por você" |
+| 16–21,5 | sorteio | 3 passos, comentário digitado, "Comenta agora" |
+
+Fixos: selo "Sorteio 2 Project Zomboid", barra de progresso, contador de zumbis e distância (lidos da cena).
+Som: jogo + efeitos sintetizados (`projeto/epsorteio.sfx.py`), sem voz.
+Prévia: `python cinema/pos.py epsorteio.plano.json --rascunho` e depois `python epsorteio.fecha.py --rascunho` (cartão final sem o filtro).

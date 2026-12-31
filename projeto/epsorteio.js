@@ -9,6 +9,7 @@ import { puff } from './engine.js';
 import { ik } from './empunhar.js';
 import { rain } from './sets.js';
 import { vestidoCom } from './extra/zumbis.js';
+import { edicao } from './epsorteio.edicao.js';
 const { clamp, lerp } = U;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const sm = x => { x = clamp(x); return x * x * (3 - 2 * x); };
@@ -135,7 +136,10 @@ const luz = s => { scene.background.set('#0d1622'); scene.fog = NEVOA; hemi.colo
   FACHOS.forEach(([m, z]) => m.position.copy(W(cx - 2.35, .82, z)));
   LANTERNA.position.copy(W(cx + 2.6, .8, 0)); TRAS.position.copy(W(-9.5, 2.4, 1.8)); };
 
-const mundo = f => { const s = Math.max(0, f / 30 - .2); luz(s); F.C.show(); F.vida?.(f, 0, true);
+// tempo do vídeo → tempo do mundo (câmera lenta, rebobinar): plano.tempo
+const TM = window.PLANO.tempo, noMundo = v => { let i = 0; while (i < TM.length - 2 && v >= TM[i + 1][0]) i++; const [a, x] = TM[i], [b, y] = TM[i + 1]; return b > a ? x + (y - x) * clamp((v - a) / (b - a)) : y; };
+const video = f => Math.max(0, f / 30 - .2);
+const mundo = f => { const s = noMundo(video(f)); luz(s); F.C.show(); F.vida?.(f, 0, true);
   const [x, z] = posS(s); S.g.visible = false; S.bat.visible = false; MACHADO.visible = true; poeH(H, x, z, rySf(s), clipS(s));
   Z.slice(14).forEach(q => { q.g.visible = false; }); fogo(s, f); TACO_AM.visible = s >= 11.6;
   HITS.forEach((h, k) => { const a = Math.round((s - h) * 30); if (a >= 0 && a < 14) puff(P0.x + HORDA[k + 1][2], ALC[k].y, P0.z + HORDA[k + 1][3], a, { n: 14, seed: 5 + k, life: 14, size: .07, spread: .75, rise: .2, color: '#8a0f0f', op: .95 }); });
@@ -144,18 +148,18 @@ const mundo = f => { const s = Math.max(0, f / 30 - .2); luz(s); F.C.show(); F.v
 
 // ---------- câmera e texto ----------
 let TREME = 0, ULT = 0;
-const olhar = (olho, alvo, f, fov = 50, a = 0) => { const s = f / 30 - .2, golpe = Math.max(0, ...HITS.map(h => s >= h && s < h + .25 ? 1 - (s - h) / .25 : 0));
+const olhar = (olho, alvo, f, fov = 50, a = 0) => { const s = noMundo(video(f)), golpe = Math.max(0, ...HITS.map(h => s >= h && s < h + .25 ? 1 - (s - h) / .25 : 0));
   const o = olho.clone().add(V(Math.sin(f * .13) * a, Math.sin(f * .21 + 1) * a, Math.cos(f * .17) * a)).add(V(Math.sin(f * 7.1), Math.sin(f * 9.3), 0).multiplyScalar(golpe * .07 + TREME));
   livre(o, alvo, fov); fpCamera(camP); PLACAS.forEach(([m, b]) => { m.visible = Math.hypot(b.x - o.x, b.z - o.z) > (o.y < 3 ? 2.2 : 0); }); rain(alvo.x, alvo.z, f, .75); };
-const marco = n => { const s = ULT / 30 - .2; if (n === 'carro') return W(carroX(s), 0, 0); if (n === 'amigo') { const [x, z] = posA(s); return W(x, 0, z); } const k = n === 'golpe1' ? 1 : 2, [hx, hz] = posS(HITS[k - 1]); return W((hx + HORDA[k][2]) / 2, 0, (hz + HORDA[k][3]) / 2); };
+const marco = n => { const s = noMundo(video(ULT)); if (n === 'carro') return W(carroX(s), 0, 0); if (n === 'amigo') { const [x, z] = posA(s); return W(x, 0, z); } const k = n === 'golpe1' ? 1 : 2, [hx, hz] = posS(HITS[k - 1]); return W((hx + HORDA[k][2]) / 2, 0, (hz + HORDA[k][3]) / 2); };
 const CAM = criarCameras({ mundo: f => { ULT = f; return mundo(f); }, olhar, ry: LESTE, ponto: a => W(a[0], a[1], a[2]), marco, cabeca: () => H.pz.bones.Bip01_Head.getWorldPosition(new THREE.Vector3()), semCabeca: () => {}, treme: a => { TREME = a; } });
 // o 'rosto' olha a frente DELE neste plano (ele já virou para trás)
-CAM.rosto = (lf, f, len, p) => { mundo(f); const t = sm(lf / len), s = f / 30 - .2, r = rySf(s), h = H.pz.bones.Bip01_Head.getWorldPosition(new THREE.Vector3()), fr = V(Math.sin(LESTE + Math.PI), 0, Math.cos(LESTE + Math.PI));
+CAM.rosto = (lf, f, len, p) => { mundo(f); const t = sm(lf / len), s = noMundo(video(f)), r = rySf(s), h = H.pz.bones.Bip01_Head.getWorldPosition(new THREE.Vector3()), fr = V(Math.sin(LESTE + Math.PI), 0, Math.cos(LESTE + Math.PI));
   olhar(h.clone().addScaledVector(fr, lerp(p.dist[0], p.dist[1], t)).add(V(0, -.04, .55)), h.clone().add(V(0, -.1, 0)), f, p.lente, .004); };
 const TAKES = takesDoPlano(window.PLANO, CAM, {});
-const TXT_EL = document.getElementById('txt'), CARTAO = document.getElementById('cartao');
-const TEXTOS = [[0, 1.6, 'ELE <em>CAIU</em>'], [1.6, 3.0, 'O CARRO TÁ<br><em>LIGADO</em>'], [3.0, 5.6, 'VOCÊ<br><em>VOLTARIA?</em>'], [10.6, 11.8, '<em>LEVANTA!</em>'], [13.4, 15.2, 'MARCA QUEM<br><em>VOLTARIA</em><br>POR VOCÊ']];
-const texto = s => { const t = TEXTOS.find(t => s >= t[0] && s < t[1]); if (TXT_EL.dataset.t !== (t ? t[2] : '')) { TXT_EL.dataset.t = t ? t[2] : ''; TXT_EL.innerHTML = t ? t[2] : ''; }
-  if (t) { const u = clamp((s - t[0]) / .18); TXT_EL.style.transform = `scale(${1.35 - .35 * sm(u)})`; TXT_EL.style.opacity = t[0] === 0 ? 1 : u; } CARTAO.style.opacity = sm((s - 15.3) / .35); };
-run(TAKES.map(fn => (lf, f, len, c) => { fn(lf, f, len, c); texto(Math.max(0, f / 30 - .2)); }));
+// dados vivos para a edição: etiqueta na cabeça, distância e zumbis em volta do amigo
+const _v = new THREE.Vector3(), tela = q => { const h = q === 'voce' ? H : AM; h.pz.bones.Bip01_Head.getWorldPosition(_v); _v.y += .28; camP.updateMatrixWorld(); _v.project(camP); return { x: (_v.x + 1) * 540, y: (1 - _v.y) * 960 }; };
+const dados = () => ({ dist: Math.hypot(H.g.position.x - AM.g.position.x, H.g.position.z - AM.g.position.z), perto: ZS.filter((z, k) => ULTW < HORDA[k][5] && Math.hypot(z.g.position.x - AM.g.position.x, z.g.position.z - AM.g.position.z) < 4).length });
+let ULTW = 0;
+run(TAKES.map(fn => (lf, f, len, c) => { fn(lf, f, len, c); ULTW = noMundo(video(f)); edicao(video(f), { tela, dados, fim: window.PLANO.fim }); }));
 window.__mundo = { H, AM, ZS };
