@@ -10,14 +10,15 @@ Módulos: direção (`longo/dir.js`), mundo (`longo/mundo.js`), look (`longo/loo
 |---|---|---|---|---|
 | LC1 | 1920×1080 e 60 fps no final. Os clipes do jogo (30) são interpolados: nada anda em degrau. | `ffprobe` do arquivo final | manual | Bruno 25/12: "faz o ajuste para 60 fps" |
 | LC2 | Planos por fala: 8 s ou mais, 3; de 4,3 a 8 s, 2; menos que isso, 1. Cortes em 38% e 69%, ou em 54%. Média perto de 3 s por plano. | contar os planos da direção | manual | 25/12: "maior variação de ângulos/perspectivas"; vídeo 1: cerca de 215 planos |
-| LC3 | O 2º e o 3º plano mudam de tipo em rodízio. Com personagem: baixa, ombro, rosto, lado. Sem: rasante, perto, alta (órbita se o assunto é grande). Nada passa na frente do rosto. | dentro da fala, nenhum tipo se repete | revisor: revisor-cena | vídeo 1 |
-| LC4 | Nenhum plano parado: gira (±4,5°, alternando o lado), avança 10% e respira como câmera na mão (até 0,035). | 2 quadros do mesmo plano mudam | revisor: revisor-cena | 25/12: "mantendo o vídeo vivo" |
+| LC3 | O primeiro plano é sempre aberto. Corte só em tomada de 4,5 s ou mais (2 planos) e de 8,5 s ou mais (3), sempre do mesmo lado da ação; o ajuste contra obstáculo do 2º plano tenta primeiro o do 1º. Sem close de rosto automático. | nenhum corte que pule para o outro lado | revisor: revisor-cena | 29/12: "takes mais longe do personagem, trabalhando melhor a duração" |
+| LC4 | Um movimento calmo por plano: avanço lento, giro até 10° e altura até 8°. Câmera na mão só em luta; o resto é tripé com respiro que mal se vê. Zoom de soco e chicote discretos; a câmera segue a média de meio segundo do personagem. | assistir sem enjoo; zoom sem pulsar | revisor: revisor-cena | 29/12: "câmera mais fluida, meio tontura" |
 | LC5 | Ângulo livre no começo, meio e fim do plano: sem copa nem peça entre o olho e o assunto, câmera fora de objeto. Aviso "sem ângulo livre" se corrige. | 0 achado de câmera; console sem o aviso | portão: colisoes.mjs | 25/12: "evite personagem atravessando elementos" |
 | LC6 | Parede entre a câmera e o assunto some (parede móvel). A cerca fica. | olhar os planos internos | revisor: revisor-cena | vídeo 1: cozinha |
 | LC7 | Profundidade: cada capítulo tem plano aberto com primeiro plano, assunto e fundo (relevo ou horizonte). Plano distante desce a câmera. | 1 plano assim por capítulo na folha | revisor: revisor-cena | 25/12: "falta dimensão no vídeo" |
 | LC8 | Quando ele se levanta, a câmera sobe e abre: a cabeça não sai do quadro. | folha de quadros | revisor: revisor-cena | vídeo 1 |
-| LC9 | Com o painel lateral, o assunto fica no meio da área livre (quadro deslocado 310 px). | assunto nunca atrás do painel | revisor: revisor-cena | vídeo 1 |
+| LC9 | Com o painel lateral, o assunto fica no meio da área livre (quadro deslocado 248 px). | assunto nunca atrás do painel | revisor: revisor-cena | vídeo 1 |
 | LC10 | Entre falas, corte seco. Capítulo abre com o mapa por 3,2 s sobre o mundo vivo. O fim apaga em 1 s. | ver os cortes de capítulo | manual | vídeo 1 |
+| LC11 | Afastada: ao ar livre 1,6× a distância da decupagem e entre paredes 1,3×. A primeira tomada de um lugar é a mais aberta. Telhado e casa do fundo saem quando tapam o assunto ou colam na câmera; poste e fio, quando caem no quadro na frente do assunto. | plano aberto mostra o lugar | revisor: revisor-cena | 29/12: "uso do cenário para ângulos cinematográficos" |
 
 Tipos de plano (distância em quadrados):
 | Plano | Elevação | Distância | Campo de visão |
@@ -45,6 +46,8 @@ Tipos de plano (distância em quadrados):
 | LA9 | Uma luz só para tudo: tabela por hora e clima. O mesmo sol vale para céu, sombra, água, neblina e acabamento. Nenhuma luz ajustada por tomada. | tomada só informa `h` e `ceu` | revisor: revisor-cena | 25/12: "cada take/elemento está reagindo com a iluminação de uma forma" |
 | LA10 | A hora anda com a história e o clima tem causa na fala (chuva quando se fala de chuva). | `h` e `ceu` por fala | revisor: revisor-cena | vídeo 1: manhã ao entardecer e noite de lua |
 | LA11 | Profundidade: sombra projetada e de contato, contraluz, neblina de distância e rasteira, fundo desfocado. | plano perto e plano aberto | revisor: revisor-cena | 25/12: "iluminação respectiva"; "falta dimensão" |
+| LA16 | VARIEDADE: nunca 1 bicho, 1 planta ou 1 parede repetidos. Ao ar livre, um grupo diferente de bichos por tomada (`longo/bichos.js`: pastam, percebem e fogem de gente e zumbi); capim, folha larga, flor, moita e árvore misturados; paredes e cercas diferentes; hora, céu e sol mudam por capítulo, nunca no meio dele. | folha de quadros | revisor: revisor-cena | 30/12: "ISSO NÃO É ACEITÁVEL, existe uma GRANDE variação de itens" |
+| LA15 | Casa dos mapas tem telhado (telhado.js, achada pelas paredes); lugar aberto tem casa vizinha e postes com fios ao fundo (R.cidade). | plano aberto sem caixa sem teto | revisor: revisor-cena | 29/12: "revise os telhados das casas" |
 | LA12 | Acabamento de cinema liberado no longo: brilho, cor pela hora, vinheta leve e grão. A regra L14 (sem vinheta) segue só nas dicas 9:16. | igual no vídeo inteiro | manual | 25/12: "mais shaders/bonito"; `CLAUDE.md` 17 |
 | LA13 | Brilho médio de 55 a 85; cada meio segundo entre 35 e 140, inclusive mapas e folhas de papel. | `medir_video.py <final.mp4>` sem achado | portão: medir_video.py | padrão do canal; vídeo 1: média 78, mapa aos 00:14 estourou (141) |
 | LA14 | Mundo vivo: pólen, pássaros, borboletas e folhas de dia; vaga-lumes à noite; fogo e vapor onde se cozinha; bichos andam e comem. | 2 quadros mudam mesmo sem o personagem | revisor: revisor-cena | 25/12: "como se cada segundo fosse um segundo da vida real" |
@@ -58,6 +61,8 @@ Tipos de plano (distância em quadrados):
 | LP4 | Gesto uma vez só, na palavra dita; antes e depois, olhando o assunto. | ver a fala com o áudio | revisor: revisor-cena | vídeo 1 |
 | LP5 | A ação é a do assunto; a ferramenta aparece na mão só no trecho que a usa. | item na mão × clipe | revisor: revisor-cena | `regras-de-cena.md` P1 e P5 |
 | LP6 | Nada atravessa nada: corpo, item na mão e câmera. Varredura a cada 0,2 s, zero achado. | `node pipeline/colisoes.mjs longo-comida.html` | portão: colisoes.mjs | 25/12: "evite personagem atravessando elementos"; vídeo 1: sem colisão |
+| LP8 | Golpe, mão e pé ENCOSTAM no alvo; na luta, cada golpe tem a reação do outro e logo vem a próxima ação. | `conferir.mjs` (golpe a mais de 0,35 m = erro); `window.__alcance()` | portão: conferir.mjs | 30/12: "muito longe quando bate"; "uma reação/ação após a outra" |
+| LP9 | Regra dita = demonstração na cena na hora da palavra (`longo/simula.js`: ondas de barulho, campo de visão, pilha de peso, corrida, linha de visão; avisos do jogo na tela). | folha de quadros com o áudio | revisor: revisor-cena | 30/12: "simulações fracas, rápidas, sem sincronia" |
 | LP7 | O rosto reage no perigo e no ganho (`projeto/expressoes.js`). | ao menos 1 por capítulo | manual | melhoria: no vídeo 1 só a capa usa; Bruno 22/12 (P27) |
 
 | Capítulo ou situação | Roupa |

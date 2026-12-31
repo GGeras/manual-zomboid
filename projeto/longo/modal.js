@@ -73,14 +73,17 @@ const mexePalco = (el, t, d, q, voz) => {
 };
 
 // caps: [{ nome, icone }] · notas: [{ cap, em, ate (s), ic, r, v, cor, barra? (0..1), fala: [[palavra, ini, fim]] }] em ordem de tempo · voz(t) 0..1
-export function criaModais({ painel, grande, caps, notas, voz }) {
+// calmo (manifesto do vídeo: R.calmo) = leitura antes de enfeite: sem onda decorativa, sem brilho que varre, sem salto palavra a palavra e só
+// duas linhas de histórico
+export function criaModais({ painel, grande, caps, notas, voz, calmo = false }) {
   const topo = div(painel, 'topo'), selo = div(topo, 'selo'), cab = div(topo, 'cab'), sobre = div(cab, 'sobre'), titulo = div(cab, 'titulo'), tag = div(topo, 'tag');
   const filete = div(painel, 'filete'), palco = div(painel, 'palco'), hist = div(painel, 'hist'), trilho = div(painel, 'trilho'), varre = div(painel, 'varre');
-  const vagas = [0, 1, 2].map(() => div(hist, 'linha vaga', '<i></i><i></i><i></i>'));
+  const VAGAS = calmo ? 2 : 3, vagas = [0, 1, 2].slice(0, VAGAS).map(() => div(hist, 'linha vaga', '<i></i><i></i><i></i>'));
   for (const n of notas) {
     const [m, palavra] = FAIXA[n.cor] || FAIXA[COR.B];
     const simples = !/</.test(n.v), comprido = n.v.replace(/<[^>]+>/g, '').length;
     n.det = detalhe(n);
+    if (calmo && n.det.html.includes('d-onda')) n.det = { html: '', anima() {} };
     const corpoV = simples ? n.v.split(' ').map(w => `<span class="w">${w}</span>`).join(' ') : n.v;
     n.el = div(palco, 'dest', `<div class="faixa" style="background:${n.cor}">${barrasVoz('e')}${marca(m, '#14110d')}<span>${palavra}</span>${barrasVoz('d')}</div>` +
       `<div class="corpo">${palco3d(n.ic, n.cor, 84)}<div class="txt"><div class="r">${n.r}</div><div class="v${comprido > 34 ? ' p' : comprido > 22 ? ' m' : ''}" style="color:${n.cor}">${corpoV}</div></div></div><div class="det">${n.det.html}</div>`);
@@ -97,8 +100,8 @@ export function criaModais({ painel, grande, caps, notas, voz }) {
     painel({ t, cap, op, t0 }) {
       painel.style.opacity = op; if (op <= 0) return;
       const e = mola((t - t0) / .55); painel.style.transform = `translate(${(1 - e) * -70}px, ${(1 - e) * 14}px) scale(${1 + (1 - e) * .05})`;
-      if (cap !== capAtual) { capAtual = cap; selo.innerHTML = img(caps[cap].icone, 54); sobre.textContent = 'CAPÍTULO ' + cap; titulo.textContent = caps[cap].nome; pedacos.forEach((p, c) => { p.g.style.display = c === cap ? 'flex' : 'none'; }); }
-      const meus = notas.filter(n => n.cap === cap && t >= n.em), atual = meus[meus.length - 1], antes = meus.slice(-4, -1).reverse(), total = notas.filter(n => n.cap === cap).length;
+      if (cap !== capAtual) { capAtual = cap; selo.innerHTML = img(caps[cap].icone, 54); sobre.textContent = cap ? 'CAPÍTULO ' + cap : 'ABERTURA'; titulo.textContent = caps[cap].nome; pedacos.forEach((p, c) => { p.g.style.display = c === cap ? 'flex' : 'none'; }); }
+      const meus = notas.filter(n => n.cap === cap && t >= n.em), atual = meus[meus.length - 1], antes = meus.slice(-1 - VAGAS, -1).reverse(), total = notas.filter(n => n.cap === cap).length;
       const d0 = atual ? t - atual.em : 9, cor = atual ? atual.cor : COR.B, v0 = voz(t);
       tag.textContent = `${meus.length}/${total}`; tag.style.transform = `scale(${1 + .28 * Math.max(0, 1 - d0 / .35)})`;
       selo.querySelector('img').style.transform = `translateY(${Math.sin(t * 1.7) * 2}px) scale(${1 + v0 * .05})`;
@@ -111,7 +114,7 @@ export function criaModais({ painel, grande, caps, notas, voz }) {
         const d = t - n.em, a = mola(d / .42); n.el.style.opacity = sm(d / .14); n.el.style.transform = `translateY(${(1 - a) * 26}px) scale(${1 + (1 - a) * .08})`;
         mexeVoz(n.faixa, voz, t, '#14110d');
         mexePalco(n.palco, t, d, (t - n.em) / Math.max(.8, n.ate - n.em), voz);
-        n.spans.forEach((w, i) => { const ent = mola((d - .06 - i * .055) / .36), dt = w.dito == null ? -1 : t - w.dito, aceso = dt > -.05 && dt < .6 ? Math.sin(clamp((dt + .05) / .65) * Math.PI) : 0;
+        n.spans.forEach((w, i) => { const ent = mola((d - .06 - i * .055) / .36), dt = w.dito == null ? -1 : t - w.dito, aceso = !calmo && dt > -.05 && dt < .6 ? Math.sin(clamp((dt + .05) / .65) * Math.PI) : 0;
           w.s.textContent = w.texto; w.s.style.opacity = clamp((d - .06 - i * .055) / .12);
           // o salto cresce no máximo 2 px de cada lado: sem encavalar na palavra vizinha (LM17)
           w.s.style.transform = `translateY(${(1 - ent) * 18 - aceso * 4}px) scale(${Math.min((1 + aceso * .1) * salto(w.texto, d - .1), 1 + 4 / Math.max(1, w.s.offsetWidth))})`; w.s.style.textShadow = aceso > .05 ? `0 0 ${24 * aceso}px ${n.cor}, 0 3px 10px rgba(0,0,0,.65)` : ''; });
@@ -119,7 +122,7 @@ export function criaModais({ painel, grande, caps, notas, voz }) {
       }
       vagas.forEach((x, i) => { x.style.display = i >= antes.length ? 'flex' : 'none'; x.style.top = `${i * 76}px`; x.querySelectorAll('i').forEach((p, j) => { p.style.opacity = .1 + .16 * Math.max(0, Math.sin(t * 3 - j * .8 - i * .5)); }); });
       for (const p of pedacos[cap].els) { const n = p.n; const q = t < n.em ? 0 : clamp((t - n.em) / Math.max(.8, n.ate - n.em)); p.i.style.transform = `scaleX(${q})`; p.s.style.transform = n === atual ? `scaleY(${1.35 + v0 * .5})` : ''; }
-      const v = clamp((d0 - .05) / .7); varre.style.opacity = d0 < .8 ? .9 : 0; varre.style.transform = `translateX(${-260 + v * 1000}px) skewX(-18deg)`;
+      const v = clamp((d0 - .05) / .7); varre.style.opacity = !calmo && d0 < .8 ? .9 : 0; varre.style.transform = `translateX(${-260 + v * 1000}px) skewX(-18deg)`;
     },
     // número grande: [valor, legenda, cor, ícone]; a = 0..1 (entrada/saída), d = segundos desde a entrada
     grande({ g, a, d, t, comPainel }) {

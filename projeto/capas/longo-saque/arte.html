@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>miniatura: a saída para saquear (arte)</title>
+<link rel="stylesheet" href="../../runtime/fonts.css">
+<style>html, body { margin: 0; padding: 0; background: #000; } canvas { display: block; }</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script>
+// Montagem 2D (padrão v5 em 16:9, mesmas funções da miniatura de "O caminho da comida"): fundo = o mundo do vídeo desfocado;
+// personagem e zumbis recortados (cena.js); texto Inter Black. A, B e C são três promessas diferentes (publicacao.md LB2).
+const W = 1920, H = 1080, cv = document.getElementById('c'), x = cv.getContext('2d');
+const nova = (w = W, h = H) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const carrega = src => new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => erro(new Error('imagem')); i.src = src; });
+let IM = {};
+function fundo(img, { blur = 6, brilho = .72, sat = 1.15, zoom = 1.04, dx = 0, dy = 0 } = {}) {
+  x.save(); x.filter = `blur(${blur}px) brightness(${brilho}) saturate(${sat})`;
+  const w = W * zoom, h = H * zoom; x.drawImage(img, (W - w) / 2 + dx, (H - h) / 2 + dy, w, h); x.restore();
+}
+function grad(x0, y0, x1, y1, paradas) { const g = x.createLinearGradient(x0, y0, x1, y1); paradas.forEach(([p, c]) => g.addColorStop(p, c)); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+function brilhoEm(cx, cy, r, cor, a = 1, modo = 'lighter') {
+  x.save(); x.globalCompositeOperation = modo; x.globalAlpha = a; const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, cor); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(cx - r, cy - r, r * 2, r * 2); x.restore();
+}
+function raios(cx, cy, cor, n = 18, r = 1500) {
+  const c = nova(), y = c.getContext('2d'); y.translate(cx, cy); y.fillStyle = cor;
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + .08; y.beginPath(); y.moveTo(0, 0); y.arc(0, 0, r, a, a + Math.PI / n * .8); y.closePath(); y.fill(); }
+  y.setTransform(1, 0, 0, 1, 0, 0); y.globalCompositeOperation = 'destination-in'; const g = y.createRadialGradient(cx, cy, 120, cx, cy, 900); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); y.fillStyle = g; y.fillRect(0, 0, W, H);
+  x.save(); x.globalCompositeOperation = 'screen'; x.drawImage(c, 0, 0); x.restore();
+}
+// recorte: cor do render × alfa do recorte, já no tamanho da capa
+function recorte(cor, alfa) { const c = nova(), y = c.getContext('2d'); y.imageSmoothingQuality = 'high'; y.drawImage(cor, 0, 0, W, H); y.globalCompositeOperation = 'destination-in'; y.drawImage(alfa, 0, 0, W, H); return c; }
+function silhueta(img, cor) { const c = nova(), y = c.getContext('2d'); y.drawImage(img, 0, 0); y.globalCompositeOperation = 'source-in'; y.fillStyle = cor; y.fillRect(0, 0, W, H); return c; }
+// assunto com sombra solta, halo colorido e filete claro (adesivo)
+function assunto(img, { filete = '#fff6dd', larg = 6, halo = 'rgba(0,0,0,.75)', haloR = 46, dx = 0, dy = 0, cor = 'contrast(1.08) saturate(1.12) brightness(1.04)' } = {}) {
+  x.save(); x.shadowColor = halo; x.shadowBlur = haloR; x.drawImage(silhueta(img, '#000'), dx, dy); x.drawImage(silhueta(img, '#000'), dx, dy); x.restore();
+  if (larg) { const s = silhueta(img, filete), c = nova(), y = c.getContext('2d'); for (let i = 0; i < 32; i++) { const a = i / 32 * Math.PI * 2; y.drawImage(s, Math.cos(a) * larg, Math.sin(a) * larg); } x.drawImage(c, dx, dy); }
+  x.save(); x.filter = cor; x.drawImage(img, dx, dy); x.restore();
+}
+// título: sombra, contorno grosso escuro e preenchimento com leve degradê
+function texto(s, cx, base, tam, cores, { al = 'center', esp = -2, traco = tam * .17, maxW = 0, sombra = tam * .07 } = {}) {
+  x.save(); x.textBaseline = 'alphabetic'; x.textAlign = 'left'; x.lineJoin = 'round'; x.miterLimit = 2;
+  const fonte = t => { x.font = `900 ${t}px Inter`; x.letterSpacing = esp + 'px'; }; fonte(tam);
+  let w = x.measureText(s).width; if (maxW && w > maxW) { tam *= maxW / w; traco *= maxW / w; fonte(tam); w = x.measureText(s).width; }
+  const X = al === 'center' ? cx - w / 2 : al === 'right' ? cx - w : cx;
+  x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = tam * .14; x.shadowOffsetY = sombra; x.strokeStyle = '#140c06'; x.lineWidth = traco; x.strokeText(s, X, base); x.shadowColor = 'transparent';
+  x.strokeText(s, X, base);
+  const g = x.createLinearGradient(0, base - tam * .74, 0, base); g.addColorStop(0, cores[0]); g.addColorStop(1, cores[1] || cores[0]); x.fillStyle = g; x.fillText(s, X, base);
+  x.restore(); return { x: X, w, tam };
+}
+function caixa(X, Y, w, h, r, preenche, borda, lb = 4) { x.beginPath(); x.roundRect(X, Y, w, h, r); x.fillStyle = preenche; x.fill(); if (borda) { x.strokeStyle = borda; x.lineWidth = lb; x.stroke(); } }
+function etiqueta(s, X, Y, { tam = 34, fundo = 'rgba(16,11,8,.86)', cor = '#f3e8cc', borda = 'rgba(243,232,204,.55)', al = 'left', esp = 3 } = {}) {
+  x.save(); x.font = `900 ${tam}px Inter`; x.letterSpacing = esp + 'px'; const w = x.measureText(s).width + tam * 1.3, h = tam * 1.75, xx = al === 'right' ? X - w : al === 'center' ? X - w / 2 : X;
+  x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 18; x.shadowOffsetY = 6; caixa(xx, Y, w, h, 12, fundo); x.shadowColor = 'transparent'; caixa(xx, Y, w, h, 12, 'rgba(0,0,0,0)', borda, 3);
+  x.fillStyle = cor; x.textBaseline = 'middle'; x.fillText(s, xx + tam * .65, Y + h / 2 + tam * .04); x.restore(); return w;
+}
+function icone(img, cx, cy, lado) { x.save(); x.imageSmoothingEnabled = false; x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = 10; x.shadowOffsetY = 6; x.drawImage(img, cx - lado / 2, cy - lado / 2, lado, lado); x.restore(); }
+function marca() { x.save(); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 16; x.drawImage(IM.marca, 26, 24, 104, 104); x.restore(); }
+function acabamento() {
+  const g = x.createRadialGradient(W / 2, H * .46, H * .46, W / 2, H / 2, W * .66); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.55)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const n = nova(480, 270), y = n.getContext('2d'), d = y.createImageData(480, 270); let s = 7; for (let i = 0; i < d.data.length; i += 4) { s = (s * 16807) % 2147483647; const v = s % 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } y.putImageData(d, 0, 0);
+  x.save(); x.globalAlpha = .05; x.globalCompositeOperation = 'overlay'; x.drawImage(n, 0, 0, W, H); x.restore();
+}
+
+// dy desce os zumbis para as cabeças ficarem entre os blocos de texto (publicacao.md LT5)
+const zumbis = (dx = 0, brilho = 1.15, dy = 0) => { x.save(); x.filter = `brightness(${brilho}) saturate(.85) contrast(1.1)`; x.shadowColor = 'rgba(255,60,20,.9)'; x.shadowBlur = 30; x.drawImage(IM.z, dx, dy); x.restore(); };
+function slot(img, X, Y, L, borda) { x.save(); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 20; x.shadowOffsetY = 8; caixa(X, Y, L, L, 20, 'rgba(24,18,12,.92)'); x.restore(); caixa(X, Y, L, L, 20, 'rgba(255,236,190,.08)', borda, 6); icone(img, X + L / 2, Y + L / 2, L * .82); }
+const CAPAS = {
+  // A: o gancho do vídeo (falas 1 e 2)
+  a() {
+    fundo(IM.bg, { blur: 7, brilho: .72, sat: 1.25, zoom: 1.08 });
+    grad(0, 0, W * .7, 0, [[0, 'rgba(14,4,2,.82)'], [1, 'rgba(0,0,0,0)']]);
+    brilhoEm(1450, 560, 620, 'rgba(255,150,40,.85)', .55, 'screen');
+    zumbis(60, 1.15, 215); acabamento(); assunto(IM.h, { larg: 7, haloR: 56 });
+    texto('1 ZUMBI:', 70, 255, 150, ['#fffaf0', '#efdfb8'], { al: 'left', maxW: 760, traco: 30 });
+    texto('DÁ PRA LUTAR', 70, 395, 128, ['#d6ff6b', '#57d411'], { al: 'left', maxW: 820, traco: 28 });
+    texto('3 ZUMBIS:', 70, 870, 170, ['#fffaf0', '#efdfb8'], { al: 'left', maxW: 860, traco: 34 });
+    texto('VOCÊ MORRE', 70, 1040, 168, ['#ff7a5c', '#f0180c'], { al: 'left', maxW: 960, traco: 34 });
+    marca(); etiqueta('PROJECT ZOMBOID · B42', 1894, 30, { al: 'right', tam: 30 });
+  },
+  // B: perda
+  b() {
+    fundo(IM.bg, { blur: 7, brilho: .6, sat: 1.3, zoom: 1.18, dx: -90 });
+    grad(0, 0, 0, H, [[0, 'rgba(40,0,0,.55)'], [.5, 'rgba(0,0,0,0)'], [1, 'rgba(40,0,0,.75)']]);
+    brilhoEm(1300, 520, 700, 'rgba(255,50,20,.85)', .55, 'screen');
+    zumbis(40, 1.15, 225); acabamento(); assunto(IM.h, { larg: 7, haloR: 56 });
+    texto('NÃO MORRA', 70, 260, 170, ['#fff45a', '#ffc400'], { al: 'left', maxW: 900, traco: 34 });
+    texto('NO SAQUE', 70, 440, 190, ['#ff7a5c', '#f0180c'], { al: 'left', maxW: 900, traco: 36 });
+    slot(IM.i_peca, 80, 800, 220, '#ffc23d'); slot(IM.i_mochila, 330, 800, 220, '#ffc23d');
+    marca(); etiqueta('PROJECT ZOMBOID · B42', 1894, 30, { al: 'right', tam: 30 });
+  },
+  // C: pergunta (fala 3: a morte começa na mochila)
+  c() {
+    fundo(IM.bg, { blur: 6, brilho: .68, sat: 1.15, zoom: 1.12, dx: 60 });
+    grad(0, 0, W * .62, 0, [[0, 'rgba(4,8,16,.86)'], [1, 'rgba(0,0,0,0)']]);
+    brilhoEm(380, 760, 420, 'rgba(255,190,60,.9)', .55, 'screen'); brilhoEm(1430, 520, 600, 'rgba(120,190,255,.7)', .35, 'screen');
+    zumbis(120, 1.0, 215); acabamento(); assunto(IM.h, { larg: 7, haloR: 56 });
+    texto('SUA MOCHILA', 70, 270, 158, ['#fffaf0', '#efdfb8'], { al: 'left', maxW: 940, traco: 32 });
+    texto('TE MATA?', 70, 470, 200, ['#fff45a', '#ffc400'], { al: 'left', maxW: 940, traco: 38 });
+    slot(IM.i_mochila, 90, 610, 390, '#ffc23d');
+    marca(); etiqueta('PROJECT ZOMBOID · B42', 1894, 30, { al: 'right', tam: 30 });
+  },
+};
+window.__capa = async (nome, urls) => {
+  await Promise.all(['900 100px Inter', '800 40px Inter'].map(f => document.fonts.load(f, 'ÀÇÃ ABC 0123')));
+  IM = {}; for (const [k, u] of Object.entries(urls)) IM[k] = await carrega(u);
+  IM.h = recorte(IM.heroi, IM.heroiAlfa); IM.z = recorte(IM.zumbi, IM.zumbiAlfa);
+  x.clearRect(0, 0, W, H); x.filter = 'none'; CAPAS[nome]();
+  const red = (w, h, q) => { const c = nova(w, h), y = c.getContext('2d'); y.imageSmoothingQuality = 'high'; y.drawImage(cv, 0, 0, w, h); return c.toDataURL('image/jpeg', q); };
+  return { grande: cv.toDataURL('image/jpeg', .94), mini: red(320, 180, .92) };
+};
+window.__pronto = true;
+</script></body></html>

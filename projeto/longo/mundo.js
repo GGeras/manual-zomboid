@@ -2,7 +2,7 @@
 // "elementos 2D com textura isométrica DEVEM ser TOTALMENTE removidos"). Lê só o DESENHO DO MAPA da Sandbox (posição de cada coisa) e
 // monta: terreno com relevo e lago cavado, chão misturado, capim e mato que balançam, árvores, lavoura em canteiros com as malhas de
 // comida do jogo, paredes, cercas, móveis, barracas, galinheiro, cochos. Nenhum sprite isométrico na cena.
-import { R, piso, graoCapim, graoTerra, graoAreia, madeira, casca, topoToco, folhas, ruido, reboco, metal, tecido, alambrado, textura, mistura } from './tex.js';
+import { R, piso, graoCapim, graoTerra, graoAreia, madeira, casca, topoToco, folhas, ruido, reboco, metal, tecido, alambrado, textura, mistura, parede as paredeJogo } from './tex.js';
 
 let THREE, PZ, itemJogo;
 const clamp = (t, a = 0, b = 1) => Math.max(a, Math.min(b, t)), sm = t => { t = clamp(t); return t * t * (3 - 2 * t); };
@@ -18,7 +18,7 @@ const M = {}; const TX = {};
 const lam = (map, o = {}) => new THREE.MeshLambertMaterial({ map, ...o });
 const cor = (c, o = {}) => new THREE.MeshLambertMaterial({ color: c, ...o });
 // folha/capim: sem virar a normal no verso (senão o lado de trás fica preto) e com vento
-function vivo(mat, amp = .06, porAltura = true) {
+export function vivo(mat, amp = .06, porAltura = true) {
   mat.onBeforeCompile = sh => { sh.uniforms.uT = uT; sh.uniforms.uVento = uVento;
     sh.vertexShader = 'uniform float uT; uniform float uVento;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       vec4 wp0 = vec4(transformed, 1.0);
@@ -39,8 +39,10 @@ export async function preparaMateriais() {
   TX.terra = await piso(['blends_natural_01_64', 'blends_natural_01_69', 'blends_natural_01_70', 'blends_natural_01_71'], graoTerra, 40);
   TX.areia = await piso(['blends_natural_01_0'], graoAreia, 80);
   TX.lavrado = await piso(['blends_natural_01_64', 'blends_natural_01_69'], (x, S, n) => { x.fillStyle = 'rgba(25,12,2,.4)'; x.fillRect(0, 0, S, S); graoTerra(x, S, n); }, 120);
-  TX.cozinha = await piso(['floors_interior_tilesandwood_01_0'], null, 3);
-  TX.madeiraPiso = await piso(['floors_interior_tilesandwood_01_42'], null, 5);
+  TX.cozinha = await piso(['floors_interior_tilesandwood_01_0'], null, 3, true);
+  TX.madeiraPiso = await piso(['floors_interior_tilesandwood_01_42'], null, 5, true);
+  // PAREDES DO JOGO (31/12, Klistro: texturas do catálogo): fachada por tipo e a tinta de cada cômodo por dentro
+  for (const [mapa, lista] of [['FORA', FORA], ['COMODO', COMODO]]) for (const [k, s] of Object.entries(lista)) M[mapa + ':' + k] = lam(await paredeJogo(s));
   M.tabua = lam(madeira('#8a6a44')); M.tabuaClara = lam(madeira('#b08a5a', { semente: 9 })); M.tabuaEscura = lam(madeira('#5b4028', { semente: 21 }));
   M.velha = lam(madeira('#7b7064', { semente: 33 })); M.vermelha = lam(madeira('#8c3a2e', { semente: 41, tabuas: 6 })); M.pintada = lam(madeira('#e8ddb8', { semente: 55, pregos: false, tabuas: 8 })); M.cozinha = lam(madeira('#6f8676', { semente: 61, pregos: false, tabuas: 7 }));
   M.casca = lam(casca('#55402e')); M.betula = lam(casca('#cfc8b8')); M.toco = lam(topoToco()); M.pinho = lam(casca('#6b4a34'));
@@ -81,7 +83,7 @@ export function instancias(geo, mat, lista, sombra = false) {
 }
 
 // ---------- capim, folhas, plantas ----------
-function touceira(laminas, altura, largura, abre, semente, base = '#2f4714', ponta = '#a5bb4a') {
+export function touceira(laminas, altura, largura, abre, semente, base = '#2f4714', ponta = '#a5bb4a') {
   const P = [], N = [], C = [], I = []; const c0 = new THREE.Color(base), c1 = new THREE.Color(ponta), c = new THREE.Color(); let v = 0;
   for (let b = 0; b < laminas; b++) { const a = R(semente + b) * 6.283, r = R(semente + b + .3) * abre, h = altura * (.55 + R(semente + b + .6) * .65), cai = .25 + R(semente + b + .9) * .55, dir = a + (R(b + 4) - .5);
     const ox = Math.cos(a) * r, oz = Math.sin(a) * r, lx = -Math.sin(dir) * largura, lz = Math.cos(dir) * largura, seg = 3;
@@ -137,7 +139,7 @@ export function arvores(lista, raiz, colisores, altura = () => 0) {
 
 // ---------- lavoura ----------
 const PLANTA = {};
-function mats() {
+export function mats() {
   if (PLANTA.ok) return PLANTA; const f = (a, b, forma, s, amp = .03) => vivo(lam(folhas(a, b, forma, s), { alphaTest: .45, side: THREE.DoubleSide, vertexColors: true }), amp);
   PLANTA.folhaBatata = f('#2f5c22', '#74a13c', 'folha', 61); PLANTA.folhaTomate = f('#2a5220', '#5f8f32', 'folha', 77); PLANTA.folhaMoranga = f('#2d5a24', '#6fa044', 'folha', 91);
   PLANTA.folhaCenoura = f('#3b7a2a', '#8cc04a', 'agulha', 13); PLANTA.florBranca = vivo(lam(folhas('#e9e6da', '#ffffff', 'flor', 4), { alphaTest: .45, side: THREE.DoubleSide, emissive: '#555550' }), .03);
@@ -151,7 +153,7 @@ function folhaLarga(comp, larg, sobe, cai, cor0, cor1) {
     if (s) for (const k of [0, 1]) I.push(v - 3 + k, v - 2 + k, v + k, v - 2 + k, v + 1 + k, v + k); v += 3; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); g.setIndex(I); g.computeVertexNormals(); return g;
 }
-const roseta = (n, comp, larg, sobe, cai, c0, c1, s = 0) => junta(Array.from({ length: n }, (_, i) => { const g = folhaLarga(comp * (.8 + R(s + i) * .35), larg, sobe * (.7 + R(s + i + .5) * .7), cai, c0, c1); g.rotateY(i * 2.39996 + R(s) * 6); return g; }));
+export const roseta = (n, comp, larg, sobe, cai, c0, c1, s = 0) => junta(Array.from({ length: n }, (_, i) => { const g = folhaLarga(comp * (.8 + R(s + i) * .35), larg, sobe * (.7 + R(s + i + .5) * .7), cai, c0, c1); g.rotateY(i * 2.39996 + R(s) * 6); return g; }));
 // lavoura de um conjunto de ladrilhos: {x, z, c: cultura}
 export function lavoura(tiles, raiz) {
   const P = mats(), mLarga = vivo(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), .012);
@@ -213,8 +215,14 @@ export function gancho(cx, cz, topo, meia = .95) {
 }
 
 // ---------- paredes e cercas ----------
-export function paredes(lista, raiz, solidos) {
-  const H = ALTURA_PAREDE, postes = new Set();
+// fachada de cada tipo de parede do mapa (sprite do jogo) e a tinta de dentro pelo piso do cômodo
+const FORA = { siding: 'walls_exterior_house_01_4', tijolo: 'walls_exterior_house_02_0', reboco_creme: 'walls_exterior_house_02_5', bege: 'walls_interior_house_01_52', azul_claro: 'walls_interior_house_02_4', verde_claro: 'walls_interior_house_02_0', laranja_claro: 'walls_interior_house_03_0', azulejo_azul: 'walls_interior_house_02_32', branca_rodape: 'walls_interior_house_02_49' };
+const COMODO = { cozinha: 'walls_interior_house_02_49', carpete_marrom: 'walls_interior_house_01_36', madeira: 'walls_interior_house_01_52', carpete_azul: 'walls_interior_house_02_52', azulejo_branco: 'walls_interior_house_02_0' };
+// painel do jogo: a textura anda ao longo da parede (1 por ladrilho) e sobe 1 andar
+function vestir(m, p, H) { const g = m.geometry, q = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv;
+  for (let i = 0; i < uv.count; i++) { const lado = Math.abs(n.getX(i)) > .5; uv.setXY(i, lado ? q.getZ(i) + m.position.z : q.getX(i) + m.position.x, (q.getY(i) + m.position.y) / H); } return m; }
+export function paredes(lista, raiz, solidos, pisos = []) {
+  const H = ALTURA_PAREDE, postes = new Set(), chao = new Map(pisos.filter(q => !q.andar).map(q => [q.x + ',' + q.z, q.tex]));
   for (const p of lista) {
     const g = new THREE.Group(), cerca = /^cerca/.test(p.tex);
     g.position.set(p.x, 0, p.z); if (p.lado === 'o') g.rotation.y = -Math.PI / 2;   // no grupo, a parede corre de x=0 a x=1 em z=0
@@ -233,8 +241,12 @@ export function paredes(lista, raiz, solidos) {
       const mat = p.tex === 'tora' ? M.casca : p.tex === 'siding' ? M.pintada : p.tex === 'tabua_vermelha' ? M.vermelha : p.tex === 'amarelo_claro' ? M.reboco : M.rebocoBege;
       const trecho = (x0, x1, y0, y1) => {
         if (p.tex === 'tora') { const n = Math.round((y1 - y0) / .21); for (let i = 0; i < n; i++) { const t = cil(.112, .112, x1 - x0 + (x0 === 0 ? .1 : 0), M.casca, 0, 0, 0, 10); t.rotation.z = Math.PI / 2; t.position.set((x0 + x1) / 2, y0 + (i + .5) * (y1 - y0) / n, 0); g.add(t); if (x0 === 0) { const c = new THREE.Mesh(new THREE.CircleGeometry(.11, 10), M.toco); c.position.set(-.052, t.position.y, 0); c.rotation.y = -Math.PI / 2; g.add(c); } } }
+        else if (fora) g.add(vestir(caixa(x1 - x0, y1 - y0, .14, faces, (x0 + x1) / 2, y0, 0), p, H));
         else g.add(caixa(x1 - x0, y1 - y0, .14, mat, (x0 + x1) / 2, y0, 0, .8));
       };
+      // face +z e -z da caixa: por dentro leva a tinta do cômodo, por fora a fachada
+      const fora = M['FORA:' + p.tex], dentro = (x, z) => M['COMODO:' + chao.get(x + ',' + z)];
+      const faces = fora && [fora, fora, fora, fora, (p.lado === 'o' ? dentro(p.x - 1, p.z) : dentro(p.x, p.z)) || fora, (p.lado === 'o' ? dentro(p.x, p.z) : dentro(p.x, p.z - 1)) || fora];
       if (p.abertura === 'janela') { trecho(0, .18, 0, H); trecho(.82, 1, 0, H); trecho(.18, .82, 0, .92); trecho(.18, .82, 1.92, H);
         g.add(caixa(.72, .07, .2, M.tabua, .5, .9, 0), caixa(.72, .07, .18, M.tabua, .5, 1.9, 0), caixa(.05, 1.0, .18, M.tabua, .2, .92, 0), caixa(.05, 1.0, .18, M.tabua, .8, .92, 0), caixa(.62, .03, .03, M.tabua, .5, 1.42, 0), caixa(.03, 1.0, .03, M.tabua, .5, .92, 0));
         const v = new THREE.Mesh(new THREE.PlaneGeometry(.6, .96), M.vidro); v.position.set(.5, 1.42, 0); g.add(v); }
@@ -360,11 +372,14 @@ export function toco(x, z, r = .34, h = .42) {
   const t = cil(r * 1.12, r, h, M.casca, 0, 0, 0, 14), c = new THREE.Mesh(new THREE.CircleGeometry(r, 18), M.toco); c.rotation.x = -Math.PI / 2; c.position.y = h + .002;
   const g = grupo(t, c, [0, 1.3, 2.5, 3.9, 5.1].map(a => entre(V(Math.cos(a) * r * 2.1, 0, Math.sin(a) * r * 2.1), V(Math.cos(a) * r * .7, h * .42, Math.sin(a) * r * .7), r * .2, M.casca, 6))); g.position.set(x, 0, z); g.userData.uid = 'toco'; return g;
 }
-export function pecasDoMapa(objetos, raiz, solidos, anima) {
+// a arte do sprite já traz o volume desenhado: a emissão segura a cor e o sol e a sombra entram por cima
+export const comLuz = g => { g.traverse(m => { if (m.isMesh) m.material = new THREE.MeshLambertMaterial({ map: m.material.map, alphaTest: .5, side: THREE.DoubleSide, emissive: '#ffffff', emissiveMap: m.material.map, emissiveIntensity: .28 }); }); return g; };
+export function pecasDoMapa(objetos, raiz, solidos, anima, arte) {
   for (const o of objetos) {
     const it = o.item, rot = o.rot || 0, gira = rot % 2 ? [o.d || 1, o.w || 1] : [o.w || 1, o.d || 1], cx = o.x + gira[0] / 2, cz = o.z + gira[1] / 2;
     let g = null;
     if (/^movel\.camping_04_(48|112)/.test(it)) { const n = /112/.test(it) ? 'greentent' : 'bluetent'; if (PZ.hasMesh(n)) { g = grupo(itemJogo(n, 3.4)); } }
+    else if (arte?.has(o)) g = arte.get(o);
     else if (it.startsWith('movel.')) g = grupo(movel(it, o.w || 1, o.d || 1));
     else if (it === 'objeto.cocho_comida' || it === 'objeto.cocho_agua') { g = grupo(cocho(it.endsWith('agua'))); if (rot % 2) g.rotation.y = Math.PI / 2; }
     else if (it === 'objeto.galinheiro') g = grupo(galinheiro());
@@ -438,7 +453,7 @@ export function pisosDeDentro(cena, ter, raiz, solidos) {
     if (p.andar || !['madeira', 'cozinha', 'tabuas_largas'].includes(p.tex)) continue; const deque = p.tex === 'tabuas_largas';
     if (deque) { for (let k = 0; k < 4; k++) { const s = p.x * 13 + p.z * 7 + k, t = caixa(1.0, .055, .232, R(s) > .5 ? M.velha : M.tabua, p.x + .5, -.05 + R(s + 1) * .006, p.z + .125 + k * .25); t.rotation.y = (R(s + 2) - .5) * .012; raiz.add(t); }
         if (ter.ehAgua(p.x, p.z) && (p.x + p.z) % 2 === 0) { raiz.add(cil(.075, .065, 1.35, M.casca, p.x + .08, -1.32, p.z + .08, 9)); } }
-    else { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), p.tex === 'cozinha' ? mCoz : mMad); m.rotation.x = -Math.PI / 2; m.position.set(p.x + .5, .012, p.z + .5); const uv = m.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (p.x + uv.getX(i)) / 4, (p.z + uv.getY(i)) / 4); m.receiveShadow = true; raiz.add(m); }
+    else { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), p.tex === 'cozinha' ? mCoz : mMad); m.rotation.x = -Math.PI / 2; m.position.set(p.x + .5, .012, p.z + .5); const uv = m.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (p.x + uv.getX(i)) / 4, (uv.getY(i) - p.z - 1) / 4); m.receiveShadow = true; raiz.add(m); }
     n++;
   }
   return n;
@@ -457,7 +472,7 @@ export function pavimento(cena, raiz) {
   const mats = {};
   for (const p of cena.pisos) {
     if (p.andar || !ehPavimento(p.tex)) continue; const m = mats[p.tex] || (mats[p.tex] = lam(texPavimento(...PAVIMENTO[p.tex])));
-    const q = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m); q.rotation.x = -Math.PI / 2; q.position.set(p.x + .5, .011, p.z + .5); const uv = q.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (p.x + uv.getX(i)) / 4, (p.z + uv.getY(i)) / 4); q.receiveShadow = true; raiz.add(q);
+    const q = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m); q.rotation.x = -Math.PI / 2; q.position.set(p.x + .5, .011, p.z + .5); const uv = q.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (p.x + uv.getX(i)) / 4, (uv.getY(i) - p.z - 1) / 4); q.receiveShadow = true; raiz.add(q);
   }
 }
 
@@ -577,8 +592,12 @@ export async function montaMapa(cena, CAT, o = {}) {
     else if (c?.como === 'animal') { const a = PZ.animalPZ(c.malha, 1.94 * c.escala, c.raca || null); a.userData.uid = it; a.position.set(cx, ob.y || 0, cz); a.rotation.set(0, Math.PI - (ob.rot || 0) * Math.PI / 2, 0); raiz.add(a); bichos.push({ o: a, clip: c.clips + '_idle', esp: c.clips, x: cx, z: cz, rot: a.rotation.y, fase: R(cx * 3 + cz) * 90 }); ocupa.push([cx, cz, .5]); }
     else if (c?.como === 'veiculo') { await PZ.loadVeiculos([c.tipo]); const v = PZ.vehicle(c.tipo, ob.cor || 'vermelho', {}); v.userData.uid = it; v.position.set(cx, ob.y || 0, cz); v.rotation.set(0, Math.PI / 2 - (ob.rot || 0) * Math.PI / 2, 0); raiz.add(v); solidos.add(v.clone()); ocupa.push([cx, cz, 2.2]); }
   }
-  pecasDoMapa(moveis, raiz, solidos);
-  paredes(cena.paredes || [], raiz, solidos);
+  // o.arte (27/12, Klistro: realismo dos Shorts): móvel com a arte do jogo (o movel3d de cena.js), com luz e sombra; sem modelo, fica o de movel()
+  const arte = new Map();
+  if (o.arte) { const { movel3d } = await import('../cena.js');
+    for (const ob of moveis) { if (!ob.item.startsWith('movel.')) continue; const g = await movel3d(CAT[ob.item]?.cena?.sprite || ob.item.slice(6)); if (g) arte.set(ob, comLuz(g)); } }
+  pecasDoMapa(moveis, raiz, solidos, null, arte);
+  paredes(cena.paredes || [], raiz, solidos, cena.pisos);
   pisosDeDentro(cena, ter, raiz, solidos);
   const alt = (x, z) => ter.altura(x, z);
   // mata em volta: fecha o horizonte em camadas (perto do mapa, nos morros e ao longe)
@@ -611,5 +630,7 @@ export async function montaMapa(cena, CAT, o = {}) {
   const ocupado = (x, z, r) => ocupa.some(q => Array.isArray(q) ? Math.hypot(x - q[0], z - q[1]) < q[2] + r : x > q.x0 - r && x < q.x1 + r && z > q.z0 - r && z < q.z1 + r);
   const paredePerto = (x, z) => (cena.paredes || []).some(p => p.lado === 'o' ? Math.abs(x - p.x) < .14 && z > p.z && z < p.z + 1 : Math.abs(z - p.z) < .14 && x > p.x && x < p.x + 1);
   const livre = (x, z, r = .1) => !ocupado(x, z, r) && !paredePerto(x, z);
-  return { raiz, veg, solidos, ter, fogos, lanternas, bichos, livre, ocupa, arvores: [...arv, ...anel] };
+  // parede a menos de r (o bicho tem corpo: só o centro livre deixava veado atravessando a parede)
+  const longe = (x, z, r) => !(cena.paredes || []).some(p => p.lado === 'o' ? Math.abs(x - p.x) < r && z > p.z - r && z < p.z + 1 + r : Math.abs(z - p.z) < r && x > p.x - r && x < p.x + 1 + r);
+  return { raiz, veg, solidos, ter, fogos, lanternas, bichos, livre, longe, ocupa, arvores: [...arv, ...anel] };
 }

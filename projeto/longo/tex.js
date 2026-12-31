@@ -16,20 +16,25 @@ export function textura(c, { rep = true, srgb = true, aniso = 8 } = {}) {
 const imagem = url => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = url; });
 
 // losango do piso no sprite 128×256: topo (64,192), direita (128,224), baixo (64,256), esquerda (0,224). Devolve o quadrado (u,v) do chão
-async function quadrado(sprite, S = 128) {
+async function quadrado(sprite, S = 128, m = .03) {
   const im = await imagem(`./assets/tiles/${sprite}.png`); const [c, x] = tela(S); if (!im) return c;
   const [o, ox] = tela(im.width, im.height); ox.drawImage(im, 0, 0); const src = ox.getImageData(0, 0, o.width, o.height).data, D = x.createImageData(S, S), d = D.data, k = im.width / 128;
   for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
-    const u = .03 + .94 * (i + .5) / S, v = .03 + .94 * (j + .5) / S, px = (64 + (u - v) * 64) * k, py = (192 + (u + v) * 32) * k;
-    const x0 = Math.floor(px - .5), y0 = Math.floor(py - .5), fx = px - .5 - x0, fy = py - .5 - y0; const acc = [0, 0, 0]; let peso = 0;
-    for (const [a, b, w] of [[0, 0, (1 - fx) * (1 - fy)], [1, 0, fx * (1 - fy)], [0, 1, (1 - fx) * fy], [1, 1, fx * fy]]) {
-      const q = ((y0 + b) * o.width + (x0 + a)) * 4; if (q < 0 || q >= src.length || src[q + 3] < 200) continue; acc[0] += src[q] * w; acc[1] += src[q + 1] * w; acc[2] += src[q + 2] * w; peso += w; }
+    const u0 = m + (1 - 2 * m) * (i + .5) / S, v0 = m + (1 - 2 * m) * (j + .5) / S; const acc = [0, 0, 0]; let peso = 0;
+    // na beirada do losango pode não haver pixel opaco: puxa o ponto para dentro até achar
+    for (let t = 0; !peso && t <= .08; t += .02) {
+      const u = u0 * (1 - 2 * t) + t, v = v0 * (1 - 2 * t) + t, px = (64 + (u - v) * 64) * k, py = (192 + (u + v) * 32) * k, x0 = Math.floor(px - .5), y0 = Math.floor(py - .5), fx = px - .5 - x0, fy = py - .5 - y0;
+      for (const [a, b, w] of [[0, 0, (1 - fx) * (1 - fy)], [1, 0, fx * (1 - fy)], [0, 1, (1 - fx) * fy], [1, 1, fx * fy]]) {
+        const q = ((y0 + b) * o.width + (x0 + a)) * 4; if (q < 0 || q >= src.length || src[q + 3] < 200) continue; acc[0] += src[q] * w; acc[1] += src[q + 1] * w; acc[2] += src[q + 2] * w; peso += w; }
+    }
     const p = (j * S + i) * 4; if (peso) { d[p] = acc[0] / peso; d[p + 1] = acc[1] / peso; d[p + 2] = acc[2] / peso; } d[p + 3] = 255;
   }
   x.putImageData(D, 0, 0); return c;
 }
 // piso repetível: grade 4×4 das variantes do jogo (giradas) + grão fino (fio de capim, pedrisco, areia)
-export async function piso(sprites, grao = null, semente = 1) {
+// desenho(sprite): piso com desenho (xadrez, tábua) repete o losango inteiro, sem cortar a beirada, girar, espelhar nem borrar a emenda (31/12, Klistro: piso em repetição errada)
+export async function piso(sprites, grao = null, semente = 1, desenho = false) {
+  if (desenho) { const q = await quadrado(sprites[0], 256, 0), [c, x] = tela(1024); for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) x.drawImage(q, i * 256, j * 256); if (grao) grao(x, 1024, semente); return textura(c); }
   const vs = await Promise.all(sprites.map(s => quadrado(s))); const [c, x] = tela(1024);
   for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const n = semente + i * 7 + j * 13, im = vs[Math.floor(R(n) * vs.length)]; x.save(); x.translate(i * 256 + 128, j * 256 + 128); x.rotate(Math.floor(R(n + 1) * 4) * Math.PI / 2); x.scale(R(n + 2) > .5 ? -1 : 1, 1); x.drawImage(im, -128, -128, 256, 256); x.restore(); }
   // emendas: repete a borda misturada
@@ -43,6 +48,31 @@ export const graoCapim = (x, S, n) => { x.lineCap = 'round'; for (let i = 0; i <
 export const graoTerra = (x, S, n) => { for (let i = 0; i < 2600; i++) { const px = R(n + i) * S, py = R(n + i + .3) * S, r = 1 + R(n + i + .6) ** 3 * 6; x.fillStyle = 'rgba(20,12,4,.35)'; x.beginPath(); x.ellipse(px + 1.5, py + 2, r, r * .75, R(i) * 3, 0, 7); x.fill();
   x.fillStyle = ['rgba(150,120,80,.55)', 'rgba(95,70,42,.6)', 'rgba(180,160,120,.35)', 'rgba(60,44,26,.55)'][i % 4]; x.beginPath(); x.ellipse(px, py, r, r * .75, R(i) * 3, 0, 7); x.fill(); } };
 export const graoAreia = (x, S, n) => { for (let i = 0; i < 9000; i++) { x.fillStyle = i % 3 ? 'rgba(255,244,210,.25)' : 'rgba(110,88,50,.28)'; x.fillRect(R(n + i) * S, R(n + i + .3) * S, 1.5 + R(i) * 1.5, 1.5); } };
+
+// PAREDE DO JOGO (31/12): o sprite isométrico (face oeste ou norte) vira um painel de 1 ladrilho × 1 andar, que repete de lado
+export async function parede(sprite) {
+  const im = await imagem(`./assets/tiles/${sprite}.png`), W = 128, A = 384, [c, x] = tela(W, A); if (!im) return textura(c);
+  const [o, ox] = tela(128, 256); ox.drawImage(im, 0, 0, 128, 256); const src = ox.getImageData(0, 0, 128, 256).data, D = x.createImageData(W, A), d = D.data;
+  let esq = 0, dir = 0; for (let py = 0; py < 256; py++) for (let px = 0; px < 128; px++) if (src[(py * 128 + px) * 4 + 3] > 200) px < 64 ? esq++ : dir++;
+  const oeste = esq > dir;
+  for (let j = 0; j < A; j++) for (let i = 0; i < W; i++) {
+    const s = (i + .5) / W, h = 1 - (j + .5) / A, p = (j * W + i) * 4; let q = -1;
+    // na beirada do sprite pode faltar pixel opaco: puxa o ponto para dentro
+    for (let t = 0; q < 0 && t <= .12; t += .015) { const u = s * (1 - 2 * t) + t, v = h * (1 - 2 * t) + t, px = Math.floor(oeste ? 64 * u : 64 + 64 * u), py = Math.floor((oeste ? 224 - 32 * u : 192 + 32 * u) - v * 192);
+      if (px >= 0 && px < 128 && py >= 0 && py < 256 && src[(py * 128 + px) * 4 + 3] > 200) q = (py * 128 + px) * 4; }
+    if (q >= 0) { d[p] = src[q]; d[p + 1] = src[q + 1]; d[p + 2] = src[q + 2]; } d[p + 3] = 255;
+  }
+  x.putImageData(D, 0, 0); return textura(c);
+}
+
+// DECALQUE DE CHÃO DO JOGO (rachadura, sujeira): o losango do sprite vira um quadrado, com a transparência dele
+export async function decalque(sprite, S = 128) {
+  const im = await imagem(`./assets/tiles/${sprite}.png`), [c, x] = tela(S); if (!im) return textura(c, { rep: false });
+  const [o, ox] = tela(128, 256); ox.drawImage(im, 0, 0, 128, 256); const src = ox.getImageData(0, 0, 128, 256).data, D = x.createImageData(S, S), d = D.data;
+  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const u = (i + .5) / S, v = (j + .5) / S, px = Math.floor(64 + (u - v) * 64), py = Math.floor(192 + (u + v) * 32);
+    if (px < 0 || px > 127 || py < 0 || py > 255) continue; const q = (py * 128 + px) * 4, p = (j * S + i) * 4; d[p] = src[q]; d[p + 1] = src[q + 1]; d[p + 2] = src[q + 2]; d[p + 3] = src[q + 3]; }
+  x.putImageData(D, 0, 0); return textura(c, { rep: false });
+}
 
 // ---------- materiais pintados ----------
 export function madeira(base, o = {}) {
