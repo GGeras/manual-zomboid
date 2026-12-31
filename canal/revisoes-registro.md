@@ -398,3 +398,5 @@ Primeiro 16:9. Bruno: "o melhor conteúdo criado no projeto inteiro". As regras 
 | EP74 | autorrevisão | empurrão e queda sem som | motor | `zumbiEm` põe `zombieImpact` no empurrão e na queda. |
 | EP74 | autorrevisão | rodapé do cartão ilegível e fora de ordem; ícones pequenos | motor | `cartao.js`: rodapé em uma frase maior, ícones `IC`. |
 | EP74 | autorrevisão | cartão do fecho com número que a voz não diz; cartão sobre as pernas; zumbi cortado na borda (T4) | pontual | conferir nos quadros dos próximos; sem portão ainda. |
+| longo saque v14.2 | Klistro (31/12, v13 04:28) | pé de cabra atravessando a cabeça na guarda do taco e sacola erguida como arma | kit | `longo/luta.js`: com algo na mão, descanso em `s_idle` e a guarda do taco vira a de mira; portão `__armaNaCabeca`. |
+| longo saque v14.2 | Klistro (31/12, v13 04:28) | personagem parado em cima do zumbi caído | episódio + portão | tomadas de finalização pelo lado; portão `__noCorpo` (`conferir.mjs`). |

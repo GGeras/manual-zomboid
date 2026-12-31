@@ -70,8 +70,12 @@ export function linha(segs, o = {}) {
 // ator coreografado, no formato de tomada do motor: a: coreo([...], { mao: 'peca' })
 // por segmento (v10, 29/12): mao troca o que vai na mão a partir dali (texto, lista ou null) e vigia: [i, j] vira a cabeça para o ponto.
 // o.reage = as reações à dica entram por cima (dir.js) · o.saque etc. vão junto para a tomada
+// com algo na mão (31/12, Klistro 04:28): a guarda do taco (s_idlebat, s_walkbwdaimbat) passa a arma comprida por dentro da cabeça e
+// levanta sacola como se fosse arma. Quem acaba o gesto descansa o braço (s_idle); a guarda pedida na tomada vira a de mira.
+const GUARDA = { s_idlebat: 's_idleaimbat', s_walkbwdaimbat: 's_walkbwdnoaim1hand' };
 export const coreo = (segs, o = {}) => {
-  const f = linha(segs, { guarda: o.mao && 's_idlebat' }), giroDe = a => Math.atan2(Math.sin(a), Math.cos(a));
+  if (o.mao && !/vara/.test(o.mao)) for (const g of segs) if (GUARDA[g.clip]) g.clip = GUARDA[g.clip];
+  const f = linha(segs, { guarda: o.mao && 's_idle' }), giroDe = a => Math.atan2(Math.sin(a), Math.cos(a));
   return Object.assign((l, s) => {
     const r = f(l, s);
     let mao = o.mao, j = -1; for (let i = 0; i < segs.length && s >= segs[i].em; i++) { j = i; if (segs[i].mao !== undefined) mao = segs[i].mao; }

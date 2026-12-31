@@ -591,6 +591,22 @@ export async function video(R) {
   window.__camera = () => camP.position.toArray().map(v => +v.toFixed(2));
   window.__alcance = (ks = null) => TOM.map((tm, k) => tm.folha || !tm.a || (ks && !ks.includes(k)) ? null : medeMao(k)).filter(Boolean);
   window.__arco = (k, i, n = 20) => { const g = TOM[k].a.segs[i], r = []; for (let q = 6; q <= n; q++) { const h = posa(T[k] + g.em + q / (30 * (g.vel || 1))), p = ponta(h, g.clip).sub(h.g.position), m = h.pz.bones.Bip01_R_Hand.getWorldPosition(VT()).sub(h.g.position), ry = h.g.rotation.y, f = v => [+(v.x * Math.sin(ry) + v.z * Math.cos(ry)).toFixed(2), +(v.x * Math.cos(ry) - v.z * Math.sin(ry)).toFixed(2), +v.y.toFixed(2)]; r.push([q, ...f(p), '/', ...f(m)].join(' ')); } return r.join(' | '); };
+  // ARMA NA CABEÇA (31/12, Klistro 04:28): fora do golpe, nada do que está na mão direita passa pela cabeça. Folga em metros até o meio da cabeça.
+  window.__armaNaCabeca = (ks = null, passo = .2) => { const r = [], Q = VT(); TOM.forEach((tm, k) => { if (tm.folha || !tm.a || (ks && !ks.includes(k))) return; let pior = null;
+      for (let t = T[k] + .1; t < T[k] + durDe(k); t += passo) { const b = tm.a(tm.l, t - T[k]); if (!b.mao || /attack|shove/.test(b.clip)) continue; const h = posa(t); if (!h) continue;
+        const cab = h.pz.bones.Bip01_Head.getWorldPosition(VT()); cab.y += .08;
+        h.pz.bones.Bip01_Prop1.traverseVisible(o => { if (!o.isMesh) return; const a = o.geometry.attributes.position, ix = o.geometry.index, n = ix ? ix.count : a.count, v = i => new THREE.Vector3().fromBufferAttribute(a, ix ? ix.getX(i) : i).applyMatrix4(o.matrixWorld);
+          for (let i = 0; i < n; i += 3) { const d = new THREE.Triangle(v(i), v(i + 1), v(i + 2)).closestPointToPoint(cab, Q).distanceTo(cab); if (d < .09 && (!pior || d < pior[3])) pior = [k, +t.toFixed(1), b.clip, +d.toFixed(2), String(b.mao)]; } }); }
+      if (pior) r.push(pior); }); return r; };
+  // EM CIMA DO CORPO (31/12, Klistro 04:28): fora do pisão, os pés dele não ficam dentro de quem está caído. Folga no chão, em metros.
+  window.__noCorpo = (ks = null, passo = .25) => { const r = []; TOM.forEach((tm, k) => { if (tm.folha || !tm.a || !(tm.z || tm.impactos) || (ks && !ks.includes(k))) return; let pior = null, n = 0;
+      for (let t = T[k] + .1; t < T[k] + durDe(k); t += passo) { const b = tm.a(tm.l, t - T[k]); if (/stamp/.test(b.clip)) continue; const h = posa(t); if (!h) continue;
+        const pes = ['Bip01_L_Foot', 'Bip01_R_Foot'].map(n => h.pz.bones[n].getWorldPosition(VT()).setY(0));
+        scene.traverseVisible(o => { if (!o.isSkinnedMesh) return; const B = {}; for (const x of o.skeleton.bones) B[x.name] = x; if (!B.Bip01_Head || B.Bip01_Pelvis === h.pz.bones.Bip01_Pelvis || !B.Bip01_L_Foot) return;
+          const q = n => B[n].getWorldPosition(VT()), c = q('Bip01_Head'), pv = q('Bip01_Pelvis'); if (c.y > .45 || pv.y > .45) return;
+          const sg = [[c, pv], [pv, q('Bip01_L_Foot')], [pv, q('Bip01_R_Foot')]].map(([x, y]) => new THREE.Line3(x.setY(0).clone(), y.setY(0).clone()));
+          for (const pe of pes) for (const l of sg) { const d = l.closestPointToPoint(pe, true, VT()).distanceTo(pe); if (d < .12) { n++; if (!pior || d < pior[2]) pior = [k, +t.toFixed(1), +d.toFixed(2), b.clip, [h.g.position, c, pv].map(v => [+(v.x % 100).toFixed(2), +(v.z % 100).toFixed(2)])]; return; } } }); }
+      if (pior && n > 2) r.push([...pior, n]); }); return r; };
   window.__contatos = (ks = null) => {
     const saida = [];
     TOM.forEach((tm, k) => { if (tm.folha || !tm.a?.segs || !tm.z || (ks && !ks.includes(k))) return; const dur = durDe(k);
