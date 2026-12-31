@@ -9,7 +9,7 @@ import { criaBichos } from './longo/bichos.js';
 import { CAP3, CAP6, PREVIA, CLIPES_CENAS, montaCenas, restauraJanelas } from './longo-saque.cenas.js';
 import { FICHAS } from './longo-saque.fichas.js';
 import { SELOS } from './longo-saque.selos.js';
-import { ruina } from './longo/apocalipse.js';
+import { ruina, quadroNaParede } from './longo/apocalipse.js';
 import { cenaComodo, decora, preparaArte, patio, ITENS_COMODO } from './longo/interiores.js';
 import { zumbiDoTraje } from './extra/zumbis.js';
 
@@ -37,7 +37,27 @@ const portaoCena = { largura: 30, profundidade: 26, pisos: chao(30, 26, (x, z) =
     ...moitas([[4, 12], [6, 12], [9, 12], [17, 12], [19, 12], [22, 12], [4, 15], [25, 14], [27, 16], [15, 9], [8, 6]]), ...canteiros([[11, 12], [16, 12], [21, 14]])] };
 // cômodos de saque (longo/interiores.js): o mesmo miolo (i 5..17, j 10..19) em todos
 const COMODOS = { loja: { piso: 'madeira', parede: 'bege', lados: 'siding' }, mercado: { piso: 'cozinha', parede: 'branca_rodape', lados: 'azul_claro' }, garagem: { piso: 'concreto', parede: 'tijolo', lados: 'tabua_vermelha' }, vestiario: { piso: 'cozinha', parede: 'verde_claro', lados: 'reboco_creme' } };
-const MAPAS = [{ nome: 'casaDentro' }, { nome: 'casaSuburbio', fechada: true, ajusta: c => { c.objetos = c.objetos.filter(o => !(o.x === 9 && o.z === 20)); } }, { nome: 'rua' }, { nome: 'carros', cena: carrosCena }, { nome: 'portao', cena: portaoCena }, ...Object.entries(COMODOS).map(([nome, c]) => ({ nome, cena: cenaComodo(c) }))].map(m => ({ ...m, pavimento: true, arte: true }));
+// casa do cap. 6 (31/12): móvel virado para o lado certo (o fogão olhava de lado, a pia para a parede), cadeira na mesa
+// e não dentro dela, a árvore fora da parede. Só neste vídeo: o mapa da Sandbox não muda.
+function casaCuidada(c) {
+  const um = (item, x, z) => { const o = c.objetos.find(o => o.item === 'movel.' + item && o.x === x && o.z === z); if (!o) throw new Error('casaCuidada: falta ' + item); return o; };
+  um('appliances_cooking_01_12', 8, 20).item = 'movel.appliances_cooking_01_13';
+  um('fixtures_sinks_01_0', 9, 20).rot = 0;
+  um('furniture_seating_indoor_02_44', 8, 18).rot = 3;
+  Object.assign(um('furniture_seating_indoor_02_46', 10, 18), { x: 10, z: 17, rot: 3 });
+  um('furniture_seating_indoor_03_8', 7, 13).rot = 3; um('appliances_television_01_0', 12, 13).rot = 2;
+  um('furniture_seating_indoor_01_56', 15, 12).rot = 1; Object.assign(um('furniture_seating_indoor_01_58', 15, 15), { z: 14, rot: 1 });
+  Object.assign(c.objetos.find(o => o.item === 'vegetacao.arvore_americanholly_xl'), { x: 1, z: 16 });
+  Object.assign(c.objetos.find(o => o.item === 'modelo.book_coffeetable'), { x: 9, z: 12.8 });
+  // coisa de casa habitada em cima das mesas e dos balcões (itens do jogo)
+  for (const [item, x, z, y, rot, escala] of [['cereal', 8.55, 17.9, .76, 0], ['popbottleworld', 9.05, 18.05, .76, 0], ['dinnerplate', 8.7, 18.3, .76, 0], ['kettle', 7, 19.9, .87, 1], ['canclosedsoup', 9.9, 19.85, .87, 0], ['bread', 10.25, 19.9, .87, 1],
+    ['chips', 8.7, 12.85, .44, 1, .45], ['beerbottlesixpack', 9.25, 13.15, .44, 0, .55], ['dinnerplate', 15.1, 12.5, .78, 0], ['mug', 15.6, 12.65, .78, 0], ['bread', 16.3, 12.5, .78, 0], ['cereal2', 16.9, 12.45, .78, 1, .8], ['bowl', 16.5, 12.75, .78, 0]])
+    c.objetos.push({ item: 'objeto.' + item, categoria: 'objeto', x, z, y, rot, w: 1, d: 1, escala });
+}
+// quadros do jogo nas paredes de dentro: [sprite, x, z, lado da parede, face]
+const QUADROS = [['walls_decoration_01_52', 11, 11, 'n', 1], ['walls_decoration_02_39', 6, 12, 'o', 1], ['walls_decoration_01_50', 7, 17, 'n', -1], ['walls_decoration_01_34', 8, 17, 'n', 1], ['walls_decoration_02_21', 6, 19, 'o', 1],
+  ['walls_decoration_01_56', 15, 11, 'n', 1], ['walls_decoration_01_42', 16, 11, 'n', 1], ['walls_decoration_01_36', 20, 15, 'o', -1], ['walls_decoration_02_28', 13, 19, 'o', 1]];
+const MAPAS = [{ nome: 'casaDentro' }, { nome: 'casaSuburbio', fechada: true, ajusta: casaCuidada }, { nome: 'rua' }, { nome: 'carros', cena: carrosCena }, { nome: 'portao', cena: portaoCena }, ...Object.entries(COMODOS).map(([nome, c]) => ({ nome, cena: cenaComodo(c) }))].map(m => ({ ...m, pavimento: true, arte: true }));
 
 // ---------- itens do jogo ----------
 const TAMANHOS = { alice_pack_ground: .62, bighikingbag_ground: .62, hikingbag_ground: .5, duffelbag_ground: .66, schoolbag_ground: .44, plasticbag_ground: .34, garbagebag_ground: .55, craftedframepack_lrg_grnd: .72,
@@ -77,6 +97,12 @@ async function monta() {
     portao: { areas: [[2, 17.5, 26, 6]], matoEm: [[1, 14, 10, 3], [16, 14, 12, 3], [2, 17.5, 26, 5]], carros: [['car_van_burnt', 6, 21, 2.9]], paredes: [] },
   };
   for (const [l, o] of Object.entries(RUINA)) { const g = await ruina(L[l], { ...o, semente: l.length * 37 }); g.traverse(m => { if (m.isMesh && !m.isInstancedMesh) umaLuz(m); }); }
+  for (const q of QUADROS) umaLuz(await quadroNaParede(L.casaSuburbio.raiz, ...q));
+  { // poste de rua do jogo (lighting_outdoor_01_1) com a lâmpada e a luz dele
+    const { movel3d } = await import('./cena.js'), g = MUNDO.comLuz(await movel3d('lighting_outdoor_01_1')), topo = new THREE.Box3().setFromObject(g, true).max.y;
+    const lampada = new THREE.Mesh(new THREE.SphereGeometry(.17, 14, 10), new THREE.MeshBasicMaterial({ color: '#ffe2a6' })); lampada.position.y = topo - .2;
+    const luz = new THREE.PointLight('#ffcf85', 0, 11, 1.4); luz.position.set(0, topo - .35, -.7); g.add(lampada, luz); g.position.copy(P('rua', 12.2, 24.1, 0)); sombras(g); lampada.castShadow = false; scene.add(g);
+    POSTE = { g, luz, lampada }; }
   FAUNA = criaBichos(L);
   await preparaArte();
   for (const l of Object.keys(COMODOS)) { const g = decora(l, L[l]); sombras(g); umaLuz(g); }
@@ -294,9 +320,8 @@ const TOM = [
     cones: [{ em: .2, i: 13.6, j: 22.6, ry: [[0, PI / 2], [3.1, -PI / 2]], abre: 100, r: 5, cor: '#ff5a4d', onde: .75, rotulos: [[0, 'ele olha para lá', '#ffc23c'], [3.1, 'de frente', '#ff5a4d']] }],
     avisos: [{ em: .5, ate: 2.7, segue: true, texto: 'não vê', cor: '#63d86a' }, { em: 3.4, i: 13.6, j: 22.6 }],
     c: [[184, 30, 7.4], [170, 28, 6.8]], al: [[12.2, .5, 22.6]], planos: [{ ate: 1 }], n: [k('Item_DeadPerson_MaleZombie', 'BEM ATRÁS', 'Não é visto', Vd, .2), k('Item_DeadPerson_MaleZombie', 'DE FRENTE', 'A chance dispara', R, .7)] }),
-  RU({ h: 19.3, ceu: 'entardecer', a: coreo([{ em: 0, clip: 's_walk', loop: 1, de: [8, 22.6], para: [11.4, 22.6], anda: .6 }]),
+  RU({ h: 21, ceu: 'noite-lua', brilho: [[0, .55], [2, .95], [4, 1.45]], vivo: poste([[0, 0], [2, .3], [4, 1]]), a: coreo([{ em: 0, clip: 's_walk', loop: 1, de: [8, 22.6], para: [11.4, 22.6], anda: .6 }]),
     z: [{ linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [15.6, 22.6], ry: OESTE }] }],
-    ondas: [{ em: .2, ate: 2, segue: true, r: .8, cor: '#56647d', forca: 1.6 }, { em: 2, ate: 4, segue: true, r: .8, cor: '#d9b25a', forca: 1.6 }, { em: 4, segue: true, r: .8, cor: '#fff08a', forca: 1.8 }],
     cones: [{ em: .2, i: 15.6, j: 22.6, ry: -PI / 2, abre: 55, r: [[0, 3], [2, 5.2], [4, 8]], cor: '#ff5a4d', onde: .6, rotulos: [[0, 'no escuro', '#8fa0bd'], [2, 'meia-luz', '#ffc23c'], [4, 'no claro: fácil ver', '#ff5a4d']] }],
     avisos: [{ em: 4.6, i: 15.6, j: 22.6 }],
     c: [[188, 34, 10], [174, 32, 9.4]], al: [[13.4, .4, 22.6]], planos: [{ ate: 1 }], n: [k('Item_Flashlight', 'LUZ NO SEU QUADRADO', 'Mais claro, mais fácil de ver', A, .5)] }),
@@ -532,6 +557,9 @@ function voa(chave, destino, s, em, dura = .55, alto = .9) {
   if (s > em + dura) { o.visible = false; return; }
   o.position.lerpVectors(b.p, destino, q); o.position.y += Math.sin(q * PI) * alto; o.rotation.set(b.r.x + q * 3, b.r.y + q * 5, b.r.z); o.scale.multiplyScalar(1 - .5 * q * q);
 }
+// poste do jogo que acende com a explicação (escuro, meia-luz, claro): [[em, força 0 a 1], ...]
+const poste = passos => ({ s }) => { let v = 0; for (const [em, f] of passos) if (s >= em) v += (f - v) * Math.min(1, (s - em) / .35); POSTE.luz.intensity = 26 * v; POSTE.lampada.material.color.setScalar(.25 + v * 2.6); };
+let POSTE;
 function vivo(o) {
   repoe();
   o.tm.vivo?.(o); salta(o, PROPS);

@@ -399,6 +399,8 @@ export async function video(R) {
     if (fundo) { for (const n of fundo[6] || []) PROPS[n].visible = true; R.noFundo?.({ tm, l, s, f }); }
     const ceu = tm.ceu || 'dia-limpo', hora = ceu === 'entardecer' && tm.h < 17.2 ? 17.6 : tm.h;
     const luz = LOOK.luz(hora, ceu, SOL_DE[l] === undefined ? undefined : SOL_DE[l] + (tm.solGiro || 0)); LOOK.agua(m.agua);
+    // tm.brilho = [[em, fator], ...]: a luz da cena muda junto com a explicação (31/12, Klistro: "exemplo real")
+    if (tm.brilho) { let v = tm.brilho[0][1]; for (const [em, f] of tm.brilho) if (s >= em) v += (f - v) * sm((s - em) / .35); luz.exp *= v; sun.intensity *= v; hemi.intensity *= v; }
     if (m.interior) { hemi.intensity *= .66; sun.intensity *= .9; }
     viveBichos(PZ, m, f, t);
     let ator = null, cab = null, elenco = null;

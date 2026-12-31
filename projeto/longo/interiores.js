@@ -27,15 +27,17 @@ function pintada(base, semente, rabisco) {   // canvas com grão: nada de cor ch
 // piso e rodapé próprios do cômodo (grão, junta e desgaste), por cima do piso do mapa
 function pisoFino(g, tipo, x0, z0, w, d) {
   const c = document.createElement('canvas'); c.width = c.height = 1024; const x = c.getContext('2d');
+  // o que passa da borda volta pelo outro lado: sem emenda visível onde o piso se repete (31/12)
+  const volta = f => { for (const ox of [-1024, 0, 1024]) for (const oy of [-1024, 0, 1024]) { x.save(); x.translate(ox, oy); f(); x.restore(); } };
   const grao = (n, a) => { for (let i = 0; i < n; i++) { x.fillStyle = i % 2 ? `rgba(255,240,215,${a})` : `rgba(0,0,0,${a * 1.6})`; x.fillRect(R(i + 5) * 1024, R(i + 9) * 1024, 1 + R(i) * 3, 1 + R(i + 2) * 3); } };
   if (tipo === 'tabuas') { for (let k = 0; k < 10; k++) { const y = k * 102.4, corte = R(k + 3) * 1024; x.fillStyle = `hsl(${26 + R(k) * 6},${38 + R(k + 1) * 8}%,${25 + R(k + 2) * 8}%)`; x.fillRect(0, y, 1024, 102.4);
-      for (let i = 0; i < 26; i++) { x.strokeStyle = `rgba(20,10,2,${.1 + R(k * 30 + i) * .2})`; x.lineWidth = 1 + R(i) * 2; const yy = y + 6 + R(k * 40 + i) * 90, xx = R(k * 50 + i) * 900; x.beginPath(); x.moveTo(xx, yy); x.bezierCurveTo(xx + 90, yy - 5, xx + 190, yy + 6, xx + 280, yy + R(i + k) * 6 - 3); x.stroke(); }
+      for (let i = 0; i < 26; i++) { x.strokeStyle = `rgba(20,10,2,${.1 + R(k * 30 + i) * .2})`; x.lineWidth = 1 + R(i) * 2; const yy = y + 6 + R(k * 40 + i) * 90, xx = R(k * 50 + i) * 900; const risca = () => { x.beginPath(); x.moveTo(xx, yy); x.bezierCurveTo(xx + 90, yy - 5, xx + 190, yy + 6, xx + 280, yy + R(i + k) * 6 - 3); x.stroke(); }; risca(); x.save(); x.translate(-1024, 0); risca(); x.restore(); }
       x.fillStyle = 'rgba(12,6,1,.85)'; x.fillRect(0, y, 1024, 3); x.fillRect(corte, y, 3, 102.4); for (const nx of [corte - 14, corte + 16]) for (const ny of [y + 24, y + 78]) x.fillRect(nx, ny, 5, 5); } grao(5000, .06); }
   else if (tipo === 'ladrilho') { for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { x.fillStyle = `hsl(42,${14 + R(i * 9 + j) * 6}%,${((i + j) % 2 ? 62 : 38) + R(i + j * 11) * 6}%)`; x.fillRect(i * 128, j * 128, 128, 128); }
       x.fillStyle = 'rgba(40,34,26,.8)'; for (let i = 0; i <= 8; i++) { x.fillRect(i * 128 - 2, 0, 4, 1024); x.fillRect(0, i * 128 - 2, 1024, 4); } grao(7000, .07); }
   else { x.fillStyle = '#6c6a64'; x.fillRect(0, 0, 1024, 1024); grao(22000, .09); x.fillStyle = 'rgba(20,18,15,.7)'; x.fillRect(510, 0, 4, 1024); x.fillRect(0, 510, 1024, 4);
-      x.strokeStyle = 'rgba(25,22,18,.55)'; x.lineWidth = 2; for (let i = 0; i < 7; i++) { let px = R(i + 61) * 1024, py = R(i + 67) * 1024; x.beginPath(); x.moveTo(px, py); for (let k = 0; k < 7; k++) { px += R(i * 9 + k) * 90 - 30; py += R(i * 7 + k) * 90 - 45; x.lineTo(px, py); } x.stroke(); } }
-  for (let i = 0; i < 16; i++) { const px = R(i + 71) * 1024, py = R(i + 73) * 1024, r = 30 + R(i + 79) * 110, gr = x.createRadialGradient(px, py, 0, px, py, r); gr.addColorStop(0, 'rgba(25,16,6,.13)'); gr.addColorStop(1, 'rgba(25,16,6,0)'); x.fillStyle = gr; x.fillRect(px - r, py - r, r * 2, r * 2); }
+      x.strokeStyle = 'rgba(25,22,18,.55)'; x.lineWidth = 2; for (let i = 0; i < 7; i++) { let px = R(i + 61) * 1024, py = R(i + 67) * 1024; x.beginPath(); x.moveTo(px, py); for (let k = 0; k < 7; k++) { px += R(i * 9 + k) * 90 - 30; py += R(i * 7 + k) * 90 - 45; x.lineTo(px, py); } volta(() => x.stroke()); } }
+  for (let i = 0; i < 16; i++) { const px = R(i + 71) * 1024, py = R(i + 73) * 1024, r = 30 + R(i + 79) * 110, gr = x.createRadialGradient(px, py, 0, px, py, r); gr.addColorStop(0, 'rgba(25,16,6,.13)'); gr.addColorStop(1, 'rgba(25,16,6,0)'); x.fillStyle = gr; volta(() => x.fillRect(px - r, py - r, r * 2, r * 2)); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(w / 3.2, d / 3.2);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshLambertMaterial({ map: t })); m.rotation.x = -Math.PI / 2; m.position.set(x0 + w / 2, .019, z0 + d / 2); m.receiveShadow = true; g.add(m);
 }
