@@ -92,7 +92,7 @@ const rato = (lf, pts) => andaBicho(RATO, pts, lf, 'rat_walk', { vel: .45 });
 const ZG = await zumbiDoTraje('Sanitation_M', scene); umaLuz(ZG.g); sombras(ZG.g); ZG.g.visible = false;
 
 umaLuz(C.G); sombras(C.G); sombras(S.g); umaLuz(S.g);
-C.G.traverse(o => { if (!o.isMesh || !o.material) return; for (const m of [].concat(o.material)) if (m.color && !m.userData.fundo) { m.userData.fundo = 1; m.color.multiplyScalar(.56); } });   // fundo um pouco mais escuro: ele se destaca do concreto claro
+C.G.traverse(o => { if (!o.isMesh || !o.material) return; for (const m of [].concat(o.material)) if (m.color && !m.userData.fundo) { m.userData.fundo = 1; m.color.multiplyScalar(.6); } });   // fundo um pouco mais escuro: ele se destaca do concreto claro
 mundoDoJogo(C.G, CENA.objetos, catalogo); cenario(C.G); luz({ estacao: 'outono', sol: .8, solForte: true, ganho: 1.6 });
 lamps.forEach(l => { l.intensity = 0; l.visible = false; });
 
@@ -162,7 +162,7 @@ const TOMADAS = [
     som(SOMBOR, { q: q + 8, causa: 'S', motivo: 'o maçarico na chapa', db: -16 });
     camera(c, meio(LAT, W(35.6, 12.0), .5), zoom(lf, len, FE * 1.6, FE * 1.3), .46, .35); },
   // T5: entra andando no corredor, costurando
-  (lf, f, len, c) => { hora(9.24, 9.29); const t1 = Math.max(42, na(5, 'caminho')), a = W(29.6, 17.55), p = andar(lf, a, COR, t1); mostra(CORR, ['maca5']); rato(lf, [W(30.4, 15.6), W(32.6, 15.3)]);
+  (lf, f, len, c) => { hora(9.24, 9.29); const t1 = Math.max(42, na(5, 'caminho')), a = W(29.6, 17.55), p = andar(lf, a, COR, t1); mostra(CORR, ['maca5']); rato(lf, [W(30.9, 17.3), W(32.3, 17.0)]);
     const qc = Math.max(t1 + 10, na(5, 'Costureiro') - 6);
     seq(lf, f, p, lf < t1 ? rumo(a, COR) : lerp(rumo(a, COR), R_COR, sm((lf - t1) / 14)), [[0, 's_walk', { loop: true, vel: .8 }], [t1, 's_idle', { loop: true, mis: 14 }], [qc, 'SewingCloth', { loop: true, vel: .9, mis: 16 }]]);
     maos({ R: 'needle', L: 'rippedsheets' });
@@ -190,7 +190,7 @@ const TOMADAS = [
     som(SOMBOR, { q: 4, causa: 'S', motivo: 'o maçarico na chapa', db: -18 });
     som('object_barricade_metal_hit_01', { q: qm + 16, causa: 'S', motivo: 'a chave na roda', db: -14 });
     som('bathit', { q: qz, causa: 'S', motivo: 'a chave no zumbi', db: -8 });
-    camera(c, meio(RODA, W(16.0, 11.0), .5), zoom(lf, len, FE * 2.15, FE * 1.87), .4, .4); },
+    camera(c, meio(RODA, W(16.0, 11.0), .5), zoom(lf, len, FE * 2.25, FE * 1.95), .4, .4); },
   // T9: mesmo táxi, mexe no capô
   (lf, f, len, c) => { hora(9.44, 9.49); mostra();
     const t1 = 34, a = W(15.9, 12.1), p = andar(lf, a, CAPO, t1);   // chega ao capô, trabalha
@@ -212,5 +212,5 @@ const TOMADAS = [
 ];
 const CIMA = [11, 24, 22, 8, 6, 15, 8, 30, 8, 32, 30, 10];
 rodar(TOMADAS.map((fn, i) => (lf, f, len, c) => { cabeca(i === 10 ? [{ de: -99, ate: len - 50, cima: CIMA[i] }, { de: len - 40, ate: 9999, cima: 10 }] : [{ de: -99, ate: 9999, cima: CIMA[i] }], lf); fn(lf, f, len, c); }), {
-  antes: f => { Object.entries(S.pz.meshes || {}).forEach(([nome, m]) => { if (/body|hair|beard/.test(nome)) return; const a = m && m.material; if (a && a.color) a.userData.corBase ??= a.color.clone().multiplyScalar(1.9); }); if (ITENS.sucata) { ITENS.sucata.position.x = W(32.4, 13.0).x; ITENS.sucata.position.z = W(32.4, 13.0).z; } MAPA.atualizar?.(f); mostra(); ZG.g.visible = false; RATO.visible = false; FRENTE_P.P.set('Open', 0); LADO_P.P.set('Open', 0); } });
+  antes: f => { Object.entries(S.pz.meshes || {}).forEach(([nome, m]) => { if (/body|hair|beard/.test(nome)) return; const a = m && m.material; if (a && a.color) a.userData.corBase ??= a.color.clone().multiplyScalar(2.7); }); if (ITENS.sucata) { ITENS.sucata.position.x = W(32.4, 13.0).x; ITENS.sucata.position.z = W(32.4, 13.0).z; } MAPA.atualizar?.(f); mostra(); ZG.g.visible = false; RATO.visible = false; FRENTE_P.P.set('Open', 0); LADO_P.P.set('Open', 0); } });
 window.__E75 = { THREE, S, scene, PZ, MAPA, W, ITENS, topo, FRENTE_P, LADO_P };
