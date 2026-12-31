@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- **EP76** (31/12, Klistro: corpo, luta, barricada e cenário): guarda `s_idleaimbat_down` e roupa de inverno; zumbi avança no alvo (`horda` ganhou `guarda` e `ataca`) com som do golpe; barricada com mão na tábua e martelo no prego (`leva`); casa mobiliada, rua com carros, cones, malas e sangue.
 - **EP76** (31/12, Klistro: mais animação, luz e imersão): noite mais fria com sombra do lampião e vinheta; sangue, poças e neve na queda; bafo; batidas sacodem a tábua; farpas na martelada; zumbis chegando ao fundo; gemidos em tempos diferentes; ícone de pânico corrigido.
 - 2026-12-31 · klistro (Claude) · EP76: voz ElevenLabs (Tygas, com SIM do Klistro), tempos, pausas e golpes reencaixados (65,7 s). Áudio fora do git (LFS não sobe da nuvem): project-files/ep76.
 - 2026-12-31 · klistro (Claude) · EP76: menos neve e véu, sem flash no golpe, lutas mais perto, troca com ícone e closes (padrão EP73), disco de sombra dos pés sem piscar (`tomada.js`). Por quê: melhorar a prévia reprovada.

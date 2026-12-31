@@ -837,7 +837,7 @@ export function zumbiAnda(z, a, b, lf, v = .022, i = 0) { const D = Math.hypot(b
 export const ritmo = (ini, fim, fixos = [], passo = 58, vazios = []) => { const K = [ini, ...fixos.filter(x => x > ini + 30 && x < fim - 30), fim].sort((a, b) => a - b), L = [];
   K.forEach((a, i) => { L.push(a); const b = K[i + 1]; if (b == null) return; const n = Math.max(1, Math.round((b - a) / passo)); for (let j = 1; j < n; j++) L.push(Math.round(a + (b - a) * j / n)); });
   return L.filter(x => !vazios.some(([a, b]) => x > a && x < b)); };
-export function horda(o) { const K0 = o.tomadas[0], INI = k => { let s = 0; for (let j = K0; j < k; j++) s += LEN(j); return s; }, AR = H_ARMA[o.mao || 2], R = o.alcance ?? 1.05, vr = o.vr ?? AR.vr, rq = o.recuoQ ?? 22; let P = null;
+export function horda(o) { const K0 = o.tomadas[0], INI = k => { let s = 0; for (let j = K0; j < k; j++) s += LEN(j); return s; }, AR = o.guarda ? { ...H_ARMA[o.mao || 2], guarda: o.guarda } : H_ARMA[o.mao || 2], R = o.alcance ?? 1.05, vr = o.vr ?? AR.vr, rq = o.recuoQ ?? 22; let P = null;
   const monta = () => { if (typeof o.zumbis === 'function') o.zumbis = o.zumbis();   // função: os zumbis entram na Z depois que a malha carrega
     const FIM = INI(o.tomadas[o.tomadas.length - 1] + 1), dado = o.golpes({ q: (k, w) => INI(k) + palavra(k, w), ini: INI, fim: FIM }).sort((a, b) => a[0] - b[0]);
     let nz = 0, feridos = [], caido = null, nm = 0; const G = dado.map(([t, tipo, x = {}], i) => { let z; if (tipo === 'volta') z = feridos.shift(); else if (tipo === 'chao') z = caido; else if (tipo === 'gesto') z = -1; else z = nz++; if (tipo === 'bate') feridos.push(z); if (tipo === 'empurra') caido = z;
@@ -872,7 +872,8 @@ export function horda(o) { const K0 = o.tomadas[0], INI = k => { let s = 0; for 
     return { G, segs, em, ry: t => at(ry, t), ZS, FIM, meio: t => ({ x: at(mx, t), z: at(mz, t) }) }; };
   const pl = () => P ??= monta(), zumbi = (z, t) => { const h = o.zumbis[z.i], F = z.ry0 ?? z.apr + Math.PI, V = passoDe(z.w).V, fase = z.i * 7; let i = -1; z.ev.forEach((e, j) => { if (t >= e.t) i = j; });
     if (i < 0 && z.de) { const a = z.de, s0 = a.sai || 0, faz = [a.faz, (t + 400) * (a.vel || .8) + fase, true], s = z.v * (z.ev[0].t - t); return zPoe(h, z.S(t), z.F(t), t < s0 ? faz : [z.w, fase + 4000 - s / V, true, null, t < s0 + 10 ? [...faz, 1 - sm((t - s0) / 10), 0] : undefined], true); }
-    if (i < 0) { const s = z.v * (z.ev[0].t - t); return zPoe(h, z.S(t), z.ry0 ?? z.F(t), [z.w, fase + 4000 - s / V, true], true); }
+    if (i < 0) { const falta = z.ev[0].t - t, s = z.v * falta, anda = [z.w, fase + 4000 - s / V, true], k = o.ataca && falta < 26 ? sm((26 - falta) / 12) : 0;   // o.ataca (EP76): antes do golpe ele avança de braços no alvo
+      return zPoe(h, z.S(t), z.ry0 ?? z.F(t), k > 0 ? [o.ataca, Math.min(26 - falta, PZ.clipLen(o.ataca) - 1), false, null, [...anda, 1 - k, 0]] : anda, true); }
     const e = z.ev[i], n = z.ev[i + 1], u = t - e.t, bem = (d, k) => ({ x: e.E.x - Math.sin(e.ry) * d * sm(k), z: e.E.z - Math.cos(e.ry) * d * sm(k) }), antes = i ? (z.ev[i - 1].tipo === 'empurra' ? ['z_shovefall', PZ.clipLen('z_shovefall') - 1, false] : [z.w, fase, true]) : [z.w, fase + 4000, true];
     const mix = u < 4 ? [...antes, 1 - u / 4, 0] : undefined, poeC = (c, d, vivo) => zPoe(h, bem(d, u / 10), e.ry, [c, Math.min(u, PZ.clipLen(c) - 1), false, null, mix], vivo);
     if (e.tipo === 'chao') { const a = z.ev[i - 1]; return zPoe(h, { x: a.E.x - Math.sin(a.ry) * .3, z: a.E.z - Math.cos(a.ry) * .3 }, a.ry, u < 10 ? ['z_headreact_back', u, false] : ['z_shovefall', PZ.clipLen('z_shovefall') - 1, false], false); }
