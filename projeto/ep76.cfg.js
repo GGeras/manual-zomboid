@@ -44,7 +44,7 @@ window.EP = {
   // edição dinâmica (canal/edicao-dinamica.md, padrão do EP73): troca com item só quando o assunto muda; closes curtos entre as ações
   edicao({ T, plano, troca, sobe }) {
     sobe(T(2), T(3), 170); sobe(T(4), T(5), 230); sobe(T(5), T(6), 130); sobe(T(6), T(7), 190);   // cartão alto cobria as pernas
-    troca(T(2), 'Mood_Zombified'); troca(T(3), 'Item_BaseballBat'); troca(T(5), 'Mood_Panic'); troca(T(8), 'Item_Hammer');
+    troca(T(2), 'Mood_Zombified'); troca(T(3), 'Item_BaseballBat'); troca(T(5), 'Mood_Panicked'); troca(T(8), 'Item_Hammer');
     plano(T(1, 7), T(2) - .25, 'rosto', 1.4);
     plano(T(6, 14), T(7) - .25, 'corpo', 1.3);
     plano(T(10, 9), T(11) - .25, 'rosto', 1.4);

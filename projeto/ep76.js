@@ -1,7 +1,8 @@
 // EP 76 — Apocalipse ou Surto: o mesmo zumbi, o pico mais cedo — cenas 3D. Roteiro: roteiros/ep76-apocalipse-surto.md; decupagem: ep76.tomadas.json (12 tomadas).
 // Lugar: o mapa da rua do Sandbox, noite de inverno. T0–T7 na rua leste (lutas contínuas pelo kit horda); T8–T10 dentro da casa, barricando a porta dos fundos
 // (parede norte: a única que a câmera vê por inteiro; a da frente fica cortada, como o jogo mostra quem está dentro). T11 volta ao 1º quadro.
-import { THREE, PZ, S, scene, U, lamps } from './engine.js';
+import { THREE, PZ, S, scene, U, lamps, burst, puff, sun, hemi } from './engine.js';
+import { pocaSangue } from './animacoes.js';
 import { camOn, sombras, umaLuz, manchasNeve, nevada } from './cenarios.js';
 import { montarSandbox } from './cena.js';
 import { rodar, palavra, prepara, seq, maos, hora, luz, som, cenario, sm, mundoDoJogo, lampiao, zumbiAnda, zumbiEm, aceno, horda, CLIPES_HORDA, PLANO, tamanho, TAM_K } from './tomada.js';
@@ -53,7 +54,20 @@ const ZA = await Z(['zumbi.traje_constructionworker_m', 'zumbi.traje_postal_m', 
 const ZB = await Z(['zumbi.traje_police_m', 'zumbi.traje_nurse_f', 'zumbi.traje_farmer_m']);
 const ZC = await Z(['zumbi.traje_generic01_m', 'zumbi.traje_constructionworker_m', 'zumbi.traje_fireman_m', 'zumbi.traje_hobbo_m', 'zumbi.traje_tourist_f', 'zumbi.traje_young_f']);
 const ZD = await Z(['zumbi.traje_chef_m', 'zumbi.traje_mechanic_m', 'zumbi.traje_doctor_m', 'zumbi.traje_gigamart_employee_f', 'zumbi.traje_ranger_m', 'zumbi.traje_young_f']);
-const TODOS = [...ZA, ...ZB, ...ZC, ...ZD];
+// fundo: os que ainda vêm chegando (a horda cresce: T5 a T7)
+const ZE = await Z(['zumbi.traje_postal_m', 'zumbi.traje_nurse_f', 'zumbi.traje_farmer_m', 'zumbi.traje_police_m', 'zumbi.traje_teacher_f']);
+const TODOS = [...ZA, ...ZB, ...ZC, ...ZD, ...ZE];
+
+// ---------- vida da cena: sangue, neve que sobe na queda, bafo, golpe sentido ----------
+const POCA = new Map(TODOS.map((z, i) => { const g = pocaSangue(0, 0, .55 + U.R(i * 5 + 3) * .35); g.rotation.y = i * 1.7; umaLuz(g); g.visible = false; g.children.forEach(m => m.material.color.set('#6e6a6a')); return [z, g]; }));
+const osso = (o, n) => o.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+const sangue = (g, u, E, ry) => burst(E.x, g.tipo === 'chao' ? .25 : 1.3, E.z, u, g.tipo === 'empurra' ? 0 : 16, 11 + g.t, ry, .42);
+const morto = (h, u, i) => { if (u < 12) return; h.g.updateMatrixWorld(true); const q = osso(h.g, 'Bip01_Pelvis'), c = osso(h.g, 'Bip01_Head');
+  puff(q.x, .05, q.z, u - 12, { n: 7, seed: 40 + i, life: 34, spread: .65, rise: .3, size: .12, color: '#dfe6f2', op: .36 });
+  const g = POCA.get(h); if (g && u >= 26) { g.visible = true; g.position.set(c.x, 0, c.z); g.crescer(clamp((u - 26) / 70)); } };
+// bafo no frio (só na rua)
+const bafo = f => { const u = f % 52; if (u > 30 || !S.g.visible) return; S.g.updateMatrixWorld(true); const c = osso(S.g, 'Bip01_Head'), ry = S.g.rotation.y;
+  puff(c.x + Math.sin(ry) * .2, c.y + .03, c.z + Math.cos(ry) * .2, u, { n: 3, seed: 90 + Math.floor(f / 52), life: 30, spread: .07, rise: .2, size: .055, color: '#e4ecf8', op: .38 }); };
 
 // ---------- lutas contínuas (kit) ----------
 const L = P;
@@ -61,10 +75,10 @@ const L = P;
 const reto = (n, g) => o => g(o).map(([t, k, x], i) => { const v = (window.__APR || APR)[n]?.[i]; return [t, k, { ang: 0, ...(v ? { ang: v[0], ...(v[1] != null ? { apr: v[1] } : {}), ...(v[2] ? { morte: v[2] } : {}) } : {}), ...x }]; });
 // [ang, apr] por golpe (achados por busca: nenhum zumbi de pé sobre o caído)
 const APR = {"A": [null, [0.85, 0.6, "z_hitdeath_uppercut"], [-1.3, -0.3, "z_death"], [-0.85, -1.8, "z_shotheadfallfwd"]], "B": [null, [-0.35, 1.2], [0, 0.6]], "C": [null, [-0.85, 0.3, "z_hitdeath_headright"], [0.7, 1.2, "z_hitdeath_headright"], [-0.7, 1.5, "z_deathleft"], [0.5, 0, "z_hitdeath_uppercut"], [-0.2, 1.8, "z_deathleft"], [-0.7, -1.5, "z_death_2"]], "D": [null, [0.7, -0.6], [1.0, 1.8], [-1.0, -1.8], [-0.35, -0.6], [0.35, -0.6]]};
-const LA = horda({ tomadas: [0, 1], p0: L(42.2, 23.8), rumo: Math.PI * .58, zumbis: ZA, vr: 0.03, recuoQ: 16, golpes: reto('A', ({ q }) => [[12, 'mata'], [52, 'mata'], [q(1, 'Novo Jogo'), 'mata']]) });
-const LB = horda({ tomadas: [2], p0: L(43.8, 21.2), rumo: Math.PI * .62, zumbis: ZB, golpes: reto('B', ({ q, fim }) => [[10, 'empurra'], [q(2, 'Velocidade') + 20, 'mata'], [q(2, 'corre') - 14, 'mata']]) });
-const LC = horda({ tomadas: [3, 4], p0: L(44.0, 21.2), rumo: Math.PI * .55, zumbis: ZC, vr: 0.033, recuoQ: 26, golpes: reto('C', ({ q, ini }) => [[ini(3) + 12, 'empurra'], [q(3, 'acerta'), 'mata'], [q(3, 'um'), 'empurra'], [q(4, 'Ataque'), 'bate'], [q(4, 'até dois'), 'mata'], [q(4, 'segundo'), 'volta'], [q(4, 'metade'), 'mata']]) });
-const LD = horda({ tomadas: [5, 6], p0: L(43.6, 21.8), rumo: Math.PI * .58, zumbis: ZD, golpes: reto('D', ({ q, fim }) => [[9, 'empurra'], [q(5, 'começo'), 'empurra'], [q(6, 'vinte e oito'), 'mata'], [q(6, 'No Surto') - 14, 'empurra'], [fim + 50, 'mata'], [fim + 110, 'mata']]) });
+const LA = horda({ tomadas: [0, 1], p0: L(42.2, 23.8), rumo: Math.PI * .58, zumbis: ZA, sangue, morto, vr: 0.03, recuoQ: 16, golpes: reto('A', ({ q }) => [[12, 'mata'], [52, 'mata'], [q(1, 'Novo Jogo'), 'mata']]) });
+const LB = horda({ tomadas: [2], p0: L(43.8, 21.2), rumo: Math.PI * .62, zumbis: ZB, sangue, morto, golpes: reto('B', ({ q, fim }) => [[10, 'empurra'], [q(2, 'Velocidade') + 20, 'mata'], [q(2, 'corre') - 14, 'mata']]) });
+const LC = horda({ tomadas: [3, 4], p0: L(44.0, 21.2), rumo: Math.PI * .55, zumbis: ZC, sangue, morto, vr: 0.033, recuoQ: 26, golpes: reto('C', ({ q, ini }) => [[ini(3) + 12, 'empurra'], [q(3, 'acerta'), 'mata'], [q(3, 'um'), 'empurra'], [q(4, 'Ataque'), 'bate'], [q(4, 'até dois'), 'mata'], [q(4, 'segundo'), 'volta'], [q(4, 'metade'), 'mata']]) });
+const LD = horda({ tomadas: [5, 6], p0: L(43.6, 21.8), rumo: Math.PI * .58, zumbis: ZD, sangue, morto, golpes: reto('D', ({ q, fim }) => [[9, 'empurra'], [q(5, 'começo'), 'empurra'], [q(6, 'vinte e oito'), 'mata'], [q(6, 'No Surto') - 14, 'empurra'], [fim + 50, 'mata'], [fim + 110, 'mata']]) });
 
 // ---------- ajudas ----------
 const { fechado: FE } = PLANO, PERTO = FE * 1.15, MEIO = FE * 1.5, ABERTO = FE * 1.95, ALTO = FE * 2.4;
@@ -75,7 +89,9 @@ const cam = (c, Lh, lf, h, sy, dx) => { let x = 0, z = 0; for (let j = -18; j <=
 const bate = (f, a, t) => zumbiEm(a, t, Math.PI, [[((f % 70) - 70), 'z_doorbang']], { fundo: true });
 const somLuta = (g, l, z) => { if (g.tipo === 'gesto') return; som('batSwing', { q: l, causa: 'S', motivo: 'o taco', db: -18 }); if (g.tipo !== 'empurra') som('batHit', { q: l + 2, causa: z.g || z, motivo: 'o zumbi atingido', db: -16 }); };
 const gemido = (z, q, n = '01') => som('zombie_vocal_B_aggro_V2_' + n, { q, causa: z.g || z, motivo: 'o zumbi gemendo', db: -18 });
-[LA, LB, LC, LD].forEach(Lh => { Lh.plano; });
+const gemidos = (Lh, ids, lf, len) => Lh.plano().ZS.forEach((z, i) => { if (!(i % 2)) return; const q = z.ev[0].t - Lh.t(0) - 34 - (i * 9) % 23; if (q >= 2 && q < len - 20) gemido(ids[z.i], q, ['01', '03', '05'][i % 3]); });
+const fundo = (lf, f, i0) => ZE.forEach((z, i) => { const ry = Math.PI * .58 + (i - 2) * .2, c = LD.plano().em(LD.t(0)), d = 7.2 + (i * 2.3) % 4;
+  const de = P(0, 0); de.set(c.x + Math.sin(ry) * (d + 1), 0, c.z + Math.cos(ry) * (d + 1)); zumbiAnda(z, de, { x: c.x + Math.sin(ry) * 3.4, z: c.z + Math.cos(ry) * 3.4 }, i0 + lf + i * 11, .006 + (i % 3) * .002, i); });
 
 const p8 = P(38.2, 10.05);
 const TOMADAS = [
@@ -83,17 +99,17 @@ const TOMADAS = [
   (lf, f, len, c) => { hora(21.0, 21.05); lamp('A'); LA.cena(lf, f); maos({ R: 'baseballbat' }); gemido(ZA[0], 2);
     cam(c, LA, lf, (lf < 46 ? lerp(FE * 1.1, FE * .92, sm(lf / 40)) : lerp(FE * .92, FE * 1.2, sm((lf - 50) / 50))) * .8, .46, lerp(.02, -.18, sm((lf - 20) / 80))); },
   // T1: a luta continua; os dois cartões e NOVO JOGO
-  (lf, f, len, c) => { hora(21.1, 21.15); lamp('A'); LA.cena(lf, f); maos({ R: 'baseballbat' }); cam(c, LA, lf, zoom(lf, len, FE * 1.75, FE * 1.68), .46); },
+  (lf, f, len, c) => { hora(21.1, 21.15); lamp('A'); LA.cena(lf, f); gemidos(LA, ZA, lf, len); maos({ R: 'baseballbat' }); cam(c, LA, lf, zoom(lf, len, FE * 1.75, FE * 1.68), .46); },
   // T2: três zumbis no mesmo passo, câmera alta
   (lf, f, len, c) => { hora(21.2, 21.25); lamp('B'); LB.cena(lf, f); maos({ R: 'baseballbat' }); gemido(ZB[0], 20, '03'); cam(c, LB, lf, lerp(FE * 1.7, FE * 1.35, sm(lf / len)), .52); },
   // T3: um golpe, um zumbi
-  (lf, f, len, c) => { hora(21.35, 21.4); lamp('C'); ITENS.lixo1.visible = true; LC.cena(lf, f); maos({ R: 'baseballbat' }); fixa(c, LC, lf, len, zoom(lf, len, FE * 1.12, FE * 1.08), .52); },
+  (lf, f, len, c) => { hora(21.35, 21.4); lamp('C'); ITENS.lixo1.visible = true; LC.cena(lf, f); gemidos(LC, ZC, lf, len); maos({ R: 'baseballbat' }); fixa(c, LC, lf, len, zoom(lf, len, FE * 1.12, FE * 1.08), .52); },
   // T4: o golpe do Surto pega dois
   (lf, f, len, c) => { hora(21.45, 21.5); lamp('C'); ITENS.lixo1.visible = true; LC.cena(lf, f); maos({ R: 'baseballbat' }); gemido(ZC[3], Math.max(10, palavra(4, 'segundo')), '05'); fixa(c, LC, lf, len, zoom(lf, len, FE * 1.72, FE * 1.62), .54, .3); },
   // T5: a horda cresce
-  (lf, f, len, c) => { hora(21.7, 21.75); lamp('D'); LD.cena(lf, f); maos({ R: 'baseballbat' }); gemido(ZD[0], 16, '03'); cam(c, LD, lf, zoom(lf, len, FE * 1.35, FE * 1.2), .46, .55); },
+  (lf, f, len, c) => { hora(21.7, 21.75); lamp('D'); LD.cena(lf, f); fundo(lf, f, 0); maos({ R: 'baseballbat' }); gemido(ZD[0], 16, '03'); cam(c, LD, lf, zoom(lf, len, FE * 1.35, FE * 1.2), .46, .55); },
   // T6 virada: o pico, a câmera sobe
-  (lf, f, len, c) => { hora(21.8, 21.85); lamp('D'); LD.cena(lf, f); maos({ R: 'baseballbat' }); gemido(ZD[1], 30, '05'); cam(c, LD, lf, zoom(lf, len, FE * 1.65, FE * 2.2), .5, .3); },
+  (lf, f, len, c) => { hora(21.8, 21.85); lamp('D'); LD.cena(lf, f); fundo(lf, f, len5()); maos({ R: 'baseballbat' }); gemido(ZD[1], 30, '05'); cam(c, LD, lf, zoom(lf, len, FE * 1.65, FE * 2.2), .5, .3); },
   // T7 convite: foge para a casa
   (lf, f, len, c) => { hora(21.9, 21.95); LAMPS.forEach(([k, g]) => { g.visible = k === 'G' || k === 'D' || k === 'F'; });
     const q0 = LD.plano().em(LD.t(0)), a = new THREE.Vector3(q0.x, 0, q0.z), b = P(46.6, 18.6), D = a.distanceTo(b), ry = Math.atan2(b.x - a.x, b.z - a.z), k = Math.min(1, Math.max(0, lf - 14) * .03 / D), p = a.clone().lerp(b, k);
@@ -107,19 +123,22 @@ const TOMADAS = [
     const tq = Math.max(40, palavra(8, 'martelo') - 4), a = P(40.2, 10.6), b = P(38.2, 10.05), p = a.clone().lerp(b, clamp(lf / (tq - 4)));
     seq(lf, f, p, -Math.PI / 2, [[0, 's_walk', { loop: true, vel: .8 }], [tq - 4, 's_hammer', { loop: true, vel: .8, mis: 12 }]], { novo: true, semGesto: true });
     const pregada = lf >= palavra(8, 'tábuas'); PLANK(pregada ? 1 : 0); maos({ R: 'hammer', L: pregada ? null : 'plank' });
-    for (let q = tq + 8; q < len - 10; q += 26) som('hammernail', { q, causa: 'S', motivo: 'o martelo dele', db: -12 });
+    for (let q = tq + 8; q < len - 10; q += 26) { som('hammernail', { q, causa: 'S', motivo: 'o martelo dele', db: -12 }); farpas(lf - q - 3, q); }
+    bater(lf - (len - 30));
     som('object_barricade_plank_hit_01', { q: len - 30, causa: porta[0], motivo: 'zumbi batendo lá fora', db: -16 });
     camera(c, p.x + .2, p.z + .1, zoom(lf, len, MEIO * 1.25, MEIO * 1.2), .52, 0); },
   // T9: o comando no menu, ele segue pregando
   (lf, f, len, c) => { hora(22.1, 22.15); lamp('F'); PLANK(1);
     seq(lf, f, P(38.2, 10.05), -Math.PI / 2, [[-30, 's_hammer', { loop: true, vel: .8 }]], { semGesto: true }); maos({ R: 'hammer' });
-    for (let q = 6; q < len; q += 26) som('hammernail', { q, causa: 'S', motivo: 'o martelo dele', db: -12 });
+    for (let q = 6; q < len; q += 26) { som('hammernail', { q, causa: 'S', motivo: 'o martelo dele', db: -12 }); farpas(lf - q - 3, q); }
+    bater(lf - 44); som('object_barricade_plank_hit_01', { q: 44, causa: porta[0], motivo: 'zumbi batendo lá fora', db: -17 });
     camera(c, p8.x + .2, p8.z + .1, zoom(lf, len, PERTO, PERTO * .92), .52, .35); },
   // T10 resumo: afasta para ver a porta pronta
   (lf, f, len, c) => { hora(22.2, 22.25); lamp('F'); PLANK(2);
     const k = clamp(lf / 50), p = P(38.2, 10.05).lerp(P(39.8, 10.4), sm(k));
     seq(lf, f, p, -Math.PI / 2, [[0, 's_walkbwdnoaim1hand', { loop: true, vel: .8 }], [50, 's_idle', { loop: true, mis: 14 }], [90, 's_emoteyes', { mis: 14 }]], { semGesto: true }); maos({ R: 'hammer' });
-    som('object_barricade_plank_hit_01', { q: 24, causa: porta[0], motivo: 'zumbi batendo lá fora', db: -14 });
+    som('object_barricade_plank_hit_01', { q: 24, causa: porta[0], motivo: 'zumbi batendo lá fora', db: -14 }); bater(lf - 24);
+    som('object_barricade_plank_hit_01', { q: 78, causa: porta[0], motivo: 'zumbi batendo lá fora', db: -16 }); bater(lf - 78);
     camera(c, P(39.4, 10.3).x, P(39.4, 10.3).z, zoom(lf, len, MEIO * 1.05, ABERTO), .52); },
   // T11: volta ao 1º quadro
   (lf, f, len, c) => { hora(22.4, 22.45); lamp('A');
@@ -136,8 +155,22 @@ const TOMADAS = [
 C.parede('W', 'fixtures_windows_01_16', 38, 10, { off: .02 }); C.parede('W', 'fixtures_windows_curtains_01_28', 38, 10, { off: .035 });
 const porta = [C.parede('W', 'carpentry_01_8', 38, 10, { off: .1 })].flat();
 const PLANK = n => porta.forEach(o => { o.visible = n > 0; });
+const BASE_P = porta.map(o => o.position.clone());
+const bater = u => { if (u < 0 || u > 40) return; if (u < 12) porta.forEach((o, i) => { o.position.x = BASE_P[i].x + Math.sin(u * 2.4) * .025 * (1 - u / 12); });
+  puff(X0 + 38.2, 1.55, Z0 + 10.35, u, { n: 8, seed: 61, life: 34, spread: .35, rise: -.55, size: .07, color: '#b9a488', op: .6 }); };
+const farpas = (u, s) => { if (u < 0 || u > 16) return; const m = osso(S.g, 'Bip01_R_Hand'); puff(m.x - .08, m.y, m.z, u, { n: 4, seed: 70 + s, life: 16, spread: .16, rise: -.18, size: .035, color: '#c7a676', op: .8 }); };
 scene.traverse(o => { if (o.isPoints && !o.userData.uid) o.userData.uid = 'clima.nevada'; });
 const semNeve = new Set([8, 9, 10]);
-rodar(TOMADAS.map((fn, i) => (lf, f, len, c) => { fn(lf, f, len, c); const q = S.g.position; nevada(q.x, q.z, f, semNeve.has(i) ? 0 : .16); }), {
-  antes: f => { MAPA.atualizar?.(f); TODOS.forEach(z => { z.g.visible = false; }); PLANK(0); ITENS.lixo1.visible = ITENS.lixo2.visible = false; ITENS.caixa.visible = true; } });
+const len5 = () => window.__CUTS[6] - window.__CUTS[5];
+// a luz do lampião ativo passa em parte para uma fonte que projeta sombra (corpos, móveis); o resto da noite puxa para o azul da lua
+const SOMBRA = new THREE.PointLight('#ffb066', 0, 9, 0); SOMBRA.castShadow = true; SOMBRA.shadow.mapSize.set(1024, 1024); SOMBRA.shadow.bias = -.004; SOMBRA.shadow.radius = 4; SOMBRA.shadow.camera.near = .2; SOMBRA.userData.fonte = 'Lantern_HurricaneLit'; scene.add(SOMBRA);
+const QUENTE = new THREE.Color('#ffb066'), LUA = new THREE.Color('#8fa9e0'), CEU = new THREE.Color('#9bb2e6'), _w = new THREE.Vector3();
+const noite = (f, k) => { sun.color.copy(LUA); hemi.color.copy(CEU); const rua = !semNeve.has(k); if (rua) { hemi.intensity *= .68; sun.intensity *= .75; }
+  document.getElementById('gl').style.filter = rua ? 'brightness(.82) contrast(1.22) saturate(1.06)' : 'brightness(.88) contrast(1.16) saturate(1.06)'; SOMBRA.intensity = 0; const q = S.g.position; let alvo = null, d = 1e9;
+  scene.traverse(o => { if (!o.isPointLight || o === SOMBRA || !o.userData.fonte || o.intensity <= 0) return; const k = o.position.distanceTo(q); if (k < d) { d = k; alvo = o; } });
+  if (!alvo) return; SOMBRA.position.copy(alvo.position); SOMBRA.distance = alvo.distance; SOMBRA.intensity = alvo.intensity * .85; alvo.intensity *= .4; alvo.color.lerp(QUENTE, .35); };
+// vinheta de cinema: o olho vai para o centro
+{ const v = document.createElement('div'); v.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;background:radial-gradient(ellipse 75% 60% at 50% 50%, transparent 55%, rgba(3,7,20,.55) 100%)'; document.getElementById('gl').after(v); }
+rodar(TOMADAS.map((fn, i) => (lf, f, len, c) => { fn(lf, f, len, c); const q = S.g.position; nevada(q.x, q.z, f, semNeve.has(i) ? 0 : .16); if (!semNeve.has(i)) bafo(f); }), {
+  antes: f => { MAPA.atualizar?.(f); TODOS.forEach(z => { z.g.visible = false; }); PLANK(0); ITENS.lixo1.visible = ITENS.lixo2.visible = false; ITENS.caixa.visible = true; POCA.forEach(g => { g.visible = false; }); porta.forEach((o, i) => o.position.copy(BASE_P[i])); }, depois: noite });
 window.__E76 = { THREE, S, scene, PZ, MAPA, P, ITENS, LA, LB, LC, LD };
