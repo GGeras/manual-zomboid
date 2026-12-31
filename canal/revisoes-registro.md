@@ -395,3 +395,6 @@ Primeiro 16:9. Bruno: "o melhor conteúdo criado no projeto inteiro". As regras 
 | longo saque v14 | Klistro (31/12) | ficha some logo depois do último dado | motor | `ficha.js`: último dado fica 2,2 s no ar; as linhas de antes abrem espaço. |
 | longo saque v14 | Klistro (31/12) | sempre 3ª pessoa e troca de capítulo igual | motor | `edicao.js`: item do capítulo atravessa o corte; `dir.js`: abertura por capítulo, primeira pessoa e cortes variados. |
 | longo saque v14 | Klistro (31/12) | rua pobre, sem pintura | motor | `apocalipse.js` `pintaRua()`: faixas, meio-fio, travessia e lixo com os sprites de chão do jogo. |
+| EP74 | autorrevisão | empurrão e queda sem som | motor | `zumbiEm` põe `zombieImpact` no empurrão e na queda. |
+| EP74 | autorrevisão | rodapé do cartão ilegível e fora de ordem; ícones pequenos | motor | `cartao.js`: rodapé em uma frase maior, ícones `IC`. |
+| EP74 | autorrevisão | cartão do fecho com número que a voz não diz; cartão sobre as pernas; zumbi cortado na borda (T4) | pontual | conferir nos quadros dos próximos; sem portão ainda. |
