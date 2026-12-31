@@ -18,6 +18,8 @@ export function criaLetreiro({ painel, grande, caps, notas, voz }) {
   for (const n of notas) {
     const palavras = n.v.replace(/<[^>]+>/g, '').split(' ');
     n.el = div(palco, 'lt-nota', `<div class="lt-r">${n.r}</div><div class="lt-l">${img(n.ic, 104)}<div class="lt-v${n.v.length > (n.cap ? 30 : 22) ? ' p' : ''}" style="color:${n.cor}">${palavras.map(w => `<span class="w">${w}</span>`).join(' ')}</div></div>`);
+    const m = /^PASSO (\d)$/.exec(n.r);
+    if (m) { n.el.classList.add('lt-passo'); n.el.innerHTML = `<div class="ps">${img(n.ic, 210)}<div class="ps-col"><div class="ps-num" style="color:${n.cor}">${m[1]} DE 8</div><div class="ps-tit">${n.v}</div><div class="ps-bar">${[1, 2, 3, 4, 5, 6, 7, 8].map(i => `<i style="background:${i <= +m[1] ? n.cor : ''}"></i>`).join('')}</div></div></div>`; }
     n.spans = [...n.el.querySelectorAll('.w')].map(s => ({ s, dito: quandoDito(n.fala, [s.textContent]) }));
   }
   let capAtual = -1, marcas = [];
@@ -55,7 +57,7 @@ export function criaLetreiro({ painel, grande, caps, notas, voz }) {
       grande.classList.toggle('centro', cap === 0);
       const [v, sub, cor, ic] = g;
       if (grande.dataset.k !== v + sub) { grande.dataset.k = v + sub;
-        grande.innerHTML = `<div class="ltg"><div class="lt-sombra"></div><div class="ltg-l">${img(ic, 160)}<div class="ltg-v${v.length > 8 ? ' p' : ''}" style="color:${cor}">${v}</div></div><i class="ltg-risco" style="background:${cor}"></i><div class="ltg-s">${sub}</div></div>`; }
+        grande.innerHTML = `<div class="ltg"><div class="lt-sombra"></div><div class="ltg-l">${img(ic, 160)}<div class="ltg-v${cap === 0 && v.length > 16 ? ' tit' : v.length > 8 ? ' p' : ''}" style="color:${cor}">${v}</div></div><i class="ltg-risco" style="background:${cor}"></i><div class="ltg-s">${sub}</div></div>`; }
       const c = grande.firstChild, e = mola(d / .5), v0 = voz(t);
       c.style.transform = `translateY(${(1 - e) * 40}px) scale(${1 + (1 - e) * .22 + v0 * .012})`;
       c.querySelector('.ltg-risco').style.transform = `scaleX(${sm((d - .1) / .6)})`;
