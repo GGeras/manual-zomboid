@@ -35,11 +35,12 @@ export const GRUPOS = {
 
 export function criaBichos(L) {
   const moldes = new Map(), planos = new Map(), paredes = new Map(), medidas = new Map(), usados = new Map(), RC = new THREE.Raycaster(), olheiro = new THREE.PerspectiveCamera(40, 16 / 9, .05, 500);
-  const livre = (m, x, z, r = .3) => m.livre(x - m.O.x, z - m.O.z, r) && !(m.raiz.userData.pegadas || []).some(p => Math.hypot(x - m.O.x - p.x, z - m.O.z - p.z) < p.r + .25);
+  const livre = (m, x, z, r = .3) => m.livre(x - m.O.x, z - m.O.z, r) && (!m.longe || m.longe(x - m.O.x, z - m.O.z, r)) && !(m.raiz.userData.pegadas || []).some(p => Math.hypot(x - m.O.x - p.x, z - m.O.z - p.z) < p.r + .25);
   const tapa = m => { let v = paredes.get(m); if (!v) { m.raiz.updateMatrixWorld(true); v = [...m.solidos.children]; m.raiz.traverse(o => { if (/^(veiculo|sucata)/.test(o.userData.uid || '')) v.push(o); }); paredes.set(m, v); } return v; };
   const quat = [], altos = new Map(), cx = new THREE.Box3();
   const altura = nome => { let h = altos.get(nome); if (h === undefined) { const o = corpo(nome, 0), e = ESP[nome]; PZ.animalClip(o, clipe(e, '_idle'), 0, true); o.updateMatrixWorld(true);
-    cx.makeEmpty(); o.userData.anim.order.forEach(b => cx.expandByPoint(b.getWorldPosition(new THREE.Vector3()))); altos.set(nome, h = cx.getSize(new THREE.Vector3()).y * 1.2); } return h; };
+    cx.makeEmpty(); o.userData.anim.order.forEach(b => cx.expandByPoint(b.getWorldPosition(new THREE.Vector3()))); const t = cx.getSize(new THREE.Vector3()); altos.set(nome, h = t.y * 1.2); meios.set(nome, Math.max(t.x, t.z) * .5 + .15); } return h; };
+  const meios = new Map(), meio = nome => (altura(nome), meios.get(nome));   // meio corpo: do centro ao focinho
   function corpo(nome, i) {
     const e = ESP[nome], chave = nome + '#' + i; let o = moldes.get(chave);
     if (!o) { o = PZ.animalPZ(e.malha, 1.94 * e.k, e.raca || null); o.traverse(m => { if (m.isMesh) m.castShadow = m.receiveShadow = true; }); scene.add(o); o.visible = false; moldes.set(chave, o); }
@@ -77,7 +78,7 @@ export function criaBichos(L) {
     let base = null;
     busca: for (const exige of [true, false]) for (const longe of [3.4, 4.6, 2.4, 6, 1.6, 8, .8]) for (const q of [lado, -lado]) for (const fora of [2.2, 1.3, 3.2, .6, 4.4, 0]) {
       const x = alvo.x + fx * longe + dx * q * fora, z = alvo.z + fz * longe + dz * q * fora;
-      if ((!exige || calmo0(x, z)) && livre(m, x, z, .45) && visto(m, r, x, z)) { base = { x, z, vx: -dx * q, vz: -dz * q }; break busca; }
+      if ((!exige || calmo0(x, z)) && livre(m, x, z, .95) && visto(m, r, x, z)) { base = { x, z, vx: -dx * q, vz: -dz * q }; break busca; }
     }
     if (!base) return [];
     // o próximo grupo do lugar que dá para ver deste plano (rato a 18 m some): tamanho mínimo na tela, sem repetir o anterior
@@ -87,10 +88,12 @@ export function criaBichos(L) {
     usados.set(l, [...feitos, gi % g.length]); const nomes = g[gi % g.length];
     return nomes.map((nome, i) => {
       const e = ESP[nome], a = i * 2.4 + R(k) * 6.28, raio = i ? .55 + .25 * R(k + i) : 0;
-      let x = base.x + Math.cos(a) * raio, z = base.z + Math.sin(a) * raio; if (i && !livre(m, x, z, .2)) { x = base.x - base.vx * .55 * i; z = base.z - base.vz * .55 * i; }
-      if (i && !livre(m, x, z, .2)) return null;
+      const mc = meio(nome);
+      let x = base.x + Math.cos(a) * raio, z = base.z + Math.sin(a) * raio; if (i && !livre(m, x, z, mc)) { x = base.x - base.vx * .55 * i; z = base.z - base.vz * .55 * i; }
+      if (!livre(m, x, z, mc)) return null;
       const giro = (R(k * 3 + i) - .5) * .9, c = Math.cos(giro), sn = Math.sin(giro), vx = base.vx * c - base.vz * sn, vz = base.vx * sn + base.vz * c;
-      let anda = .8 + R(k + i * 7) * 1.8; while (anda > 0 && !livre(m, x + vx * e.vel * anda, z + vz * e.vel * anda, .2)) anda -= .3; anda = Math.max(0, anda);
+      const reto = ate => { for (let d = .25; d < ate + .2; d += .25) if (!livre(m, x + vx * Math.min(d, ate), z + vz * Math.min(d, ate), mc)) return false; return true; };   // o caminho todo, não só o fim
+      let anda = .8 + R(k + i * 7) * 1.8; while (anda > 0 && !reto(e.vel * anda)) anda -= .3; anda = Math.max(0, anda);
       let nota = null, susto = null, de = null;   // percebe a 1,7 × a distância de fuga; foge quando chega perto
       for (const [s, px, pz] of perigos) { const d = Math.min(s, anda, nota ?? Infinity) * e.vel, dist = Math.hypot(px - x - vx * d, pz - z - vz * d);
         if (nota === null && dist < e.perto * 1.7) { nota = s + .2 + i * .18; de = [px, pz]; }
@@ -98,7 +101,7 @@ export function criaBichos(L) {
       const ate0 = Math.min(nota ?? anda, anda) * e.vel, px0 = x + vx * ate0, pz0 = z + vz * ate0;
       let fuga = null;
       if (susto !== null) { const u = Math.atan2(px0 - de[0], pz0 - de[1]);
-        for (const g2 of [0, .6, -.6, 1.2, -1.2, 1.9, -1.9]) { const hx = Math.sin(u + g2), hz = Math.cos(u + g2); let ate = 0; while (ate < 6 && livre(m, px0 + hx * (ate + .4), pz0 + hz * (ate + .4), .2)) ate += .4; if (ate >= 1.2) { fuga = { vx: hx, vz: hz, ate }; break; } } }
+        for (const g2 of [0, .6, -.6, 1.2, -1.2, 1.9, -1.9]) { const hx = Math.sin(u + g2), hz = Math.cos(u + g2); let ate = 0; while (ate < 6 && livre(m, px0 + hx * (ate + .4), pz0 + hz * (ate + .4), mc)) ate += .4; if (ate >= 1.2) { fuga = { vx: hx, vz: hz, ate }; break; } } }
       return { nome, e, i, x, z, vx, vz, anda, nota, susto: fuga ? susto : null, de, fuga };
     }).filter(Boolean);
   }

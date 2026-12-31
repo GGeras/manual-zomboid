@@ -630,5 +630,7 @@ export async function montaMapa(cena, CAT, o = {}) {
   const ocupado = (x, z, r) => ocupa.some(q => Array.isArray(q) ? Math.hypot(x - q[0], z - q[1]) < q[2] + r : x > q.x0 - r && x < q.x1 + r && z > q.z0 - r && z < q.z1 + r);
   const paredePerto = (x, z) => (cena.paredes || []).some(p => p.lado === 'o' ? Math.abs(x - p.x) < .14 && z > p.z && z < p.z + 1 : Math.abs(z - p.z) < .14 && x > p.x && x < p.x + 1);
   const livre = (x, z, r = .1) => !ocupado(x, z, r) && !paredePerto(x, z);
-  return { raiz, veg, solidos, ter, fogos, lanternas, bichos, livre, ocupa, arvores: [...arv, ...anel] };
+  // parede a menos de r (o bicho tem corpo: só o centro livre deixava veado atravessando a parede)
+  const longe = (x, z, r) => !(cena.paredes || []).some(p => p.lado === 'o' ? Math.abs(x - p.x) < r && z > p.z - r && z < p.z + 1 + r : Math.abs(z - p.z) < r && x > p.x - r && x < p.x + 1 + r);
+  return { raiz, veg, solidos, ter, fogos, lanternas, bichos, livre, longe, ocupa, arvores: [...arv, ...anel] };
 }
