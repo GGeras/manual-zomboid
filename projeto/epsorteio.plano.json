@@ -41,14 +41,14 @@
    "camera": "marco",
    "marco": "amigo",
    "fixo": true,
-   "angulo": -0.75,
+   "angulo": 1.15,
    "dist": [
-    2.6,
-    1.9
+    4.2,
+    3.4
    ],
-   "altura": 0.85,
-   "alvoY": 0.8,
-   "lente": 38,
+   "altura": 1.45,
+   "alvoY": 1.0,
+   "lente": 42,
    "nota": "o amigo caído"
   },
   {
