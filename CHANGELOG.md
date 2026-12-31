@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-31 · klistro (Claude) · Regras de vídeo enxutas: só dado, voz, corte, atravessar e som barram (`ferramentas/severidade.py`); um revisor de cena; amostra de 10 s antes de montar; nota lateral opcional; sem mínimo de palavras; algo novo a cada 5 s; um limite de close (EP ≥ 77); sem aprovação na Central; docs velhos em `versoes/canal-2026-12-31/`. Por quê: muita regra, processo lento e sem efeito.
 - 2026-12-31 · klistro (Claude) · EP75 postado: roteiro `publicado`, ajustes em `revisoes-registro.md` e regra de animação em `padrao-de-qualidade.md`. Por quê: Klistro pediu para anotar.
 - 2026-12-31 · klistro (Claude) · EP75: final 1080×1920 (release em rascunho `ep75-final`), capa v5 e voz real no LFS; `revisar.py` REPROVADA (4 de roteiro, 60 de quadro, 35 de luz, 2 de vivo), renderizado com os portões só avisando e roteiro não aprovado. Por quê: Klistro pediu a versão final.
 - 31/12 EP75 v8: T8 com dois golpes (recuo e queda), zumbi de lado, corpo no chão no T9.

@@ -2,7 +2,7 @@
 
 > "Quero que ACABE TODOS esses erros que são REPETIDOS diversas vezes em diversos vídeos." (Bruno, 20/12)
 
-**O único erro aceitável num vídeo é dado do jogo ainda não buscado no código.** Todo o resto é impedido pelo motor ou barrado pelo portão.
+**Barra o vídeo (Klistro, 31/12): só dado do jogo, voz, corte (algo cortado do quadro), atravessar e som**, mais o que impede montar (`ferramentas/severidade.py`). Todo o resto é **aviso**: fica no relatório e se julga nos quadros. Onde as tabelas abaixo dizem ERRO para outra coisa, vale aviso.
 Por que mudou: a regra em prosa não segurou o erro (bicho sob a modal 18×, cabeça no título 16×, salto de pose 15×, EP53–60), o conserto morava no arquivo do episódio e o próximo episódio recomeçava sem ele, e quem montava era quem revisava. Texto antigo: `versoes/canal-2026-12-20/portoes.md`.
 
 ## 1. As 4 camadas
@@ -11,21 +11,21 @@ Por que mudou: a regra em prosa não segurou o erro (bicho sob a modal 18×, cab
 | **1. MOTOR** | kit único de cena, usado por todo EP ≥ 60: `enquadra()`, `faz(acao)`, `encosta()`, `maos()`, `seq()`, `poe()`, `som()`, `palavra()`, `hora()`; o `setCam` do engine usa o sol da hora | `projeto/tomada.js` (+ núcleo: `engine.js`, `ep-core.js`, `cenarios.js`, `pz.js`) | correção de erro repetível vai para o kit, **nunca só no arquivo do episódio**; o episódio não reimplementa câmera, mão, som ou hora |
 | **2. DECUPAGEM POR MÁQUINA** | ficha md aprovada pelo `revisor-roteiro` → `projeto/epNN.tomadas.json` | `roteiros/epNN-*.md` → `python ferramentas/decupagem.py NN` (`canal/roteiro.md` §8) | a intenção (ação, alvo, mãos, quem aparece, câmera, modais, sons, hora) é escrita antes e lida pela máquina; nada é adivinhado |
 | **3. PORTÕES** | medem e reprovam o build com ERRO | `python ../ferramentas/revisar.py NN` (na pasta `projeto/`); roda sozinho no `previa.bat` e no `final.bat`; depois do encode, `revisar.py NN --video` (etapa `video` do `build.py`) mede o **vídeo** renderizado | ERRO para o `.bat`; decupagem incompleta é ERRO, não aviso |
-| **4. REVISORES** | 5 agentes independentes: o juízo (composição, sentido, didática visual) e as linhas com `*` até o portão existir | `.claude/agents/revisor-*.md` | respondem sim/não por id de `regras-de-cena.md`; achado medível vira portão no mesmo dia |
+| **4. REVISOR** | 1 agente independente: o juízo (composição, sentido, didática visual); no máximo 10 achados | `.claude/agents/revisor-cena.md` | responde por id de `regras-de-cena.md`; achado medível vira portão |
 
 **Exceção** só declarada, com motivo: `"aceitos": [[de, até, "começo da mensagem", "motivo"]]` no `epNN.ep.json`, ou `camera.excecao` na tomada do `tomadas.json`. O aviso vira ACEITO com o motivo e o Bruno vê na revisão.
 
 ## 2. Fluxo do episódio
 1. **Roteiro + decupagem** (`canal/roteiro.md`) → **`revisor-roteiro`** + `conferir_roteiro.py` sem ERRO → `tomadas: aprovadas DD/MM (revisor)` → `decupagem.py NN`. Sem parada para ok humano.
-2. **Montar só com o kit** (`projeto/tomada.js`). Falta algo no kit: entra no kit.
+2. **Amostra de ~10 s** (gancho + 1 cena de ação) no chat; com o ok, montar o resto. **Montar só com o kit** (`projeto/tomada.js`). Falta algo no kit: entra no kit.
 3. **Portões:** `revisar.py NN` até **APROVADA** ou, depois de 2 revisões completas, prévia com a lista do que sobrou (Klistro, 29/12; só a prévia). Relatório curto (erros e contagem) em `out/Video NN - Nome/revisao.txt`; tudo, com os avisos e os motivos, em `revisao_completa.txt`.
-4. **Revisores** (1ª prévia e antes do final; em ajuste, só as tomadas que mudaram), em paralelo, sobre a folha `python ../ferramentas/regressao.py NN folha`: **1º, meio e último quadro** de cada tomada + o **par de corte** (último de Tn | 1º de Tn+1).
-   - `revisor-camera-luz-cenario` (Rc), `revisor-personagem-objetos` (Rp), `revisor-fala-e-tela` (Rf), `revisor-continuidade` (Rn).
+4. **Revisor** (`revisor-cena`; 1ª prévia e antes do final; em ajuste, só as tomadas que mudaram), sobre a folha `python ../ferramentas/regressao.py NN folha`: **1º, meio e último quadro** de cada tomada + o **par de corte** (último de Tn | 1º de Tn+1).
+   - Rc, Rp, Rf e Rn nas tabelas = as áreas dele (câmera, personagem, fala e continuidade).
    - Achado = ajuste, feito sem perguntar, pelo ciclo da seção 3.
 5. **Prévia** pelo `.bat`. Se o pedido inclui o final, segue direto (passo 8).
 6. **Ajuste do Bruno ou do Jose** (quando vier, depois da entrega): ciclo da seção 3 + linha em `canal/revisoes-registro.md`. Erro que volta: portão (se mede) ou item de revisor (se não mede), no mesmo dia, e linha nova no mapa da seção 4.
 7. **Voz nova** (provisória ou real): tudo preso à palavra se move sozinho (`palavra()`); rodar `revisar.py` e os revisores no vídeo inteiro (a regressão não se aplica).
-8. **Final** + capa + release em rascunho, sem esperar ok, quando o pedido inclui o final: o aprovador são os passos 3 e 4 (`regras-de-cena.md`, decisão (b)). Episódio fora do pedido não ganha final.
+8. **Final** + capa + release em rascunho, sem esperar ok, quando o pedido inclui o final: quem barra são os passos 3 e 4 (`regras-de-cena.md`, decisão (b)). Episódio fora do pedido não ganha final.
 
 ## 2b. Nuvem (CPU) × PC com placa (Klistro, 29/12: mais velocidade e qualidade)
 | onde | etapa | por quê |
@@ -135,14 +135,14 @@ Portão `casa` (`cd projeto && node pipeline/casa.mjs NN`, ~20 s; roda no `revis
 | mesa na frente da porta | A19 | `PORTA TAPADA` |
 | fogão com a frente errada | A8 | `MÓVEL VIRADO` |
 | planta com neve no verão (achada na revisão) | A12 | `PLANTA DE INVERNO` |
-| vídeo sem conteúdo | T16 | `TOMADA SEM NOTA`; no roteiro, `NOTA LATERAL FALTANDO` (`decupagem.py`, EP ≥ 67) |
+| vídeo sem conteúdo | T16 | revisor (a nota lateral é opcional desde 31/12) |
 | casa pela metade, sem quina | A15 | olhar a casa inteira, sem personagem nem HUD, antes dos portões |
-| fora da casa vazio | A3 | `revisor-camera-luz-cenario` |
+| fora da casa vazio | A3 | `revisor-cena` |
 
 ## 5. Quem faz o quê
 - **Portões:** máquina, sempre, sem custo de token. Reprovam antes de gastar render.
-- **Revisores:** cada um lê só a sua área de `regras-de-cena.md`; não recebe o código da cena, só quadros, decupagem e fala. Rodam em paralelo.
-- **Quem monta** (o Claude do episódio): corrige pelo ciclo, registra, e não se aprova sozinho: a prévia só sai com `revisar.py` APROVADA e os revisores sem achado aberto.
+- **Revisor:** não recebe o código da cena, só quadros, decupagem e fala.
+- **Quem monta** (o Claude do episódio): corrige pelo ciclo e registra. A prévia sai sem erro que barra (ou, depois de 2 revisões, com `sobrou.txt`) e com os achados do revisor tratados.
 
 
 ## 6. Contradições resolvidas (20–21/12)

@@ -27,7 +27,7 @@ EP ≥ 67: rode também `python ferramentas/gancho.py NN` (tamanho, tipo, candid
 6. **Ação com sentido** (P1, D8): a ação de cada ficha é a do tema, na lógica do jogo; nenhuma ação que a fala desmente.
 
 **2. O que a ficha trava e o portão ainda não mede (`*`):**
-7. **Ficha completa** (§8, D1): 15 campos sem vazio; bloco `tomada` com `acoes` (ou `sem_acao`), `quem`, `camera.tipo`, `maos_inicio`, `modais` com palavra e números, `notas` (EP ≥ 67, toda tomada), `sons` com causa, `entra_de`; tabela e bloco dizem o mesmo; `transição` com motivo (G4).
+7. **Ficha completa** (§8, D1): 15 campos sem vazio; bloco `tomada` com `acoes` (ou `sem_acao`), `quem`, `camera.tipo`, `maos_inicio`, `modais` com palavra e números, `notas` (só com dado útil), `sons` com causa, `entra_de`; tabela e bloco dizem o mesmo; `transição` com motivo (G4).
 8. **Plano** (D3, G2): câmera muda a cada fala; o mesmo plano (alvo a < 2 m, altura ± 25%) em no máximo 2 tomadas do vídeo inteiro.
 9. **Hora e luz** (L18, L9, N7, D7): uma janela de hora (≤ 4 h); noite com fonte do jogo a ≤ 3 m do assunto; fonte no mesmo estado no mesmo lugar; `estacao:` no cabeçalho.
 10. **Modal** (T2, T6, T17): toda fala com item, número, quantidade ou estado tem modal ou `sem modal: motivo`; ≤ 2 de nível A; × só multiplica, = só igualdade, → mudança.

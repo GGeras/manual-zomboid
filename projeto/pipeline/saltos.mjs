@@ -52,7 +52,7 @@
 //   ZOOM ALÉM DO JOGO (V2)      h < 5,0 (zoom do jogo na escala do jogo: personagem do mesmo tamanho na tela) com sprite no quadro
 //   TRANCO DE CÂMERA (C8)       altura muda > 3% num quadro; inversão de sentido em < 10 quadros
 //   PAN RÁPIDO (C8)             > 0,35 da largura por segundo; arranque/freada em < 10 quadros
-//   GANCHO FRACO (C9, EP ≥ 70)   quadro 0 com h > 4,8 ou a câmera não fecha ≥ 10% até 1,5 s (T0 e o fim podem ir a h 3,8, além do V2)
+//   GANCHO FRACO (C9, EP ≥ 70)   quadro 0 com h > 4,8 (EP ≥ 77: 5,75) ou a câmera não fecha ≥ 10% até 1,5 s
 //   GANCHO LONGE (C5, EP ≥ 67)  sem abertura: no 1º segundo a câmera não abre do alto (altura ≤ 1,15 × a mediana do vídeo)
 //   ABERTURA SEM PLANO ABERTO (C5) nos 1,5 s após OFF, altura < 1,5 × a mediana do vídeo
 //   FECHO SEM SUBIR (G6, EP ≤ 66) nos últimos 30 quadros a altura não chega a 1,5 × a do meio da última tomada
@@ -785,10 +785,10 @@ else {
   if (ab.length && !r.semAbertura) { const mn = Math.min(...ab.map(i => vh[i])); if (mn < 1.5 * m) add(R[ab[0]].t, R[ab[ab.length - 1]].t, `ABERTURA SEM PLANO ABERTO: nos 1,5 s após OFF a altura cai a ${f2(mn / m)} × a mediana do vídeo (mín 1,5×: abre do alto, fecha na ação)`, Tcam(ab[0])); }
   if (r.semAbertura) { const g = R.map((q, i) => i).filter(i => R[i].k < 30); const mx = g.length ? Math.max(...g.map(i => vh[i])) : 0;
     if (mx > 1.15 * m) add(R[g[0]].t, R[g[g.length - 1]].t, `GANCHO LONGE: no 1º segundo a câmera está a ${f2(mx / m)} × a altura mediana do vídeo (máx 1,15×: o problema perto e grande já no 1º quadro)`, 0); }
-  // GANCHO FRACO (C9, Klistro 27/12, EP ≥ 70): quadro 0 de perto (h ≤ 4,8) e a câmera fecha ≥ 10% até 1,5 s (o problema cresce na tela)
+  // GANCHO FRACO (C9, Klistro 27/12, EP ≥ 70): quadro 0 de perto (h ≤ 4,8; EP ≥ 77 h ≤ 5,75, um limite só de close) e a câmera fecha ≥ 10% até 1,5 s (o problema cresce na tela)
   if (r.semAbertura && +ep >= 70 && +ep < 90) { const g = R.map((q, i) => i).filter(i => R[i].k < 45);
     if (g.length) { const h0 = vh[g[0]] / .86, mn = Math.min(...g.map(i => vh[i])) / .86;
-      if (h0 > 4.8) add(R[g[0]].t, R[g[0]].t, `GANCHO FRACO: quadro 0 com h ${f2(h0)} (máx 4,8: personagem e problema grandes)`, 0);
+      const hx = +ep >= 77 ? 5.75 : 4.8; if (h0 > hx) add(R[g[0]].t, R[g[0]].t, `GANCHO FRACO: quadro 0 com h ${f2(h0)} (máx ${String(hx).replace('.', ',')}: personagem e problema grandes)`, 0);
       if (mn > .9 * h0) add(R[g[0]].t, R[g[g.length - 1]].t, `GANCHO FRACO: até 1,5 s a câmera fecha só ${Math.round((1 - mn / h0) * 100)}% (mín 10%)`, 0); } }
   // GANCHO SEM PLANO NOVO (D26, Klistro 29/12, EP ≥ 71): entre 1,5 s e 3,5 s o enquadramento muda (corte, altura ±15% ou alvo a ≥ 1 m)
   if (r.semAbertura && +ep >= 71 && +ep < 90) { const em = k => R.findIndex(q => q.k >= k), a = em(45), z = em(105);
