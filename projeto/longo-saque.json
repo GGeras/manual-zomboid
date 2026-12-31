@@ -1,4 +1,8 @@
 {
-  "titulo": "A saída para saquear",
-  "nome_saida": "longo-saque"
+ "titulo": "A saída para saquear",
+ "nome_saida": "longo-saque",
+ "ritmo": 0.88,
+ "respiro": 1.0,
+ "espaco": { "4": { "palavras": ["Mochila", "Peso", "Arma", "Caminho", "Carro", "Porta", "Luta", "E"], "min": 0.95, "max": 1.05 } },
+ "pausas": { "4": 0.2, "53": 0.6, "54": 1.2, "57": 0.8, "58": 0.8, "61": 0.8, "64": 0.8 }
 }

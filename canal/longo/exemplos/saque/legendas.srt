@@ -1,0 +1,484 @@
+1
+00:00:00,000 --> 00:00:04,690
+No Project Zomboid, com um zumbi na sua frente, você ainda se vira.
+
+2
+00:00:04,790 --> 00:00:08,530
+Com três atacando juntos, você cai e morre.
+
+3
+00:00:08,630 --> 00:00:13,055
+Só que essa morte começa muito antes, na hora de arrumar a mochila.
+
+4
+00:00:13,155 --> 00:00:25,155
+Então vamos refazer a saída inteira, em oito passos. Mochila. Peso. Arma. Caminho. Carro. Porta. Luta. E a volta.
+
+5
+00:00:25,700 --> 00:00:30,760
+E no fim, tem a conferência que você faz antes de abrir o portão.
+
+6
+00:00:30,860 --> 00:00:37,400
+Tudo começa na mochila. E aqui já tem pegadinha: guardar é diferente de vestir.
+
+7
+00:00:37,500 --> 00:00:43,825
+Se a bolsa fica guardada no inventário, ela só atrapalha. Você carrega tudo, mais ela.
+
+8
+00:00:43,925 --> 00:00:48,990
+Agora vista nas costas, ou segure na mão: o peso de dentro cai.
+
+9
+00:00:49,090 --> 00:00:53,865
+E cada bolsa tem dois números que importam: o espaço e o alívio.
+
+10
+00:00:53,965 --> 00:00:58,795
+A Mochila Pequena leva quinze e tira setenta por cento do peso de dentro.
+
+11
+00:00:58,895 --> 00:01:05,255
+A Bolsa de Viagem ganha em espaço, com dezoito. Mas alivia um pouco menos, sessenta e cinco.
+
+12
+00:01:05,355 --> 00:01:11,455
+A Mochila Grande de Trilha é outro nível. Vinte e dois de espaço, oitenta de alívio.
+
+13
+00:01:11,555 --> 00:01:17,115
+E a Militar brilha. Vinte e oito de espaço e oitenta e cinco por cento de alívio.
+
+14
+00:01:17,215 --> 00:01:23,470
+A Grande com Armação leva trinta e cinco, mas alivia só setenta e cinco. E você fabrica.
+
+15
+00:01:23,570 --> 00:01:30,295
+Na prática: cheia, a de armação pesa quase dez em você. A Militar, quatro vírgula oito.
+
+16
+00:01:30,395 --> 00:01:36,485
+Escolheu o traço Organizado na criação? Aí toda bolsa leva trinta por cento a mais.
+
+17
+00:01:36,585 --> 00:01:40,945
+A Militar, por exemplo, pula de vinte e oito para trinta e seis.
+
+18
+00:01:41,045 --> 00:01:46,150
+Moral da história: maior nem sempre é melhor. Compare o alívio primeiro.
+
+19
+00:01:46,250 --> 00:01:49,330
+Onde achar? Comece pela loja de camping.
+
+20
+00:01:49,430 --> 00:01:54,915
+Lá podem aparecer a Militar, a Grande de Trilha, a Bolsa de Viagem e a Pequena.
+
+21
+00:01:55,015 --> 00:01:59,905
+Sem loja por perto? Vale abrir armário de escola atrás da Mochila Pequena.
+
+22
+00:02:00,005 --> 00:02:05,935
+Não achou mochila nenhuma? Uma Sacola Plástica na mão já corta o peso de dentro pela metade.
+
+23
+00:02:06,035 --> 00:02:12,735
+O Saco de Lixo também corta pela metade e leva vinte. O preço é ocupar a mão.
+
+24
+00:02:12,835 --> 00:02:17,910
+Só que mochila não faz milagre. Todo personagem tem um limite de peso.
+
+25
+00:02:18,010 --> 00:02:22,865
+Passou do limite, o aviso aparece do lado da tela: Carga Pesada.
+
+26
+00:02:22,965 --> 00:02:27,820
+E ele vai subindo conforme você empilha, até a Sobrecarga Extrema.
+
+27
+00:02:27,920 --> 00:02:33,775
+Na sobrecarga alta o problema é sério. Sua vida cai aos poucos e você cansa mais.
+
+28
+00:02:33,875 --> 00:02:37,945
+Aconteceu longe de casa? Sente no chão, e o dano para.
+
+29
+00:02:38,045 --> 00:02:43,875
+Com o traço Forte, o seu limite sobe vinte e cinco por cento. Musculoso, cinquenta.
+
+30
+00:02:43,975 --> 00:02:48,475
+Já Fraco e Franzino fazem o caminho contrário e encolhem o limite.
+
+31
+00:02:48,575 --> 00:02:54,725
+Olha a diferença. Vinte de peso solto no inventário vira três vírgula seis na Militar vestida.
+
+32
+00:02:54,825 --> 00:03:00,110
+Fome e sede fortes também roubam capacidade. Coma e beba antes de sair.
+
+33
+00:03:00,210 --> 00:03:05,475
+Machucado pesa ainda mais: pode tirar até três pontos da sua capacidade.
+
+34
+00:03:05,575 --> 00:03:11,595
+Dá para somar bolsas: mochila, bolsa transversal, colete no peito e uma em cada mão.
+
+35
+00:03:11,695 --> 00:03:16,025
+O Colete de Carga leva pouco, mas alivia oitenta e cinco por cento.
+
+36
+00:03:16,125 --> 00:03:22,100
+O preço disso é velocidade. Cada bolsa vestida ou na mão deixa você mais lento.
+
+37
+00:03:22,200 --> 00:03:27,980
+E quanto mais cheia, pior. Cheia, ela atrasa cinquenta por cento mais que vazia.
+
+38
+00:03:28,080 --> 00:03:33,770
+Na hora de voltar correndo, isso pesa. Saia só com o que vai encher.
+
+39
+00:03:33,870 --> 00:03:38,810
+Bolsa escolhida, falta a mão. E arma também é peso e fôlego.
+
+40
+00:03:38,910 --> 00:03:41,955
+Se o plano é ir longe, leve o Pé de Cabra.
+
+41
+00:03:42,055 --> 00:03:46,780
+Mesmo sem treino, ele aguenta em média mil e cinquenta golpes certeiros.
+
+42
+00:03:46,880 --> 00:03:52,630
+O cabo do Machado de Bombeiro dura uns quatrocentos e cinquenta e cinco. A cabeça também gasta.
+
+43
+00:03:52,730 --> 00:03:56,310
+A Katana é linda, mas aguenta só cento e cinquenta.
+
+44
+00:03:56,410 --> 00:04:02,340
+No fôlego a diferença assusta. A Marreta cansa doze vezes mais que o Pé de Cabra.
+
+45
+00:04:02,440 --> 00:04:07,925
+O Machado para Lenha pesa igual ao de Bombeiro, e cansa três vezes mais.
+
+46
+00:04:08,025 --> 00:04:10,840
+Só que o Pé de Cabra é arma de duas mãos.
+
+47
+00:04:10,940 --> 00:04:15,145
+Com a outra mão ocupada, o dano cai pela metade ou mais.
+
+48
+00:04:15,245 --> 00:04:21,285
+Ou seja, sacola e arma disputam a mesma mão. Decida isso antes da briga.
+
+49
+00:04:21,385 --> 00:04:26,955
+E nada de contar com golpe em grupo. No Apocalipse, cada golpe pega um zumbi só.
+
+50
+00:04:27,055 --> 00:04:32,245
+O Pé de Cabra aguenta muito, mas não aceita conserto com fita nem cola.
+
+51
+00:04:32,345 --> 00:04:38,445
+O Machado de Bombeiro aceita: fita adesiva, fita isolante ou cola.
+
+52
+00:04:38,545 --> 00:04:45,015
+Armado, o desafio agora é passar despercebido. Zumbi escuta e zumbi enxerga.
+
+53
+00:04:45,115 --> 00:04:50,920
+De sapato, na rua, o barulho da sua disparada chega a quatorze quadrados.
+
+54
+00:04:51,020 --> 00:04:57,840
+Correndo normal são onze. Andando, sete. Agachado, só quatro.
+
+55
+00:04:57,940 --> 00:05:01,110
+E dentro de casa, tudo isso cai pela metade.
+
+56
+00:05:01,210 --> 00:05:07,130
+Agachado, eles também te veem menos. A habilidade Furtividade aumenta essa vantagem.
+
+57
+00:05:07,230 --> 00:05:14,050
+Cuidado de perto. A menos de cinco quadrados, andar em pé triplica a chance de te verem.
+
+58
+00:05:14,150 --> 00:05:20,225
+Bem pelas costas, o zumbi não te vê. De frente, a chance dispara.
+
+59
+00:05:20,325 --> 00:05:25,730
+A luz também entrega você: quanto mais claro o seu quadrado, mais fácil te ver.
+
+60
+00:05:25,830 --> 00:05:30,780
+No escuro total ele não enxerga. Só que você também precisa enxergar.
+
+61
+00:05:30,880 --> 00:05:36,765
+A Lanterna alcança quinze quadrados. A Reforçada chega a vinte e cinco.
+
+62
+00:05:36,865 --> 00:05:41,835
+Guardada, ela apaga sozinha. Só fica acesa na mão ou presa no corpo.
+
+63
+00:05:41,935 --> 00:05:46,650
+Com carga cheia, a Lanterna comum passa de vinte e sete horas de jogo acesa.
+
+64
+00:05:46,750 --> 00:05:53,160
+E use os carros parados a seu favor: eles atrapalham a visão do zumbi.
+
+65
+00:05:53,260 --> 00:05:59,570
+Mas carro serve para mais que esconder: com um, você chega rápido e traz muito mais.
+
+66
+00:05:59,670 --> 00:06:04,020
+Só que no Apocalipse, mais ou menos metade deles nasce trancada.
+
+67
+00:06:04,120 --> 00:06:08,610
+Achou um aberto? Procure a chave na ignição ou no porta-luvas.
+
+68
+00:06:08,710 --> 00:06:14,205
+Trancado? A chave pode estar num móvel, num zumbi por perto ou caída no chão.
+
+69
+00:06:14,305 --> 00:06:19,925
+Cuidado com o alarme. É raro: no máximo oito em cada cem carros têm um.
+
+70
+00:06:20,025 --> 00:06:27,375
+Num carro desses, abrir porta, capô ou porta-malas sem a chave dispara. Quebrar o vidro também.
+
+71
+00:06:27,475 --> 00:06:32,030
+O barulho chega a cento e cinquenta quadrados. É chamar o bairro inteiro.
+
+72
+00:06:32,130 --> 00:06:37,095
+Porta que já estava destrancada é ótimo sinal: esse carro não tem alarme.
+
+73
+00:06:37,195 --> 00:06:42,410
+Sem chave, dá para fazer ligação direta, com Elétrica um e Mecânica dois.
+
+74
+00:06:42,510 --> 00:06:45,780
+Se você é Ladrão, nem precisa desses níveis.
+
+75
+00:06:45,880 --> 00:06:51,110
+Depois vem o combustível. Só quarenta e cinco em cada cem carros têm algum.
+
+76
+00:06:51,210 --> 00:06:55,885
+E quando tem, no Apocalipse vem no máximo um quarto do tanque.
+
+77
+00:06:55,985 --> 00:07:00,530
+Por isso, olhe o marcador antes de traçar o caminho.
+
+78
+00:07:00,630 --> 00:07:06,260
+Estacione, siga a pé e chegue na casa. Adivinha? Porta trancada.
+
+79
+00:07:06,360 --> 00:07:11,765
+Forçar depende da Força. No nível zero, só um por cento por tentativa.
+
+80
+00:07:11,865 --> 00:07:16,475
+No nível cinco, seis por cento. Do oito em diante, vinte.
+
+81
+00:07:16,575 --> 00:07:19,635
+E o Ladrão ganha vinte pontos em cima disso.
+
+82
+00:07:19,735 --> 00:07:24,100
+Derrubar a porta resolve, mas o barulho vai a vinte quadrados.
+
+83
+00:07:24,200 --> 00:07:28,025
+Quebrar a janela faz metade disso: dez quadrados.
+
+84
+00:07:28,125 --> 00:07:32,380
+E vidro simples quebra antes: tem metade da vida do duplo.
+
+85
+00:07:32,480 --> 00:07:37,625
+Mas antes, dê a volta na casa. Teste todas as portas e janelas.
+
+86
+00:07:37,725 --> 00:07:40,700
+Entrou? Feche a porta atrás de você.
+
+87
+00:07:40,800 --> 00:07:46,510
+Sozinho, um zumbi não derruba porta comum sem barricada. Dois ou mais derrubam.
+
+88
+00:07:46,610 --> 00:07:51,670
+Saqueie tudo com calma: no Apocalipse, o que você tira não volta.
+
+89
+00:07:51,770 --> 00:07:56,010
+Sobrou saque? Anote o lugar e volte com mais espaço.
+
+90
+00:07:56,110 --> 00:08:01,835
+E encha primeiro a mochila que está vestida. Ali o peso conta menos.
+
+91
+00:08:01,935 --> 00:08:07,260
+Mochila cheia. Só que, antes de você sair, um zumbi te acha.
+
+92
+00:08:07,360 --> 00:08:12,880
+E o primeiro inimigo é o fôlego: cansado, seu golpe bate muito fraco.
+
+93
+00:08:12,980 --> 00:08:19,500
+Apareceu o aviso Sem Fôlego? O dano cai pela metade. Em Exaustão, quase some.
+
+94
+00:08:19,600 --> 00:08:23,130
+Com sono é igual. Então saia descansado.
+
+95
+00:08:23,230 --> 00:08:28,505
+Precisa respirar? Sentado, o fôlego volta cinco vezes mais rápido que em pé.
+
+96
+00:08:28,605 --> 00:08:32,240
+Mas, antes de sentar, ganhe distância deles.
+
+97
+00:08:32,340 --> 00:08:38,120
+Empurre primeiro, com a barra de espaço. Quem ainda cambaleia sempre cai no próximo empurrão.
+
+98
+00:08:38,220 --> 00:08:42,350
+Caiu no chão? Pise. O pisão não gasta a sua arma.
+
+99
+00:08:42,450 --> 00:08:48,255
+E o calçado muda tudo: Bota Militar pisa cinco vezes mais forte que pé descalço.
+
+100
+00:08:48,355 --> 00:08:54,585
+Vai bater no caído? Mire o chão, perto da cabeça. O dano é pelo menos cinco vezes maior.
+
+101
+00:08:54,685 --> 00:08:59,075
+Pelas costas ou de lado, o golpe rende cinquenta por cento a mais.
+
+102
+00:08:59,175 --> 00:09:05,220
+Agora, o que mata de verdade é o grupo. Com dois de frente, sair ileso fica raro.
+
+103
+00:09:05,320 --> 00:09:10,240
+E com três atacando juntos, é a cena do começo: você cai e morre.
+
+104
+00:09:10,340 --> 00:09:15,975
+Por isso, nunca lute parado. Recue, separe e pegue um de cada vez.
+
+105
+00:09:16,075 --> 00:09:23,335
+Com Carga Pesada saem menos golpes críticos, os mais fortes. Apertou? Largue a sacola.
+
+106
+00:09:23,435 --> 00:09:29,220
+Saque na mão, falta voltar. Você está pesado, cansado e com pressa.
+
+107
+00:09:29,320 --> 00:09:34,790
+Não pule cerca correndo nem com Carga Pesada: dá para cair. Use o portão.
+
+108
+00:09:34,890 --> 00:09:38,485
+No carro, o porta-malas vira a sua maior mochila.
+
+109
+00:09:38,585 --> 00:09:43,540
+O Chevalier Dart leva quarenta. O Chevalier Nyala, cinquenta e cinco.
+
+110
+00:09:43,640 --> 00:09:47,015
+O Franklin All-Terrain já leva oitenta e cinco.
+
+111
+00:09:47,115 --> 00:09:53,925
+E as vans mandam. A Franklin Valuline leva cento e trinta, a Chevalier Step Van, cento e sessenta.
+
+112
+00:09:54,025 --> 00:09:57,650
+Só que van ronca mais alto que o Dart e o Nyala.
+
+113
+00:09:57,750 --> 00:10:03,280
+Passou no posto? Abasteça direto na bomba: rende vinte e cinco por cento a mais.
+
+114
+00:10:03,380 --> 00:10:07,815
+No Galão de Gasolina essa vantagem some. Ele leva vinte litros.
+
+115
+00:10:07,915 --> 00:10:13,015
+Com um galão dá até para tirar gasolina de outro carro. Demora o dobro de despejar.
+
+116
+00:10:13,115 --> 00:10:18,320
+Chegando em casa, nada de entrar correndo. Olhe para trás antes de abrir o portão.
+
+117
+00:10:18,420 --> 00:10:21,675
+Se veio alguém atrás, resolva longe de casa.
+
+118
+00:10:21,775 --> 00:10:29,315
+Lá dentro: descarregue, coma, beba e descanse. A próxima saída começa aqui.
+
+119
+00:10:29,415 --> 00:10:36,165
+Antes do portão: mochila vestida, arma na mão, lanterna carregada, comida e água.
+
+120
+00:10:36,265 --> 00:10:39,680
+Saia leve, para conseguir voltar pesado.
+
+121
+00:10:39,780 --> 00:10:48,780
+No próximo vídeo do Manual: da camiseta à armadura, como se proteger de mordidas.
+
