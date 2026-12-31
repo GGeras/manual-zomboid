@@ -61,6 +61,9 @@ export function criaTelhados({ THREE, altura = 2.45 }) {
     caixa(.62, 1.1, .62, liso('#7d4738'), p(c, yc + .35, s)); caixa(.76, .1, .76, liso('#3a3431'), p(c, yc + .95, s));
     g.userData.caixa = new THREE.Box3(new THREE.Vector3(x0 - b, 0, z0 - b), new THREE.Vector3(x1 + b, y0 + alto, z1 + b));
     g.userData.cobre = new THREE.Box3(new THREE.Vector3(x0 - b, ya - .1, z0 - b), new THREE.Vector3(x1 + b, y0 + alto, z1 + b));
+    // só as paredes: o beiral não conta para "assunto dentro da casa" nem para "telhado na frente" (31/12, Klistro: casa vista de fora sempre com telhado)
+    g.userData.miolo = new THREE.Box3(new THREE.Vector3(x0 + .12, 0, z0 + .12), new THREE.Vector3(x1 - .12, y0 + alto, z1 - .12));
+    g.userData.tampa = new THREE.Box3(new THREE.Vector3(x0, ya, z0), new THREE.Vector3(x1, y0 + alto, z1));
     return g;
   }
 
@@ -94,10 +97,10 @@ export function criaTelhados({ THREE, altura = 2.45 }) {
         return f > 0 && f < ate && x > -1.12 - des && x < 1.12 - des && Math.abs(v.dot(ci)) < f * tv * 1.12; });
       for (const { g, origem } of todos) {
         O.set(olho.x - origem.x, olho.y, olho.z - origem.z); A.set(alvo.x - origem.x, alvo.y, alvo.z - origem.z);
-        // colado na câmera vira um paredão no canto do quadro: sai também
-        const dentro = g.userData.caixa.containsPoint(O) || g.userData.caixa.containsPoint(A) || g.userData.cobre.distanceToPoint(O) < (g.userData.firme ? .5 : 3.2), longe = O.distanceTo(A);
+        // sai só com a câmera dentro (ou encostada), com o assunto dentro da casa ou quando tapa o assunto: perto ou no canto do quadro, fica
+        const casa = !g.userData.fundo, dentro = g.userData.caixa.containsPoint(O) || (casa ? g.userData.miolo : g.userData.caixa).containsPoint(A) || g.userData.cobre.distanceToPoint(O) < (casa ? .35 : 3.2), longe = O.distanceTo(A);
         raio.origin.copy(O); raio.direction.copy(A).sub(O).normalize();
-        let frente = raio.intersectBox(g.userData.cobre, ponto) && ponto.distanceTo(O) < longe;
+        let frente = raio.intersectBox(casa ? g.userData.tampa : g.userData.cobre, ponto) && ponto.distanceTo(O) < longe;
         // casa do fundo também sai quando ocupa a parte de baixo do quadro (vira um tampo na frente da cena)
         if (!frente && g.userData.fundo) for (const q of [-.7, 0, .7]) { raio.direction.copy(di).addScaledVector(la, q * th).addScaledVector(ci, -.65 * tv).normalize();
           if (raio.intersectBox(g.userData.cobre, ponto) && ponto.distanceTo(O) < longe + 2) { frente = true; break; } }

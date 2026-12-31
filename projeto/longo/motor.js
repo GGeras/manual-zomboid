@@ -94,6 +94,9 @@ function variaTomadas(TOM) {
 // ---------- itens do jogo ----------
 let TAM = {}, TAMANHO = { potato_ground: .2, potato_groundrotten: .2, gardenbasket_ground: .62, cabbage_ground: .3, fishingrod_modern: 1.7, trapbox: .75, trapcage: .8, trapsnare: .6, trapstick: .65, trapmouse: .3, carrots_ground: .26, plank: .9, hammer: .34 };
 const caixaT = new THREE.Box3(), vT = new THREE.Vector3();
+// bolsa e galão NA MÃO: a malha é a que o jogo desenha na mão (ReplaceInSecondHand), virada com a alça para cima; a do chão é para o chão.
+const NA_MAO = { plasticbag_ground: ['roupa_bag_plasticbag_lhand', Math.PI / 2], garbagebag_ground: ['roupa_bag_garbagebag_lhand', 1.22], jerrycan: ['roupa_bag_jerrycan_lhand', Math.PI / 2],
+  duffelbag_ground: ['roupa_bag_duffelbag_lhand', 0], schoolbag_ground: ['roupa_bag_schoolbag_lhand', 1.22], alice_pack_ground: ['roupa_bag_alicepack_lhand', 2.36] };
 export function item(n, lado) {
   if (!PZ.hasMesh(n)) { console.warn('longo: sem malha', n); return new THREE.Group(); }
   const it = PZ.itemModel(n, (PZ.MODELS.mesh[n] || {}).tex || n), g = new THREE.Group(), dentro = new THREE.Group(); dentro.add(it); g.add(dentro);
@@ -175,6 +178,7 @@ export async function video(R) {
   const IDX = (await import('../assets/pz/itens/_index.js')).default; TAM = await ler('./assets/pz/tamanho_jogo.json');
   Object.assign(TAMANHO, R.tamanhos || {});
   const NOMES = [...(R.itens || []), ...(R.maos ? [] : ['huntingknife', 'hammer', 'fishingrod_modern'])];   // as mãos padrão usam as três
+  NOMES.push(...NOMES.map(n => NA_MAO[n]?.[0]).filter(Boolean));
   for (const cat of new Set(NOMES.map(n => IDX[n] && IDX[n].cat).filter(Boolean))) await PZ.addModelos((await import('../assets/pz/itens/' + cat + '.js')).default);
   await PZ.addModelos((await import('../assets/pz/armas_mao.js')).default);
 
@@ -216,11 +220,13 @@ export async function video(R) {
       o.position.set(PV3.x - Math.cos(ry) * q.meio * .6 * lado, Math.max(0, PV3.y - q.alt + .04), PV3.z + Math.sin(ry) * q.meio * .6 * lado); o.rotation.y = ry + q.giro; }
   }
   const monta = h => {
-    const mao = {}, naMao = (k, obj) => { PZ.attach(h, 'Bip01_Prop1', obj); obj.visible = false; mao[k] = obj; return obj; };
+    const mao = {}, naMao = (k, obj, jogo) => { PZ.attach(h, 'Bip01_Prop1', obj, jogo); obj.visible = false; mao[k] = obj; return obj; };
     // pega = fração da altura do item que fica na mão (0 = pela base; .45 = pelo meio, ex.: garrafa)
     const naMaoItem = (k, n, lado, pega = 0) => { const g = item(n, lado), d = g.children[0]; const alt = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()).y; d.position.y -= pega * alt; const c = new THREE.Group(); c.add(g); g.scale.setScalar(1 / 1.94); return naMao(k, c); };
     // bolsa/galão: fica no MUNDO, em pé, com a alça na mão (penduraMao() por quadro); o lado comprido acompanha o passo
-    const pendura = (k, n, lado, esq = false) => { const g = item(n, lado), cx = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()); g.userData.pendura = { alt: cx.y, giro: cx.x > cx.z ? Math.PI / 2 : 0, meio: Math.min(cx.x, cx.z) / 2, esq };
+    const pendura = (k, chao, lado, esq = false) => { const [n, gira] = NA_MAO[chao] || [chao, 0], it = item(n, lado || TAMANHO[chao] || TAM[chao]), g = new THREE.Group(), den = new THREE.Group(); den.add(it); den.rotation.z = gira; g.add(den);
+      g.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(den), meio = bb.getCenter(new THREE.Vector3()), cx = bb.getSize(new THREE.Vector3()); den.position.set(-meio.x, -bb.min.y, -meio.z);
+      g.userData.pendura = { alt: cx.y, giro: cx.x > cx.z ? Math.PI / 2 : 0, meio: Math.min(cx.x, cx.z) / 2, esq };
       scene.add(g); g.visible = false; mao[k] = g; PENDURADOS.add(g); return g; };
     const vara = () => { const r = PZ.propMesh('fishingrod_modern'); r.position.set(.0655, -.0649, -.0605); r.quaternion.set(.2025, .1487, .525, .8132); naMao('vara', r); };   // encaixe medido no EP49
     if (R.maos) R.maos(h, { naMao, naMaoItem, pendura, vara, PZ });
@@ -393,6 +399,8 @@ export async function video(R) {
     if (fundo) { for (const n of fundo[6] || []) PROPS[n].visible = true; R.noFundo?.({ tm, l, s, f }); }
     const ceu = tm.ceu || 'dia-limpo', hora = ceu === 'entardecer' && tm.h < 17.2 ? 17.6 : tm.h;
     const luz = LOOK.luz(hora, ceu, SOL_DE[l] === undefined ? undefined : SOL_DE[l] + (tm.solGiro || 0)); LOOK.agua(m.agua);
+    // tm.brilho = [[em, fator], ...]: a luz da cena muda junto com a explicação (31/12, Klistro: "exemplo real")
+    if (tm.brilho) { let v = tm.brilho[0][1]; for (const [em, f] of tm.brilho) if (s >= em) v += (f - v) * sm((s - em) / .35); luz.exp *= v; sun.intensity *= v; hemi.intensity *= v; }
     if (m.interior) { hemi.intensity *= .66; sun.intensity *= .9; }
     viveBichos(PZ, m, f, t);
     let ator = null, cab = null, elenco = null;

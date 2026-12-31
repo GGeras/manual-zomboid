@@ -74,7 +74,7 @@ export function criaSelos({ main, selos, linhaDe, T, fimDe, VOZ, moodleEm = () =
       const t = TIPOS[s.tipo || 'item'], c = document.createElement('div'); c.className = 'selo-c' + (fila ? ' min' : ''); c.style.setProperty('--c', t.c);
       c.style.left = `${x0 + (i % cols) * (w + VAO)}px`; c.style.top = `${y0 + Math.floor(i / cols) * (h + VAO)}px`; c.style.width = `${w}px`; c.style.height = `${h}px`;
       c.innerHTML = `<div class="selo-k">${s.k || t.k}</div><div class="selo-i"></div><div class="selo-n">${s.nome}</div>${t.sinal ? `<div class="selo-s">${t.sinal}</div>` : ''}<div class="selo-b"></div>`;
-      const ic = icone(s.ic, /^trait_/.test(s.ic) ? Math.floor(px / 18) * 18 : px, s.nivel);   // traço é pixel 18×18: múltiplo inteiro, nítido
+      const ic = icone(s.ic, /^trait_/.test(s.ic) ? Math.min(144, Math.floor(px / 18) * 18) : px, s.nivel);   // traço é pixel 18×18: múltiplo inteiro, até 8× (maior vira mosaico)
       c.querySelector('.selo-i').appendChild(ic.el); prontos.push(ic.pronto);
       el.appendChild(c); s.c = c; s.ic_ = ic.el; s.brilho = c.querySelector('.selo-b'); s.i = i;
     });

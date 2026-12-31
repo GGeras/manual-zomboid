@@ -1,5 +1,5 @@
 // VÍDEO LONGO 16:9 — "A saída para saquear". Roteiro e fontes: roteiros/longo-saque.md. Aqui só entram DADOS (motor: longo/motor.js).
-import { video, PZ, scene, MUNDO, THREE, COR, sombras, umaLuz, L, PROPS, P, fica, vai, pega, poe, fixo } from './longo/motor.js';
+import { video, PZ, scene, MUNDO, THREE, COR, sombras, umaLuz, L, PROPS, P, fica, vai, pega, poe, fixo, item } from './longo/motor.js';
 import { pose } from './engine.js';
 import { linha, coreo } from './longo/luta.js';
 import { perfil, andante, quadroDe } from './longo/passo.js';
@@ -9,7 +9,7 @@ import { criaBichos } from './longo/bichos.js';
 import { CAP3, CAP6, PREVIA, CLIPES_CENAS, montaCenas, restauraJanelas } from './longo-saque.cenas.js';
 import { FICHAS } from './longo-saque.fichas.js';
 import { SELOS } from './longo-saque.selos.js';
-import { ruina } from './longo/apocalipse.js';
+import { ruina, quadroNaParede } from './longo/apocalipse.js';
 import { cenaComodo, decora, preparaArte, patio, ITENS_COMODO } from './longo/interiores.js';
 import { zumbiDoTraje } from './extra/zumbis.js';
 
@@ -37,7 +37,27 @@ const portaoCena = { largura: 30, profundidade: 26, pisos: chao(30, 26, (x, z) =
     ...moitas([[4, 12], [6, 12], [9, 12], [17, 12], [19, 12], [22, 12], [4, 15], [25, 14], [27, 16], [15, 9], [8, 6]]), ...canteiros([[11, 12], [16, 12], [21, 14]])] };
 // cômodos de saque (longo/interiores.js): o mesmo miolo (i 5..17, j 10..19) em todos
 const COMODOS = { loja: { piso: 'madeira', parede: 'bege', lados: 'siding' }, mercado: { piso: 'cozinha', parede: 'branca_rodape', lados: 'azul_claro' }, garagem: { piso: 'concreto', parede: 'tijolo', lados: 'tabua_vermelha' }, vestiario: { piso: 'cozinha', parede: 'verde_claro', lados: 'reboco_creme' } };
-const MAPAS = [{ nome: 'casaDentro' }, { nome: 'casaSuburbio', fechada: true, ajusta: c => { c.objetos = c.objetos.filter(o => !(o.x === 9 && o.z === 20)); } }, { nome: 'rua' }, { nome: 'carros', cena: carrosCena }, { nome: 'portao', cena: portaoCena }, ...Object.entries(COMODOS).map(([nome, c]) => ({ nome, cena: cenaComodo(c) }))].map(m => ({ ...m, pavimento: true, arte: true }));
+// casa do cap. 6 (31/12): móvel virado para o lado certo (o fogão olhava de lado, a pia para a parede), cadeira na mesa
+// e não dentro dela, a árvore fora da parede. Só neste vídeo: o mapa da Sandbox não muda.
+function casaCuidada(c) {
+  const um = (item, x, z) => { const o = c.objetos.find(o => o.item === 'movel.' + item && o.x === x && o.z === z); if (!o) throw new Error('casaCuidada: falta ' + item); return o; };
+  um('appliances_cooking_01_12', 8, 20).item = 'movel.appliances_cooking_01_13';
+  um('fixtures_sinks_01_0', 9, 20).rot = 0;
+  um('furniture_seating_indoor_02_44', 8, 18).rot = 3;
+  Object.assign(um('furniture_seating_indoor_02_46', 10, 18), { x: 10, z: 17, rot: 3 });
+  um('furniture_seating_indoor_03_8', 7, 13).rot = 3; um('appliances_television_01_0', 12, 13).rot = 2;
+  um('furniture_seating_indoor_01_56', 15, 12).rot = 1; Object.assign(um('furniture_seating_indoor_01_58', 15, 15), { z: 14, rot: 1 });
+  Object.assign(c.objetos.find(o => o.item === 'vegetacao.arvore_americanholly_xl'), { x: 1, z: 16 });
+  Object.assign(c.objetos.find(o => o.item === 'modelo.book_coffeetable'), { x: 9, z: 12.8 });
+  // coisa de casa habitada em cima das mesas e dos balcões (itens do jogo)
+  for (const [item, x, z, y, rot, escala] of [['cereal', 8.55, 17.9, .76, 0], ['popbottleworld', 9.05, 18.05, .76, 0], ['dinnerplate', 8.7, 18.3, .76, 0], ['kettle', 7, 19.9, .87, 1], ['canclosedsoup', 9.9, 19.85, .87, 0], ['bread', 10.25, 19.9, .87, 1],
+    ['chips', 8.7, 12.85, .44, 1, .45], ['beerbottlesixpack', 9.25, 13.15, .44, 0, .55], ['dinnerplate', 15.1, 12.5, .78, 0], ['mug', 15.6, 12.65, .78, 0], ['bread', 16.3, 12.5, .78, 0], ['cereal2', 16.9, 12.45, .78, 1, .8], ['bowl', 16.5, 12.75, .78, 0]])
+    c.objetos.push({ item: 'objeto.' + item, categoria: 'objeto', x, z, y, rot, w: 1, d: 1, escala });
+}
+// quadros do jogo nas paredes de dentro: [sprite, x, z, lado da parede, face]
+const QUADROS = [['walls_decoration_01_52', 11, 11, 'n', 1], ['walls_decoration_02_39', 6, 12, 'o', 1], ['walls_decoration_01_50', 7, 17, 'n', -1], ['walls_decoration_01_34', 8, 17, 'n', 1], ['walls_decoration_02_21', 6, 19, 'o', 1],
+  ['walls_decoration_01_56', 15, 11, 'n', 1], ['walls_decoration_01_42', 16, 11, 'n', 1], ['walls_decoration_01_36', 20, 15, 'o', -1], ['walls_decoration_02_28', 13, 19, 'o', 1]];
+const MAPAS = [{ nome: 'casaDentro' }, { nome: 'casaSuburbio', fechada: true, ajusta: casaCuidada }, { nome: 'rua' }, { nome: 'carros', cena: carrosCena }, { nome: 'portao', cena: portaoCena }, ...Object.entries(COMODOS).map(([nome, c]) => ({ nome, cena: cenaComodo(c) }))].map(m => ({ ...m, pavimento: true, arte: true }));
 
 // ---------- itens do jogo ----------
 const TAMANHOS = { alice_pack_ground: .62, bighikingbag_ground: .62, hikingbag_ground: .5, duffelbag_ground: .66, schoolbag_ground: .44, plasticbag_ground: .34, garbagebag_ground: .55, craftedframepack_lrg_grnd: .72,
@@ -77,6 +97,12 @@ async function monta() {
     portao: { areas: [[2, 17.5, 26, 6]], matoEm: [[1, 14, 10, 3], [16, 14, 12, 3], [2, 17.5, 26, 5]], carros: [['car_van_burnt', 6, 21, 2.9]], paredes: [] },
   };
   for (const [l, o] of Object.entries(RUINA)) { const g = await ruina(L[l], { ...o, semente: l.length * 37 }); g.traverse(m => { if (m.isMesh && !m.isInstancedMesh) umaLuz(m); }); }
+  for (const q of QUADROS) umaLuz(await quadroNaParede(L.casaSuburbio.raiz, ...q));
+  { // poste de rua do jogo (lighting_outdoor_01_1) com a lâmpada e a luz dele
+    const { movel3d } = await import('./cena.js'), g = MUNDO.comLuz(await movel3d('lighting_outdoor_01_1')), topo = new THREE.Box3().setFromObject(g, true).max.y;
+    const lampada = new THREE.Mesh(new THREE.SphereGeometry(.17, 14, 10), new THREE.MeshBasicMaterial({ color: '#ffe2a6' })); lampada.position.y = topo - .2;
+    const luz = new THREE.PointLight('#ffcf85', 0, 11, 1.4); luz.position.set(0, topo - .35, -.7); g.add(lampada, luz); g.position.copy(P('rua', 12.2, 24.1, 0)); sombras(g); lampada.castShadow = false; scene.add(g);
+    POSTE = { g, luz, lampada }; }
   FAUNA = criaBichos(L);
   await preparaArte();
   for (const l of Object.keys(COMODOS)) { const g = decora(l, L[l]); sombras(g); umaLuz(g); }
@@ -91,6 +117,8 @@ async function monta() {
   poe('bMilitar2', 'alice_pack_ground', 'casaDentro', 9.6, 14.7); poe('bArmacao2', 'craftedframepack_lrg_grnd', 'casaDentro', 11.4, 14.7);
   poe('largada', 'duffelbag_ground', 'rua', 13.15, 22.2, { ry: .6 }); poe('largada2', 'plasticbag_ground', 'rua', 13.75, 22.95);   // o que ele larga para correr (cap. 2)
   poe('chave', 'carkeys', 'carros', 7.0, 12.2); poe('galao', 'jerrycan', 'carros', 9.4, 11.6); poe('galao2', 'jerrycan', 'portao', 18.6, 17.4);
+  // galão inclinado na mão, bico no tanque do carro vizinho (o clipe de abastecer do jogo não vira a malha sozinho)
+  { const g = item('roupa_bag_jerrycan_lhand', .42); g.position.copy(P('carros', 9.46, 9.75, .84)); g.rotation.z = .3; sombras(g); umaLuz(g); scene.add(g); g.visible = false; fixo('galaoD', g, .3); }
   for (const [i, nome] of ['Police', 'Nurse', 'Inmate', 'AmbulanceDriver', 'Fireman'].entries()) {
     const h = await zumbiDoTraje(nome, scene, { sexo: 'M', seed: i + 2 }); sombras(h.g); umaLuz(h.g); h.g.visible = false; ZUMBIS.push(h);
   }
@@ -112,7 +140,7 @@ function zumbis({ tm, l, s, f, t }) {
 
 // ---------- o que ele segura ----------
 function maos(h, { naMao, naMaoItem, pendura }) {
-  naMao('peca', PZ.propMesh('w_crowbar')); naMao('machado', PZ.propMesh('w_axe', 'fireaxe')); naMao('katana', PZ.propMesh('katana', 'katana')); naMao('lenha', PZ.propMesh('w_woodaxe')); naMao('marreta', PZ.propMesh('w_sledgehammer'));
+  naMao('peca', PZ.propMesh('w_crowbar')); naMao('machado', PZ.propMesh('w_axe', 'fireaxe')); naMao('katana', PZ.propMesh('katana', 'katana'), true); naMao('lenha', PZ.propMesh('w_woodaxe')); naMao('marreta', PZ.propMesh('w_sledgehammer'));
   naMaoItem('lanterna', 'handtorch', .26); naMaoItem('chave', 'carkeys', .14); naMaoItem('agua', 'waterbottlefull', .26, .45); naMaoItem('pao', 'bread', .2, .4);
   // bolsas e galão pendem da mão pela alça (nunca presos ao giro do osso)
   pendura('sacola', 'plasticbag_ground', .42, true); pendura('saco', 'garbagebag_ground', .62, true);   // mão secundária, como no jogo
@@ -280,28 +308,27 @@ const TOM = [
     z: [{ linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [16, 22.6], ry: OESTE }] }],
     cones: [{ em: .1, i: 16, j: 22.6, ry: -PI / 2, abre: 60, r: [[0, 8], [1.5, 5.6], [4.2, 3.8]], cor: '#ff5a4d', onde: .55, rotulos: [[0, 'em pé: vê longe', '#ff5a4d'], [1.5, 'agachado: menos', '#ffc23c'], [4.2, '+ Furtividade: menos ainda', '#63d86a']] }],
     avisos: [{ em: .4, ate: 1.6, i: 16, j: 22.6 }, { em: 1.9, ate: 4.1, i: 16, j: 22.6, texto: '?', cor: '#ffc23c' }],
-    c: [[190, 30, 8.6], [172, 28, 8.0]], al: [[12.4, .5, 22.6]], planos: [{ ate: 1 }], n: [k('Item_DeadPerson_MaleZombie', 'HABILIDADE', 'Furtividade', B, .1), k('Item_DeadPerson_MaleZombie', 'FURTIVIDADE MAIOR', 'Menos notam', Vd, .6)] }),
+    c: [[190, 40, 8.6], [172, 38, 8.0]], al: [[12.4, .5, 22.6]], planos: [{ ate: 1 }], n: [k('Item_DeadPerson_MaleZombie', 'HABILIDADE', 'Furtividade', B, .1), k('Item_DeadPerson_MaleZombie', 'FURTIVIDADE MAIOR', 'Menos notam', Vd, .6)] }),
   RU({ a: coreo([{ em: 0, clip: 's_walk', loop: 1, de: [7.4, 22.6], para: [11.3, 22.6], anda: .72 }, { em: 5.5, clip: 's_emotespooked', ry: LESTE, mistura: .2 }]),
     z: [{ linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [15, 22.6], ry: OESTE }, { em: 4.3, clip: 'z_walk', loop: 1, para: [12.9, 22.6], anda: .6, mistura: .4 }] }],
     ondas: [{ em: .3, i: 15, j: 22.6, r: 5, cor: '#ff5a4d', rotulo: '5 quadrados', az: 2.5, forca: .75 }],
     visao: [{ em: 3.6, i: 15, j: 22.6, para: 'ele' }], avisos: [{ em: 3.7, i: 15, j: 22.6, texto: '×3' }],
-    c: [[186, 40, 11], [180, 38, 10.4]], al: [[11.8, .4, 22.6]], planos: [{ ate: 1 }], n: [k('Item_DeadPerson_MaleZombie', 'PERTO, EM PÉ, ANDANDO', 'Menos de 5: chance triplica', R, .5)] }),
+    c: [[186, 48, 10], [180, 46, 9.4]], al: [[11.8, .4, 22.6]], planos: [{ ate: 1 }], n: [k('Item_DeadPerson_MaleZombie', 'PERTO, EM PÉ, ANDANDO', 'Menos de 5: chance triplica', R, .5)] }),
   RU({ a: anda([11, 22.6], [12.6, 23.4], 's_walksneak', .5), z: [[15.6, 22.2, 'z_idle', { ry: -PI / 2 }]], c: [[-30, 22, 4.6], [-6, 20, 3.8]], al: ['a', .7], n: [k('Item_BootsARmy', 'PERTO DELES', 'Ande agachado', Vd, .3)] }),   // fala fora do roteiro (CORTA)
   RU({ a: coreo([{ em: 0, clip: 's_walksneak', loop: 1, de: [9.4, 22.6], para: [11.6, 22.6], anda: .45, mao: 'peca' }, { em: 4.3, clip: 's_idlebat', loop: 1, mistura: .3 }], { mao: 'peca' }),
     z: [{ linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [13.6, 22.6], ry: LESTE }, { em: 2.8, clip: 'z_turnl180_alerted', mistura: .2 }, { em: 3.7, clip: 'z_idle', loop: 1, ry: OESTE, mistura: .3 }, { em: 4.3, clip: 'z_lunge', mistura: .2 }] }],
     cones: [{ em: .2, i: 13.6, j: 22.6, ry: [[0, PI / 2], [3.1, -PI / 2]], abre: 100, r: 5, cor: '#ff5a4d', onde: .75, rotulos: [[0, 'ele olha para lá', '#ffc23c'], [3.1, 'de frente', '#ff5a4d']] }],
     avisos: [{ em: .5, ate: 2.7, segue: true, texto: 'não vê', cor: '#63d86a' }, { em: 3.4, i: 13.6, j: 22.6 }],
-    c: [[184, 30, 7.4], [170, 28, 6.8]], al: [[12.2, .5, 22.6]], planos: [{ ate: 1 }], n: [k('Item_DeadPerson_MaleZombie', 'BEM ATRÁS', 'Não é visto', Vd, .2), k('Item_DeadPerson_MaleZombie', 'DE FRENTE', 'A chance dispara', R, .7)] }),
-  RU({ h: 19.3, ceu: 'entardecer', a: coreo([{ em: 0, clip: 's_walk', loop: 1, de: [8, 22.6], para: [11.4, 22.6], anda: .6 }]),
+    c: [[184, 40, 7.2], [170, 38, 6.8]], al: [[12.2, .5, 22.6]], planos: [{ ate: 1 }], n: [k('Item_DeadPerson_MaleZombie', 'BEM ATRÁS', 'Não é visto', Vd, .2), k('Item_DeadPerson_MaleZombie', 'DE FRENTE', 'A chance dispara', R, .7)] }),
+  RU({ h: 21, ceu: 'noite-lua', brilho: [[0, .55], [2, .95], [4, 1.45]], vivo: poste([[0, 0], [2, .3], [4, 1]]), a: coreo([{ em: 0, clip: 's_walk', loop: 1, de: [8, 22.6], para: [11.4, 22.6], anda: .6 }]),
     z: [{ linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [15.6, 22.6], ry: OESTE }] }],
-    ondas: [{ em: .2, ate: 2, segue: true, r: .8, cor: '#56647d', forca: 1.6 }, { em: 2, ate: 4, segue: true, r: .8, cor: '#d9b25a', forca: 1.6 }, { em: 4, segue: true, r: .8, cor: '#fff08a', forca: 1.8 }],
     cones: [{ em: .2, i: 15.6, j: 22.6, ry: -PI / 2, abre: 55, r: [[0, 3], [2, 5.2], [4, 8]], cor: '#ff5a4d', onde: .6, rotulos: [[0, 'no escuro', '#8fa0bd'], [2, 'meia-luz', '#ffc23c'], [4, 'no claro: fácil ver', '#ff5a4d']] }],
     avisos: [{ em: 4.6, i: 15.6, j: 22.6 }],
-    c: [[188, 34, 10], [174, 32, 9.4]], al: [[13.4, .4, 22.6]], planos: [{ ate: 1 }], n: [k('Item_Flashlight', 'LUZ NO SEU QUADRADO', 'Mais claro, mais fácil de ver', A, .5)] }),
+    c: [[188, 44, 9], [174, 42, 8.4]], al: [[13.4, .4, 22.6]], planos: [{ ate: 1 }], n: [k('Item_Flashlight', 'LUZ NO SEU QUADRADO', 'Mais claro, mais fácil de ver', A, .5)] }),
   RU({ h: 1, ceu: 'noite-lua', a: coreo([{ em: 0, clip: 's_walksneak', loop: 1, de: [8.6, 22.6], para: [9.6, 22.6], anda: .4, mao: null }, { em: 2.6, clip: 's_idlesneakflashlight', loop: 1, ry: LESTE, mistura: .3, mao: 'lanterna' }]),
     z: [{ linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [14.8, 22.6], ry: OESTE }] }],
     cones: [{ em: .2, i: 14.8, j: 22.6, ry: -PI / 2, abre: 70, r: 1.6, cor: '#8fa0bd', rotulo: 'ele não enxerga', onde: .9, alto: 2.45 }, { em: 2.7, segue: true, abre: 45, r: 7.5, cor: '#ffe27a', rotulo: 'você enxerga', onde: .55 }],
-    c: [[188, 28, 9.4], [174, 26, 8.8]], al: [[13.4, .6, 22.6]], planos: [{ ate: 1 }], n: [k('Item_Flashlight', 'ESCURO TOTAL', 'Ele não vê, mas você precisa', A, .35)] }),
+    c: [[188, 40, 9], [174, 38, 8.6]], al: [[13.4, .6, 22.6]], planos: [{ ate: 1 }], n: [k('Item_Flashlight', 'ESCURO TOTAL', 'Ele não vê, mas você precisa', A, .35)] }),
   RU({ h: 1, ceu: 'noite-lua', a: coreo([{ em: 0, clip: 's_idlesneakflashlight', loop: 1, de: [6.5, 22.6], ry: LESTE }, { em: 2.4, clip: 's_walksneak', loop: 1, para: [9.4, 22.6], anda: .7, ry: LESTE, mistura: .3 }], { mao: 'lanterna' }),
     z: [{ linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [15, 22.4], ry: OESTE }] }, { linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [21, 23.2], para: [19.6, 23.2], anda: .35, ry: OESTE }] }, { linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [29, 22.4], ry: OESTE }] }],
     cones: [{ em: .4, i: 6.5, j: 22.6, ry: PI / 2, abre: 34, r: [[0, 15], [3, 25]], cor: '#ffe27a', onde: .9, rotulos: [[0, 'Lanterna: 15', '#ffe27a'], [3, 'Reforçada: 25', '#ffffff']] }],
@@ -358,9 +385,8 @@ const TOM = [
   RU({ a: coreo([{ em: 0, clip: 's_breath2h', loop: 1, de: [10.6, 22.8], ry: LESTE }, { em: .5, clip: 's_attackbat', vel: .55 }, { em: 2.4, clip: 's_attackbat', vel: .45, mistura: .3 }, { em: 3.9, clip: 's_emotebentdouble', mistura: .3 }, { em: 4.6, clip: 's_walkbwdaimbat', loop: 1, ry: LESTE, para: [9.8, 22.8], anda: .8, mistura: .3 }, { em: 5.55, clip: 's_shove', vel: .8, mistura: .15 }], { mao: 'peca' }),
     z: [{ linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [11.8, 22.8], ry: OESTE }, { em: 1, clip: 'z_hitreact_headright', vel: 1.4, mistura: .08 }, { em: 3, clip: 'z_hitreact_uppercut', vel: 1.6, mistura: .1 }, { em: 4.0, clip: 'z_walk', loop: 1, para: [10.6, 22.8], anda: 1.0, mistura: .3 }, { em: 5.1, clip: 'z_lunge', mistura: .25 }, { em: 5.95, clip: 'z_staggerback', raiz: true, mistura: .1 }] }],
     impactos: [[1, 11.7, 22.8, 1.6], [3, 11.7, 22.8, 1.55]], c: [[-32, 7, 3.4], [-4, 10, 2.8]], al: [[11.2, 1.15, 22.8]], planos: [{ ate: .55 }, { c: [[196, 16, 4.6], [208, 14, 4.2]], al: [[10.4, .9, 22.8]] }], n: [k('Item_Crowbar', 'SEM FÔLEGO', 'Dano cai pela metade', R, .15), k('Item_Crowbar', 'EXAUSTÃO', 'O dano quase some', R, .7)] }),
-  RU({ a: coreo([{ em: 0, clip: 's_yawn', de: [10.6, 22.8], ry: .9 }, { em: 1.7, clip: 's_wipe', mistura: .3 }, { em: 2.8, clip: 's_emotespooked', olha: [12.6, 22.8], mistura: .15 }]),
-    z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [15.2, 22.6], para: [11.6, 22.8], anda: 1.05, ry: OESTE }, { em: 3.3, clip: 'z_lunge', mistura: .2 }] }],
-    c: [[-16, 10, 4.2], [6, 8, 3.6]], al: ['a', 1.25], n: [k('Item_AlarmClock', 'SONO', 'Enfraquece igual: saia descansado', A, .3)] }),
+  RU({ a: coreo([{ em: 0, clip: 's_yawn', de: [10.6, 22.8], ry: .9 }, { em: 1.7, clip: 's_wipe', mistura: .3 }, { em: 3.0, clip: 's_emotetiredstretch2h', mistura: .3 }, { em: 5.2, clip: 's_yawn', mistura: .3 }]),
+    z: [], c: [[48, 10, 3.8], [30, 8, 3.0]], al: ['a', 1.2], n: [k('Item_AlarmClock', 'SONO', 'Enfraquece igual: saia descansado', A, .3)] }),
   RU({ semVaria: true, umPlano: true, a: coreo([{ em: 0, clip: 's_sitground_in', de: [10.6, 22.8], ry: .7 }, { em: 2.3, clip: 's_sitground', loop: 1, mistura: .3 }]),
     c: [[196, 16, 3.6], [164, 12, 2.8]], al: ['a', .6], g: ['5×', 'O FÔLEGO VOLTA MAIS RÁPIDO SENTADO', Vd, .55, 'Item_Backpack'] }),
   RU({ a: coreo([{ em: 0, clip: 's_run', loop: 1, de: [12.6, 22.8], para: [7, 22.8], anda: 2.6, ry: OESTE }]),
@@ -375,9 +401,9 @@ const TOM = [
   RU({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [13.25, 22.8], ry: OESTE }, { em: .8, clip: 's_attackfloorstamp_bat', mistura: .15 }, { em: 2.6, clip: 's_attackfloorstamp_bat', mistura: .15 }, { em: 4.1, clip: 's_attackfloorstamp_bat', mistura: .15 }, { em: 5.4, clip: 's_emotewipebrow', mistura: .3 }], { mao: 'peca' }),
     z: [{ linha: [{ em: 0, clip: 'z_staggerbackfall', quadro: 50, de: [12, 22.8], ry: OESTE }, { em: 1.2, clip: 'z_hitreact_flooronback', mistura: .08 }, { em: 3, clip: 'z_hitreact_flooronback', mistura: .08 }, { em: 4.5, clip: 'z_hitreact_flooronback', mistura: .08 }] }],
     impactos: [[1.2, 12.75, 22.8, .2], [3, 12.75, 22.8, .2], [4.5, 12.75, 22.8, .2]], c: [[-24, 6, 2.6], [-6, 10, 2.2]], al: [[12.9, .4, 22.8]], umPlano: true, n: [k('Item_BootsARmy', 'BOTA MILITAR', 'Pisa 5 vezes mais forte', Vd, .35)] }),
-  RU({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [13.7, 22.8], ry: OESTE }, { em: .6, clip: 's_attackfloorbat', mistura: .15, osso: 2 }, { em: 2.8, clip: 's_attackfloorbat', mistura: .2, osso: 2 }, { em: 4.7, clip: 's_attackfloorbat', mistura: .2, osso: 2 }, { em: 6.3, clip: 's_emotewipebrow', mistura: .3 }], { mao: 'peca' }),
+  RU({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [12.55, 23.75], ry: PI }, { em: .6, clip: 's_attackfloorbat', mistura: .15, osso: 2 }, { em: 2.8, clip: 's_attackfloorbat', mistura: .2, osso: 2 }, { em: 4.7, clip: 's_attackfloorbat', mistura: .2, osso: 2 }, { em: 6.3, clip: 's_emotewipebrow', mistura: .3 }], { mao: 'peca' }),
     z: [{ linha: [{ em: 0, clip: 'z_staggerbackfall', quadro: 50, de: [12, 22.8], ry: OESTE }, { em: .97, clip: 'z_hitreact_flooronback', mistura: .08 }, { em: 3.17, clip: 'z_hitreact_flooronback', mistura: .08 }, { em: 5.07, clip: 'z_hitreact_flooronback', mistura: .08 }] }],
-    impactos: [[.97, 12.75, 22.8, .2], [3.17, 12.75, 22.8, .2], [5.07, 12.75, 22.8, .2]], c: [[30, 26, 4], [-20, 18, 3.2]], al: [[12.9, .5, 22.8]], umPlano: true, n: [k('Item_Crowbar', 'NO CAÍDO, MIRE O CHÃO', 'Vale pelo menos 5 vezes mais', Vd, .35)] }),
+    impactos: [[.97, 12.55, 22.8, .2], [3.17, 12.55, 22.8, .2], [5.07, 12.55, 22.8, .2]], c: [[-95, 20, 4.4], [-70, 16, 3.4]], al: [[12.55, .5, 23.0]], umPlano: true, n: [k('Item_Crowbar', 'NO CAÍDO, MIRE O CHÃO', 'Vale pelo menos 5 vezes mais', Vd, .35)] }),
   RU({ a: coreo([{ em: 0, clip: 's_walksneak', loop: 1, de: [9.2, 22.8], para: [11.5, 22.8], dur: 1.7, ry: LESTE }, { em: 1.7, clip: 's_attackbat', mistura: .15 }, { em: 3.0, clip: 's_lootlow', mistura: .35 }, { em: 4.5, clip: 's_idlebat', loop: 1, olha: [8, 25], mistura: .3 }], { mao: 'peca' }),
     z: [{ linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [12.7, 22.8], ry: LESTE }, { em: 1.97, clip: 'z_hitdeath_headtopbehind', raiz: true, mistura: .08 }] }],
     impactos: [[1.97, 12.65, 22.8, 1.6]], c: [[190, 18, 5.0], [162, 22, 4.4]], al: [[12.2, .5, 22.8]], planos: [{ ate: .55 }, { c: [[150, 30, 4.2], [140, 32, 3.8]], al: [[12.6, .3, 22.8]] }], umPlano: true, n: [k('Item_Crowbar', 'PELAS COSTAS OU DE LADO', 'O golpe rende 50% a mais', Vd, .35)] }),
@@ -408,9 +434,14 @@ const TOM = [
   CA({ a: fica([19.8, 12.4], PI, 's_idle'), c: [[26, 18, 7], [48, 16, 5.6]], al: [[20, 1, 9.5]], n: [k('Item_CarGastank', 'VAN', 'Carrega mais e ronca mais alto', A, .2)] }),
   CA({ a: fica([8.2, 11.6], 1.2, 's_lootmid', { mao: 'galao' }), c: [[60, 16, 4.4], [34, 14, 3.4]], al: ['a', .9], n: [k('Item_CarGastank', 'DIRETO DA BOMBA', 'O carro recebe 25% a mais', Vd, .45)] }),
   CA({ c: [[14, 30, 2.0], [-18, 26, 1.6]], al: [[9.4, .25, 11.6]], p: ['galao'], n: [k('Item_CarGastank', 'GALÃO DE GASOLINA', '20 litros, sem a vantagem', A, .3)] }),
-  CA({ semVaria: true, a: fica([8.7, 10.4], -PI / 2, 's_idlegascan_refuelcar', { mao: 'galao' }), c: [[34, 20, 4.4], [58, 18, 3.4]], al: ['a', .7], n: [k('Item_CarGastank', 'TIRAR DE OUTRO CARRO', 'Demora o dobro de despejar', B, .3)] }),
+  // encosta na traseira do carro vizinho (lateral em x 9,63), vira para o tanque e despeja; o galão sai da mão para o bico
+  CA({ semVaria: true, a: coreo([{ em: 0, clip: 's_walk', loop: 1, de: [7.9, 11.5], para: [9.12, 9.9], anda: 1.4, mao: 'galao' }, { em: 1.45, clip: 's_idlegascan_refuelcar', loop: 1, ry: PI / 2, mistura: .3, mao: null }]),
+    p: ['galaoD'], vivo: ({ s }) => { if (PROPS.galaoD) PROPS.galaoD.visible = s >= 1.6; }, c: [[168, 18, 3.6], [196, 14, 3.0]], al: ['a', .75], n: [k('Item_CarGastank', 'TIRAR DE OUTRO CARRO', 'Demora o dobro de despejar', B, .3)] }),
   PO({ a: fica([13, 15.4], PI, 's_idle'), c: [[150, 20, 6], [200, 16, 4.6]], al: ['a', 1.0], z: [[22, 24, 'z_walk', { para: [17, 21], vel: .4 }]], n: [k('Item_Door', 'CHEGANDO', 'Olhe atrás antes de abrir', A, .35)] }),
-  PO({ a: fica([13, 16], .7, 's_attackbat', { mao: 'peca' }), z: [[14.2, 17.4, 'z_idle']], c: [[-10, 22, 5.4], [-34, 18, 4.4]], al: [[13.4, .9, 16.4]], n: [k('Item_DeadPerson_MaleZombie', 'VEIO ALGUÉM JUNTO', 'Resolva longe de casa', R, .3)] }),
+  // 11:29 (31/12, Klistro: "ele deve matar o zumbi"): derruba na chegada e termina no chão, de lado para o caído
+  PO({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [13, 16], ry: .73 }, { em: .6, clip: 's_attackbat', mistura: .1 }, { em: 1.3, clip: 's_walk', loop: 1, para: [13.45, 18.1], anda: 2.0, mistura: .15 }, { em: 2.4, clip: 's_attackfloorbat', ry: 2.3, mistura: .15 }], { mao: 'peca' }),
+    z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [14.6, 17.65], para: [13.85, 16.95], anda: 1.2, ry: .73 + PI }, { em: .87, clip: 'z_staggerbackfall', raiz: true, mistura: .08 }, { em: 2.85, clip: 'z_hitreact_flooronback', mistura: .08 }] }],
+    impactos: [[.87, 13.85, 16.95, 1.6], [2.85, 14.2, 17.45, .25]], c: [[-8, 18, 4.0], [-30, 14, 3.2]], al: [[13.7, .8, 17.1]], umPlano: true, n: [k('Item_DeadPerson_MaleZombie', 'VEIO ALGUÉM JUNTO', 'Resolva longe de casa', R, .3)] }),
   D({ h: 19, a: fica([10.5, 11.7], 0, 's_eat1hand', { mao: 'agua' }), r: 'saqueCasa', c: [[30, 22, 4.4], [6, 18, 3.2]], al: ['a', 1.0], p: ['agua2', 'pao2', 'bMilitar2', 'bArmacao2'], n: [k('Item_Bread', 'EM CASA', 'Descarregue, coma e descanse', Vd, .2)] }),
   // 9 — fechamento
   D({ h: 19, folha: 'mapa-todo' }),
@@ -526,8 +557,12 @@ function voa(chave, destino, s, em, dura = .55, alto = .9) {
   if (s > em + dura) { o.visible = false; return; }
   o.position.lerpVectors(b.p, destino, q); o.position.y += Math.sin(q * PI) * alto; o.rotation.set(b.r.x + q * 3, b.r.y + q * 5, b.r.z); o.scale.multiplyScalar(1 - .5 * q * q);
 }
+// poste do jogo que acende com a explicação (escuro, meia-luz, claro): [[em, força 0 a 1], ...]
+function poste(passos) { return ({ s }) => { let v = 0; for (const [em, f] of passos) if (s >= em) v += (f - v) * Math.min(1, (s - em) / .35); POSTE.luz.intensity = 26 * v; POSTE.lampada.material.color.setScalar(.25 + v * 2.6); }; }
+var POSTE;
 function vivo(o) {
   repoe();
+  if (POSTE) { POSTE.luz.intensity = 0; POSTE.lampada.material.color.setScalar(.22); }
   o.tm.vivo?.(o); salta(o, PROPS);
 }
 // os itens do monte entram na mochila um atrás do outro
