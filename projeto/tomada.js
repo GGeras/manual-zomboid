@@ -1412,7 +1412,8 @@ const correcao = (alto) => { const { ps, pts } = pontosTela(), all = ps.concat(p
 export const H_MIN = 5.0;   // 21/12: 6,2 do jogo × 0,807 (escala do jogo) = personagem do mesmo tamanho na tela de antes da escala (decisão (d))
 // 27/12, Klistro (EP ≥ 70, "gancho MUITO fraco"): só na T0, e na volta ao 1º quadro (fim da última tomada), a câmera pode fechar até H_GANCHO
 export const H_GANCHO = 3.8;
-const hMin = () => { if (!(+NN >= 70 && +NN < 90) || !Q || Q.T < 0) return H_MIN; const fim = Q.T === (window.__CUTS || []).length - 1;
+// 31/12, Klistro: um limite só de close, sem pixelar. Do EP77 em diante vale H_MIN também na T0 e na volta do loop
+const hMin = () => { if (!(+NN >= 70 && +NN < 77) || !Q || Q.T < 0) return H_MIN; const fim = Q.T === (window.__CUTS || []).length - 1;
   return Q.T === 0 ? (+NN >= 73 ? 2.75 : H_GANCHO) : fim ? H_MIN + (H_GANCHO - H_MIN) * sm((Q.lf - (Q.len - 45)) / 40) : H_MIN; };
 const limiteZoom = () => { const vh = (cam.top - cam.bottom) / cam.zoom, min = hMin() * .86; if (vh >= min - 1e-6) return; const k = min / vh;
   cam.left *= k; cam.right *= k; cam.top *= k; cam.bottom *= k; cam.updateProjectionMatrix(); };

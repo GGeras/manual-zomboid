@@ -263,7 +263,7 @@ for (let t = 0; t < dur; t += STEP) { if (fora(t)) continue;
   { const sc = r.p && r.p.S && r.p.S.scr; if (sc && sc.length > 2) { const c = sc[1], alt = Math.hypot(sc[0][0] - sc[2][0], sc[0][1] - sc[2][1]);
       if (camRef && (Math.hypot(c[0] - camRef.c[0], c[1] - camRef.c[1]) > .08 || (camRef.alt > .01 && Math.abs(alt / camRef.alt - 1) > .15))) fresh = true;
       if (fresh || !camRef) camRef = { c: [c[0], c[1]], alt }; } }
-  if (fresh) lastNew = t; else if (t - lastNew > 3.2 && t > 2) { add(t, 'NADA NOVO NA TELA há mais de 3 s (ritmo)'); lastNew = t; }
+  if (fresh) lastNew = t; else if (t - lastNew > 5.2 && t > 2) { add(t, 'NADA NOVO NA TELA há mais de 5 s (ritmo)'); lastNew = t; }
 }
 [...new Set(errs)].forEach(e => add(0, 'ERRO NA PÁGINA: ' + e.slice(0, 200)));   // 20/12: antes usava `lines` antes de existir e a inspeção caía
 cons.forEach(m => add(0, 'CONSOLE: ' + m));

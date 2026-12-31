@@ -4,8 +4,8 @@ O que barra:
   GANCHO …     T0 longo, genérico, sem palavra do tema, sem os 5 candidatos comparados, tipo repetido do vídeo anterior
   CONVITE …    falta o "Segue o Manual", mais de um, cedo ou tarde demais, sem motivo; "manda pra"/"salva" na fala (vai na legenda)
   RESUMO SEM ORDEM   "Resumindo:" sem verbo no imperativo
-  NOTA LATERAL FALTANDO  tomada sem nota de 1 a 2 linhas (EP ≤ 76: 2 a 4) com fato validado (T16; roda no decupagem.py)
-  TEXTO FORA DO TEMPO   palavras demais ou de menos para 62 a 75 s de voz
+  NOTA LATERAL …  a nota é opcional (Klistro 31/12); quando existe, 1 a 2 linhas (EP ≤ 76: 2 a 4) com fato validado (roda no decupagem.py)
+  TEXTO FORA DO TEMPO   palavras demais para 75 s de voz
   ABERTURA …   vídeo com abertura, OFF alto ou voz que demora a entrar"""
 import glob, os, re, sys, unicodedata
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -15,7 +15,7 @@ FORTE = 70  # Klistro 27/12: os 3 primeiros segundos estavam fracos. 1ª frase c
 FRASE_FORTE = 8
 TIPOS = ('perda', 'contradicao', 'erro', 'misterio', 'comparacao')
 RITMO = 2.5   # palavras por segundo com as pausas, medido nos EP60 a EP65 (2,33 a 2,71)
-PALAVRAS = (155, 184)
+PALAVRAS = 184   # só o teto (Klistro 31/12): o mínimo de 1 minuto é medido na voz (conferir_roteiro.py)
 GENERICO = ['voce sabia', 'fala galera', 'fala pessoal', 'nesse video', 'neste video', 'no video de hoje', 'hoje eu vou', 'hoje vou', 'fica ate o final', 'assista ate',
             'essa dica', 'esta dica', 'dica incrivel', 'voce nao vai acreditar', 'ninguem te conta', 'ninguem te contou', '5 coisas', 'cinco coisas', '5 regras', 'cinco regras', '5 erros', 'cinco erros']
 VAZIAS = set('como para pela pelo voce seus suas esse essa este esta isso quando onde porque qual quais mais menos cada todo toda entre sobre depois antes ainda muito project zomboid jogo'.split())
@@ -52,7 +52,7 @@ def do_roteiro(nn, falas, cab, texto, cab_anterior=None):
     for k in ('serie', 'proximo'):
         if len(cab.get(k, '').strip()) < 3: E(None, f'CONVITE SEM MOTIVO: falta "{k}:" no cabeçalho (o que a pessoa ganha seguindo)')
     n = sum(len(pal(f)) for f in falas)
-    if len(falas) > 5 and not PALAVRAS[0] <= n <= PALAVRAS[1]: E(None, f'TEXTO FORA DO TEMPO: {n} palavras, ~{n / RITMO:.0f} s (entre {PALAVRAS[0]} e {PALAVRAS[1]}: voz de 62 a 75 s)')
+    if n > PALAVRAS: E(None, f'TEXTO FORA DO TEMPO: {n} palavras, ~{n / RITMO:.0f} s (máx {PALAVRAS}: voz de até 75 s)')
     # convite: um só, depois da virada e antes de a maioria sair
     onde = [i for i, f in enumerate(falas) if CONVITE.search(sa(f))]; tot = sum(len(pal(f)) for f in falas) or 1
     if not onde: E(None, 'CONVITE AUSENTE: nenhuma fala diz "Segue o Manual" com o motivo')
@@ -81,16 +81,16 @@ def da_montagem(nn, js, cfg, prim=None):
     return out
 
 def notas(tomadas, fatos=None, nn=None):
-    """NOTA LATERAL FALTANDO (T16, Bruno 25/12): toda tomada leva `notas` {titulo, palavra, itens: [{icone, rotulo, valor, fato}]}, 1 a 2 linhas (Klistro 27/12, EP ≥ 77; antes, 2 a 4), cada uma com
-    fato de info-validada; mesma linha não volta em outra tomada. Antes de montar; na montagem quem confere é o casa.mjs (TOMADA SEM NOTA)."""
+    """NOTA LATERAL (T16): opcional (Klistro 31/12: só com dado útil). Quando a tomada leva `notas` {titulo, palavra, itens: [{icone, rotulo, valor, fato}]}, 1 a 2 linhas (Klistro 27/12, EP ≥ 77; antes, 2 a 4), cada uma com
+    fato de info-validada; mesma linha não volta em outra tomada."""
     if fatos is None:
         import json
         fatos = json.load(open(os.path.join(RAIZ, 'projeto', 'pipeline', 'fatos.json'), encoding='utf-8'))['fatos']
     lo, hi = (1, 2) if nn is None or int(re.sub(r'\D', '', str(nn)) or 0) >= NOTA_CURTA else (2, 4)
-    out, vistas = [], {}; E = lambda i, m: out.append((i, 'NOTA LATERAL FALTANDO: ' + m))
+    out, vistas = [], {}; E = lambda i, m: out.append((i, 'NOTA LATERAL: ' + m))
     for i, t in enumerate(tomadas):
         n = t.get('notas'); it = (n or {}).get('itens') or []
-        if not n: E(i, 'sem `notas` no bloco da tomada'); continue
+        if not n: continue
         if not n.get('titulo') or not n.get('palavra'): E(i, 'sem título ou sem a palavra em que entra')
         elif sa(n['palavra']) not in sa(t.get('fala') or ''): E(i, f'a palavra "{n["palavra"]}" não está na fala')
         if not lo <= len(it) <= hi: E(i, f'{len(it)} linha(s) (de {lo} a {hi})')

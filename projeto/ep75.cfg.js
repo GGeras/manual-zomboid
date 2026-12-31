@@ -22,11 +22,11 @@ window.EP = {
   visual: { itens: ['Shirt_Lumberjack', 'Trousers_Denim', 'Shoes_WorkBoots'], gasto: { sujeira: .06 } },
   sfxDaCena: true,
   itens: [],
-  vivo: { cor: 1.1, contraste: 1.04, brilho: 1.12 },
+  vivo: { cor: 1.14, contraste: 1.05, brilho: 1.14 },
   OFF: 0.1, cauda: 36,
   pausas: [0.9, 0.7, 0.9, 0.7, 0.9, 0.7, 0.9, 0.7, 0.9, 0.7, 0.9, 0.1],
-  T: [0.0, 5.09, 14.66, 21.15, 29.04, 38.44, 44.07, 50.56, 56.21, 65.07, 70.1, 75.16], END: 78.49,
-  PAL: [[0.03, 0.59, 1.12, 1.61, 1.93, 2.27, 2.92, 3.0, 3.87, 4.25], [0.29, 0.57, 0.62, 0.86, 1.49, 2.09, 2.33, 2.53, 2.93, 3.11, 3.37, 3.96, 4.22, 4.9, 5.11, 6.09, 6.57, 7.55, 7.84, 8.1, 8.9], [0.29, 0.54, 0.73, 0.97, 1.1, 1.7, 1.7, 2.64, 3.21, 3.64, 3.92, 4.16, 4.75, 5.52], [0.38, 0.68, 1.32, 1.64, 2.29, 2.57, 2.79, 3.58, 3.73, 4.19, 5.19, 5.38, 5.56, 5.77, 6.1, 6.3, 6.76, 6.79], [0.3, 0.58, 1.15, 1.16, 1.83, 2.17, 2.38, 3.03, 3.12, 3.88, 4.19, 4.65, 4.8, 5.25, 5.98, 6.3, 7.1, 7.73, 7.87, 8.25, 8.36], [0.27, 0.72, 0.89, 1.27, 1.46, 1.9, 2.74, 2.96, 3.47, 4.14, 4.38, 5.0], [0.33, 0.63, 1.77, 2.37, 2.82, 3.26, 3.57, 4.09, 4.59, 4.72, 5.09, 5.54], [0.33, 0.7, 0.92, 1.35, 1.63, 2.38, 3.47, 3.71, 4.0, 4.18, 4.27, 4.62, 4.74], [0.37, 0.75, 1.19, 1.57, 1.93, 2.17, 3.17, 3.43, 4.36, 4.92, 5.11, 5.47, 5.64, 5.79, 6.88, 7.63, 7.96], [0.33, 0.6, 1.0, 1.52, 1.64, 2.32, 2.61, 2.74, 3.25, 3.47, 3.78, 3.99], [0.31, 1.05, 1.75, 2.01, 2.48, 2.73, 3.14, 3.51, 3.72, 3.82, 4.05], [0.42, 0.57, 0.9, 1.17, 1.58, 1.87, 2.14, 2.37, 2.73]],
+  T: [0.0, 4.7, 12.48, 19.06, 25.6, 33.79, 38.64, 43.15, 47.68, 54.55, 58.99, 63.78], END: 67.4,
+  PAL: [[0.06, 0.55, 0.96, 1.18, 1.67, 2.12, 3.15, 3.38, 3.74, 3.91], [0.42, 0.57, 0.6, 0.77, 1.75, 2.01, 2.21, 2.34, 2.62, 2.8, 3.6, 3.95, 3.98, 4.73, 4.82, 5.17, 5.47, 6.23, 6.44, 6.61, 7.24], [0.41, 0.63, 0.76, 1.13, 1.28, 1.82, 2.04, 3.23, 3.69, 4.07, 4.45, 4.52, 5.29, 5.7], [0.4, 0.62, 1.08, 1.35, 1.78, 2.45, 2.62, 3.22, 3.34, 3.71, 4.36, 4.56, 4.74, 4.84, 5.18, 5.56, 5.74, 5.88], [0.41, 0.47, 1.12, 1.2, 1.83, 2.66, 2.75, 3.15, 3.3, 3.91, 4.14, 4.54, 4.7, 5.13, 5.77, 5.87, 6.39, 6.8, 7.03, 7.35, 7.45], [0.42, 0.6, 0.74, 1.25, 1.32, 1.63, 2.54, 2.68, 3.07, 3.75, 3.91, 4.44], [0.41, 0.64, 1.35, 1.76, 2.11, 2.64, 2.76, 3.28, 3.54, 3.67, 3.85, 4.04], [0.42, 0.74, 0.85, 1.37, 1.55, 2.13, 2.82, 2.94, 3.41, 3.52, 3.7, 3.93, 4.06], [0.4, 0.63, 1.07, 1.6, 1.91, 2.09, 2.95, 3.0, 3.51, 3.83, 3.9, 4.47, 4.63, 4.68, 5.44, 6.01, 6.23], [0.4, 0.58, 0.88, 1.38, 1.54, 1.99, 2.44, 2.63, 3.07, 3.3, 3.71, 3.8], [0.43, 1.16, 1.59, 1.81, 2.22, 2.37, 2.69, 3.07, 3.51, 3.85, 3.96], [0.4, 0.48, 1.08, 1.52, 1.89, 2.17, 2.32, 2.71, 2.91]],
   scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: LAB })),
   titles: [
     { i: 0, a: "SOLDAR CUSTA", b: "4 PONTOS", col: 'red', size: 80 },
@@ -42,6 +42,21 @@ window.EP = {
     { i: 10, a: "ESCOLHA", b: "PELO USO", col: 'green', size: 104 },
     { i: 11, a: "VOCÊ", b: "PAGARIA?", col: 'yellow', size: 104 },
   ],
+  // edição dinâmica (canal/edicao-dinamica.md, como no EP73): o resto dos cartões sai sozinho das modais e notas do kit
+  edicao({ T, plano, troca, sobe, cartao }) {
+    cartao(T(0, 4), T(1) - .2, { ic: 'Item_BlowTorch', titulo: 'SOLDAR CUSTA', cor: 'r', linhas: [{ colunas: [
+      { t: T(0, 4), ic: 'profession_metalworker', lab: 'SOLDADOR', val: '−4', cor: 'r' },
+      { t: T(0, 7), ic: 'profession_tailor', lab: 'ALFAIATE', val: '+2', cor: 'v' }] }] });
+    sobe(T(1), T(3), 150); sobe(T(3), T(4), 240); sobe(T(5), T(7), 120);
+    const P = (k, i, fim, alvo, z) => plano(T(k, i), fim, alvo, z);
+    P(1, 9, T(2) - .1, 'rosto', 1.15);
+    troca(T(3), 'Item_Needle');
+    P(3, 6, T(4) - .1, 'maos', 1.2);
+    troca(T(4), 'Item_BlowTorch');
+    troca(T(8), 'Item_Wrench');
+    P(9, 3, T(10) - .1, 'corpo', 1.2);
+    P(11, 3, this.END + .1, 'rosto', 1.4);
+  },
   extras(H) {
     const Q = H.modal, { fr, V, A, R, B, esconde } = Q, E = window.EP, ini = i => fr(i, 0) + 2, dur = i => Math.round(((i + 1 < E.T.length ? E.T[i + 1] : E.END) - E.T[i]) * 30);
     const na = (i, frag) => { const t = TXT[i], p = t.indexOf(frag); if (p < 0) throw new Error('fala ' + i + ' sem "' + frag + '"');
@@ -56,20 +71,21 @@ window.EP = {
     nota(2, "REGRA DO SALDO", [['trait_allthumbs', "ABAIXO DE ZERO", "NÃO CONTINUA"], ['trait_artisan', "ZERO OU MAIS", "CONTINUA"]]);
     nota(3, "TEMPO DO REMENDO", [['Item_Needle', "CADA NÍVEL", "MAIS RÁPIDO"], ['Item_Needle', "NO NÍVEL 4", "16% MENOS"]]);
     nota(4, "SOLDADOR", [[MW, "JÁ SABE", "36 RECEITAS"], ['Item_MetalBar', "BARRAS PEDEM", "3 HASTES"], [MW, "CUSTA", "4 PONTOS", fr(4, 0) + 150]]);
-    nota(5, "COSTUREIRO", [['Item_Needle', "CUSTA", "4 PONTOS"], [TL, "+ ALFAIATE", "COSTURA 5"]]);
+    nota(5, "COSTUREIRO", [[TL, "+ ALFAIATE", "COSTURA 5"]]);
     nota(6, "BARRICADA DE METAL", [['Item_BlowTorch', "CADA UMA", "1 USO"], ['Item_SheetMetal', "PEDE", "1 CHAPA"]]);
     nota(7, "VETERANO COMEÇA", [['profession_veteran2', "PONTARIA", "NÍVEL 2"], ['profession_veteran2', "RECARGA", "NÍVEL 2"]]);
     nota(8, "CUSTAM MUITO", [['profession_smither', "FERREIRO", "−6"], ['profession_burglar2', "LADRÃO", "−6"], [ME, "MECÂNICO", "CUSTA 4", fr(8, 0) + 115]]);
     nota(9, "MECÂNICO JÁ SABE", [[ME, "MANUTENÇÃO", "POPULARES"], ['Item_Wrench', "PESADOS", "ESPORTIVOS"]]);
     nota(10, "DÁ PONTOS", [[CH, "CHAPISTA", "CULINÁRIA 2"], ['Item_Pan', "E O TRAÇO", "COZINHEIRO"]]);
-    nota(11, "ZERO PONTOS", [['profession_lumberjack', "LENHADOR", "CUSTA 0"], ['profession_lumberjack', "VEM COM", "MACHADO 2"]]);
+
+    nota(11, "DE GRAÇA", [['profession_lumberjack', "LENHADOR", "NÃO CUSTA"], ['profession_lumberjack', "VEM COM", "MACHADO"]]);
 
     b(0, { n: MW, titulo: 'SOLDAR', cor: R, at: na(0, 'quatro') }, [{ frase: 'SOLDADOR: −4 PONTOS', cor: R, at: na(0, 'quatro') }, { frase: 'ALFAIATE: +2 PONTOS', cor: V, at: na(0, 'Alfaiate') }]);
-    b(1, { n: TL, titulo: 'PROFISSÃO', cor: A, at: na(1, 'profissão') }, [{ frase: 'O TRABALHO ANTIGO', cor: A, at: na(1, 'trabalho') }, { frase: 'HABILIDADE PRONTA', cor: V, at: na(1, 'habilidade pronta') }]);
+    b(1, { n: 'Item_Wrench', titulo: 'PROFISSÃO', cor: A, at: na(1, 'profissão') }, [{ frase: 'O TRABALHO ANTIGO', cor: A, at: na(1, 'trabalho') }, { frase: 'HABILIDADE PRONTA', cor: V, at: na(1, 'habilidade pronta') }]);
     b(2, { n: 'trait_artisan', titulo: 'TRAÇOS', cor: A, at: na(2, 'Qualidade') }, [{ frase: 'QUALIDADE GASTA', cor: R, at: na(2, 'Qualidade gasta') }, { frase: 'DEFEITO DEVOLVE', cor: V, at: na(2, 'defeito devolve') }]);
     b(3, { n: TL, titulo: 'ALFAIATE', cor: V, at: na(3, 'Costura quatro') }, [{ frase: 'COSTURA 4', cor: V, at: na(3, 'Costura quatro') }, { frase: '+2 PONTOS', cor: V, at: na(3, 'dois pontos') }]);
     b(4, { n: MW, titulo: 'SOLDADOR', cor: A, at: na(4, 'Soldagem') }, [{ frase: 'SOLDAGEM 4', cor: V, at: na(4, 'Soldagem quatro') }, { frase: 'TRABALHO EM METAL', cor: A, at: na(4, 'metal') }]);
-    b(5, { n: 'Item_Needle', titulo: 'PELO TRAÇO', cor: V, at: na(5, 'Costureiro') }, [{ frase: Q.traco('trait_tailor', 'COSTUREIRO', -4), at: na(5, 'Costureiro') }, { frase: 'COSTURA 1', cor: V, at: na(5, 'Costura um') }]);
+    b(5, { n: 'trait_tailor', titulo: 'PELO TRAÇO', cor: V, at: na(5, 'Costureiro') }, [{ frase: Q.traco('trait_tailor', 'COSTUREIRO', -4), at: na(5, 'Costureiro') }, { frase: 'COSTURA 1', cor: V, at: na(5, 'Costura um') }]);
     b(6, { n: MW, titulo: 'SOLDAGEM', cor: R, at: na(6, 'nenhum traço') }, [{ frase: 'COSTURA: TRAÇO OU PROFISSÃO', cor: V, at: na(6, 'nenhum traço') }, { frase: 'SOLDAGEM: SÓ PROFISSÃO', cor: R, at: na(6, 'profissão') }]);
     b(7, { n: 'profession_veteran2', titulo: 'PRÓXIMO VÍDEO', cor: A, at: na(7, 'Segue') }, [{ frase: 'APOCALIPSE OU SURTO', cor: A, at: na(7, 'Apocalipse') }]);
     b(8, { n: ME, titulo: 'MECÂNICO: −4 PONTOS', cor: A, at: na(8, 'Mecânico') }, [{ frase: 'MECÂNICA 4', cor: V, at: na(8, 'Mecânica quatro') }]);

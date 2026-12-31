@@ -39,7 +39,8 @@ man = json.load(open(f'ep{nn}.ep.json', encoding='utf-8')); OUT = f'out/Video {n
 if '--video' in sys.argv:   # 5. portão do vídeo renderizado (depois do encode): seção "video" no revisao.txt, ERRO reprova
     vi = sys.argv[sys.argv.index('--video') + 1:]; vid = os.path.abspath(vi[0]) if vi and not vi[0].startswith('--') else os.path.abspath(f'{OUT}/previa.mp4')
     r = subprocess.run([sys.executable, os.path.join(AQUI, 'medir_video.py'), '--ep', nn, vid], capture_output=True, text=True, encoding='utf-8', errors='replace', env=dict(os.environ, PYTHONUTF8='1'))
-    txt = (r.stdout + r.stderr).strip(); ne = len(re.findall(r'^ERRO', txt, re.M)) or (1 if r.returncode not in (0, 1) else 0)
+    txt = (r.stdout + r.stderr).strip(); import severidade as SV
+    ne, txt = SV.aplica('video', len(re.findall(r'^ERRO', txt, re.M)), txt); ne = ne or (1 if r.returncode not in (0, 1) else 0)
     cab = f'VÍDEO {os.path.basename(vid)} — {time.strftime("%d/%m %H:%M")}: ' + ('APROVADO' if ne == 0 else f'{ne} ERRO(S): REPROVADO (corrigir e renderizar de novo, ou declarar em aceitos do ep.json, com motivo)')
     for arq in ('revisao.txt', 'revisao_completa.txt'):
         try: rv = open(f'{OUT}/{arq}', encoding='utf-8').read().split('\n===== video =====')[0].rstrip('\n') + '\n'
@@ -95,7 +96,7 @@ for p, f, a in EXTRA: CHAVE[p] = sha(EPF + MOTOR + [f]) + ''.join(a)
 # a voz só depende dos tempos do cfg (título, cor e modal mudam sem mexer nela)
 _tm = ''.join(m.group(0) for m in re.finditer(r'\b(OFF|T|END|PAL|pausas):\s*(\[.*\]|[\d.]+)', open(f'ep{nn}.cfg.js', encoding='utf-8').read()))
 CHAVE['voz'] = sha([man['vo'], NS, '../ferramentas/conferir_voz.py']) + hashlib.sha1(_tm.encode()).hexdigest()[:8] + ('' if QWEN != sys.executable else ':sem-whisper')
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import revisao_parcial as RP, revisao_saida as RS
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import revisao_parcial as RP, revisao_saida as RS, severidade as SV
 COMPLETA = os.environ.get('PZ_REVISAR_COMPLETA') == '1' or os.environ.get('PZ_REVISAR_SEM_CACHE') == '1'
 SCRIPT = {'quadro': 'pipeline/inspect.mjs', 'saltos': 'pipeline/saltos.mjs', **{p: f for p, f, _ in EXTRA}}
 IMP = None; QUEBROU = set()
@@ -169,6 +170,7 @@ def roteiro(fval):
     txt2 = '\n'.join(('ERRO decupagem (validar): ' + l[7:]) if l in dec else l for l in txt2.splitlines() if not re.search(r'roteiros/ep(?!' + nn + r'-)\d+', l))   # avisos de outros roteiros fora
     tv = tempos_voz()
     return ('roteiro', er + (c2 != 0) + len(dec) + bool(tv), tv + txt + '\n--- validar.py --ep ---\n' + txt2)
+def barrados(t): return len([l for l in t.splitlines() if l.startswith('ERRO') and SV.barra(l)])
 # sons da cena (kit, sfxDaCena): gera o sons.json ANTES do roteiro, senão o roteiro confere sons velhos (21/12: SOM CRUZA O CORTE
 # e SOM SEM VARIANTE passaram no revisar e só apareceram no build)
 if man.get('sfxDaCena') or re.search(r'sfxDaCena\s*:\s*true', open(f'ep{nn}.cfg.js', encoding='utf-8').read()):
@@ -178,10 +180,10 @@ if man.get('sfxDaCena') or re.search(r'sfxDaCena\s*:\s*true', open(f'ep{nn}.cfg.
                        '../ferramentas/decupagem.py', '../ferramentas/armadilhas.py', '../ferramentas/armadilhas.json', '../info-validada/nomes-ptbr.md', f'out/tts{nn}.txt'] + sorted(glob.glob(f'{OUT}/sons.json')) + sorted(glob.glob('../roteiros/ep*.md')))
 with ThreadPoolExecutor(3) as ex:
     rc = cache('roteiro')
-    if rc: er = rc[1]
+    if rc: er = barrados(rc[2])
     else:
         fval = ex.submit(roda, 'validar', [sys.executable, '../ferramentas/validar.py', '--ep', nn])
-        c, txt = roda('roteiro', [sys.executable, '../ferramentas/conferir_roteiro.py', nn]); er = len(re.findall(r'^ERRO', txt, re.M)) + (c not in (0, 1))
+        c, txt = roda('roteiro', [sys.executable, '../ferramentas/conferir_roteiro.py', nn]); er = barrados(txt) + (c not in (0, 1))
     if er and not (os.environ.get('PZ_REVISAR_AVISO') or os.environ.get('PZ_REVISAR_TUDO')):
         res.append(roteiro(fval))
         for p in ['voz', 'quadro', 'saltos'] + [p for p, _, _ in EXTRA]: res.append((p, -1, 'não rodou: o roteiro reprovou antes (PZ_REVISAR_TUDO=1 roda mesmo assim)'))
@@ -216,6 +218,10 @@ for p, e, t in res:
 try: json.dump(CACHE, open(CACHE_F, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 except OSError as x: print(f'AVISO: cache não gravado ({x})')
 
+def classifica(p, e, t):   # só dado, voz, corte, atravessar e som barram (severidade.py); validar.py reprovado continua barrando
+    extras = [l for l in t.split('--- validar.py --ep ---')[-1].splitlines() if l.startswith('ERRO')] if p == 'roteiro' else []
+    n, t = SV.aplica(p, e, t, extras); return (p, n, t)
+res = [classifica(*r) for r in res]
 tot = sum(max(0, e) for _, e, _ in res)
 cab = f'REVISÃO AUTOMÁTICA — EP{nn} ({man["nome"]}) — {time.strftime("%d/%m %H:%M")}\n' + \
       '\n'.join(f'  {p:8} {"fica para a revisão completa (final)" if t.startswith("INFO: teste 0,8 fica") else ("OK (cache)" if p in DO_CACHE else "OK") if e == 0 else "NÃO RODOU" if e < 0 else f"{e} ERRO(S)"}' for p, e, t in res) + \

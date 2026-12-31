@@ -11,7 +11,7 @@ Regra do Jose (27/11/2026). Vale para todo episódio.
 ## Cenário certo para o vídeo (nichos/usos)
 - Cada lugar tem **nichos/usos** (ex.: Forja e metal, Animais e criação, Pesca), marcados pelo Jose na Central (Mapas). Cópia para o Claude: `cenarios-nichos.json`/`.md` (gerada, não editar).
 - Vídeo novo: o roteiro declara `nicho:`; escolher o cenário com `python ferramentas/cenario_para.py "<nicho>"`.
-- **Sem cenário adaptado ao nicho** (Bruno, 21/12: não para o vídeo): usar o lugar aprovado mais próximo do tema ou montar com malha e sprite do jogo; registrar aqui como "novo, revisar na Central".
+- **Sem cenário adaptado ao nicho** (Bruno, 21/12: não para o vídeo): usar o lugar pronto mais próximo do tema ou montar com malha e sprite do jogo; registrar aqui.
 - Lugar novo ou uso novo: o Jose atualiza os nichos na Central; rodar `catalogo_central.py --nichos` antes de começar.
 
 ## Como melhorar
@@ -56,7 +56,7 @@ Regra do Jose (27/11/2026). Vale para todo episódio.
 | oficinaMetal | 34×28 | forja, bancadas, solda, estoque, balcão e pátio de sucata |
 | rua | 52×42 | 3 casas mobiliadas, rua com faixa de pedestre, praça e parquinho |
 
-### Revisão do catálogo 07/12 (Jose) — o que mudou (aguarda prévia e ok do Jose; lugar aprovado = avisar antes de usar em vídeo)
+### Revisão do catálogo 07/12 (Jose) — o que mudou (histórico; desde 31/12 não há aprovação na Central)
 - **casa** (`casaDentro`): tapete centralizado no quarto (`RT`), mesa de centro grande do jogo (`furniture_tables_high_01_0/_1`); quarto preparado: escopetas e machado encostados, pistola e faca no tapete, mochila ALICE, bolsa de viagem, galão e garrafas (`{ preparado: false }` = como era).
 - **fazenda**: mais vida — faixas de terra, capim/plantas em manchas, mata nas bordas, lenha/caixote/barril/toras/pedras; cochos cheios (1 ração + 1 água por cercado); vacas, ovelhas e galinhas paradas nos cercados (`{ vida: false }`, `{ animais: false }`). **Portão de metal** do jogo (`fixtures_doors_fences_01_124/_125`) nas passagens dos cercados (`{ portaoMetal: false }` = estacas de madeira).
 - **floresta**: `densa` (padrão fora de EP21/25/27): árvores JUMBO, folhas no chão, pedras grandes, sombra mais escura (`{ densa: false }` = como era).
