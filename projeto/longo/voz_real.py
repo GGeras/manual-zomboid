@@ -52,6 +52,15 @@ for c in sorted(set(caps)):
             a = min(max(a - p0, ant), p1 - p0 - .05); b = min(p1 - p0, max(b - p0, a + .06)); ant = a
             locais[k].append([w, a, b])
 
+# PALAVRA ONDE HÁ VOZ (31/12): o alinhador local estica a palavra por cima da pausa e a modal entrava antes da fala; começo e fim vão para a voz.
+for k, (y, ws) in enumerate(zip(pecas, locais)):
+    hop = SR // 200; n = len(y) // hop; e_ = np.sqrt((y[:n * hop].reshape(-1, hop) ** 2).mean(1)); v = e_ > max(.004, float(e_.max()) * .02)
+    for w in ws:
+        i, j = int(w[1] * 200), min(n, int(w[2] * 200) + 1); idx = np.flatnonzero(v[i:j])
+        if not len(idx): continue
+        if idx[0] >= 16: w[1] = (i + int(idx[0])) / 200 - .02      # 80 ms ou mais de pausa antes da voz
+        if j - i - idx[-1] >= 16: w[2] = (i + int(idx[-1]) + 1) / 200 + .02
+
 # ESPAÇO (31/12, Klistro: "a apresentação dos passos ainda está muito rápida"): manifesto "espaco": {"nº da fala": {"palavras": [...], "min": s}}
 # -> entre uma palavra da lista e a seguinte passam pelo menos s segundos (silêncio posto no ponto mais quieto antes dela).
 for n, e_ in c_.get('espaco', {}).items():

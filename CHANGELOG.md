@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-31 · klistro (Claude) · longo "saque" v15.1: na voz real, o tempo de cada palavra vai para onde há voz (modal e passo entram na fala, não antes); passo "Peso" com personagens e nomes acima do título
 - 2026-12-31 · klistro (Claude) · longo "saque" v14.2 (sem render): arma não atravessa mais a cabeça (guarda e passo para trás), personagem sai de cima do zumbi caído; portões `__armaNaCabeca` e `__noCorpo` no `longo/conferir.mjs`; cartão de item sai de cima do personagem (vai para baixo da ficha), plano fechado anda para o lado e o item da troca de capítulo ficou menor (LM08 zerado); placas de trânsito e tampas de bueiro do jogo na rua; mato do asfalto nasce de terra do jogo
 - 2026-12-31 · klistro (Claude) · longo "saque" v15: os oito passos da abertura ficam na tela juntos (00:15), no mínimo 1,3 s cada na voz real (`espaco` no manifesto) e respiro do manifesto na voz real; fala 4 diz "em oito passos"; voz final ElevenLabs (Jhony Tygas, pedida pelo Klistro, 4.312 créditos)
 - 2026-12-31 · klistro (Claude) · longo "saque" v14.3 (sem render): pé não desliza na abertura (segundo pisão no lugar do passo de lado), recua depois do pisão antes de limpar o suor (04:48), cartão não encosta no braço em 04:58

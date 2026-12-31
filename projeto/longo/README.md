@@ -46,7 +46,7 @@ Saídas em `projeto/<saida>/` (padrão `out/longo/<id>/`): `rascunho.mp4`, `<nom
 4. `longo-<id>.js`: mapas, itens, objetos (`monta`), tomadas e capítulos.
 5. `longo-<id>.som.json`: música, ambiente e sons.
 6. `ferramentas\longo.bat <id> --so-conferir --colisoes` até não sobrar erro; depois `ferramentas\longo.bat <id>`.
-7. Voz real: **uma pessoa** gera um mp3 por capítulo no ElevenLabs (com o SIM do dono) em `audio/longo-<id>/capNN.mp3`.
+7. Voz real: **uma pessoa** gera um mp3 por capítulo no ElevenLabs (com o SIM do dono) em `audio/longo-<id>/capNN.mp3`. O `voz_real.py` corta cada fala no silêncio e põe começo e fim de cada palavra onde há voz.
    Sem os tempos das palavras, gerar o `palavras.json` local: `python longo/alinhar_voz.py <id>` (python do `.venv-qwen`, Whisper já baixado).
 8. `ferramentas\longo.bat <id> final`.
 
