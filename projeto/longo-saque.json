@@ -2,5 +2,6 @@
  "titulo": "A saída para saquear",
  "nome_saida": "longo-saque",
  "ritmo": 0.88,
- "respiro": 1.0
+ "respiro": 1.0,
+ "pausas": { "53": 0.6, "54": 1.2, "57": 0.8, "58": 0.8, "61": 0.8, "64": 0.8 }
 }

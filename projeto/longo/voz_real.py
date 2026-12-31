@@ -61,7 +61,7 @@ T, t, partes, palavras = [], 0.0, [], []
 for k, y in enumerate(pecas):
     T.append(round(t, 3))
     palavras.append([[w, round(t + a, 3), round(t + b, 3)] for w, a, b in locais[k]])
-    s = np.zeros(int(round(respiro(k, curto) * SR)), np.float32)
+    s = np.zeros(int(round((respiro(k, curto) + float(c_.get('pausas', {}).get(str(k + 1), 0))) * SR)), np.float32)
     partes += [y, s]; t += (len(y) + len(s)) / SR
 END = round(t, 2)
 tudo = pasta(c_['saida'] + '/voz_el/tudo.wav')

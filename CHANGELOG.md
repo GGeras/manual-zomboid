@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-31 · klistro (Claude) · longo "saque" v14 (sem render): abertura nova com título e 8 passos, corrida com "sem bolsa", queda na cerca, loja e mesa das armas cheias, rua com faixas, travessia, meio-fio e lixo do jogo, item atravessando a troca de capítulo, câmera em primeira pessoa, último dado da ficha 2,2 s no ar; katana no tamanho real, abastecer no carro, porta dos fundos livre, bichos e telhado sem tapar
 - 2026-12-30 · klistro (Claude) · longo "saque" v13 (sem render): ícone do jogo grande em toda citação de item, traço, profissão e aviso (`longo/selos.js` + `longo-saque.selos.js`), ícones maiores nas fichas e avisos; câmera e rótulos desviam dos cartões; blocos das demonstrações com volume, sombra e pouso; ficha não cai mais para o meio da tela nas lutas
 - 2026-12-30 · klistro (Claude) · longo "saque" v12.1 (sem render): sobras da prévia v12: plano acima de 5,3 s ganha segundo ângulo (`longo/dir.js`), personagem afastado da parede no pé de cabra, porta caída tomba de lado, fuligem em escorrido e folha com ponta (`longo/apocalipse.js`), zumbi sem tampar em 09:12
 - 2026-12-30 · klistro (Claude) · longo "saque" v12 (sem render): 21 bichos que pastam, percebem e fogem (`longo/bichos.js`), mato, moitas, flores e árvores variados, paredes e sol por capítulo; demonstrações na hora da fala (`longo/simula.js`, avisos do jogo); lutas em cadeia com golpe encostando (portão no `conferir.mjs`); casa fechada com teto e pulo pela janela
@@ -23,6 +24,7 @@ Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima.
 - 2026-12-27 · klistro (Claude) · longo "saque", 3º lote: ruína mais forte (paredes feridas, carros encardidos, mais mato), placa inteira, luta sem corpos amontoados, modais e planos parados ajustados.
 - 2026-12-27 · klistro (Claude) · longo "saque", 2º lote: cidade em apocalipse e animais ao fundo (`longo/apocalipse.js`), loot escasso, sacola e saco na mão secundária, ninguém congela no fim do golpe.
 - 2026-12-27 · klistro (Claude) · longo "saque": execução refeita a pedido: lutas coreografadas com zumbi que reage (`longo/luta.js`), loja, mercado, garagem, vestiário e pátio cheios de itens (`longo/interiores.js`), cenas de saque nas prateleiras, objetos presos à mesa e à mão (portão novo no `conferir.mjs`: objeto no ar), fala mais calma (`ritmo`, `respiro`) e modais limpos (`calmo`). Ainda sem render.
+- 2026-12-30 · klistro (Claude) · Motor: som no empurrão e na queda (`zumbiEm`), cartão com ícones grandes e rodapé em uma frase. Por quê: revisão do EP74 postado.
 - 2026-12-30 · klistro (Claude) · EP74: publicado. Por quê: Klistro postou o vídeo.
 - 2026-12-30 · klistro (Claude) · EP74: final 1080×1920 com voz real, portão APROVADA, capa v5, release em rascunho ep74-final; roteiro em `final`. Por quê: Klistro pediu o final para postar.
 - 2026-12-30 · klistro (Claude) · EP74: enquadramento da T9 como o aprovado e PISCA do banco aceito. Por quê: a queda adiantada mudou o ponto da câmera.

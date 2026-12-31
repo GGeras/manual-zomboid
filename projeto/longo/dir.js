@@ -25,10 +25,18 @@ export const ROUPAS = {
   ...Object.fromEntries(Object.entries({ bolsaEscola: ['Bag_SchoolBag'], bolsaViagem: ['Bag_DuffelBag'], bolsaGrande: ['Bag_BigHikingBag'], bolsaTrilha: ['Bag_HikingBag'], bolsaMilitar: ['Bag_ALICEpack_Army'],
     bolsaArmacao: ['Bag_CraftedFramepack_Lrg'], bolsaColete: ['Bag_ChestRig'], bolsaDupla: ['Bag_ALICEpack_Army', 'Bag_Satchel_Military'], bolsaTudo: ['Bag_ALICEpack_Army', 'Bag_Satchel_Military', 'Bag_ChestRig'] }).map(([n, b]) => [n, ['Shirt_Denim', 'Trousers_CamoGreen', 'Shoes_ArmyBoots', ...b]])),
 };
+const peleDe = PZ => ({ skin: PZ.SOBREVIVENTE.skin, hair: 'short', hairColor: PZ.SOBREVIVENTE.hairColor, bat: false, seed: 1, hd: true, fino: true,
+  tintas: { Shoes_Wellies: '#39482c' }, texturas: { Shirt_Denim: 'zt_clothes_shirt_tshirt_textures_shirt_denimlight' } });
+// corredor de comparação: o mesmo sobrevivente pintado de uma cor só (lê como marcador, não como outra pessoa), sem sombra
+export async function criaFantasma({ PZ, scene, vestidoCom, itens, cor = '#8dffa4', tom = '#1f9a42' }) {
+  const h = await vestidoCom(itens, scene, peleDe(PZ)); if (h.bat) h.bat.visible = false;
+  const troca = m => { const c = m.clone(); c.userData = m.userData; c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; c.color.set(cor); c.emissive.set(tom); c.emissiveMap = null; c.emissiveIntensity = .5; return c; };
+  h.g.traverse(o => { if (!o.isMesh) return; o.castShadow = false; o.material = Array.isArray(o.material) ? o.material.map(troca) : troca(o.material); });
+  h.g.visible = false; return h;
+}
+
 export async function criaElenco({ PZ, scene, vestidoCom, sombras, umaLuz, usadas, monta }) {
-  const pele = { skin: PZ.SOBREVIVENTE.skin, hair: 'short', hairColor: PZ.SOBREVIVENTE.hairColor, bat: false, seed: 1, hd: true, fino: true,
-    tintas: { Shoes_Wellies: '#39482c' }, texturas: { Shirt_Denim: 'zt_clothes_shirt_tshirt_textures_shirt_denimlight' } };
-  const E = {};
+  const pele = peleDe(PZ), E = {};
   for (const nome of usadas) { const h = await vestidoCom(ROUPAS[nome], scene, { ...pele }); if (h.bat) h.bat.visible = false; sombras(h.g); h.g.visible = false;
     const mao = monta(h); for (const o of Object.values(mao)) { sombras(o); umaLuz(o); } umaLuz(h.g); E[nome] = { h, mao }; }
   return E;
@@ -166,23 +174,30 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
     // visão de mapa (simulações): de cima, parada, sem desviar de árvore nem parede
     mapa: (tm, u, e) => ({ alvo: alvoTomada(tm, e, tm._ator), az: tm.c[1][0] - 7 + 14 * e, el: tm.c[1][1], dist: tm.c[1][2] * lerp(1.07, .91, e), fov: 42, dof: 0, limpo: true }),
     alta: (tm, u, e) => ({ alvo: alvoTomada(tm, .9, tm._ator), az: tm.c[1][0] - 10 + 24 * e, el: 60, dist: clamp(tm.c[1][2] * 1.05, 1.9, 9), fov: 36, dof: .25 }),
+    // primeira pessoa (31/12, Klistro: não repetir só 3ª pessoa): o olho um palmo à frente do rosto, olhando para onde ele vai
+    olhos: (tm, u, e, at, cab) => ({ alvo: V(at.p.x + Math.sin(at.ry) * 3, cab.y - .55, at.p.z + Math.cos(at.ry) * 3), az: at.ry / D2R + 180 + lerp(-4, 4, e), el: 10, dist: 2.72, fov: 52, dof: 0, primeira: true }),
   };
   // corte da tomada em planos (fixo por tomada)
   const COM = ['baixa', 'ombro', 'rosto', 'lado'], SEM = ['rasante', 'perto', 'alta'];
-  let nc = 0, ns = 0;
+  let nc = 0, ns = 0, no = 0;
+  // quem caminha um trecho com a câmera nele: uma em cada duas começa em primeira pessoa
+  const caminha = tm => { const s = tm.a?.segs?.[0], al = tm.al; return !!s && /walk|run|sneak/.test(s.clip) && !!s.de && !!s.para && Math.hypot(s.para[0] - s.de[0], s.para[1] - s.de[1]) >= 1.8 && (!al || al[0] === 'a') && !tm.z?.length; };
   const planos = TOM.map((tm, k) => {
     if (tm.folha || !tm.c) return null;
+    // abertura de capítulo: o primeiro plano com o movimento do capítulo
+    const olhos = !tm.abre && tm.l === 'rua' && caminha(tm) && no++ % 2 === 0;
+    const abre = l => (l && l[0] && (tm.abre || olhos) ? [{ ...l[0], tipo: tm.abre || 'olhos' }, ...l.slice(1)] : l);
     // planos escritos na tomada: tm.planos = [{ ate: fração, c: [de, para], al }] (cortes e ângulos escolhidos à mão)
-    if (tm.planos) return tm.planos.map((q, i, l) => ({ u0: i ? l[i - 1].ate : 0, u1: q.ate ?? 1, tipo: q.tipo || 'escrito', c: q.c || tm.c, al: q.al || tm.al }));
+    if (tm.planos) return abre(tm.planos.map((q, i, l) => ({ u0: i ? l[i - 1].ate : 0, u1: q.ate ?? 1, tipo: q.tipo || 'escrito', c: q.c || tm.c, al: q.al || tm.al })));
     if (tm.auto) return planosAuto(tm, durDe(k), { k, novo: k === 0 || TOM[k - 1].l !== tm.l || !!TOM[k - 1].folha }).map((q, i, l) => ({ u0: i ? l[i - 1].ate : 0, u1: q.ate, tipo: q.tipo || 'escrito', c: q.c, al: tm.al }));
     // plano único só até 6,8 s: acima disso o mesmo enquadramento cansa (retenção: limite de 7 s)
     const dur = durDe(k), n = tm.umPlano ? (dur >= 6.2 ? 2 : 1) : dur >= 8 ? 3 : dur >= 4.3 ? 2 : 1;
     const cortes = n === 3 ? [0, .38, .69, 1] : n === 2 ? [0, .54, 1] : [0, 1];
     const grande = !tm.a && ampla(tm);
-    return Array.from({ length: n }, (_, i) => { let tipo = i === 0 ? 'tomada' : tm.a ? COM[nc++ % COM.length] : grande ? 'orbita' : SEM[ns++ % SEM.length];
+    return abre(Array.from({ length: n }, (_, i) => { let tipo = i === 0 ? 'tomada' : tm.a ? COM[nc++ % COM.length] : grande ? 'orbita' : SEM[ns++ % SEM.length];
       if (tipo !== 'tomada' && tm.a && tm.z?.some(z => z.linha)) tipo = 'lado';   // luta: nunca close; o perfil mostra quem bate e quem leva
       if (tipo === 'rosto' && semRosto(tm)) tipo = 'lado';   // ex.: a vara passa na frente do rosto
-      return { u0: cortes[i], u1: cortes[i + 1], tipo }; });
+      return { u0: cortes[i], u1: cortes[i + 1], tipo }; }));
   });
 
   // LR07 (30/12, prévia v12): plano acima de 5,3 s, mesmo o escrito à mão, ganha um segundo ângulo (mais perto e de lado),
@@ -203,7 +218,11 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
         const fim = resto ? deixas.filter(x => x >= min && x <= max).sort((a, b) => Math.abs(a - meio) - Math.abs(b - meio))[0] ?? clamp(meio, min, max) : pl.u1;
         // o mapa só aproxima (o desenho continua virado para o mesmo lado)
         const lado = (k + j) % 2 ? 1 : -1, [a, b] = pl.c || tm.c, v = q => mapa ? [q[0], q[1] - 6, q[2] * (j % 2 ? .66 : 1)] : [q[0] + 28 * lado, q[1] + 7, q[2] * (j % 2 ? (q[2] < 3.2 ? 1.3 : .72) : 1.12)];   // plano já perto abre em vez de fechar
-        saida.push(j ? { u0: ant, u1: fim, tipo: mapa ? 'mapa' : 'escrito', c: [v(a), v(b)], al: pl.al || tm.al } : { ...pl, u1: fim });
+        // segue o personagem (al 'a'): o corte vira outro tipo de câmera, não só outro ângulo de 3ª pessoa
+        const al = pl.al || tm.al, segue = !al || al === 'a' || al[0] === 'a', briga = tm.z?.some(z => z.linha), anda = /walk|run|sneak/.test(tm.a?.segs?.[0]?.clip || '');
+        const outros = briga ? ['alta', 'lado', 'rasante'] : anda ? ['olhos', 'ombro', 'rasante', 'alta'] : ['detalhe', 'rasante', 'ombro', 'alta', 'baixa'];
+        const vario = j && !mapa && tm.a && segue ? outros.filter(t => t !== 'olhos' || tm.l === 'rua')[(k + j) % (outros.length - (tm.l === 'rua' ? 0 : outros.includes('olhos') ? 1 : 0))] : null;
+        saida.push(j ? { u0: ant, u1: fim, tipo: mapa ? 'mapa' : vario || 'escrito', c: [v(a), v(b)], al } : { ...pl, u1: fim });
         ant = fim;
       }
       return saida;
@@ -212,7 +231,7 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
 
   // quem anda não fica preso no centro do quadro (virava esteira: pernas mexendo e o mundo parado): a câmera segue o meio do caminho e só parte dele
   const comPasso = (ator, meio, meia) => { if (!ator || !meio || meia < .5) return ator; const f = Math.max(.35, 1 - 1.2 / meia); return { ...ator, p: meio.clone().lerp(ator.p, f) }; };
-  const pede = (tm, pl, ul, u, ator, cab, k, ajuste) => { tm._ator = ator && pl.meio ? comPasso(ator, pl.meio, pl.meia) : ator; const e = sm(ul * .9 + .05), v = pl.c || pl.al ? Object.assign(Object.create(tm), { c: pl.c || tm.c, al: pl.al || tm.al, _ator: tm._ator }) : tm, r = pl.tipo === 'escrito' ? PLANOS.tomada(v, ul) : PLANOS[pl.tipo](v, u, e, ator, cab, k); r.az += (ul - .5) * 2.5 * (k % 2 ? 1 : -1) + ajuste.az; r.dist *= (1.025 - .05 * e) * (r.perto ? 1 : afasta(tm));   // nenhum plano parado: avança devagar; com ele em cena, mais aberto
+  const pede = (tm, pl, ul, u, ator, cab, k, ajuste) => { tm._ator = ator && pl.meio ? comPasso(ator, pl.meio, pl.meia) : ator; const e = sm(ul * .9 + .05), v = pl.c || pl.al ? Object.assign(Object.create(tm), { c: pl.c || tm.c, al: pl.al || tm.al, _ator: tm._ator }) : tm, r = pl.tipo === 'escrito' ? PLANOS.tomada(v, ul) : PLANOS[pl.tipo](v, u, e, ator, cab, k); r.az += (ul - .5) * 2.5 * (k % 2 ? 1 : -1) + ajuste.az; r.dist *= r.primeira ? 1 : (1.025 - .05 * e) * (r.perto ? 1 : afasta(tm));   // nenhum plano parado: avança devagar; com ele em cena, mais aberto
     r.el = Math.min(75, r.el + ajuste.el); r.dist *= ajuste.d; r.olho = esfera(r.alvo, r.az, r.el, r.dist); return r; };
   const AZ = [0, 22, -22, 45, -45], VOLTA = [70, -70, 105, -105, 150, -150, 180], EL = [0, 8, 17, 28];
   // CASA FECHADA (30/12, Klistro: "parede invisível, falta teto visto por fora"): no mapa marcado `fechada`, parede não some.
@@ -229,7 +248,7 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
   // primeiro ângulo livre (sem peça nem árvore na frente) no começo, meio e fim do plano
   function ajusta(tm, pl, k, i, amostras) {
     const chave = k + ':' + i; if (cache.has(chave)) return cache.get(chave);
-    if (pl.tipo === 'mapa') { const livre = { az: 0, el: 0, d: 1 }; cache.set(chave, livre); return livre; }
+    if (pl.tipo === 'mapa' || pl.tipo === 'olhos') { const livre = { az: 0, el: 0, d: 1 }; cache.set(chave, livre); return livre; }
     const m = L[tm.l]; let achou = null;
     // 2º e 3º planos tentam primeiro o ajuste do 1º (sem pular de lado); dar a volta no assunto é o último recurso
     const antes = i > 0 && cache.get(k + ':0'), cand = antes ? [antes] : [];
@@ -280,6 +299,7 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
     desvios.set(chave, Math.round(d)); return borda - esq;   // quanto precisaria andar para sair de trás do painel
   }
   return {
+    planos,
     planos,
     // a câmera do meio do primeiro plano, sem efeito nenhum: para quem precisa saber o que vai aparecer no quadro (bichos)
     vista(k, atorEm) {

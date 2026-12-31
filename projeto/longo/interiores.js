@@ -126,7 +126,13 @@ const RECHEIO = {
     for (let i = 0; i < w - 1; i++) estante(g, x0 + 1 + i, z0 + .32, 0, { semente: i, tam: i % 3 ? .26 : .34, itens: i % 3 === 0 ? ['hikingbag_ground', 'schoolbag_ground', 'duffelbag_ground'] : i % 3 === 1 ? ['lantern_hurricane', 'handtorch', 'canteenclay_ground'] : ['firstaidkit_camping', 'lunchbox_ground', 'matchbox'] });
     for (let i = 0; i < 3; i++) arara(g, x0 + .75, z0 + 2 + i * 1.7, Math.PI / 2, i * 3);
     mesaBaixa(g, x0 + w - 1.6, z0 + 3.2, 1.0, 2.2, .92, mad); coisa(g, 'cashbox', .3, x0 + w - 1.6, .92, z0 + 2.5, -Math.PI / 2); coisa(g, 'radioblack_ground', .3, x0 + w - 1.6, .92, z0 + 3.3, -1.8); coisa(g, 'lantern_propane', .34, x0 + w - 1.6, .92, z0 + 4);
-    coisa(g, 'greentent', 2.0, x0 + w - 1.9, .02, z0 + 6.4, -.5); coisa(g, 'alice_pack_ground', .6, x0 + w - 3.2, .02, z0 + 1.2, .3); coisa(g, 'bighikingbag_ground', .6, x0 + 1.9, .02, z0 + 1.15, -.2);
+    // a barraca enrolada fica no canto (31/12, Klistro: tapava o gráfico) e a loja ganha gôndolas, araras e mercadoria fora do miolo
+    coisa(g, 'greentent', 1.25, x0 + 1.3, .02, z0 + d - 2.7, Math.PI / 2 - .2); coisa(g, 'alice_pack_ground', .6, x0 + w - 3.2, .02, z0 + 1.2, .3);
+    for (const [dx, n] of [[2.9, 0], [4.15, 1], [5.4, 2], [6.65, 3], [7.9, 4]]) estante(g, x0 + dx, z0 + 1.62, 0, { tipo: 'gondola', semente: n + 4, tam: .24, itens: [['canteenclay_ground', 'lunchbox_ground', 'matchbox'], ['lantern_hurricane', 'lantern_propane', 'handtorch'], ['canclosedsoup', 'canclosedchilli', 'canclosedpeas']][n % 3] });
+    for (let i = 0; i < 2; i++) arara(g, x0 + w - .75, z0 + 5.1 + i * 1.6, -Math.PI / 2, 5 + i * 4);
+    mesaBaixa(g, x0 + 1.5, z0 + d - 1.1, 1.5, .7, .6, mad); for (const [dx, n, l] of [[1.05, 'lantern_hurricane', .34], [1.5, 'canteenclay_ground', .26], [1.95, 'firstaidkit_camping', .3]]) coisa(g, n, l, x0 + dx, .6, z0 + d - 1.1, dx);
+    for (const [n, l, dx, dz, ry] of [['hikingbag_ground', .5, 2.0, 4.6, 1.1], ['duffelbag_ground', .66, w - 2.0, 6.6, -.7], ['schoolbag_ground', .44, w - 1.7, 8.0, .6], ['propanetank', .5, w - .7, d - 1.0, 0], ['jerrycan', .46, w - 1.15, d - .8, .5]]) coisa(g, n, l, x0 + dx, .02, z0 + dz, ry);
+    for (const [dx, dz, t] of [[w - .8, 4.1, .55], [w - .8, 3.55, .42]]) caixaPapelao(g, x0 + dx, 0, z0 + dz, t, dx + dz, Math.round(dz * 13)); coisa(g, 'bighikingbag_ground', .6, x0 + 1.9, .02, z0 + 1.15, -.2);
     for (const [x, z, s] of [[x0 + w - .7, z0 + 1, .6], [x0 + w - .7, z0 + 1.7, .5], [x0 + 1.1, z0 + d - 1.2, .65]]) caixaPapelao(g, x, 0, z, s, R(x + z), Math.round(x * 7));
     caixaPapelao(g, x0 + w - .72, .43, z0 + 1.02, .46, .4, 5);
     for (let i = 0; i < 4; i++) quadro(g, .85, .6, x0 + 1.5 + i * 2.9, 2.22, z0 + .09, 0, i, ['TRILHA', 'CAMPING', 'PESCA', 'KNOX'][i]);

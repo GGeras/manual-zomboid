@@ -92,6 +92,7 @@ Do repo, também usados: `engine.js`, `pz.js`, `cenarios.js`, `colisao.js`, `pip
 | `narracao` | `audio/longo-<id>/narracao.mp3` |
 | `voz_real` | `audio/longo-<id>` |
 | `saida` · `nome_saida` | `out/longo/<id>` · `longo-<id>` |
+| `pausas` | `{"nº da fala": segundos}`: tempo a mais depois da fala, para a explicação respirar |
 | `alvo_s` | sem: respiro curto de 0,45 s; com: alonga o respiro (até 0,8 s) para chegar à duração |
 | `caps`, `tempos`, `voz`, `cfg`, `som`, `pagina` | `longo-<id>.<...>` |
 

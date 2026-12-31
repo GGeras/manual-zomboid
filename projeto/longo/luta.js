@@ -21,7 +21,7 @@ function raiz(clip, f, escala) {
 }
 const giro = (a, b, q) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * q;
 
-const FICA = /death|fall|flooron|sitground|_in$/;
+const FICA = /death|fall|flooron|sitground|vaultover_fail|_in$/;
 export function linha(segs, o = {}) {
   const crua = (l, s, escala = 1.9) => {
     let x = 0, z = 0, ry = 0, ant = null;

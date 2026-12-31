@@ -3,16 +3,11 @@ const s = (f, diz, ic, nome, tipo = 'item', o = {}) => ({ f, diz, ic, nome, tipo
 const mochila = (f, diz, ic, nome) => s(f, diz, ic, nome, 'item', { k: 'MOCHILA' });
 const bolsa = (f, diz, ic, nome) => s(f, diz, ic, nome, 'item', { k: 'BOLSA' });
 const arma = (f, diz, ic, nome) => s(f, diz, ic, nome, 'item', { k: 'ARMA' });
-const passo = (diz, ic, nome, nivel) => s(4, diz, ic, nome, 'item', { k: 'NA SAÍDA', nivel });
 
 const PEQUENA = 'Item_Backpack', VIAGEM = 'Item_Duffelbag', TRILHA = 'Item_BigHiking_Blue', MILITAR = 'Item_AliceBag', ARMACAO = 'Item_Framepack_Large';
 const CABRA = 'Item_Crowbar', BOMBEIRO = 'Item_Axe', LADRAO = 'profession_burglar2';
 
 export const SELOS = [
-  // abertura: o caminho do vídeo em ícones
-  passo('Mochila', MILITAR, 'Mochila'), passo('peso', 'Status_HeavyLoad', 'Peso', 1), passo('arma', CABRA, 'Arma'), passo('caminho', 'Item_Map', 'Caminho'),
-  passo('carro', 'Item_CarKey', 'Carro'), passo('porta', 'Item_Door', 'Porta'), passo('luta', 'Item_DeadPerson_MaleZombie', 'Luta'), passo('volta', PEQUENA, 'Volta'),
-
   // 1 · a mochila
   mochila(10, 'Pequena', PEQUENA, 'Mochila Pequena'),
   bolsa(11, 'Viagem', VIAGEM, 'Bolsa de Viagem'),
@@ -66,7 +61,7 @@ export const SELOS = [
 
   // 8 · a volta
   s(107, 'Carga', 'Status_HeavyLoad', 'Carga Pesada', 'aviso', { nivel: 1 }),
-  s(114, 'Galão', 'Item_Petrol', 'Galão de Gasolina'),
+  s(114, 'Galão', 'Item_JerrycanMilitary', 'Galão de Gasolina'),
 
   // 9 · fechamento: a conferência em ícones
   s(119, 'mochila', MILITAR, 'Mochila', 'item', { k: 'CONFERE' }), s(119, 'arma', CABRA, 'Arma', 'item', { k: 'CONFERE' }), s(119, 'lanterna', 'Item_Flashlight', 'Lanterna', 'item', { k: 'CONFERE' }),

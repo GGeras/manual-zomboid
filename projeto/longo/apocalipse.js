@@ -111,3 +111,25 @@ export async function ruina(L, { areas = [], matoEm = areas, paredes = [], carro
   for (const [tipo, x, z, ry] of carros) { await PZ.loadVeiculos([tipo]); const v = PZ.vehicle(tipo, 'vermelho', {}); v.position.set(x, -.04, z); v.rotation.y = ry; v.userData.uid = 'sucata'; g.add(v); mato(g, [[x - 2, z - 1.1, 4, 2.2]], semente + x, 2.2); }
   L.raiz.add(g); return g;
 }
+// RUA PINTADA E SUJA com os sprites de chão do jogo (31/12, Klistro: "texturas do catálogo para desenhar a rua e as pinturas"):
+// faixas, meio-fio e lixo saem do losango isométrico e deitam no quadrado (decalque). rua = [x0, z0, x1, z1] do asfalto (ladrilhos).
+export async function pintaRua(raiz, [x0, z0, x1, z1], { faixa = [], meio = true, semente = 3 } = {}) {
+  const geo = new THREE.PlaneGeometry(1, 1); geo.rotateX(-Math.PI / 2);
+  const cache = new Map(), mat = async (n, op) => { const k = n + op; if (!cache.has(k)) cache.set(k, new THREE.MeshLambertMaterial({ map: await decalque(n), transparent: true, depthWrite: false, opacity: op })); return cache.get(k); };
+  const poe = async (n, x, z, { y = .024, ry = 0, s = 1, op = 1 } = {}) => { const m = new THREE.Mesh(geo, await mat(n, op)); m.position.set(x, y, z); m.rotation.y = ry; m.scale.setScalar(s); m.receiveShadow = true; m.renderOrder = 1; raiz.add(m); };
+  const naFaixa = x => faixa.includes(x);
+  for (let x = x0; x < x1; x++) {
+    if (!naFaixa(x)) {
+      if (meio) { const z = Math.round((z0 + z1) / 2); await poe('street_trafficlines_01_30', x + .5, z - .5, { op: .8 }); await poe('street_trafficlines_01_26', x + .5, z + .5, { op: .8 }); }
+      await poe('street_trafficlines_01_14', x + .5, z0 + .5, { op: .62 }); await poe('street_trafficlines_01_49', x + .5, z1 - .5, { op: .62 });
+    }
+    await poe('street_curbs_01_8', x + .5, z0 - .5); await poe('street_curbs_01_8', x + .5, z1 + .5, { ry: Math.PI, y: .0245 });
+  }
+  for (const x of faixa) for (let z = z0; z < z1; z++) await poe('street_trafficlines_01_34', x + .5, z + .5, { op: .85, y: .0255 });   // travessia
+  // lixo junto do meio-fio e uns montes na calçada
+  const solto = [0, 2, 3, 4, 6, 7, 8];
+  for (let i = 0; i < (x1 - x0) * .7; i++) { const s = semente + i * 13, beira = R(s) < .5 ? z0 + .15 + R(s + 1) * 1.1 : z1 - .15 - R(s + 1) * 1.1;
+    await poe(`trash_01_${solto[Math.floor(R(s + 2) * solto.length)]}`, x0 + R(s + 3) * (x1 - x0), beira, { ry: R(s + 4) * 6.28, y: .027 + (i % 20) * .0001 }); }
+  for (let i = 0; i < (x1 - x0) / 9; i++) { const s = semente + 500 + i * 7, lado = i % 2 ? z0 - .9 : z1 + .9;
+    await poe(`d_trash_1_${[0, 1, 2, 9][i % 4]}`, x0 + 3 + i * 9 + R(s) * 3, lado + R(s + 1) * .3, { ry: R(s + 2) * 6.28, y: .029 }); }
+}

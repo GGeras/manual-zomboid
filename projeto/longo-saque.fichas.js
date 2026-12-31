@@ -297,8 +297,8 @@ export const FICHAS = [
   // acao-bomba-rende, ferr-galao-de-gasolina, acao-abastecer
   { id: 'gas', ic: 'Item_CarGastank', titulo: 'GASOLINA', cor: 'A', ate: 115, linhas: [
     barra(113, 'bomba', 'Direto da bomba', 25, 25, { pre: '+', suf: '%', cor: 'V' }),
-    marca(114, 'Galão', 0, 'No galão', 'sem bônus', { ic: 'Item_Petrol' }),
-    barra(114, 'vinte', 'O galão leva', 20, 20, { suf: ' L', ic: 'Item_Petrol' }),
+    marca(114, 'Galão', 0, 'No galão', 'sem bônus', { ic: 'Item_JerrycanMilitary' }),
+    barra(114, 'vinte', 'O galão leva', 20, 20, { suf: ' L', ic: 'Item_JerrycanMilitary' }),
     marca(115, 'outro', 2, 'Tira de outro carro'),
     marca(115, 'dobro', 0, 'Demora contra despejar', '2×'),
   ] },
