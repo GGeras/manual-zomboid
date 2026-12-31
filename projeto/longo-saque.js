@@ -11,7 +11,7 @@ import { criaBichos } from './longo/bichos.js';
 import { CAP3, CAP6, PREVIA, CLIPES_CENAS, montaCenas, restauraJanelas } from './longo-saque.cenas.js';
 import { FICHAS } from './longo-saque.fichas.js';
 import { SELOS } from './longo-saque.selos.js';
-import { ruina, quadroNaParede } from './longo/apocalipse.js';
+import { ruina, quadroNaParede, pintaRua } from './longo/apocalipse.js';
 import { cenaComodo, decora, preparaArte, patio, ITENS_COMODO } from './longo/interiores.js';
 import { zumbiDoTraje } from './extra/zumbis.js';
 
@@ -98,12 +98,13 @@ async function monta() {
   // cidade abandonada: mato rasgando o asfalto, entulho, carros queimados, trepadeira e janela pregada
   const paredesDe = async n => (await (await fetch(`./assets/sandbox/${n}.cena.json`)).json()).paredes || [];
   const RUINA = {
-    rua: { areas: [[2, 18.5, 40, 2.6], [2, 24.2, 40, 2.6]], matoEm: [[2, 18.2, 40, 1.8], [2, 25, 40, 2], [3, 21.6, 36, 2]], carros: [['car_carnormal_burnt', 6, 19, .3], ['car_pickupburnt', 24, 19.4, -2.9], ['car_suv_burnt', 33, 25.5, 1.2]], paredes: await paredesDe('rua') },
+    rua: { areas: [[2, 18.5, 40, 2.6], [2, 24.2, 40, 2.6]], matoEm: [[2, 18.2, 40, 1.3], [2, 28.4, 40, 1.4], [2, 26.6, 40, 1]], densidade: .65, carros: [['car_carnormal_burnt', 6, 19, .3], ['car_pickupburnt', 24, 19.4, -2.9], ['car_suv_burnt', 33, 25.5, 1.2]], paredes: await paredesDe('rua') },
     casaSuburbio: { casa: [6, 11, 20, 21], areas: [[2, 2, 24, 4], [2, 14, 24, 5]], matoEm: [[1, 1, 28, 5], [1, 13, 28, 8], [1, 6, 4, 7]], carros: [['car_smallcar_burnt', 21, 16, .5]], paredes: (await paredesDe('casaSuburbio')).filter(q => q.abertura !== 'janela') },
     carros: { areas: [[2, 12.8, 26, 4.2]], matoEm: [[2, 5.4, 26, 1.6], [2, 13.5, 26, 3.5]] },
     portao: { areas: [[2, 17.5, 26, 6]], matoEm: [[1, 14, 10, 3], [16, 14, 12, 3], [2, 17.5, 26, 5]], carros: [['car_van_burnt', 6, 21, 2.9]], paredes: [] },
   };
   for (const [l, o] of Object.entries(RUINA)) { const g = await ruina(L[l], { ...o, semente: l.length * 37 }); g.traverse(m => { if (m.isMesh && !m.isInstancedMesh) umaLuz(m); }); }
+  await pintaRua(L.rua.raiz, [0, 20, 52, 28], { faixa: [17, 18] });
   for (const q of QUADROS) umaLuz(await quadroNaParede(L.casaSuburbio.raiz, ...q));
   { // poste de rua do jogo (lighting_outdoor_01_1) com a lâmpada e a luz dele
     const { movel3d } = await import('./cena.js'), g = MUNDO.comLuz(await movel3d('lighting_outdoor_01_1')), topo = new THREE.Box3().setFromObject(g, true).max.y;
