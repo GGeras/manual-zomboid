@@ -308,27 +308,27 @@ const TOM = [
     z: [{ linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [16, 22.6], ry: OESTE }] }],
     cones: [{ em: .1, i: 16, j: 22.6, ry: -PI / 2, abre: 60, r: [[0, 8], [1.5, 5.6], [4.2, 3.8]], cor: '#ff5a4d', onde: .55, rotulos: [[0, 'em pé: vê longe', '#ff5a4d'], [1.5, 'agachado: menos', '#ffc23c'], [4.2, '+ Furtividade: menos ainda', '#63d86a']] }],
     avisos: [{ em: .4, ate: 1.6, i: 16, j: 22.6 }, { em: 1.9, ate: 4.1, i: 16, j: 22.6, texto: '?', cor: '#ffc23c' }],
-    c: [[190, 30, 8.6], [172, 28, 8.0]], al: [[12.4, .5, 22.6]], planos: [{ ate: 1 }], n: [k('Item_DeadPerson_MaleZombie', 'HABILIDADE', 'Furtividade', B, .1), k('Item_DeadPerson_MaleZombie', 'FURTIVIDADE MAIOR', 'Menos notam', Vd, .6)] }),
+    c: [[190, 40, 8.6], [172, 38, 8.0]], al: [[12.4, .5, 22.6]], planos: [{ ate: 1 }], n: [k('Item_DeadPerson_MaleZombie', 'HABILIDADE', 'Furtividade', B, .1), k('Item_DeadPerson_MaleZombie', 'FURTIVIDADE MAIOR', 'Menos notam', Vd, .6)] }),
   RU({ a: coreo([{ em: 0, clip: 's_walk', loop: 1, de: [7.4, 22.6], para: [11.3, 22.6], anda: .72 }, { em: 5.5, clip: 's_emotespooked', ry: LESTE, mistura: .2 }]),
     z: [{ linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [15, 22.6], ry: OESTE }, { em: 4.3, clip: 'z_walk', loop: 1, para: [12.9, 22.6], anda: .6, mistura: .4 }] }],
     ondas: [{ em: .3, i: 15, j: 22.6, r: 5, cor: '#ff5a4d', rotulo: '5 quadrados', az: 2.5, forca: .75 }],
     visao: [{ em: 3.6, i: 15, j: 22.6, para: 'ele' }], avisos: [{ em: 3.7, i: 15, j: 22.6, texto: '×3' }],
-    c: [[186, 40, 11], [180, 38, 10.4]], al: [[11.8, .4, 22.6]], planos: [{ ate: 1 }], n: [k('Item_DeadPerson_MaleZombie', 'PERTO, EM PÉ, ANDANDO', 'Menos de 5: chance triplica', R, .5)] }),
+    c: [[186, 48, 10], [180, 46, 9.4]], al: [[11.8, .4, 22.6]], planos: [{ ate: 1 }], n: [k('Item_DeadPerson_MaleZombie', 'PERTO, EM PÉ, ANDANDO', 'Menos de 5: chance triplica', R, .5)] }),
   RU({ a: anda([11, 22.6], [12.6, 23.4], 's_walksneak', .5), z: [[15.6, 22.2, 'z_idle', { ry: -PI / 2 }]], c: [[-30, 22, 4.6], [-6, 20, 3.8]], al: ['a', .7], n: [k('Item_BootsARmy', 'PERTO DELES', 'Ande agachado', Vd, .3)] }),   // fala fora do roteiro (CORTA)
   RU({ a: coreo([{ em: 0, clip: 's_walksneak', loop: 1, de: [9.4, 22.6], para: [11.6, 22.6], anda: .45, mao: 'peca' }, { em: 4.3, clip: 's_idlebat', loop: 1, mistura: .3 }], { mao: 'peca' }),
     z: [{ linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [13.6, 22.6], ry: LESTE }, { em: 2.8, clip: 'z_turnl180_alerted', mistura: .2 }, { em: 3.7, clip: 'z_idle', loop: 1, ry: OESTE, mistura: .3 }, { em: 4.3, clip: 'z_lunge', mistura: .2 }] }],
     cones: [{ em: .2, i: 13.6, j: 22.6, ry: [[0, PI / 2], [3.1, -PI / 2]], abre: 100, r: 5, cor: '#ff5a4d', onde: .75, rotulos: [[0, 'ele olha para lá', '#ffc23c'], [3.1, 'de frente', '#ff5a4d']] }],
     avisos: [{ em: .5, ate: 2.7, segue: true, texto: 'não vê', cor: '#63d86a' }, { em: 3.4, i: 13.6, j: 22.6 }],
-    c: [[184, 30, 7.4], [170, 28, 6.8]], al: [[12.2, .5, 22.6]], planos: [{ ate: 1 }], n: [k('Item_DeadPerson_MaleZombie', 'BEM ATRÁS', 'Não é visto', Vd, .2), k('Item_DeadPerson_MaleZombie', 'DE FRENTE', 'A chance dispara', R, .7)] }),
+    c: [[184, 40, 7.2], [170, 38, 6.8]], al: [[12.2, .5, 22.6]], planos: [{ ate: 1 }], n: [k('Item_DeadPerson_MaleZombie', 'BEM ATRÁS', 'Não é visto', Vd, .2), k('Item_DeadPerson_MaleZombie', 'DE FRENTE', 'A chance dispara', R, .7)] }),
   RU({ h: 21, ceu: 'noite-lua', brilho: [[0, .55], [2, .95], [4, 1.45]], vivo: poste([[0, 0], [2, .3], [4, 1]]), a: coreo([{ em: 0, clip: 's_walk', loop: 1, de: [8, 22.6], para: [11.4, 22.6], anda: .6 }]),
     z: [{ linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [15.6, 22.6], ry: OESTE }] }],
     cones: [{ em: .2, i: 15.6, j: 22.6, ry: -PI / 2, abre: 55, r: [[0, 3], [2, 5.2], [4, 8]], cor: '#ff5a4d', onde: .6, rotulos: [[0, 'no escuro', '#8fa0bd'], [2, 'meia-luz', '#ffc23c'], [4, 'no claro: fácil ver', '#ff5a4d']] }],
     avisos: [{ em: 4.6, i: 15.6, j: 22.6 }],
-    c: [[188, 34, 10], [174, 32, 9.4]], al: [[13.4, .4, 22.6]], planos: [{ ate: 1 }], n: [k('Item_Flashlight', 'LUZ NO SEU QUADRADO', 'Mais claro, mais fácil de ver', A, .5)] }),
+    c: [[188, 44, 9], [174, 42, 8.4]], al: [[13.4, .4, 22.6]], planos: [{ ate: 1 }], n: [k('Item_Flashlight', 'LUZ NO SEU QUADRADO', 'Mais claro, mais fácil de ver', A, .5)] }),
   RU({ h: 1, ceu: 'noite-lua', a: coreo([{ em: 0, clip: 's_walksneak', loop: 1, de: [8.6, 22.6], para: [9.6, 22.6], anda: .4, mao: null }, { em: 2.6, clip: 's_idlesneakflashlight', loop: 1, ry: LESTE, mistura: .3, mao: 'lanterna' }]),
     z: [{ linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [14.8, 22.6], ry: OESTE }] }],
     cones: [{ em: .2, i: 14.8, j: 22.6, ry: -PI / 2, abre: 70, r: 1.6, cor: '#8fa0bd', rotulo: 'ele não enxerga', onde: .9, alto: 2.45 }, { em: 2.7, segue: true, abre: 45, r: 7.5, cor: '#ffe27a', rotulo: 'você enxerga', onde: .55 }],
-    c: [[188, 28, 9.4], [174, 26, 8.8]], al: [[13.4, .6, 22.6]], planos: [{ ate: 1 }], n: [k('Item_Flashlight', 'ESCURO TOTAL', 'Ele não vê, mas você precisa', A, .35)] }),
+    c: [[188, 40, 9], [174, 38, 8.6]], al: [[13.4, .6, 22.6]], planos: [{ ate: 1 }], n: [k('Item_Flashlight', 'ESCURO TOTAL', 'Ele não vê, mas você precisa', A, .35)] }),
   RU({ h: 1, ceu: 'noite-lua', a: coreo([{ em: 0, clip: 's_idlesneakflashlight', loop: 1, de: [6.5, 22.6], ry: LESTE }, { em: 2.4, clip: 's_walksneak', loop: 1, para: [9.4, 22.6], anda: .7, ry: LESTE, mistura: .3 }], { mao: 'lanterna' }),
     z: [{ linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [15, 22.4], ry: OESTE }] }, { linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [21, 23.2], para: [19.6, 23.2], anda: .35, ry: OESTE }] }, { linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [29, 22.4], ry: OESTE }] }],
     cones: [{ em: .4, i: 6.5, j: 22.6, ry: PI / 2, abre: 34, r: [[0, 15], [3, 25]], cor: '#ffe27a', onde: .9, rotulos: [[0, 'Lanterna: 15', '#ffe27a'], [3, 'Reforçada: 25', '#ffffff']] }],
@@ -558,10 +558,11 @@ function voa(chave, destino, s, em, dura = .55, alto = .9) {
   o.position.lerpVectors(b.p, destino, q); o.position.y += Math.sin(q * PI) * alto; o.rotation.set(b.r.x + q * 3, b.r.y + q * 5, b.r.z); o.scale.multiplyScalar(1 - .5 * q * q);
 }
 // poste do jogo que acende com a explicação (escuro, meia-luz, claro): [[em, força 0 a 1], ...]
-const poste = passos => ({ s }) => { let v = 0; for (const [em, f] of passos) if (s >= em) v += (f - v) * Math.min(1, (s - em) / .35); POSTE.luz.intensity = 26 * v; POSTE.lampada.material.color.setScalar(.25 + v * 2.6); };
-let POSTE;
+function poste(passos) { return ({ s }) => { let v = 0; for (const [em, f] of passos) if (s >= em) v += (f - v) * Math.min(1, (s - em) / .35); POSTE.luz.intensity = 26 * v; POSTE.lampada.material.color.setScalar(.25 + v * 2.6); }; }
+var POSTE;
 function vivo(o) {
   repoe();
+  if (POSTE) { POSTE.luz.intensity = 0; POSTE.lampada.material.color.setScalar(.22); }
   o.tm.vivo?.(o); salta(o, PROPS);
 }
 // os itens do monte entram na mochila um atrás do outro
