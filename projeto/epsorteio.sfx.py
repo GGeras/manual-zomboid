@@ -15,16 +15,16 @@ rebob = sint('rebob', 'aevalsrc=sin(2*PI*(900+500*sin(2*PI*17*t))*t)*0.5+(random
 def jogo(p): p = S + p; assert os.path.exists(p), p; return p
 AXE, SWI, ZH, Z1 = 'Combate/melee_hit_2h_axe_heavy_0{}.ogg', 'Combate/melee_whoosh_axe_heavy_0{}.ogg', 'Zumbis/zombiehit{}.wav', 'Zumbis/zombierand{}.wav'
 # (arquivo, t, dB, dur máx)
-E = [(boom, 0, -3, None), (jogo(AXE.format(1)), .28, 0, None), (jogo(ZH.format(1)), .34, -6, None), (jogo('Ambiente e Clima/thunder1.wav'), .3, -12, 1.4),
+E = [(jogo('Personagem/levelup.wav'), 14.6, -13, 1.4), (boom, 14.6, -6, None), (pop, 16.3, -5, None), (pop, 16.55, -5, None), (jogo('Personagem/levelup.wav'), 16.05, -13, 1.2), (boom, 0, -3, None), (jogo(AXE.format(1)), .28, 0, None), (jogo(ZH.format(1)), .34, -6, None), (jogo('Ambiente e Clima/thunder1.wav'), .3, -12, 1.4),
      (rebob, 1.5, -10, None), (boom, 2.0, -5, None), (pop, 2.25, -8, None), (jogo(Z1.format(1)), 2.3, -12, None), (jogo('Personagem/male_heavybreathpanic.wav'), 2.2, -13, 3.2),
      (jogo('Veiculos/zb_car_idle.wav'), 3.4, -16, 2.2), (pop, 3.6, -8, None), (jogo(Z1.format(2)), 4.2, -13, None),
      (sobe, 5.55, -14, None), (tique, 5.75, -8, None), (tique, 6.13, -8, None), (tique, 6.51, -8, None), (boom, 6.75, -3, None), (pop, 6.75, -6, None),
-     (jogo('Zumbis/zombie_footstep_m_01.wav'), 7.25, -9, 1.0), (jogo(SWI.format(1)), 8.72, 8, None), (jogo(AXE.format(2)), 8.95, 1, None), (jogo(ZH.format(2)), 8.99, -6, None), (boom, 8.95, -6, None),
+     (jogo('Zumbis/zombie_footstep_m_01.wav'), 7.25, -9, 1.0), (jogo(SWI.format(1)), 8.72, 8, None), (jogo(AXE.format(2)), 8.95, 1, None), (jogo(ZH.format(2)), 8.99, -6, None), (boom, 8.95, -6, None), (jogo('Zumbis/zombie_footstep_m_01.wav'), 9.5, -8, .5), (jogo(SWI.format(1)), 11.3, 6, None), (jogo(ZH.format(1)), 11.45, -5, None), (boom, 11.45, -8, None),
      (jogo(SWI.format(2)), 10.08, 8, None), (jogo(AXE.format(3)), 10.32, 1, None), (jogo(ZH.format(3)), 10.36, -6, None), (boom, 10.32, -4, None),
      (jogo(Z1.format(3)), 11.25, -9, None), (jogo(Z1.format(1)), 11.7, -11, None), (jogo('Personagem/distscream1.wav'), 12.25, -14, 1.2),
      (jogo('Zumbis/zombie_footstep_m_01.wav'), 13.35, -8, 1.1), (jogo('Veiculos/vehicle_door_close.wav'), 14.3, -5, None), (jogo('Veiculos/vehicle_start.wav'), 14.5, -2, None),
      (jogo('Veiculos/vehicle_engine_1.wav'), 14.9, -9, 2.2), (jogo('Veiculos/vehicle_skid.wav'), 15.2, -10, 1.3),
-     (boom, 16.0, -3, None), (pop, 16.9, -5, None), (pop, 17.7, -5, None), (pop, 19.4, -5, None), (jogo('Personagem/levelup.wav'), 20.2, -12, 1.3), (boom, 20.2, -8, None)]
+     (boom, 16.0, -3, None), (pop, 17.1, -5, None), (pop, 17.8, -5, None), (pop, 19.4, -5, None), (jogo('Personagem/levelup.wav'), 20.2, -12, 1.3), (boom, 20.2, -8, None)]
 E += [(jogo('Personagem/heart.wav'), 2.0 + i * .625, -7, None) for i in range(8)]                 # coração no ritmo da vinheta vermelha
 E += [(whoosh, c - .2, -12, None) for c in (1.5, 3.4, 4.6, 5.6, 7.2, 9.9, 11.2, 12.2, 13.3, 14.5, 16.0)]   # passagem em cada corte
 E += [(tecla, 18.3 + i / 15, -12, None) for i in range(17)]                                      # digitando o comentário

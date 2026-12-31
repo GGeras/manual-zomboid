@@ -69,7 +69,7 @@ for (const c of new Set(['fireaxe', 'baseballbat_spiked'].map(n => IDX[n]?.cat).
 await PZ.addModelos((await import('./assets/pz/armas_mao.js')).default);
 const arma = (h, nome) => { const me = PZ.propMesh(nome); if (PZ.desvira) me.geometry = PZ.desvira(me.geometry); const g = new THREE.Group(); g.add(me); me.scale.multiplyScalar(nome === 'fireaxe' ? .74 : .82); PZ.attach(h, 'Bip01_Prop1', g); return g; };
 const MACHADO = arma(H, 'fireaxe'), TACO_AM = arma(AM, 'baseballbat_spiked');
-await PZ.addClips('s_sitground', 's_sitground_in', 's_idle', 's_idlebat', 's_walk', 's_runbat', 's_attackbat', 's_attackbat01_hitb', 's_attackbat02_hit', 's_attackbat_2', 's_walkaimbat', 's_idleaimbat', 's_breath', 'z_hitdeath_headright', 'z_staggerbackfall', 'z_walk', 'z_walk2', 'z_walk3', 'z_shovestagger_2m', 'z_death', 'z_bite_start');
+await PZ.addClips('s_sitground', 's_sitground_in', 's_idle', 's_idlebat', 's_walk', 's_runbat', 's_attackbat', 's_attackbat01_hitb', 's_attackbat02_hit', 's_attackbat_2', 's_walkaimbat', 's_idleaimbat', 's_breath', 'z_hitdeath_headright', 'z_staggerbackfall', 'z_walk', 'z_walk2', 'z_walk3', 'z_shovestagger_2m', 'z_death', 'z_bite_start', 's_scramblefloorback', 's_scramblefloorbackidle', 's_scramblefloorbacktoidle', 's_shove_bat', 'z_idle_lunge', 'z_shovestaggerleft_2m', 'z_shovestaggerright_2m', 'z_shovestagger_3m', 'z_hitreact_headright');
 const ZS = Z.slice(0, 14);
 const cl = (nome, quadro, loop) => [nome, loop ? quadro : clamp(quadro, 0, PZ.clipLen(nome) - 1), loop];
 // duas mãos no cabo: a esquerda vai para um palmo da direita, do lado da base (o clipe do jogo é do taco)
@@ -89,10 +89,19 @@ const poeH = (h, x, z, ry, clip) => { pose(h, { x: P0.x + x, z: P0.z + z, ry, cl
 const OESTE = -Math.PI / 2, LESTE = Math.PI / 2;
 
 // sobrevivente: [instante, clipe, quadro(s), loop]; mistura de 0,2 s
-const posS = s => s < 5.6 ? [.55, 1.35] : s < 7.0 ? [lerp(.55, -6.6, sm((s - 5.6) / 1.45) ), lerp(1.35, .1, sm((s - 5.6) / .8))] : s < 11.8 ? [-6.6, .1]
+const HITS = [7.55, 8.75], GOLPE = ['s_attackbat02_hit', 's_attackbat01_hitb'], EMPURRA = 9.75, OX = LESTE + Math.PI;
+const eo = x => { x = clamp(x); return 1 - Math.pow(1 - x, 3); };
+const volta = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;   // gira pelo lado curto
+// direção dele: cada golpe num alvo diferente (o corpo gira antes de bater)
+const rySf = s => { let r = LESTE; if (s >= 3.2) r = lerp(LESTE, OX, sm((s - 3.2) / .7));
+  r = volta(r, OX - .6, sm((s - 6.8) / .3)); r = volta(r, OX + .8, sm((s - 8.0) / .3)); r = volta(r, Math.atan2(.9, .42), sm((s - 9.3) / .25));
+  r = volta(r, OX, sm((s - 10.4) / .4)); r = volta(r, LESTE, sm((s - 11.6) / .25)); return volta(r, OESTE, sm((s - 13.3) / .2)); };
+// posição: corre até lá, dá um passo para dentro de cada golpe e volta meio passo
+const base = s => s < 5.6 ? [.55, 1.35] : s < 7.0 ? [lerp(.55, -6.6, sm((s - 5.6) / 1.45)), lerp(1.35, .1, sm((s - 5.6) / .8))] : s < 11.8 ? [-6.6, .1]
   : [lerp(-6.6, .2, clamp((s - 11.8) / 1.6)), lerp(.1, 1.35, clamp((s - 11.8) / 1.6))];
-const rySf = s => s < 3.2 ? LESTE : s < 11.8 ? lerp(LESTE, LESTE + Math.PI, sm((s - 3.2) / .7)) + (s > 8.2 && s < 9.6 ? .5 * sm((s - 8.2) / .2) * (1 - sm((s - 9.4) / .2)) : 0) : s < 13.4 ? LESTE : OESTE;
-const HITS = [7.55, 8.75], GOLPE = ['s_attackbat02_hit', 's_attackbat01_hitb'];
+const posS = s => { const [x, z] = base(s); let d = 0, r = 0;
+  [...HITS, EMPURRA].forEach(h => { const u = s - h; if (u > -.45 && u < .7) { d = u < 0 ? .3 * sm((u + .45) / .45) : lerp(.3, 0, sm((u - .2) / .5)); r = rySf(h); } });
+  return [x + Math.sin(r) * d, z + Math.cos(r) * d]; };
 // quadro do contato e alcance de cada golpe, medidos no clipe: a cabeça do machado mais à frente na altura do peito para cima
 const ALC = GOLPE.map(nome => { let best = null, ant = null; for (let q = 0; q < PZ.clipLen(nome); q++) { pose(H, { x: 0, z: 0, ry: 0, clip: [nome, q, false] }); H.g.visible = true; PZ.sync(H); H.g.updateMatrixWorld(true); const [, p] = eixoArma(MACHADO);
     const v = ant ? p.distanceTo(ant) : 0; ant = p.clone(); const nota = p.z - Math.abs(p.y - 1.35) * .8 + (ant ? 0 : -9); if (!best || nota > best.nota) best = { q, nota, x: p.x, y: p.y, z: p.z }; }
@@ -100,32 +109,71 @@ const ALC = GOLPE.map(nome => { let best = null, ant = null; for (let q = 0; q <
 window.__alc = ALC;
 const TS = [[0, s => cl('s_idlebat', s * 24, true)], [5.6, s => cl('s_runbat', (s - 5.6) * 34, true)], [7.0, s => cl('s_idleaimbat', s * 24, true)],
   ...HITS.flatMap((h, k) => [[h - ALC[k].q / 30, s => cl(GOLPE[k], (s - h) * 30 + ALC[k].q, false)], [h + .6, s => cl('s_idleaimbat', s * 30, true)]]),
+  [EMPURRA - .4, s => cl('s_shove_bat', (s - EMPURRA + .4) * 30, false)], [EMPURRA + .55, s => cl('s_idleaimbat', s * 30, true)],
   [11.8, s => cl('s_runbat', (s - 11.8) * 34, true)], [13.4, s => cl('s_idlebat', s * 24, true)]];
 const clipS = s => { let i = 0; TS.forEach((t, k) => { if (s >= t[0]) i = k; }); const c = TS[i][1](s), w = i ? sm((s - TS[i][0]) / .2) : 1;
   if (w < 1) { const a = TS[i - 1][1](s); c.push(null, [a[0], a[1], a[2], 1 - w]); } return c; };
-// amigo
-const posA = s => s < 11.6 ? [-8.6 + Math.min(s, 1.6) * .1, -.25] : [lerp(-8.44, .1, clamp((s - 11.6) / 1.8)), lerp(-.25, -1.3, clamp((s - 11.6) / 1.8))];
+// amigo: caído, recua se arrastando enquanto eles chegam, levanta apoiando e corre
+const posA = s => s < 11.6 ? [-9.0 + .35 * sm((s - 1.2) / 2.2) + .45 * sm((s - 4.6) / 2.6), -.25 + .12 * sm((s - 4.6) / 2)] : [lerp(-8.2, .1, clamp((s - 11.6) / 1.8)), lerp(-.13, -1.3, clamp((s - 11.6) / 1.8))];
+const arrasta = s => (s > 1.2 && s < 3.4) || (s > 4.6 && s < 7.2);
 const amigo = s => { const [x, z] = posA(s); let ry = OESTE, c;
-  if (s < 10.7) c = cl('s_sitground', s * 30, true);
-  else if (s < 11.6) c = cl('s_sitground_in', (PZ.clipLen('s_sitground_in') - 1) * (1 - (s - 10.7) / .9), false);
-  else if (s < 13.4) { c = cl('s_runbat', (s - 11.6) * 34, true); ry = Math.atan2(8.5, -1); }
+  if (s < 10.6) { c = arrasta(s) ? cl('s_scramblefloorback', s * 30, true) : cl('s_scramblefloorbackidle', s * 30, true);
+    const t0 = [1.2, 3.4, 4.6, 7.2].filter(t => s >= t && s < t + .25).pop(); if (t0 != null) { const ant = arrasta(t0 - .05) ? 's_scramblefloorback' : 's_scramblefloorbackidle'; c.push(null, [ant, s * 30, true, 1 - sm((s - t0) / .25)]); } }
+  else if (s < 11.6) c = cl('s_scramblefloorbacktoidle', (PZ.clipLen('s_scramblefloorbacktoidle') - 1) * clamp((s - 10.6) / 1.0), false);
+  else if (s < 13.4) { c = cl('s_runbat', (s - 11.6) * 34 + 5, true); ry = volta(OESTE, Math.atan2(8.3, -1.2), sm((s - 11.6) / .25)); }
   else c = cl('s_idle', s * 24, true);
   poeH(AM, x, z, ry, c); };
 // horda: [x0, z0, x1, z1, chega(s), morre(s)] — vem pela estrada e da mata
-const HORDA = [[-13.5, -.6, -9.8, -.35, 3.4, 99], [-9.6, 3.6, -7.75, .35, 5.6, HITS[0]], [-10.2, -4, -7.5, -.75, 6.6, HITS[1]],
-  [-15, 1.9, -10, 1.6, 6.5, 99], [-17, -1.2, -10.8, -1.1, 9, 99], [-12, 4.6, -8.8, 1.9, 9.4, 99], [-12.5, -4.8, -9, -2.2, 9.6, 99], [-18, .2, -11, .1, 10, 99],
-  [-6, 6, -6.3, 2.5, 10.4, 99], [-4.5, -6, -5.6, -2.6, 10.8, 99], [-19, 2, -11.5, 1.6, 11, 99], [-16, -2.6, -11.8, -2, 10, 99], [-21, -.6, -13, -.5, 11, 99], [-14, 2.4, -10.4, 2.2, 10, 99]];
+const HORDA = [[-13.5, -.6, -9.95, -.45, 3.4, 99], [-9.6, 3.6, -7.75, .35, 5.6, HITS[0]], [-10.2, -4, -7.5, -.75, 6.6, HITS[1]],
+  [-9.5, 3.8, -5.75, .5, 9.5, EMPURRA], [-17, -1.2, -10.8, -1.1, 9, 99], [-12, 4.6, -8.8, 1.9, 9.4, 99], [-12.5, -4.8, -9, -2.2, 9.6, 99], [-18, .2, -11, .1, 10, 99],
+  [-6, 6, -7.3, 2.3, 10.4, 99], [-4.5, -6, -5.9, -2.4, 10.8, 99], [-19, 2, -11.5, 1.6, 11, 99], [-16, -2.6, -11.8, -2, 10, 99], [-21, -.6, -13, -.5, 11, 99], [-14, 2.4, -10.4, 2.2, 10, 99]];
 [1, 2].forEach(k => { const h = HITS[k - 1], a = ALC[k - 1], [x, z] = posS(h), r = rySf(h);
   HORDA[k][2] = x + Math.sin(r) * (a.z - .04) + Math.cos(r) * a.x; HORDA[k][3] = z + Math.cos(r) * (a.z - .04) - Math.sin(r) * a.x; HORDA[k][4] = h - .25; });
-const QUEDA = { 1: 'z_hitdeath_headright', 2: 'z_staggerbackfall' };
-const horda = s => ZS.forEach((z, k) => { const [x0, z0, x1, z1, ch, mo] = HORDA[k], u = clamp(Math.min(s, mo) / ch);
-  let x = lerp(x0, x1, u), zz = lerp(z0, z1, u), ry = Math.atan2(x1 - x0, z1 - z0);
-  if (u >= 1) { const [hx, hz] = posS(Math.min(s, 11.8)); ry = Math.atan2(hx - x, hz - zz); }
-  if (s > 11.8 && mo > 50) { const d = (s - Math.max(11.8, 11.8)) * .9; x += d; zz += -zz * clamp(d / 8); ry = LESTE; }
-  const dist = Math.hypot(x - x0, zz - z0), n = ['z_walk', 'z_walk2', 'z_walk3'][k % 3];
-  if (s >= mo) ry = Math.atan2(posS(mo)[0] - x, posS(mo)[1] - zz);
-  const c = s >= mo ? cl(QUEDA[k] || 'z_death', (s - mo) * 30, false) : u >= 1 && s <= 11.8 ? cl('z_bite_start', 6 + Math.sin(s * 3 + k) * 5, false) : cl(n, dist / .04 + k * 7, true);
-  poeH(z, x, zz, ry, c); });
+const QUEDA = { 1: 'z_hitdeath_headright', 2: 'z_hitdeath_headright', 3: 'z_shovestagger_3m' };
+// para onde o golpe joga o alvo (do herói para ele) e quem está perto cambaleia junto
+const DIR = {}; [[1, HITS[0]], [2, HITS[1]], [3, EMPURRA]].forEach(([k, h]) => { const [x, z] = posS(h), dx = HORDA[k][2] - x, dz = HORDA[k][3] - z, d = Math.hypot(dx, dz) || 1; DIR[k] = [dx / d, dz / d]; });
+const VIZ = []; [[1, HITS[0]], [2, HITS[1]], [3, EMPURRA]].forEach(([k, h]) => HORDA.forEach((q, j) => { if (j === 1 || j === 2 || j === 3) return; const u = clamp(h / q[4]), dx = lerp(q[0], q[2], u) - HORDA[k][2], dz = lerp(q[1], q[3], u) - HORDA[k][3], d = Math.hypot(dx, dz);
+  if (d < 2.4) VIZ.push({ j, t: h + .08 + d * .06, dx: DIR[k][0] * .6 + dx / (d || 1) * .4, dz: DIR[k][1] * .6 + dz / (d || 1) * .4, lado: dz > 0 ? 'z_shovestaggerright_2m' : 'z_shovestaggerleft_2m' }); }));
+// onde cada um está: caminhada arrastada, atenção que muda para quem bate, empurrão do golpe, perseguição
+const onde = (k, s) => { const [x0, z0, x1, z1, ch, mo] = HORDA[k], sv = Math.min(s, mo), u = clamp(sv / ch), alvo = k >= 1 && k <= 3, ua = alvo ? u * u * u : u;
+  const passo = alvo ? 0 : (1 - u * .7) * .22 * Math.sin(sv * (1.3 + RH(k) * 1.2) + k * 2.1);
+  let x = lerp(x0, x1, ua), z = lerp(z0, z1, ua) + passo, ry = Math.atan2(x1 - x0, z1 - z0), anda = Math.hypot(x - x0, z - z0);
+  const [ax, az] = posA(Math.min(sv, 11.6)); if (u > .7) ry = volta(ry, Math.atan2(ax - x, az - z), sm((u - .7) / .3));
+  // percebe o sobrevivente e vira para ele, um de cada vez
+  const nota = sm((s - 6.7 - RH(k + 11) * 1.1) / .7), [hx, hz] = posS(Math.min(sv, 11.8)), dh = Math.hypot(hx - x, hz - z);
+  if (nota > 0 && dh < 5.5) { ry = volta(ry, Math.atan2(hx - x, hz - z), nota); if (!alvo && dh > 1.5) { const a = Math.min(.7, dh - 1.5) * nota * sm((s - 7.4) / 3); x += (hx - x) / dh * a; z += (hz - z) / dh * a; anda += a; } }
+  VIZ.forEach(v => { if (v.j === k && s > v.t) { const a = .5 * eo((s - v.t) / .5); x += v.dx * a; z += v.dz * a; } });
+  if (s >= mo) { const h = mo === EMPURRA ? posS(mo) : posS(mo), a = (k === 3 ? 1.1 : .8) * eo((s - mo) / .5); ry = Math.atan2(h[0] - x, h[1] - z); x += DIR[k][0] * a; z += DIR[k][1] * a; }
+  // abre a roda: durante os golpes ninguém além do alvo fica entre a câmera (lado -z) e a briga
+  const w = k === 1 || k === 2 ? 0 : sm((s - 5.9) / 1.1) * (1 - sm((s - (k === 3 ? 8.9 : 9.5)) / .5));
+  if (w > 0 && x > -10.6 && x < -4.8 && z < 1.9) z = lerp(z, 1.9 + RH(k + 21) * 1.1, w);
+  const t = s - 11.8 - RH(k + 5) * .5;
+  if (t > 0 && mo > 50) { ry = volta(ry, Math.atan2(.6 - x, -z), sm(t / .7)); const d = (.7 + RH(k + 2) * .35) * Math.max(0, t - .35); x += d; z += -z * clamp(d / 8); anda += d; }
+  return { x, z, ry, anda, u, t }; };
+const horda = s => { const P = ZS.map((_, k) => onde(k, s));
+  // ninguém ocupa o lugar do outro (os alvos do golpe não se movem: o machado mira neles)
+  const fixo = k => k >= 1 && k <= 3, morto = k => s >= HORDA[k][5];
+  for (let it = 0; it < 3; it++) for (let i = 0; i < P.length; i++) { if (fixo(i)) continue; for (let j = 0; j < P.length; j++) { if (i === j || morto(j)) continue; const dx = P[i].x - P[j].x, dz = P[i].z - P[j].z, d = Math.hypot(dx, dz);
+      if (d < .72 && d > .001) { const a = (.72 - d) * (fixo(j) ? 1 : .5); P[i].x += dx / d * a; P[i].z += dz / d * a; } }
+    const [ax, az] = posA(s), dx = P[i].x - ax, dz = P[i].z - az, d = Math.hypot(dx, dz); if (s < 11.6 && d < .95 && d > .001) { P[i].x += dx / d * (.95 - d); P[i].z += dz / d * (.95 - d); } }
+  ZS.forEach((z, k) => { const p = P[k], [, , , , , mo] = HORDA[k], n = ['z_walk', 'z_walk2', 'z_walk3'][k % 3];
+    const andando = () => cl(n, p.anda * 27 + k * 7, true), bote = () => cl('z_idle_lunge', s * (26 + RH(k) * 8) + k * 13, true);
+    let c;
+    if (s >= mo) c = cl(QUEDA[k], (s - mo) * 34, false);
+    else if (k >= 1 && k <= 2 && s >= mo - .6) c = cl('z_bite_start', (s - mo + .6) * 22, false);   // o alvo dá o bote: o golpe o corta no meio
+    else if (p.t > 0 && mo > 50) c = andando();
+    else { const w = sm((p.u - .9) / .1); c = w >= 1 ? bote() : andando(); if (w > 0 && w < 1) { const a = bote(); c.push(null, [a[0], a[1], a[2], w]); } }
+    const v = VIZ.filter(v => v.j === k && s >= v.t && s < v.t + 1.0).pop();
+    if (v && s < mo) { const b = c; c = cl(v.lado, (s - v.t) * 30, false); const sai = sm((s - v.t - .75) / .25), entra = 1 - sm((s - v.t) / .12); if (entra > 0 || sai > 0) c.push(null, [b[0], b[1], b[2], Math.max(entra, sai)]); }
+    else if (s >= mo && s < mo + .12) { const a = k === 3 ? andando() : cl('z_bite_start', 13, false); c.push(null, [a[0], a[1], a[2], 1 - sm((s - mo) / .12)]); }
+    poeH(z, p.x, p.z, p.ry, c); }); };
+// clarão do impacto no ponto do golpe
+const IMPACTO = aditivo('#fff1c4', 0); IMPACTO.scale.set(.9, .9, 1); scene.add(IMPACTO);
+const impactos = s => { IMPACTO.material.opacity = 0;
+  [[1, HITS[0], ALC[0].y], [2, HITS[1], ALC[1].y], [3, EMPURRA, 1.2]].forEach(([k, h, y]) => { const a = Math.round((s - h) * 30), [x, z] = [HORDA[k][2], HORDA[k][3]], [dx, dz] = DIR[k];
+    if (a >= 0 && a < 4) { IMPACTO.position.copy(W(x - dx * .2, y, z - dz * .2)); IMPACTO.material.opacity = (k === 3 ? .5 : .95) * (1 - a / 4); }
+    if (k !== 3 && a >= 0 && a < 16) { puff(P0.x + x + dx * a * .05, y - a * a * .002, P0.z + z + dz * a * .05, a, { n: 16, seed: 5 + k, life: 16, size: .07, spread: .7, rise: .15, color: '#8a0f0f', op: .95 }); puff(P0.x + x + dx * a * .09, y + .1, P0.z + z + dz * a * .09, a, { n: 8, seed: 15 + k, life: 16, size: .045, spread: .5, rise: .6, color: '#b01515', op: .9 }); }
+    const q = Math.round((s - h - .55) * 30); if (q >= 0 && q < 18) puff(P0.x + x + dx * .9, .12, P0.z + z + dz * .9, q, { n: 12, seed: 25 + k, life: 18, size: .22, spread: .9, rise: .25, color: '#6b5a44', op: .5 }); }); };
 
 // ---------- luz: noite de chuva, o farol é a luz principal ----------
 const NEVOA = new THREE.Fog('#0d1622', 8, 30);
@@ -142,20 +190,25 @@ const video = f => Math.max(0, f / 30 - .2);
 const mundo = f => { const s = noMundo(video(f)); luz(s); F.C.show(); F.vida?.(f, 0, true);
   const [x, z] = posS(s); S.g.visible = false; S.bat.visible = false; MACHADO.visible = true; poeH(H, x, z, rySf(s), clipS(s));
   Z.slice(14).forEach(q => { q.g.visible = false; }); fogo(s, f); TACO_AM.visible = s >= 11.6;
-  HITS.forEach((h, k) => { const a = Math.round((s - h) * 30); if (a >= 0 && a < 14) puff(P0.x + HORDA[k + 1][2], ALC[k].y, P0.z + HORDA[k + 1][3], a, { n: 14, seed: 5 + k, life: 14, size: .07, spread: .75, rise: .2, color: '#8a0f0f', op: .95 }); });
-  amigo(s); horda(s); if (s >= 13.4) { H.g.visible = false; AM.g.visible = false; }   // os dois já estão na picape
+  impactos(s); amigo(s); horda(s); if (s >= 13.4) { H.g.visible = false; AM.g.visible = false; }   // os dois já estão na picape
    sun.position.copy(W(x - 6, 14, z + 7)); sun.target.position.copy(W(x, 0, z)); sun.target.updateMatrixWorld(); return W(x, 0, z); };
 
 // ---------- câmera e texto ----------
-let TREME = 0, ULT = 0;
+let TREME = 0, ULT = 0, SEMMATO = 2.2;
 const olhar = (olho, alvo, f, fov = 50, a = 0) => { const s = noMundo(video(f)), golpe = Math.max(0, ...HITS.map(h => s >= h && s < h + .25 ? 1 - (s - h) / .25 : 0));
   const o = olho.clone().add(V(Math.sin(f * .13) * a, Math.sin(f * .21 + 1) * a, Math.cos(f * .17) * a)).add(V(Math.sin(f * 7.1), Math.sin(f * 9.3), 0).multiplyScalar(golpe * .07 + TREME));
-  livre(o, alvo, fov); fpCamera(camP); PLACAS.forEach(([m, b]) => { m.visible = Math.hypot(b.x - o.x, b.z - o.z) > (o.y < 3 ? 2.2 : 0); }); rain(alvo.x, alvo.z, f, .75); };
+  livre(o, alvo, fov); fpCamera(camP); PLACAS.forEach(([m, b]) => { m.visible = Math.hypot(b.x - o.x, b.z - o.z) > (o.y < 3 ? SEMMATO : 0); }); rain(alvo.x, alvo.z, f, .75); };
 const marco = n => { const s = noMundo(video(ULT)); if (n === 'carro') return W(carroX(s), 0, 0); if (n === 'amigo') { const [x, z] = posA(s); return W(x, 0, z); } const k = n === 'golpe1' ? 1 : 2, [hx, hz] = posS(HITS[k - 1]); return W((hx + HORDA[k][2]) / 2, 0, (hz + HORDA[k][3]) / 2); };
 const CAM = criarCameras({ mundo: f => { ULT = f; return mundo(f); }, olhar, ry: LESTE, ponto: a => W(a[0], a[1], a[2]), marco, cabeca: () => H.pz.bones.Bip01_Head.getWorldPosition(new THREE.Vector3()), semCabeca: () => {}, treme: a => { TREME = a; } });
 // o 'rosto' olha a frente DELE neste plano (ele já virou para trás)
 CAM.rosto = (lf, f, len, p) => { mundo(f); const t = sm(lf / len), s = noMundo(video(f)), r = rySf(s), h = H.pz.bones.Bip01_Head.getWorldPosition(new THREE.Vector3()), fr = V(Math.sin(LESTE + Math.PI), 0, Math.cos(LESTE + Math.PI));
   olhar(h.clone().addScaledVector(fr, lerp(p.dist[0], p.dist[1], t)).add(V(0, -.04, .55)), h.clone().add(V(0, -.1, 0)), f, p.lente, .004); };
+// golpe visto de lado, em 3/4 por trás dele: machado, alvo e queda no mesmo quadro
+CAM.golpe = (lf, f, len, p) => { mundo(f); ULT = f; const t = sm(lf / len), k = p.alvo, [hx, hz] = posS(HITS[k - 1]), mx = (hx + HORDA[k][2]) / 2 + DIR[k][0] * .25, mz = (hz + HORDA[k][3]) / 2;
+  // de lado para o eixo do golpe (câmera em -z), girada um pouco para trás dele
+  let [dx, dz] = DIR[k], nx = dz, nz = -dx; if (nz > 0) { nx = -nx; nz = -nz; }
+  const d = lerp(p.dist[0], p.dist[1], t), ang = p.angulo + (p.orbita || 0) * t, ox = nx * Math.cos(ang) - dx * Math.sin(ang), oz = nz * Math.cos(ang) - dz * Math.sin(ang);
+  SEMMATO = 3.6; olhar(W(mx + ox * d, p.altura, mz + oz * d), W(mx, .95, mz), f, p.lente, .003); SEMMATO = 2.2; };
 const TAKES = takesDoPlano(window.PLANO, CAM, {});
 // dados vivos para a edição: etiqueta na cabeça, distância e zumbis em volta do amigo
 const _v = new THREE.Vector3(), tela = q => { const h = q === 'voce' ? H : AM; h.pz.bones.Bip01_Head.getWorldPosition(_v); _v.y += .28; camP.updateMatrixWorld(); _v.project(camP); return { x: (_v.x + 1) * 540, y: (1 - _v.y) * 960 }; };

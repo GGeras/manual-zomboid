@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-31 · klistro (Claude) · Curta do sorteio v3: golpes com contato e queda, zumbis que reagem, amigo que recua e levanta, placa grande dos 2 Project Zomboid; sem o filtro de cinema. Por quê: a ação estava artificial e o prêmio pouco claro.
 - 2026-12-31 · klistro (Claude) · Curta do sorteio com edição de alta retenção (gancho, rebobinar, escolha, textos, transições, HUD, cartões) e som; prévia 480p. Por quê: a edição estava simples.
 - 2026-12-30 · klistro (Claude) · Curta do sorteio v2: machado nas duas mãos, golpes no alcance, roupas, carro em chamas, terra do jogo e luz; sem render.
 - 2026-12-30 · klistro (Claude) · Curta viral do sorteio "Ele voltaria por você?" (`projeto/epsorteio.*`, `roteiros/curta-sorteio.md`): 12 takes montados, sem render.

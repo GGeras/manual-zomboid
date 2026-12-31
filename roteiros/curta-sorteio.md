@@ -46,4 +46,6 @@ Arquivos: `projeto/epsorteio.*` (planos em `epsorteio.plano.json`). Falta: trilh
 
 Fixos: selo "Sorteio 2 Project Zomboid", barra de progresso, contador de zumbis e distância (lidos da cena).
 Som: jogo + efeitos sintetizados (`projeto/epsorteio.sfx.py`), sem voz.
-Prévia: `python cinema/pos.py epsorteio.plano.json --rascunho` e depois `python epsorteio.fecha.py --rascunho` (cartão final sem o filtro).
+Prévia: `render_par.py` (ou `cinema/pos.py --rascunho`) e depois `python epsorteio.fecha.py --rascunho` (sem filtro de cinema).
+
+v3 (31/12): placa "2 Project Zomboid de graça na Steam" no gancho e no convite, selo "2×" fixo, duas chaves e confete no cartão final. Golpes de lado, com parada no contato; vizinhos cambaleiam; terceiro golpe é um empurrão; o amigo se arrasta para trás e levanta apoiando.
