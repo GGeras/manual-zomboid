@@ -29,6 +29,8 @@ CENA.paredes.forEach(p => { if (p.lado === 'n' && p.x === 35 && p.z === 12) p.ab
   ; });
 CENA.paredes = CENA.paredes.filter(p => !(p.lado === 'o' && p.x >= 38 || p.lado === 'n' && p.z >= 24));
 CENA.objetos = CENA.objetos.filter(o => !(o.z >= 22 || (o.x < 10 && !/^veiculo\./.test(o.item)) || ['g7', 'g9'].includes(o.uid) || /furniture_storage_02_2$/.test(o.item)));
+// telhado do escritório: telha do jogo (roofs_05) com sol e sombra (Klistro, 30/12)
+CENA.telhados = [{ x0: 31, z0: 8, x1: 36, z1: 11, tex: 'roofs_05_54', parede: 'tijolo_escuro', altura: 1.15, beiral: .18, luz: true }];
 const MATO = [0, 1, 2, 3, 4, 5, 8, 9, 10, 11, 12, 13, 14];
 const rnd = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
 const PONTOS = [[33, 14, 5, 3], [27, 17.5, 4, 3], [29, 12.5, 4, 3], [35.5, 14, 4, 3], [31.5, 17, 4, 3], [15.5, 12, 5, 3], [17, 8, 4, 2]];
@@ -39,6 +41,13 @@ PONTOS.forEach(([cx, cz, rx, rz], k) => { for (let i = 0; i < 70; i++) {
   CENA.objetos.push({ uid: 'mato_' + n, item: 'vegetacao.vegetation_foliage_01_' + MATO[i % MATO.length], categoria: 'vegetacao', x: x - .5, z: z - .5, andar: 0, rot: 0, w: 1, d: 1 }); } });
 [[31.9, 12.4], [31.2, 12.0], [11.0, 11.0], [12.0, 7.5], [17.5, 6.3], [28.0, 14.0], [13.2, 12.8], [29.4, 17.9], [13.2, 13.5], [12.6, 14.1], [13.9, 14.3], [19.0, 9.3], [36.6, 12.4], [37.3, 12.9]].forEach(([x, z], i) => CENA.objetos.push({ uid: 'lado_' + i, item: 'vegetacao.vegetation_foliage_01_' + MATO[(i * 5 + 3) % MATO.length], categoria: 'vegetacao', x: x - .5, z: z - .5, andar: 0, rot: 0, w: 1, d: 1 }));
 for (let x = -8; x < CENA.largura + 6; x++) for (let z = -6; z < CENA.profundidade + 10; z++) if (x < 0 || z < 0 || x >= CENA.largura || z >= CENA.profundidade) CENA.pisos.push({ x, z, andar: 0, tex: 'grama' });
+// cenário cheio (Klistro, 30/12): pilhas de pneu, tambores, barris, paletes e lixo do jogo, sempre atrás ou ao lado da ação (nunca na frente da câmera)
+[['movel.location_business_machinery_01_52', 30.3, 10.6], ['movel.location_business_machinery_01_41', 29.6, 11.0], ['movel.crafted_01_24', 30.2, 11.6], ['movel.industry_01_23', 27.0, 10.8], ['movel.construction_01_4', 27.9, 10.2],
+  ['movel.location_business_machinery_01_51', 26.4, 11.8], ['movel.crafted_01_25', 24.0, 14.6], ['movel.industry_01_23', 24.7, 13.9], ['movel.location_business_machinery_01_52', 27.2, 13.6], ['movel.construction_01_5', 25.6, 13.2],
+  ['movel.location_business_machinery_01_41', 22.8, 16.2], ['movel.industry_03_105', 29.9, 12.9], ['movel.location_business_machinery_01_51', 37.6, 11.4], ['movel.crafted_01_26', 38.2, 12.0],
+  ['movel.location_business_machinery_01_52', 10.4, 12.2], ['movel.crafted_01_24', 10.0, 13.1], ['movel.industry_01_23', 18.2, 7.6], ['movel.location_business_machinery_01_51', 19.0, 8.4], ['movel.construction_01_5', 17.0, 6.8],
+].forEach(([item, x, z], i) => CENA.objetos.push({ uid: 'cheio_' + i, item, categoria: 'movel', x: x - .5, z: z - .5, andar: 0, rot: 0, w: 1, d: 1 }));
+[[28.2, 14.0], [30.2, 13.2], [25.4, 15.6], [14.0, 12.9], [17.6, 9.6], [26.8, 12.0]].forEach(([x, z], i) => CENA.objetos.push({ uid: 'lixo_' + i, item: 'vegetacao.d_trash_1_' + (i * 3 + 1), categoria: 'vegetacao', x: x - .5, z: z - .5, andar: 0, rot: 0, w: 1, d: 1 }));
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 }), C = MAPA.C;
 // ponto do roteiro (contínuo, em ladrilhos): o canto do ladrilho (x, z) é o ponto (x, z)
 const W = (x, z, y = 0) => new THREE.Vector3(X0 + x, y, Z0 + z);
@@ -93,7 +102,7 @@ const ZG = await zumbiDoTraje('Sanitation_M', scene); umaLuz(ZG.g); sombras(ZG.g
 
 umaLuz(C.G); sombras(C.G); sombras(S.g); umaLuz(S.g);
 C.G.traverse(o => { if (!o.isMesh || !o.material) return; for (const m of [].concat(o.material)) if (m.color && !m.userData.fundo) { m.userData.fundo = 1; m.color.multiplyScalar(.6); } });   // fundo um pouco mais escuro: ele se destaca do concreto claro
-mundoDoJogo(C.G, CENA.objetos, catalogo); cenario(C.G); luz({ estacao: 'outono', sol: .8, solForte: true, ganho: 1.6 });
+mundoDoJogo(C.G, CENA.objetos, catalogo); cenario(C.G); luz({ estacao: 'outono', sol: 1, solForte: true, ganho: 1.75 });
 lamps.forEach(l => { l.intensity = 0; l.visible = false; });
 
 // ---------- ajudas ----------
@@ -193,7 +202,7 @@ const TOMADAS = [
   // T9: mesmo táxi, mexe no capô
   (lf, f, len, c) => { hora(9.44, 9.49); mostra();
     const t1 = 34, a = W(15.9, 12.1), p = andar(lf, a, CAPO, t1);   // chega ao capô, trabalha
-    seq(lf, f, p, lf < t1 ? rumo(a, CAPO) : lerp(rumo(a, CAPO), R_CAPO, sm((lf - t1) / 12)), [[0, 's_walk', { loop: true, vel: .7 }], [t1, 'VehicleWorkOnMid', { loop: true, vel: .8, mis: 22 }]]);
+    seq(lf, f, p, lf < t1 ? rumo(a, CAPO) : lerp(rumo(a, CAPO), R_CAPO, sm((lf - t1) / 12)), [[0, 's_walk', { loop: true, vel: .7 }], [t1, 'VehicleWorkOnMid', { loop: true, vel: .8, mis: 22 }], ...(len - 58 > t1 + 60 ? [[len - 58, 's_idle', { loop: true, mis: 20 }], [len - 40, 's_emoteyes', { vel: 1, mis: 16 }]] : [])]);
     maos({ R: 'wrench' });
     som('PZ_FootSteps_Concrete_01', { q: 4, causa: 'S', motivo: 'o passo no cascalho', db: -18 });
     som('object_barricade_metal_hit_01', { q: t1 + 14, causa: 'S', motivo: 'a chave no motor', db: -14 });
