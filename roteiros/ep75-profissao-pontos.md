@@ -2,7 +2,7 @@
 ep: 75
 tema: Criação: profissão e pontos (Alfaiate, Mecânico, Soldador)
 responsavel: bruno
-status: validado
+status: publicado
 nicho: Mecânica e veículos
 build: B42.22
 fatos: [criacao-pontos-v2, criacao-saldo-negativo, perso-profissao-pontos, prof-soldador, prof-mecanico, traco-sem-soldagem, traco-costureiro, cost-tempo-nivel, barr-custo-metal]
