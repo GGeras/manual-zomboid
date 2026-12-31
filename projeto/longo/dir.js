@@ -25,10 +25,18 @@ export const ROUPAS = {
   ...Object.fromEntries(Object.entries({ bolsaEscola: ['Bag_SchoolBag'], bolsaViagem: ['Bag_DuffelBag'], bolsaGrande: ['Bag_BigHikingBag'], bolsaTrilha: ['Bag_HikingBag'], bolsaMilitar: ['Bag_ALICEpack_Army'],
     bolsaArmacao: ['Bag_CraftedFramepack_Lrg'], bolsaColete: ['Bag_ChestRig'], bolsaDupla: ['Bag_ALICEpack_Army', 'Bag_Satchel_Military'], bolsaTudo: ['Bag_ALICEpack_Army', 'Bag_Satchel_Military', 'Bag_ChestRig'] }).map(([n, b]) => [n, ['Shirt_Denim', 'Trousers_CamoGreen', 'Shoes_ArmyBoots', ...b]])),
 };
+const peleDe = PZ => ({ skin: PZ.SOBREVIVENTE.skin, hair: 'short', hairColor: PZ.SOBREVIVENTE.hairColor, bat: false, seed: 1, hd: true, fino: true,
+  tintas: { Shoes_Wellies: '#39482c' }, texturas: { Shirt_Denim: 'zt_clothes_shirt_tshirt_textures_shirt_denimlight' } });
+// corredor de comparação: o mesmo sobrevivente pintado de uma cor só (lê como marcador, não como outra pessoa), sem sombra
+export async function criaFantasma({ PZ, scene, vestidoCom, itens, cor = '#8dffa4', tom = '#1f9a42' }) {
+  const h = await vestidoCom(itens, scene, peleDe(PZ)); if (h.bat) h.bat.visible = false;
+  const troca = m => { const c = m.clone(); c.userData = m.userData; c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; c.color.set(cor); c.emissive.set(tom); c.emissiveMap = null; c.emissiveIntensity = .5; return c; };
+  h.g.traverse(o => { if (!o.isMesh) return; o.castShadow = false; o.material = Array.isArray(o.material) ? o.material.map(troca) : troca(o.material); });
+  h.g.visible = false; return h;
+}
+
 export async function criaElenco({ PZ, scene, vestidoCom, sombras, umaLuz, usadas, monta }) {
-  const pele = { skin: PZ.SOBREVIVENTE.skin, hair: 'short', hairColor: PZ.SOBREVIVENTE.hairColor, bat: false, seed: 1, hd: true, fino: true,
-    tintas: { Shoes_Wellies: '#39482c' }, texturas: { Shirt_Denim: 'zt_clothes_shirt_tshirt_textures_shirt_denimlight' } };
-  const E = {};
+  const pele = peleDe(PZ), E = {};
   for (const nome of usadas) { const h = await vestidoCom(ROUPAS[nome], scene, { ...pele }); if (h.bat) h.bat.visible = false; sombras(h.g); h.g.visible = false;
     const mao = monta(h); for (const o of Object.values(mao)) { sombras(o); umaLuz(o); } umaLuz(h.g); E[nome] = { h, mao }; }
   return E;

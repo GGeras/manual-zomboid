@@ -1,6 +1,8 @@
 // VÍDEO LONGO 16:9 — "A saída para saquear". Roteiro e fontes: roteiros/longo-saque.md. Aqui só entram DADOS (motor: longo/motor.js).
 import { video, PZ, scene, MUNDO, THREE, COR, sombras, umaLuz, L, PROPS, P, fica, vai, pega, poe, fixo, item } from './longo/motor.js';
 import { pose } from './engine.js';
+import { vestidoCom } from './extra/zumbis.js';
+import { criaFantasma, ROUPAS } from './longo/dir.js';
 import { linha, coreo } from './longo/luta.js';
 import { perfil, andante, quadroDe } from './longo/passo.js';
 import { anima, salta, lembra, repoe } from './longo/vivo.js';
@@ -105,6 +107,7 @@ async function monta() {
     const lampada = new THREE.Mesh(new THREE.SphereGeometry(.17, 14, 10), new THREE.MeshBasicMaterial({ color: '#ffe2a6' })); lampada.position.y = topo - .2;
     const luz = new THREE.PointLight('#ffcf85', 0, 11, 1.4); luz.position.set(0, topo - .35, -.7); g.add(lampada, luz); g.position.copy(P('rua', 12.2, 24.1, 0)); sombras(g); lampada.castShadow = false; scene.add(g);
     POSTE = { g, luz, lampada }; }
+  FANTASMA = await criaFantasma({ PZ, scene, vestidoCom, itens: ROUPAS.bolsaMilitar.filter(n => !n.startsWith('Bag_')) });
   FAUNA = criaBichos(L);
   await preparaArte();
   for (const l of Object.keys(COMODOS)) { const g = decora(l, L[l]); sombras(g); umaLuz(g); }
@@ -264,7 +267,7 @@ const TOM = [
     corrida: { em: .5, i: 8.4, j: 21.6, v: 1.06, larga: .65, raias: [['sem bolsa', 1, '#63d86a'], ['com bolsa', .88, '#ffb03a']] },
     c: [[184, 32, 5.4], [174, 30, 5.0]], al: ['a', .4], planos: [{ ate: 1 }], n: [k('Item_Duffelbag', 'CADA BOLSA', 'Deixa você mais lento', A, .4)] }),
   RU({ r: 'bolsaTudo', a: coreo([{ em: 0, clip: 's_walk_bag', loop: 1, de: [8.6, 23.2], para: [13.6, 23.2], anda: .86 }], { mao: ['viagem', 'sacola'] }),
-    corrida: { em: .3, i: 8.4, j: 21.4, v: 1.06, larga: .62, raias: [['sem bolsa', 1, '#63d86a'], ['Militar vazia', .9, '#ffb03a'], ['Militar cheia', .82, '#ff4a3d']] },
+    corrida: { em: .3, i: 8.4, j: 21.4, v: 1.06, larga: .62, raias: [['sem bolsa', 1, '#63d86a'], ['Militar vazia −6%', .9, '#ffb03a'], ['Militar cheia −9%', .82, '#ff4a3d']] },
     c: [[184, 34, 5.6], [192, 32, 5.2]], al: ['a', .4], planos: [{ ate: 1 }], n: [k('Item_Duffelbag', 'CHEIA', 'Atrasa 50% mais que vazia', R, .4)] }),
   RU({ h: 18, ceu: 'entardecer', r: 'bolsaMilitar', a: coreo([{ em: 0, clip: 's_walk_bag', loop: 1, de: [15.6, 22.6], para: [13.4, 22.6], anda: 1.0, mao: ['viagem', 'sacola'] }, { em: 2.2, clip: 's_lootlow', ry: OESTE, mistura: .2 }, { em: 3.1, clip: 's_run_bag', loop: 1, de: [13.4, 22.6], para: [6.5, 22.6], anda: 2.1, mistura: .25, mao: null }]),
     vivo: ({ s }) => { const sacos = [PROPS.largada, PROPS.largada2]; for (const [n, o] of sacos.entries()) if (o) o.visible = s >= 2.75 + n * .2; },
@@ -563,10 +566,14 @@ function voa(chave, destino, s, em, dura = .55, alto = .9) {
 // o poste só existe na tomada dele: fora dela tapava as lutas da rua
 function mostraPoste(v) { if (!POSTE) return; for (const c of POSTE.g.children) if (c !== POSTE.luz) c.visible = v; if (!v) { POSTE.luz.intensity = 0; POSTE.lampada.material.color.setScalar(.22); } }
 function poste(passos) { return ({ s }) => { mostraPoste(true); let v = 0; for (const [em, f] of passos) if (s >= em) v += (f - v) * Math.min(1, (s - em) / .35); POSTE.luz.intensity = 26 * v; POSTE.lampada.material.color.setScalar(.25 + v * 2.6); }; }
-var POSTE;
+var POSTE, FANTASMA;
+// na corrida, quem está sem bolsa aparece de verdade: passa à frente na raia verde (31/12, Klistro: "refine" o exemplo da corrida)
+function fantasma({ tm, l, s }) { const h = FANTASMA; if (!h) return; const w = tm.corrida; h.g.visible = !!w; if (!w) return;
+  const d = Math.max(0, s - w.em), c = P(l, w.i, w.j), andou = d * w.v * w.raias[0][1];
+  pose(h, { x: c.x + andou, z: c.z, ry: PI / 2, clip: d > 0 ? ['s_walk', quadroDe('s_walk', andou), true] : ['s_idle', s * 26, true] }); PZ.apoiar(h, 0); }
 function vivo(o) {
   repoe();
-  mostraPoste(false);
+  mostraPoste(false); fantasma(o);
   o.tm.vivo?.(o); salta(o, PROPS);
 }
 // os itens do monte entram na mochila um atrás do outro
