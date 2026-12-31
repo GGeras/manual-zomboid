@@ -837,7 +837,7 @@ export function zumbiAnda(z, a, b, lf, v = .022, i = 0) { const D = Math.hypot(b
 export const ritmo = (ini, fim, fixos = [], passo = 58, vazios = []) => { const K = [ini, ...fixos.filter(x => x > ini + 30 && x < fim - 30), fim].sort((a, b) => a - b), L = [];
   K.forEach((a, i) => { L.push(a); const b = K[i + 1]; if (b == null) return; const n = Math.max(1, Math.round((b - a) / passo)); for (let j = 1; j < n; j++) L.push(Math.round(a + (b - a) * j / n)); });
   return L.filter(x => !vazios.some(([a, b]) => x > a && x < b)); };
-export function horda(o) { const K0 = o.tomadas[0], INI = k => { let s = 0; for (let j = K0; j < k; j++) s += LEN(j); return s; }, AR = o.guarda ? { ...H_ARMA[o.mao || 2], guarda: o.guarda } : H_ARMA[o.mao || 2], R = o.alcance ?? 1.05, vr = o.vr ?? AR.vr, rq = o.recuoQ ?? 22; let P = null;
+export function horda(o) { const K0 = o.tomadas[0], INI = k => { let s = 0; for (let j = K0; j < k; j++) s += LEN(j); return s; }, AR = { ...H_ARMA[o.mao || 2], ...(o.guarda ? { guarda: o.guarda } : {}), ...(o.recuo ? { recuo: o.recuo } : {}) }, R = o.alcance ?? 1.05, vr = o.vr ?? AR.vr, rq = o.recuoQ ?? 22; let P = null;
   const monta = () => { if (typeof o.zumbis === 'function') o.zumbis = o.zumbis();   // função: os zumbis entram na Z depois que a malha carrega
     const FIM = INI(o.tomadas[o.tomadas.length - 1] + 1), dado = o.golpes({ q: (k, w) => INI(k) + palavra(k, w), ini: INI, fim: FIM }).sort((a, b) => a[0] - b[0]);
     let nz = 0, feridos = [], caido = null, nm = 0; const G = dado.map(([t, tipo, x = {}], i) => { let z; if (tipo === 'volta') z = feridos.shift(); else if (tipo === 'chao') z = caido; else if (tipo === 'gesto') z = -1; else z = nz++; if (tipo === 'bate') feridos.push(z); if (tipo === 'empurra') caido = z;
