@@ -67,11 +67,11 @@ export function edicao(v, C) {
   // fechamento: título, os dois em cena com o que cada um ganha, três passos um a um e o botão
   CARTAO.style.opacity = card ? 1 : 0;
   NOMES.forEach((n, i) => { const u = cl((v - 16.7 - i * .2) / .35); n.style.opacity = card ? sm(u) : 0; if (!card) return; const p = C.tela(i ? 'amigo' : 'voce'); n.style.left = cl(p.x, 190, 890) + 'px'; n.style.top = (p.y + 34 + (1 - sm(u)) * 30) + 'px'; });
-  if (card) { const entra = [['.tit', 16.25], ['.painel', 17.0], ['.p1', 17.3], ['.p2', 18.3], ['.p3', 19.9], ['.cta', 20.7], ['.pe', 17.0]];
+  if (card) { const entra = [['.tit', 16.25], ['.painel', 17.0], ['.p1', 17.3], ['.p2', 19.1], ['.p3', 21.4], ['.cta', 22.8], ['.pe', 17.0]];
     for (const [s, t] of entra) { const x = CARTAO.querySelector(s), u = sm((v - t) / .4); x.style.opacity = u; x.style.transform = `translateY(${(1 - u) * 40}px)`; }
-    const passo = v < 18.3 ? '.p1' : v < 19.9 ? '.p2' : v < 20.7 ? '.p3' : '';   // o passo que está sendo lido acende
+    const passo = v < 19.1 ? '.p1' : v < 21.4 ? '.p2' : v < 22.8 ? '.p3' : '';   // o passo que está sendo lido acende
     for (const s of ['.p1', '.p2', '.p3']) CARTAO.querySelector(s).classList.toggle('vez', s === passo);
-    CARTAO.querySelector('.p2 span').textContent = '@seu.amigo eu voltaria por você'.slice(0, Math.max(0, Math.floor((v - 18.5) * 28))) || ' ';
-    const toque = Math.pow(Math.max(0, Math.sin((v - 21.0) * Math.PI / .9)), 8); CARTAO.querySelector('.cta').style.transform += ` scale(${1 - .04 * toque})`; }
+    CARTAO.querySelector('.p2 span').textContent = '@seu.amigo eu voltaria por você'.slice(0, Math.max(0, Math.floor((v - 19.4) * 24))) || ' ';
+    const toque = Math.pow(Math.max(0, Math.sin((v - 23.1) * Math.PI / .9)), 8); CARTAO.querySelector('.cta').style.transform += ` scale(${1 - .04 * toque})`; }
   PRETO.style.opacity = sm((v - (C.fim - .12)) / .12);   // fecha seco: o vídeo volta ao gancho (laço)
 }

@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-31 · klistro (Claude) · Curta do sorteio v6: machado segue o cabo do clipe do jogo (só corrige folga pequena), um pouco maior; final 4 s mais longo (26,5 s). Por quê: notas do Klistro.
 - 2026-12-31 · klistro (Claude) · Curta do sorteio v5: braço no machado sem deformar e zumbis simulados com o passo de cada andar. Por quê: braço bugado, zumbis parados ou deslizando.
 - 2026-12-31 · klistro (Claude) · Curta do sorteio v4: ritmo por take, câmera lenta suave no golpe, cortes secos na luta e cartão final limpo com os dois em cena. Por quê: o final estava artificial.
 - 2026-12-31 · klistro (Claude) · Curta do sorteio v3: golpes com contato e queda, zumbis que reagem, amigo que recua e levanta, placa grande dos 2 Project Zomboid; sem o filtro de cinema. Por quê: a ação estava artificial e o prêmio pouco claro.

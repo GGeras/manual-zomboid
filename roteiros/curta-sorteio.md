@@ -53,3 +53,5 @@ v3 (31/12): placa "2 Project Zomboid de graça na Steam" no gancho e no convite,
 v4 (31/12, 22,5 s): takes em velocidade real, câmera lenta só no contato (sem quadro congelado), cortes secos na luta. Final 16,2–22,5: título, "você" e "seu amigo" na frente da picape, 3 passos um a um e o botão "Comente agora".
 
 v5 (31/12): pega sem IK no braço (gira o cabo para passar pelas duas palmas). Horda pré-simulada: velocidade medida no clipe (`PASSO`, m por quadro), viram aos poucos, esperam quem está na frente, mordem ou agarram ao chegar.
+
+v6 (31/12): machado na orientação do clipe do jogo (o giro pelas duas palmas só vale para desvio pequeno), escala .9. Final 4 s mais longo (26,5 s), passos do "como participar" mais espaçados.

@@ -1,7 +1,7 @@
 # Trilha do curta do sorteio: sons e música do jogo + efeitos de edição sintetizados no ffmpeg (sem ferramenta paga).
 # Tempos = segundos do VÍDEO (os mesmos de epsorteio.edicao.js). Saída: out/sorteio-sfx.wav (-16 LUFS, pico -1,5 dBTP).
 import os, re, subprocess
-S, END, D = 'assets/sfx/', 22.5, 'out/sorteio-fx'
+S, END, D = 'assets/sfx/', 26.5, 'out/sorteio-fx'
 os.makedirs(D, exist_ok=True)
 def ff(*a): subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *a], check=True)
 def sint(nome, fonte, filtro, d): ff('-f', 'lavfi', '-i', fonte, '-t', str(d), '-af', filtro, '-ar', '48000', '-ac', '2', f'{D}/{nome}.wav'); return f'{D}/{nome}.wav'
@@ -26,10 +26,10 @@ E = [(boom, 0, -3, None), (jogo(AXE.format(1)), .28, 0, None), (jogo(ZH.format(1
      (jogo(Z1.format(3)), 11.9, -10, None), (jogo('Personagem/distscream1.wav'), 12.5, -14, 1.2),
      (jogo('Zumbis/zombie_footstep_m_01.wav'), 13.55, -8, 1.1), (jogo('Veiculos/vehicle_door_close.wav'), 14.45, -5, None), (jogo('Veiculos/vehicle_start.wav'), 14.6, -2, None),
      (jogo('Veiculos/vehicle_engine_1.wav'), 15.0, -9, 2.0), (jogo('Veiculos/vehicle_skid.wav'), 15.3, -10, 1.2),
-     (boom, 16.2, -5, None), (pop, 16.7, -9, None), (pop, 16.9, -9, None), (pop, 17.3, -8, None), (pop, 18.3, -8, None), (pop, 19.9, -8, None), (jogo('Personagem/levelup.wav'), 20.7, -13, 1.6), (pop, 21.0, -8, None)]
+     (boom, 16.2, -5, None), (pop, 16.7, -9, None), (pop, 16.9, -9, None), (pop, 17.3, -8, None), (pop, 19.1, -8, None), (pop, 21.4, -8, None), (jogo('Personagem/levelup.wav'), 22.8, -13, 1.6), (pop, 23.1, -8, None)]
 E += [(jogo('Personagem/heart.wav'), 2.0 + i * .625, -7, None) for i in range(8)]                 # coração no ritmo da vinheta vermelha
 E += [(whoosh, c - .2, -12, None) for c in (1.5, 3.4, 5.6, 7.2, 14.6, 16.2)]                     # passagem só onde há transição
-E += [(tecla, 18.5 + i / 14, -12, None) for i in range(15)]                                      # digitando o comentário
+E += [(tecla, 19.4 + i / 12, -12, None) for i in range(15)]                                      # digitando o comentário
 ins, fil = [], []
 for k, (p, t, db, d) in enumerate(E):
     ins += ['-i', p]; d = min(d, END - t) if d else None

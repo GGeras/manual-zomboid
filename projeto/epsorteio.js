@@ -66,7 +66,7 @@ window.__JOGO = true;   // arma na mão com a pega do jogo (pose_jogo.json)
 const IDX = (await import('./assets/pz/itens/_index.js')).default;
 for (const c of new Set(['fireaxe', 'baseballbat_spiked'].map(n => IDX[n]?.cat).filter(Boolean))) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
 await PZ.addModelos((await import('./assets/pz/armas_mao.js')).default);
-const arma = (h, nome) => { const me = PZ.propMesh(nome); if (PZ.desvira) me.geometry = PZ.desvira(me.geometry); const g = new THREE.Group(); g.add(me); me.scale.multiplyScalar(nome === 'fireaxe' ? .74 : .82); PZ.attach(h, 'Bip01_Prop1', g); return g; };
+const arma = (h, nome) => { const me = PZ.propMesh(nome); if (PZ.desvira) me.geometry = PZ.desvira(me.geometry); const g = new THREE.Group(); g.add(me); me.scale.multiplyScalar(nome === 'fireaxe' ? .9 : .82); PZ.attach(h, 'Bip01_Prop1', g); return g; };
 const MACHADO = arma(H, 'fireaxe'), TACO_AM = arma(AM, 'baseballbat_spiked');
 await PZ.addClips('s_sitground', 's_sitground_in', 's_idle', 's_idlebat', 's_walk', 's_runbat', 's_attackbat', 's_attackbat01_hitb', 's_attackbat02_hit', 's_attackbat_2', 's_walkaimbat', 's_idleaimbat', 's_breath', 'z_hitdeath_headright', 'z_staggerbackfall', 'z_walk', 'z_walk2', 'z_walk3', 'z_shovestagger_2m', 'z_death', 'z_bite_start', 's_scramblefloorback', 's_scramblefloorbackidle', 's_scramblefloorbacktoidle', 's_shove_bat', 'z_idle_lunge', 'z_shovestaggerleft_2m', 'z_shovestaggerright_2m', 'z_shovestagger_3m', 'z_hitreact_headright', 'z_walk5', 'z_bitelow_start');
 const ZS = Z.slice(0, 14);
@@ -82,10 +82,12 @@ const eixoArma = g => { const me = g.children[0], geo = me.geometry; if (!g.user
 // direita até passar pela palma esquerda, quando as duas mãos estão juntas
 const empunha = (h, g) => () => { if (!g.visible || !h.clip) return; const B = h.pz.bones; g.position.set(0, 0, 0); g.quaternion.identity(); h.g.updateMatrixWorld(true);
   const R = palma(B, 'R'), L = palma(B, 'L'); let [base, ponta] = eixoArma(g); const u0 = ponta.clone().sub(base).normalize(), v = R.clone().sub(L), d = v.length(); v.normalize(); if (v.dot(u0) < 0) v.negate();
-  const w = 1 - sm((d - .3) / .2);
+  // só corrige folga pequena: desvio grande quer dizer que o clipe põe o cabo noutra direção (vale o do jogo)
+  const w = (1 - sm((d - .3) / .2)) * (1 - sm((u0.angleTo(v) - .35) / .35));
   if (w > 0 && d > .04) { const giro = new THREE.Quaternion().slerp(new THREE.Quaternion().setFromUnitVectors(u0, v), w), pai = g.parent.getWorldQuaternion(new THREE.Quaternion());
     g.quaternion.copy(pai.clone().invert().multiply(giro).multiply(pai)); g.updateMatrixWorld(true); [base, ponta] = eixoArma(g); }
-  const u = ponta.clone().sub(base).normalize(), falta = R.clone().sub(base.clone().addScaledVector(u, .2)), pos = g.getWorldPosition(new THREE.Vector3()).add(falta); g.position.copy(g.parent.worldToLocal(pos)); g.updateMatrixWorld(true); };
+  const u = ponta.clone().sub(base).normalize();
+  const punho = g.children[0].userData.item === 'fireaxe' ? .27 : .2, falta = R.clone().sub(base.clone().addScaledVector(u, punho)), pos = g.getWorldPosition(new THREE.Vector3()).add(falta); g.position.copy(g.parent.worldToLocal(pos)); g.updateMatrixWorld(true); };
 H.posClip = empunha(H, MACHADO); AM.posClip = empunha(AM, TACO_AM);
 const poeH = (h, x, z, ry, clip) => { pose(h, { x: P0.x + x, z: P0.z + z, ry, clip }); PZ.apoiar(h, 0); h.g.visible = true; };
 const OESTE = -Math.PI / 2, LESTE = Math.PI / 2;
@@ -234,6 +236,6 @@ let ULTW = 0;
 // depuração: window.__dbg = {clip, q, ang, sem} posa só ele e olha de perto; window.__passo(clipe) mede o pé no chão
 window.__passo = nome => { const h = ZS[0], r = []; for (let q = 0; q < PZ.clipLen(nome); q++) { pose(h, { x: 0, z: 0, ry: 0, clip: [nome, q, true] }); h.g.visible = true; PZ.sync(h); h.g.updateMatrixWorld(true); const f = ['L', 'R'].map(l => h.pz.bones['Bip01_' + l + '_Foot'].getWorldPosition(new THREE.Vector3())); r.push(f.map(p => [+p.z.toFixed(3), +p.y.toFixed(3)])); } return r; };
 const DBG = () => { const d = window.__dbg; ZS.forEach(z => { z.g.visible = false; }); AM.g.visible = false; H.posClip = d.sem ? null : empunha(H, MACHADO); MACHADO.visible = true;
-  poeH(H, -4, 0, LESTE, cl(d.clip, d.q, false)); const c = W(-4, 1.05, 0); SEMMATO = 4; olhar(c.clone().add(V(Math.sin(d.ang) * 3, .45, Math.cos(d.ang) * 3)), c, 0, 36, 0); SEMMATO = 2.2; };
+  poeH(H, -4, 0, LESTE, cl(d.clip, d.q, false)); const c = W(-4, 1.05, 0); SEMMATO = 4; olhar(c.clone().add(V(Math.sin(d.ang) * 3, .45, Math.cos(d.ang) * 3)), c, 0, d.lente || 36, 0); SEMMATO = 2.2; };
 run(TAKES.map(fn => (lf, f, len, c) => { CHAVE.intensity = 0; fn(lf, f, len, c); if (window.__dbg) { DBG(); document.querySelectorAll('#main>div').forEach(e => { e.style.opacity = 0; }); return; } ULTW = noMundo(video(f)); edicao(video(f), { tela, dados, fim: window.PLANO.fim }); }));
 window.__mundo = { H, AM, ZS };

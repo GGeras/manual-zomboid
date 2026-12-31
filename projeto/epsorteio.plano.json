@@ -4,7 +4,7 @@
  "roteiro": "roteiros/curta-sorteio.md",
  "fps": 30,
  "look": "noite",
- "fim": 22.5,
+ "fim": 26.5,
  "saida": "sorteio",
  "html": "epsorteio.html",
  "logo_fim": false,
@@ -346,8 +346,8 @@
    15.05
   ],
   [
-   22.5,
-   21.0
+   26.5,
+   25.0
   ]
  ],
  "trilha": "epsorteio.sfx.py",
