@@ -35,7 +35,7 @@ function quadro(i) {
   // câmera: empurrão lento + soco a cada corte; tranco no gancho
   const ic = [...S.cuts].reverse().find(c => c <= i), sc = (i - ic) / P.fps;
   let zoom = 1.02 + .06 * (s / S.dur) + .16 * (1 - out(sc / .22)), dx = 0, dy = 0;
-  if (S.n === 'hook') { const h = 1 - cl((s - 1.23) / .35); if (s > 1.23) { dx = Math.sin(s * 90) * 26 * h; dy = Math.cos(s * 77) * 20 * h; zoom += .12 * h; } }
+  if (S.n === 'hook') { const t = S.w[5], h = 1 - cl((s - t) / .35); if (s > t) { dx = Math.sin(s * 90) * 26 * h; dy = Math.cos(s * 77) * 20 * h; zoom += .12 * h; } }
   const blur = sc < .1 && i > 0 ? 14 * (1 - sc / .1) : 0, flash = sc < .09 && i > 0 && ic === S.cuts[0] ? .75 * (1 - sc / .09) : 0;
   let h = '';
   // ---------- cartão de pergunta ----------
@@ -48,11 +48,11 @@ function quadro(i) {
   const tile = (x, y, w, hh, letra, miolo, ok, apaga, ent, zoomOk = 0) => { const treme = apaga ? Math.sin(s * 70) * 16 * (1 - cl(s / .3)) : 0, bob = ok || apaga ? 0 : Math.sin(s * 4 + x / 90) * 7 * cl((s - .8) / .4), anel = ok ? cl(zoomOk) : 0; return `<div class="tile ${ok ? 'ok' : ''}" style="left:${x}px;top:${y}px;width:${w}px;height:${hh}px;opacity:${apaga ? .42 : cl(ent * 3)};transform:translate(${treme}px,${(1 - back(ent)) * 260 + bob}px) scale(${ok ? 1 + .09 * back(zoomOk) : apaga ? .92 : 1})"><div class="letra">${ok && anel > .2 ? '✓' : letra}</div>${miolo}</div>${anel > 0 && anel < 1 ? `<div class="a" style="left:${x}px;top:${y}px;width:${w}px;height:${hh}px;border:12px solid #86efac;border-radius:44px;opacity:${1 - anel};transform:scale(${1 + .45 * out(anel)})"></div>` : ''}`; };
   if (S.n === 'hook') {
     h += linha(190, 150, '3 ZUMBIS', 1) + linha(345, 96, 'DE UMA VEZ', 1);
-    if (s > 1.2) h += faixa(1270, 130, 'VOCÊ MORREU', k(1.2, .2), '#d92d20', '#fff', -5);
+    if (s > S.w[5]) h += faixa(1270, 130, 'VOCÊ MORREU', k(S.w[5], .2), '#d92d20', '#fff', -5);
   }
   if (S.n === 'erro') {
-    h += linha(180, 104, 'MAS O ERRO', k()) + faixa(310, 112, 'FOI ANTES', k(.45), '#d92d20', '#fff', -3);
-    if (s > 1.0) h += box('left:640px;top:600px;width:320px;height:320px', `<img class="px" src="${I.bag}" style="width:320px;filter:drop-shadow(0 0 40px #ffd23f) drop-shadow(0 18px 20px #000)">`, 'a', k(1.0), `rotate(${Math.sin(s * 9) * 5}deg)`) + faixa(1340, 112, 'NA MOCHILA', k(1.1), '#ffd23f', '#17120e', 3) + linha(1490, 66, 'ACERTE AS 3 PERGUNTAS', k(1.35));
+    h += linha(180, 104, 'MAS O ERRO', k()) + faixa(310, 112, 'FOI ANTES', k(S.w[3]), '#d92d20', '#fff', -3);
+    if (s > S.w[5]) h += box('left:640px;top:600px;width:320px;height:320px', `<img class="px" src="${I.bag}" style="width:320px;filter:drop-shadow(0 0 40px #ffd23f) drop-shadow(0 18px 20px #000)">`, 'a', k(S.w[5]), `rotate(${Math.sin(s * 9) * 5}deg)`) + faixa(1340, 112, 'NA MOCHILA', k(S.w[6]), '#ffd23f', '#17120e', 3) + linha(1490, 66, 'ACERTE AS 3 PERGUNTAS', k(S.w[7]));
   }
   if (S.n === 'q1' || S.n === 'r1') {
     const rev = S.n === 'r1', c = rev ? 1 : 0;

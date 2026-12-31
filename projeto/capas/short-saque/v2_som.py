@@ -6,7 +6,7 @@ S, T = P['seg'], P['tempo']; dur = len(P['src']) / P['fps']
 ins, f, mix = [], [], []
 def entra(arq):
     ins.extend(['-i', arq]); return len(ins) // 2 - 1
-NAR = entra(f'{R}/audio/longo-saque/narracao.mp3'); MUS = entra(f'{R}/assets/music/chase.ogg')
+NAR = entra(os.path.join(R, 'capas/short-saque/falas.mp3')); MUS = entra(f'{R}/assets/music/chase.ogg')
 FMT = 'aresample=48000,aformat=channel_layouts=stereo'
 for i, s in enumerate(S):   # voz: trechos colados e acelerados
     partes = []
@@ -22,9 +22,11 @@ def bip(t, hz, d, vol):
     f.append(f"sine=f={hz}:d={d}:r=48000,volume={vol},afade=t=out:d={d},aformat=channel_layouts=stereo,adelay={ms}|{ms}[x{k}]"); mix.append(f'[x{k}]')
 by = {s['n']: s for s in S}
 toca('Zumbis/PZ_MaleZombie_03.wav', 0, .5)
-toca('Combate/bathit.wav', 1.22, .8); bip(1.22, 55, .7, 4)
+by = {s['n']: s for s in S}
+hit = by['hook']['w'][5]   # "Você morreu"
+toca('Combate/bathit.wav', hit, .8); bip(hit, 55, .7, 4)
 for s in S[1:]: toca('Combate/melee_whoosh_axe_heavy_01.ogg', s['t0'] - .1, .55, .5)
-toca('Personagem/PZ_OpenBag.wav' if os.path.exists(f'{R}/assets/sfx/Personagem/PZ_OpenBag.wav') else 'Itens e Comida/PZ_OpenBag.wav', by['erro']['t0'] + 1.6, .9)
+toca('Personagem/PZ_OpenBag.wav' if os.path.exists(f'{R}/assets/sfx/Personagem/PZ_OpenBag.wav') else 'Itens e Comida/PZ_OpenBag.wav', by['erro']['t0'] + by['erro']['w'][5], .9)
 for n in ('q1', 'q2', 'q3'):
     s = by[n]; t = s['voz'] - (.4 if n == 'q3' else .5); fim = s['dur'] - .1
     while t < fim: bip(s['t0'] + t, 1250, .05, 1.3); t += .25 if t > fim - .6 else .4
