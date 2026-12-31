@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-31 · klistro (Claude) · EP76: menos neve e véu, sem flash no golpe, lutas mais perto, troca com ícone e closes (padrão EP73), disco de sombra dos pés sem piscar (`tomada.js`). Por quê: melhorar a prévia reprovada.
 - 30/12 · EP76: prévia rascunho após 2 revisões completas (reprovada em quadro, saltos, tela, cena e luz); menos véu de neve, lampiões/carro fora do caminho, zumbi do gancho vestido.
 - 29/12 · EP76: voz provisória nova (73,3 s), rotas das lutas e quedas ajustadas (rápido sem pisada em corpo), expressão da T3.
 - 2026-12-30 · klistro (Claude) · Motor: som no empurrão e na queda (`zumbiEm`), cartão com ícones grandes e rodapé em uma frase. Por quê: revisão do EP74 postado.

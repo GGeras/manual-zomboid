@@ -4,7 +4,7 @@
 import { THREE, PZ, S, scene, U, lamps } from './engine.js';
 import { camOn, sombras, umaLuz, manchasNeve, nevada } from './cenarios.js';
 import { montarSandbox } from './cena.js';
-import { rodar, palavra, prepara, seq, maos, hora, luz, som, cenario, sm, mundoDoJogo, lampiao, zumbiAnda, zumbiEm, impacto, aceno, horda, CLIPES_HORDA, PLANO, tamanho, TAM_K } from './tomada.js';
+import { rodar, palavra, prepara, seq, maos, hora, luz, som, cenario, sm, mundoDoJogo, lampiao, zumbiAnda, zumbiEm, aceno, horda, CLIPES_HORDA, PLANO, tamanho, TAM_K } from './tomada.js';
 import { horda as elenco } from './combate.js';
 const { lerp, clamp } = U;
 const ler = url => fetch(url, { cache: 'no-store' }).then(r => r.json());
@@ -25,7 +25,7 @@ CENA.paredes.forEach(p => { if (p.z === 14 && p.lado === 'n' && p.x >= 38 && p.x
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 }), C = MAPA.C;
 const P = (x, z, y = 0) => new THREE.Vector3(X0 + x, y, Z0 + z);
 // neve em placas na rua e na frente da casa (inverno)
-manchasNeve(C, Array.from({ length: 90 }, (_, i) => [X0 + 34 + U.R(i * 3 + 1) * 18 - X0, Z0 + 14.6 + U.R(i * 3 + 2) * 15 - Z0, 1 + U.R(i * 7) * 1.6, 1 + U.R(i * 11) * 1.4,   .3 + U.R(i * 13) * .25]), { y: .03 });
+const NEVE = manchasNeve(C, Array.from({ length: 56 }, (_, i) => [X0 + 34 + U.R(i * 3 + 1) * 18 - X0, Z0 + 14.6 + U.R(i * 3 + 2) * 15 - Z0, .5 + U.R(i * 7) * .9, .5 + U.R(i * 11) * .8,   .16 + U.R(i * 13) * .16]), { y: .03 });
 
 // ---------- itens do jogo ----------
 const LOTES = { LightSource: ['lantern_hurricane_handleupon'], MaterialWeapon: ['plank'], ToolWeapon: ['hammer'], Container: ['toolbox_ground', 'garbagebag_ground'] };
@@ -37,12 +37,13 @@ const poeItem = (uid, malha, x, z, o = {}) => { let m; try { m = PZ.itemModel(ma
   g.position.y += (o.y || 0) - new THREE.Box3().setFromObject(g, true).min.y; g.userData.uid = uid; g.userData.item = malha; umaLuz(g); sombras(g); ITENS[uid] = g; return g; };
 const LAMPS = [['A', 41.9, 24.6], ['B', 41.6, 23.0], ['C', 43.0, 22.5], ['D', 42.6, 23.0], ['E', 44.9, 18.0], ['F', 38.7, 12.0], ['G', 46.4, 19.9]].map(([k, x, z]) => [k, poeItem('lampiao' + k, 'lantern_hurricane_handleupon', x, z)]);
 // lixo de rua do jogo (tiles trash_01 / d_trash_1) pisado na neve, onde a luta passa
-[['trash_01_27', 43.2, 24.9], ['d_trash_1_9', 44.6, 23.0], ['trash_01_24', 45.8, 24.4], ['d_trash_1_13', 46.4, 22.4], ['trash_01_33', 47.2, 21.0], ['d_trash_1_0', 43.0, 19.4], ['trash_01_18', 45.2, 25.8], ['d_trash_1_9', 41.4, 20.4], ['trash_01_27', 47.6, 23.6], ['d_trash_1_13', 46.8, 19.8], ['trash_01_24', 41.2, 22.6], ['trash_01_33', 44.0, 21.6]].forEach(([n, x, z]) => { const m = C.placa(n, x, z); if (m) m.userData.tile = n; });
+[['trash_01_27', 43.2, 24.9], ['trash_01_24', 45.8, 24.4], ['d_trash_1_13', 46.4, 22.4], ['trash_01_33', 47.2, 21.0], ['d_trash_1_0', 43.0, 19.4], ['trash_01_18', 45.2, 25.8], ['trash_01_27', 47.6, 23.6], ['d_trash_1_13', 46.8, 19.8], ['trash_01_24', 41.2, 22.6], ['trash_01_33', 44.0, 21.6]].forEach(([n, x, z]) => { const m = C.placa(n, x, z); if (m) m.userData.tile = n; });
 poeItem('caixa', 'toolbox_ground', 39.4, 11.2, { giro: 30 });
 poeItem('lixo1', 'garbagebag_ground', 44.6, 19.6); poeItem('lixo2', 'garbagebag_ground', 40.2, 24.9, { giro: 70 });
 LAMPS.forEach(([k, g]) => lampiao(g, { id: 'lampiao' + k, desde: 0 }));
 const lamp = n => LAMPS.forEach(([k, g]) => { g.visible = k === n; });
 umaLuz(C.G); sombras(C.G); sombras(S.g); umaLuz(S.g);
+NEVE.traverse(o => { o.userData.uid = 'clima.neve_placa'; o.receiveShadow = false; });
 mundoDoJogo(C.G, CENA.objetos, catalogo); cenario(C.G); luz({ estacao: 'inverno', metade: 24 });
 
 // ---------- zumbis ----------
@@ -80,28 +81,27 @@ const p8 = P(38.2, 10.05);
 const TOMADAS = [
   // T0 gancho: o zumbi na cara; empurra, recua, golpe em "menos"
   (lf, f, len, c) => { hora(21.0, 21.05); lamp('A'); LA.cena(lf, f); maos({ R: 'baseballbat' }); gemido(ZA[0], 2);
-    const k = impacto(lf, 12, ZA[0].g.position) * impacto(lf, 52, ZA[1].g.position);
-    cam(c, LA, lf, (lf < 46 ? lerp(FE * 1.1, FE * .92, sm(lf / 40)) : lerp(FE * .92, FE * 1.2, sm((lf - 50) / 50))) * .8 * k, .46, lerp(.02, -.18, sm((lf - 20) / 80))); },
+    cam(c, LA, lf, (lf < 46 ? lerp(FE * 1.1, FE * .92, sm(lf / 40)) : lerp(FE * .92, FE * 1.2, sm((lf - 50) / 50))) * .8, .46, lerp(.02, -.18, sm((lf - 20) / 80))); },
   // T1: a luta continua; os dois cartões e NOVO JOGO
   (lf, f, len, c) => { hora(21.1, 21.15); lamp('A'); LA.cena(lf, f); maos({ R: 'baseballbat' }); cam(c, LA, lf, zoom(lf, len, FE * 1.75, FE * 1.68), .46); },
   // T2: três zumbis no mesmo passo, câmera alta
-  (lf, f, len, c) => { hora(21.2, 21.25); lamp('B'); LB.cena(lf, f); maos({ R: 'baseballbat' }); gemido(ZB[0], 20, '03'); cam(c, LB, lf, lerp(FE * 2.05, FE * 1.6, lf / len), .52); },
+  (lf, f, len, c) => { hora(21.2, 21.25); lamp('B'); LB.cena(lf, f); maos({ R: 'baseballbat' }); gemido(ZB[0], 20, '03'); cam(c, LB, lf, lerp(FE * 1.7, FE * 1.35, sm(lf / len)), .52); },
   // T3: um golpe, um zumbi
   (lf, f, len, c) => { hora(21.35, 21.4); lamp('C'); ITENS.lixo1.visible = true; LC.cena(lf, f); maos({ R: 'baseballbat' }); fixa(c, LC, lf, len, zoom(lf, len, FE * 1.12, FE * 1.08), .52); },
   // T4: o golpe do Surto pega dois
-  (lf, f, len, c) => { hora(21.45, 21.5); lamp('C'); ITENS.lixo1.visible = true; LC.cena(lf, f); maos({ R: 'baseballbat' }); gemido(ZC[3], Math.max(10, palavra(4, 'segundo')), '05'); fixa(c, LC, lf, len, zoom(lf, len, FE * 2.15, FE * 2.05), .56, .3); },
+  (lf, f, len, c) => { hora(21.45, 21.5); lamp('C'); ITENS.lixo1.visible = true; LC.cena(lf, f); maos({ R: 'baseballbat' }); gemido(ZC[3], Math.max(10, palavra(4, 'segundo')), '05'); fixa(c, LC, lf, len, zoom(lf, len, FE * 1.72, FE * 1.62), .54, .3); },
   // T5: a horda cresce
   (lf, f, len, c) => { hora(21.7, 21.75); lamp('D'); LD.cena(lf, f); maos({ R: 'baseballbat' }); gemido(ZD[0], 16, '03'); cam(c, LD, lf, zoom(lf, len, FE * 1.35, FE * 1.2), .46, .55); },
   // T6 virada: o pico, a câmera sobe
-  (lf, f, len, c) => { hora(21.8, 21.85); lamp('D'); LD.cena(lf, f); maos({ R: 'baseballbat' }); gemido(ZD[1], 30, '05'); cam(c, LD, lf, zoom(lf, len, FE * 1.7, FE * 2.6), .5, .3); },
+  (lf, f, len, c) => { hora(21.8, 21.85); lamp('D'); LD.cena(lf, f); maos({ R: 'baseballbat' }); gemido(ZD[1], 30, '05'); cam(c, LD, lf, zoom(lf, len, FE * 1.65, FE * 2.2), .5, .3); },
   // T7 convite: foge para a casa
-  (lf, f, len, c) => { hora(21.9, 21.95); LAMPS.forEach(([k, g]) => { g.visible = k === 'G' || k === 'D'; });
+  (lf, f, len, c) => { hora(21.9, 21.95); LAMPS.forEach(([k, g]) => { g.visible = k === 'G' || k === 'D' || k === 'F'; });
     const q0 = LD.plano().em(LD.t(0)), a = new THREE.Vector3(q0.x, 0, q0.z), b = P(46.6, 18.6), D = a.distanceTo(b), ry = Math.atan2(b.x - a.x, b.z - a.z), k = Math.min(1, Math.max(0, lf - 14) * .03 / D), p = a.clone().lerp(b, k);
     seq(lf, f, p, lerp(LD.plano().ry(LD.t(0)), ry, sm(lf / 16)), [[-20, 's_idleaimbat', { loop: true }], [14, 's_walk', { loop: true, vel: 1, mis: 10 }]], { semGesto: true });
     maos({ R: 'baseballbat' });
     zumbiAnda(ZD[1], P(42.0, 23.8), P(45.6, 20.0), lf, .024, 1); zumbiAnda(ZD[4], P(40.8, 22.0), P(44.4, 19.6), lf, .022, 2); zumbiAnda(ZD[5], P(46.0, 24.0), P(46.6, 20.6), lf, .02, 0);
     gemido(ZD[4], 8);
-    camera(c, lerp(a.x, b.x, .75 * sm(lf / len)), lerp(a.z, b.z, .75 * sm(lf / len)) - .2, zoom(lf, len, FE * 1.75, FE * 1.72), .46, .68); },
+    camera(c, lerp(a.x, b.x, .75 * sm(lf / len)), lerp(a.z, b.z, .75 * sm(lf / len)) - .2, zoom(lf, len, FE * 1.5, FE * 1.4), .46, .25); },
   // T8 solução: dentro da casa, martelo e tábua na porta dos fundos
   (lf, f, len, c) => { hora(22.0, 22.05); lamp('F');
     const tq = Math.max(40, palavra(8, 'martelo') - 4), a = P(40.2, 10.6), b = P(38.2, 10.05), p = a.clone().lerp(b, clamp(lf / (tq - 4)));
@@ -138,6 +138,6 @@ const porta = [C.parede('W', 'carpentry_01_8', 38, 10, { off: .1 })].flat();
 const PLANK = n => porta.forEach(o => { o.visible = n > 0; });
 scene.traverse(o => { if (o.isPoints && !o.userData.uid) o.userData.uid = 'clima.nevada'; });
 const semNeve = new Set([8, 9, 10]);
-rodar(TOMADAS.map((fn, i) => (lf, f, len, c) => { fn(lf, f, len, c); const q = S.g.position; nevada(q.x, q.z, f, semNeve.has(i) ? 0 : .3); }), {
+rodar(TOMADAS.map((fn, i) => (lf, f, len, c) => { fn(lf, f, len, c); const q = S.g.position; nevada(q.x, q.z, f, semNeve.has(i) ? 0 : .16); }), {
   antes: f => { MAPA.atualizar?.(f); TODOS.forEach(z => { z.g.visible = false; }); PLANK(0); ITENS.lixo1.visible = ITENS.lixo2.visible = false; ITENS.caixa.visible = true; } });
 window.__E76 = { THREE, S, scene, PZ, MAPA, P, ITENS, LA, LB, LC, LD };

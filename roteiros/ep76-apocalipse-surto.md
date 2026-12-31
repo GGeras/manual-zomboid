@@ -99,6 +99,10 @@ Virada em 54% do texto; convite em 64%; a solução vem depois dele.
 }
 ```
 
+## Ajustes de 30/12 (montagem)
+- A barricada da T8 a T10 é na **janela oeste** da casa (não na porta).
+- Edição do EP73: troca com ícone do jogo em T2, T3, T5 e T8; closes no fim de T1, T6 e T10.
+
 ## Cenário
 - Fundo: furgão e ambulância queimados (l185 e l186), casas do lado leste e postes apagados.
 - Meio: asfalto onde ele luta; na casa leste, a porta com a caixa de ferramentas e a tábua no chão.

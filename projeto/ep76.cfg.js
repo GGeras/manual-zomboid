@@ -41,6 +41,13 @@ window.EP = {
     { i: 10, a: "ANTES DO", b: "PICO", col: 'red', size: 104 },
     { i: 11, a: "SURTO OU", b: "APOCALIPSE?", col: 'yellow', size: 104 },
   ],
+  // edição dinâmica (canal/edicao-dinamica.md, padrão do EP73): troca com item só quando o assunto muda; closes curtos entre as ações
+  edicao({ T, plano, troca }) {
+    troca(T(2), 'Mood_Zombified'); troca(T(3), 'Item_BaseballBat'); troca(T(5), 'Mood_Panic'); troca(T(8), 'Item_Hammer');
+    plano(T(1, 7), T(2) - .25, 'rosto', 1.4);
+    plano(T(6, 14), T(7) - .25, 'corpo', 1.3);
+    plano(T(10, 9), T(11) - .25, 'rosto', 1.4);
+  },
   extras(H) {
     const Q = H.modal, { fr, V, A, R, B, esconde } = Q, E = window.EP, ini = i => fr(i, 0) + 2, dur = i => Math.round(((i + 1 < E.T.length ? E.T[i + 1] : E.END) - E.T[i]) * 30);
     const na = (i, frag) => { const t = TXT[i], p = t.indexOf(frag); if (p < 0) throw new Error('fala ' + i + ' sem "' + frag + '"');

@@ -1360,7 +1360,7 @@ const ACAB_T = { mats: new WeakSet(), texs: new WeakSet(), discos: [], tex: null
 function discoSombra(i) { if (!ACAB_T.tex) { const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'), g = x.createRadialGradient(256, 256, 16, 256, 256, 256);
     g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(.55, 'rgba(0,0,0,.28)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 512, 512); ACAB_T.tex = new THREE.CanvasTexture(c); }
   let d = ACAB_T.discos[i]; if (!d) { d = ACAB_T.discos[i] = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: ACAB_T.tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
-    d.rotation.x = -Math.PI / 2; d.userData.uid = 'efeito.sombra_contato'; d.renderOrder = 1; scene.add(d); } return d; }
+    d.rotation.x = -Math.PI / 2; d.userData.uid = 'efeito.sombra_contato'; d.userData.semLuz = true; d.renderOrder = 1; scene.add(d); } return d; }
 function acabamento() { if (!(+NN >= 73 && +NN < 90)) return;
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.16;
   sun.intensity *= 1.12; hemi.intensity *= 1.3;
