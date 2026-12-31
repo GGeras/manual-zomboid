@@ -2,7 +2,7 @@
 ep: longo-saque
 tema: A saída para saquear, do preparo à volta (vídeo longo 16:9)
 responsavel: klistro
-status: aprovado
+status: final
 nicho: Saque e mochila
 build: B42.22
 fatos: [luz-duracao, veic-tanque, arma-pe-de-cabra, moc-armacao-receita, moc-organizado, moc-peso-equipada, moc-tabela, moc-cheia, moc-exemplo-20, moc-onde, moc-sacola, carga-equipada, carga-mochilas, carga-niveis, carga-dano, carga-forca, carga-traco, carga-tracos, carga-moodle, carga-correr, moc-espacos, moc-extras, moc-lentidao, armcc-desgaste-conta, armcc-desgaste-exemplos, armcc-cansaco, armcc-duas-maos, combate-duas-maos-dano, combate-ataque-multiplo, armcc-reparo, zum-ouvir-passos, zum-ver-agachado, zum-ver-perto, zum-ver-direcao, zum-ver-luz, col-clima, luz-alcance, luz-desliga-na-mochila, zum-ver-carro, carro-trancado-chance, carro-chave-onde, carro-alarme-chance, carro-alarme-disparo, carro-chave-ligacao, carro-ligacao-tempo, veic-gasolina-inicio, veic-gasolina-quantidade, barr-forcar-porta, barr-porta-barulho, zum-janela-barulho, zum-janela-vida, zum-porta-sozinho, sbx-saque-nao-volta, combate-cansaco-dano, folego-sentado, moodle-folego-limiar, combate-empurrao-derrubar, combate-empurrao, combate-pisao, combate-zumbi-caido, combate-costas-dano, zum-ataque-grupo, zum-arrastar, combate-critico-chance, fad-cerca-queda, veic-smallcar, veic-carnormal, veic-suv, veic-van, veic-stepvan, acao-bomba-rende, ferr-galao-de-gasolina, acao-abastecer]
