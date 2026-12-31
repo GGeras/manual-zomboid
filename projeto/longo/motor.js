@@ -622,7 +622,14 @@ export async function video(R) {
   window.__colide = t => { window.__SEMDESENHO = true; quadro(t); window.__SEMDESENHO = false; scene.updateMatrixWorld(true); const k = tomadaEm(t), tm = TOM[k];
     if (tm.folha || $('folha').style.opacity > .9) return { k, corpo: {}, camera: [] };
     const alvos = [tm.a?.pega, ...(tm.toca || [])].map(c => c && PROPS[c]).filter(Boolean);   // o que ele pega, empurra ou acerta (tm.toca) encosta de propósito: não é atravessar
-    return { k, ...medir({ h: tm.a ? HOMEM : null, raizes: [L[tm.l].solidos, ...Object.values(PROPS).filter(o => !alvos.includes(o)), ...AVULSOS.map(a => a[0])], camera: camP }) }; };
+    const r = medir({ h: tm.a ? HOMEM : null, raizes: [L[tm.l].solidos, ...Object.values(PROPS).filter(o => !alvos.includes(o)), ...AVULSOS.map(a => a[0])], camera: camP });
+    // EXCEÇÕES DECLARADAS (31/12), contato que é a própria ação: pular a janela passa pelo vão (parte da parede), tropeçar na cerca encosta
+    // nela, e o Pé de Cabra entra na fresta da porta (ou quebra o vidro, na tomada com janela: true)
+    const clipe = ULTIMO?.clip || '', solta = f => { for (const [n, partes] of Object.entries(r.corpo)) if (f(n, partes)) delete r.corpo[n]; };
+    if (/climbwindow(start|end)/.test(clipe)) { solta(n => /^parede/.test(n)); r.camera = r.camera.filter(c => !/parede/.test(c)); }
+    else if (/vaultover/.test(clipe)) solta(n => /^mourao|^parede_cerca/.test(n));
+    else if (/leveropen/.test(clipe) || tm.janela && /attackbat/.test(clipe)) solta((n, partes) => /^parede/.test(n) && partes.every(q => q.startsWith('mão')));
+    return { k, ...r }; };
   // portão do apoio (longo/conferir.mjs): objeto em cena tem de encostar no que está embaixo dele (chão, mesa, móvel)
   const RA = new THREE.Raycaster(), CA = new THREE.Box3(), BAIXO = V(0, -1, 0);
   // pés do personagem no instante t (portão do andar no conferir.mjs: pé que desliza e andar sem sair do lugar)

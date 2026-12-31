@@ -129,6 +129,9 @@ m = subprocess.run(['ffmpeg', '-hide_banner', '-i', bruto, '-af', 'loudnorm=I=-1
 j = json.loads(m[m.rindex('{'):m.rindex('}') + 1])
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', bruto, '-af', f"loudnorm=I=-16:TP=-1.5:LRA=11:linear=true:measured_I={j['input_i']}:measured_TP={j['input_tp']}:measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}", '-ar', str(SR), trilha], check=True)
 def hms(t): ms = int(round(t * 1000)); return f'{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}'
+PAL = ler_json(c_['voz']).get('palavras', []) if os.path.exists(c_['voz']) else []      # fim real da voz: fala longa não vira buraco na legenda (31/12)
 with open(f"{SAIDA}/{c_['nome_saida']}.srt", 'w', encoding='utf-8') as f:
-    for k, s in enumerate(falas): f.write(f'{k + 1}\n{hms(T[k])} --> {hms(min(fim(k) - .1, T[k] + 12))}\n{s}\n\n')
+    for k, s in enumerate(falas):
+        ultima = PAL[k][-1][2] + .2 if k < len(PAL) and PAL[k] else 0
+        f.write(f'{k + 1}\n{hms(T[k])} --> {hms(min(fim(k) - .1, max(T[k] + 12, ultima)))}\n{s}\n\n')
 print('trilha', round(DUR, 1), 's;', 'LUFS', lufs(trilha))

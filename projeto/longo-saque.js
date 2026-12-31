@@ -448,7 +448,7 @@ const TOM = [
   CA({ a: fica([8.2, 11.6], 1.2, 's_lootmid', { mao: 'galao' }), c: [[60, 16, 4.4], [34, 14, 3.4]], al: ['a', .9], n: [k('Item_CarGastank', 'DIRETO DA BOMBA', 'O carro recebe 25% a mais', Vd, .45)] }),
   CA({ c: [[14, 30, 2.0], [-18, 26, 1.6]], al: [[9.4, .25, 11.6]], p: ['galao'], n: [k('Item_CarGastank', 'GALÃO DE GASOLINA', '20 litros, sem a vantagem', A, .3)] }),
   // encosta na traseira do carro vizinho (lateral em x 9,63), vira para o tanque e despeja; o galão sai da mão para o bico
-  CA({ semVaria: true, a: coreo([{ em: 0, clip: 's_walk', loop: 1, de: [7.9, 11.5], para: [9.22, 9.9], anda: 1.4, mao: 'galao' }, { em: 1.45, clip: 's_idlegascan_refuelcar', loop: 1, ry: PI / 2, mistura: .3, mao: null }]),
+  CA({ semVaria: true, toca: ['galaoD'], a: coreo([{ em: 0, clip: 's_walk', loop: 1, de: [7.9, 11.5], para: [9.22, 9.9], anda: 1.4, mao: 'galao' }, { em: 1.45, clip: 's_idlegascan_refuelcar', loop: 1, ry: PI / 2, mistura: .3, mao: null }]),
     p: ['galaoD'], vivo: ({ s }) => { if (PROPS.galaoD) PROPS.galaoD.visible = s >= 1.6; }, c: [[168, 18, 3.6], [196, 14, 3.0]], al: ['a', .75], n: [k('Item_CarGastank', 'TIRAR DE OUTRO CARRO', 'Demora o dobro de despejar', B, .3)] }),
   PO({ a: fica([13, 15.4], PI, 's_idle'), c: [[150, 20, 6], [200, 16, 4.6]], al: ['a', 1.0], z: [[22, 24, 'z_walk', { para: [17, 21], vel: .4 }]], n: [k('Item_Door', 'CHEGANDO', 'Olhe atrás antes de abrir', A, .35)] }),
   // 11:29 (31/12, Klistro: "ele deve matar o zumbi"): derruba na chegada e termina no chão, de lado para o caído
