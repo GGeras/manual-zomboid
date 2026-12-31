@@ -24,9 +24,8 @@ delete CENA.clima; delete CENA.camera; CENA.encaixe = true;
 CENA.objetos = CENA.objetos.filter(o => !/^(zumbi|personagem|animal)\./.test(o.item) && !['g61', 'g62'].includes(o.uid));
 // a câmera olha de +x+z: a fileira de carcaças do sul, o caminhão e as árvores de perto ficariam na frente de tudo (C: primeiro plano)
 CENA.objetos = CENA.objetos.filter(o => !(/^veiculo\./.test(o.item) && o.z >= 18) && !/industry_trucks/.test(o.item) && !(/^vegetacao\.arvore/.test(o.item) && o.x + o.z > 44) && !['g8', 'g3', 'g4', 'g10', 'g119', 'g71'].includes(o.uid));
-// porta lateral do escritório (parede leste): o mapa só tem parede
-CENA.paredes.forEach(p => { if (p.lado === 'n' && p.x === 35 && p.z === 12) p.abertura = 'porta';
-  ; });
+// a folha 3D é mais estreita que o ladrilho: a parede fica inteira atrás das duas portas (com o vão sobrava uma fresta azul; Klistro, 30/12)
+CENA.paredes.forEach(p => { if (p.lado === 'n' && p.z === 12 && (p.x === 33 || p.x === 35)) delete p.abertura; });
 CENA.paredes = CENA.paredes.filter(p => !(p.lado === 'o' && p.x >= 38 || p.lado === 'n' && p.z >= 24));
 CENA.objetos = CENA.objetos.filter(o => !(o.z >= 22 || (o.x < 10 && !/^veiculo\./.test(o.item)) || ['g7', 'g9'].includes(o.uid) || /furniture_storage_02_2$/.test(o.item)));
 // telhado do escritório: telha do jogo (roofs_05) com sol e sombra (Klistro, 30/12)
@@ -94,26 +93,27 @@ poeItem('chapinha', 'metalsheetsmall', 15.2, 11.4); poeItem('chavet', 'wrench', 
 // porta da frente: chapa encostada (T10) e maçarico no chão
 poeItem('maca10', 'blowtorchground', 33.0, 13.0, { giro: -30 }); poeItem('chapa10', 'metalsheet', 33.85, 12.3, { tomba: 78, y: 0 });
 const mostra = (...l) => { const on = new Set(l.flat()); for (const [k, g] of Object.entries(ITENS)) g.visible = on.has(k); };
-const FRENTE_ITENS = ['sucata', 'caixa2'], CAIXA = ['caixa', 'agulha', 'macarico'], BANCA = ['p3a', 'p3b', 'chapa3', 'jaqueta', 'linha', 'tesoura'], CORR = ['p5', 'chapa5', 'arame', 'sucata5'], TAXI = ['chapinha', 'chaveroda', 'roda'];
+const FRENTE_ITENS = ['sucata', 'caixa2', 'barr_frente'], CAIXA = ['caixa', 'agulha', 'macarico'], BANCA = ['p3a', 'p3b', 'chapa3', 'jaqueta', 'linha', 'tesoura'], CORR = ['p5', 'chapa5', 'arame', 'sucata5'], TAXI = ['chapinha', 'chaveroda', 'roda'];
 
 // ---------- chapas presas na porta (barricada) ----------
 const chapaNa = (uid, x, z, ry, y = .42) => { const g = poeItem(uid, 'metalsheet', x, z, { tomba: 90, giro: ry * 180 / Math.PI, y }); return g; };
-chapaNa('barr_lado', 35.5, 12.135, 0); ITENS.barr_lado.userData.semApoio = 'presa na porta (barricada)';
+chapaNa('barr_lado', 35.31, 12.135, 0, .94); ITENS.barr_lado.userData.semApoio = 'presa na porta (barricada)';
+
+chapaNa('barr_frente', 33.3, 12.135, 0, 1.14); ITENS.barr_frente.userData.semApoio = 'presa na porta (barricada)';
 
 // ---------- bichos e zumbi ----------
 const RATO = bichoDoJogo('A_rat', 'white'); RATO.scale.setScalar(.74 * ESC / .7734); umaLuz(RATO); sombras(RATO);
 const rato = (lf, pts) => andaBicho(RATO, pts, lf, 'rat_walk', { vel: .45 });
 const ZG = await zumbiDoTraje('Sanitation_M', scene); umaLuz(ZG.g); sombras(ZG.g); ZG.g.visible = false;
-// vida ao fundo (Klistro, 30/12): zumbis soltos andam atrás da ação, longe, em quase toda tomada
-const FUNDO = []; for (const t of ['Retiree_M', 'Retiree_F', 'Retiree_M']) { const z = await zumbiDoTraje(t, scene); umaLuz(z.g); sombras(z.g); z.g.userData.uid = 'zumbi_fundo'; z.g.traverse(o => { if (o.isMesh) o.userData.uid = 'zumbi_fundo_' + (o.material.map?.image?.width || 0); }); z.g.visible = false; FUNDO.push(z); }
-const vaga = (z, a, b, lf, fase = 0) => { const D = Math.hypot(b[0] - a[0], b[1] - a[1]), d = Math.min(D, .011 * (lf + fase * 9)), k = d / D, p = W(lerp(a[0], b[0], k), lerp(a[1], b[1], k));
-  pose(z, { x: p.x, z: p.z, ry: Math.atan2(b[0] - a[0], b[1] - a[1]), clip: ['z_walk', lf * .55 + fase * 17, true] }); z.g.scale.setScalar(ESC * .9); z.g.visible = true; PZ.apoiar(z, 0); };
-const AO_FUNDO = { 1: [[[22.8, 16.8], [25, 15.2]]], 2: [[[23.6, 16.6], [25.2, 15.2]]], 3: [[[25.6, 12.4], [27.4, 10.8]]], 5: [[[28.4, 15.6], [30.4, 14]]],
-  6: [[[28.6, 15.4], [30, 14.2]]], 7: [[[29, 13.2], [31.6, 12.6]]], 9: [[[13, 13.2], [13.8, 11.8]]], 10: [[[37.6, 11], [36.8, 12.8]]] };
-
 umaLuz(C.G); sombras(C.G); sombras(S.g); umaLuz(S.g);
 mundoDoJogo(C.G, CENA.objetos, catalogo); cenario(C.G); luz({ estacao: 'verão', sol: .72, solForte: true, ganho: 1.3 });
 lamps.forEach(l => { l.intensity = 0; l.visible = false; });
+// iluminação 3D (Klistro, 30/12): o desenho da parede levava a normal para cima (luz chapada, igual ao chão); com a normal da própria face
+// cada lado da casa pega o sol de um jeito e projeta sombra
+C.G.updateMatrixWorld(true);
+C.G.traverse(o => { if (!o.isMesh || o.userData.telhado) return; const b = new THREE.Box3().setFromObject(o, true), t = b.getSize(new THREE.Vector3()); if (t.y < 1.5 || Math.min(t.x, t.z) > .1) return;
+  o.geometry = o.geometry.clone(); const n = t.x < t.z ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 0, 1); n.applyQuaternion(o.getWorldQuaternion(new THREE.Quaternion()).invert());
+  const a = new Float32Array(o.geometry.attributes.position.count * 3); for (let k = 0; k < a.length; k += 3) n.toArray(a, k); o.geometry.setAttribute('normal', new THREE.BufferAttribute(a, 3)); o.castShadow = o.receiveShadow = true; });
 
 // ---------- ajudas ----------
 const CAM = Math.PI / 4, { fechado: FE } = PLANO;
@@ -128,7 +128,7 @@ const na = (k, w) => palavra(k, w);
 const andar = (lf, a, b, t1) => a.clone().lerp(b, clamp(lf / t1));
 
 // ---------- pontos ----------
-const PORTA_P = W(33.02, 12.5), R_PORTA = rumo(PORTA_P, W(33.55, 12.02));
+const PORTA_P = W(33.02, 12.44), R_PORTA = rumo(PORTA_P, W(33.55, 12.02));
 const CHAMA = W(33.45, 12.08, 1.0);
 const CX = W(26.1, 17.72), R_CX = rumo(CX, W(26.5, 17.3));
 const BAN = W(28.36, 12.55), R_BAN = Math.PI / 2;
@@ -143,63 +143,65 @@ const somPorta = (q, porta, i) => som(i % 2 ? 'thump2' : PANCADA, { q, causa: po
 const gola = (lf, len, f, c, golpes, k) => {
   const bk = bate(FRENTE_P, lf, golpes), back = new THREE.Vector3(-Math.sin(R_PORTA), 0, -Math.cos(R_PORTA)), p = PORTA_P.clone().addScaledVector(back, .09 * bk);
   seq(lf, f, p, R_PORTA, [[-20, 's_blowtorch', { loop: true, vel: .8 }]]);
-  maos({ R: 'w_blowtorch', L: 'metalsheet' });
+  maos({ R: 'w_blowtorch' });
+  ITENS.barr_frente.position.z = W(0, 12.135).z + .05 * bk; ITENS.barr_frente.updateMatrixWorld(true);
   golpes.forEach((q, i) => { if (q >= 0 && q < len - 6) somPorta(q, FRENTE_P, i); });
   som(SOMBOR, { q: 4, causa: 'S', motivo: 'o maçarico aceso', db: -20 });
 };
 
 const TOMADAS = [
   // T0: a porta treme; ele segura a chapa no corpo
-  (lf, f, len, c) => { hora(9.0, 9.04); mostra(FRENTE_ITENS); rato(lf, [W(35.6, 12.45), W(37.4, 12.6)]);
+  (lf, f, len, c) => { hora(15.5, 15.54); mostra(FRENTE_ITENS); rato(lf, [W(35.6, 12.45), W(37.4, 12.6)]);
     const q = na(0, 'custa'); gola(lf, len, f, c, [6, q, q + 34, q + 68, q + 102]);
-    S.g.updateMatrixWorld(true); const m = S.pz.bones.Bip01_R_Hand.getWorldPosition(new THREE.Vector3()); solda(lf, m.add(new THREE.Vector3(0, .24, 0)).lerp(new THREE.Vector3(FRENTE_P.x ?? m.x, m.y, FRENTE_P.z ?? m.z), .35));
+    solda(lf, W(33.17, 12.16, 1.59));
     camera(c, meio(PORTA_P, W(33.6, 12.0), .5), lerp(gancho[0] * 1.03, gancho[1], sm((lf - 6) / 36)) * .96 * lerp(1, 1.3, sm((lf - 50) / 30)), .2, .42); },
   // T1: chega à caixa; pega a chave em "trabalho" e mostra
-  (lf, f, len, c) => { hora(9.04, 9.09); const q = na(1, 'trabalho'), t1 = Math.max(44, Math.min(na(1, 'personagem') + 8, q - 30)), a = CX.clone().add(new THREE.Vector3(.85, 0, .47)), p = andar(lf, a, CX, t1); mostra(CAIXA, lf < q + 8 ? ['chave'] : []); rato(lf, [W(25.3, 16.4), W(25.7, 16.2)]);
+  (lf, f, len, c) => { hora(15.54, 15.59); const q = na(1, 'trabalho'), t1 = Math.max(44, Math.min(na(1, 'personagem') + 8, q - 30)), a = CX.clone().add(new THREE.Vector3(.85, 0, .47)), p = andar(lf, a, CX, t1); mostra(CAIXA, lf < q + 8 ? ['chave'] : []); rato(lf, [W(25.3, 16.4), W(25.7, 16.2)]);
     const ry = lf < t1 ? rumo(a, CX) : lerp(rumo(a, CX), Math.PI / 3, sm((lf - t1) / 14));
     seq(lf, f, p, ry, [[0, 's_walk', { loop: true, vel: .8 }], [t1, 's_idle', { loop: true, mis: 34 }], ...(q - 10 > t1 + 110 ? [[t1 + 46, 's_emoteshrug', { vel: .9, mis: 20 }], [t1 + 96, 's_idle', { loop: true, mis: 22 }]] : []), [q - 10, 's_lootmid', { vel: 1.1, mis: 22 }], [q + 24, 's_idle', { loop: true, mis: 30 }], ...(q + 130 < len ? [[q + 62, 's_emoteshrug', { vel: 1, mis: 18 }]] : [])]);
     maos({}, [{ q: q + 22, mao: 'R', pega: 'wrench' }].map(o => ({ ...o, q: q + 30 })));
     som('PZ_FootSteps_Concrete_01', { q: 4, causa: 'S', motivo: 'o passo no cascalho', db: -18 });
     camera(c, meio(CX, W(26.4, 17.3), .5), zoom(lf, len, FE * 1.65, FE * 1.4), .46, .35); },
   // T2: larga a chave em "Qualidade" e gesticula de frente
-  (lf, f, len, c) => { hora(9.09, 9.14); mostra(CAIXA);
+  (lf, f, len, c) => { hora(15.59, 15.64); mostra(CAIXA);
     const q = na(2, 'Qualidade') + 4;
     seq(lf, f, CX, Math.PI / 3, [PARADO, ...(q > 80 ? [[14, 's_emoteshrug', { vel: .9, mis: 14 }], [70, 's_idle', { loop: true, mis: 14 }]] : []), [Math.max(2, q - 10), 's_lootmid', { vel: 1.2, mis: 18 }], [q + 22, 's_idle', { loop: true, mis: 18 }], [Math.min(len - 62, Math.max(q + 30, na(2, 'devolve') - 50)), 's_emoteshrug', { vel: .9, mis: 30 }]]);
     maos({ R: 'wrench' }, [{ q: q - 16, mao: 'R', larga: 'wrench', onde: { x: W(26.3, 17.55).x, z: W(26.3, 17.55).z, y: 0 }, chao: 'wrench', fica: false }]);
     camera(c, meio(CX, W(26.4, 17.3), .4), zoom(lf, len, FE * .9, FE * .86), .46, .35); },
   // T3: bancada: pega o pano e costura a jaqueta
-  (lf, f, len, c) => { hora(9.14, 9.19); const q = na(3, 'Alfaiate') + 6, qc = Math.max(q + 34, na(3, 'Costura')); mostra(BANCA, lf < q ? ['trapo'] : []);
+  (lf, f, len, c) => { hora(15.64, 15.69); const q = na(3, 'Alfaiate') + 6, qc = Math.max(q + 34, na(3, 'Costura')); mostra(BANCA, lf < q ? ['trapo'] : []);
     seq(lf, f, BAN, R_BAN, [PARADO, [Math.max(2, q - 16), 's_lootmid', { vel: 1, mis: 12 }], [qc, 'SewingCloth', { loop: true, vel: .9, mis: 18 }]]);
     maos({ R: 'needle' }, [{ q, mao: 'L', pega: 'rippedsheets' }]);
     camera(c, meio(BAN, W(29.0, 12.5), .55), zoom(lf, len, FE * 1.42, FE * 1.32)); },
   // T4: porta lateral: solda a chapa (barricada de metal)
-  (lf, f, len, c) => { hora(9.19, 9.24); const q = na(4, 'Soldador') + 8; mostra(lf >= q ? ['barr_lado'] : [], ['sucata']);
+  (lf, f, len, c) => { hora(15.69, 15.74); const q = na(4, 'Soldador') + 8; mostra('barr_lado', 'barr_frente', 'sucata');
     bate(LADO_P, lf, []); if (ITENS.sucata) { ITENS.sucata.position.x = W(36.2, 12.9).x; ITENS.sucata.position.z = W(36.2, 12.9).z; ITENS.sucata.updateMatrixWorld(true); }
     seq(lf, f, LAT, R_LAT, [[-20, 'Lua:ISBarricadeAction', { loop: true, vel: .8 }]]);
-    maos({ R: 'w_blowtorch', L: 'metalsheet' }, [{ q, mao: 'L', larga: 'metalsheet' }]);
+    maos({ R: 'w_blowtorch' });
+    if (lf >= q) solda(lf, W(35.19, 12.16, 1.42));
     som('object_barricade_metal_place_01', { q, causa: ITENS.barr_lado, motivo: 'a chapa encosta na porta', db: -12 });
     som(SOMBOR, { q: q + 8, causa: 'S', motivo: 'o maçarico na chapa', db: -16 });
     camera(c, meio(LAT, W(35.6, 12.0), .5), zoom(lf, len, FE * 2.1, FE * 1.75), .46, .35); },
   // T5: entra andando no corredor, costurando
-  (lf, f, len, c) => { hora(9.24, 9.29); const t1 = Math.max(42, na(5, 'caminho')), a = W(29.85, 17.5), p = andar(lf, a, COR, t1); mostra(CORR, ['maca5']); rato(lf, [W(30.9, 17.3), W(32.3, 17.0)]);
+  (lf, f, len, c) => { hora(15.74, 15.79); const t1 = Math.max(42, na(5, 'caminho')), a = W(29.85, 17.5), p = andar(lf, a, COR, t1); mostra(CORR, ['maca5']); rato(lf, [W(30.9, 17.3), W(32.3, 17.0)]);
     const qc = Math.max(t1 + 10, na(5, 'Costureiro') - 6);
     seq(lf, f, p, lf < t1 ? rumo(a, COR) : lerp(rumo(a, COR), R_COR, sm((lf - t1) / 14)), [[0, 's_walk', { loop: true, vel: .8 }], [t1, 's_idle', { loop: true, mis: 14 }], [qc, 'SewingCloth', { loop: true, vel: .9, mis: 16 }]]);
     maos({ R: 'needle', L: 'rippedsheets' });
     som('PZ_FootSteps_Concrete_01', { q: 4, causa: 'S', motivo: 'o passo no cascalho', db: -18 });
     camera(c, meio(p, W(31.6, 16.6), .35), zoom(lf, len, FE * 2.0, FE * 1.55)); },
   // T6 virada: larga o pano, nega, troca a agulha pelo maçarico
-  (lf, f, len, c) => { hora(9.29, 9.34); const q1 = na(6, 'Já') + 16, q2 = na(6, 'nenhum'), q3 = na(6, 'profissão'); mostra(CORR, lf < Math.min(q3 + 14, len - 22) ? ['maca5'] : []); 
+  (lf, f, len, c) => { hora(15.79, 15.84); const q1 = na(6, 'Já') + 16, q2 = na(6, 'nenhum'), q3 = na(6, 'profissão'); mostra(CORR, lf < Math.min(q3 + 14, len - 22) ? ['maca5'] : []); 
     seq(lf, f, COR, R_COR, [[-20, 'SewingCloth', { loop: true, vel: .9 }], [Math.max(14, q1 - 16), 's_lootmid', { vel: 1.1, mis: 12 }], [Math.max(q1 + 20, q2 - 6), 's_emoteno', { vel: 1.1, mis: 14 }], [Math.max(q2 + 44, q3 - 36), 's_idle', { loop: true, mis: 18 }]]);
     maos({ R: 'needle', L: 'rippedsheets' }, [{ q: q1, mao: 'L', larga: 'rippedsheets', onde: { x: W(31.45, 16.4).x, z: W(31.45, 16.4).z, y: T5 }, chao: 'rippedsheets', fica: false }, { q: q1 + 4, mao: 'R', larga: 'needle', onde: { x: W(31.7, 16.5).x, z: W(31.7, 16.5).z, y: T5 }, chao: 'needle', fica: false }, { q: Math.min(q3 + 14, len - 22), mao: 'R', pega: 'w_blowtorch' }]);
     camera(c, meio(COR, W(31.55, 16.6), .4), zoom(lf, len, FE * 1.07, FE * 1.02), .46, .3); },
   // T7 convite: anda para o escritório
-  (lf, f, len, c) => { hora(9.34, 9.39); const a = W(30.6, 14.6), b = W(34.2, 14.6), p = andar(lf, a, b, len + 30); mostra(CORR); ['chapa5'].forEach(k => ITENS[k].visible = true);
+  (lf, f, len, c) => { hora(15.84, 15.89); const a = W(30.6, 14.6), b = W(34.2, 14.6), p = andar(lf, a, b, len + 30); mostra(CORR, 'barr_frente'); ['chapa5'].forEach(k => ITENS[k].visible = true);
     seq(lf, f, p, rumo(a, b), [[0, 's_walk', { loop: true, vel: .55 }]]);
     maos({ R: 'w_blowtorch' });
     som('PZ_FootSteps_Concrete_01', { q: 4, causa: 'S', motivo: 'o passo no cascalho', db: -18 });
     camera(c, meio(p, W(34.2, 14.4), .2), zoom(lf, len, FE * 2.1, FE * 1.95), .46, .2); },
   // T8: táxi — solda a chapa, mexe na roda, o zumbi chega e leva a chave
-  (lf, f, len, c) => { hora(9.39, 9.44); const qm = na(8, 'Mecânico'), qz = Math.max(na(8, 'custa') + 4, qm + 46); const nz = PZ.clipLen('z_staggerbackfall');
+  (lf, f, len, c) => { hora(15.89, 15.94); const qm = na(8, 'Mecânico'), qz = Math.max(na(8, 'custa') + 4, qm + 46); const nz = PZ.clipLen('z_staggerbackfall');
     mostra(TAXI, lf < qm + 12 ? ['chavet'] : []);
     const pz = W(15.95, 11.45), za = W(19.2, 11.45);
     const zp = lf < qz ? andar(lf, za, pz, qz) : pz; pose(ZG, { x: zp.x, z: zp.z, ry: -Math.PI / 2, clip: lf < qz ? ['z_walk', lf * .9, true] : ['z_staggerbackfall', Math.min(lf - qz, nz - 1), false] }); ZG.g.scale.setScalar(ESC); ZG.g.visible = true; PZ.apoiar(ZG, 0); if (lf > qz - 60) quem(ZG.g);
@@ -210,7 +212,7 @@ const TOMADAS = [
     som('bathit', { q: qz, causa: 'S', motivo: 'a chave no zumbi', db: -8 });
     camera(c, meio(RODA, W(16.0, 11.0), .5), zoom(lf, len, FE * 2.25, FE * 1.95), .4, .4); },
   // T9: mesmo táxi, mexe no capô
-  (lf, f, len, c) => { hora(9.44, 9.49); mostra();
+  (lf, f, len, c) => { hora(15.94, 15.99); mostra();
     const t1 = 34, a = W(15.9, 12.1), p = andar(lf, a, CAPO, t1);   // chega ao capô, trabalha
     seq(lf, f, p, lf < t1 ? rumo(a, CAPO) : lerp(rumo(a, CAPO), R_CAPO, sm((lf - t1) / 12)), [[0, 's_walk', { loop: true, vel: .7 }], [t1, 'VehicleWorkOnMid', { loop: true, vel: .8, mis: 22 }], ...(len - 58 > t1 + 60 ? [[len - 58, 's_idle', { loop: true, mis: 20 }], [len - 40, 's_emoteyes', { vel: 1, mis: 16 }]] : [])]);
     maos({ R: 'wrench' });
@@ -218,17 +220,17 @@ const TOMADAS = [
     som('object_barricade_metal_hit_01', { q: t1 + 14, causa: 'S', motivo: 'a chave no motor', db: -14 });
     camera(c, meio(CAPO, W(16.0, 10.4), .25), zoom(lf, len, FE * 2.75, FE * 2.42), .4, .2); },
   // T10: volta à porta, pega maçarico e chapa
-  (lf, f, len, c) => { hora(9.49, 9.54); const q1 = na(10, 'uso'), q2 = na(10, 'quatro'); mostra(FRENTE_ITENS, lf < len - 24 ? ['maca10', 'chapa10'] : []); rato(lf, [W(35.6, 12.45), W(37.4, 12.6)]);
+  (lf, f, len, c) => { hora(15.99, 16.04); const q1 = na(10, 'uso'), q2 = na(10, 'quatro'); mostra('sucata', 'caixa2', lf < len - 24 ? ['maca10', 'chapa10'] : ['barr_frente']); rato(lf, [W(35.6, 12.45), W(37.4, 12.6)]);
     bate(FRENTE_P, lf, []);
     seq(lf, f, PORTA_P, R_PORTA, [PARADO, [Math.max(2, q1 - 8), 's_lootmid', { vel: 1, mis: 14 }], [Math.max(q1 + 30, q2 - 14), 's_lootmid', { vel: 1, mis: 14 }], [len - 40, 's_blowtorch', { loop: true, vel: .8, mis: 16 }]]);
-    maos({}, [{ q: len - 24, mao: 'R', pega: 'w_blowtorch' }, { q: len - 24, mao: 'L', pega: 'metalsheet' }]);
+    maos({}, [{ q: len - 24, mao: 'R', pega: 'w_blowtorch' }]);
     camera(c, meio(PORTA_P, W(33.6, 12.0), .5), zoom(lf, len, FE * 1.5, FE * 1.9), .5, .45); },
   // T11: pergunta; fecha no enquadramento do 1º quadro
-  (lf, f, len, c) => { hora(9.54, 9.6); mostra(FRENTE_ITENS); rato(lf, [W(35.6, 12.45), W(37.4, 12.6)]);
+  (lf, f, len, c) => { hora(16.04, 16.1); mostra(FRENTE_ITENS); rato(lf, [W(35.6, 12.45), W(37.4, 12.6)]);
     gola(lf, len, f, c, [8, na(11, 'quatro'), na(11, 'porta')]);
     camera(c, meio(PORTA_P, W(33.6, 12.0), .5), gancho[0] * 1.03, .5, .36); },
 ];
 const CIMA = [17, 24, 22, 8, 6, 15, 8, 30, 8, 32, 30, 10];
-rodar(TOMADAS.map((fn, i) => (lf, f, len, c) => { (AO_FUNDO[i] || []).forEach(([a, b], k) => vaga(FUNDO[(i + k) % 3], a, b, lf, k + i)); cabeca(i === 10 ? [{ de: -99, ate: len - 50, cima: CIMA[i] }, { de: len - 40, ate: 9999, cima: 10 }] : [{ de: -99, ate: 9999, cima: CIMA[i] }], lf); fn(lf, f, len, c); }), {
-  antes: f => { if (ITENS.sucata) { ITENS.sucata.position.x = W(32.4, 13.0).x; ITENS.sucata.position.z = W(32.4, 13.0).z; } MAPA.atualizar?.(f); mostra(); ZG.g.visible = false; FUNDO.forEach(z => { z.g.visible = false; }); RATO.visible = false; FRENTE_P.P.set('Open', 0); LADO_P.P.set('Open', 0); } });
+rodar(TOMADAS.map((fn, i) => (lf, f, len, c) => {  cabeca(i === 10 ? [{ de: -99, ate: len - 50, cima: CIMA[i] }, { de: len - 40, ate: 9999, cima: 10 }] : [{ de: -99, ate: 9999, cima: CIMA[i] }], lf); fn(lf, f, len, c); }), {
+  antes: f => { if (ITENS.sucata) { ITENS.sucata.position.x = W(32.4, 13.0).x; ITENS.sucata.position.z = W(32.4, 13.0).z; } MAPA.atualizar?.(f); mostra(); ZG.g.visible = false; RATO.visible = false; FRENTE_P.P.set('Open', 0); LADO_P.P.set('Open', 0); } });
 window.__E75 = { THREE, S, scene, PZ, MAPA, W, ITENS, topo, FRENTE_P, LADO_P };
