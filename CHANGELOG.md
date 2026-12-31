@@ -2,6 +2,14 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-31 · klistro (Claude) · EP75 postado: roteiro `publicado`, ajustes em `revisoes-registro.md` e regra de animação em `padrao-de-qualidade.md`. Por quê: Klistro pediu para anotar.
+- 2026-12-31 · klistro (Claude) · EP75: final 1080×1920 (release em rascunho `ep75-final`), capa v5 e voz real no LFS; `revisar.py` REPROVADA (4 de roteiro, 60 de quadro, 35 de luz, 2 de vivo), renderizado com os portões só avisando e roteiro não aprovado. Por quê: Klistro pediu a versão final.
+- 31/12 EP75 v8: T8 com dois golpes (recuo e queda), zumbi de lado, corpo no chão no T9.
+- 2026-12-31 · klistro (Claude) · EP75: prévia v7 (parede com a normal da face e sol da tarde: sombra lateral; sem zumbi ao fundo; porta sem a fresta azul; chapa presa na porta e maçarico nela). Por quê: ajustes do Klistro na v6.
+- 2026-12-31 · klistro (Claude) · EP75: prévia v6 (luz igual à do EP74, sem os ajustes que estouravam a roupa e apagavam o fundo; chão de grama com terra e calçada; zumbis andando ao fundo). Por quê: Klistro reprovou luz, animação e cenário da v5.
+- 2026-12-31 · klistro (Claude) · EP75: prévia v5 (telhado de ardósia no escritório com sol e sombra, luz mais forte, cenário com pneus, tambores, paletes e lixo, gesto ao fim do conserto); `cena.js`: telhado aceita `luz`. Por quê: Klistro pediu melhorar animações, cenário, iluminação, sombra e telhado.
+- 2026-12-31 · klistro (Claude) · EP75: voz real do ElevenLabs (Tygas, 64 s; vídeo 69 s), cenas ajustadas aos tempos e prévia v4. Áudio ainda fora do git (LFS só pelo PC). Por quê: Klistro aprovou a voz (SIM).
+- 2026-12-31 · klistro (Claude) · EP75: prévia v3 (lógica do EP73: cartão com ícones, closes, troca com item; quadros mais fechados, personagem mais claro, sem número no fecho). Por quê: Klistro pediu para melhorar.
 - 2026-12-30 · klistro (Claude) · Motor: som no empurrão e na queda (`zumbiEm`), cartão com ícones grandes e rodapé em uma frase. Por quê: revisão do EP74 postado.
 - 2026-12-30 · klistro (Claude) · EP74: publicado. Por quê: Klistro postou o vídeo.
 - 2026-12-30 · klistro (Claude) · EP74: final 1080×1920 com voz real, portão APROVADA, capa v5, release em rascunho ep74-final; roteiro em `final`. Por quê: Klistro pediu o final para postar.
@@ -27,6 +35,7 @@ Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima.
 - 2026-12-29 · Edição dinâmica vira padrão (`canal/edicao-dinamica.md`, `projeto/edicao.js` por `EP.edicao`; saem as variantes `?edi=`). EP73: golpes com guarda armada e contato no quadro, sentar em cima da cama e do banco.
 - 2026-12-29 · klistro (Claude) · TESTE de edição dinâmica do Manual Minecraft no Zomboid (projeto/edicao.js, liga só com ?edi=abertura|cortes|guias|chicote|seguir, mais &canal para a identidade do canal; EP70 como base). Por quê: Klistro quer ver cada técnica antes de adotar. Variante `?edi=ep73&canal`: EP73 inteiro com os cinco itens (prévia de teste, fora do revisar.py).
 - 2026-12-29 · klistro (Claude) · EP73: coreografia refeita (lutas, sentar no banco, loop); portões de movimento de 106 erros para 0. Por quê: taco no rosto e trancos.
+- 2026-12-29 · klistro (Claude) · EP75: prévia v2 da main com voz provisória nova, ponto de partida da caminhada na T5 (tranco) e fundo mais claro (cena escura); revisar.py ainda reprovada, lista em sobrou-v2.txt. Por quê: Klistro pediu para seguir.
 - 2026-12-29 · klistro (Claude) · EP73 a EP76: plano de animação por tomada em cada roteiro (o que acontece e o que não pode); EP74 sem o clipe que distorcia (T0, T5, T12) e loop refeito; armadilha `bote-dobra-pernas`. Por quê: Klistro vai testar cada um no render.
 - 2026-12-29 · klistro (Claude) · EP73 a EP76: acabamento de realismo (luz, sombra nítida e de contato, cintura da roupa sem aro oco); regra T27. Por quê: Klistro viu textura bugada no EP75 e pediu mais realismo.
 - 2026-12-29 · klistro (Claude) · EP73, 74 e 76: gancho com ação de causa e efeito (guarda, golpe limpo, reação do zumbi); sai o s_bitedefend_bat, que distorcia o personagem. Por quê: Klistro viu animação bugada e sem lógica.

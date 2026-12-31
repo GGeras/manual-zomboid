@@ -20,6 +20,13 @@ Vale para todo episódio de dicas a partir do **EP62**. É o mínimo, não o tet
 | **Som na causa** | cada som nasce da cena (`sfxDaCena`); passo, golpe e queda no mesmo quadro | S; `sons_cena.mjs` |
 | **Entrega** | 1080×1920, -16 LUFS, capa v5, texto por rede, legenda; release em rascunho | `final.bat`, seção abaixo |
 
+## Animação e simulação de alta qualidade: obrigatório (Klistro, 31/12, EP75 postado)
+Vale para todo EP novo, principalmente luta e movimentação do personagem. Antes da prévia:
+- Luta: passo ou giro até o alvo, preparo, golpe que encosta, reação no mesmo quadro, sequência (recuo, novo golpe, queda) e o que vem depois. Nada de golpe parado no lugar.
+- Movimento: chega, age, reage e sai, sem deslizar e sem trecho parado; peso e transição entre clipes.
+- Continuidade: o que caiu ou foi largado continua lá na tomada seguinte.
+- Conferir quadros no preparo, no impacto e depois dele, não só o do meio da tomada.
+
 ## Antes da 1ª prévia com casa (EP66, 25/12)
 1. Quadro da casa inteira, sem personagem nem HUD: quinas fechadas, batente em todo vão, janela com vidro, porta com folha.
 2. Móvel com as costas na parede e a frente livre; nada na frente de porta.
