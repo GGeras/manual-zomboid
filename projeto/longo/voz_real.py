@@ -63,13 +63,26 @@ for k, (y, ws) in enumerate(zip(pecas, locais)):
 
 # ESPAÇO (31/12, Klistro: "a apresentação dos passos ainda está muito rápida"): manifesto "espaco": {"nº da fala": {"palavras": [...], "min": s}}
 # -> entre uma palavra da lista e a seguinte passam pelo menos s segundos (silêncio posto no ponto mais quieto antes dela).
+# "max": acima disso, o excesso sai do meio da maior pausa antes da palavra, deixando 80 ms (31/12, Klistro: "muito lento essa parte").
 for n, e_ in c_.get('espaco', {}).items():
     k = int(n) - 1; y, ws, pos, idx = pecas[k], locais[k], 0, []
     for a in e_['palavras']:
         while pos < len(ws) and limpa(ws[pos][0]) != limpa(a): pos += 1
         assert pos < len(ws), f'espaco: palavra "{a}" não está na fala {n}'
         idx.append(pos); pos += 1
+    hop = SR // 200; limiar = max(.004, float(np.sqrt((y[:len(y) // hop * hop].reshape(-1, hop) ** 2).mean(1)).max()) * .02)
     for a, b in zip(idx, idx[1:]):
+        sobra = ws[b][1] - ws[a][1] - e_.get('max', 1e9)
+        if sobra > 0:
+            i0, i1 = int(ws[b - 1][1] * SR), int(min(len(y) / SR, ws[b][1] + .04) * SR); ini, melhor = None, (0, 0)
+            for i in range(i0, i1 - hop + 1, hop):
+                if np.sqrt((y[i:i + hop] ** 2).mean()) > limiar: ini = None; continue
+                ini = i if ini is None else ini
+                if i + hop - ini > melhor[1] - melhor[0]: melhor = (ini, i + hop)
+            tira = min(int(sobra * SR), melhor[1] - melhor[0] - int(.08 * SR))
+            if tira > 0:
+                c0 = (melhor[0] + melhor[1] - tira) // 2; y = np.concatenate([y[:c0], y[c0 + tira:]]); d = tira / SR
+                ws[b - 1][2] = min(ws[b - 1][2], c0 / SR); ws[b:] = [[w, t0 - d, t1 - d] for w, t0, t1 in ws[b:]]
         falta = e_['min'] - (ws[b][1] - ws[a][1])
         if falta <= 0: continue
         i0, i1 = int(max(0, ws[b - 1][2] - .06) * SR), int(min(len(y) / SR, ws[b][1] + .04) * SR); j = SR // 200

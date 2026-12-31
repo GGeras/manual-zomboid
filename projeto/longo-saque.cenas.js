@@ -42,11 +42,11 @@ const treme = (chave, quando, f = 1) => ({ s }) => { const o = PROPS[chave]; if 
   for (const t of quando) { const d = s - t; if (d >= 0 && d < .45) a += Math.sin(d * 42) * .07 * f * (1 - d / .45) ** 2; }
   o.position.z = b.p.z - Math.abs(a) * .5; o.rotation.y = b.r.y + a * .35; };
 const vidro = (i, j, em, semente = 3) => ({ s, l }) => { if (s < em) return; const p = P(l, i, j, 1.55); glass(p.x, p.y, p.z, (s - em) * 30, 22, semente, PI); glass(p.x, p.y - .35, p.z, (s - em) * 30 - 2, 12, semente + 7, PI); };
-// os itens saem da mesa e vão para a mochila nas costas dele
-const paraMochila = (chaves, ini, passo, dur = .6) => ({ tm, l, s }) => { const a = tm.a(l, s); const boca = new THREE.Vector3(a.p.x - Math.sin(a.ry) * .28, 1.25, a.p.z - Math.cos(a.ry) * .28);
+// cada item sai da mesa para a mão dele, em pé, e some na mochila (31/12, Klistro: "objetos voando": o arco alto girando parecia voo)
+const paraMochila = (chaves, ini, passo, dur = .32) => ({ tm, l, s }) => { const a = tm.a(l, s); const mao = new THREE.Vector3(a.p.x + Math.sin(a.ry) * .3, .98, a.p.z + Math.cos(a.ry) * .3);
   chaves.forEach((c, i) => { const o = PROPS[c], t = ini + i * passo; if (!o || s < t) return; const b = lembra(o), q = sm((s - t) / dur); o.userData.voando = true;
     if (q >= 1) { o.visible = false; return; }
-    o.position.lerpVectors(b.p, boca, q); const lado = Math.sin(q * PI); o.position.x += Math.cos(a.ry) * .48 * lado; o.position.z -= Math.sin(a.ry) * .48 * lado; o.position.y += lado * .6; o.rotation.set(b.r.x + q * 2.6, b.r.y + q * 4, b.r.z); o.scale.copy(b.s).multiplyScalar(1 - .45 * q * q); }); };
+    o.position.lerpVectors(b.p, mao, q); o.position.y += Math.sin(q * PI) * .08; o.scale.copy(b.s).multiplyScalar(1 - .5 * q * q * q); }); };
 
 const MESA = [10.5, 12.6], TMESA = .8;
 const MESA_CASA = [['c6lata', 'canclosedsoup', 8.8, 18.05], ['c6milho', 'canclosedcorn', 9.15, 17.95], ['c6agua', 'waterbottlefull', 9.55, 18.1], ['c6kit', 'firstaidkit_camping', 9.95, 17.95], ['c6cereal', 'cereal', 9.3, 18.18]];
@@ -191,12 +191,12 @@ export const CAP6 = [
     ...cam([[196, 26, 3.6], [164, 24, 3.2]], ['a', 1.0], ['escrito', 1]) }),
   // 90: um bate e a porta segura; chega o segundo, ela cai, e ele derruba um de cada vez no vão
   S({ h: 11, a: coreo([seg(0, 's_idlebat', { de: [9.0, 19.0], ry: SUL }), anda(2.6, undefined, [9.0, 18.85], .5, { ry: SUL, clip: 's_walkbwdaimbat' }), seg(3.4, 's_idleaimbat', { ry: SUL }), seg(3.85, 's_attackbat', { ry: SUL, mistura: .1 }), seg(5.0, 's_shove', { ry: SUL, mistura: .2 }), seg(5.9, 's_idlebat', { ry: SUL, mistura: .3 })], { mao: 'peca' }),
-    p: ['porta3'], vivo: junta(treme('porta3', [.6, 1.4], .5), treme('porta3', [2.0, 2.4, 2.8, 3.15], 2), derruba('porta3', 3.35)),
-    z: [zumbi({ em: 0, clip: 'z_doorclaw', loop: 1, de: [9.0, 21.22], ry: NORTE }, anda(3.6, undefined, [8.85, 19.8], 1.6, { clip: 'z_walk2', ry: NORTE }), { em: 4.22, clip: 'z_staggerbackfall', raiz: true, mistura: .1 }),
-      zumbi(anda(0, [12.2, 23.5], [9.6, 21.3], 1.9, { clip: 'z_walk' }), { em: 1.7, clip: 'z_doorshoulder', loop: 1, ry: NORTE, mistura: .2 }, anda(4.3, undefined, [9.2, 20.55], 1.6, { clip: 'z_walk', ry: NORTE }), { em: 5.3, clip: 'z_staggerbackfall', raiz: true, mistura: .1 })],
+    p: ['porta3'], semEle: .22, vivo: junta(treme('porta3', [.6, 1.4], .5), treme('porta3', [2.0, 2.4, 2.8, 3.15], 2), derruba('porta3', 3.35)),
+    z: [zumbi({ em: 0, clip: 'z_doorclaw', loop: 1, de: [8.8, 21.24], ry: NORTE }, anda(3.6, undefined, [8.85, 19.8], 1.6, { clip: 'z_walk2', ry: NORTE }), { em: 4.22, clip: 'z_staggerbackfall', raiz: true, mistura: .1 }),
+      zumbi(anda(0, [12.2, 23.5], [9.45, 21.76], 1.9, { clip: 'z_walk' }), { em: 1.7, clip: 'z_doorshoulder', loop: 1, ry: NORTE, mistura: .2 }, anda(4.3, undefined, [9.2, 20.55], 1.6, { clip: 'z_walk', ry: NORTE }), { em: 5.3, clip: 'z_staggerbackfall', raiz: true, mistura: .1 })],
     impactos: [[4.22, 8.85, 19.8, 1.6]],
     n: [k('Item_Door', 'PORTA COMUM', 'Um não quebra · dois ou mais, sim', VM, .35)],
-    ...cam([[214, 24, 4.6], [208, 22, 4.4]], [[9.0, 1.1, 20.0]], ['escrito', .22], ['escrito', .53, [[262, 16, 3.0], [250, 14, 2.8]], [[9.0, 1.1, 19.2]]], ['escrito', .68, [[220, 18, 3.3], [212, 16, 3.0]], [[9.55, 1.15, 19.85]]], ['escrito', 1, [[108, 20, 3.1], [96, 17, 2.9]], [[9.0, 1.0, 19.5]]]) }),
+    ...cam([[34, 12, 3.6], [24, 10, 3.2]], [[9.0, 1.15, 21.2]], ['escrito', .22], ['escrito', .53, [[262, 16, 3.0], [250, 14, 2.8]], [[9.0, 1.1, 19.2]]], ['escrito', .68, [[220, 18, 3.3], [212, 16, 3.0]], [[9.55, 1.15, 19.85]]], ['escrito', 1, [[108, 20, 3.1], [96, 17, 2.9]], [[9.0, 1.0, 19.5]]]) }),
   // 91: saqueia a cozinha com calma, armário por armário
   S({ h: 11.5, a: coreo([seg(0, 's_lootmid', { de: [7.3, 19.15], ry: SUL }), anda(1.3, undefined, [9.95, 19.1], 1.2), seg(3.55, 's_loothigh', { ry: SUL, mistura: .3 })], {}),
     n: [k('Item_Backpack', 'NO APOCALIPSE', 'O que você tira não volta', VD, .4)],
@@ -204,7 +204,7 @@ export const CAP6 = [
   // 92: anota o que ficou e olha os armários
   S({ h: 11.5, a: coreo([anda(0, [10.7, 19.25], [11.85, 18.3], 1.0), seg(1.4, 's_idlewritejournal', { ry: OESTE, mistura: .35 }), seg(3.2, 's_idle', { ry: -.3, vigia: [7, 20], mistura: .35 }), anda(3.8, undefined, [11.1, 19.3], 1.0)], { reage: 1 }),
     p: MESA_CASA.map(m => m[0]), n: [k('Item_Map', 'FICOU PARA TRÁS', 'Anote e volte com espaço', B, .3)],
-    ...cam([[130, 22, 3.6], [150, 20, 3.0]], ['a', 1.0], ['escrito', .55], ['detalhe', 1, [[250, 18, 2.4], [264, 16, 2.2]]]) }),
+    ...cam([[212, 26, 4.2], [228, 22, 3.6]], ['a', 1.0], ['escrito', 1]) }),
   // 93: o que está na mesa vai para a mochila que ele veste
   S({ h: 12, a: coreo([anda(0, [11.0, 19.0], [9.3, 18.95], 1.2), seg(1.45, 's_lootmid', { ry: NORTE, loop: true, mistura: .3 }), seg(4.6, 's_emotewipebrow', { ry: NORTE - .6, mistura: .3 }), anda(5.9, undefined, [11.6, 19.2], 1.0)], { reage: 1 }),
     p: MESA_CASA.map(m => m[0]), vivo: paraMochila(MESA_CASA.map(m => m[0]), 1.9, .5), n: [k('Item_AliceBag', 'ENCHA PRIMEIRO', 'A mochila vestida', VD, .25)],

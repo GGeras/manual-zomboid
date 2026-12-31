@@ -44,6 +44,12 @@ const COMODOS = { loja: { piso: 'madeira', parede: 'bege', lados: 'siding' }, me
 function casaCuidada(c) {
   const um = (item, x, z) => { const o = c.objetos.find(o => o.item === 'movel.' + item && o.x === x && o.z === z); if (!o) throw new Error('casaCuidada: falta ' + item); return o; };
   um('appliances_cooking_01_12', 8, 20).item = 'movel.appliances_cooking_01_13';
+  // 31/12, Klistro: "objetos voando": o balcão do x = 10 não tem malha; a faca, a chaleira e o pão ficavam soltos na parede
+  um('fixtures_counters_01_26', 10, 20).item = 'movel.fixtures_counters_01_45';
+  // faca deitada no balcão (em pé parecia solta no ar); armários aéreos, tapete e relógio do jogo ("refine a casa")
+  Object.assign(c.objetos.find(o => o.item === 'objeto.w_kitchenknife'), { x: 10.2, z: 20.25, giro: [90, 0, 0], y: .9 });
+  for (const [item, x, z, rot] of [['fixtures_counters_01_158', 7, 20, 2], ['fixtures_counters_01_158', 10, 20, 2], ['floors_rugs_01_16', 9, 18, 0]])
+    c.objetos.push({ item: 'movel.' + item, categoria: 'movel', x, z, andar: 0, rot, w: 1, d: 1 });
   // a porta dos fundos fica no x = 9: nada de balcão na frente dela (a pia vai para o balcão do canto)
   c.objetos.splice(c.objetos.indexOf(um('fixtures_counters_01_45', 9, 20)), 1);
   Object.assign(um('fixtures_sinks_01_0', 9, 20), { x: 7, rot: 0 });
@@ -61,7 +67,7 @@ function casaCuidada(c) {
 }
 // quadros do jogo nas paredes de dentro: [sprite, x, z, lado da parede, face]
 const QUADROS = [['walls_decoration_01_52', 11, 11, 'n', 1], ['walls_decoration_02_39', 6, 12, 'o', 1], ['walls_decoration_01_50', 7, 17, 'n', -1], ['walls_decoration_01_34', 8, 17, 'n', 1], ['walls_decoration_02_21', 6, 19, 'o', 1],
-  ['walls_decoration_01_56', 15, 11, 'n', 1], ['walls_decoration_01_42', 16, 11, 'n', 1], ['walls_decoration_01_36', 20, 15, 'o', -1], ['walls_decoration_02_28', 13, 19, 'o', 1]];
+  ['walls_decoration_01_105', 13, 20, 'o', -1], ['walls_decoration_01_42', 13, 19, 'o', -1], ['walls_decoration_01_56', 15, 11, 'n', 1], ['walls_decoration_01_42', 16, 11, 'n', 1], ['walls_decoration_01_36', 20, 15, 'o', -1], ['walls_decoration_02_28', 13, 19, 'o', 1]];
 const MAPAS = [{ nome: 'casaDentro' }, { nome: 'casaSuburbio', fechada: true, ajusta: casaCuidada }, { nome: 'rua' }, { nome: 'carros', cena: carrosCena }, { nome: 'portao', cena: portaoCena }, ...Object.entries(COMODOS).map(([nome, c]) => ({ nome, cena: cenaComodo(c) }))].map(m => ({ ...m, pavimento: true, arte: true }));
 
 // ---------- itens do jogo ----------
@@ -74,12 +80,10 @@ const BOLSAS = [['bEscola', 'schoolbag_ground'], ['bViagem', 'duffelbag_ground']
 const TMESA = .8, MESA = [10.5, 12.6];
 const ARMAS = [['peca', 'crowbar'], ['machado', 'fireaxe'], ['lenha', 'woodaxe'], ['katana', 'katana'], ['marreta', 'sledgehammer']];
 const ZUMBIS = [];
-// porta fechada no vão (a malha do mapa deixa o vão aberto)
+// porta fechada no vão (a malha do mapa deixa o vão aberto): a porta de casa do jogo, do tamanho do vão
+// (31/12, Klistro, "objetos voando": a porta de caixas tinha a maçaneta em cubo, solta no ar com a porta aberta)
 function porta(chave, l, i, j) {
-  const g = new THREE.Group(), madeira = new THREE.MeshLambertMaterial({ color: '#6e4a2c' }), friso = new THREE.MeshLambertMaterial({ color: '#4f341e' }), metal = new THREE.MeshLambertMaterial({ color: '#c9b36a' });
-  const caixa = (w, h, d, m, x, y, z) => { const q = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); q.position.set(x, y, z); g.add(q); };
-  caixa(.98, 2.2, .07, madeira, 0, 1.1, 0);
-  for (const z of [.04, -.04]) { for (const y of [.55, 1.55]) caixa(.66, .72, .012, friso, 0, y, z); caixa(.06, .06, .08, metal, .36, 1.05, z); }
+  const g = new THREE.Group(), d = PZ.porta('casa_e'); d.scale.set(.98 / .784, 2.2 / 1.927, 1.2); g.add(d);
   g.position.copy(P(l, i, j - .5)); sombras(g); umaLuz(g); scene.add(g); g.visible = false; fixo(chave, g, .2);
 }
 // bichos do lugar (longo/bichos.js): nas tomadas ao ar livre; fora as de demonstração (pilha, mapa) para não poluir a explicação
@@ -391,10 +395,10 @@ const TOM = [
     z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [15.4, 22.4], para: [10.8, 22.8], anda: 1.15, ry: OESTE }, { em: 3.9, clip: 'z_lunge', mistura: .25 }, { em: 4.6, clip: 'z_shovestagger_2m', raiz: true, mistura: .1 }] }],
     c: [[62, 12, 6], [20, 9, 4.4]], al: [[11.4, 1, 22.8]], umPlano: true, n: [k('Item_DeadPerson_MaleZombie', 'NA SAÍDA', 'Alguém acha você', A, .5)] }),
   RU({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [10.6, 22.8], ry: LESTE }, { em: 1.5, clip: 's_attackbat', vel: .6, mistura: .25 }, { em: 3.0, clip: 's_breath2h', loop: 1, mistura: .5 }, { em: 3.8, clip: 's_walkbwdaimbat', loop: 1, ry: LESTE, para: [9.7, 22.8], anda: .8, mistura: .25 }, { em: 4.75, clip: 's_shove', mistura: .12 }], { mao: 'peca' }),
-    z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [13.6, 22.8], para: [11.75, 22.8], anda: 1.0, ry: OESTE }, { em: 1.95, clip: 'z_hitreact_headright', mistura: .08 }, { em: 3.0, clip: 'z_walk', loop: 1, para: [10.55, 22.8], anda: 1.0, mistura: .3 }, { em: 4.3, clip: 'z_lunge', mistura: .25 }, { em: 5.05, clip: 'z_staggerback', raiz: true, mistura: .1 }] }],
-    impactos: [[1.95, 11.65, 22.8, 1.6]], c: [[24, 10, 4.6], [-4, 9, 4.2]], al: [[10.6, 1.0, 22.8]], n: [k('Item_Crowbar', 'CANSADO', 'O golpe bate muito fraco', R, .4)] }),
+    z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [13.6, 22.8], para: [11.75, 22.8], anda: 1.0, ry: OESTE }, { em: 1.95, clip: 'z_hitreact_headright', mistura: .08 }, { em: 3.0, clip: 'z_walk', loop: 1, para: [10.45, 22.8], anda: .62, mistura: .3 }, { em: 4.3, clip: 'z_lunge', mistura: .25 }, { em: 5.05, clip: 'z_staggerback', raiz: true, mistura: .1 }] }],
+    impactos: [[1.95, 11.65, 22.8, 1.6]], c: [[24, 10, 4.6], [-4, 9, 4.2]], al: [[10.6, 1.0, 22.8]], planos: [{ ate: .55, tipo: 'tomada' }, { c: [[-14, 9, 3.8], [4, 11, 3.6]], al: [[10.1, 1.05, 22.8]] }], n: [k('Item_Crowbar', 'CANSADO', 'O golpe bate muito fraco', R, .4)] }),
   RU({ a: coreo([{ em: 0, clip: 's_breath2h', loop: 1, de: [10.6, 22.8], ry: LESTE }, { em: .5, clip: 's_attackbat', vel: .55 }, { em: 2.4, clip: 's_attackbat', vel: .45, mistura: .3 }, { em: 3.9, clip: 's_emotebentdouble', mistura: .3 }, { em: 4.6, clip: 's_walkbwdaimbat', loop: 1, ry: LESTE, para: [9.8, 22.8], anda: .8, mistura: .3 }, { em: 5.55, clip: 's_shove', vel: .8, mistura: .15 }], { mao: 'peca' }),
-    z: [{ linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [11.8, 22.8], ry: OESTE }, { em: 1, clip: 'z_hitreact_headright', vel: 1.4, mistura: .08 }, { em: 3, clip: 'z_hitreact_uppercut', vel: 1.6, mistura: .1 }, { em: 4.0, clip: 'z_walk', loop: 1, para: [10.6, 22.8], anda: 1.0, mistura: .3 }, { em: 5.1, clip: 'z_lunge', mistura: .25 }, { em: 5.95, clip: 'z_staggerback', raiz: true, mistura: .1 }] }],
+    z: [{ linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [11.8, 22.8], ry: OESTE }, { em: 1, clip: 'z_hitreact_headright', vel: 1.4, mistura: .08 }, { em: 3, clip: 'z_hitreact_uppercut', vel: 1.6, mistura: .1 }, { em: 4.0, clip: 'z_walk', loop: 1, para: [10.6, 22.8], anda: .75, mistura: .3 }, { em: 5.1, clip: 'z_lunge', mistura: .25 }, { em: 5.95, clip: 'z_staggerback', raiz: true, mistura: .1 }] }],
     impactos: [[1, 11.7, 22.8, 1.6], [3, 11.7, 22.8, 1.55]], c: [[-32, 7, 3.4], [-4, 10, 2.8]], al: [[11.2, 1.15, 22.8]], planos: [{ ate: .55 }, { c: [[196, 16, 4.6], [208, 14, 4.2]], al: [[10.4, .9, 22.8]] }], n: [k('Item_Crowbar', 'SEM FÔLEGO', 'Dano cai pela metade', R, .15), k('Item_Crowbar', 'EXAUSTÃO', 'O dano quase some', R, .7)] }),
   RU({ a: coreo([{ em: 0, clip: 's_yawn', de: [10.6, 22.8], ry: .9 }, { em: 1.7, clip: 's_wipe', mistura: .3 }, { em: 3.0, clip: 's_emotetiredstretch2h', mistura: .3 }, { em: 5.2, clip: 's_yawn', mistura: .3 }]),
     z: [], c: [[48, 10, 3.8], [30, 8, 3.0]], al: ['a', 1.2], n: [k('Item_AlarmClock', 'SONO', 'Enfraquece igual: saia descansado', A, .3)] }),
@@ -414,14 +418,14 @@ const TOM = [
     impactos: [[1.2, 12.75, 22.8, .2], [3, 12.75, 22.8, .2], [4.5, 12.75, 22.8, .2]], c: [[-24, 6, 2.6], [-6, 10, 2.2]], al: [[12.9, .4, 22.8]], umPlano: true, n: [k('Item_BootsARmy', 'BOTA MILITAR', 'Pisa 5 vezes mais forte', Vd, .35)] }),
   RU({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [12.55, 23.75], ry: PI }, { em: .6, clip: 's_attackfloorbat', mistura: .15, osso: 2 }, { em: 2.8, clip: 's_attackfloorbat', mistura: .2, osso: 2 }, { em: 4.7, clip: 's_attackfloorbat', mistura: .2, osso: 2 }, { em: 6.3, clip: 's_emotewipebrow', mistura: .3 }], { mao: 'peca' }),
     z: [{ linha: [{ em: 0, clip: 'z_staggerbackfall', quadro: 50, de: [12, 22.8], ry: OESTE }, { em: .97, clip: 'z_hitreact_flooronback', mistura: .08 }, { em: 3.17, clip: 'z_hitreact_flooronback', mistura: .08 }, { em: 5.07, clip: 'z_hitreact_flooronback', mistura: .08 }] }],
-    impactos: [[.97, 12.55, 22.8, .2], [3.17, 12.55, 22.8, .2], [5.07, 12.55, 22.8, .2]], c: [[-95, 20, 4.4], [-70, 16, 3.4]], al: [[12.55, .5, 23.0]], umPlano: true, n: [k('Item_Crowbar', 'NO CAÍDO, MIRE O CHÃO', 'Vale pelo menos 5 vezes mais', Vd, .35)] }),
+    impactos: [[.97, 12.55, 22.8, .2], [3.17, 12.55, 22.8, .2], [5.07, 12.55, 22.8, .2]], c: [[-95, 20, 4.4], [-70, 16, 3.4]], al: [[12.55, .5, 23.0]], umPlano: true, planos: [{ ate: .55, tipo: 'tomada' }, { c: [[-62, 24, 3.8], [-48, 22, 3.4]], al: [[12.4, .5, 23.0]] }], n: [k('Item_Crowbar', 'NO CAÍDO, MIRE O CHÃO', 'Vale pelo menos 5 vezes mais', Vd, .35)] }),
   RU({ a: coreo([{ em: 0, clip: 's_walksneak', loop: 1, de: [9.2, 22.8], para: [11.5, 22.8], dur: 1.7, ry: LESTE }, { em: 1.7, clip: 's_attackbat', mistura: .15 }, { em: 3.0, clip: 's_lootlow', mistura: .35 }, { em: 4.5, clip: 's_idlebat', loop: 1, olha: [8, 25], mistura: .3 }], { mao: 'peca' }),
     z: [{ linha: [{ em: 0, clip: 'z_idle', loop: 1, de: [12.7, 22.8], ry: LESTE }, { em: 1.97, clip: 'z_hitdeath_headtopbehind', raiz: true, mistura: .08 }] }],
     impactos: [[1.97, 12.65, 22.8, 1.6]], c: [[190, 18, 5.0], [162, 22, 4.4]], al: [[12.2, .5, 22.8]], planos: [{ ate: .55 }, { c: [[150, 30, 4.2], [140, 32, 3.8]], al: [[12.6, .3, 22.8]] }], umPlano: true, n: [k('Item_Crowbar', 'PELAS COSTAS OU DE LADO', 'O golpe rende 50% a mais', Vd, .35)] }),
   RU({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [10.6, 22.8], ry: LESTE }, { em: 2.2, clip: 's_shove', mistura: .15 }, { em: 3.1, clip: 's_idlebat', loop: 1, mistura: .3 },
-      { em: 3.9, clip: 's_hitreact', olha: [11.0, 23.6], mistura: .15 }, { em: 4.7, clip: 's_walkbwdaimbat', para: [9.2, 22.3], anda: .8, olha: [11.2, 23.2], mistura: .25 }]),
+      { em: 3.0, clip: 's_hitreact', olha: [11.0, 23.6], mistura: .08 }, { em: 4.1, clip: 's_walkbwdaimbat', para: [9.2, 22.3], anda: .8, olha: [11.2, 23.2], mistura: .25 }]),
     z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [13.6, 22.2], para: [11.6, 22.6], anda: .9 , olha: [10.6, 22.8] }, { em: 2.5, clip: 'z_staggerback', raiz: true, vel: 1.2, mistura: .1 }, { em: 4.4, clip: 'z_walk', loop: 1, para: [10.6, 22.3], anda: .55, mistura: .3 }] },
-      { linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [12.4, 25.2], para: [11.0, 23.6], anda: .8, olha: [10.6, 22.8] }, { em: 2.7, clip: 'z_lunge', olha: [10.6, 22.8], mistura: .25 }, { em: 4.9, clip: 'z_walk', loop: 1, para: [9.8, 22.9], anda: .6, mistura: .3 }] }],
+      { linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [12.4, 25.2], para: [11.0, 23.6], anda: .8, olha: [10.6, 22.8] }, { em: 2.7, clip: 'z_lunge', olha: [10.6, 22.8], mistura: .25 }, { em: 3.5, clip: 'z_walk', loop: 1, para: [10.0, 22.9], anda: .5, mistura: .3 }] }],
     c: [[4, 40, 7], [26, 30, 5]], al: [[11.4, .8, 23]], planos: [{ ate: .52, tipo: 'topo', c: [[4, 40, 4.6], [26, 30, 4.4]] }, { tipo: 'topo', c: [[-80, 40, 3.4], [-80, 40, 3.4]], al: ['a', .8] }], n: [k('Item_DeadPerson_MaleZombie', '2 DE FRENTE', 'Sair sem ferida fica difícil', R, .35)] }),
   RU({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [10.6, 22.8], ry: LESTE }, { em: 1.6, clip: 's_hitreact', mistura: .15 }, { em: 2.5, clip: 's_death', mistura: .25 }]),
     z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [12.8, 22.8], para: [11.35, 22.8], anda: 1.0, ry: OESTE }, { em: 1.3, clip: 'z_lunge', mistura: .2 }, { em: 2.5, clip: 'z_bite', mistura: .25 }] },
@@ -430,8 +434,8 @@ const TOM = [
     impactos: [[1.6, 10.85, 22.8, 1.45]], c: [[22, 46, 6], [6, 36, 4.4]], al: [[10.8, .6, 22.8]], planos: [{ ate: .55, tipo: 'tomada' }, { tipo: 'topo', c: [[-55, 40, 3.0], [-55, 40, 3.0]], al: [[10.8, .4, 22.8]] }], n: [k('Item_DeadPerson_MaleZombie', '3 ATACANDO JUNTOS', 'No padrão, você cai e morre', R, .35)] }),
   RU({ a: coreo([{ em: 0, clip: 's_walkbwdaimbat', loop: 1, de: [12, 22.8], para: [9.6, 22.8], dur: 2.6, ry: LESTE }, { em: 2.6, clip: 's_attackbat', mistura: .15 }, { em: 3.6, clip: 's_walkbwdaimbat', loop: 1, ry: LESTE, para: [8.6, 22.8], anda: .95, mistura: .25 }, { em: 4.8, clip: 's_attackbat', mistura: .12 }], { mao: 'peca' }),
     z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [13.4, 22.8], para: [10.75, 22.8], anda: .92, ry: OESTE }, { em: 2.87, clip: 'z_staggerbackfall', raiz: true, mistura: .1 }] },
-      { linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [16.4, 23.6], para: [9.6, 22.9], anda: 1.4, ry: OESTE }, { em: 5.17, clip: 'z_staggerbackfall', raiz: true, mistura: .1 }] }],
-    impactos: [[2.87, 10.7, 22.8, 1.6], [5.17, 10.2, 22.9, 1.6]], c: [[10, 24, 8], [-22, 14, 5.4]], al: ['a', .9], umPlano: true, n: [k('Item_Map', 'NÃO LUTE PARADO', 'Recue e pegue um por vez', Vd, .3)] }),
+      { linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [16.4, 25.0], para: [9.6, 22.9], anda: 1.45, ry: OESTE }, { em: 5.17, clip: 'z_staggerbackfall', raiz: true, mistura: .1 }] }],
+    impactos: [[2.87, 10.7, 22.8, 1.6], [5.17, 10.2, 22.9, 1.6]], c: [[6, 22, 8], [-6, 18, 6.2]], al: [[10.5, .9, 22.9]], planos: [{ ate: .5, tipo: 'tomada' }, { c: [[8, 14, 4.6], [-6, 12, 4.2]], al: [[10.0, 1.0, 22.9]] }], umPlano: true, n: [k('Item_Map', 'NÃO LUTE PARADO', 'Recue e pegue um por vez', Vd, .3)] }),
   RU({ a: coreo([{ em: 0, clip: 's_idlebat', loop: 1, de: [10.6, 22.8], ry: LESTE }, { em: 2.2, clip: 's_attackbat', vel: .75, mistura: .2 }, { em: 4, clip: 's_lootlow', mistura: .35 }, { em: 5.6, clip: 's_idleaimbat', loop: 1, mistura: .3 }, { em: 6.2, clip: 's_attackbat', mistura: .12 }, { em: 7.4, clip: 's_emotewipebrow', mistura: .3 }], { mao: 'peca' }),
     z: [{ linha: [{ em: 0, clip: 'z_walk', loop: 1, de: [13.6, 22.8], para: [11.75, 22.8], anda: .75, ry: OESTE }, { em: 2.56, clip: 'z_staggerback', raiz: true, mistura: .1 }, { em: 4.4, clip: 'z_walk', loop: 1, para: [11.3, 22.8], anda: .55, mistura: .3 }, { em: 6.57, clip: 'z_staggerbackfall', raiz: true, mistura: .1 }] }],
     impactos: [[2.56, 11.65, 22.8, 1.6], [6.57, 11.5, 22.8, 1.6]], umPlano: true, c: [[12, 26, 4.8], [-6, 30, 3.6]], al: ['a', .8], planos: [{ ate: .42 }, { c: [[170, 20, 5.0], [188, 18, 4.6]], al: [[11.0, .8, 22.8]] }], n: [k('Item_Duffelbag', 'COM CARGA PESADA', 'Menos crítico: largue a sacola', A, .35)] }),
@@ -565,10 +569,11 @@ const LJ = o => ({ l: 'loja', h: 10, entra: false, tremor: 2.2, ...o }), aqui = 
 const faz = (...passos) => coreo(passos.map(p => ({ mistura: .25, loop: true, ry: 0, de: HEROI, ...p })));
 const curva = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 // o objeto sai do lugar, sobe em arco e entra no destino (some ao chegar)
-function voa(chave, destino, s, em, dura = .55, alto = .9) {
+// arco baixo, quase sem girar (31/12, Klistro: "objetos voando"): parece posto na bolsa, não arremessado
+function voa(chave, destino, s, em, dura = .5, alto = .62) {
   const o = PROPS[chave]; if (!o || s < em) return; const b = lembra(o), q = curva((s - em) / dura); o.userData.voando = true;
   if (s > em + dura) { o.visible = false; return; }
-  o.position.lerpVectors(b.p, destino, q); o.position.y += Math.sin(q * PI) * alto; o.rotation.set(b.r.x + q * 3, b.r.y + q * 5, b.r.z); o.scale.multiplyScalar(1 - .5 * q * q);
+  o.position.lerpVectors(b.p, destino, q); o.position.y += Math.sin(q * PI) * alto; o.rotation.set(b.r.x + q * .6, b.r.y + q * .9, b.r.z); o.scale.multiplyScalar(1 - .5 * q * q);
 }
 // poste do jogo que acende com a explicação (escuro, meia-luz, claro): [[em, força 0 a 1], ...]
 // o poste só existe na tomada dele: fora dela tapava as lutas da rua

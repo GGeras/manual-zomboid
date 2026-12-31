@@ -102,29 +102,36 @@ for e in PLANO.get('eventos', []):
         som(e['som'], K(e['fala']), e.get('em', 0.0), e['db'], e.get('max', 3.0))
 
 # golpes e passos no quadro do contato (longo/golpes.mjs): sons do jogo, variando entre as tomadas do mesmo tipo
-GOLPES = {'balanco': (['batSwing.wav'], -24), 'taco': (['bathit.wav'], -19), 'chao': (['bathit.wav'], -19), 'pisao': (['PZ_HeadSmash_01.wav'], -20),
-          'empurrao': (['zombieImpact.wav'], -20), 'mordida': (['zombiebite.wav'], -20),
+GOLPES = {'balanco': (['batSwing.wav'], -24), 'taco': (['bathit.wav'], -22), 'chao': (['bathit.wav'], -22), 'pisao': (['PZ_HeadSmash_01.wav'], -22),
+          'empurrao': (['zombieImpact.wav'], -22), 'mordida': (['zombiebite.wav'], -22),
           'passo_concreto': ([f'PZ_FootSteps_Concrete_0{i}.wav' for i in range(1, 9)], -31),
           'passo_madeira': ([f'PZ_WoodFoot_0{i}.wav' for i in range(1, 4)], -31),
           'passo_grama': ([f'PZ_grassFoot_0{i}.wav' for i in range(1, 6)], -32),
           # edição: fita voltando (o som de abrir a mochila ao contrário) e o vento do chicote
-          'rebobina': (['PZ_OpenBag.wav'], -20), 'chicote': (['batSwing.wav'], -30),
-          # selo do item/traço (selos.js): o sopro curto na palavra falada
-          'selo': (['PZ_FoodSwoosh.wav'], -27), 'selo_traco': (['PZ_FoodSwoosh.wav'], -24)}
+          'rebobina': (['PZ_OpenBag.wav'], -20), 'chicote': (['batSwing.wav'], -35),
+          # selo do item/traço (selos.js): toque baixo na palavra falada, alternando 4 sons do jogo (31/12, Klistro: "repetitivo/alto")
+          'selo': (['player_reading_magazine_paper_touch_01.ogg', 'PZ_FoodSwoosh.wav', 'player_cooking_add_item_in_recipe_01.ogg', 'player_reading_magazine_paper_touch_02.ogg', 'player_cooking_add_item_in_recipe_02.ogg'], -35),
+          'selo_traco': (['player_cooking_add_item_in_recipe_02.ogg', 'PZ_FoodSwoosh.wav'], -33)}
+SELO_CADA = 4.0   # selo em sequência: só o primeiro soa
 arq = f'{SAIDA}/golpes.json'
 if os.path.exists(arq):
-    n = {}
-    for t, tipo in ler_json(arq):
+    n, selo = {}, -SELO_CADA
+    for t, tipo in sorted(ler_json(arq)):
         if tipo not in GOLPES: continue
+        if tipo.startswith('selo'):
+            if t - selo < SELO_CADA: continue
+            selo = t
         nomes, v = GOLPES[tipo]; k = n[tipo] = n.get(tipo, -1) + 1
         p = acha(nomes[(k * 3) % len(nomes)])
-        if p: golpe(p, max(0, t), v, avesso=tipo == 'rebobina')
+        if p: golpe(p, max(0, t), v, .9 if tipo.startswith('selo') else 3.0, avesso=tipo == 'rebobina')
 else: print(f'AVISO: sem {arq} (node longo/golpes.mjs): sem som de golpe e de passo')
 mix = mix[:int(DUR * SR)]
 mix = fade(mix, .3, 1.2)
 bruto, trilha = pasta(f'{SAIDA}/bruto.wav'), f'{SAIDA}/trilha.wav'
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', bruto], input=mix.astype(np.float32).tobytes(), check=True)
 # loudnorm em duas passagens (linear)
+PICOS = 'acompressor=threshold=0.22:ratio=2.5:attack=8:release=220:knee=4'   # 31/12, Klistro: "estabilização do volume total"
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', bruto, '-af', PICOS, pasta(f'{SAIDA}/comp.wav')], check=True); bruto = f'{SAIDA}/comp.wav'
 m = subprocess.run(['ffmpeg', '-hide_banner', '-i', bruto, '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'], capture_output=True, text=True, errors='replace').stderr
 j = json.loads(m[m.rindex('{'):m.rindex('}') + 1])
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', bruto, '-af', f"loudnorm=I=-16:TP=-1.5:LRA=11:linear=true:measured_I={j['input_i']}:measured_TP={j['input_tp']}:measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}", '-ar', str(SR), trilha], check=True)

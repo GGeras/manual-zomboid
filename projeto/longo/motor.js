@@ -629,6 +629,8 @@ export async function video(R) {
     if (/climbwindow(start|end)/.test(clipe)) { solta(n => /^parede/.test(n)); r.camera = r.camera.filter(c => !/parede/.test(c)); }
     else if (/vaultover/.test(clipe)) solta(n => /^mourao|^parede_cerca/.test(n));
     else if (/leveropen/.test(clipe) || tm.janela && /attackbat/.test(clipe)) solta((n, partes) => /^parede/.test(n) && partes.every(q => q.startsWith('mão')));
+    // tm.semEle: até essa fração da tomada a câmera filma outra coisa (o zumbi lá fora), e ele atrás da parede não é defeito
+    if (tm.semEle && (t - T[k]) / durDe(k) < tm.semEle) r.camera = r.camera.filter(c => !/^tapado/.test(c));
     return { k, ...r }; };
   // portão do apoio (longo/conferir.mjs): objeto em cena tem de encostar no que está embaixo dele (chão, mesa, móvel)
   const RA = new THREE.Raycaster(), CA = new THREE.Box3(), BAIXO = V(0, -1, 0);
