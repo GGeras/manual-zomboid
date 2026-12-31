@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-31 · klistro (Claude) · EP75: final 1080×1920 (release em rascunho `ep75-final`), capa v5 e voz real no LFS; `revisar.py` REPROVADA (4 de roteiro, 60 de quadro, 35 de luz, 2 de vivo), renderizado com os portões só avisando e roteiro não aprovado. Por quê: Klistro pediu a versão final.
 - 31/12 EP75 v8: T8 com dois golpes (recuo e queda), zumbi de lado, corpo no chão no T9.
 - 2026-12-31 · klistro (Claude) · EP75: prévia v7 (parede com a normal da face e sol da tarde: sombra lateral; sem zumbi ao fundo; porta sem a fresta azul; chapa presa na porta e maçarico nela). Por quê: ajustes do Klistro na v6.
 - 2026-12-31 · klistro (Claude) · EP75: prévia v6 (luz igual à do EP74, sem os ajustes que estouravam a roupa e apagavam o fundo; chão de grama com terra e calçada; zumbis andando ao fundo). Por quê: Klistro reprovou luz, animação e cenário da v5.
