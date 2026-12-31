@@ -148,7 +148,7 @@ function zumbis({ tm, l, s, f, t }) {
 
 // ---------- o que ele segura ----------
 function maos(h, { naMao, naMaoItem, pendura }) {
-  naMao('peca', PZ.propMesh('w_crowbar')); naMao('machado', PZ.propMesh('w_axe', 'fireaxe')); { const kt = PZ.propMesh('katana', 'katana'); kt.scale.setScalar(1 / 1.94); naMao('katana', kt, true); }   // malha de item (metros): sem o 1/1,94 saía com 2,3 m naMao('lenha', PZ.propMesh('w_woodaxe')); naMao('marreta', PZ.propMesh('w_sledgehammer'));
+  naMao('peca', PZ.propMesh('w_crowbar')); naMao('machado', PZ.propMesh('w_axe', 'fireaxe')); { const kt = PZ.propMesh('katana', 'katana'); kt.scale.setScalar(1 / 1.94); naMao('katana', kt, true); }   /* malha de item, em metros: sem o 1/1,94 saía com 2,3 m */ naMao('lenha', PZ.propMesh('w_woodaxe')); naMao('marreta', PZ.propMesh('w_sledgehammer'));
   naMaoItem('lanterna', 'handtorch', .26); naMaoItem('chave', 'carkeys', .14); naMaoItem('agua', 'waterbottlefull', .26, .45); naMaoItem('pao', 'bread', .2, .4);
   // bolsas e galão pendem da mão pela alça (nunca presos ao giro do osso)
   pendura('sacola', 'plasticbag_ground', .42, true); pendura('saco', 'garbagebag_ground', .62, true);   // mão secundária, como no jogo
