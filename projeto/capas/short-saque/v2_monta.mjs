@@ -5,14 +5,18 @@ const R = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), '../..'
 const P = JSON.parse(fs.readFileSync('/tmp/short2/plan.json'));
 const data = u => 'data:image/png;base64,' + fs.readFileSync(`${R}/${u}`).toString('base64');
 const I = { bag: data('assets/items/Item_AliceBag.png'), crow: data('assets/items/Item_Crowbar.png'), axe: data('assets/items/Item_Axe.png'), kat: data('assets/items/Item_Katana.png'), peso: data('assets/moodles/Status_HeavyLoad.png') };
+const boneco = d => `<svg viewBox="0 0 64 64" width="96" height="96" fill="none" stroke="#17120e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const BONECO = [boneco('<circle cx="40" cy="10" r="5" fill="#17120e"/><path d="M36 20 L28 36 L40 44 L36 58 M28 36 L18 50 L8 50 M36 22 L48 30 L56 26 M34 22 L22 22 L16 30"/>'),
+  boneco('<circle cx="34" cy="9" r="5" fill="#17120e"/><path d="M33 19 L31 38 L40 48 L44 59 M31 38 L24 59 M33 22 L43 32 M32 22 L24 34"/>'),
+  boneco('<circle cx="24" cy="12" r="5" fill="#17120e"/><path d="M24 22 L24 46 L42 46 L52 58 M24 46 L36 34 L48 44 M24 28 L36 36 M8 60 L58 60"/>')];
 const css = `html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000;font-family:Inter,sans-serif;color:#fff}
 *{box-sizing:border-box}
 #bg{position:absolute;inset:0;width:1080px;height:1920px}
 .a{position:absolute}
 .t{left:0;right:0;text-align:center;font-weight:900;letter-spacing:-.025em;line-height:.98;white-space:nowrap;text-shadow:0 8px 0 rgba(0,0,0,.55),0 0 34px #000,0 0 8px #000}
 .faixa{display:inline-block;padding:14px 34px 20px;border-radius:22px;box-shadow:0 14px 0 rgba(0,0,0,.45);text-shadow:none}
-.card{left:44px;right:44px;background:#f4ead2;color:#17120e;border-radius:40px;text-align:center;box-shadow:0 18px 0 rgba(0,0,0,.45),0 30px 60px rgba(0,0,0,.5);border:6px solid #17120e;padding:64px 20px 34px;font-weight:900;line-height:1.02;white-space:nowrap}
-.tab{position:absolute;top:-38px;left:50%;transform:translateX(-50%);background:#d92d20;color:#fff;border:6px solid #17120e;border-radius:50px;padding:10px 36px;font-size:38px;letter-spacing:4px}
+.card{left:44px;right:44px;background:#f4ead2;color:#17120e;border-radius:40px;text-align:center;box-shadow:0 18px 0 rgba(0,0,0,.45),0 30px 60px rgba(0,0,0,.5);border:6px solid #17120e;padding:66px 16px 36px;font-weight:900;line-height:1.02;white-space:nowrap}
+.tab{position:absolute;top:-44px;left:50%;transform:translateX(-50%);background:#d92d20;color:#fff;border:6px solid #17120e;border-radius:50px;padding:10px 40px;font-size:46px;letter-spacing:4px}
 .tile{position:absolute;border-radius:34px;background:#17120ef2;border:7px solid #f4ead2;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;text-align:center;line-height:1;box-shadow:0 14px 0 rgba(0,0,0,.45)}
 .tile.ok{background:#16a34a;border-color:#eaffef;box-shadow:0 0 70px #22c55e,0 14px 0 rgba(0,0,0,.45)}
 .letra{position:absolute;top:-30px;left:50%;margin-left:-34px;width:68px;height:68px;border-radius:50%;background:#ffd23f;color:#17120e;font-size:42px;display:flex;align-items:center;justify-content:center;border:5px solid #17120e}
@@ -36,9 +40,9 @@ function quadro(i) {
   // ---------- cartão de pergunta ----------
   const cab = (n, linhas, ent) => box('top:150px', `<div class="tab">PERGUNTA ${n}/3</div>${linhas}`, 'a card', ent);
   const conta = (ini, fimS) => { if (s < ini || s > fimS) return ''; const r = 1 - (s - ini) / (fimS - ini);
-    return `<div class="a" style="left:60px;right:60px;top:1575px;height:30px;border-radius:20px;background:#000a;border:4px solid #f4ead2"><div style="height:100%;border-radius:20px;width:${r * 100}%;background:${r > .35 ? '#ffd23f' : '#ff4b3e'}"></div></div>`; };
-  const Q1 = '<div style="font-size:150px;letter-spacing:-.03em">20 DE PESO</div><div style="font-size:66px;margin-top:8px">NA MOCHILA MILITAR</div><div style="font-size:66px;color:#d92d20">PESA QUANTO?</div>';
-  const Q2 = '<div style="font-size:100px">QUAL AGUENTA</div><div style="font-size:100px;color:#d92d20">MAIS GOLPES?</div><div style="font-size:44px;margin-top:10px;color:#6b5d44">SEM TREINO NENHUM</div>';
+    return `<div class="a" style="left:60px;right:60px;top:1548px;height:34px;border-radius:20px;background:#000a;border:4px solid #f4ead2"><div style="height:100%;border-radius:20px;width:${r * 100}%;background:${r > .35 ? '#ffd23f' : '#ff4b3e'}"></div></div>`; };
+  const Q1 = `<div style="font-size:150px;letter-spacing:-.03em">20 DE PESO</div><div style="display:flex;align-items:center;justify-content:center;gap:26px;margin-top:14px"><img class="px" src="${I.bag}" style="width:150px"><div style="font-size:64px;text-align:left;line-height:1.08">NA MOCHILA<br>MILITAR <span style="color:#d92d20">VESTIDA</span></div></div><div style="font-size:78px;color:#d92d20;margin-top:14px">PESA QUANTO?</div>`;
+  const Q2 = '<div style="font-size:112px">QUAL ARMA</div><div style="font-size:108px;color:#d92d20">DURA MAIS?</div><div style="font-size:54px;margin-top:14px;color:#6b5d44">GOLPES SEM TREINO NENHUM</div>';
   const tile = (x, y, w, hh, letra, miolo, ok, apaga, ent, zoomOk = 0) => `<div class="tile ${ok ? 'ok' : ''}" style="left:${x}px;top:${y}px;width:${w}px;height:${hh}px;opacity:${apaga ? .42 : cl(ent * 3)};transform:translateY(${(1 - back(ent)) * 260}px) scale(${ok ? 1 + .09 * back(zoomOk) : apaga ? .92 : 1})"><div class="letra">${letra}</div>${miolo}</div>`;
   if (S.n === 'hook') {
     h += linha(190, 150, '3 ZUMBIS', 1) + linha(345, 96, 'DE UMA VEZ', 1);
@@ -46,14 +50,16 @@ function quadro(i) {
   }
   if (S.n === 'erro') {
     h += linha(180, 104, 'MAS O ERRO', k()) + faixa(310, 112, 'FOI ANTES', k(.45), '#d92d20', '#fff', -3);
-    if (s > 1.6) h += box('left:640px;top:600px;width:320px;height:320px', `<img class="px" src="${I.bag}" style="width:320px;filter:drop-shadow(0 0 40px #ffd23f) drop-shadow(0 18px 20px #000)">`, 'a', k(1.6), `rotate(${Math.sin(s * 9) * 5}deg)`) + faixa(1400, 92, 'NA MOCHILA', k(1.7), '#ffd23f', '#17120e', 3);
+    if (s > 1.6) h += box('left:640px;top:600px;width:320px;height:320px', `<img class="px" src="${I.bag}" style="width:320px;filter:drop-shadow(0 0 40px #ffd23f) drop-shadow(0 18px 20px #000)">`, 'a', k(1.6), `rotate(${Math.sin(s * 9) * 5}deg)`) + faixa(1340, 108, 'NA MOCHILA', k(1.7), '#ffd23f', '#17120e', 3) + linha(1490, 58, 'ACERTE AS 3 PERGUNTAS', k(1.95));
   }
   if (S.n === 'q1' || S.n === 'r1') {
     const rev = S.n === 'r1', c = rev ? 1 : 0;
     h += cab(1, Q1, rev ? 1 : k(0, .3));
-    ['20', '10', '3,6'].forEach((v, j) => h += tile(52 + j * 334, 1300, 308, 230, 'ABC'[j], `<div style="font-size:${v === '3,6' ? 124 : 130}px">${v}</div>`, rev && j === 2, rev && j !== 2, rev ? 1 : k(.35 + j * .12, .3), k(0, .35)));
-    if (rev) { const v = 20 - (20 - 3.6) * out(s / .7);
-      h += box('left:0;right:0;top:720px', `<div style="font-size:300px;line-height:1;color:${s > .7 ? '#4ade80' : '#fff'}">${s > .7 ? '3,6' : br(v)}</div>`, 'a t', k(0, .2), s > .7 ? `scale(${1 + .12 * (1 - cl((s - .7) / .3))})` : '') + (s > .8 ? faixa(1050, 60, '20 SOLTOS VIRAM 3,6', k(.8), '#17120e') : ''); }
+    ['20', '10', '3,6'].forEach((v, j) => h += tile(48 + j * 336, 1250, 312, 250, 'ABC'[j], `<div style="font-size:${v === '3,6' ? 132 : 140}px">${v}</div>`, rev && j === 2, rev && j !== 2, rev ? 1 : k(.15 + j * .08, .3), k(0, .35)));
+    if (rev) { const v = 20 - (20 - 3.6) * out(s / .7), fim = s > .7;
+      const lado = (x, rot, ic, num, cor, ent) => box(`left:${x}px;top:690px;width:440px;height:480px;background:#17120ee8;border:7px solid ${cor};border-radius:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;line-height:1`, `<div style="font-size:58px">${rot}</div>${ic}<div style="font-size:190px;color:${cor}">${num}</div>`, 'a', ent);
+      h += lado(56, 'SOLTO', '<div style="height:170px"></div>', '20', '#f4ead2', k(0, .2)) + lado(584, 'NA MOCHILA', `<img class="px" src="${I.bag}" style="width:170px;height:170px">`, fim ? '3,6' : br(v), fim ? '#4ade80' : '#fff', k(.08, .2))
+        + box('left:468px;top:875px;width:144px;height:144px;border-radius:50%;background:#ffd23f;border:7px solid #17120e;color:#17120e;font-weight:900;font-size:100px;line-height:118px;text-align:center', '➜', 'a', k(.2, .2)); }
     else h += conta(S.voz - .5, S.dur);
   }
   if (S.n === 'q2' || S.n === 'r2') {
@@ -61,28 +67,29 @@ function quadro(i) {
     h += cab(2, Q2, rev ? 1 : k(0, .3));
     const W = [['KATANA', I.kat, 150], ['MACHADO DE<br>BOMBEIRO', I.axe, 455], ['PÉ DE<br>CABRA', I.crow, 1050]];
     W.forEach(([nome, ic2, n], j) => {
-      const ok = rev && j === 2, x = 52 + j * 334, miolo = `<img class="px" src="${ic2}" style="width:${rev ? 130 : 190}px;height:${rev ? 130 : 190}px;object-fit:contain"><div style="font-size:38px;margin-top:14px">${nome}</div>`;
-      h += tile(x, 1220, 308, 320, 'ABC'[j], miolo, ok, rev && !ok && s > .8, rev ? 1 : k(.3 + j * .12, .3), k(.8, .3));
-      if (rev) { const p = out((s - j * .12) / .8), alt = 40 + 480 * n / 1050 * p;
-        h += `<div class="a" style="left:${x + 40}px;width:228px;top:${1140 - alt}px;height:${alt}px;background:${ok ? '#22c55e' : '#f4ead2'};border:6px solid #17120e;border-radius:22px 22px 0 0;opacity:.96"></div><div class="a t" style="left:${x - 20}px;right:auto;width:348px;top:${1040 - alt}px;font-size:${ok ? 96 : 70}px;color:${ok ? '#4ade80' : '#fff'}">${Math.round(n * p).toLocaleString('pt-BR')}</div>`; }
+      const ok = rev && j === 2, x = 48 + j * 336, miolo = `<img class="px" src="${ic2}" style="width:${rev ? 150 : 195}px;height:${rev ? 150 : 195}px;object-fit:contain"><div style="font-size:${j === 1 ? 40 : 52}px;margin-top:12px">${nome}</div>`;
+      h += tile(x, 1160, 312, 340, 'ABC'[j], miolo, ok, rev && !ok && s > .8, rev ? 1 : k(.3 + j * .12, .3), k(.8, .3));
+      if (rev) { const p = out((s - j * .12) / .8), alt = 40 + 390 * n / 1050 * p;
+        h += `<div class="a" style="left:${x + 36}px;width:240px;top:${1100 - alt}px;height:${alt}px;background:${ok ? '#22c55e' : '#f4ead2'};border:6px solid #17120e;border-radius:22px 22px 0 0;opacity:.96"></div><div class="a t" style="left:${x - 20}px;right:auto;width:348px;top:${(ok ? 975 : 1000) - alt}px;font-size:${ok ? 112 : 86}px;color:${ok ? '#4ade80' : '#fff'}">${Math.round(n * p).toLocaleString('pt-BR')}</div>`; }
     });
+    if (rev && s > .9) h += faixa(1525, 56, 'GOLPES QUE ACERTAM, EM MÉDIA', k(.9), '#17120e');
     if (!rev) h += conta(S.voz - .5, S.dur);
   }
   if (S.n === 'q3') {
     const pulso = .5 + .5 * Math.sin(s * Math.PI * 3.2);
     h += `<div class="a" style="inset:0;background:radial-gradient(75% 62% at 50% 50%,transparent 55%,rgba(220,20,10,${.45 + .35 * pulso}))"></div>`;
-    h += cab(3, '<div style="font-size:88px">SOBRECARGA ALTA</div><div style="font-size:104px;color:#d92d20">SUA VIDA CAI</div><div style="font-size:70px;margin-top:8px">O QUE VOCÊ FAZ?</div>', k(0, .3));
-    h += box('left:60px;top:682px;width:150px;height:150px;background:#f4ead2;border:7px solid #17120e;border-radius:50%;padding:12px', `<img class="px" src="${I.peso}" style="width:112px">`, 'a', k(.3), `scale(${1 + .08 * pulso})`);
+    h += cab(3, '<div style="font-size:92px">PESO DEMAIS</div><div style="font-size:108px;color:#d92d20">SUA VIDA CAI</div><div style="font-size:80px;margin-top:10px">O QUE VOCÊ FAZ?</div>', k(0, .3));
+    h += linha(852, 60, 'SOBRECARGA ALTA', k(.45)) + box('left:60px;top:682px;width:150px;height:150px;background:#f4ead2;border:7px solid #17120e;border-radius:50%;padding:12px', `<img class="px" src="${I.peso}" style="width:112px">`, 'a', k(.3), `scale(${1 + .08 * pulso})`);
     h += `<div class="a" style="left:250px;top:728px;width:760px;height:58px;border:6px solid #f4ead2;border-radius:30px;background:#000b;overflow:hidden;opacity:${cl(k(.3) * 3)}"><div style="height:100%;width:${100 - 70 * cl(s / S.dur)}%;background:#ef4444"></div></div>`;
-    ['CORRE PRA CASA', 'VOLTA ANDANDO', 'SENTA NO CHÃO'].forEach((v, j) => { const e = k(.9 + j * .35, .28);
-      h += `<div class="tile" style="left:80px;top:${1100 + j * 150}px;width:920px;height:126px;flex-direction:row;justify-content:flex-start;padding:0 30px;gap:34px;font-size:62px;opacity:${cl(e * 3)};transform:translateX(${(1 - back(e)) * -600}px)"><span style="width:80px;height:80px;border-radius:50%;background:#ffd23f;color:#17120e;display:flex;align-items:center;justify-content:center;font-size:50px">${'ABC'[j]}</span>${v}</div>`; });
-    if (s > S.voz - .4) h += faixa(900, 80, 'COMENTA A LETRA', k(S.voz - .4), '#ffd23f', '#17120e', -3);
+    ['CORRE', 'ANDA', 'SENTA'].forEach((v, j) => { const e = k(.6 + j * .25, .28);
+      h += `<div class="tile" style="left:${56 + j * 336}px;top:1120px;width:296px;height:370px;gap:22px;font-size:76px;opacity:${cl(e * 3)};transform:translateY(${(1 - back(e)) * 260}px)"><div class="letra">${'ABC'[j]}</div><div style="width:170px;height:170px;border-radius:50%;background:#f4ead2;display:flex;align-items:center;justify-content:center">${BONECO[j].replace(/96/g, '130')}</div>${v}</div>`; });
+    if (s > S.voz - .4) h += faixa(940, 84, 'COMENTE A, B OU C', k(S.voz - .4), '#ffd23f', '#17120e', -3);
     h += conta(S.voz - .4, S.dur);
   }
   if (S.n === 'fim') {
-    h += linha(150, 210, 'E A 3ª?', k()) + linha(390, 70, 'A RESPOSTA ESTÁ NO', k(.3)) + faixa(480, 100, 'VÍDEO COMPLETO', k(.45), '#d92d20', '#fff', -3);
-    h += box('left:60px;right:60px;top:1200px', '<div style="font-size:40px;letter-spacing:8px;color:#d92d20">MANUAL ZOMBOID</div><div style="font-size:66px;margin-top:12px">A SAÍDA PARA SAQUEAR</div><div style="font-size:42px;margin-top:8px;color:#6b5d44">8 passos, do preparo à volta</div>', 'a card', k(.9, .3), '');
-    if (s > 1.4) h += linha(1500 + Math.abs(Math.sin(s * 6)) * 30, 70, '▼ ASSISTA AGORA ▼', k(1.4), '#ffd23f');
+    h += linha(150, 210, 'E A 3ª?', k()) + linha(390, 82, 'A RESPOSTA ESTÁ NO', k(.2)) + faixa(495, 112, 'VÍDEO COMPLETO', k(.3), '#d92d20', '#fff', -3);
+    h += box('left:60px;right:60px;top:1010px', `<div style="display:flex;justify-content:center;gap:50px"><img class="px" src="${I.bag}" style="width:96px"><img class="px" src="${I.crow}" style="width:96px"></div><div style="font-size:68px;margin-top:8px">A SAÍDA PARA<br>SAQUEAR</div><div style="font-size:50px;margin-top:14px;color:#6b5d44">8 passos para voltar vivo</div>`, 'a card', k(.5, .3), '');
+    if (s > .9) h += linha(1525 + Math.abs(Math.sin(s * 6)) * 24, 76, '▼ ASSISTA AGORA ▼', k(.9), '#ffd23f');
   }
   h += `<div class="a" style="left:0;top:0;height:14px;width:${100 * (i + 1) / P.src.length}%;background:#ffd23f"></div>`;
   if (flash) h += `<div class="a" style="inset:0;background:#fff;opacity:${flash}"></div>`;
