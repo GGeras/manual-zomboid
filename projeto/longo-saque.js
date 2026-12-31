@@ -44,7 +44,10 @@ const COMODOS = { loja: { piso: 'madeira', parede: 'bege', lados: 'siding' }, me
 function casaCuidada(c) {
   const um = (item, x, z) => { const o = c.objetos.find(o => o.item === 'movel.' + item && o.x === x && o.z === z); if (!o) throw new Error('casaCuidada: falta ' + item); return o; };
   um('appliances_cooking_01_12', 8, 20).item = 'movel.appliances_cooking_01_13';
-  um('fixtures_sinks_01_0', 9, 20).rot = 0;
+  // a porta dos fundos fica no x = 9: nada de balcão na frente dela (a pia vai para o balcão do canto)
+  c.objetos.splice(c.objetos.indexOf(um('fixtures_counters_01_45', 9, 20)), 1);
+  Object.assign(um('fixtures_sinks_01_0', 9, 20), { x: 7, rot: 0 });
+  c.objetos = c.objetos.filter(o => o.item !== 'objeto.fryingpan');
   um('furniture_seating_indoor_02_44', 8, 18).rot = 3;
   Object.assign(um('furniture_seating_indoor_02_46', 10, 18), { x: 10, z: 17, rot: 3 });
   um('furniture_seating_indoor_03_8', 7, 13).rot = 3; um('appliances_television_01_0', 12, 13).rot = 2;
@@ -52,7 +55,7 @@ function casaCuidada(c) {
   Object.assign(c.objetos.find(o => o.item === 'vegetacao.arvore_americanholly_xl'), { x: 1, z: 16 });
   Object.assign(c.objetos.find(o => o.item === 'modelo.book_coffeetable'), { x: 9, z: 12.8 });
   // coisa de casa habitada em cima das mesas e dos balcões (itens do jogo)
-  for (const [item, x, z, y, rot, escala] of [['cereal', 8.55, 17.9, .76, 0], ['popbottleworld', 9.05, 18.05, .76, 0], ['dinnerplate', 8.7, 18.3, .76, 0], ['kettle', 7, 19.9, .87, 1], ['canclosedsoup', 9.9, 19.85, .87, 0], ['bread', 10.25, 19.9, .87, 1],
+  for (const [item, x, z, y, rot, escala] of [['cereal', 8.55, 17.9, .76, 0], ['popbottleworld', 9.05, 18.05, .76, 0], ['dinnerplate', 8.7, 18.3, .76, 0], ['kettle', 10.85, 19.9, 1.02, 1], ['canclosedsoup', 9.9, 19.85, .87, 0], ['bread', 10.25, 19.9, .87, 1],
     ['chips', 8.7, 12.85, .44, 1, .45], ['beerbottlesixpack', 9.25, 13.15, .44, 0, .55], ['dinnerplate', 15.1, 12.5, .78, 0], ['mug', 15.6, 12.65, .78, 0], ['bread', 16.3, 12.5, .78, 0], ['cereal2', 16.9, 12.45, .78, 1, .8], ['bowl', 16.5, 12.75, .78, 0]])
     c.objetos.push({ item: 'objeto.' + item, categoria: 'objeto', x, z, y, rot, w: 1, d: 1, escala });
 }
@@ -120,10 +123,10 @@ async function monta() {
   // de volta em casa (cap. 8): a mesma mesa, na cozinha
   poe('agua2', 'waterbottlefull', 'casaDentro', MESA[0] + .15, MESA[1], { y: TMESA }); poe('pao2', 'bread', 'casaDentro', MESA[0] + .5, MESA[1], { y: TMESA });
   poe('bMilitar2', 'alice_pack_ground', 'casaDentro', 9.6, 14.7); poe('bArmacao2', 'craftedframepack_lrg_grnd', 'casaDentro', 11.4, 14.7);
-  poe('largada', 'duffelbag_ground', 'rua', 13.15, 22.2, { ry: .6 }); poe('largada2', 'plasticbag_ground', 'rua', 13.75, 22.95);   // o que ele larga para correr (cap. 2)
+  poe('largada', 'duffelbag_ground', 'rua', 13.15, 21.9, { ry: .6 }); poe('largada2', 'plasticbag_ground', 'rua', 13.75, 22.95);   // o que ele larga para correr (cap. 2)
   poe('chave', 'carkeys', 'carros', 7.0, 12.2); poe('galao', 'jerrycan', 'carros', 9.4, 11.6); poe('galao2', 'jerrycan', 'portao', 18.6, 17.4);
   // galão inclinado na mão, bico no tanque do carro vizinho (o clipe de abastecer do jogo não vira a malha sozinho)
-  { const g = item('roupa_bag_jerrycan_lhand', .42); g.position.copy(P('carros', 9.46, 9.75, .84)); g.rotation.z = .3; sombras(g); umaLuz(g); scene.add(g); g.visible = false; fixo('galaoD', g, .3); }
+  { const g = item('roupa_bag_jerrycan_lhand', .42); g.position.copy(P('carros', 9.56, 9.75, .86)); g.rotation.z = -.35; sombras(g); umaLuz(g); scene.add(g); g.visible = false; fixo('galaoD', g, .3); }
   for (const [i, nome] of ['Police', 'Nurse', 'Inmate', 'AmbulanceDriver', 'Fireman'].entries()) {
     const h = await zumbiDoTraje(nome, scene, { sexo: 'M', seed: i + 2 }); sombras(h.g); umaLuz(h.g); h.g.visible = false; ZUMBIS.push(h);
   }
@@ -145,7 +148,7 @@ function zumbis({ tm, l, s, f, t }) {
 
 // ---------- o que ele segura ----------
 function maos(h, { naMao, naMaoItem, pendura }) {
-  naMao('peca', PZ.propMesh('w_crowbar')); naMao('machado', PZ.propMesh('w_axe', 'fireaxe')); naMao('katana', PZ.propMesh('katana', 'katana'), true); naMao('lenha', PZ.propMesh('w_woodaxe')); naMao('marreta', PZ.propMesh('w_sledgehammer'));
+  naMao('peca', PZ.propMesh('w_crowbar')); naMao('machado', PZ.propMesh('w_axe', 'fireaxe')); { const kt = PZ.propMesh('katana', 'katana'); kt.scale.setScalar(1 / 1.94); naMao('katana', kt, true); }   // malha de item (metros): sem o 1/1,94 saía com 2,3 m naMao('lenha', PZ.propMesh('w_woodaxe')); naMao('marreta', PZ.propMesh('w_sledgehammer'));
   naMaoItem('lanterna', 'handtorch', .26); naMaoItem('chave', 'carkeys', .14); naMaoItem('agua', 'waterbottlefull', .26, .45); naMaoItem('pao', 'bread', .2, .4);
   // bolsas e galão pendem da mão pela alça (nunca presos ao giro do osso)
   pendura('sacola', 'plasticbag_ground', .42, true); pendura('saco', 'garbagebag_ground', .62, true);   // mão secundária, como no jogo
@@ -164,7 +167,7 @@ const bolsas = ['bEscola', 'bViagem', 'bTrilha', 'bGrande', 'bMilitar', 'bArmaca
 const D = (o) => ({ l: 'casaDentro', h: 10, ...o }), S = o => ({ l: 'casaSuburbio', h: 9, ...o }), RU = o => ({ l: 'rua', h: 14, ...o }), CA = o => ({ l: 'carros', h: 11, ...o }), PO = o => ({ l: 'portao', h: 17.6, ceu: 'entardecer', ...o });
 // prova de mochila (30/12): chega de costas, agacha, pega do chão, VESTE e mostra; o espaço empilha ao lado
 const prova = (x, chave, roupa, blocos, o) => D({ r: 'saqueCasa', veste: [[1.55, roupa]], p: bolsas,
-  a: coreo([{ em: 0, clip: 's_walk', loop: 1, de: [x + .55, 16.6], para: [x, 15.45], anda: 1.35 }, { em: .95, clip: 's_lootlow', ry: PI, mistura: .2 }, { em: 2.25, clip: 's_idle', loop: 1, ry: PI, mistura: .35 }, { em: 3.5, clip: 's_idle', loop: 1, ry: PI / 2, mistura: .3 }, { em: 4.4, clip: 's_emoteyes', ry: .25, mistura: .3 }]),
+  a: coreo([{ em: 0, clip: 's_walk', loop: 1, de: [x + .55, 16.7], para: [x, 15.6], anda: 1.35 }, { em: .95, clip: 's_lootlow', ry: PI, mistura: .2 }, { em: 2.25, clip: 's_idle', loop: 1, ry: PI, mistura: .35 }, { em: 3.5, clip: 's_idle', loop: 1, ry: PI / 2, mistura: .3 }, { em: 4.4, clip: 's_emoteyes', ry: .25, mistura: .3 }]),
   vivo: ({ s }) => { if (s >= 1.55 && PROPS[chave]) PROPS[chave].visible = false; },
   blocos: blocos.map(b => ({ i: x + .85, j: 15.35, cor: '#e8a13c', ...b })), c: [[24, 20, 4.0], [4, 18, 3.8]], al: [[x + .5, .85, 15.25]], planos: [{ ate: .62 }, { c: [[-12, 14, 3.5], [-24, 12, 3.3]], al: [[x + .55, .95, 15.3]] }], ...o });
 const k = (icone, rotulo, valor, cor = B, m = .3) => [icone, rotulo, valor, cor, m];
@@ -442,7 +445,7 @@ const TOM = [
   CA({ a: fica([8.2, 11.6], 1.2, 's_lootmid', { mao: 'galao' }), c: [[60, 16, 4.4], [34, 14, 3.4]], al: ['a', .9], n: [k('Item_CarGastank', 'DIRETO DA BOMBA', 'O carro recebe 25% a mais', Vd, .45)] }),
   CA({ c: [[14, 30, 2.0], [-18, 26, 1.6]], al: [[9.4, .25, 11.6]], p: ['galao'], n: [k('Item_CarGastank', 'GALÃO DE GASOLINA', '20 litros, sem a vantagem', A, .3)] }),
   // encosta na traseira do carro vizinho (lateral em x 9,63), vira para o tanque e despeja; o galão sai da mão para o bico
-  CA({ semVaria: true, a: coreo([{ em: 0, clip: 's_walk', loop: 1, de: [7.9, 11.5], para: [9.12, 9.9], anda: 1.4, mao: 'galao' }, { em: 1.45, clip: 's_idlegascan_refuelcar', loop: 1, ry: PI / 2, mistura: .3, mao: null }]),
+  CA({ semVaria: true, a: coreo([{ em: 0, clip: 's_walk', loop: 1, de: [7.9, 11.5], para: [9.22, 9.9], anda: 1.4, mao: 'galao' }, { em: 1.45, clip: 's_idlegascan_refuelcar', loop: 1, ry: PI / 2, mistura: .3, mao: null }]),
     p: ['galaoD'], vivo: ({ s }) => { if (PROPS.galaoD) PROPS.galaoD.visible = s >= 1.6; }, c: [[168, 18, 3.6], [196, 14, 3.0]], al: ['a', .75], n: [k('Item_CarGastank', 'TIRAR DE OUTRO CARRO', 'Demora o dobro de despejar', B, .3)] }),
   PO({ a: fica([13, 15.4], PI, 's_idle'), c: [[150, 20, 6], [200, 16, 4.6]], al: ['a', 1.0], z: [[22, 24, 'z_walk', { para: [17, 21], vel: .4 }]], n: [k('Item_Door', 'CHEGANDO', 'Olhe atrás antes de abrir', A, .35)] }),
   // 11:29 (31/12, Klistro: "ele deve matar o zumbi"): derruba na chegada e termina no chão, de lado para o caído
