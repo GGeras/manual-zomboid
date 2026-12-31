@@ -22,7 +22,7 @@ window.EP = {
   visual: { itens: ['Shirt_Lumberjack', 'Trousers_Denim', 'Shoes_WorkBoots'], gasto: { sujeira: .06 } },
   sfxDaCena: true,
   itens: [],
-  vivo: { cor: 1.1, contraste: 1.04, brilho: 1.12 },
+  vivo: { cor: 1.14, contraste: 1.05, brilho: 1.14 },
   OFF: 0.1, cauda: 36,
   pausas: [0.9, 0.7, 0.9, 0.7, 0.9, 0.7, 0.9, 0.7, 0.9, 0.7, 0.9, 0.1],
   T: [0.0, 4.7, 12.48, 19.06, 25.6, 33.79, 38.64, 43.15, 47.68, 54.55, 58.99, 63.78], END: 67.4,

@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-31 · klistro (Claude) · EP75: prévia v6 (luz igual à do EP74, sem os ajustes que estouravam a roupa e apagavam o fundo; chão de grama com terra e calçada; zumbis andando ao fundo). Por quê: Klistro reprovou luz, animação e cenário da v5.
 - 2026-12-31 · klistro (Claude) · EP75: prévia v5 (telhado de ardósia no escritório com sol e sombra, luz mais forte, cenário com pneus, tambores, paletes e lixo, gesto ao fim do conserto); `cena.js`: telhado aceita `luz`. Por quê: Klistro pediu melhorar animações, cenário, iluminação, sombra e telhado.
 - 2026-12-31 · klistro (Claude) · EP75: voz real do ElevenLabs (Tygas, 64 s; vídeo 69 s), cenas ajustadas aos tempos e prévia v4. Áudio ainda fora do git (LFS só pelo PC). Por quê: Klistro aprovou a voz (SIM).
 - 2026-12-31 · klistro (Claude) · EP75: prévia v3 (lógica do EP73: cartão com ícones, closes, troca com item; quadros mais fechados, personagem mais claro, sem número no fecho). Por quê: Klistro pediu para melhorar.
