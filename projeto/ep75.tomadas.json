@@ -1305,7 +1305,7 @@
     },
     {
      "acao": "animacao.s_attack1h2",
-     "alvo": "zumbi.traje_sanitation_m",
+     "alvo": "zumbi.traje_retiree_m",
      "palavra": "custa"
     }
    ],
@@ -1316,7 +1316,7 @@
    },
    "quem": [
     "S",
-    "zumbi.traje_sanitation_m"
+    "zumbi.traje_retiree_m"
    ],
    "bicho_acao": null,
    "costas": false,
@@ -1351,7 +1351,7 @@
      "onde": "chão, 13.6,11.4"
     },
     {
-     "id": "zumbi.traje_sanitation_m",
+     "id": "zumbi.traje_retiree_m",
      "onde": "chega andando pelo portão até 17.0,10.8 (clipe z_walk) e cai de costas no golpe (z_staggerbackfall)"
     },
     {
@@ -1490,7 +1490,8 @@
     "L": null
    },
    "quem": [
-    "S"
+    "S",
+    "zumbi.traje_retiree_m"
    ],
    "bicho_acao": null,
    "costas": false,

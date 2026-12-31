@@ -7,14 +7,14 @@ import { camOn, sombras, umaLuz } from './cenarios.js';
 import { montarSandbox } from './cena.js';
 import { porta3d } from './portas3d.js';
 import MOVEIS from './assets/tiles/moveis.js';
-import { rodar, palavra, prepara, seq as seqKit, maos, hora, luz, som, cenario, sm, mundoDoJogo, poe, solda, andaBicho, bichoDoJogo, quem, PLANO, tamanho, TAM_K, ESC } from './tomada.js';
+import { rodar, palavra, prepara, seq as seqKit, maos, hora, luz, som, cenario, sm, impacto, mundoDoJogo, poe, solda, andaBicho, bichoDoJogo, quem, PLANO, tamanho, TAM_K, ESC } from './tomada.js';
 import { zumbiDoTraje } from './extra/zumbis.js';
 import { firme, cabeca } from './firme.js';
 const { lerp, clamp } = U;
 const ler = url => fetch(url, { cache: 'no-store' }).then(r => r.json());
 
 [...scene.children].forEach(c => { if (!c.isLight) c.visible = false; });
-prepara('s_idle', 's_walk', 's_lootmid', 's_forage', 's_blowtorch', 'SewingCloth', 'VehicleWorkOnTire', 'VehicleWorkOnMid', 's_attack1h2', 's_emoteno', 's_emoteshrug', 's_emoteyes', 's_thumbsup', 'z_walk', 'z_idle', 'z_staggerbackfall');
+prepara('s_idle', 's_walk', 's_lootmid', 's_forage', 's_blowtorch', 'SewingCloth', 'VehicleWorkOnTire', 'VehicleWorkOnMid', 's_attack1h2', 's_emoteno', 's_emoteshrug', 's_emoteyes', 's_thumbsup', 'z_walk', 'z_idle', 'z_hit', 'z_deathleft', 's_shove', 's_walk');
 
 // ---------- lugar ----------
 const catalogo = Object.fromEntries((await ler('./catalogo/catalogo.json')).itens.map(i => [i.id, i]));
@@ -104,7 +104,7 @@ chapaNa('barr_frente', 33.3, 12.135, 0, 1.14); ITENS.barr_frente.userData.semApo
 // ---------- bichos e zumbi ----------
 const RATO = bichoDoJogo('A_rat', 'white'); RATO.scale.setScalar(.74 * ESC / .7734); umaLuz(RATO); sombras(RATO);
 const rato = (lf, pts) => andaBicho(RATO, pts, lf, 'rat_walk', { vel: .45 });
-const ZG = await zumbiDoTraje('Sanitation_M', scene); umaLuz(ZG.g); sombras(ZG.g); ZG.g.visible = false;
+const ZG = await zumbiDoTraje('Retiree_M', scene); umaLuz(ZG.g); sombras(ZG.g); ZG.g.visible = false;
 umaLuz(C.G); sombras(C.G); sombras(S.g); umaLuz(S.g);
 mundoDoJogo(C.G, CENA.objetos, catalogo); cenario(C.G); luz({ estacao: 'verão', sol: .72, solForte: true, ganho: 1.3 });
 lamps.forEach(l => { l.intensity = 0; l.visible = false; });
@@ -134,7 +134,7 @@ const CX = W(26.1, 17.72), R_CX = rumo(CX, W(26.5, 17.3));
 const BAN = W(28.36, 12.55), R_BAN = Math.PI / 2;
 const LAT = W(35.02, 12.5), R_LAT = rumo(LAT, W(35.55, 12.02));
 const COR = W(31.0, 16.62), R_COR = Math.PI / 2;
-const RODA = W(15.0, 11.45), R_RODA = 3 * Math.PI / 4, CAPO = W(16.5, 11.45), R_CAPO = Math.PI * .5;
+const RODA = W(15.0, 11.45), R_RODA = 3 * Math.PI / 4, CAPO = W(16.5, 11.15), R_CAPO = Math.PI * .5;
 const gancho = [4.6 / ESC, 3.9 / ESC];
 const SOMBOR = 'player_crafting_welding_loop_01', PANCADA = 'thump1';
 const somPorta = (q, porta, i) => som(i % 2 ? 'thump2' : PANCADA, { q, causa: porta.g, motivo: 'a porta treme', db: -9 });
@@ -148,6 +148,13 @@ const gola = (lf, len, f, c, golpes, k) => {
   golpes.forEach((q, i) => { if (q >= 0 && q < len - 6) somPorta(q, FRENTE_P, i); });
   som(SOMBOR, { q: 4, causa: 'S', motivo: 'o maçarico aceso', db: -20 });
 };
+
+const DZ = { x: .985, z: .17 }, RY_Z = Math.atan2(DZ.x, DZ.z), T8_D = d => { const v = RODA.clone(); v.x += DZ.x * d; v.z += DZ.z * d; return v; };   // de onde o zumbi vem (sudeste: fora do caminho do capô)
+const zumbiDoT8 = (lf, p, anda, golpes) => { const par = [(lf * .6) % PZ.clipLen('z_idle'), true]; let clip = anda || ['z_idle', ...par], recuo = 0;
+  golpes.forEach(([q, nome]) => { const u = lf - q; if (u < 0) return; const n = PZ.clipLen(nome);
+    if (/death/.test(nome)) { clip = [nome, Math.min(u, n - 1), false, null, u < 5 ? ['z_hit', 12, false, 1 - u / 5, 0] : undefined]; recuo = Math.max(recuo, .25) + .2 * sm(u / 12); }
+    else { clip = ['z_idle', ...par, null, u < n ? [nome, u, false, Math.min(1, (n - u) / 10), 0] : undefined]; recuo = .28 * sm(u / 9) * (1 - .5 * sm((u - 18) / 14)); } });
+  pose(ZG, { x: p.x + DZ.x * recuo, z: p.z + DZ.z * recuo, ry: RY_Z + Math.PI, clip }); ZG.g.scale.setScalar(ESC); ZG.g.visible = true; PZ.apoiar(ZG, 0); quem(ZG.g); };
 
 const TOMADAS = [
   // T0: a porta treme; ele segura a chapa no corpo
@@ -200,20 +207,22 @@ const TOMADAS = [
     maos({ R: 'w_blowtorch' });
     som('PZ_FootSteps_Concrete_01', { q: 4, causa: 'S', motivo: 'o passo no cascalho', db: -18 });
     camera(c, meio(p, W(34.2, 14.4), .2), zoom(lf, len, FE * 2.1, FE * 1.95), .46, .2); },
-  // T8: táxi — solda a chapa, mexe na roda, o zumbi chega e leva a chave
-  (lf, f, len, c) => { hora(15.89, 15.94); const qm = na(8, 'Mecânico'), qz = Math.max(na(8, 'custa') + 4, qm + 46); const nz = PZ.clipLen('z_staggerbackfall');
+  // T8: táxi — solda a chapa, pega a chave; o zumbi chega, leva um golpe (recua), volta e leva o segundo, que derruba de vez
+  (lf, f, len, c) => { hora(15.89, 15.94); const qm = na(8, 'Mecânico'), q1 = Math.max(na(8, 'custa') + 6, qm + 52), q2 = Math.min(q1 + 46, len - 30);
     mostra(TAXI, lf < qm + 12 ? ['chavet'] : []);
-    const pz = W(15.95, 11.45), za = W(19.2, 11.45);
-    const zp = lf < qz ? andar(lf, za, pz, qz) : pz; pose(ZG, { x: zp.x, z: zp.z, ry: -Math.PI / 2, clip: lf < qz ? ['z_walk', lf * .9, true] : ['z_staggerbackfall', Math.min(lf - qz, nz - 1), false] }); ZG.g.scale.setScalar(ESC); ZG.g.visible = true; PZ.apoiar(ZG, 0); if (lf > qz - 60) quem(ZG.g);
-    const p = RODA;
-    seq(lf, f, p, lf < qz - 30 ? R_RODA : lerp(R_RODA, Math.PI / 2, sm((lf - qz + 30) / 16)), [[-20, 's_blowtorch', { loop: true, vel: .8 }], [qm + 2, 's_idle', { loop: true, mis: 18 }], [qz - 30, 's_attack1h2', { vel: .85, mis: 30 }], [qz + 30, 's_idle', { loop: true, mis: 14 }]]);
+    const pz = T8_D(.94), za = T8_D(3.6), qa = q1 - 8;
+    zumbiDoT8(lf, lf < qa ? andar(lf, za, pz, qa) : pz, lf < qa ? ['z_walk', lf * .9, true] : null, [[q1, 'z_hit'], [q2, 'z_deathleft']]);
+    const vira = sm((lf - (q1 - 48)) / 30);
+    seq(lf, f, RODA, lerp(R_RODA, RY_Z, vira), [[-20, 's_blowtorch', { loop: true, vel: .8 }], [qm + 2, 's_idle', { loop: true, mis: 18 }], [q1 - 18, 's_attack1h2', { vel: .55, mis: 40 }], [q2 - 16, 's_attack1h2', { vel: .62, mis: 40 }], [q2 + 24, 's_idle', { loop: true, mis: 34 }]]);
     maos({ R: 'w_blowtorch' }, [{ q: qm - 14, mao: 'R', larga: 'w_blowtorch', onde: { x: W(14.4, 11.8).x, z: W(14.4, 11.8).z }, chao: 'blowtorchground', fica: false }, { q: qm + 12, mao: 'R', pega: 'wrench' }]);
+    impacto(lf, [q1, q2], { x: RODA.x + DZ.x * .85, z: RODA.z + DZ.z * .85 }, { y: 1.2, dir: RY_Z });
     som(SOMBOR, { q: 4, causa: 'S', motivo: 'o maçarico na chapa', db: -18 });
-    som('bathit', { q: qz, causa: 'S', motivo: 'a chave no zumbi', db: -8 });
-    camera(c, meio(RODA, W(16.0, 11.0), .5), zoom(lf, len, FE * 2.25, FE * 1.95), .4, .4); },
+    som('bathit', { q: q1, causa: 'S', motivo: 'a chave no zumbi', db: -8 });
+    som('bathit', { q: q2, causa: 'S', motivo: 'a chave derruba o zumbi', db: -6 });
+    camera(c, meio(RODA, pz, .6), zoom(lf, len, FE * 2.25, FE * 1.95), .4, .4); },
   // T9: mesmo táxi, mexe no capô
   (lf, f, len, c) => { hora(15.94, 15.99); mostra();
-    const t1 = 34, a = W(15.9, 12.1), p = andar(lf, a, CAPO, t1);   // chega ao capô, trabalha
+    const t1 = 54, a = W(15.3, 11.55), p = andar(lf, a, CAPO, t1); zumbiDoT8(999, T8_D(.94), null, [[0, 'z_deathleft']]);   // chega ao capô, trabalha
     seq(lf, f, p, lf < t1 ? rumo(a, CAPO) : lerp(rumo(a, CAPO), R_CAPO, sm((lf - t1) / 12)), [[0, 's_walk', { loop: true, vel: .7 }], [t1, 'VehicleWorkOnMid', { loop: true, vel: .8, mis: 22 }], ...(len - 58 > t1 + 60 ? [[len - 58, 's_idle', { loop: true, mis: 20 }], [len - 40, 's_emoteyes', { vel: 1, mis: 16 }]] : [])]);
     maos({ R: 'wrench' });
     som('PZ_FootSteps_Concrete_01', { q: 4, causa: 'S', motivo: 'o passo no cascalho', db: -18 });
