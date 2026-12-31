@@ -284,7 +284,7 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
     vistas.forEach((r, j) => {
       const a = amostras[j].ator; if (!a) return;
       olheiro.fov = r.fov; olheiro.position.copy(r.olho); olheiro.lookAt(r.alvo); olheiro.updateProjectionMatrix(); olheiro.updateMatrixWorld(true);
-      const lado = new THREE.Vector3(1, 0, 0).applyQuaternion(olheiro.quaternion).multiplyScalar(.32), alto = a.alturaCab + .2;
+      const lado = new THREE.Vector3(1, 0, 0).applyQuaternion(olheiro.quaternion).multiplyScalar(.45), alto = a.alturaCab + .2;   // .45: a mochila passa do ombro
       for (const y of [.1, alto * .35, alto * .65, alto]) for (const q of [-1, 0, 1]) {
         const v = V(a.p.x, y, a.p.z).addScaledVector(lado, q);
         if (v.clone().applyMatrix4(olheiro.matrixWorldInverse).z > -.2) continue;   // atrás da câmera
@@ -293,7 +293,7 @@ export function criaDiretor({ THREE, L, P, TOM, V, durDe, ampla = () => false, s
         dir = Math.max(dir, px); if (py < teto) esq = Math.min(esq, px);
       }
     });
-    let d = clamp(Math.min(borda - esq, 2200 - dir), 0, 640);
+    let d = clamp(Math.min(borda - esq, Math.max(2200 - dir, 320)), 0, 640);   // 320: no plano fechado ele já passa da borda e ainda assim sai de trás da ficha
     // selo do item à direita (selos.js): o personagem também não fica atrás dele; espremido entre os dois, fica no meio
     if (direita != null && dir > direita) { const preciso = base || borda > 0 ? borda - esq : -1e9, folga = direita - dir; d = Math.min(Math.max(d, 0), folga); if (d < preciso) d = (preciso + folga) / 2; d = clamp(d, -520, 640); }
     desvios.set(chave, Math.round(d)); return borda - esq;   // quanto precisaria andar para sair de trás do painel

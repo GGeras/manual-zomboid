@@ -82,6 +82,21 @@ export function criaSelos({ main, selos, linhaDe, T, fimDe, VOZ, moodleEm = () =
   return {
     pronto: Promise.all(prontos), grupos,
     tempos: () => L.map(s => [s.em, s.tipo === 'item' || !s.tipo ? 'selo' : 'selo_traco']),
+    // selo em cima do personagem (31/12, portão LM08: plano fechado, a fileira de baixo cobria o tronco): o grupo desce para a coluna
+    // da esquerda, embaixo da ficha, onde o diretor já não deixa o corpo entrar. medir(t) -> { corpo: [x,y,w,h] | null, ficha: idem }
+    ajusta(medir) {
+      const sobre = (c, [x, y, w, h]) => Math.max(0, Math.min(c[0] + c[2], x + w) - Math.max(c[0], x)) * Math.max(0, Math.min(c[1] + c[3] * (y >= 700 ? .6 : 1), y + h) - Math.max(c[1], y)) / Math.max(1, c[2] * c[3]);
+      for (const g of grupos) {
+        const am = []; for (let t = g.ini + .2; t < g.fim; t += .25) am.push(medir(t));
+        const pior = caixa => Math.max(0, ...am.map(m => m.corpo ? sobre(m.corpo, caixa) : 0)), antes = pior([g.x0, g.y0, g.larg, g.alto]);
+        if (antes <= .05) continue;
+        const n = g.length, cols = Math.min(3, n), [w, h] = TAM[n > 2 ? 9 : n], linhas = Math.ceil(n / cols), larg = cols * w + (cols - 1) * VAO, alto = linhas * h + (linhas - 1) * VAO;
+        const x0 = 56, y0 = Math.max(440, ...am.map(m => m.ficha ? m.ficha[1] + m.ficha[3] + 20 : 0));
+        if (y0 + alto > 1064 || pior([x0, y0, larg, alto]) >= antes) continue;
+        Object.assign(g, { x0, y0, larg, alto, baixo: true });   // baixo: não limita o diretor pela direita
+        g.forEach((s, i) => { s.c.style.left = `${x0 + (i % cols) * (w + VAO)}px`; s.c.style.top = `${y0 + Math.floor(i / cols) * (h + VAO)}px`; });
+      }
+    },
     // borda esquerda do selo mais largo que aparece em cima, à direita, entre a e b (o diretor não deixa o personagem atrás dele)
     limite(a, b) { let x = null; for (const g of grupos) if (!g.baixo && g.ini < b - .3 && g.fim > a + .3) x = Math.min(x ?? 1e9, g.x0 - 24); return x; },
     areas: t => grupos.filter(g => t >= g.ini && t < g.fim).map(g => [g.x0, g.y0, g.larg, g.alto]),

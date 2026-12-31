@@ -668,5 +668,7 @@ export async function video(R) {
   await Promise.all([...(window.__TILES || []), document.fonts.ready]);
   await Promise.all([...document.images].map(i => i.decode().catch(() => {})));
   await Promise.all([FICHA?.pronto, SELOS?.pronto]);
-  (R.fotos || []).forEach(tira); calibra(); quadro(0); window.__pronto = true; window.__liberar();
+  (R.fotos || []).forEach(tira); calibra();
+  if (SELOS) { window.__SEMDESENHO = true; SELOS.ajusta(t => { const e = window.__eventos(t); return { corpo: e.personagem, ficha: e.modais.find(m => m[0] < 200 && m[1] < 200) }; }); window.__SEMDESENHO = false; DIR.limpa(); }
+  quadro(0); window.__pronto = true; window.__liberar();
 }
