@@ -17,11 +17,11 @@ Regras de cena (o que a ficha decide): `canal/regras-de-cena.md`. Portões e rev
 - Gancho = **surpresa/contradição** ("a culpa não é dos zumbis") ou **perda concreta** ("sua horta vai morrer").
 - 1 frase, fato de `info-validada/`, com o número na tela na mesma hora. Nada de lista.
 - **Gancho próprio do vídeo** (Bruno, 25/12; EP ≥ 67; portão `ferramentas/gancho.py`):
-  - **Forte nos 3 primeiros segundos** (Klistro, 27/12; EP ≥ 70; D25/C9): 1ª frase até 8 palavras; título inteiro no quadro 0; problema grande e de perto (h ≤ 4,8, pode ir a 3,8 só na T0 e na volta do loop); até 1,5 s algo muda na imagem (estado, golpe, bicho entrando) com a câmera fechando ≥ 10%. O bloco da T0 declara `"gancho_visual": {"muda", "palavra"}`, com a palavra na 1ª frase.
+  - **Forte nos 3 primeiros segundos** (Klistro, 27/12; EP ≥ 70; D25/C9): 1ª frase até 8 palavras; título inteiro no quadro 0; problema grande e de perto (um limite só de close, sem pixelar: `regras-de-cena.md` V2 e C9); até 1,5 s algo muda na imagem (estado, golpe, bicho entrando) com a câmera fechando ≥ 10%. O bloco da T0 declara `"gancho_visual": {"muda", "palavra"}`, com a palavra na 1ª frase.
   - **Ação e perda** (Klistro, 29/12; EP ≥ 71; D26): o quadro 0 mostra uma ação com alvo (golpe, bicho, pote que estraga) ou a perda já visível, e algo muda até 1 s; personagem parado segurando item não serve. Título em frase completa que diz a perda ("Sua batata vai morrer", não "Sua batata de julho"). A ficha lateral da T0 entra só aos 3 s e, entre 1,5 e 3,5 s, o enquadramento muda.
   - **Sem abertura.** O vídeo começa no gancho: 1ª palavra em até 0,4 s, `OFF: 0.1`, sem logo e sem "Noite na mata".
   - **Só serve para este vídeo:** a 1ª frase traz o item ou a ação do tema. Se couber em outro episódio, está errado. Proibido "você sabia", "nesse vídeo", "fica até o final", "ninguém te conta".
-  - **Entendido em 3 s por quem nunca jogou:** 1ª frase até 12 palavras; T0 até 20.
+  - **Entendido em 3 s por quem nunca jogou:** 1ª frase até 8 palavras; T0 até 20.
   - **1º quadro mudo:** o problema já acontecendo, perto e grande, com reação do personagem. Quem vê sem som entende o que deu errado. Nada de abrir do alto (C5).
   - **Testado:** 8 candidatos escritos, os 5 melhores com nota em `## Ganchos testados`, de pelo menos 3 tipos.
   - **`gancho_tipo` no cabeçalho:** `perda`, `contradicao`, `erro`, `misterio` ou `comparacao`. Nunca o mesmo do vídeo anterior.
@@ -54,9 +54,9 @@ Objetivo: a pessoa segue porque quer o próximo vídeo, não porque foi pedido.
 Um tema central por vídeo; os 3 degraus são partes do mesmo sistema. A dica que não cabe vai para "Ideias para outros vídeos".
 
 ## 4. Duração e ritmo (um número só)
-- **Duração: 62 a 75 s de voz** (EP ≥ 67; antes, 60 a 75). O vídeo pronto fica entre 65 e 79 s: melhor faixa do YouTube (61 a 90 s) e acima de 1 minuto, exigência das recompensas do TikTok.
-- **Texto: 155 a 184 palavras** (EP ≥ 67; portão `gancho.py`). Ritmo real com as pausas: 2,5 palavras por segundo, medido nos EP60 a EP65.
-- **Uma novidade a cada 5 s** (imagem, dado ou plano) e um re-gancho ("só que…") a cada 12 a 15 s. A tabela `## Curva de retenção` mostra os segundos.
+- **Duração: 60 a 75 s de voz** (Klistro, 31/12). Acima de 1 minuto é exigência das recompensas do TikTok. Melhor curto que vazio.
+- **Texto: até 184 palavras** (sem mínimo; portão `gancho.py`). Ritmo real com as pausas: 2,5 palavras por segundo.
+- **Uma novidade a cada 5 s** (imagem, dado ou plano; é o mesmo limite do portão) e um re-gancho ("só que…") a cada 12 a 15 s. A tabela `## Curva de retenção` mostra os segundos.
 - (20/12) Passou de 75 s, corta uma dica inteira (nunca a explicação de outra) antes da voz; abaixo de 60 s faltou bloco.
 - **Pausas:** 1,2 s entre degraus, 0,8 s dentro do degrau (`pausas` do `epNN.ep.json`). Silêncio inserido só entre falas (`regras-de-cena.md` S6, S8).
 - **Fala cabe na tomada:** 1,8 a 3,2 palavras por segundo (`conferir_roteiro.py` reprova fora disso).
@@ -141,7 +141,7 @@ Uma ficha `### T<n> · <degrau> · <nome curto>` por fala, na ordem (`T0` = 1ª 
 | `modais` | lista de `{palavra, numeros: ["15"], nivel: "A"\|"B"\|"C"}` | kit `palavra()`; `MODAL ANTES DA PALAVRA`, `MODAL COM NÚMERO NÃO FALADO` |
 | `objetos` | lista de `{id, onde, dentro?, estado?}`; `dentro` = recipiente ou prateleira (O12); `estado` = desenho do jogo do estado (D10) | kit `poe()`; `ITEM CITADO SEM IMAGEM`, `FORA DA FICHA` |
 | `fontes` | lista de `{id, acesa: true\|false, apagada?: "motivo", acende?: s, apaga?: s}` (L7, L16, N7) | kit `luz()`; `FONTE APAGADA`, `LUZ PULOU`, `FONTE MUDOU DE ESTADO` |
-| `notas` (EP ≥ 67, **toda** tomada, convite e final também) | nota lateral `{titulo, palavra, itens: [{icone, rotulo, valor, fato}]}`: título + 1 a 2 linhas (EP ≤ 76: 2 a 4) de dado validado que a voz e a modal não dizem; no convite entra antes de "Segue" ou com a modal do próximo já na tela, sem falar do próximo vídeo (T16) | kit `Q.notas`; `NOTA LATERAL FALTANDO` (`decupagem.py`), `TOMADA SEM NOTA` (`casa.mjs`) |
+| `notas` (opcional, só com dado útil; Klistro 31/12) | nota lateral `{titulo, palavra, itens: [{icone, rotulo, valor, fato}]}`: título + 1 a 2 linhas de dado validado que a voz e a modal não dizem; no convite entra antes de "Segue", sem falar do próximo vídeo (T16) | kit `Q.notas`; `NOTA LATERAL` (`decupagem.py`) |
 | `ficha` | ficha lateral `{palavra, item}`, só até o EP66 (depois, `notas`) (T16; zona x 40–300, y 560–960) | kit `Q.receita`; `FICHA FORA DA FALA` |
 | `primeiro_plano` | `null` ou `"motivo"` (C11) | `PRIMEIRO PLANO GRANDE` |
 | `passagem` | `null` ou `"motivo"` para hora que salta além da janela (L18) | `JANELA DE HORA` |
@@ -168,7 +168,7 @@ Episódio até o 60 não tem `exemplo` nem `termos`: os portões deles só rodam
 
 `lados`, `muda`, `conta` e `lista`: uma por bloco, sozinha no corpo; `lab` até 13 letras e `val` até 10 (mais que isso quebra a linha; acima da faixa sai aviso `TELA` no console). `at` sempre `na(i, 'palavra')`, a mesma palavra da parte.
 
-**IDs:** entre crases, como no catálogo (`animal.cow`, `animacao.s_hammer`). Fora do catálogo e achado no jogo: `jogo:<nome>`. Falta no jogo: `perguntar: <o que falta>` (a tomada não é montada). Catálogo conferido no dia (`catalogo_aviso.py --aprovados <categoria>`); item não aprovado leva `*` e vai para "Precisa do ok do Jose".
+**IDs:** entre crases, como no catálogo (`animal.cow`, `animacao.s_hammer`). Fora do catálogo e achado no jogo: `jogo:<nome>`. Falta no jogo: `perguntar: <o que falta>` (a tomada não é montada). Catálogo conferido no dia (`catalogo_aviso.py --aprovados <categoria>`); não há aprovação de item (Klistro, 31/12).
 
 Fichas escritas antes de 22/12 com "jaqueta verde, camiseta clara…" na linha `roupa` valem como "por cenário" (P20): quem monta escolhe o conjunto no `guardaRoupa`.
 

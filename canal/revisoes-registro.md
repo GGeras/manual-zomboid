@@ -377,3 +377,8 @@ Primeiro 16:9. Bruno: "o melhor conteúdo criado no projeto inteiro". As regras 
 | EP74 | autorrevisão | empurrão e queda sem som | motor | `zumbiEm` põe `zombieImpact` no empurrão e na queda. |
 | EP74 | autorrevisão | rodapé do cartão ilegível e fora de ordem; ícones pequenos | motor | `cartao.js`: rodapé em uma frase maior, ícones `IC`. |
 | EP74 | autorrevisão | cartão do fecho com número que a voz não diz; cartão sobre as pernas; zumbi cortado na borda (T4) | pontual | conferir nos quadros dos próximos; sem portão ainda. |
+
+## 31/12/2026 — regras enxutas (Klistro)
+| episódio | quem | ajuste | decisão | o que mudou |
+|---|---|---|---|---|
+| canal | Klistro | muita regra: demora e não funciona | regra | ver CHANGELOG de 31/12 (`severidade.py`, `revisor-cena`, amostra de 10 s) |

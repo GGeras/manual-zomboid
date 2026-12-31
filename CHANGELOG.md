@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-31 · klistro (Claude) · Regras de vídeo enxutas: só dado, voz, corte, atravessar e som barram (`ferramentas/severidade.py`); um revisor de cena; amostra de 10 s antes de montar; nota lateral opcional; sem mínimo de palavras; algo novo a cada 5 s; um limite de close (EP ≥ 77); sem aprovação na Central; docs velhos em `versoes/canal-2026-12-31/`. Por quê: muita regra, processo lento e sem efeito.
 - 2026-12-30 · klistro (Claude) · Motor: som no empurrão e na queda (`zumbiEm`), cartão com ícones grandes e rodapé em uma frase. Por quê: revisão do EP74 postado.
 - 2026-12-30 · klistro (Claude) · EP74: publicado. Por quê: Klistro postou o vídeo.
 - 2026-12-30 · klistro (Claude) · EP74: final 1080×1920 com voz real, portão APROVADA, capa v5, release em rascunho ep74-final; roteiro em `final`. Por quê: Klistro pediu o final para postar.

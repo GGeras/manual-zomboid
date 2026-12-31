@@ -10,13 +10,13 @@ Módulos: direção (`longo/dir.js`), mundo (`longo/mundo.js`), look (`longo/loo
 |---|---|---|---|---|
 | LC1 | 1920×1080 e 60 fps no final. Os clipes do jogo (30) são interpolados: nada anda em degrau. | `ffprobe` do arquivo final | manual | Bruno 25/12: "faz o ajuste para 60 fps" |
 | LC2 | Planos por fala: 8 s ou mais, 3; de 4,3 a 8 s, 2; menos que isso, 1. Cortes em 38% e 69%, ou em 54%. Média perto de 3 s por plano. | contar os planos da direção | manual | 25/12: "maior variação de ângulos/perspectivas"; vídeo 1: cerca de 215 planos |
-| LC3 | O 2º e o 3º plano mudam de tipo em rodízio. Com personagem: baixa, ombro, rosto, lado. Sem: rasante, perto, alta (órbita se o assunto é grande). Nada passa na frente do rosto. | dentro da fala, nenhum tipo se repete | revisor: revisor-camera-luz-cenario | vídeo 1 |
-| LC4 | Nenhum plano parado: gira (±4,5°, alternando o lado), avança 10% e respira como câmera na mão (até 0,035). | 2 quadros do mesmo plano mudam | revisor: revisor-camera-luz-cenario | 25/12: "mantendo o vídeo vivo" |
+| LC3 | O 2º e o 3º plano mudam de tipo em rodízio. Com personagem: baixa, ombro, rosto, lado. Sem: rasante, perto, alta (órbita se o assunto é grande). Nada passa na frente do rosto. | dentro da fala, nenhum tipo se repete | revisor: revisor-cena | vídeo 1 |
+| LC4 | Nenhum plano parado: gira (±4,5°, alternando o lado), avança 10% e respira como câmera na mão (até 0,035). | 2 quadros do mesmo plano mudam | revisor: revisor-cena | 25/12: "mantendo o vídeo vivo" |
 | LC5 | Ângulo livre no começo, meio e fim do plano: sem copa nem peça entre o olho e o assunto, câmera fora de objeto. Aviso "sem ângulo livre" se corrige. | 0 achado de câmera; console sem o aviso | portão: colisoes.mjs | 25/12: "evite personagem atravessando elementos" |
-| LC6 | Parede entre a câmera e o assunto some (parede móvel). A cerca fica. | olhar os planos internos | revisor: revisor-camera-luz-cenario | vídeo 1: cozinha |
-| LC7 | Profundidade: cada capítulo tem plano aberto com primeiro plano, assunto e fundo (relevo ou horizonte). Plano distante desce a câmera. | 1 plano assim por capítulo na folha | revisor: revisor-camera-luz-cenario | 25/12: "falta dimensão no vídeo" |
-| LC8 | Quando ele se levanta, a câmera sobe e abre: a cabeça não sai do quadro. | folha de quadros | revisor: revisor-camera-luz-cenario | vídeo 1 |
-| LC9 | Com o painel lateral, o assunto fica no meio da área livre (quadro deslocado 310 px). | assunto nunca atrás do painel | revisor: revisor-camera-luz-cenario | vídeo 1 |
+| LC6 | Parede entre a câmera e o assunto some (parede móvel). A cerca fica. | olhar os planos internos | revisor: revisor-cena | vídeo 1: cozinha |
+| LC7 | Profundidade: cada capítulo tem plano aberto com primeiro plano, assunto e fundo (relevo ou horizonte). Plano distante desce a câmera. | 1 plano assim por capítulo na folha | revisor: revisor-cena | 25/12: "falta dimensão no vídeo" |
+| LC8 | Quando ele se levanta, a câmera sobe e abre: a cabeça não sai do quadro. | folha de quadros | revisor: revisor-cena | vídeo 1 |
+| LC9 | Com o painel lateral, o assunto fica no meio da área livre (quadro deslocado 310 px). | assunto nunca atrás do painel | revisor: revisor-cena | vídeo 1 |
 | LC10 | Entre falas, corte seco. Capítulo abre com o mapa por 3,2 s sobre o mundo vivo. O fim apaga em 1 s. | ver os cortes de capítulo | manual | vídeo 1 |
 
 Tipos de plano (distância em quadrados):
@@ -34,29 +34,29 @@ Tipos de plano (distância em quadrados):
 ## Ambiente, cenário e luz (LA)
 | ID | Regra | Como se mede | Quem confere | Origem |
 |---|---|---|---|---|
-| LA1 | Mundo 3D montado com o desenho dos mapas da Sandbox. Nenhum sprite isométrico nem placa plana em pé. | folha de quadros sem peça chapada | revisor: revisor-camera-luz-cenario | Bruno 25/12: "DEVEM ser TOTALMENTE removidos" |
-| LA2 | Cada peça, na ordem: malha e textura do jogo; piso do jogo transformado em textura repetível; volume 3D com textura pintada. No longo, não se cola o sprite do móvel numa caixa. | olhar móveis, paredes e cercas de lado | revisor: revisor-camera-luz-cenario | 25/12: "de preferência a melhor textura"; exceção ao `CLAUDE.md` 14 |
-| LA3 | Relevo: morros além de 20 m do mapa, lago cavado (0,14 a 1,39 m) e mata fechando o horizonte (grade de 3,4 m). | plano aberto sem chão reto até o céu | revisor: revisor-camera-luz-cenario | 25/12: "remova o aspecto de mundo liso/super plano" |
-| LA4 | Chão misturado (grama, terra, areia, lavrado, madeira) com grão. Nada de um ladrilho repetido e chapado. | plano alto | revisor: revisor-camera-luz-cenario | vídeo 1 |
-| LA5 | Vegetação em camadas: árvores (11 espécies), arbusto, capim, flores (620; 260 no pátio), junco, planta d'água, pedra e folha. Lavoura em canteiro com malha do jogo. Tudo balança; na chuva, 2,4 vezes mais. | folha de quadros; 2 quadros seguidos mexem | revisor: revisor-camera-luz-cenario | 25/12: "Sinto falta de vegetação" |
-| LA6 | Cada lugar tem os objetos do ofício (cesta e regador na horta; balde e barril no lago; potes e panelas na cozinha; tronco e fogo na mata) e detalhe curioso (`regras-de-cena.md` A20). | ao menos 3 objetos do assunto por capítulo | revisor: revisor-camera-luz-cenario | 25/12: "objetos que fazem sentido no cenário" |
-| LA7 | O item da fala está na cena, apoiado. Entra com um salto e um anel gira nele na hora em que é dito. | folha de quadros com o áudio | revisor: revisor-personagem-objetos | vídeo 1 |
-| LA8 | Água com reflexo, ondas, espuma na beira, sombra de peixe, pingo de chuva e onda na boia. Nunca azul chapado. | capítulo do lago, com sol e chuva | revisor: revisor-camera-luz-cenario | 25/12: "Revise a agua do jogo" |
-| LA9 | Uma luz só para tudo: tabela por hora e clima. O mesmo sol vale para céu, sombra, água, neblina e acabamento. Nenhuma luz ajustada por tomada. | tomada só informa `h` e `ceu` | revisor: revisor-camera-luz-cenario | 25/12: "cada take/elemento está reagindo com a iluminação de uma forma" |
-| LA10 | A hora anda com a história e o clima tem causa na fala (chuva quando se fala de chuva). | `h` e `ceu` por fala | revisor: revisor-continuidade | vídeo 1: manhã ao entardecer e noite de lua |
-| LA11 | Profundidade: sombra projetada e de contato, contraluz, neblina de distância e rasteira, fundo desfocado. | plano perto e plano aberto | revisor: revisor-camera-luz-cenario | 25/12: "iluminação respectiva"; "falta dimensão" |
+| LA1 | Mundo 3D montado com o desenho dos mapas da Sandbox. Nenhum sprite isométrico nem placa plana em pé. | folha de quadros sem peça chapada | revisor: revisor-cena | Bruno 25/12: "DEVEM ser TOTALMENTE removidos" |
+| LA2 | Cada peça, na ordem: malha e textura do jogo; piso do jogo transformado em textura repetível; volume 3D com textura pintada. No longo, não se cola o sprite do móvel numa caixa. | olhar móveis, paredes e cercas de lado | revisor: revisor-cena | 25/12: "de preferência a melhor textura"; exceção ao `CLAUDE.md` 14 |
+| LA3 | Relevo: morros além de 20 m do mapa, lago cavado (0,14 a 1,39 m) e mata fechando o horizonte (grade de 3,4 m). | plano aberto sem chão reto até o céu | revisor: revisor-cena | 25/12: "remova o aspecto de mundo liso/super plano" |
+| LA4 | Chão misturado (grama, terra, areia, lavrado, madeira) com grão. Nada de um ladrilho repetido e chapado. | plano alto | revisor: revisor-cena | vídeo 1 |
+| LA5 | Vegetação em camadas: árvores (11 espécies), arbusto, capim, flores (620; 260 no pátio), junco, planta d'água, pedra e folha. Lavoura em canteiro com malha do jogo. Tudo balança; na chuva, 2,4 vezes mais. | folha de quadros; 2 quadros seguidos mexem | revisor: revisor-cena | 25/12: "Sinto falta de vegetação" |
+| LA6 | Cada lugar tem os objetos do ofício (cesta e regador na horta; balde e barril no lago; potes e panelas na cozinha; tronco e fogo na mata) e detalhe curioso (`regras-de-cena.md` A20). | ao menos 3 objetos do assunto por capítulo | revisor: revisor-cena | 25/12: "objetos que fazem sentido no cenário" |
+| LA7 | O item da fala está na cena, apoiado. Entra com um salto e um anel gira nele na hora em que é dito. | folha de quadros com o áudio | revisor: revisor-cena | vídeo 1 |
+| LA8 | Água com reflexo, ondas, espuma na beira, sombra de peixe, pingo de chuva e onda na boia. Nunca azul chapado. | capítulo do lago, com sol e chuva | revisor: revisor-cena | 25/12: "Revise a agua do jogo" |
+| LA9 | Uma luz só para tudo: tabela por hora e clima. O mesmo sol vale para céu, sombra, água, neblina e acabamento. Nenhuma luz ajustada por tomada. | tomada só informa `h` e `ceu` | revisor: revisor-cena | 25/12: "cada take/elemento está reagindo com a iluminação de uma forma" |
+| LA10 | A hora anda com a história e o clima tem causa na fala (chuva quando se fala de chuva). | `h` e `ceu` por fala | revisor: revisor-cena | vídeo 1: manhã ao entardecer e noite de lua |
+| LA11 | Profundidade: sombra projetada e de contato, contraluz, neblina de distância e rasteira, fundo desfocado. | plano perto e plano aberto | revisor: revisor-cena | 25/12: "iluminação respectiva"; "falta dimensão" |
 | LA12 | Acabamento de cinema liberado no longo: brilho, cor pela hora, vinheta leve e grão. A regra L14 (sem vinheta) segue só nas dicas 9:16. | igual no vídeo inteiro | manual | 25/12: "mais shaders/bonito"; `CLAUDE.md` 17 |
 | LA13 | Brilho médio de 55 a 85; cada meio segundo entre 35 e 140, inclusive mapas e folhas de papel. | `medir_video.py <final.mp4>` sem achado | portão: medir_video.py | padrão do canal; vídeo 1: média 78, mapa aos 00:14 estourou (141) |
-| LA14 | Mundo vivo: pólen, pássaros, borboletas e folhas de dia; vaga-lumes à noite; fogo e vapor onde se cozinha; bichos andam e comem. | 2 quadros mudam mesmo sem o personagem | revisor: revisor-camera-luz-cenario | 25/12: "como se cada segundo fosse um segundo da vida real" |
+| LA14 | Mundo vivo: pólen, pássaros, borboletas e folhas de dia; vaga-lumes à noite; fogo e vapor onde se cozinha; bichos andam e comem. | 2 quadros mudam mesmo sem o personagem | revisor: revisor-cena | 25/12: "como se cada segundo fosse um segundo da vida real" |
 
 ## Personagem, figurino e ação (LP)
 | ID | Regra | Como se mede | Quem confere | Origem |
 |---|---|---|---|---|
-| LP1 | O sobrevivente do canal: mesmo rosto e cabelo, sem mochila, em todos os capítulos. | folha de quadros | revisor: revisor-personagem-objetos | `CLAUDE.md` 3 |
-| LP2 | Roupa por cenário, hora e tarefa (tabela abaixo). Prioridade: pedido da tomada, chuva, cozinha, capítulo. Mesmo momento, mesma roupa. | roupa de cada fala | revisor: revisor-continuidade | Bruno 25/12: "melhoria na escolha de roupa" |
-| LP3 | Nunca parado: cada ação vira rotina de trechos de 0,9 a 2,7 s (agir, enxugar a testa, olhar, virar), com mistura de 0,35 s. A espera começa em ponto diferente a cada fala. | nenhum clipe igual por mais de 3 s | revisor: revisor-personagem-objetos | 25/12: "evitando ao máximo de deixar o personagem parado"; no vídeo 1, clipe sem rotina roda a fala inteira |
-| LP4 | Gesto uma vez só, na palavra dita; antes e depois, olhando o assunto. | ver a fala com o áudio | revisor: revisor-personagem-objetos | vídeo 1 |
-| LP5 | A ação é a do assunto; a ferramenta aparece na mão só no trecho que a usa. | item na mão × clipe | revisor: revisor-personagem-objetos | `regras-de-cena.md` P1 e P5 |
+| LP1 | O sobrevivente do canal: mesmo rosto e cabelo, sem mochila, em todos os capítulos. | folha de quadros | revisor: revisor-cena | `CLAUDE.md` 3 |
+| LP2 | Roupa por cenário, hora e tarefa (tabela abaixo). Prioridade: pedido da tomada, chuva, cozinha, capítulo. Mesmo momento, mesma roupa. | roupa de cada fala | revisor: revisor-cena | Bruno 25/12: "melhoria na escolha de roupa" |
+| LP3 | Nunca parado: cada ação vira rotina de trechos de 0,9 a 2,7 s (agir, enxugar a testa, olhar, virar), com mistura de 0,35 s. A espera começa em ponto diferente a cada fala. | nenhum clipe igual por mais de 3 s | revisor: revisor-cena | 25/12: "evitando ao máximo de deixar o personagem parado"; no vídeo 1, clipe sem rotina roda a fala inteira |
+| LP4 | Gesto uma vez só, na palavra dita; antes e depois, olhando o assunto. | ver a fala com o áudio | revisor: revisor-cena | vídeo 1 |
+| LP5 | A ação é a do assunto; a ferramenta aparece na mão só no trecho que a usa. | item na mão × clipe | revisor: revisor-cena | `regras-de-cena.md` P1 e P5 |
 | LP6 | Nada atravessa nada: corpo, item na mão e câmera. Varredura a cada 0,2 s, zero achado. | `node pipeline/colisoes.mjs longo-comida.html` | portão: colisoes.mjs | 25/12: "evite personagem atravessando elementos"; vídeo 1: sem colisão |
 | LP7 | O rosto reage no perigo e no ganho (`projeto/expressoes.js`). | ao menos 1 por capítulo | manual | melhoria: no vídeo 1 só a capa usa; Bruno 22/12 (P27) |
 

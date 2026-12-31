@@ -156,7 +156,7 @@ if __name__ == '__main__':
         print(ficha(ep=a[a.index('--ficha') + 1]))
     elif '--aprovados' in a:
         resto = [x for x in a if not x.startswith('--')]
-        print(ficha(categoria=resto[0] if resto else None, so_aprovados=True))
+        print(ficha(categoria=resto[0] if resto else None))   # 31/12: sem aprovação na Central, lista tudo
     else:
         for x in avisos(ep_arg(a)):
             print('AVISO:', x)

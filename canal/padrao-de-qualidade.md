@@ -24,12 +24,12 @@ Vale para todo episódio de dicas a partir do **EP62**. É o mínimo, não o tet
 1. Quadro da casa inteira, sem personagem nem HUD: quinas fechadas, batente em todo vão, janela com vidro, porta com folha.
 2. Móvel com as costas na parede e a frente livre; nada na frente de porta.
 3. Quintal com uso em todo trecho que a câmera mostra; planta da estação certa.
-4. Nota lateral em toda tomada, com dado que a voz não diz; contador que parte de zero pode dizer o contrário da fala ("só apodrece em 0 dias"): partir de 0 (ou do valor já dito) e subir em até 8 quadros.
+4. Nota lateral só com dado útil que a voz não diz (Klistro, 31/12); contador que parte de zero pode dizer o contrário da fala ("só apodrece em 0 dias"): partir de 0 (ou do valor já dito) e subir em até 8 quadros.
 5. `node pipeline/casa.mjs NN` com 0 erro.
 
 ## Do pedido ao post, sem refazer
 1. **Montar** pelo kit e pelo catálogo (fichas aprovadas pelo `revisor-roteiro`).
-2. **Rascunho** (`previa.bat NN`): só sai com o `revisar.py` APROVADA (`portoes.md` §2; `PZ_REVISAR_AVISO=1` é só para destravar um teste). Os revisores olham uma vez e os achados são corrigidos num lote só.
+2. **Amostra de ~10 s** com ok do dono; depois o **rascunho** (`previa.bat NN`), sem erro que barra (`portoes.md`; `PZ_REVISAR_AVISO=1` é só para destravar um teste). O revisor olha uma vez e os achados são corrigidos num lote só.
 3. **Voz real** só com o SIM (ElevenLabs). Logo depois, conferir de novo **o que depende da palavra**: golpe, gesto, peça da modal e pausa. No EP61, três golpes saíram da palavra com a voz nova.
 4. **Final**: render e revisão ao mesmo tempo. Achado = lote único; só os trechos mexidos são redesenhados (`portoes.md` §8).
 5. **Release** em rascunho com vídeo, capa, instruções e legenda, e o link para o Bruno. Arquivo grande sobe sem limite de tempo.
@@ -40,7 +40,7 @@ Vale para todo episódio de dicas a partir do **EP62**. É o mínimo, não o tet
 - Imagem boa parada não prova movimento: `saltos.mjs` nas partes que mudaram, sempre.
 
 ## O que o EP65 ensinou
-- O Bruno precisou pedir quatro coisas que agora entram já na 1ª prévia: categoria com variedade (T24), cenário cheio com surpresa (A20), panela pelas alças e ação completa (P38, P39), ficha lateral em toda tomada (T23).
+- O Bruno precisou pedir quatro coisas que agora entram já na 1ª prévia: categoria com variedade (T24), cenário cheio com surpresa (A20), panela pelas alças e ação completa (P38, P39), ficha lateral (T23; hoje só com dado útil).
 - Conferir o quadro mais aberto de cada tomada: foi onde o banheiro vizinho apareceu por cima da parede (A21).
 - Duração: roteiro com 60 a 70 s na voz provisória. A voz real veio 4% mais longa e o vídeo quase passou do limite de 75 s.
 - Com a voz real, a sobra de tempo da modal some primeiro: planejar ≥ 2,8 s depois da última peça na provisória (o portão pede 2,5 s).
