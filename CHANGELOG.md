@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-31 · klistro (Claude) · Short do saque: takes e animações ajustados (27,8 s), opção 1080p60 nos scripts e texto de falas próprias (aguarda SIM do ElevenLabs)
 - 2026-12-31 · klistro (Claude) · Short do saque v3: textos e ícones maiores, antes × depois do peso, desenhos nas escolhas, respostas com mais tempo
 - 2026-12-31 · klistro (Claude) · Short do saque v2: 25 s, gancho "3 zumbis", cartões com quebra de linha fixa, gráfico de golpes, contagem do peso e transições
 - 2026-12-31 · klistro (Claude) · Short de divulgação do longo do saque (quiz de 3 perguntas, prévia 720p30, voz real do longo, sem ElevenLabs): `projeto/capas/short-saque/`

@@ -1,5 +1,6 @@
 import json, subprocess, os
-P = json.load(open('/tmp/short2/plan.json'))
+D = os.environ.get('D', '/tmp/short2')
+P = json.load(open(f'{D}/plan.json'))
 R = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
 S, T = P['seg'], P['tempo']; dur = len(P['src']) / P['fps']
 ins, f, mix = [], [], []
@@ -33,4 +34,4 @@ t = by['q3']['t0'] + .2
 while t < by['q3']['t0'] + by['q3']['dur'] - .3: bip(t, 62, .14, 3.2); bip(t + .17, 52, .14, 2.4); t += .75
 f.append(f"[{MUS}:a]atrim=0:{dur},{FMT},volume=0.16,afade=t=out:st={dur-.6}:d=0.6[m]"); mix.append('[m]')
 f.append(''.join(mix) + f"amix=inputs={len(mix)}:normalize=0,apad,atrim=0:{dur},loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000[o]")
-subprocess.run(['ffmpeg', '-v', 'error', '-y'] + ins + ['-filter_complex', ';'.join(f), '-map', '[o]', '/tmp/short2/a.wav'], check=True)
+subprocess.run(['ffmpeg', '-v', 'error', '-y'] + ins + ['-filter_complex', ';'.join(f), '-map', '[o]', f'{D}/a.wav'], check=True)

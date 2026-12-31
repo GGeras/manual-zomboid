@@ -2,7 +2,8 @@
 import { createRequire } from 'module'; import fs from 'fs'; import path from 'path'; import url from 'url';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const R = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), '../..');
-const P = JSON.parse(fs.readFileSync('/tmp/short2/plan.json'));
+const D = process.env.D || '/tmp/short2';
+const P = JSON.parse(fs.readFileSync(`${D}/plan.json`));
 const data = u => 'data:image/png;base64,' + fs.readFileSync(`${R}/${u}`).toString('base64');
 const I = { bag: data('assets/items/Item_AliceBag.png'), crow: data('assets/items/Item_Crowbar.png'), axe: data('assets/items/Item_Axe.png'), kat: data('assets/items/Item_Katana.png'), peso: data('assets/moodles/Status_HeavyLoad.png') };
 const boneco = d => `<svg viewBox="0 0 64 64" width="96" height="96" fill="none" stroke="#17120e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -16,7 +17,7 @@ const css = `html,body{margin:0;width:1080px;height:1920px;overflow:hidden;backg
 .t{left:0;right:0;text-align:center;font-weight:900;letter-spacing:-.025em;line-height:.98;white-space:nowrap;text-shadow:0 8px 0 rgba(0,0,0,.55),0 0 34px #000,0 0 8px #000}
 .faixa{display:inline-block;padding:14px 34px 20px;border-radius:22px;box-shadow:0 14px 0 rgba(0,0,0,.45);text-shadow:none}
 .card{left:44px;right:44px;background:#f4ead2;color:#17120e;border-radius:40px;text-align:center;box-shadow:0 18px 0 rgba(0,0,0,.45),0 30px 60px rgba(0,0,0,.5);border:6px solid #17120e;padding:66px 16px 36px;font-weight:900;line-height:1.02;white-space:nowrap}
-.tab{position:absolute;top:-44px;left:50%;transform:translateX(-50%);background:#d92d20;color:#fff;border:6px solid #17120e;border-radius:50px;padding:10px 40px;font-size:46px;letter-spacing:4px}
+.tab{position:absolute;top:-44px;left:50%;transform:translateX(-50%);background:#d92d20;color:#fff;border:6px solid #17120e;border-radius:50px;padding:10px 40px;font-size:50px;letter-spacing:4px}
 .tile{position:absolute;border-radius:34px;background:#17120ef2;border:7px solid #f4ead2;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;text-align:center;line-height:1;box-shadow:0 14px 0 rgba(0,0,0,.45)}
 .tile.ok{background:#16a34a;border-color:#eaffef;box-shadow:0 0 70px #22c55e,0 14px 0 rgba(0,0,0,.45)}
 .letra{position:absolute;top:-30px;left:50%;margin-left:-34px;width:68px;height:68px;border-radius:50%;background:#ffd23f;color:#17120e;font-size:42px;display:flex;align-items:center;justify-content:center;border:5px solid #17120e}
@@ -38,19 +39,20 @@ function quadro(i) {
   const blur = sc < .1 && i > 0 ? 14 * (1 - sc / .1) : 0, flash = sc < .09 && i > 0 && ic === S.cuts[0] ? .75 * (1 - sc / .09) : 0;
   let h = '';
   // ---------- cartão de pergunta ----------
-  const cab = (n, linhas, ent) => box('top:150px', `<div class="tab">PERGUNTA ${n}/3</div>${linhas}`, 'a card', ent);
+  const sai = ['r1', 'r2', 'q3'].includes(S.n) ? cl((s - (S.dur - .22)) / .22) : 0;
+  const cab = (n, linhas, ent) => box(`top:${150 - 700 * sai * sai}px`, `<div class="tab">PERGUNTA ${n}/3</div>${linhas}`, 'a card', ent);
   const conta = (ini, fimS) => { if (s < ini || s > fimS) return ''; const r = 1 - (s - ini) / (fimS - ini);
-    return `<div class="a" style="left:60px;right:60px;top:1548px;height:34px;border-radius:20px;background:#000a;border:4px solid #f4ead2"><div style="height:100%;border-radius:20px;width:${r * 100}%;background:${r > .35 ? '#ffd23f' : '#ff4b3e'}"></div></div>`; };
+    return `<div class="a" style="left:60px;right:60px;top:1548px;height:34px;border-radius:20px;background:#000a;border:4px solid #f4ead2"><div style="height:100%;border-radius:20px;width:${r * 100}%;background:${r > .35 ? '#ffd23f' : '#ff4b3e'};box-shadow:0 0 ${r > .35 ? 0 : 20 + 18 * Math.sin(s * 14)}px #ff4b3e"></div></div>`; };
   const Q1 = `<div style="font-size:150px;letter-spacing:-.03em">20 DE PESO</div><div style="display:flex;align-items:center;justify-content:center;gap:26px;margin-top:14px"><img class="px" src="${I.bag}" style="width:150px"><div style="font-size:64px;text-align:left;line-height:1.08">NA MOCHILA<br>MILITAR <span style="color:#d92d20">VESTIDA</span></div></div><div style="font-size:78px;color:#d92d20;margin-top:14px">PESA QUANTO?</div>`;
   const Q2 = '<div style="font-size:112px">QUAL ARMA</div><div style="font-size:108px;color:#d92d20">DURA MAIS?</div><div style="font-size:54px;margin-top:14px;color:#6b5d44">GOLPES SEM TREINO NENHUM</div>';
-  const tile = (x, y, w, hh, letra, miolo, ok, apaga, ent, zoomOk = 0) => `<div class="tile ${ok ? 'ok' : ''}" style="left:${x}px;top:${y}px;width:${w}px;height:${hh}px;opacity:${apaga ? .42 : cl(ent * 3)};transform:translateY(${(1 - back(ent)) * 260}px) scale(${ok ? 1 + .09 * back(zoomOk) : apaga ? .92 : 1})"><div class="letra">${letra}</div>${miolo}</div>`;
+  const tile = (x, y, w, hh, letra, miolo, ok, apaga, ent, zoomOk = 0) => { const treme = apaga ? Math.sin(s * 70) * 16 * (1 - cl(s / .3)) : 0, bob = ok || apaga ? 0 : Math.sin(s * 4 + x / 90) * 7 * cl((s - .8) / .4), anel = ok ? cl(zoomOk) : 0; return `<div class="tile ${ok ? 'ok' : ''}" style="left:${x}px;top:${y}px;width:${w}px;height:${hh}px;opacity:${apaga ? .42 : cl(ent * 3)};transform:translate(${treme}px,${(1 - back(ent)) * 260 + bob}px) scale(${ok ? 1 + .09 * back(zoomOk) : apaga ? .92 : 1})"><div class="letra">${ok && anel > .2 ? '✓' : letra}</div>${miolo}</div>${anel > 0 && anel < 1 ? `<div class="a" style="left:${x}px;top:${y}px;width:${w}px;height:${hh}px;border:12px solid #86efac;border-radius:44px;opacity:${1 - anel};transform:scale(${1 + .45 * out(anel)})"></div>` : ''}`; };
   if (S.n === 'hook') {
     h += linha(190, 150, '3 ZUMBIS', 1) + linha(345, 96, 'DE UMA VEZ', 1);
     if (s > 1.2) h += faixa(1270, 130, 'VOCÊ MORREU', k(1.2, .2), '#d92d20', '#fff', -5);
   }
   if (S.n === 'erro') {
     h += linha(180, 104, 'MAS O ERRO', k()) + faixa(310, 112, 'FOI ANTES', k(.45), '#d92d20', '#fff', -3);
-    if (s > 1.6) h += box('left:640px;top:600px;width:320px;height:320px', `<img class="px" src="${I.bag}" style="width:320px;filter:drop-shadow(0 0 40px #ffd23f) drop-shadow(0 18px 20px #000)">`, 'a', k(1.6), `rotate(${Math.sin(s * 9) * 5}deg)`) + faixa(1340, 108, 'NA MOCHILA', k(1.7), '#ffd23f', '#17120e', 3) + linha(1490, 58, 'ACERTE AS 3 PERGUNTAS', k(1.95));
+    if (s > 1.0) h += box('left:640px;top:600px;width:320px;height:320px', `<img class="px" src="${I.bag}" style="width:320px;filter:drop-shadow(0 0 40px #ffd23f) drop-shadow(0 18px 20px #000)">`, 'a', k(1.0), `rotate(${Math.sin(s * 9) * 5}deg)`) + faixa(1340, 112, 'NA MOCHILA', k(1.1), '#ffd23f', '#17120e', 3) + linha(1490, 66, 'ACERTE AS 3 PERGUNTAS', k(1.35));
   }
   if (S.n === 'q1' || S.n === 'r1') {
     const rev = S.n === 'r1', c = rev ? 1 : 0;
@@ -65,9 +67,9 @@ function quadro(i) {
   if (S.n === 'q2' || S.n === 'r2') {
     const rev = S.n === 'r2';
     h += cab(2, Q2, rev ? 1 : k(0, .3));
-    const W = [['KATANA', I.kat, 150], ['MACHADO DE<br>BOMBEIRO', I.axe, 455], ['PÉ DE<br>CABRA', I.crow, 1050]];
+    const W = [['KATANA', I.kat, 150], ['MACHADO<br>DE<br>BOMBEIRO', I.axe, 455], ['PÉ DE<br>CABRA', I.crow, 1050]];
     W.forEach(([nome, ic2, n], j) => {
-      const ok = rev && j === 2, x = 48 + j * 336, miolo = `<img class="px" src="${ic2}" style="width:${rev ? 150 : 195}px;height:${rev ? 150 : 195}px;object-fit:contain"><div style="font-size:${j === 1 ? 40 : 52}px;margin-top:12px">${nome}</div>`;
+      const ok = rev && j === 2, x = 48 + j * 336, miolo = `<img class="px" src="${ic2}" style="width:${rev ? 150 : 195}px;height:${rev ? 150 : 195}px;object-fit:contain"><div style="font-size:${j === 1 ? 43 : 56}px;margin-top:10px">${nome}</div>`;
       h += tile(x, 1160, 312, 340, 'ABC'[j], miolo, ok, rev && !ok && s > .8, rev ? 1 : k(.3 + j * .12, .3), k(.8, .3));
       if (rev) { const p = out((s - j * .12) / .8), alt = 40 + 390 * n / 1050 * p;
         h += `<div class="a" style="left:${x + 36}px;width:240px;top:${1100 - alt}px;height:${alt}px;background:${ok ? '#22c55e' : '#f4ead2'};border:6px solid #17120e;border-radius:22px 22px 0 0;opacity:.96"></div><div class="a t" style="left:${x - 20}px;right:auto;width:348px;top:${(ok ? 975 : 1000) - alt}px;font-size:${ok ? 112 : 86}px;color:${ok ? '#4ade80' : '#fff'}">${Math.round(n * p).toLocaleString('pt-BR')}</div>`; }
@@ -89,20 +91,20 @@ function quadro(i) {
   if (S.n === 'fim') {
     h += linha(150, 210, 'E A 3ª?', k()) + linha(390, 82, 'A RESPOSTA ESTÁ NO', k(.2)) + faixa(495, 112, 'VÍDEO COMPLETO', k(.3), '#d92d20', '#fff', -3);
     h += box('left:60px;right:60px;top:1010px', `<div style="display:flex;justify-content:center;gap:50px"><img class="px" src="${I.bag}" style="width:96px"><img class="px" src="${I.crow}" style="width:96px"></div><div style="font-size:68px;margin-top:8px">A SAÍDA PARA<br>SAQUEAR</div><div style="font-size:50px;margin-top:14px;color:#6b5d44">8 passos para voltar vivo</div>`, 'a card', k(.5, .3), '');
-    if (s > .9) h += linha(1525 + Math.abs(Math.sin(s * 6)) * 24, 76, '▼ ASSISTA AGORA ▼', k(.9), '#ffd23f');
+    if (s > .9) h += linha(1480 + Math.abs(Math.sin(s * 6)) * 24, 78, '▼ ASSISTA AGORA ▼', k(.9), '#ffd23f');
   }
   h += `<div class="a" style="left:0;top:0;height:14px;width:${100 * (i + 1) / P.src.length}%;background:#ffd23f"></div>`;
   if (flash) h += `<div class="a" style="inset:0;background:#fff;opacity:${flash}"></div>`;
-  return { bg: `file:///tmp/short2/f/${String(i).padStart(5, '0')}.jpg`, st: `transform:translate(${dx}px,${dy}px) scale(${zoom});filter:blur(${blur}px) brightness(${S.n === 'fim' ? 1.12 : 1.08}) saturate(1.12)`, h };
+  return { bg: `file://${D}/f/${String(i).padStart(5, '0')}.jpg`, st: `transform:translate(${dx}px,${dy}px) scale(${zoom});filter:blur(${blur}px) brightness(${S.n === 'fim' ? 1.12 : 1.08}) saturate(1.12)`, h };
 }
 const b = await chromium.launch({ args: ['--allow-file-access-from-files'] });
-const p = await b.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 2 / 3 });
-fs.writeFileSync('/tmp/short2/o.html', `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="file://${R}/runtime/fonts.css"><style>${css}</style><body><img id="bg"><div id="h"></div></body>`);
-await p.goto('file:///tmp/short2/o.html');
+const p = await b.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: process.env.FINAL ? 1 : 2 / 3 });
+fs.writeFileSync(`${D}/o.html`, `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="file://${R}/runtime/fonts.css"><style>${css}</style><body><img id="bg"><div id="h"></div></body>`);
+await p.goto(`file://${D}/o.html`);
 const only = process.argv[2] ? process.argv[2].split(',').map(Number) : null;
 for (let i = 0; i < P.src.length; i++) {
   if (only && !only.includes(i)) continue;
   await p.evaluate(async q => { const bg = document.getElementById('bg'); bg.src = q.bg; bg.style.cssText = q.st; document.getElementById('h').innerHTML = q.h; await document.fonts.ready; await Promise.all([...document.images].map(x => x.decode())); }, quadro(i));
-  await p.screenshot({ path: `/tmp/short2/o/${String(i).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 93 });
+  await p.screenshot({ path: `${D}/o/${String(i).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 93 });
 }
 await b.close();
