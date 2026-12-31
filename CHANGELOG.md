@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-31 · klistro (Claude) · Short de divulgação do longo do saque (quiz de 3 perguntas, prévia 720p30, voz real do longo, sem ElevenLabs): `projeto/capas/short-saque/`
 - 2026-12-31 · klistro (Claude) · longo "saque" v15.1: na voz real, o tempo de cada palavra vai para onde há voz (modal e passo entram na fala, não antes); passo "Peso" com personagens e nomes acima do título
 - 2026-12-31 · klistro (Claude) · longo "saque" v14.2 (sem render): arma não atravessa mais a cabeça (guarda e passo para trás), personagem sai de cima do zumbi caído; portões `__armaNaCabeca` e `__noCorpo` no `longo/conferir.mjs`; cartão de item sai de cima do personagem (vai para baixo da ficha), plano fechado anda para o lado e o item da troca de capítulo ficou menor (LM08 zerado); placas de trânsito e tampas de bueiro do jogo na rua; mato do asfalto nasce de terra do jogo
 - 2026-12-31 · klistro (Claude) · longo "saque" v15: os oito passos da abertura ficam na tela juntos (00:15), no mínimo 1,3 s cada na voz real (`espaco` no manifesto) e respiro do manifesto na voz real; fala 4 diz "em oito passos"; voz final ElevenLabs (Jhony Tygas, pedida pelo Klistro, 4.312 créditos)
@@ -555,6 +556,8 @@ Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima.
 - 12/12 Bruno: rodada 2 do jar: barricada, gerador, carga por moodle/traço, calorias, mato (7 fatos).
 - 12/12 Bruno: 8 fatos novos validados no jar/arquivos (hab-xp-nivel, pan-limiar, med-mordida-inicio, med-cicatriz-tempo, moc-sacola, agua-sede-limiar, temp-limiar, ene-corte-luz); med-chance com fonte do jar.
 - 12/12 Bruno: rascunho/pesquisa-dados-jogo.md (plano de busca + 10 pautas para pontuar).
+
+- Short de divulgação do longo do Saque (quiz de 3 perguntas, prévia 720p, voz real do longo): `projeto/capas/short-saque/`.
 
 ## 2026-12
 - 2026-12-12 · bruno (Claude) · EP45 rascunho v3 (prévia v2 do Bruno): modais refeitas num padrão único (cabeçalho com ícone + linhas com rótulo e número grande, 900 px, abaixo da etiqueta BUILD) e cada elemento entra na palavra da fala que o cita (tempo medido com `tools/palavras_tempo.py`, em fração da fala), com deslize do bloco e ênfase de escala no número; dica do item com barra única contínua colorida (vermelho → verde pelo valor) para Condição do Cabo e da Cabeça, ícones maiores; câmera ajustada para nenhuma modal cobrir a cabeça; objetos centralizados nas mesas; zumbis com causa e efeito (andam até o alcance, avançam para agarrar, levam o golpe ali, cambaleiam e voltam a avançar; posição contínua) e golpes no quadro da fala (Ataque Múltiplo, Força, nível na arma) com sfx refeitos; Facão e lanterna presos ao osso da mão (relação Prop × mão medida no clipe de arma do jogo), seguindo a mão em todos os quadros
