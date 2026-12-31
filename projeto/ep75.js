@@ -138,14 +138,14 @@ const TOMADAS = [
   // T1: chega à caixa; pega a chave em "trabalho" e mostra
   (lf, f, len, c) => { hora(9.04, 9.09); const q = na(1, 'trabalho'), t1 = Math.max(44, Math.min(na(1, 'personagem') + 8, q - 30)), a = CX.clone().add(new THREE.Vector3(.85, 0, .47)), p = andar(lf, a, CX, t1); mostra(CAIXA, lf < q + 8 ? ['chave'] : []); rato(lf, [W(25.3, 16.4), W(25.7, 16.2)]);
     const ry = lf < t1 ? rumo(a, CX) : lerp(rumo(a, CX), Math.PI / 3, sm((lf - t1) / 14));
-    seq(lf, f, p, ry, [[0, 's_walk', { loop: true, vel: .8 }], [t1, 's_idle', { loop: true, mis: 34 }], [t1 + 46, 's_emoteshrug', { vel: .9, mis: 20 }], [t1 + 96, 's_idle', { loop: true, mis: 22 }], [q - 10, 's_lootmid', { vel: 1.1, mis: 22 }], [q + 24, 's_idle', { loop: true, mis: 30 }], [q + 62, 's_emoteshrug', { vel: 1, mis: 18 }]]);
+    seq(lf, f, p, ry, [[0, 's_walk', { loop: true, vel: .8 }], [t1, 's_idle', { loop: true, mis: 34 }], ...(q - 10 > t1 + 110 ? [[t1 + 46, 's_emoteshrug', { vel: .9, mis: 20 }], [t1 + 96, 's_idle', { loop: true, mis: 22 }]] : []), [q - 10, 's_lootmid', { vel: 1.1, mis: 22 }], [q + 24, 's_idle', { loop: true, mis: 30 }], ...(q + 130 < len ? [[q + 62, 's_emoteshrug', { vel: 1, mis: 18 }]] : [])]);
     maos({}, [{ q: q + 22, mao: 'R', pega: 'wrench' }].map(o => ({ ...o, q: q + 30 })));
     som('PZ_FootSteps_Concrete_01', { q: 4, causa: 'S', motivo: 'o passo no cascalho', db: -18 });
     camera(c, meio(CX, W(26.4, 17.3), .5), zoom(lf, len, FE * 1.65, FE * 1.4), .46, .35); },
   // T2: larga a chave em "Qualidade" e gesticula de frente
   (lf, f, len, c) => { hora(9.09, 9.14); mostra(CAIXA);
     const q = na(2, 'Qualidade') + 4;
-    seq(lf, f, CX, Math.PI / 3, [PARADO, [Math.max(2, q - 10), 's_lootmid', { vel: 1.2, mis: 18 }], [q + 22, 's_idle', { loop: true, mis: 18 }], [Math.min(len - 62, Math.max(q + 30, na(2, 'devolve') - 24)), 's_emoteshrug', { vel: .9, mis: 30 }]]);
+    seq(lf, f, CX, Math.PI / 3, [PARADO, ...(q > 80 ? [[14, 's_emoteshrug', { vel: .9, mis: 14 }], [70, 's_idle', { loop: true, mis: 14 }]] : []), [Math.max(2, q - 10), 's_lootmid', { vel: 1.2, mis: 18 }], [q + 22, 's_idle', { loop: true, mis: 18 }], [Math.min(len - 62, Math.max(q + 30, na(2, 'devolve') - 50)), 's_emoteshrug', { vel: .9, mis: 30 }]]);
     maos({ R: 'wrench' }, [{ q: q - 16, mao: 'R', larga: 'wrench', onde: { x: W(26.3, 17.55).x, z: W(26.3, 17.55).z, y: 0 }, chao: 'wrench', fica: false }]);
     camera(c, meio(CX, W(26.4, 17.3), .4), zoom(lf, len, FE * .84, FE * .8), .46, .35); },
   // T3: bancada: pega o pano e costura a jaqueta
@@ -160,18 +160,18 @@ const TOMADAS = [
     maos({ R: 'w_blowtorch', L: 'metalsheet' }, [{ q, mao: 'L', larga: 'metalsheet' }]);
     som('object_barricade_metal_place_01', { q, causa: ITENS.barr_lado, motivo: 'a chapa encosta na porta', db: -12 });
     som(SOMBOR, { q: q + 8, causa: 'S', motivo: 'o maçarico na chapa', db: -16 });
-    camera(c, meio(LAT, W(35.6, 12.0), .5), zoom(lf, len, FE * 1.6, FE * 1.3), .46, .35); },
+    camera(c, meio(LAT, W(35.6, 12.0), .5), zoom(lf, len, FE * 2.1, FE * 1.75), .46, .35); },
   // T5: entra andando no corredor, costurando
-  (lf, f, len, c) => { hora(9.24, 9.29); const t1 = Math.max(42, na(5, 'caminho')), a = W(29.6, 17.55), p = andar(lf, a, COR, t1); mostra(CORR, ['maca5']); rato(lf, [W(30.9, 17.3), W(32.3, 17.0)]);
+  (lf, f, len, c) => { hora(9.24, 9.29); const t1 = Math.max(42, na(5, 'caminho')), a = W(29.85, 17.5), p = andar(lf, a, COR, t1); mostra(CORR, ['maca5']); rato(lf, [W(30.9, 17.3), W(32.3, 17.0)]);
     const qc = Math.max(t1 + 10, na(5, 'Costureiro') - 6);
     seq(lf, f, p, lf < t1 ? rumo(a, COR) : lerp(rumo(a, COR), R_COR, sm((lf - t1) / 14)), [[0, 's_walk', { loop: true, vel: .8 }], [t1, 's_idle', { loop: true, mis: 14 }], [qc, 'SewingCloth', { loop: true, vel: .9, mis: 16 }]]);
     maos({ R: 'needle', L: 'rippedsheets' });
     som('PZ_FootSteps_Concrete_01', { q: 4, causa: 'S', motivo: 'o passo no cascalho', db: -18 });
     camera(c, meio(p, W(31.6, 16.6), .35), zoom(lf, len, FE * 2.0, FE * 1.55)); },
   // T6 virada: larga o pano, nega, troca a agulha pelo maçarico
-  (lf, f, len, c) => { hora(9.29, 9.34); const q1 = na(6, 'Já') + 16, q2 = na(6, 'nenhum'), q3 = na(6, 'profissão'); mostra(CORR, lf < q3 + 14 ? ['maca5'] : []); 
-    seq(lf, f, COR, R_COR, [[-20, 'SewingCloth', { loop: true, vel: .9 }], [Math.max(14, q1 - 16), 's_lootmid', { vel: 1.1, mis: 12 }], [Math.max(q1 + 20, q2 - 6), 's_emoteno', { vel: 1.1, mis: 14 }], [Math.max(q2 + 40, q3 - 16), 's_idle', { loop: true, mis: 14 }]]);
-    maos({ R: 'needle', L: 'rippedsheets' }, [{ q: q1, mao: 'L', larga: 'rippedsheets', onde: { x: W(31.45, 16.4).x, z: W(31.45, 16.4).z, y: T5 }, chao: 'rippedsheets', fica: false }, { q: q1 + 4, mao: 'R', larga: 'needle', onde: { x: W(31.7, 16.5).x, z: W(31.7, 16.5).z, y: T5 }, chao: 'needle', fica: false }, { q: q3 + 14, mao: 'R', pega: 'w_blowtorch' }]);
+  (lf, f, len, c) => { hora(9.29, 9.34); const q1 = na(6, 'Já') + 16, q2 = na(6, 'nenhum'), q3 = na(6, 'profissão'); mostra(CORR, lf < Math.min(q3 + 14, len - 22) ? ['maca5'] : []); 
+    seq(lf, f, COR, R_COR, [[-20, 'SewingCloth', { loop: true, vel: .9 }], [Math.max(14, q1 - 16), 's_lootmid', { vel: 1.1, mis: 12 }], [Math.max(q1 + 20, q2 - 6), 's_emoteno', { vel: 1.1, mis: 14 }], [Math.max(q2 + 44, q3 - 36), 's_idle', { loop: true, mis: 18 }]]);
+    maos({ R: 'needle', L: 'rippedsheets' }, [{ q: q1, mao: 'L', larga: 'rippedsheets', onde: { x: W(31.45, 16.4).x, z: W(31.45, 16.4).z, y: T5 }, chao: 'rippedsheets', fica: false }, { q: q1 + 4, mao: 'R', larga: 'needle', onde: { x: W(31.7, 16.5).x, z: W(31.7, 16.5).z, y: T5 }, chao: 'needle', fica: false }, { q: Math.min(q3 + 14, len - 22), mao: 'R', pega: 'w_blowtorch' }]);
     camera(c, meio(COR, W(31.55, 16.6), .4), zoom(lf, len, FE * 1.0, FE * .95), .46, .3); },
   // T7 convite: anda para o escritório
   (lf, f, len, c) => { hora(9.34, 9.39); const a = W(30.6, 14.6), b = W(34.2, 14.6), p = andar(lf, a, b, len + 30); mostra(CORR); ['chapa5'].forEach(k => ITENS[k].visible = true);
@@ -180,15 +180,14 @@ const TOMADAS = [
     som('PZ_FootSteps_Concrete_01', { q: 4, causa: 'S', motivo: 'o passo no cascalho', db: -18 });
     camera(c, meio(p, W(34.2, 14.4), .2), zoom(lf, len, FE * 2.1, FE * 1.95), .46, .2); },
   // T8: táxi — solda a chapa, mexe na roda, o zumbi chega e leva a chave
-  (lf, f, len, c) => { hora(9.39, 9.44); const qm = na(8, 'Mecânico'), qz = na(8, 'custa') + 4; const nz = PZ.clipLen('z_staggerbackfall');
+  (lf, f, len, c) => { hora(9.39, 9.44); const qm = na(8, 'Mecânico'), qz = Math.max(na(8, 'custa') + 4, qm + 46); const nz = PZ.clipLen('z_staggerbackfall');
     mostra(TAXI, lf < qm + 12 ? ['chavet'] : []);
     const pz = W(15.95, 11.45), za = W(19.2, 11.45);
     const zp = lf < qz ? andar(lf, za, pz, qz) : pz; pose(ZG, { x: zp.x, z: zp.z, ry: -Math.PI / 2, clip: lf < qz ? ['z_walk', lf * .9, true] : ['z_staggerbackfall', Math.min(lf - qz, nz - 1), false] }); ZG.g.scale.setScalar(ESC); ZG.g.visible = true; PZ.apoiar(ZG, 0); if (lf > qz - 60) quem(ZG.g);
     const p = RODA;
-    seq(lf, f, p, lf < qz - 30 ? R_RODA : lerp(R_RODA, Math.PI / 2, sm((lf - qz + 30) / 16)), [[-20, 's_blowtorch', { loop: true, vel: .8 }], [qm + 2, 'VehicleWorkOnTire', { loop: true, vel: .9, mis: 18 }], [qz - 12, 's_attack1h2', { vel: 1, mis: 8 }], [qz + 30, 's_idle', { loop: true, mis: 14 }]]);
+    seq(lf, f, p, lf < qz - 30 ? R_RODA : lerp(R_RODA, Math.PI / 2, sm((lf - qz + 30) / 16)), [[-20, 's_blowtorch', { loop: true, vel: .8 }], [qm + 2, 's_idle', { loop: true, mis: 18 }], [qz - 30, 's_attack1h2', { vel: .85, mis: 30 }], [qz + 30, 's_idle', { loop: true, mis: 14 }]]);
     maos({ R: 'w_blowtorch' }, [{ q: qm - 14, mao: 'R', larga: 'w_blowtorch', onde: { x: W(14.4, 11.8).x, z: W(14.4, 11.8).z }, chao: 'blowtorchground', fica: false }, { q: qm + 12, mao: 'R', pega: 'wrench' }]);
     som(SOMBOR, { q: 4, causa: 'S', motivo: 'o maçarico na chapa', db: -18 });
-    som('object_barricade_metal_hit_01', { q: qm + 16, causa: 'S', motivo: 'a chave na roda', db: -14 });
     som('bathit', { q: qz, causa: 'S', motivo: 'a chave no zumbi', db: -8 });
     camera(c, meio(RODA, W(16.0, 11.0), .5), zoom(lf, len, FE * 2.25, FE * 1.95), .4, .4); },
   // T9: mesmo táxi, mexe no capô
@@ -210,7 +209,7 @@ const TOMADAS = [
     gola(lf, len, f, c, [8, na(11, 'quatro'), na(11, 'porta')]);
     camera(c, meio(PORTA_P, W(33.6, 12.0), .5), gancho[0] * 1.03, .5, .36); },
 ];
-const CIMA = [11, 24, 22, 8, 6, 15, 8, 30, 8, 32, 30, 10];
+const CIMA = [17, 24, 22, 8, 6, 15, 8, 30, 8, 32, 30, 10];
 rodar(TOMADAS.map((fn, i) => (lf, f, len, c) => { cabeca(i === 10 ? [{ de: -99, ate: len - 50, cima: CIMA[i] }, { de: len - 40, ate: 9999, cima: 10 }] : [{ de: -99, ate: 9999, cima: CIMA[i] }], lf); fn(lf, f, len, c); }), {
   antes: f => { Object.entries(S.pz.meshes || {}).forEach(([nome, m]) => { if (/body|hair|beard/.test(nome)) return; const a = m && m.material; if (a && a.color) a.userData.corBase ??= a.color.clone().multiplyScalar(2.7); }); if (ITENS.sucata) { ITENS.sucata.position.x = W(32.4, 13.0).x; ITENS.sucata.position.z = W(32.4, 13.0).z; } MAPA.atualizar?.(f); mostra(); ZG.g.visible = false; RATO.visible = false; FRENTE_P.P.set('Open', 0); LADO_P.P.set('Open', 0); } });
 window.__E75 = { THREE, S, scene, PZ, MAPA, W, ITENS, topo, FRENTE_P, LADO_P };

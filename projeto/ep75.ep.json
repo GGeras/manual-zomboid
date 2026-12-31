@@ -97,127 +97,127 @@
  "aceitos": [
   [
    0,
-   3.0,
+   2.98,
    "TÍTULO REPETE A MODAL",
    "gancho da T0: o número é o próprio gancho; o título diz a perda completa (D26)"
   ],
   [
-   27.52,
-   46.33,
+   26.49,
+   43.31,
    "MODAL COM NÚMERO NÃO FALADO: 4 em \"TRAÇO COSTUREIRO",
    "o custo do traço acompanha o nome dele (T22); fato traco-costureiro"
   ],
   [
-   51.11,
-   61.64,
+   47.47,
+   56.74,
    "ROSTO TAPADO PELO ITEM",
    "a chave passa na frente do rosto só no golpe (0,1 s), é o movimento do jogo"
   ],
   [
    0,
-   88.58,
+   84.2,
    "PEÇA FALTANDO: Porta (industry_trucks_01_3",
    "cercado de chapa do cenário ferroVelho: painel repetido, não porta"
   ],
   [
    0,
-   88.58,
+   84.2,
    "OBJETO TOMBADO: metalsheet",
    "chapa encostada/presa na porta, de propósito (barricada de metal)"
   ],
   [
    0,
-   88.58,
+   84.2,
    "OBJETO NA PAREDE: metalsheet",
    "chapa presa na porta (barricada de metal)"
   ],
   [
-   53.58,
-   56.58,
+   49.59,
+   52.17,
    "ITEM VIRADO NA MÃO: T8 mão R — wrench",
    "golpe do jogo (s_attack1h2): a chave gira no arco do golpe"
   ],
   [
-   53.58,
-   56.58,
+   49.59,
+   52.17,
    "MÃO NO ROSTO: T8",
    "golpe do jogo: a chave passa perto do rosto só no armar do golpe"
   ],
   [
-   2.0,
-   64.58,
+   1.99,
+   59.58,
    "MODAL ANTES DA PALAVRA",
    "2ª linha da mesma frase que está sendo dita: entra até 1,1 s antes para ficar 2 s legível antes do corte"
   ],
   [
    0,
-   1.0,
+   0.99,
    "DIREÇÃO DO SPRITE: cena (500.5,500.5): furniture_storage_02_2",
    "móvel do cenário ferroVelho aprovado, fora do quadro em todas as tomadas"
   ],
   [
-   62.58,
-   66.58,
+   57.64,
+   61.61,
    "OBJETO AFUNDANDO: metalsheet",
    "chapa encostada em pé na porta: a borda de baixo apoia no chão"
   ],
   [
-   68.58,
-   69.58,
+   63.65,
+   64.79,
    "SALTO NO CORTE: T10→T11",
    "volta ao enquadramento do 1º quadro para o loop: só o giro da cabeça muda"
   ],
   [
-   71.58,
-   73.58,
+   67.15,
+   69.2,
    "NADA NOVO NA TELA",
    "fecho do loop: o quadro volta ao 1º e fica parado para emendar"
   ],
   [
-   34.88,
-   64.58,
+   33.53,
+   59.58,
    "CHÃO LISO",
    "pátio de concreto do ferro-velho: o chão aberto é o próprio cenário; mato e sucata ao redor"
   ],
   [
-   4.0,
-   5.87,
+   3.98,
+   5.72,
    "PERSONAGEM MAIS ESCURO QUE O FUNDO",
    "1º passo da tomada contra a parede clara do escritório; legível (brilho 57)"
   ],
   [
-   54.58,
-   55.58,
+   50.45,
+   51.31,
    "NADA NOVO NA TELA",
    "a ação segue: o zumbi entra andando e o zoom fecha devagar"
   ],
   [
-   48.58,
-   51.58,
+   45.27,
+   47.87,
    "PERSONAGEM MAIS ESCURO QUE O FUNDO",
    "andando no contraluz do pátio na chamada final; legível pela silhueta"
   ],
   [
-   54.58,
-   55.58,
+   50.45,
+   51.31,
    "TANGENTE NA CABEÇA: borda de veiculo.car_taxi",
    "um instante enquanto ele se abaixa na roda"
   ],
   [
-   58.58,
-   59.58,
+   53.89,
+   54.76,
    "TANGENTE NA CABEÇA: borda de industry_trucks_01_35",
    "1º quadro da tomada: a cerca de chapa passa atrás enquanto a câmera assenta"
   ],
   [
-   58.58,
-   64.58,
+   53.89,
+   59.58,
    "TANGENTE NA CABEÇA: borda de industry_trucks_01_35",
    "cerca de chapa ao fundo do pátio, atrás dele enquanto mexe no motor"
   ],
   [
-   58.58,
-   64.58,
+   53.89,
+   59.58,
    "SPRITE REPETIDO: industry_trucks_01_35",
    "cerca de chapa do pátio do ferro-velho (mapa aprovado), em plano mais aberto"
   ]
