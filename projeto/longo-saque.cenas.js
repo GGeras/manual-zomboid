@@ -77,12 +77,12 @@ export const PREVIA = {
 export const CAP3 = [
   // 39: entra na oficina e passa a mão pelas armas na bancada (o mapa do capítulo cobre os primeiros 3 s)
   G({ a: coreo([anda(2.2, [13.6, 14.6], [12.3, 11.9], 1.5), anda(3.6, undefined, [10.5, 11.75], 1.3), seg(5.1, 's_lootmid', { ry: SUL })], { reage: 1 }), p: ['peca', 'machado', 'lenha', 'katana', 'marreta'],
-    aponta: [['peca', 'PÉ DE CABRA', 'fôlego 2', .7], ['marreta', 'MARRETA', 'fôlego 24', .84]], n: [k('Item_Crowbar', 'O QUE VAI NA MÃO', 'Arma é peso e fôlego', A, .5)],
-    ...cam([[26, 24, 3.6], [8, 22, 3.0]], ['a', .9], ['desce', 1]) }),
+    aponta: [['peca', 'PÉ DE CABRA', 'fôlego 2', .55], ['machado', 'BOMBEIRO', 'fôlego 3', .64], ['lenha', 'PARA LENHA', 'fôlego 9', .73], ['marreta', 'MARRETA', 'fôlego 24', .82]], n: [k('Item_Crowbar', 'O QUE VAI NA MÃO', 'Arma é peso e fôlego', A, .5)],
+    ...cam([[18, 40, 3.8], [4, 38, 3.2]], [[10.5, .85, 12.45]], ['desce', 1]) }),
   // 40: pega o Pé de Cabra, testa a pegada e um golpe no ar
   G({ a: coreo([seg(0, 's_lootmid', { de: [10.5, 11.75], ry: SUL, quadro: 24 }), seg(.9, 's_idleaimbat', { ry: .55, mao: 'peca' }), seg(2.2, 's_attackbat', { mistura: .15 })], {}),
     p: ['peca', 'machado', 'lenha', 'katana', 'marreta'], vivo: some(.9, 'peca'), n: [k('Item_Crowbar', 'PÉ DE CABRA', 'A escolha de quem vai longe', VD, .3)],
-    ...cam([[30, 16, 3.2], [14, 12, 2.8]], ['a', 1.05], ['detalhe', .45], ['heroi', 1]) }),
+    ...cam([[24, 34, 3.7], [10, 32, 3.3]], [[10.5, .95, 12.2]], ['escrito', .48], ['detalhe', .74], ['heroi', 1]) }),
   // 41: no quintal, um zumbi chega pelo portão: dois golpes certeiros
   PO({ h: 16.8, a: coreo([seg(0, 's_idlebat', { de: [10.6, 15.2], ry: LESTE }), seg(1.15, 's_attackbat', { mistura: .12 }), seg(2.7, 's_attackbat', { mistura: .15 }), seg(3.7, 's_attackfloorbat', { mistura: .2 }), anda(5.0, undefined, [9.9, 15.2], .8, { clip: 's_walkbwdaimbat', ry: LESTE })], { mao: 'peca' }),
     z: [zumbi(anda(0, [13.0, 15.2], [11.55, 15.2], .95, { clip: 'z_walk', ry: OESTE }), { em: 1.42, clip: 'z_hitreact_headright', mistura: .08 }, anda(2.3, undefined, [11.4, 15.2], .5, { clip: 'z_walk', ry: OESTE }), { em: 2.97, clip: 'z_staggerbackfall', raiz: true, mistura: .1 }, { em: 4.07, clip: 'z_hitreact_flooronback', mistura: .08 })],
@@ -108,7 +108,7 @@ export const CAP3 = [
     impactos: [[.7, 12.3, 22.8, .2], [2.2, 12.3, 22.8, .2]], n: [k('Item_WoodAxe', 'MACHADO PARA LENHA', 'Cansa 3× o de Bombeiro', VM, .35)],
     ...cam([[-92, 20, 4.4], [-112, 16, 3.8]], ['a', .9], ['escrito', 1]) }),
   // 46: o Pé de Cabra pede as duas mãos
-  G({ a: coreo([anda(0, [12.0, 12.2], [10.6, 13.9], 1.2), seg(1.5, 's_idleaimbat', { ry: .25, mistura: .3 }), seg(3.0, 's_attackbat', { mistura: .2 })], { mao: 'peca' }),
+  G({ p: ['machado', 'lenha', 'katana', 'marreta'], ja: ['machado', 'lenha', 'katana', 'marreta'], a: coreo([anda(0, [12.6, 13.0], [11.0, 14.15], 1.2), seg(1.5, 's_idleaimbat', { ry: .25, mistura: .3 }), seg(3.0, 's_attackbat', { mistura: .2 })], { mao: 'peca' }),
     n: [k('Item_Crowbar', 'ARMA DE DUAS MÃOS', 'Deixe as duas livres', A, .4)],
     ...cam([[18, 12, 3.2], [-6, 10, 2.7]], ['a', 1.05], ['escrito', .45], ['detalhe', 1]) }),
   // 47: com a sacola na outra mão o golpe sai fraco e o zumbi continua vindo
@@ -131,12 +131,12 @@ export const CAP3 = [
     ...cam([[-20, 30, 6], [14, 26, 5]], ['a', .7], ['topo', .5], ['escrito', 1, [[-34, 18, 3.8], [-46, 14, 3.2]], ['a', .85]]) }),
   // 50: na bancada, a fita não entra no Pé de Cabra
   G({ a: coreo([anda(0, [11.9, 11.6], [10.5, 11.75], 1.1), seg(1.3, 's_lootmid', { ry: SUL }), seg(3.0, 's_emoteno', { ry: .3, mistura: .3 })], { mao: 'peca' }),
-    p: ['fita', 'cola'], n: [k('Item_Crowbar', 'O PÉ DE CABRA', 'Não aceita fita nem cola', A, .4)],
-    ...cam([[20, 26, 3.0], [-4, 22, 2.6]], ['a', .95], ['detalhe', .5], ['rosto', 1]) }),
+    p: ['fita', 'cola', 'machado', 'lenha', 'katana', 'marreta'], ja: ['machado', 'lenha', 'katana', 'marreta'], n: [k('Item_Crowbar', 'O PÉ DE CABRA', 'Não aceita fita nem cola', A, .4)],
+    ...cam([[20, 44, 3.3], [4, 40, 2.8]], [[10.75, .85, 12.6]], ['escrito', .65], ['rosto', 1]) }),
   // 51: o Machado de Bombeiro vai para o conserto e sai pronto
   G({ a: coreo([seg(0, 's_lootmid', { de: [10.5, 11.75], ry: SUL, quadro: 20 }), seg(.9, 's_idlecraftweapon2h', { loop: true, mistura: .3 }), seg(4.6, 's_idleaimbat', { ry: .5, mistura: .3 }), seg(5.6, 's_thumbsup', { mistura: .3 })], { mao: 'machado' }),
-    p: ['fita', 'cola', 'colam'], n: [k('Item_DuctTape', 'MACHADO DE BOMBEIRO', 'Aceita fitas e cola', VD, .35)],
-    ...cam([[26, 22, 3.0], [4, 16, 2.6]], ['a', 1.0], ['detalhe', .45], ['heroi', .75], ['rosto', 1]) }),
+    p: ['fita', 'cola', 'colam', 'peca', 'lenha', 'katana', 'marreta'], ja: ['fita', 'cola', 'peca', 'lenha', 'katana', 'marreta'], n: [k('Item_DuctTape', 'MACHADO DE BOMBEIRO', 'Aceita fitas e cola', VD, .35)],
+    ...cam([[22, 40, 3.4], [6, 36, 3.0]], [[10.7, .9, 12.45]], ['escrito', .5], ['detalhe', .75], ['rosto', 1]) }),
 ];
 
 // ---------- CAPÍTULO 6 — a porta (falas 80 a 93): uma casa só, da calçada até a mochila ----------

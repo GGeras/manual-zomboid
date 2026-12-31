@@ -86,7 +86,9 @@ function fauna({ tm, k, l, s, dur, vista }) {
 
 async function monta() {
   porta('porta', 'casaSuburbio', 13, 11); porta('porta2', 'casaDentro', 9, 10);
-  for (const l of ['garagem', 'mercado', 'casaDentro']) { const g = MUNDO.mesaRustica(MESA[0] + .5, MESA[1] + .5); sombras(g); umaLuz(g); L[l].raiz.add(g); }
+  for (const l of ['garagem', 'mercado', 'casaDentro']) { const gar = l === 'garagem', g = MUNDO.mesaRustica(MESA[0] + .5, MESA[1] + .5 + (gar ? .15 : 0), ...(gar ? [2.3, 1.2] : []));
+    if (gar) { const lona = new THREE.Mesh(new THREE.BoxGeometry(2.2, .014, 1.1), new THREE.MeshLambertMaterial({ color: '#283229' })); lona.position.y = .787; g.add(lona); }   // lona escura: a arma aparece contra o fundo
+    sombras(g); umaLuz(g); L[l].raiz.add(g); }
   { const g = patio(L.carros); sombras(g); umaLuz(g); }
   // cidade abandonada: mato rasgando o asfalto, entulho, carros queimados, trepadeira e janela pregada
   const paredesDe = async n => (await (await fetch(`./assets/sandbox/${n}.cena.json`)).json()).paredes || [];
@@ -109,9 +111,9 @@ async function monta() {
   BOLSAS.forEach(([k, n], i) => poe(k, n, 'loja', 8.4 + i * .92, 14.7, { ry: (i % 3 - 1) * .25 }));
   poe('sacola', 'plasticbag_ground', 'loja', 11.6, 14.1); poe('saco', 'garbagebag_ground', 'loja', 13.3, 14.4);
   poe('colete', 'chestrig_ground', 'loja', 10.2, 14.7); poe('transversal', 'satchel_military_ground', 'loja', 11.1, 14.7); poe('pochete', 'fannypack_ground', 'loja', 12.9, 14.6);
-  ARMAS.forEach(([k, n], i) => poe(k, n, 'garagem', MESA[0], MESA[1] - .24 + i * .12, { y: TMESA, ry: n === 'fireaxe' ? Math.PI / 2 : 0 }));
-  poe('fita', 'ducttape', 'garagem', MESA[0] - .2, MESA[1] + .28, { y: TMESA }); poe('cola', 'glue', 'garagem', MESA[0] + .06, MESA[1] + .28, { y: TMESA }); poe('colam', 'woodglue', 'garagem', MESA[0] - .42, MESA[1] + .28, { y: TMESA });
-  poe('lanterna', 'handtorch', 'garagem', MESA[0] - .35, MESA[1] + .05, { y: TMESA }); poe('agua', 'waterbottlefull', 'mercado', MESA[0] + .15, MESA[1], { y: TMESA }); poe('pao', 'bread', 'mercado', MESA[0] + .5, MESA[1], { y: TMESA });
+  ARMAS.forEach(([k, n]) => { const [di, dj] = { peca: [-.57, -.22], machado: [-.57, .15], lenha: [-.57, .52], katana: [.57, -.2], marreta: [.57, .17] }[k]; poe(k, n, 'garagem', MESA[0] + di, MESA[1] + dj, { y: TMESA, ry: n === 'crowbar' ? Math.PI / 2 : 0 }); });
+  poe('fita', 'ducttape', 'garagem', MESA[0] + .3, MESA[1] + .55, { y: TMESA }); poe('cola', 'glue', 'garagem', MESA[0] + .62, MESA[1] + .55, { y: TMESA }); poe('colam', 'woodglue', 'garagem', MESA[0] + .92, MESA[1] + .55, { y: TMESA });
+  poe('lanterna', 'handtorch', 'garagem', MESA[0], MESA[1] - .2, { y: TMESA }); poe('agua', 'waterbottlefull', 'mercado', MESA[0] + .15, MESA[1], { y: TMESA }); poe('pao', 'bread', 'mercado', MESA[0] + .5, MESA[1], { y: TMESA });
   // de volta em casa (cap. 8): a mesma mesa, na cozinha
   poe('agua2', 'waterbottlefull', 'casaDentro', MESA[0] + .15, MESA[1], { y: TMESA }); poe('pao2', 'bread', 'casaDentro', MESA[0] + .5, MESA[1], { y: TMESA });
   poe('bMilitar2', 'alice_pack_ground', 'casaDentro', 9.6, 14.7); poe('bArmacao2', 'craftedframepack_lrg_grnd', 'casaDentro', 11.4, 14.7);
@@ -523,7 +525,7 @@ const NOS = [['mochila', 'MOCHILA'], ['peso', 'PESO'], ['arma', 'ARMA'], ['camin
 const FOTOS = [
   { id: 'mochila', l: 'loja', i: 11.6, y: .2, j: 14.7, az: 0, el: 55, dist: 3, mostra: bolsas },
   { id: 'peso', l: 'loja', i: 13.1, y: .25, j: 14.55, az: 20, el: 34, dist: 2.0, mostra: ['bArmacao', 'saco'] },
-  { id: 'arma', l: 'garagem', i: MESA[0], y: TMESA, j: MESA[1], az: 14, el: 46, dist: 2.4, mostra: armas },
+  { id: 'arma', l: 'garagem', i: MESA[0], y: TMESA, j: MESA[1] + .15, az: 8, el: 52, dist: 2.9, mostra: armas },
   { id: 'caminho', l: 'rua', i: 12, y: .8, j: 22.6, az: 50, el: 20, dist: 8 },
   { id: 'carro', l: 'carros', i: 14, y: .8, j: 9, az: 24, el: 26, dist: 14 },
   { id: 'porta', l: 'casaSuburbio', i: 13, y: 1.1, j: 11, az: 196, el: 14, dist: 6 },
@@ -558,11 +560,13 @@ function voa(chave, destino, s, em, dura = .55, alto = .9) {
   o.position.lerpVectors(b.p, destino, q); o.position.y += Math.sin(q * PI) * alto; o.rotation.set(b.r.x + q * 3, b.r.y + q * 5, b.r.z); o.scale.multiplyScalar(1 - .5 * q * q);
 }
 // poste do jogo que acende com a explicação (escuro, meia-luz, claro): [[em, força 0 a 1], ...]
-function poste(passos) { return ({ s }) => { let v = 0; for (const [em, f] of passos) if (s >= em) v += (f - v) * Math.min(1, (s - em) / .35); POSTE.luz.intensity = 26 * v; POSTE.lampada.material.color.setScalar(.25 + v * 2.6); }; }
+// o poste só existe na tomada dele: fora dela tapava as lutas da rua
+function mostraPoste(v) { if (!POSTE) return; for (const c of POSTE.g.children) if (c !== POSTE.luz) c.visible = v; if (!v) { POSTE.luz.intensity = 0; POSTE.lampada.material.color.setScalar(.22); } }
+function poste(passos) { return ({ s }) => { mostraPoste(true); let v = 0; for (const [em, f] of passos) if (s >= em) v += (f - v) * Math.min(1, (s - em) / .35); POSTE.luz.intensity = 26 * v; POSTE.lampada.material.color.setScalar(.25 + v * 2.6); }; }
 var POSTE;
 function vivo(o) {
   repoe();
-  if (POSTE) { POSTE.luz.intensity = 0; POSTE.lampada.material.color.setScalar(.22); }
+  mostraPoste(false);
   o.tm.vivo?.(o); salta(o, PROPS);
 }
 // os itens do monte entram na mochila um atrás do outro

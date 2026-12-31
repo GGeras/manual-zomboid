@@ -346,7 +346,7 @@ export async function video(R) {
   // quando cada item entra em cena (cai no lugar quando a fala chega nele); só os que não estavam na tomada anterior
   const lista = (tm, u) => (typeof tm.p === 'function' ? tm.p(u) : tm.p) || [];
   const ENTRA = TOM.map((tm, k) => {
-    const r = {}, antes = k && TOM[k - 1].l === tm.l && !TOM[k - 1].folha ? lista(TOM[k - 1], 1) : [], dur = durDe(k);
+    const r = {}, antes = [...(k && TOM[k - 1].l === tm.l && !TOM[k - 1].folha ? lista(TOM[k - 1], 1) : []), ...(tm.ja || [])], dur = durDe(k);   // ja = o que já estava lá (não cai de novo)
     if (typeof tm.p === 'function') { for (let u = 0; u <= 1; u += .02) for (const n of tm.p(u)) if (r[n] === undefined && !antes.includes(n)) r[n] = u * dur; }
     else { const novos = (tm.p || []).filter(n => !antes.includes(n)), umPorNota = tm.n && tm.n.length === novos.length && novos.length > 1 && new Set(tm.n.map(x => x[1])).size === tm.n.length;   // dica dividida em duas (mesmo rótulo) não segura o item
       novos.forEach((n, i) => { r[n] = umPorNota && i ? QUANDO[k][i] - .12 : .03 + i * .09; }); }
