@@ -8,8 +8,8 @@
    "fala": "Começar sabendo soldar custa quatro pontos. O Alfaiate dá dois.",
    "lugar": "cenario.ferroVelho:porta da frente do escritório",
    "hora": [
-    9.0,
-    9.04
+    15.5,
+    15.54
    ],
    "luz": "; maçarico no chão apagado",
    "acoes": [
@@ -20,8 +20,7 @@
    ],
    "sem_acao": "",
    "maos_inicio": {
-    "R": "objeto.w_blowtorch",
-    "L": "objeto.metalsheet"
+    "R": "objeto.w_blowtorch"
    },
    "quem": [
     "S"
@@ -36,7 +35,7 @@
    "objetos": [
     {
      "id": "objeto.metalsheet",
-     "onde": "mão esquerda, encostada na porta da frente do escritório"
+     "onde": "presa na porta da frente do escritório"
     },
     {
      "id": "objeto.w_blowtorch",
@@ -160,8 +159,8 @@
    "fala": "Ao criar o personagem, você tem um saldo de pontos. Escolha a profissão, o trabalho antigo dele. Ela traz habilidade pronta.",
    "lugar": "cenario.ferroVelho:caixa de ferramentas",
    "hora": [
-    9.04,
-    9.09
+    15.54,
+    15.59
    ],
    "luz": "; maçarico no chão apagado",
    "acoes": [
@@ -328,8 +327,8 @@
    "fala": "Já os traços são qualidades e defeitos. Qualidade gasta ponto do saldo, defeito devolve.",
    "lugar": "cenario.ferroVelho:caixa de ferramentas",
    "hora": [
-    9.09,
-    9.14
+    15.59,
+    15.64
    ],
    "luz": "; maçarico no chão apagado",
    "acoes": [
@@ -487,8 +486,8 @@
    "fala": "O Alfaiate traz Costura quatro, a habilidade de remendar roupa. E os dois pontos dele entram no saldo.",
    "lugar": "cenario.ferroVelho:bancada de chapa sobre pneus no pátio norte",
    "hora": [
-    9.14,
-    9.19
+    15.64,
+    15.69
    ],
    "luz": "; maçarico no chão apagado",
    "acoes": [
@@ -658,8 +657,8 @@
    "fala": "O Soldador traz Soldagem quatro, o trabalho em metal. Um exemplo é barricar porta, ou seja, reforçar com Chapa de Aço.",
    "lugar": "cenario.ferroVelho:porta lateral do escritório",
    "hora": [
-    9.19,
-    9.24
+    15.69,
+    15.74
    ],
    "luz": "; maçarico no chão apagado",
    "acoes": [
@@ -809,8 +808,8 @@
    "fala": "Só que Costura tem outro caminho: o traço Costureiro dá Costura um.",
    "lugar": "cenario.ferroVelho:fim do corredor",
    "hora": [
-    9.24,
-    9.29
+    15.74,
+    15.79
    ],
    "luz": "; maçarico no chão apagado",
    "acoes": [
@@ -968,8 +967,8 @@
    "fala": "Já Soldagem, nenhum traço dá. Na criação, ela só vem de profissão.",
    "lugar": "cenario.ferroVelho:fim do corredor",
    "hora": [
-    9.29,
-    9.34
+    15.79,
+    15.84
    ],
    "luz": "; maçarico no chão apagado",
    "acoes": [
@@ -1149,8 +1148,8 @@
    "fala": "Segue o Manual: no próximo, Apocalipse ou Surto, o que muda no jogo.",
    "lugar": "cenario.ferroVelho:corredor",
    "hora": [
-    9.34,
-    9.39
+    15.84,
+    15.89
    ],
    "luz": "; maçarico no chão apagado",
    "acoes": [
@@ -1280,8 +1279,8 @@
    "fala": "Para Soldagem alta, escolha o Soldador. O Mecânico custa o mesmo, mas traz Mecânica quatro, para carro.",
    "lugar": "cenario.ferroVelho:roda dianteira do táxi",
    "hora": [
-    9.39,
-    9.44
+    15.89,
+    15.94
    ],
    "luz": "; maçarico no chão apagado",
    "acoes": [
@@ -1306,7 +1305,7 @@
     },
     {
      "acao": "animacao.s_attack1h2",
-     "alvo": "zumbi.traje_sanitation_m",
+     "alvo": "zumbi.traje_retiree_m",
      "palavra": "custa"
     }
    ],
@@ -1317,7 +1316,7 @@
    },
    "quem": [
     "S",
-    "zumbi.traje_sanitation_m"
+    "zumbi.traje_retiree_m"
    ],
    "bicho_acao": null,
    "costas": false,
@@ -1352,7 +1351,7 @@
      "onde": "chão, 13.6,11.4"
     },
     {
-     "id": "zumbi.traje_sanitation_m",
+     "id": "zumbi.traje_retiree_m",
      "onde": "chega andando pelo portão até 17.0,10.8 (clipe z_walk) e cai de costas no golpe (z_staggerbackfall)"
     },
     {
@@ -1474,8 +1473,8 @@
    "fala": "Ele também começa com Soldagem um, bem abaixo do quatro do Soldador.",
    "lugar": "cenario.ferroVelho:capô do táxi",
    "hora": [
-    9.44,
-    9.49
+    15.94,
+    15.99
    ],
    "luz": "; maçarico no chão apagado",
    "acoes": [
@@ -1491,7 +1490,8 @@
     "L": null
    },
    "quem": [
-    "S"
+    "S",
+    "zumbi.traje_retiree_m"
    ],
    "bicho_acao": null,
    "costas": false,
@@ -1609,8 +1609,8 @@
    "fala": "Resumindo: escolha pelo uso e pague quatro pontos só se precisar.",
    "lugar": "cenario.ferroVelho:porta da frente do escritório",
    "hora": [
-    9.49,
-    9.54
+    15.99,
+    16.04
    ],
    "luz": "; maçarico no chão apagado",
    "acoes": [
@@ -1766,8 +1766,8 @@
    "fala": "E você, pagaria quatro pontos para soldar essa porta?",
    "lugar": "cenario.ferroVelho:porta da frente do escritório",
    "hora": [
-    9.54,
-    9.6
+    16.04,
+    16.1
    ],
    "luz": "; maçarico no chão apagado",
    "acoes": [
@@ -1778,8 +1778,7 @@
    ],
    "sem_acao": "",
    "maos_inicio": {
-    "R": "objeto.w_blowtorch",
-    "L": "objeto.metalsheet"
+    "R": "objeto.w_blowtorch"
    },
    "quem": [
     "S"
@@ -1794,7 +1793,7 @@
    "objetos": [
     {
      "id": "objeto.metalsheet",
-     "onde": "mão esquerda, encostada na porta da frente do escritório"
+     "onde": "presa na porta da frente do escritório"
     },
     {
      "id": "objeto.w_blowtorch",

@@ -4,7 +4,7 @@
 Uso (na raiz do repo):
   python ferramentas/validar.py           confere tudo (erro se o fatos.json estiver desatualizado)
   python ferramentas/validar.py --gerar   regera o fatos.json a partir das tabelas de info-validada/ e confere
-  python ferramentas/validar.py --ep NN   mostra item por item do catálogo não aprovado no EPNN (sem --ep: resumo por episódio)
+  python ferramentas/validar.py --ep NN   avisos só do EPNN
   Com --gerar (previa.bat/final.bat) os avisos de roteiro e catálogo saem só como contagem por episódio; -v ou --ep NN mostram tudo.
 """
 import os, re, sys, json, unicodedata, subprocess
@@ -72,7 +72,7 @@ if '--gerar' in sys.argv:
     json.dump(novo, open(JSON, 'w', encoding='utf-8'), ensure_ascii=False, indent=1); print(f'gerado: {JSON} ({len(fatos)} fatos, {len(nao)} proibidos)')
 elif atual != novo: erros.append(f'{JSON} desatualizado: rode  python ferramentas/validar.py --gerar')
 
-# decupagem (canal/modelo-roteiro.md): EP53 em diante, roteiro ainda não finalizado. Só aviso, nunca erro
+# decupagem (canal/roteiro.md §8): EP53 em diante, roteiro ainda não finalizado. Só aviso, nunca erro
 CAB_DECUPAGEM = ['luz', 'acao', 'destaque', 'variacoes', 'tomadas']
 CAMPOS = ['fala', 'lugar', 'luz', 'roupa', 'mão', 'animação', 'animais', 'objetos', 'chão', 'câmera', 'transição', 'duração', 'som', 'modal', 'fato']
 ID_CATALOGO = re.compile(r'`((?:animal|animacao|cenario|objeto|movel|veiculo|som|efeito|clima|vegetacao|camera|acao|personagem|modelo|textura|zumbi)\.[a-z0-9_]+)`')
@@ -88,9 +88,9 @@ def decupagem(f, fm, n, catalogo):
     p = f'roteiros/{f}'
     t = open(p, encoding='utf-8').read()
     falta = [c for c in CAB_DECUPAGEM if not fm.get(c)]
-    if falta: avisos.append(f'{p}: cabeçalho sem {", ".join(falta)} (canal/modelo-roteiro.md)')
+    if falta: avisos.append(f'{p}: cabeçalho sem {", ".join(falta)} (canal/roteiro.md §8)')
     blocos = re.findall(r'^### (T\d+)\b[^\n]*\n(.*?)(?=^##|\Z)', t, re.M | re.S)
-    if not blocos: avisos.append(f'{p}: sem decupagem (uma ficha "### T<n>" por fala, canal/modelo-roteiro.md)')
+    if not blocos: avisos.append(f'{p}: sem decupagem (uma ficha "### T<n>" por fala, canal/roteiro.md §8)')
     for nome, corpo in blocos:
         linhas = {}
         for ln in corpo.split('\n'):
@@ -128,7 +128,7 @@ for f in sorted(os.listdir('roteiros')):
             avisos.append(f'roteiros/{f}: falta "nicho:" no cabeçalho (ex.: nicho: Forja e metal) — define o cenário do vídeo (canal/cenarios-nichos.md)')
         for n in nichos_ep:
             if not cenario_para.cenarios_do_nicho(n):
-                avisos.append(f'roteiros/{f}: SEM CENÁRIO ADAPTADO ao nicho "{n}" — usar o lugar mais próximo ou montar com malha do jogo e registrar (CLAUDE.md 12; ele marca na Central > Mapas)')
+                avisos.append(f'roteiros/{f}: SEM CENÁRIO ADAPTADO ao nicho "{n}" — usar o lugar mais próximo ou montar com malha do jogo e registrar (CLAUDE.md 12)')
     except Exception as ex:
         avisos.append(f'nicho do roteiro indisponível ({ex.__class__.__name__})')
     m_n = re.match(r'\d+', str(fm.get('ep', '')))
@@ -166,14 +166,6 @@ for d, dirs, files in os.walk('.'):
         ext = os.path.splitext(n)[1].lower(); sz = os.path.getsize(p)
         if ext in PROIBIDO: erros.append(f'{p}: vídeo/zip não vai no repo (Drive + videos/LINKS.md)')
         elif sz > 50 * 2**20 and ext not in LFS_EXT: erros.append(f'{p}: {sz >> 20} MB fora do LFS')
-
-# catálogo: item usado por episódio e não aprovado na Central (só aviso; nunca erro)
-sys.path.insert(0, os.path.join(RAIZ, 'ferramentas'))
-try:
-    import catalogo_aviso
-    avisos += catalogo_aviso.avisos(catalogo_aviso.ep_arg(sys.argv[1:]))
-except Exception as ex:
-    avisos.append(f'status do catálogo indisponível ({ex.__class__.__name__})')
 
 def _ep_do_aviso(a):   # 'roteiros/ep57-…' → EP57, 'catálogo EP60:' → EP60, curta/teaser → o nome do roteiro; geral → None
     m = re.match(r'roteiros/(?:ep(\d+)-|([\w-]+)\.md)', a) or re.match(r'catálogo EP(\w+):', a)

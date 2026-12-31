@@ -48,12 +48,12 @@ Motor: `projeto/edicao.js` e `projeto/cartao.js`; modelo completo: `ep73.cfg.js`
 - Tempo: o 1º dado entra com o cartão, o último fica 1,8 s ou mais, cartão de 3 s ou mais; o motor ajusta e avisa. Rodapé um por vez, 2,4 s ou mais.
 - Dado dinâmico (Klistro, 30/12): o número conta de 0 até o valor em 0,6 s, com estalo na chegada (ordinal e fração não contam).
 - Sem buraco: linha de texto, colunas e rodapé abrem na hora do dado e o cartão cresce junto.
-- Close pequeno em tomada de chão perto (até 1,08): mais que isso reprova SPRITE PIXELADO.
+- Em tomada de chão perto o close que não pixela é pequeno (referência: até 1,08).
 - Do EP74 em diante o roteiro segue igual (`Q.bloco`, `Q.notas`): o motor converte. T0 sem cartão. Nota: 1 dado (T25).
 - Limite: o `tela.mjs` mede as modais do kit, não o cartão; conferir o cartão em quadros.
 
 ## Câmera (Klistro, 29/12: transições davam tontura, mas quadro parado ficou pior)
-- Close até 1,55, com entrada e saída suaves e alvo fixo (seguir o osso treme).
+- Close: um limite só, **sem pixelar** (Klistro, 31/12; `SPRITE PIXELADO`), com entrada e saída suaves e alvo fixo (seguir o osso treme).
 - Sem tremor, borrão de lado nem desfoque do entorno.
 - Alturas das tomadas numa faixa estreita, mantendo o acompanhamento suave.
 

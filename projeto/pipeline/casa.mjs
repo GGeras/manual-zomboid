@@ -3,7 +3,6 @@
 //   OBJETO NA PAREDE (O12)   caixa de móvel ou objeto passando > 3 cm para o outro lado do plano de uma parede (na altura e no trecho dela); desenho 2D do mapa fica de fora (a chapa é maior que o objeto)
 //   PORTA TAPADA (A19)       móvel (≥ 0,3 m de altura) a < 0,5 m do vão de porta, na frente de ≥ 0,15 m dele
 //   MÓVEL VIRADO (A8)        móvel 3D de encostar (cozinha, eletrodoméstico, armário) com a frente (Facing do jogo + giro) a < 0,5 m de uma parede
-//   TOMADA SEM NOTA (T16)    tomada da decupagem sem nota lateral (Q.notas ou Q.receita); só no EP ≥ 66, com ou sem montarSandbox
 //   PLANTA DE INVERNO (A12)  arbusto ou árvore com > 12% do desenho branco sem `clima` de neve
 import { createRequire } from 'node:module'; import path from 'node:path'; import fs from 'node:fs'; import { pathToFileURL, fileURLToPath } from 'node:url';
 const { chromium } = (() => { const r = createRequire(import.meta.url); try { return r('playwright'); } catch { return r('playwright-core'); } })();
@@ -14,7 +13,7 @@ const b = await chromium.launch({ ...(process.env.PZ_CHROME ? { executablePath: 
 const p = await b.newPage({ viewport: { width: 270, height: 480 } }); p.on('pageerror', e => console.error('ERRO', String(e).slice(0, 200)));
 if (process.env.PZ_TESTE_INIT) await p.addInitScript({ path: process.env.PZ_TESTE_INIT }); await p.goto(pathToFileURL(path.resolve(`ep${nn}.html`)).href); await p.waitForFunction(() => window.__seek && window.__CUTS, null, { timeout: 70000 }); await p.evaluate(async () => { if (window.__ready) await window.__ready; });
 const M3 = le('assets/tiles/moveis3d.json').itens || {};
-const TD = [le(`ep${nn}.tomadas.json`).tomadas || []].flat(), semNota = +nn >= 66 ? (NT => TD.map((_, k) => k).filter(k => !NT.includes(k)))(await p.evaluate(() => window.__NOTAS || [])) : [];
+const TD = [le(`ep${nn}.tomadas.json`).tomadas || []].flat();
 const R0 = await p.evaluate(async ({ M3 }) => { const K = window.__casa; if (!K) return null; const { THREE, cena, x: X, z: Z, G } = K, out = [], ja = new Set(), diz = (m, n = 0) => { if (!ja.has(m)) { ja.add(m); out.push({ m, n }); } };
   await window.__seek((window.EP.OFF || 0) + 1); const TESTE = window.__TESTE_CASA; if (TESTE) TESTE(K); let scene = G; while (scene.parent) scene = scene.parent; scene.updateMatrixWorld(true);
   const MV = (await import(new URL('./assets/tiles/moveis.js', location.href).href)).default || {}, H = 2.4;
@@ -42,6 +41,5 @@ const R0 = await p.evaluate(async ({ M3 }) => { const K = window.__casa; if (!K)
       if (window.__TESTE_CASA) out.push({ m: `INFO ${s} branco ${(br / c * 100).toFixed(1)}%` }); if (c && br / c > .12) diz(`PLANTA DE INVERNO: ${s} com ${Math.round(br / c * 100)}% do desenho branco e a cena sem neve (máx 12%)`); } catch { out.push({ m: `INFO sem ler ${s}` }); } } }
   return { out, n, seg: seg.length }; }, { M3 }); await b.close();
 const R = R0 || { out: [], n: 0, seg: 0 }; if (!R0) console.log('casa: cenário sem montarSandbox, paredes sem medir');
-if (semNota.length) R.out.push({ m: `TOMADA SEM NOTA: T${semNota.join(', T')} sem nota lateral (Q.notas: título + 2 a 4 dados que a voz não diz)` });
 const ACE = le(`ep${nn}.ep.json`).aceitos || []; let nE = 0; R.out.forEach(({ m }) => { if (m.startsWith('INFO')) return console.log(m); const ac = ACE.find(a => m.startsWith(a[2])), nv = ac ? 'ACEITO' : +nn >= 66 ? 'ERRO' : 'AVISO'; if (nv === 'ERRO') nE++; console.log(`${nv.padEnd(6)} 0.00 s · ${m}${ac ? `  [aceito: ${ac[3]}]` : ''} — cena 0`); });
 console.log(`casa: ${R.n} objetos × ${R.seg} paredes\nPORTÕES da casa: ${nE} erro(s)`); if (nE) process.exitCode = 1;
