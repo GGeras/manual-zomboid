@@ -12,8 +12,8 @@ const ler = url => fetch(url, { cache: 'no-store' }).then(r => r.json());
 
 [...scene.children].forEach(c => { if (!c.isLight) c.visible = false; });
 lamps.forEach(l => { l.intensity = 0; l.visible = false; });   // postes apagados: as luzes de palco do motor não entram
-const G = window.__G || 's_idlenoaimbat', R2 = window.__R || 's_walkbwdnoaimbat';
-prepara(CLIPES_HORDA, G, R2, 's_walkbat', 's_lookdown', 'z_idle_lunge', 's_emoteyes', 's_emotewipebrow', 's_walkaimbat', 's_idle', 's_walk', 's_run', 's_runbat', 's_shove_bat', 's_attackbat', 's_attackfloorbat', 's_walkbwdaimbat', 's_walkbwdaimbatslow', 's_idleaimbat', 's_hammer', 's_walkbwdnoaim1hand', 's_emoteshrug', 'z_walk', 'z_walk2', 'z_walk3', 'z_idle', 'z_doorbang', 'z_doorclaw');
+const G = window.__G || 's_idlenoaim1hand', R2 = window.__R || 's_walkbwdnoaim1hand';
+prepara(CLIPES_HORDA, G, R2, window.__W || 's_walk', 's_walkbat', 's_lookdown', 'z_idle_lunge', 's_emoteyes', 's_emotewipebrow', 's_walkaimbat', 's_idle', 's_walk', 's_run', 's_runbat', 's_shove_bat', 's_attackbat', 's_attackfloorbat', 's_walkbwdaimbat', 's_walkbwdaimbatslow', 's_idleaimbat', 's_hammer', 's_walkbwdnoaim1hand', 's_emoteshrug', 'z_walk', 'z_walk2', 'z_walk3', 'z_idle', 'z_doorbang', 'z_doorclaw');
 
 // ---------- lugar ----------
 const catalogo = Object.fromEntries((await ler('./catalogo/catalogo.json')).itens.map(i => [i.id, i]));
@@ -137,7 +137,7 @@ const TOMADAS = [
   // T7 convite: foge para a casa
   (lf, f, len, c) => { hora(21.9, 21.95); LAMPS.forEach(([k, g]) => { g.visible = k === 'G' || k === 'D' || k === 'F'; });
     const q0 = LD.plano().em(LD.t(0)), a = new THREE.Vector3(q0.x, 0, q0.z), b = P(46.6, 18.6), D = a.distanceTo(b), ry = Math.atan2(b.x - a.x, b.z - a.z), k = Math.min(1, Math.max(0, lf - 14) * .03 / D), p = a.clone().lerp(b, k);
-    seq(lf, f, p, lerp(LD.plano().ry(LD.t(0)), ry, sm(lf / 16)), [[-20, G, { loop: true }], [14, 's_walkbat', { loop: true, vel: 1, mis: 10 }]], { semGesto: true });
+    seq(lf, f, p, lerp(LD.plano().ry(LD.t(0)), ry, sm(lf / 16)), [[-20, G, { loop: true }], [14, window.__W || 's_walk', { loop: true, vel: 1, mis: 10 }]], { semGesto: true });
     maos({ R: 'baseballbat' });
     zumbiAnda(ZD[1], P(42.0, 23.8), P(45.6, 20.0), lf, .024, 1); zumbiAnda(ZD[4], P(40.8, 22.0), P(44.4, 19.6), lf, .022, 2); zumbiAnda(ZD[5], P(46.0, 24.0), P(46.6, 20.6), lf, .02, 0);
     if (lf < 20) mira(LD, lf); else if (lf > 26 && lf < 74) olha('camera', .7);
