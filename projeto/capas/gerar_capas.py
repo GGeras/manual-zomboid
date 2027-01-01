@@ -376,6 +376,13 @@ GRUPOS.append(dict(nome="SEM FORÇA", cor="#FF5C6C", fundo=("#14060a", "#3d0f18"
          els=[("ic", "profession_metalworker", 160, -8, "tl", None), ("ic", "profession_tailor", 160, 10, "tr", None),
               ("chip", "−4 PONTOS", 72, 6, "br", None)]),
 ]))
+# EP76–78: NOITE NA BASE (proposta 01/01, aguarda ok). Motivo: luas e estrelas na linha-base
+GRUPOS.append(dict(nome="NOITE NA BASE", cor="#9D8CFF", fundo=("#0a0818", "#1f1a45"), eps=[
+    # EP77 Dormir no chão: título = gancho do vídeo; chip = sono-recupera (chão 60% do sofá)
+    dict(ep="77", l1="DORMIU", l2="NO CHÃO?", slot=1, ordem=1, area=(30, 600, 1050, 1235), res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Mood_Sleepy", 160, -8, "tl", None), ("ic", "Item_Pillow", 170, 10, "tr", None),
+              ("chip", "60% DO SOFÁ", 72, 6, "br", None)]),
+]))
 GRUPOS.append(dict(nome="TEASER", cor="#FF8A2A", fundo=("#0d0603", "#2e1407"), marca="DIÁRIO", eps=[
     # Teaser "Diário de sobrevivente" (10/12): capa avulsa, fora dos grupos de 3; no lugar do EP vai NOVO / 3D (anuncia os vídeos em 3D)
     dict(ep="diario", num="3D", rotulo="NOVO", l1="DIA 34", l2="AINDA ESCREVO", slot=0, ordem=0, res=[(30, 1370, 1050, 1530)],
@@ -674,6 +681,12 @@ def motivo(nome, cor):
         for k in range(30):
             x = W3 - 70 - k * (W3 - 140) / 29; o = .75 if k < 10 else .38 if k < 20 else .2; h = 64 if k % 2 else 46
             L(x, 1337, x, 1337 - h, 7, o); L(x, 1337 - h, x - 24, 1337 - h - 20, 7, o); L(x, 1337 - h, x + 24, 1337 - h - 20, 7, o)
+    elif nome == "NOITE NA BASE":  # noite: linha-base com luas crescentes e estrelas
+        L(0, 1337, W3, 1337, 5, .45)
+        for k in range(24):
+            x = W3 - 70 - k * (W3 - 140) / 23; o = .7 if k < 12 else .3
+            if k % 3 == 0: P.append(f'<path d="M{x:.0f} 1250 a34 34 0 1 0 30 52 a28 28 0 1 1 -30 -52z" fill="{cor}" opacity="{o}"/>')
+            else: L(x - 10, 1285, x + 10, 1285, 5, o); L(x, 1275, x, 1295, 5, o)
     elif nome == "PRAZO":          # relógio: marcas de hora na linha-base, acendendo da direita (EP55) para a esquerda
         L(0, 1337, W3, 1337, 5, .45)
         for k in range(73):

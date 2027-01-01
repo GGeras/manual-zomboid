@@ -67,6 +67,11 @@ const FRIDGE = prop(new THREE.Group());
 const CAN = prop(PZ.itemModel('gascan')); scene.add(CAN);
 const CAPA43_RY = +(new URLSearchParams(location.search).get('ry') ?? 3.0);
 const SC = {
+  // 77 Dormir no chão: roupa do vídeo, acordando no chão com travesseiro e saco de dormir enrolado ao lado
+  '77': async () => { const [x, z] = A(0, 0), N = (k, v) => +(q.get(k) ?? v); await PZ.addClips('s_getup_back'); window.__JOGO = true;
+    pose(S, { x, z, ry: N('ry', 2.4), clip: ['s_getup_back', N('f', 10), false] }); S.bat.visible = false; S.hammer.visible = false; if (S.pz.meshes.pack) S.pz.meshes.pack.visible = false; if (S.shadow) S.shadow.visible = false; PZ.apoiar(S, 0); PZ.sync(S);
+    const pes = ['L', 'R'].map(l => { const m = new THREE.Mesh(new THREE.BoxGeometry(.4, .3, .4)); m.position.setFromMatrixPosition(S.pz.bones['Bip01_' + l + '_Foot'].matrixWorld); m.material.visible = false; scene.add(m); return m; });
+    fit([S, ...pes], N('fill', .8)); },
   // 75 Nenhum traço dá Soldagem: roupa do vídeo, de perfil, Maçarico do jogo na mão soldando a Chapa de Aço do jogo
   '75': async () => { const [x, z] = A(0, 0), N = (k, v) => +(q.get(k) ?? v); await PZ.addClips('s_blowtorch'); window.__JOGO = true;
     const o = (await import('./assets/pz/itens/Material.js')).default; await PZ.addModelos({ mesh: { metalsheet: o.mesh.metalsheet }, tex: o.tex.metalsheet ? { metalsheet: o.tex.metalsheet } : {} });

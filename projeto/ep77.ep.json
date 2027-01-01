@@ -1,0 +1,117 @@
+{
+ "_ajuda": "Preencha e rode: python3 pipeline/build.py 77   | tempos: numero = segundos no video final, {\"c\": i, \"dt\": s} = corte da frase i, {\"f\": i} = inicio da frase i",
+ "num": "77",
+ "nome": "Dormir no chão",
+ "vo": "audio/n77.mp3",
+ "vo_db": 1.5,
+ "musica": "where_is_everyone",
+ "musica_lufs": -33,
+ "_musicas": "calmo: where_is_everyone, what_was_lost, they_were_once_here, alone, low, long_ambient | tenso: the_zombie_threat, wwl_tense, the_inevitable | acao: chase, run, the_horde | trabalho: barricading, work_fast | triste: saying_goodbye, piano",
+ "sfx": [
+  [
+   "ambientOutsideCricketsNight",
+   {
+    "f": 0,
+    "dt": 0
+   },
+   -32,
+   {
+    "ate": {
+     "c": 13,
+     "k": 1
+    },
+    "fin": 0.8,
+    "fout": 1
+   }
+  ]
+ ],
+ "capa": {
+  "t": 10.0,
+  "zoom": 1.15,
+  "pos": "50% 55%",
+  "tint": "rgba(0,0,0,.15)",
+  "linhas": [
+   [
+    "LINHA 1",
+    "osso"
+   ],
+   [
+    "LINHA 2",
+    "osso"
+   ],
+   [
+    "PALAVRA",
+    "vermelho"
+   ]
+  ],
+  "gancho": {
+   "tipo": "selo",
+   "texto": "GANCHO CURTO",
+   "cor": "#e0263f"
+  }
+ },
+ "_capa": "gancho.tipo: selo {texto, cor} | pcts {itens:[[texto,cor]], legenda} | seq {itens:[[texto,cor]]} ; ondas: true desenha ondas de som ; cores: vermelho verde amarelo osso",
+ "post": {
+  "titulo": "Dormir no chão no Project Zomboid: quanto isso custa",
+  "gancho": "Dormiu no chão? Você vai acordar mais cedo.",
+  "pontos": [
+   "Chão: sem móvel nem saco de dormir",
+   "Cansaço sai a 60% da velocidade do sofá",
+   "20 h no chão contra 12 h no sofá",
+   "Saco de dormir: 90% do sofá",
+   "Travesseiro no chão: 75%"
+  ],
+  "pergunta": "Onde o seu personagem dorme hoje?",
+  "tags": [
+   "pzdicas",
+   "projectzomboidbr",
+   "dicasdejogos",
+   "survivalgame"
+  ],
+  "redes": {
+      "proximo": "a fogueira dentro de casa que pode virar incêndio",
+      "fixado": "Onde o seu personagem dorme hoje: cama, sofá ou chão?",
+      "playlist": "Noite na base",
+      "relacionado": "",
+      "instagram": {
+        "abre": "Project Zomboid: dormiu no chão? Você acorda mais cedo e descansa menos.",
+        "envio": "Manda pra quem ainda dorme no chão da base.",
+        "hashtags": ["jogosdesobrevivencia", "projectzomboidbuild42"]
+      },
+      "tiktok": {
+        "busca": "Project Zomboid: quanto custa dormir no chão.",
+        "hashtags": ["jogosdesobrevivencia", "projectzomboidbuild42"]
+      }
+    },
+    "youtube": {
+   "resumo": "Quanto custa dormir no chão no Project Zomboid Build 42: sono mais curto e descanso mais lento, e o que usar no lugar.",
+   "tags": [
+    "project zomboid dormir",
+    "project zomboid sono",
+    "project zomboid build 42",
+    "saco de dormir",
+    "travesseiro"
+   ],
+   "hashtags": [
+    "projectzomboid"
+   ]
+  }
+ },
+ "roteiro": "Dormiu no chão? Você vai acordar mais cedo.\nSem móvel nem saco de dormir embaixo, o jogo considera chão.\nDormindo, cada lugar descansa diferente.\nDormindo no chão, o cansaço sai com sessenta por cento da velocidade do sofá.\nAgora, o tempo. Para tirar todo o cansaço, o sofá precisa de doze horas de sono. O chão precisa de vinte.\nSó que o chão também encurta o sono: você levanta mais cedo.\nQuando bate a Sonolência, o primeiro aviso de sono, o sofá dá sete horas. No chão, nem cinco.\nSão menos horas, e cada hora descansa menos.\nSegue o Manual: no próximo, a fogueira dentro de casa que pode virar incêndio.\nQuase toda cama descansa mais rápido que o sofá.\nO saco de dormir rende noventa por cento do sofá. Dentro da barraca, o saco descansa igual ao sofá.\nSem nada disso, leve um travesseiro na mão. No chão, o cansaço sai com setenta e cinco por cento da velocidade do sofá.\nResumindo: no chão você acorda antes. Use cama, sofá ou saco; sem eles, travesseiro.\nOnde o seu personagem dorme hoje?",
+ "pausas": [
+  0.6,
+  0.6,
+  0.6,
+  0.6,
+  0.6,
+  0.6,
+  0.6,
+  0.6,
+  0.6,
+  0.6,
+  0.6,
+  0.6,
+  0.6,
+  0.1
+ ]
+}

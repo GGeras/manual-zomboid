@@ -15,7 +15,9 @@ Pedido do Bruno: temas que mais renderam, com informação nova; EP70 a 72 como 
 | 74 | Antes que seja tarde | Arranhão, corte e mordida | Esse segundo zumbi triplica a mordida. | comparacao | praça, fim de tarde | qual profissão vale os seus pontos | roteiro no formato novo |
 | 75 | Antes que seja tarde | Profissão e pontos | Começar sabendo soldar custa quatro pontos. | perda | ferro-velho, manhã | Apocalipse ou Surto, o que muda no jogo | roteiro no formato novo |
 | 76 | Antes que seja tarde | Apocalipse ou Surto | No Surto: mesmo zumbi, oito dias a menos. | contradicao | rua, noite | o preço de dormir no chão | roteiro no formato novo |
-| 77 | — | O preço de dormir no chão (`sono-cama-mult`) | — | — | — | — | anotado |
+| 77 | Noite na base | O preço de dormir no chão | Dormiu no chão? Você vai acordar mais cedo. | perda | casa e quintal, madrugada | a fogueira dentro de casa que pode virar incêndio | roteiro no formato novo |
+| 78 | Noite na base | Fogueira dentro de casa (`fogo-dentro-de-casa`, `fogo-barulho-raio`, `fogo-apagar-gasto`) | — | — | — | — | anotado |
+| 79 | Noite na base | O pesadelo que acorda fazendo barulho (`sono-pesadelo`) | — | — | — | — | anotado |
 
 - **Por que esta ordem:** EP65 e EP66 são na cozinha, então o coelho abre fora dela. O pote é o tema nº 1 do TikTok. O ovo responde ao comentário "galinhas que não dão pintinho". Os vídeos de fazenda ficam separados.
 - **Intervalo:** couro e mochila saem uns 7 dias depois do vídeo campeão do mesmo tema, nunca no dia seguinte.
