@@ -376,6 +376,13 @@ GRUPOS.append(dict(nome="SEM FORÇA", cor="#FF5C6C", fundo=("#14060a", "#3d0f18"
          els=[("ic", "profession_metalworker", 160, -8, "tl", None), ("ic", "profession_tailor", 160, 10, "tr", None),
               ("chip", "−4 PONTOS", 72, 6, "br", None)]),
 ]))
+# EP76–78: PICO (proposta 01/01, aguarda ok). Motivo: curva de zumbis subindo da direita (EP76) para a esquerda, um ponto por semana
+GRUPOS.append(dict(nome="PICO", cor="#8FD3F4", fundo=("#05101a", "#0f2c44"), eps=[
+    # EP76 Apocalipse ou Surto: capa do roteiro; chip = sbx-pico-dia (dia 20 × 28)
+    dict(ep="76", l1="NO SURTO O PICO", l2="CHEGA DIA 20", slot=2, ordem=0, area=(30, 600, 1050, 1235), res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_Hammer", 160, -8, "tl", None), ("ic", "Item_Plank", 160, 10, "tr", None),
+              ("chip", "8 DIAS ANTES", 72, 6, "br", None)]),
+]))
 GRUPOS.append(dict(nome="TEASER", cor="#FF8A2A", fundo=("#0d0603", "#2e1407"), marca="DIÁRIO", eps=[
     # Teaser "Diário de sobrevivente" (10/12): capa avulsa, fora dos grupos de 3; no lugar do EP vai NOVO / 3D (anuncia os vídeos em 3D)
     dict(ep="diario", num="3D", rotulo="NOVO", l1="DIA 34", l2="AINDA ESCREVO", slot=0, ordem=0, res=[(30, 1370, 1050, 1530)],
@@ -703,6 +710,12 @@ def motivo(nome, cor):
                 if k % 7 == 3: continue
                 P.append(f'<line x1="{x}" y1="{y}" x2="{x + 38}" y2="{y}" stroke="{cor}" stroke-width="7" stroke-linecap="round" opacity="{o:.2f}"/>')
                 P.append(f'<line x1="{x + 14}" y1="{y - 18}" x2="{x + 24}" y2="{y + 18}" stroke="{cor}" stroke-width="4" stroke-linecap="round" opacity="{o * .55:.2f}"/>')
+    elif nome == "PICO":           # curva de zumbis: sobe da direita (EP76) para a esquerda, um ponto por semana
+        pts = [(W3 - 40 - i * (W3 - 80) / 12, 1340 - 300 * (i / 12) ** 1.6) for i in range(13)]
+        P.append(f'<polyline points="{" ".join(f"{x:.0f},{y:.0f}" for x, y in pts)}" fill="none" stroke="{cor}" stroke-width="7" stroke-linejoin="round" opacity=".5"/>')
+        for i, (x, y) in enumerate(pts):
+            L(x, y + 24, x, 1390, 4, .22)
+            P.append(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{9 + i * .8:.0f}" fill="{cor}" opacity=".65"/>')
     elif nome == "ATRAÇÃO":        # barulho que se espalha: anéis tracejados saindo do EP31 (direita) e esmaecendo até o EP33 (esquerda)
         cx, cy = W3 - 540, 1000
         for k in range(12):

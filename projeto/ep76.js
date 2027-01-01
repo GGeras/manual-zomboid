@@ -24,7 +24,7 @@ CENA.objetos = CENA.objetos.filter(o => !/^(animal|personagem|zumbi)\./.test(o.i
 CENA.objetos.forEach(o => { if (o.uid === 'l185') Object.assign(o, { x: 34.8, z: 19.3 }); if (o.uid === 'l186') Object.assign(o, { x: 52, z: 19 }); });
 // casa mobiliada e rua abandonada: carros batidos, cones, barril, malas (fora do caminho da luta, z 20–26)
 const mais = (uid, item, x, z, o = {}) => CENA.objetos.push({ uid, item, categoria: item.split('.')[0], x, z, andar: 0, rot: 0, w: 1, d: 1, ...o });
-mais('m1', 'movel.furniture_storage_01_52', 38, 8); mais('m2', 'movel.furniture_storage_01_13', 38, 9); mais('m3', 'movel.furniture_bedding_01_5', 41, 8, { w: 2, d: 2 });
+mais('m1', 'movel.furniture_storage_01_52', 38, 8); mais('m2', 'movel.furniture_storage_01_13', 39, 8); mais('m3', 'movel.furniture_bedding_01_5', 41, 8, { w: 2, d: 2 });
 mais('v1', 'veiculo.car_modern', 33.8, 17.2, { w: 2, d: 5, rot: 1, ferrugem: .5, dano1: 1 }); mais('v2', 'veiculo.car_suv', 33.5, 27.4, { w: 2, d: 5, rot: 1, ferrugem: .4, dano1: 1 });
 mais('c1', 'objeto.cone_transito', 40.3, 18.5); mais('c2', 'objeto.cone_transito', 41.1, 18.9); mais('c3', 'objeto.barril_transito', 39.6, 19.4);
 mais('k1', 'objeto.suitcase_ground', 41.6, 17.6); mais('k2', 'objeto.duffelbag_ground', 40.6, 26.8); mais('k3', 'objeto.suitcase_ground', 46.8, 27.1, { rot: 1 });
@@ -87,10 +87,10 @@ const L = P;
 // apr: de que lado cada zumbi chega (só no último passo), para não pisar no corpo do anterior
 const reto = (n, g) => o => g(o).map(([t, k, x], i) => { const v = (window.__APR || APR)[n]?.[i]; return [t, k, { ang: 0, ...(v ? { ang: v[0], ...(v[1] != null ? { apr: v[1] } : {}), ...(v[2] ? { morte: v[2] } : {}) } : {}), ...x }]; });
 // [ang, apr] por golpe (achados por busca: nenhum zumbi de pé sobre o caído)
-const APR = {"A": [null, [0.85, 0.6, "z_hitdeath_uppercut"], [-1.3, -0.3, "z_death"], [-0.85, -1.8, "z_shotheadfallfwd"]], "B": [null, [-0.35, 1.2], [0, 0.6]], "C": [null, [-0.85, 0.3, "z_hitdeath_headright"], [0.7, 1.2, "z_hitdeath_headright"], [-0.7, 1.5, "z_deathleft"], [0.5, 0, "z_hitdeath_uppercut"], [-0.2, 1.8, "z_deathleft"], [-0.7, -1.5, "z_death_2"]], "D": [null, [0.7, -0.6], [1.0, 1.8], [-1.0, -1.8], [-0.35, -0.6], [0.35, -0.6]]};
+const APR = {"A": [null, [0.85, 0.6, "z_hitdeath_uppercut"], [-1.3, -0.3, "z_death"], [-0.85, -1.8, "z_shotheadfallfwd"]], "B": [null, [-0.35, 1.2], [0, 0.6]], "C": [[0, 0, "z_shotheadfallfwd"], [0.35, 1.4, "z_hitdeath_uppercut"], [1, 1.8, "z_deathleft"], [0, -1.8, "z_death"], [1, 1.4, "z_death"], [-1.3, -1.8, "z_hitdeath_headright"], [0.35, -1.8, "z_death_2"]], "D": [[-1.3, null, null], [0.35, 1, null], [1, 0.3, null], [-1.35, -1.8, null], [-0.35, -0.6, "z_deathleft"], [-1.3, 1, "z_hitdeath_headright"]]};
 const LA = horda({ tomadas: [0, 1], p0: L(42.2, 23.8), rumo: Math.PI * .58, zumbis: ZA, sangue, morto, guarda: G, recuo: R2, ataca: 'z_idle_lunge', sons: somLuta, vr: 0.03, recuoQ: 16, golpes: reto('A', ({ q }) => [[12, 'mata'], [52, 'mata'], [q(1, 'Novo Jogo'), 'mata']]) });
 const LB = horda({ tomadas: [2], p0: L(43.8, 21.2), rumo: Math.PI * .62, zumbis: ZB, sangue, morto, guarda: G, recuo: R2, ataca: 'z_idle_lunge', sons: somLuta, golpes: reto('B', ({ q, fim }) => [[10, 'empurra'], [q(2, 'Velocidade') + 20, 'mata'], [q(2, 'corre') - 14, 'mata']]) });
-const LC = horda({ tomadas: [3, 4], p0: L(44.0, 21.2), rumo: Math.PI * .55, zumbis: ZC, sangue, morto, guarda: G, recuo: R2, ataca: 'z_idle_lunge', sons: somLuta, vr: 0.033, recuoQ: 26, golpes: reto('C', ({ q, ini }) => [[ini(3) + 12, 'empurra'], [q(3, 'acerta'), 'mata'], [q(3, 'um'), 'empurra'], [q(4, 'Ataque'), 'bate'], [q(4, 'até dois'), 'mata'], [q(4, 'até dois'), 'volta', { junto: true }], [q(4, 'metade'), 'mata']]) });
+const LC = horda({ tomadas: [3, 4], p0: L(44.0, 21.2), rumo: Math.PI * .55, zumbis: ZC, sangue, morto, guarda: G, recuo: R2, ataca: 'z_idle_lunge', sons: somLuta, vr: 0.033, recuoQ: 26, leque: .09, golpes: reto('C', ({ q, ini }) => [[ini(3) + 12, 'empurra'], [q(3, 'acerta'), 'mata'], [q(3, 'um'), 'empurra'], [q(4, 'Ataque'), 'bate'], [q(4, 'até dois'), 'mata'], [q(4, 'até dois'), 'volta', { junto: true }], [q(4, 'metade'), 'mata']]) });
 const LD = horda({ tomadas: [5, 6], p0: L(43.6, 21.8), rumo: Math.PI * .58, zumbis: ZD, sangue, morto, guarda: G, recuo: R2, ataca: 'z_idle_lunge', sons: somLuta, golpes: reto('D', ({ q, fim }) => [[9, 'empurra'], [q(5, 'começo'), 'empurra'], [q(6, 'vinte e oito'), 'mata'], [q(6, 'No Surto') - 14, 'empurra'], [fim + 50, 'mata'], [fim + 110, 'mata']]) });
 
 // ---------- ajudas ----------
@@ -101,7 +101,8 @@ const fixa = (c, Lh, lf, len, h, sy, dx) => { const m = Lh.centro(len >> 1, .55)
 const cam = (c, Lh, lf, h, sy, dx) => { let x = 0, z = 0; for (let j = -18; j <= 18; j += 6) { const m = Lh.centro(Math.max(0, lf + j), .55); x += m.x / 7; z += m.z / 7; } camera(c, x, z, h, sy, dx); };
 const bate = (f, a, t) => zumbiEm(a, t, Math.PI, [[((f % 70) - 70), 'z_doorbang']], { fundo: true });
 const gemido = (z, q, n = '01') => som('zombie_vocal_B_aggro_V2_' + n, { q, causa: z.g || z, motivo: 'o zumbi gemendo', db: -18 });
-const gemidos = (Lh, ids, lf, len) => Lh.plano().ZS.forEach((z, i) => { if (!(i % 2)) return; const q = z.ev[0].t - Lh.t(0) - 34 - (i * 9) % 23; if (q >= 2 && q < len - 20) gemido(ids[z.i], q, ['01', '03', '05'][i % 3]); });
+// fora: índice do zumbi que gemeria fora do quadro (não toca)
+const gemidos = (Lh, ids, lf, len, fora) => Lh.plano().ZS.forEach((z, i) => { if (!(i % 2) || i === fora) return; const q = z.ev[0].t - Lh.t(0) - 34 - (i * 9) % 23; if (q >= 2 && q < len - 20) gemido(ids[z.i], q, ['01', '03', '05'][i % 3]); });
 const fundo = (lf, f, i0) => ZE.forEach((z, i) => { const ry = Math.PI * .58 + (i - 2) * .2, c = LD.plano().em(LD.t(0)), d = 7.2 + (i * 2.3) % 4;
   const de = P(0, 0); de.set(c.x + Math.sin(ry) * (d + 1), 0, c.z + Math.cos(ry) * (d + 1)); zumbiAnda(z, de, { x: c.x + Math.sin(ry) * 3.4, z: c.z + Math.cos(ry) * 3.4 }, i0 + lf + i * 11, .006 + (i % 3) * .002, i); });
 
@@ -129,7 +130,7 @@ const TOMADAS = [
   // T2: três zumbis no mesmo passo, câmera alta
   (lf, f, len, c) => { hora(21.2, 21.25); lamp('B'); LB.cena(lf, f); mira(LB, lf); maos({ R: 'baseballbat' }); gemido(ZB[0], 20, '03'); cam(c, LB, lf, lerp(FE * 1.7, FE * 1.35, sm(lf / len)), .52); },
   // T3: um golpe, um zumbi
-  (lf, f, len, c) => { hora(21.35, 21.4); lamp('C'); ITENS.lixo1.visible = true; LC.cena(lf, f); mira(LC, lf); gemidos(LC, ZC, lf, len); maos({ R: 'baseballbat' }); fixa(c, LC, lf, len, zoom(lf, len, FE * 1.12, FE * 1.08), .52); },
+  (lf, f, len, c) => { hora(21.35, 21.4); lamp('C'); ITENS.lixo1.visible = true; LC.cena(lf, f); mira(LC, lf); gemidos(LC, ZC, lf, len, 1); maos({ R: 'baseballbat' }); fixa(c, LC, lf, len, zoom(lf, len, FE * 1.12, FE * 1.08), .52); },
   // T4: o golpe do Surto pega dois
   (lf, f, len, c) => { hora(21.45, 21.5); lamp('C'); ITENS.lixo1.visible = true; LC.cena(lf, f); mira(LC, lf); maos({ R: 'baseballbat' }); gemido(ZC[3], Math.max(10, palavra(4, 'segundo')), '05'); fixa(c, LC, lf, len, zoom(lf, len, FE * 1.72, FE * 1.62), .54, .3); },
   // T5: a horda cresce
@@ -143,7 +144,6 @@ const TOMADAS = [
     maos({ R: 'baseballbat' });
     zumbiAnda(ZD[1], P(42.0, 23.8), P(45.6, 20.0), lf, .024, 1); zumbiAnda(ZD[4], P(40.8, 22.0), P(44.4, 19.6), lf, .022, 2); zumbiAnda(ZD[5], P(46.0, 24.0), P(46.6, 20.6), lf, .02, 0);
     if (lf < 20) mira(LD, lf); else if (lf > 26 && lf < 74) olha('camera', .7);
-    gemido(ZD[4], 8);
     camera(c, lerp(a.x, b.x, .6 * sm(lf / len)), lerp(a.z, b.z, .6 * sm(lf / len)) - .2, zoom(lf, len, FE * 1.5, FE * 1.4), .46, .25); },
   // T8 solução: dentro da casa, tábua nas duas mãos até a janela, sobe no vão e prega
   (lf, f, len, c) => { hora(22.0, 22.05); lamp('F');

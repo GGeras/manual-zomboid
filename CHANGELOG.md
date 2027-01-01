@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2027-01-01 · klistro (Claude) · EP76, final: voz real recortada sem ElevenLabs (3 pausas caíam no meio de falas), móvel fora do caminho da barricada, rotas dos zumbis sem pisar em corpo, gemidos fora do quadro tirados; capa v5 (grupo PICO).
 - EP76 (31/12, refinamento do final): golpe duplo de verdade (`horda` ganhou `junto`), mão esquerda solta ao martelar, tábua longe do rosto e passo sem escorregar; roteiro `aprovado`.
 - EP76 (31/12): martelo rígido na mão com golpe em arco (`leva` ganhou `ferr`, depois da média das mãos); taco de volta às duas mãos, na pose que não aponta para a câmera.
 - **EP76** (31/12, Klistro: itens, cabeça e vida): guarda e andar com o taco pelos clipes de taco do jogo (`s_idlenoaim1hand`, `s_walk`; `horda` ganhou `recuo`); tábua levada nas duas mãos até o vão; cabeça olha o zumbi, o prego e a janela; limpa a testa no fim.

@@ -109,22 +109,27 @@
   "gancho": "No Surto: mesmo zumbi, oito dias a menos."
  },
  "aceitos": [
-  [34.8, 35.4, "ASSUNTO TAPADO", "zumbi caído cobre só os pés; rosto e taco à vista"],
   [
-   6.16,
-   7.49,
+   34.98,
+   35.58,
+   "ASSUNTO TAPADO",
+   "zumbi caído cobre só os pés; rosto e taco à vista"
+  ],
+  [
+   5.72,
+   6.76,
    "PRIMEIRO PLANO GRANDE",
    "zumbi da luta cruza na frente por 1 s; rosto e taco à vista"
   ],
   [
-   16.75,
-   17.17,
+   16.93,
+   17.35,
    "ASSUNTO TAPADO",
    "zumbi da luta cobre quadril e pé por um instante; rosto e taco à vista"
   ],
   [
-   36.32,
-   36.9,
+   36.5,
+   37.08,
    "ASSUNTO TAPADO",
    "zumbi da luta cobre quadril e pé por um instante; rosto e taco à vista"
   ],
@@ -136,73 +141,73 @@
   ],
   [
    0,
-   68.62,
+   68.9,
    "MÃO NO ROSTO",
    "golpe, empurrão e recuo de taco do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
   ],
   [
    0,
-   68.62,
+   68.9,
    "TRANCO: mão",
    "golpe, empurrão e recuo de taco do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
   ],
   [
    0,
-   68.62,
+   68.9,
    "TRANCO: pelve",
    "golpe, empurrão e recuo de taco do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
   ],
   [
    0,
-   68.62,
+   68.9,
    "TRANCO: pé",
    "pisada do próprio clipe do jogo (s_walk / golpe): o pé assenta no asfalto em um quadro"
   ],
   [
    0,
-   68.62,
+   68.9,
    "SPRITE PIXELADO",
    "textura original do jogo (carro 512 px, zumbi 256 px), de fundo; aumentar seria inventar textura"
   ],
   [
-   43.46,
-   49.37,
+   43.64,
+   49.54,
    "ROSTO ESCONDIDO",
    "martelando: a cabeça baixa é o clipe s_hammer do jogo"
   ],
   [
    3.78,
-   18.9,
+   19.08,
    "SALTO NO CORTE",
    "mesma luta contínua (kit horda): o corpo gira acompanhando o golpe enquanto a câmera muda de plano"
   ],
   [
    0,
-   68.62,
+   68.9,
    "PLANO REPETIDO",
    "luta contínua no mesmo trecho da rua (ficha: mesmo ponto); a altura da câmera alterna e a horda muda a cada plano"
   ],
   [
-   49.37,
-   60.67,
+   49.54,
+   60.83,
    "SALTO NO CORTE",
    "o rosto vira 20° ao começar o passo para trás depois de pregar"
   ],
   [
-   49.37,
-   56.27,
+   49.54,
+   55.73,
    "PRIMEIRO PLANO GRANDE",
    "paredes e móveis da casa na altura do jogo; rosto e mãos ficam livres"
   ],
   [
-   18.07,
-   26.69,
+   18.25,
+   26.87,
    "ASSUNTO TAPADO",
    "zumbis caídos cobrem só os pés; rosto e taco à vista"
   ],
   [
    0,
-   68.62,
+   68.9,
    "SPRITE PIXELADO: Mesh",
    "placas de neve com borda suave: textura difusa de propósito"
   ],
@@ -213,26 +218,26 @@
    "luta contínua do kit horda: ele se vira para o zumbi que chega do outro lado, sem sair do lugar"
   ],
   [
-   32.87,
-   33.34,
+   33.05,
+   33.52,
    "SALTO NO CORTE",
    "luta contínua do kit horda: o corpo vira para o próximo zumbi no corte T5→T6"
   ],
   [
-   6.89,
-   37.51,
+   6.29,
+   37.69,
    "ROSTO TAPADO PELO ITEM",
    "o taco cruza o rosto um instante no golpe do próprio jogo (SwingAnim = Bat)"
   ],
   [
-   6.89,
-   43.83,
+   6.29,
+   44.01,
    "PRIMEIRO PLANO GRANDE",
    "zumbi da horda chegando pela frente: é o perigo da cena; o rosto dele segue à vista"
   ],
   [
-   29.83,
-   32.87,
+   30.01,
+   33.05,
    "ASSUNTO TAPADO",
    "zumbi caído cobre só os pés; rosto e taco à vista"
   ]
