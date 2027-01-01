@@ -1,0 +1,2068 @@
+{
+ "_ajuda": "Gerado de roteiros/ep78-fogueira-dentro-de-casa.md por ferramentas/decupagem.py 78; o bloco ```tomada de cada ficha manda, a tabela completa o que ele não traz; à mão no json só o que o bloco não diz (o gerador não apaga). Lido pelo kit (tomada.js) e pelo ferramentas/conferir_roteiro.py (portão).",
+ "estacao": "outono",
+ "tomadas": [
+  {
+   "T": 0,
+   "titulo": "gancho · a fogueira na sala",
+   "fala": "Essa fogueira na sala pode virar incêndio.",
+   "lugar": "cenario.casaDentro:sala",
+   "hora": [
+    21.0,
+    21.03
+   ],
+   "luz": "21 h 00; noite de outono, interior; fogueira acesa (luz laranja que treme e joga a sombra dele na parede norte) e lampião na cômoda",
+   "acoes": [
+    {
+     "acao": "animacao.s_sitground_warmhands",
+     "alvo": "fogueira@2.5,3.5",
+     "de": 0
+    },
+    {
+     "acao": "animacao.s_emotespooked",
+     "alvo": "fogueira@2.5,3.5",
+     "palavra": "incêndio"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto: quadro 0 baixo e perto: fogo grande na frente, cara dele atrás; fecha ≥ 10% na brasa"
+   },
+   "objetos": [
+    {
+     "id": "modelo.campfirematerials",
+     "onde": "sala, piso de madeira 2.5,3.5",
+     "estado": "aceso"
+    },
+    {
+     "id": "objeto.cookingpot",
+     "onde": "ao lado da fogueira, 2.9,3.4"
+    },
+    {
+     "id": "objeto.firewood",
+     "onde": "pilha junto da fogueira, 1.8,3.9"
+    },
+    {
+     "id": "objeto.lantern_hurricane_handleupon",
+     "onde": "em cima da cômoda, parede norte",
+     "estado": "aceso"
+    }
+   ],
+   "modais": [],
+   "sem_modal": "T0 sem cartão",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_campfire_wav",
+     "causa": "a fogueira estalando"
+    }
+   ],
+   "entra_de": "abertura",
+   "fato": {
+    "ids": [
+     "fogo-dentro-de-casa"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "o vídeo começa aqui, sem abertura"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    },
+    {
+     "id": "fogueira",
+     "acesa": true
+    }
+   ],
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "fogueira",
+      "onde": "cena",
+      "ve": "a fogueira acesa no meio da sala",
+      "id": "modelo.campfirematerials"
+     },
+     {
+      "palavra": "incêndio",
+      "onde": "cena",
+      "ve": "a brasa na tábua ao lado",
+      "id": "lugar"
+     }
+    ]
+   },
+   "termos": [],
+   "gancho_visual": {
+    "muda": "uma brasa salta da fogueira na tábua ao lado e ele se levanta assustado",
+    "palavra": "incêndio"
+   },
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "gancho_visual",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sem_modal",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 1,
+   "titulo": "fácil · a luz acabou",
+   "fala": "Quando a energia acaba, dá vontade de montar a fogueira na sala e cozinhar ali.",
+   "lugar": "cenario.casaDentro:sala",
+   "hora": [
+    21.05,
+    21.08
+   ],
+   "luz": "21 h 03; mesma noite; interruptor não acende, só fogueira e lampião",
+   "acoes": [
+    {
+     "acao": "animacao.s_walk",
+     "alvo": "fogueira@2.5,4.3",
+     "de": 0
+    },
+    {
+     "acao": "animacao.s_forage",
+     "alvo": "fogueira@2.5,3.5",
+     "palavra": "cozinhar",
+     "larga": {
+      "item": "objeto.cookingpot",
+      "mao": "R",
+      "onde": "fogueira"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.cookingpot",
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "medio: acompanha a panela da cozinha até o fogo"
+   },
+   "objetos": [
+    {
+     "id": "modelo.campfirematerials",
+     "onde": "sala, piso de madeira 2.5,3.5",
+     "estado": "aceso"
+    },
+    {
+     "id": "objeto.cookingpot",
+     "onde": "ao lado da fogueira, 2.9,3.4"
+    },
+    {
+     "id": "objeto.firewood",
+     "onde": "pilha junto da fogueira, 1.8,3.9"
+    },
+    {
+     "id": "objeto.lantern_hurricane_handleupon",
+     "onde": "em cima da cômoda, parede norte",
+     "estado": "aceso"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "energia",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "SEM ENERGIA"
+    },
+    {
+     "palavra": "cozinhar",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "FOGUEIRA COZINHA"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_campfire_wav",
+     "causa": "a fogueira"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "cozinha-fogo-sem-luz"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "um instante antes do susto: como a fogueira foi parar ali"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    },
+    {
+     "id": "fogueira",
+     "acesa": true
+    }
+   ],
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "energia",
+      "onde": "cena",
+      "ve": "o interruptor que não acende",
+      "id": "lugar"
+     },
+     {
+      "palavra": "fogueira",
+      "onde": "cena",
+      "ve": "a fogueira na sala",
+      "id": "modelo.campfirematerials"
+     },
+     {
+      "palavra": "cozinhar",
+      "onde": "cena",
+      "ve": "a panela indo ao fogo",
+      "id": "objeto.cookingpot"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 2,
+   "titulo": "médio · o barulho",
+   "fala": "Acesa, ela faz barulho a cada dez minutos, e esse barulho chama zumbi.",
+   "lugar": "cenario.casaDentro:sala",
+   "hora": [
+    21.2,
+    21.23
+   ],
+   "luz": "21 h 12; mesma noite; fogueira e lampião; luar na janela barricada",
+   "acoes": [
+    {
+     "acao": "animacao.s_sitground_rubhands",
+     "alvo": "fogueira@2.5,3.5",
+     "de": 0
+    },
+    {
+     "acao": "animacao.s_emotespooked02",
+     "alvo": "Z1@3.5,-0.5",
+     "palavra": "zumbi"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S",
+    "Z1"
+   ],
+   "bicho_acao": "Z1",
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto: no zumbi: as frestas da janela grandes, o ombro dele na beira do quadro"
+   },
+   "objetos": [
+    {
+     "id": "modelo.campfirematerials",
+     "onde": "sala, piso de madeira 2.5,3.5",
+     "estado": "aceso"
+    },
+    {
+     "id": "objeto.cookingpot",
+     "onde": "ao lado da fogueira, 2.9,3.4"
+    },
+    {
+     "id": "objeto.lantern_hurricane_handleupon",
+     "onde": "em cima da cômoda, parede norte",
+     "estado": "aceso"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "dez minutos",
+     "numeros": [
+      "10"
+     ],
+     "nivel": "B",
+     "texto": "A CADA 10 MIN"
+    },
+    {
+     "palavra": "zumbi",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "ZUMBI"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_campfire_wav",
+     "causa": "a fogueira"
+    },
+    {
+     "id": "som.jogo_b42_zombie_vocal_b_aggro_v2_01_ogg",
+     "causa": "Z1 na janela"
+    },
+    {
+     "id": "som.jogo_b42_object_barricade_plank_hit_01_ogg",
+     "causa": "Z1 batendo nas tábuas"
+    }
+   ],
+   "entra_de": "T1.fim",
+   "fato": {
+    "ids": [
+     "fogo-barulho-raio"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "continua sentado junto do fogo"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    },
+    {
+     "id": "fogueira",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "RAIO MÍNIMO",
+    "palavra": "barulho",
+    "itens": [
+     {
+      "icone": "Item_Firewood",
+      "rotulo": "QUASE SEM LENHA",
+      "valor": "2 QUADRADOS",
+      "fato": "fogo-barulho-raio"
+     }
+    ]
+   },
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "Acesa",
+      "onde": "cena",
+      "ve": "a fogueira acesa",
+      "id": "modelo.campfirematerials"
+     },
+     {
+      "palavra": "dez minutos",
+      "onde": "modal",
+      "ve": "A CADA 10 MIN"
+     },
+     {
+      "palavra": "zumbi",
+      "onde": "cena",
+      "ve": "o zumbi nas frestas da janela",
+      "id": "Z1"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 3,
+   "titulo": "médio · dez ou dezoito",
+   "fala": "Lá fora, o barulho chega no máximo a dez quadrados do chão. Dentro de casa, dezoito.",
+   "lugar": "cenario.casaDentro:sala",
+   "hora": [
+    21.3,
+    21.33
+   ],
+   "luz": "21 h 18; mesma noite; fogo mais alto depois da lenha, sombra dele maior na parede",
+   "acoes": [
+    {
+     "acao": "animacao.s_forage",
+     "alvo": "fogueira@2.5,3.5",
+     "de": 0,
+     "pega": {
+      "item": "objeto.firewood",
+      "mao": "R"
+     },
+     "larga": {
+      "item": "objeto.firewood",
+      "mao": "R",
+      "onde": "fogueira"
+     }
+    },
+    {
+     "acao": "animacao.s_emoteundecided",
+     "alvo": "camera",
+     "palavra": "dezoito"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S",
+    "Z1",
+    "Z2",
+    "Z3"
+   ],
+   "bicho_acao": "Z1",
+   "costas": false,
+   "camera": {
+    "tipo": "sobe",
+    "excecao": null,
+    "texto": "sobe: sobe devagar para caber os dois anéis"
+   },
+   "objetos": [
+    {
+     "id": "modelo.campfirematerials",
+     "onde": "sala, piso de madeira 2.5,3.5",
+     "estado": "aceso"
+    },
+    {
+     "id": "objeto.firewood",
+     "onde": "pilha junto da fogueira, 1.8,3.9"
+    },
+    {
+     "id": "objeto.lantern_hurricane_handleupon",
+     "onde": "em cima da cômoda, parede norte",
+     "estado": "aceso"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "dez quadrados",
+     "numeros": [
+      "10"
+     ],
+     "nivel": "B",
+     "texto": "LÁ FORA: 10"
+    },
+    {
+     "palavra": "dezoito",
+     "numeros": [
+      "18"
+     ],
+     "nivel": "B",
+     "texto": "DENTRO DE CASA: 18"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_campfire_wav",
+     "causa": "a fogueira"
+    },
+    {
+     "id": "som.jogo_b42_zombie_vocal_b_aggro_v2_01_ogg",
+     "causa": "Z2 e Z3 chegando"
+    }
+   ],
+   "entra_de": "T2.fim",
+   "fato": {
+    "ids": [
+     "fogo-barulho-raio"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "mesma noite, o fogo cresce com a lenha"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    },
+    {
+     "id": "fogueira",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "COM 3 H DE LENHA",
+    "palavra": "fora",
+    "itens": [
+     {
+      "icone": "Item_Firewood",
+      "rotulo": "RAIO LÁ FORA",
+      "valor": "5 QUADRADOS",
+      "fato": "fogo-barulho-raio"
+     }
+    ]
+   },
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "certo-errado",
+    "partes": [
+     {
+      "palavra": "dez quadrados",
+      "onde": "modal",
+      "ve": "anel de 10 quadrados"
+     },
+     {
+      "palavra": "dezoito",
+      "onde": "modal",
+      "ve": "anel de 18 quadrados, vermelho"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 4,
+   "titulo": "médio · o chão",
+   "fala": "Só que o pior é o chão da sua casa.",
+   "lugar": "cenario.casaDentro:sala",
+   "hora": [
+    21.4,
+    21.43
+   ],
+   "luz": "21 h 24; mesma noite; o fogo ilumina o piso de baixo para cima",
+   "acoes": [
+    {
+     "acao": "animacao.s_emotewipebrow",
+     "alvo": "camera",
+     "de": 0
+    },
+    {
+     "acao": "animacao.s_idle",
+     "alvo": "-",
+     "palavra": "chão"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto: desce até o piso: a brasa em primeiro plano"
+   },
+   "objetos": [
+    {
+     "id": "modelo.campfirematerials",
+     "onde": "sala, piso de madeira 2.5,3.5",
+     "estado": "aceso"
+    },
+    {
+     "id": "objeto.lantern_hurricane_handleupon",
+     "onde": "em cima da cômoda, parede norte",
+     "estado": "aceso"
+    }
+   ],
+   "modais": [],
+   "sem_modal": "re-gancho curto, sem dado",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_campfire_wav",
+     "causa": "a fogueira estalando"
+    }
+   ],
+   "entra_de": "T3.fim",
+   "fato": {
+    "ids": [
+     "fogo-dentro-de-casa"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "o olhar cai para o chão"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    },
+    {
+     "id": "fogueira",
+     "acesa": true
+    }
+   ],
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "chão",
+      "onde": "cena",
+      "ve": "a brasa na tábua ao lado da fogueira",
+      "id": "lugar"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sem_modal",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 5,
+   "titulo": "extra · VIRADA: um em cinco",
+   "fala": "Dentro de casa, a cada dez minutos, o fogo pode tentar pular pro quadrado vizinho. Uma chance em cinco.",
+   "lugar": "cenario.casaDentro:sala",
+   "hora": [
+    21.5,
+    21.53
+   ],
+   "luz": "21 h 30; mesma noite; relógio do jogo avançando, fogo e lampião",
+   "acoes": [
+    {
+     "acao": "animacao.s_walkbwdnoaim1hand",
+     "alvo": "recuo@3.6,4.6",
+     "de": 0
+    },
+    {
+     "acao": "animacao.s_emotespooked",
+     "alvo": "fogueira@2.5,3.5",
+     "palavra": "cinco"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "alto",
+    "excecao": null,
+    "texto": "alto: de cima em três quartos, os quadrados à vista"
+   },
+   "objetos": [
+    {
+     "id": "modelo.campfirematerials",
+     "onde": "sala, piso de madeira 2.5,3.5",
+     "estado": "aceso"
+    },
+    {
+     "id": "objeto.lantern_hurricane_handleupon",
+     "onde": "em cima da cômoda, parede norte",
+     "estado": "aceso"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "dez minutos",
+     "numeros": [
+      "10"
+     ],
+     "nivel": "C",
+     "texto": "A CADA 10 MIN"
+    },
+    {
+     "palavra": "cinco",
+     "numeros": [
+      "1",
+      "5"
+     ],
+     "nivel": "A",
+     "texto": "1 CHANCE EM 5"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_campfire_wav",
+     "causa": "a fogueira"
+    },
+    {
+     "id": "som.ambiente_e_clima_pz_fire_wav",
+     "causa": "a chama lambendo o quadrado vizinho"
+    }
+   ],
+   "entra_de": "T4.fim",
+   "fato": {
+    "ids": [
+     "fogo-dentro-de-casa"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "ele se afasta do fogo"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    },
+    {
+     "id": "fogueira",
+     "acesa": true
+    }
+   ],
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "numero",
+    "partes": [
+     {
+      "palavra": "dez minutos",
+      "onde": "modal",
+      "ve": "relógio anda 10 min"
+     },
+     {
+      "palavra": "cinco",
+      "onde": "modal",
+      "ve": "cinco quadrados, um vermelho"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 6,
+   "titulo": "extra · VIRADA: o incêndio",
+   "fala": "Se o piso for carpete ou certas madeiras, aí começa um incêndio.",
+   "lugar": "cenario.casaDentro:quarto",
+   "hora": [
+    21.6,
+    21.63
+   ],
+   "luz": "21 h 36; mesma noite; ele acende ali a segunda fogueira, depois luz laranja forte e fumaça",
+   "acoes": [
+    {
+     "acao": "animacao.s_lightfire",
+     "alvo": "fogo@2.5,9.5",
+     "de": 0,
+     "larga": {
+      "item": "objeto.firewood",
+      "mao": "R",
+      "onde": "fogueira do quarto"
+     }
+    },
+    {
+     "acao": "animacao.s_emotespooked",
+     "alvo": "fogo@2.5,9.5",
+     "palavra": "incêndio"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.firewood",
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "medio: ele montando a fogueira e o carpete no primeiro plano"
+   },
+   "objetos": [
+    {
+     "id": "modelo.campfirematerials",
+     "onde": "quarto, beira do carpete 2.5,9.5",
+     "estado": "montado e aceso por ele"
+    },
+    {
+     "id": "objeto.firewood",
+     "onde": "mão direita → fogueira"
+    },
+    {
+     "id": "objeto.pillow",
+     "onde": "cama do quarto"
+    },
+    {
+     "id": "objeto.lantern_hurricane_handleupon",
+     "onde": "em cima da cômoda, parede norte",
+     "estado": "aceso"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "carpete",
+     "numeros": [],
+     "nivel": "A",
+     "texto": "CARPETE"
+    },
+    {
+     "palavra": "madeiras",
+     "numeros": [],
+     "nivel": "C",
+     "texto": "CERTAS MADEIRAS"
+    },
+    {
+     "palavra": "incêndio",
+     "numeros": [],
+     "nivel": "C",
+     "texto": "INCÊNDIO"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.personagem_player_use_lighter_01_ogg",
+     "causa": "o isqueiro"
+    },
+    {
+     "id": "som.ambiente_e_clima_pz_fire_wav",
+     "causa": "o carpete queimando"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "fogo-dentro-de-casa",
+     "fogo-espalha"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "exemplo: ele leva a fogueira para o quarto de carpete"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    },
+    {
+     "id": "fogueira_quarto",
+     "acesa": true,
+     "acende": 1.8
+    }
+   ],
+   "notas": {
+    "titulo": "NO APOCALIPSE",
+    "palavra": "piso",
+    "itens": [
+     {
+      "icone": "Item_Matches",
+      "rotulo": "DEPOIS DE COMEÇAR",
+      "valor": "SE ESPALHA",
+      "fato": "fogo-espalha"
+     }
+    ]
+   },
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "antes-depois",
+    "partes": [
+     {
+      "palavra": "carpete",
+      "onde": "cena",
+      "ve": "a fogueira montada no carpete inteiro",
+      "id": "lugar"
+     },
+     {
+      "palavra": "incêndio",
+      "onde": "cena",
+      "ve": "o carpete em chamas",
+      "id": "lugar"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 7,
+   "titulo": "convite · o pesadelo",
+   "fala": "Segue o Manual: no próximo, o pesadelo que acorda você fazendo barulho.",
+   "lugar": "cenario.casaDentro:sala",
+   "hora": [
+    21.65,
+    21.68
+   ],
+   "luz": "21 h 39; mesma noite; o clarão vem do quarto, lampião na sala",
+   "acoes": [
+    {
+     "acao": "animacao.s_run",
+     "alvo": "pia@6.0,0.9",
+     "de": 0,
+     "pega": {
+      "item": "objeto.bucket_ground_fluid",
+      "mao": "R"
+     }
+    },
+    {
+     "acao": "animacao.s_walk",
+     "alvo": "porta_quarto@2.5,7.6",
+     "palavra": "pesadelo"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "segue",
+    "excecao": null,
+    "texto": "segue: segue ele da pia até a sala"
+   },
+   "objetos": [
+    {
+     "id": "objeto.bucket_ground_fluid",
+     "onde": "pia da cozinha → mão direita"
+    },
+    {
+     "id": "objeto.lantern_hurricane_handleupon",
+     "onde": "em cima da cômoda, parede norte",
+     "estado": "aceso"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Manual",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "NOITE NA BASE"
+    },
+    {
+     "palavra": "pesadelo",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "O PESADELO QUE FAZ BARULHO"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.itens_e_comida_pz_getwater_wav",
+     "causa": "o balde enchendo na pia"
+    }
+   ],
+   "entra_de": "T6.fim",
+   "fato": {
+    "ids": [
+     "sono-pesadelo"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "ele já está correndo para a cozinha"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    },
+    {
+     "id": "fogueira",
+     "acesa": true
+    }
+   ],
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "Manual",
+      "onde": "modal",
+      "ve": "NOITE NA BASE"
+     },
+     {
+      "palavra": "pesadelo",
+      "onde": "modal",
+      "ve": "título do próximo"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 8,
+   "titulo": "solução · o comando",
+   "fala": "Pegou fogo? Com água na mão, escolha no menu Apagar Fogo: pega dois por dois quadrados.",
+   "lugar": "cenario.casaDentro:quarto",
+   "hora": [
+    21.7,
+    21.73
+   ],
+   "luz": "21 h 42; mesma noite; fogo do carpete é a luz principal, lampião na sala",
+   "acoes": [
+    {
+     "acao": "animacao.s_walk",
+     "alvo": "porta_quarto@2.5,8.4",
+     "de": 0
+    },
+    {
+     "acao": "animacao.s_idlepour_bucket",
+     "alvo": "fogo@2.5,9.5",
+     "palavra": "Apagar"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.bucket_ground_fluid",
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "alto-desce",
+    "excecao": null,
+    "texto": "alto-desce: começa de cima com o 2×2 e desce até o balde"
+   },
+   "objetos": [
+    {
+     "id": "objeto.bucket_ground_fluid",
+     "onde": "mão direita"
+    },
+    {
+     "id": "objeto.lantern_hurricane_handleupon",
+     "onde": "em cima da cômoda, parede norte",
+     "estado": "aceso"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Apagar Fogo",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "APAGAR FOGO"
+    },
+    {
+     "palavra": "dois por dois",
+     "numeros": [
+      "2"
+     ],
+     "nivel": "B",
+     "texto": "ÁREA 2×2"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_pz_fire_wav",
+     "causa": "o carpete queimando"
+    },
+    {
+     "id": "som.agricultura_e_pesca_watersplash_ogg",
+     "causa": "a água caindo"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "fogo-apagar-gasto"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "de volta ao quarto em chamas, agora com o balde"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    },
+    {
+     "id": "fogueira",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "GASTA POR",
+    "palavra": "quadrados",
+    "itens": [
+     {
+      "icone": "Item_Bucket_Water",
+      "rotulo": "USO DE ÁGUA OU SACO",
+      "valor": "QUADRADO EM CHAMAS",
+      "fato": "fogo-apagar-gasto"
+     }
+    ]
+   },
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "passo",
+    "partes": [
+     {
+      "palavra": "Apagar Fogo",
+      "onde": "modal",
+      "ve": "o nome do menu"
+     },
+     {
+      "palavra": "dois por dois",
+      "onde": "cena",
+      "ve": "o contorno 2×2 sobre o fogo",
+      "id": "lugar"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 9,
+   "titulo": "solução · a água",
+   "fala": "Cada quadrado em chamas gasta um litro de água, até contaminada.",
+   "lugar": "cenario.casaDentro:quarto",
+   "hora": [
+    21.72,
+    21.75
+   ],
+   "luz": "21 h 43; mesma noite; o fogo diminui a cada jogada e o quarto escurece, fica o lampião",
+   "acoes": [
+    {
+     "acao": "animacao.s_idlepour_bucket",
+     "alvo": "fogo@2.5,9.5",
+     "de": 0
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.bucket_ground_fluid",
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto: o balde e o quadrado que apaga"
+   },
+   "objetos": [
+    {
+     "id": "objeto.bucket_ground_fluid",
+     "onde": "mão direita"
+    },
+    {
+     "id": "objeto.lantern_hurricane_handleupon",
+     "onde": "em cima da cômoda, parede norte",
+     "estado": "aceso"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "um litro",
+     "numeros": [
+      "1"
+     ],
+     "nivel": "B",
+     "texto": "1 L POR QUADRADO"
+    },
+    {
+     "palavra": "contaminada",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "CONTAMINADA SERVE"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.agricultura_e_pesca_watersplash_ogg",
+     "causa": "a água caindo"
+    },
+    {
+     "id": "som.ambiente_e_clima_pz_fire_wav",
+     "causa": "o fogo baixando"
+    }
+   ],
+   "entra_de": "T8.fim",
+   "fato": {
+    "ids": [
+     "fogo-apagar-gasto"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "continua apagando"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "RECIPIENTE",
+    "palavra": "água",
+    "itens": [
+     {
+      "icone": "Item_Bucket_Water",
+      "rotulo": "PRECISA TER",
+      "valor": "1 L OU MAIS",
+      "fato": "fogo-apagar-gasto"
+     }
+    ]
+   },
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "numero",
+    "partes": [
+     {
+      "palavra": "chamas",
+      "onde": "cena",
+      "ve": "os quadrados apagando um a um",
+      "id": "lugar"
+     },
+     {
+      "palavra": "um litro",
+      "onde": "modal",
+      "ve": "1 L por quadrado"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 10,
+   "titulo": "solução · areia e extintor",
+   "fala": "Sem água? Um saco de areia apaga quatro quadrados. O extintor apaga dez.",
+   "lugar": "cenario.casaDentro:quarto",
+   "hora": [
+    21.75,
+    21.78
+   ],
+   "luz": "21 h 45; mesma noite; lampião e o último foco de fogo",
+   "acoes": [
+    {
+     "acao": "animacao.s_idlepour_bucket",
+     "alvo": "fogo@3.0,9.8",
+     "de": 0,
+     "larga": {
+      "item": "objeto.roupa_bag_sandbag_rhand",
+      "mao": "R",
+      "onde": "porta do quarto"
+     }
+    },
+    {
+     "acao": "animacao.s_idle",
+     "alvo": "camera",
+     "palavra": "extintor",
+     "pega": {
+      "item": "objeto.extinguisher",
+      "mao": "R"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.roupa_bag_sandbag_rhand",
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "medio: ele entre o saco e o extintor, os dois grandes"
+   },
+   "objetos": [
+    {
+     "id": "objeto.sandbag_ground",
+     "onde": "porta do quarto 3.8,8.4"
+    },
+    {
+     "id": "objeto.extinguisher",
+     "onde": "parede ao lado da porta do quarto"
+    },
+    {
+     "id": "objeto.lantern_hurricane_handleupon",
+     "onde": "em cima da cômoda, parede norte",
+     "estado": "aceso"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "quatro",
+     "numeros": [
+      "4"
+     ],
+     "nivel": "B",
+     "texto": "SACO DE AREIA: 4"
+    },
+    {
+     "palavra": "dez",
+     "numeros": [
+      "10"
+     ],
+     "nivel": "B",
+     "texto": "EXTINTOR: 10"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.itens_e_comida_pz_openbag_wav",
+     "causa": "o saco abrindo"
+    },
+    {
+     "id": "som.ambiente_e_clima_pz_fire_wav",
+     "causa": "o último foco"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "fogo-apagar-gasto"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "passou um instante: ele voltou com o saco de areia"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "TAMBÉM SERVEM",
+    "palavra": "areia",
+    "itens": [
+     {
+      "icone": "Item_Gravelbag",
+      "rotulo": "MESMO GASTO",
+      "valor": "CASCALHO E TERRA",
+      "fato": "fogo-apagar-gasto"
+     }
+    ]
+   },
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "certo-errado",
+    "partes": [
+     {
+      "palavra": "quatro",
+      "onde": "modal",
+      "ve": "saco: 4 quadrados"
+     },
+     {
+      "palavra": "dez",
+      "onde": "modal",
+      "ve": "extintor: 10 quadrados"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 11,
+   "titulo": "solução · apagar antes de dormir",
+   "fala": "Prefira a fogueira lá fora. Antes de dormir, use Apagar Fogo nela. Noventa por cento da lenha restante fica guardada.",
+   "lugar": "cenario.casaDentro:quintal",
+   "hora": [
+    21.8,
+    21.83
+   ],
+   "luz": "21 h 48; noite no quintal; fogueira do lado de fora acesa e depois apagada, lampião no degrau",
+   "acoes": [
+    {
+     "acao": "animacao.s_lightfire",
+     "alvo": "fogueira_fora@-3.0,4.0",
+     "de": 0,
+     "larga": {
+      "item": "objeto.firewood",
+      "mao": "R",
+      "onde": "fogueira"
+     }
+    },
+    {
+     "acao": "animacao.s_emotewipebrow",
+     "alvo": "camera",
+     "palavra": "dormir"
+    },
+    {
+     "acao": "animacao.s_forage",
+     "alvo": "fogueira_fora@-3.0,4.0",
+     "palavra": "Apagar"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.firewood",
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "sobe",
+    "excecao": null,
+    "texto": "sobe: sobe do fogo que apaga até ele e a casa atrás"
+   },
+   "objetos": [
+    {
+     "id": "modelo.campfirematerials",
+     "onde": "quintal, terra, a 3 quadrados da parede",
+     "estado": "aceso e depois apagado"
+    },
+    {
+     "id": "objeto.firewood",
+     "onde": "mão direita → fogueira"
+    },
+    {
+     "id": "objeto.lantern_hurricane_handleupon",
+     "onde": "degrau da porta",
+     "estado": "aceso"
+    },
+    {
+     "id": "objeto.sleepingbag_rolled_green",
+     "onde": "junto da porta"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Apagar Fogo",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "APAGAR FOGO"
+    },
+    {
+     "palavra": "Noventa",
+     "numeros": [
+      "90"
+     ],
+     "nivel": "C",
+     "texto": "90% GUARDADO"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.personagem_player_use_lighter_01_ogg",
+     "causa": "o isqueiro"
+    },
+    {
+     "id": "som.ambiente_e_clima_campfire_wav",
+     "causa": "a fogueira lá fora"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "fogo-queima-ritmo"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "da casa para o quintal: antes de dormir"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    },
+    {
+     "id": "fogueira",
+     "acesa": true,
+     "apaga": 5.0
+    }
+   ],
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "antes-depois",
+    "partes": [
+     {
+      "palavra": "Apagar",
+      "onde": "cena",
+      "ve": "a fogueira acesa que ele vai apagar",
+      "id": "modelo.campfirematerials"
+     },
+     {
+      "palavra": "Noventa",
+      "onde": "cena",
+      "ve": "a fogueira apagada com a lenha",
+      "id": "modelo.campfirematerials"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 12,
+   "titulo": "fecho · resumo",
+   "fala": "Resumindo: faça a fogueira lá fora e apague antes de dormir.",
+   "lugar": "cenario.casaDentro:sala",
+   "hora": [
+    21.85,
+    21.88
+   ],
+   "luz": "21 h 51; sala sem fogo, só o lampião; a marca pequena da brasa no piso",
+   "acoes": [
+    {
+     "acao": "animacao.s_walk",
+     "alvo": "marca@2.9,3.8",
+     "de": 0
+    },
+    {
+     "acao": "animacao.s_emoteyes",
+     "alvo": "camera",
+     "palavra": "apague"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.lantern_hurricane_handleupon",
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "alto",
+    "excecao": null,
+    "texto": "alto: de cima: ele, o lampião e a marca"
+   },
+   "objetos": [
+    {
+     "id": "objeto.lantern_hurricane_handleupon",
+     "onde": "mão direita",
+     "estado": "aceso"
+    },
+    {
+     "id": "objeto.sandbag_ground",
+     "onde": "porta do quarto"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "lá fora",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "FOGUEIRA LÁ FORA"
+    },
+    {
+     "palavra": "apague",
+     "numeros": [],
+     "nivel": "C",
+     "texto": "APAGUE ANTES DE DORMIR"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.jogo_b42_zombie_vocal_b_aggro_v2_01_ogg",
+     "causa": "zumbi longe fora da janela"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "fogo-dentro-de-casa",
+     "fogo-queima-ritmo"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "de volta à sala, depois de apagar lá fora"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    }
+   ],
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "recap",
+    "partes": [
+     {
+      "palavra": "fogueira",
+      "onde": "cena",
+      "ve": "a marca pequena da brasa, sem fogueira na sala",
+      "id": "lugar"
+     },
+     {
+      "palavra": "apague",
+      "onde": "modal",
+      "ve": "APAGUE ANTES DE DORMIR"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 13,
+   "titulo": "fecho · pergunta que volta ao 1º quadro",
+   "fala": "E a sua base, tem piso de madeira?",
+   "lugar": "cenario.casaDentro:sala",
+   "hora": [
+    21.9,
+    21.93
+   ],
+   "luz": "21 h 54; mesmo enquadramento do quadro 0, agora só o lampião: as pedras estão apagadas",
+   "acoes": [
+    {
+     "acao": "animacao.s_sitground",
+     "alvo": "-",
+     "de": 0
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto: o mesmo enquadramento do quadro 0, sem subir nem acenar (G6)"
+   },
+   "objetos": [
+    {
+     "id": "modelo.campfirematerials",
+     "onde": "sala, piso de madeira 2.5,3.5",
+     "estado": "apagado"
+    },
+    {
+     "id": "objeto.cookingpot",
+     "onde": "ao lado da fogueira, 2.9,3.4"
+    },
+    {
+     "id": "objeto.firewood",
+     "onde": "pilha junto da fogueira, 1.8,3.9"
+    },
+    {
+     "id": "objeto.lantern_hurricane_handleupon",
+     "onde": "em cima da cômoda, parede norte",
+     "estado": "aceso"
+    }
+   ],
+   "modais": [],
+   "sem_modal": "pergunta, sem dado",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_ambientoutsidecricketsnight_ogg",
+     "causa": "grilos lá fora"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": []
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "volta ao 1º quadro para o vídeo recomeçar sem emenda"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    },
+    {
+     "id": "fogueira",
+     "acesa": false,
+     "apagada": "ele apagou com Apagar Fogo"
+    }
+   ],
+   "primeiro_plano": null,
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "madeira",
+      "onde": "cena",
+      "ve": "a tábua ao lado das pedras apagadas",
+      "id": "lugar"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "passagem",
+    "primeiro_plano",
+    "quem",
+    "sem_modal",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  }
+ ]
+}
