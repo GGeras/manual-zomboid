@@ -1,48 +1,60 @@
 // EP 77 — Dormir no chão — cenas 3D. Roteiro: roteiros/ep77-dormir-no-chao.md; decupagem: ep77.tomadas.json.
-// Lugar: casa do kit (sala com sofá na parede oeste), madrugada, lampião no chão perto dele. T3–T13: a montar depois do ok da amostra.
+// Lugar: sala da casa completa do mapa do jogo (assets/sandbox/casaDentro), madrugada, lampião no chão. T3–T13: a montar depois do ok da amostra.
 import { THREE, PZ, S, scene, U, lamps } from './engine.js';
-import { camOn, sombras, umaLuz, casaDentro } from './cenarios.js';
-import { rodar, prepara, seq, hora, luz, cenario, sm, lampiao, mundoDoJogo, som, palavra, tamanho, TAM_K, PLANO } from './tomada.js';
+import { camOn, sombras, umaLuz } from './cenarios.js';
+import { montarSandbox } from './cena.js';
+import { rodar, prepara, seq, hora, luz, cenario, mundoDoJogo, lampiao, PLANO, sm, palavra } from './tomada.js';
 const { lerp, clamp } = U;
+const ler = url => fetch(url, { cache: 'no-store' }).then(r => r.json());
 [...scene.children].forEach(c => { if (!c.isLight) c.visible = false; });
 lamps.forEach(l => { l.intensity = 0; l.visible = false; });
-prepara('s_asleep', 's_getup_back', 's_stretch', 's_walk', 's_idle', 's_lootlow', 's_satchairin', 's_emoteyawn2h');
-
-// ---------- lugar ----------
-const X0 = 500, Z0 = 500;
-const { C } = casaDentro(X0, Z0, { quarto: false, janelaLivre: true, poltronas: false, preparado: false, jantar: true });
-const P = (x, z, y = 0) => new THREE.Vector3(X0 + x, y, Z0 + z);
-const sofa = [C.obj('furniture_seating_indoor_01_0', 0, 4), C.obj('furniture_seating_indoor_01_1', 0, 5)];
-const LS = (await import('./assets/pz/itens/LightSource.js')).default, MUG = 'lantern_hurricane_handleupon';
-await PZ.addModelos({ mesh: { [MUG]: LS.mesh[MUG] }, tex: { [MUG]: LS.tex[MUG] } });
-const poe = (uid, malha, x, z, o = {}) => { const m = PZ.itemModel(malha), g = new THREE.Group(), t = new THREE.Box3().setFromObject(m, true).getSize(new THREE.Vector3());
-  if (tamanho(malha)) m.scale.multiplyScalar(tamanho(malha) * TAM_K / Math.max(t.x, t.y, t.z)); g.add(m); scene.add(g); g.position.copy(P(x, z)); g.updateMatrixWorld(true);
-  g.position.y += (o.y || 0) - new THREE.Box3().setFromObject(g, true).min.y; g.userData.uid = uid; umaLuz(g); sombras(g); return g; };
-const lamp = poe('lampiao', MUG, 2.9, 5.9, { y: .02 });
-lampiao(lamp, { id: 'lampiao', desde: 0 });
+prepara('s_asleep', 's_getup_back', 's_walk', 's_idle', 's_lootlow', 's_satchairin');
+const catalogo = Object.fromEntries((await ler('./catalogo/catalogo.json')).itens.map(i => [i.id, i]));
+const CENA = await ler('./assets/sandbox/casaDentro.cena.json');
+delete CENA.clima; delete CENA.camera; CENA.encaixe = true;
+// poltrona virada para a sala (troca de lugar com a outra); sem a arma na mesa; lampião no chão, perto da cabeça
+const muda = (u, o) => Object.assign(CENA.objetos.find(x => x.uid === u), o);
+muda('l54', { x: 4, z: 14, rot: 3 }); muda('l53', { x: 9, z: 14, rot: 1 }); muda('l56', { x: 8.1, z: 15.5 });
+CENA.objetos = CENA.objetos.filter(o => o.uid !== 'l57');
+const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 }), C = MAPA.C;
 umaLuz(C.G); sombras(C.G); sombras(S.g); umaLuz(S.g);
-cenario(C.G); luz({ estacao: 'outono', metade: 14 });
+mundoDoJogo(C.G, CENA.objetos, catalogo); cenario(C.G); luz({ estacao: 'outono', metade: 24 });
+const lamp = C.G.children.find(x => x.userData.uid === 'l56');
+lamp.position.y -= new THREE.Box3().setFromObject(lamp, true).min.y - .02;
+lampiao(lamp, { id: 'lampiao', desde: 0 });
+// saco de dormir enrolado ao lado ("nem saco de dormir embaixo"): malha do jogo
+const SACO = 'sleepingbag_rolled_green', CP = (await import('./assets/pz/itens/Camping.js')).default;
+await PZ.addModelos({ mesh: { [SACO]: CP.mesh[SACO] }, tex: { [SACO]: CP.tex[SACO] } });
+const saco = new THREE.Group(); saco.add(PZ.itemModel(SACO)); C.G.add(saco); saco.position.set(7.7, 0, 14.0); saco.rotation.y = .5; saco.scale.setScalar(3); saco.updateMatrixWorld(true);
+saco.position.y = .02 - new THREE.Box3().setFromObject(saco, true).min.y; saco.userData.uid = 'saco'; umaLuz(saco); sombras(saco);
 (window.__MAPAS ??= []).push({ C, lugar: null, clima: '' });
 
 // ---------- tomadas ----------
-const PISO_P = P(1.8, 5.6), CAMV = Math.PI / 4;
-const camera = (c, x, z, h, sy = .46) => camOn(c, x, z, h, sy);
+const P = (x, z) => new THREE.Vector3(X0 + x, 0, Z0 + z);
+const CAMA = P(7.4, 15.0), ASSENTO = P(5.1, 14.9);
+const LESTE = Math.PI / 2, OESTE = -Math.PI / 2;   // poltrona olha para o leste (+x)
+const camera = (c, x, z, h, sy = .46) => camOn(c, X0 + x, Z0 + z, h, sy);
+const PASSO = 1.15 / 30;   // m por quadro andando até a poltrona
+const ida = n => CAMA.clone().lerp(ASSENTO, clamp(n * PASSO / CAMA.distanceTo(ASSENTO)));
+const SAI = 96;   // quadro da T1 em que começa a andar
+let andado = 0;
 const TOMADAS = [
-  // T0 gancho: deitado no piso (close), ergue o tronco com a câmera fechando, abre e mostra o sofá
-  (lf, f, len, c) => { hora(3.0, 3.02); const q = Math.max(18, palavra(0, 'chão'));
-    seq(lf, f, PISO_P, CAMV, [[0, 's_asleep', { loop: true, vel: .5 }], [q, 's_getup_back', { vel: 1.1, mis: 10 }], [Math.max(q + 38, palavra(0, 'cedo')), 's_stretch', { vel: .8, mis: 12 }]], { novo: true, semGesto: true, semExpr: lf < q });
-    const h = lf < 45 ? lerp(PLANO.fechado * .72, PLANO.fechado * .6, sm(lf / 40)) : lerp(PLANO.fechado * .6, PLANO.medio, sm((lf - 45) / 35));
-    camera(c, PISO_P.x - .1, PISO_P.z - .1, h, .5); },
-  // T1: dá dois passos, agacha e passa a mão no piso onde dormiu
-  (lf, f, len, c) => { hora(3.03, 3.05); const a = PISO_P, b = P(2.5, 4.7), k = clamp(lf / (len * .35)), p = a.clone().lerp(b, k), ry = Math.atan2(b.x - a.x, b.z - a.z);
-    seq(lf, f, p, lerp(ry, CAMV - .5, sm((lf - len * .35) / 16)), [[0, 's_walk', { loop: true, vel: .8 }], [Math.round(len * .35), 's_lootlow', { vel: .8, mis: 14 }]], { semGesto: true });
-    camera(c, X0 + 2.0, Z0 + 5.0, lerp(PLANO.medio * 1.15, PLANO.fechado, sm(lf / len)), .38); },
-  // T2: anda até o sofá, senta e boceja
-  (lf, f, len, c) => { hora(3.06, 3.08); const a = P(2.5, 4.7), b = P(.8, 5.0), w = Math.round(len * .35), k = clamp(lf / w), p = a.clone().lerp(b, k), ry = Math.atan2(b.x - a.x, b.z - a.z);
-    seq(lf, f, p, lerp(ry, Math.PI / 2, sm((lf - w + 6) / 12)), [[0, 's_walk', { loop: true, vel: .9 }], [w, 's_satchairin', { vel: 1, mis: 10 }]], { novo: true, semGesto: true, semGiro: true });
-    camera(c, X0 + 1.2, Z0 + 4.8, lerp(PLANO.medio, PLANO.fechado, sm((lf - w) / (len - w))), .38); },
+  // T0 gancho: começa deitado no chão e já levanta; a câmera fecha e depois abre mostrando a sala
+  (lf, f, len, c) => { hora(3.0, 3.02);
+    seq(lf, f, CAMA, OESTE + .925, [[-9, 's_getup_back', { vel: .85, fica: true }]], { novo: true, semGesto: true });
+    const k = sm((lf - 44) / (len - 44));
+    camera(c, lerp(7.6, 7.0, k), lerp(15.0, 14.8, k), lf < 44 ? lerp(PLANO.fechado * 1.14, PLANO.fechado * .85, sm(lf / 44)) : lerp(PLANO.fechado * .85, PLANO.medio * 1.15, k), .5); },
+  // T1: agacha e passa a mão no chão onde dormiu; levanta e começa a andar para a poltrona
+  (lf, f, len, c) => { hora(3.03, 3.05); andado = len - SAI;
+    seq(lf, f, ida(Math.max(0, lf - SAI)), OESTE, [[0, 's_idle', { loop: true }], [6, 's_lootlow', { vel: 1, mis: 20 }], [74, 's_idle', { loop: true, mis: 20 }], [SAI, 's_walk', { loop: true, vel: .9, mis: 8 }]], { semGesto: true, semGiro: true });
+    camera(c, 7.0, 15.0, lerp(PLANO.fechado * 1.05, PLANO.fechado * .9, sm(lf / len)), .42); },
+  // T2: termina de andar, vira pisando e senta
+  (lf, f, len, c) => { hora(3.06, 3.08); const w = Math.max(0, Math.ceil(CAMA.distanceTo(ASSENTO) / PASSO) - andado), g = w + 30;
+    seq(lf, f, ida(andado + Math.min(lf, w)), lerp(OESTE, LESTE, clamp((lf - w) / 30)), [[0, 's_walk', { loop: true, vel: .9 }], [w, 's_walk', { loop: true, vel: .55, mis: 8 }], [g, 's_satchairin', { vel: .95, mis: 12, fica: true }]], { semGesto: true, semGiro: true });
+    const a = sm(lf / len);
+    camera(c, lerp(6.4, 5.6, a), lerp(14.9, 14.8, a), lerp(PLANO.medio * 1.35, PLANO.medio * 1.08, a), .44); },
 ];
 // T3–T13: ainda não montadas (esperam o ok da amostra)
 while (TOMADAS.length < 14) TOMADAS.push(TOMADAS[2]);
-rodar(TOMADAS.map(fn => (lf, f, len, c) => { C.show(); fn(lf, f, len, c); }), { semEnquadra: true });
-window.__E77 = { THREE, S, scene, PZ, C, P };
+rodar(TOMADAS.map(fn => (lf, f, len, c) => { MAPA.atualizar?.(f); fn(lf, f, len, c); }), { semEnquadra: true });
+window.__E77 = { THREE, S, scene, PZ, MAPA, C, CENA };
