@@ -2,7 +2,7 @@
 ep: 77
 tema: O preço de dormir no chão
 responsavel: bruno
-status: aprovado
+status: final
 nicho: Interior da casa
 estacao: outono
 build: B42.22

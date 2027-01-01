@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2027-01-01 · klistro (Claude) · EP77: final 1080×1920 60 fps e capa no release em rascunho `ep77-final`
 - 2027-01-01 · klistro (Claude) · EP77: refinamento (travesseiro menor, barraca inteira, fogueira acima do cartão, gancho mais perto e laço no fim, planos menos abertos), capa v5 e textos por rede
 - 01/01 — EP77: 14 tomadas montadas (sentar no sofá e no chão corrigidos, cartões sem número errado na contagem, barraca inteira).
 - 01/01 — EP77: amostra refeita na casa completa do mapa do jogo (sentar na poltrona, sem saltos de pose).
