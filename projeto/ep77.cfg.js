@@ -19,7 +19,7 @@ const TXT = [
 ];
 window.TXT = TXT;
 window.EP = {
-  m3d: true,   // móveis em 3D com a arte do jogo (assento de verdade para sentar)
+  m3d: true, sfxDaCena: true,   // móveis em 3D com a arte do jogo (assento de verdade para sentar)
   pz: true, versao: 'BUILD 42.22', sfxDaCena: true, itens: [],
   vivo: { cor: 1.1, contraste: 1.06, brilho: 1.18 },
   OFF: 0.1, cauda: 36, semAbertura: true,

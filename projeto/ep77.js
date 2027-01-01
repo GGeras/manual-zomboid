@@ -4,7 +4,7 @@ import { THREE, PZ, S, scene, U, lamps } from './engine.js';
 import { camOn, sombras, umaLuz } from './cenarios.js';
 import { montarSandbox } from './cena.js';
 import { alfaLimpo } from './tiles.js';
-import { rodar, prepara, seq, maos, hora, luz, cenario, mundoDoJogo, lampiao, PLANO, sm, palavra } from './tomada.js';
+import { rodar, prepara, seq, maos, hora, luz, cenario, mundoDoJogo, lampiao, PLANO, sm, palavra, som } from './tomada.js';
 const { lerp, clamp } = U;
 const ler = url => fetch(url, { cache: 'no-store' }).then(r => r.json());
 [...scene.children].forEach(c => { if (!c.isLight) c.visible = false; });
@@ -15,7 +15,7 @@ const CENA = await ler('./assets/sandbox/casaDentro.cena.json');
 delete CENA.clima; delete CENA.camera; CENA.encaixe = true;
 // poltrona virada para a sala; sem a arma na mesa; lampião no chão perto da cabeça; fogueira (T8) e barraca no quintal (T10)
 const muda = (u, o) => Object.assign(CENA.objetos.find(x => x.uid === u), o);
-muda('l54', { x: 4, z: 14, rot: 3 }); muda('l53', { x: 9, z: 14, rot: 1 }); muda('l56', { x: 8.1, z: 15.5 });
+muda('l54', { x: 4, z: 14, rot: 3 }); muda('l53', { x: 9, z: 14, rot: 1 }); muda('l56', { x: 9.1, z: 14.7 });
 CENA.objetos = CENA.objetos.filter(o => !['l57', 'l52', 'l0', 'l8', 'l55', 'l111'].includes(o.uid));   // sofá e cama entram abaixo, em 3D de peças (assento de verdade)
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 }), C = MAPA.C;
 for (const [uid, nome, i, j] of [['l52', 'furniture_seating_indoor_03_33', 6.5, 11], ['l0', 'furniture_bedding_01_25', 6, 4]]) C.obj(nome, i, j, { m3d: true }).userData.uid = uid;
@@ -80,8 +80,8 @@ const TOMADAS = [
     camera(c, 7.4, 12.6, lerp(PLANO.medio * 1.4, PLANO.medio * 1.3, sm(lf / len)), .35); },
   // T4: sentado no chão esperando as horas; no fim boceja e começa a levantar
   (lf, f, len, c) => { hora(3.12, 3.18);
-    seq(lf, f, CHAO, SUL, [[0, 's_sitground_actionidle', 's_sitground_wipe_arm_l_1h', { loop: true, vel: .8 }], [55, 's_sitground_wipe_arm_l_1h', { mis: 14 }], [120, 's_sitground_actionidle', { loop: true, mis: 14 }], [len - 74, 's_sitground_out', { vel: 1.2, mis: 16, fica: true, loop: false }]], { semGesto: true });
-    camera(c, 7.4, 12.7, lerp(PLANO.fechado * .85, PLANO.fechado * 1.05, sm(lf / len)), .34); },
+    seq(lf, f, CHAO, SUL, [[0, 's_sitground_actionidle', { loop: true, vel: .8 }], [55, 's_sitground_wipe_arm_l_1h', { mis: 14 }], [120, 's_sitground_actionidle', { loop: true, mis: 14 }], [len - 74, 's_sitground_out', { vel: 1.2, mis: 16, fica: true, loop: false }]], { semGesto: true });
+    camera(c, 7.4, 12.7, lerp(PLANO.fechado * .85, PLANO.fechado * 1.05, sm(lf / len)), lerp(.34, .41, sm((lf - len + 74) / 30))); },
   // T5: de pé, anda até o lugar onde acordou e olha em volta
   (lf, f, len, c) => { hora(3.18, 3.2); const alvo = P(7.4, 14.6), w = passos(CHAO, alvo);
     seq(lf, f, anda(CHAO, alvo, lf - 8), lf < w + 8 ? SUL : lerp(SUL, NORTE, sm((lf - w - 8) / 45)), [[0, 's_idle', { loop: true }], [8, 's_walk', { loop: true, vel: .9, mis: 8 }], [w + 8, 's_walk', { loop: true, vel: .5, mis: 8 }], [w + 40, 's_idle', { loop: true, mis: 12 }]], { semGesto: true, semGiro: true });
@@ -105,7 +105,7 @@ const TOMADAS = [
     seq(lf, f, LEITO, SUL, [[-40, 's_asleep', { loop: true, vel: .6 }]], { novo: true, semGesto: true, base: .66 });
     camera(c, 7.2, 5.4, lerp(PLANO.medio * .95, PLANO.medio * .8, sm(lf / len)), .42); },
   // T10: no quintal, do saco de dormir até a barraca
-  (lf, f, len, c) => { hora(3.4, 3.44); const a = P(10.6, 22.2), b = P(12.6, 22.2), t0 = 60, w = passos(a, b);
+  (lf, f, len, c) => { hora(3.4, 3.44); const a = P(10.6, 22.2), b = P(12.05, 22.35), t0 = 60, w = passos(a, b);
     seq(lf, f, anda(a, b, lf - t0), lf < t0 ? rumo(a, P(11.15, 21.65)) : MIX(rumo(a, P(11.15, 21.65)), LESTE, (lf - t0) / 14), [[0, 's_lootlow', { vel: 1 }], [t0, 's_walk', { loop: true, vel: .9, mis: 16 }], [t0 + w, 's_idle', { loop: true, mis: 10 }], [t0 + w + 14, 's_lootlow', { vel: .9, mis: 20 }]], { novo: true, semGesto: true, semGiro: true });
     camera(c, MIX(10.9, 12.8, (lf - t0) / w), MIX(22.3, 21.0, (lf - t0) / w), lerp(PLANO.medio * .95, PLANO.medio * 1.2, sm(lf / len)), .36); },
   // T11: travesseiro na mão, desce e senta no chão
@@ -124,5 +124,24 @@ const TOMADAS = [
 ];
 const fog = [fogo];
 const travS = await poe('travsofa', 'Material', 'pillow', 7.82, 11.6, .571, .3); travS.position.y = .45;
-rodar(TOMADAS.map((fn, k) => (lf, f, len, c) => { MAPA.atualizar?.(f); fog.forEach(o => { o.visible = k === 8; }); travS.visible = k === 12; fn(lf, f, len, c); }), { semEnquadra: true });
+// sons pela cena: passos no quadro em que o pé pisa; suspiro, fogueira e coruja na ação
+const pisa = (id, n = 12, db = -20) => { for (let i = 0; i < n; i++) som(id, { causa: 'S', motivo: 'o pé dele', db }); };
+const diz = (id, q, motivo, db = -20) => som(id, { q, causa: 'S', motivo, db });
+const SONS = [
+  () => diz('BH_MalePlayer_SubtleSadSigh_01', 24, 'ele acordando'),
+  () => pisa('PZ_WoodFoot_01'),
+  () => pisa('PZ_WoodFoot_01'),
+  () => pisa('PZ_WoodFoot_01'),
+  () => diz('BH_MalePlayer_SubtleBoredSigh_01', 60, 'o cansaço dele'),
+  () => pisa('PZ_WoodFoot_01'),
+  () => pisa('PZ_WoodFoot_01'),
+  () => diz('BH_MalePlayer_SubtleBoredSigh_02', 34, 'ele espreguiçando'),
+  () => { pisa('PZ_WoodFoot_01'); som('campfire', { q: 0, causa: 'fogueira', motivo: 'a fogueira', db: -24 }); },
+  () => diz('BH_MalePlayer_SubtleReliefSigh_01', 20, 'ele na cama'),
+  () => { pisa('PZ_grassFoot_01'); som('PZ_Owl_01', { q: 20, causa: 'coruja', motivo: 'a coruja lá fora', db: -26 }); },
+  () => pisa('PZ_WoodFoot_01'),
+  () => pisa('PZ_WoodFoot_01'),
+  () => diz('BH_MalePlayer_SubtleSadSigh_02', 30, 'ele deitado no piso'),
+];
+rodar(TOMADAS.map((fn, k) => (lf, f, len, c) => { MAPA.atualizar?.(f); fog.forEach(o => { o.visible = k === 8; }); travS.visible = k === 12; fn(lf, f, len, c); SONS[k]?.(); }), { semEnquadra: true });
 window.__E77 = { THREE, S, scene, PZ, MAPA, C, CENA };
