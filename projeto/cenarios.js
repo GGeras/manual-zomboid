@@ -401,7 +401,7 @@ export function casaDentro(x0, z0, o = {}) {
   // centro j 3) e com a mesa de centro no meio: 4×3 do jogo em i 1..4, j 2..4 (o 4×2 em j 3..4 ficava deslocado para o quarto)
   // revisão 07/12 (Jose: "aumente o tapete e remova a mesa"): tapete 5×5 (i 1..5, j 1..5), centro (3, 3) da sala; a mesa de centro saiu e o chão ganhou loot
   const RT = { i0: 1, i1: 5, j0: 1, j1: 5 };
-  for (let i = RT.i0; i <= RT.i1; i++) for (let j = RT.j0; j <= RT.j1; j++) { const W = i === RT.i0, E = i === RT.i1, N = j === RT.j0, S = j === RT.j1;
+  if (o.tapete ?? true) for (let i = RT.i0; i <= RT.i1; i++) for (let j = RT.j0; j <= RT.j1; j++) { const W = i === RT.i0, E = i === RT.i1, N = j === RT.j0, S = j === RT.j1;
     const n = N ? (W ? 6 : E ? 7 : 5) : S ? (W ? 0 : E ? 1 : 4) : W ? 2 : E ? 3 : 60; C.chao('floors_rugs_01_' + n, i, j, i, j, { y: .03 }); }
   const winN = o.janelaN ?? 3, winW = o.janelaW ?? 3;
   const win2 = o.janelaN2 ?? -1;   // 2ª janela na parede do fundo (cozinha), opcional
@@ -517,7 +517,7 @@ export function casaDentro(x0, z0, o = {}) {
   if (comQuarto) {
     // revisão 05/12 (Jose: "aumente um pouco o quarto"): o quarto ganha 1 linha ao sul (j 8..12, era 8..11)
     const QJ = 12;
-    C.chao(PISO.madeira, 0, 8, 5, QJ, { y: .02 });
+    C.chao(o.pisoQuarto ?? PISO.madeira, 0, 8, 5, QJ, { y: .02 });   // EP78: quarto de carpete
     for (let j = 8; j <= QJ; j++) C.parede('W', P[0], 0, j);
     if (completa) for (let j = 8; j <= QJ; j++) C.parede('W', 'walls_interior_detailing_01_32', 0, j, { off: .012 });
     // revisão 04/12 (Jose: "quarto muito mal construído" / "melhore a divisa do quarto"): a divisa sala | quarto vira parede interna INTEIRA
