@@ -12,8 +12,8 @@ const ler = url => fetch(url, { cache: 'no-store' }).then(r => r.json());
 
 [...scene.children].forEach(c => { if (!c.isLight) c.visible = false; });
 lamps.forEach(l => { l.intensity = 0; l.visible = false; });   // postes apagados: as luzes de palco do motor não entram
-const G = window.__G || 's_idlenoaim1hand', R2 = window.__R || 's_walkbwdnoaim1hand';
-prepara(CLIPES_HORDA, G, R2, window.__W || 's_walk', 's_walkbat', 's_lookdown', 'z_idle_lunge', 's_emoteyes', 's_emotewipebrow', 's_walkaimbat', 's_idle', 's_walk', 's_run', 's_runbat', 's_shove_bat', 's_attackbat', 's_attackfloorbat', 's_walkbwdaimbat', 's_walkbwdaimbatslow', 's_idleaimbat', 's_hammer', 's_walkbwdnoaim1hand', 's_emoteshrug', 'z_walk', 'z_walk2', 'z_walk3', 'z_idle', 'z_doorbang', 'z_doorclaw');
+const G = 's_idleaimbat', R2 = 's_walkbwdaimbat';
+prepara(CLIPES_HORDA, G, R2, 's_walkaimbat', 's_walkbat', 's_lookdown', 'z_idle_lunge', 's_emoteyes', 's_emotewipebrow', 's_walkaimbat', 's_idle', 's_walk', 's_run', 's_runbat', 's_shove_bat', 's_attackbat', 's_attackfloorbat', 's_walkbwdaimbat', 's_walkbwdaimbatslow', 's_idleaimbat', 's_hammer', 's_walkbwdnoaim1hand', 's_emoteshrug', 'z_walk', 'z_walk2', 'z_walk3', 'z_idle', 'z_doorbang', 'z_doorclaw');
 
 // ---------- lugar ----------
 const catalogo = Object.fromEntries((await ler('./catalogo/catalogo.json')).itens.map(i => [i.id, i]));
@@ -113,11 +113,13 @@ const carrega = (p, k) => { TABUA.visible = true; TABUA.position.set(lerp(p.x - 
 const olha = (v, w = .75) => expr({ olha: v, peso: w });
 const mira = (Lh, lf) => { const t = Lh.t(lf), P0 = Lh.plano(), g = P0.G.find(g => g.z >= 0 && g.t > t - 14); if (!g) return; const z = P0.ZS[g.z], q = t < g.t ? z.S(t) : z.ev.find(e => e.t === g.t).E; olha(new THREE.Vector3(q.x, t < g.t + 4 ? 1.55 : .9, q.z), .7); };
 // de frente para o meio do vão (z 10,5), a um braço da parede
-const p8 = P(38.62, 10.47);
-const PREGO = P(38.12, 10.76, 1.29), APOIO = P(38.14, 10.3, 1.22);
+const p8 = P(38.48, 10.47);
+const PREGO = P(38.12, 10.88, 1.27), APOIO = P(38.2, 10.3, 1.2);   // mão R (no lado +z, o da câmera) bate, a outra segura a tábua do outro lado: braços sem cruzar
+const CABO = .333, FACE = .11;   // martelo do jogo: pega → centro da cabeça e centro → face que bate (medido na malha)
 const martela = (lf, q0, w, apoia) => { const u = (((lf - q0) % 26) + 26) % 26, k = u < 4 ? 0 : u < 19 ? sm((u - 4) / 15) : 1 - Math.pow((u - 19) / 7, 2);   // bate no quadro do som (u = 0), levanta e desce rápido
-  const ponta = PREGO.clone().add(new THREE.Vector3(.2 * k, .24 * k, .05 * k)), de = ponta.clone().add(new THREE.Vector3(.2, -.13 + .05 * k, -.02));
-  leva('R', { ponta, de, w }); if (apoia) leva('L', { ate: APOIO, w }); };
+  const dir = a => new THREE.Vector3(Math.sin(a), Math.cos(a), 0), face = a => new THREE.Vector3(-Math.cos(a), Math.sin(a), 0);
+  const a = lerp(-.45, .55, k), pega = PREGO.clone().addScaledVector(dir(-.45), -CABO).addScaledVector(face(-.45), -FACE).add(new THREE.Vector3(.05 * k, .05 * k, 0));   // pulso quase parado, o martelo gira em arco
+  leva('R', { ferr: { pega, eixo: dir(a), face: face(a), cot: [0, -1, .6] }, w }); if (apoia) leva('L', { ate: APOIO, w }); };
 const TOMADAS = [
   // T0 gancho: o zumbi na cara; empurra, recua, golpe em "menos"
   (lf, f, len, c) => { hora(21.0, 21.05); lamp('A'); LA.cena(lf, f); mira(LA, lf); maos({ R: 'baseballbat' }); gemido(ZA[0], 2);
@@ -137,7 +139,7 @@ const TOMADAS = [
   // T7 convite: foge para a casa
   (lf, f, len, c) => { hora(21.9, 21.95); LAMPS.forEach(([k, g]) => { g.visible = k === 'G' || k === 'D' || k === 'F'; });
     const q0 = LD.plano().em(LD.t(0)), a = new THREE.Vector3(q0.x, 0, q0.z), b = P(46.6, 18.6), D = a.distanceTo(b), ry = Math.atan2(b.x - a.x, b.z - a.z), k = Math.min(1, Math.max(0, lf - 14) * .03 / D), p = a.clone().lerp(b, k);
-    seq(lf, f, p, lerp(LD.plano().ry(LD.t(0)), ry, sm(lf / 16)), [[-20, G, { loop: true }], [14, window.__W || 's_walk', { loop: true, vel: 1, mis: 10 }]], { semGesto: true });
+    seq(lf, f, p, lerp(LD.plano().ry(LD.t(0)), ry, sm(lf / 16)), [[-20, G, { loop: true }], [14, 's_walkaimbat', { loop: true, vel: 1, mis: 10 }]], { semGesto: true });
     maos({ R: 'baseballbat' });
     zumbiAnda(ZD[1], P(42.0, 23.8), P(45.6, 20.0), lf, .024, 1); zumbiAnda(ZD[4], P(40.8, 22.0), P(44.4, 19.6), lf, .022, 2); zumbiAnda(ZD[5], P(46.0, 24.0), P(46.6, 20.6), lf, .02, 0);
     if (lf < 20) mira(LD, lf); else if (lf > 26 && lf < 74) olha('camera', .7);
@@ -171,7 +173,7 @@ const TOMADAS = [
   // T11: volta ao 1º quadro
   (lf, f, len, c) => { hora(22.4, 22.45); lamp('A');
     const p = P(42.2, 23.8), ry = Math.PI * .58, E = { x: p.x + Math.sin(ry) * 1.15, z: p.z + Math.cos(ry) * 1.15 }, q = palavra(11, 'Apocalipse'), d = Math.max(0, q - lf) * .045;
-    seq(lf, f, p, ry, [[0, G, { loop: true }], [Math.max(8, q - 6), 's_shove_bat'], [q + 24, G, { loop: true, mis: 12 }]], { novo: true, semGesto: true }); maos({ R: 'baseballbat' });
+    seq(lf, f, p, ry, [[0, 's_idleaimbat', { loop: true }], [Math.max(8, q - 6), 's_shove_bat'], [q + 24, 's_idleaimbat', { loop: true, mis: 12 }]], { novo: true, semGesto: true }); maos({ R: 'baseballbat' });
     if (lf < q) zumbiAnda(ZA[0], { x: E.x + Math.sin(ry) * d, z: E.z + Math.cos(ry) * d }, { x: E.x, z: E.z }, 0, .012, 0);
     else zumbiEm(ZA[0], new THREE.Vector3(E.x, 0, E.z), ry + Math.PI, [[q, 'z_shovefall']], { fundo: true });
     zumbiAnda(ZA[1], { x: E.x + 1.1, z: E.z - .7 }, E, lf, .004, 1); zumbiAnda(ZA[2], { x: E.x + 1.2, z: E.z + .5 }, E, lf, .004, 2);

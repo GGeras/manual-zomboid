@@ -334,8 +334,26 @@ const DOBRA_MAX = 72 * Math.PI / 180;
 const limitaPunho = (B, L, solto = 0) => { const F = B['Bip01_' + L + '_Forearm'], H = B['Bip01_' + L + '_Hand'], fq = wq(F), r = fq.clone().invert().multiply(wq(H)), ax = wpos(B, H.name).sub(wpos(B, F.name)).applyQuaternion(fq.clone().invert()).normalize();
   const k = ax.x * r.x + ax.y * r.y + ax.z * r.z, tw = new THREE.Quaternion(ax.x * k, ax.y * k, ax.z * k, r.w).normalize(), dob = r.clone().multiply(tw.clone().invert()); if (dob.w < 0) dob.set(-dob.x, -dob.y, -dob.z, -dob.w);
   const an = 2 * Math.acos(Math.min(1, dob.w)); const novo = (an <= DOBRA_MAX ? an : DOBRA_MAX * (Math.PI - an) / (Math.PI - DOBRA_MAX)) * (1 - .65 * solto); if (an < 1e-3 || novo >= an) return; gira(H, fq.multiply(new THREE.Quaternion().slerp(dob, novo / an)).multiply(tw).multiply(wq(H).invert())); segue(B, L); };
+// o.ferr = { pega, eixo, face }: ferramenta rígida na mão (EP76: com `ponta` o martelo rodopiava). pega = origem da malha no mundo, eixo = cabo (+y da
+// malha), face = lado que bate (+z). Conta direta, sem busca de giro, e DEPOIS da média das mãos (maoSuave achatava o golpe de 26 quadros e soltava o item)
+const ferrPose = h => { const V = Q && Q._leva; if (!V) return; const B = h.pz.bones, v3 = a => Array.isArray(a) ? new THREE.Vector3(...a) : a;
+  for (const L in V) { const o = V[L], M = o.ferr && naMao(L), wp = clamp(o.w); if (!M || wp <= .001) continue; const H = B['Bip01_' + L + '_Hand'], cot = () => wpos(B, 'Bip01_' + L + '_Forearm').sub(wpos(B, 'Bip01_' + L + '_UpperArm'));
+    const vai = p => { const q = wq(H); ik(B, L, p, o.ferr.cot ? v3(o.ferr.cot) : cot()); gira(H, q.multiply(wq(H).invert())); segue(B, L); };
+    // pega do jogo (clipe de uma mão) antes de resolver: no clipe de baixo o osso do item passeia e o punho saía dobrado em 150°
+    const pr = B[L === 'L' ? 'Bip01_Prop2' : 'Bip01_Prop1'], rk = 'ferr|' + L;
+    if (!REL1[rk]) { const c = h.clip, pc = h.posClip, cm = h.camadas, q = Object.values(B).map(b => [b, b.quaternion.clone(), b.position.clone()]); h.posClip = null; h.camadas = null; h.clip = ['s_idleaim1h', 0, false]; PZ.sync(h); REL1[rk] = H.matrixWorld.clone().invert().multiply(pr.matrixWorld);
+      h.clip = c; h.camadas = cm; q.forEach(([b, r, p]) => { b.quaternion.copy(r); b.position.copy(p); }); h.posClip = pc; h.g.updateMatrixWorld(true); }
+    _mw.copy(H.matrixWorld).multiply(REL1[rk]); pr.matrix.copy(_mi.copy(pr.parent.matrixWorld).invert()).multiply(_mw); pr.matrix.decompose(pr.position, pr.quaternion, pr.scale); pr.matrixWorld.copy(_mw); pr.children.forEach(x => x.updateMatrixWorld(true));
+    { M.g.updateMatrixWorld(true); const g = M.me.localToWorld(new THREE.Vector3()), eixo = M.me.localToWorld(new THREE.Vector3(0, 1, 0)).sub(g).normalize();   // meia-volta no cabo: a cabeça continua batendo no prego e o punho não torce
+      _mw.makeTranslation(g.x, g.y, g.z).multiply(new THREE.Matrix4().makeRotationAxis(eixo, Math.PI)).multiply(new THREE.Matrix4().makeTranslation(-g.x, -g.y, -g.z)).multiply(pr.matrixWorld);
+      pr.matrix.copy(_mi.copy(pr.parent.matrixWorld).invert()).multiply(_mw); pr.matrix.decompose(pr.position, pr.quaternion, pr.scale); pr.matrixWorld.copy(_mw); pr.children.forEach(x => x.updateMatrixWorld(true)); }
+    SEG[L] = { m0: H.matrixWorld.clone(), p0: pr.matrixWorld.clone(), pr, m: H };
+    const y = v3(o.ferr.eixo).clone().normalize(), z = v3(o.ferr.face).clone().addScaledVector(y, -v3(o.ferr.face).dot(y)).normalize(), pt = (a, b, c) => { M.g.updateMatrixWorld(true); return M.me.localToWorld(new THREE.Vector3(a, b, c)); };
+    const pI = wpos(B, H.name), qI = wq(H); for (let i = 0; i < 3; i++) { gira(H, new THREE.Quaternion().setFromUnitVectors(pt(0, 1, 0).sub(pt(0, 0, 0)).normalize(), y)); segue(B, L);   // eixos medidos em pontos (a malha é espelhada)
+      const c = pt(0, 0, 1).sub(pt(0, 0, 0)); c.addScaledVector(y, -c.dot(y)).normalize(); gira(H, new THREE.Quaternion().setFromAxisAngle(y, Math.atan2(c.clone().cross(z).dot(y), c.dot(z)))); segue(B, L); vai(wpos(B, H.name).add(v3(o.ferr.pega).clone().sub(pt(0, 0, 0)))); }
+    if (wp < 1) { const pF = wpos(B, H.name), qF = wq(H); vai(pI.lerp(pF, wp)); gira(H, qI.slerp(qF, wp).multiply(wq(H).invert())); segue(B, L); } } };
 const levaPose = h => { const V = Q && Q._leva; if (!V) return; const B = h.pz.bones, v3 = a => Array.isArray(a) ? new THREE.Vector3(...a) : a;
-  for (const L in V) { const o = V[L], w = clamp(o.w), wp = clamp(o.wp ?? w), H = B['Bip01_' + L + '_Hand']; if (w <= .001) continue; const cot = () => wpos(B, 'Bip01_' + L + '_Forearm').sub(wpos(B, 'Bip01_' + L + '_UpperArm'));
+  for (const L in V) { const o = V[L], w = clamp(o.w), wp = clamp(o.wp ?? w), H = B['Bip01_' + L + '_Hand']; if (w <= .001 || o.ferr) continue; const cot = () => wpos(B, 'Bip01_' + L + '_Forearm').sub(wpos(B, 'Bip01_' + L + '_UpperArm'));
     const vai = p => { const q = wq(H); ik(B, L, p, cot()); gira(H, q.multiply(wq(H).invert())); segue(B, L); };
     if (o.mais) vai(wpos(B, H.name).addScaledVector(v3(o.mais), w));
     if (o.pulso) { vai(wpos(B, H.name).lerp(v3(o.pulso), wp)); limitaPunho(B, L, wp); }   // o pulso no ponto (o mesmo osso que o portão mede)
@@ -720,7 +738,7 @@ const posTudo = h => { vesteRoupa(); const luta = emLuta(h); const T = Q, E = T 
   if (!luta) { punhoNatural(h); mostraItem(h); } if (!luta && !(Q && Q._acena)) { rostoLivre(h); afastaRosto(h); }   // 22/12: a média das mãos (maoSuave) gira o punho depois do item deitado: limita a dobra e deita o item na pose final
   pegaFim(h); levaPose(h); if (FLUIDO() && !luta) punhoNatural(h, 78); caiPose();   // leva() também não torce o punho (EP63 24/12)
   // 24/12 (EP65): o aposPose que refaz o braço (firme.js) deixava o osso do item na pose antiga: a faca ficava dentro do tampo, longe da mão
-  if (APOS.length) { APOS.forEach(f => f(h)); segue(h.pz.bones, 'L'); segue(h.pz.bones, 'R'); } emPe(h); };
+  if (APOS.length) { APOS.forEach(f => f(h)); segue(h.pz.bones, 'L'); segue(h.pz.bones, 'R'); } emPe(h); ferrPose(h); };
 // expr({ olha: obj | Vector3 | 'camera' | null, peso = .75, respira = true }): troca o olhar automático neste quadro (olha: null = sem olhar)
 // MOSTRAR COM O CORPO FIRME (26/12, EP69): o firme.js repõe a pose crua do clipe e apagava o mostra(); EP ≥ 69 ele chama isto depois
 export const remostra = h => { if (+NN < 69 || !Q || !Q._mostra) return; mostraPose(h); mostraItem(h); };
