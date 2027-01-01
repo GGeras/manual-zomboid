@@ -1,0 +1,2037 @@
+{
+ "_ajuda": "Gerado de roteiros/ep77-dormir-no-chao.md por ferramentas/decupagem.py 77; o bloco ```tomada de cada ficha manda, a tabela completa o que ele não traz; à mão no json só o que o bloco não diz (o gerador não apaga). Lido pelo kit (tomada.js) e pelo ferramentas/conferir_roteiro.py (portão).",
+ "estacao": "outono",
+ "tomadas": [
+  {
+   "T": 0,
+   "titulo": "gancho · acorda no chão",
+   "fala": "Dormiu no chão? Você vai acordar mais cedo.",
+   "lugar": "cenario.casaDentro:sala, chão (1.8,5.6)",
+   "hora": [
+    3.0,
+    3.02
+   ],
+   "luz": "3 h, noite de outono, interior; objeto.lantern_hurricane aceso no chão a menos de 1 m dele; janela escura",
+   "acoes": [
+    {
+     "acao": "animacao.s_asleep",
+     "alvo": "piso@1.8,5.6",
+     "de": 0
+    },
+    {
+     "acao": "animacao.s_getup_back",
+     "alvo": "piso@1.8,5.6",
+     "palavra": "chão"
+    },
+    {
+     "acao": "animacao.s_stretch",
+     "alvo": "camera",
+     "palavra": "cedo"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": "gancho (C5): fechado no rosto no piso, fecha mais quando ele ergue (0,6 s) e só abre depois de 1,5 s, revelando o sofá; o quadro 0 é o que a T13 repete",
+    "texto": "perto: gancho (C5): fechado no rosto no piso, fecha mais quando ele ergue (0,6 s) e só abre depois de 1,5 s, revelando o sofá; o quadro 0 é o que a T13 repete"
+   },
+   "objetos": [
+    {
+     "id": "objeto.lantern_hurricane",
+     "onde": "chão, ao lado da cabeça",
+     "estado": "aceso"
+    },
+    {
+     "id": "movel.furniture_seating_indoor_01_0",
+     "onde": "parede oeste, logo atrás dele (0.5,5.5)"
+    },
+    {
+     "id": "objeto.mug",
+     "onde": "chão, junto do lampião, virada"
+    }
+   ],
+   "modais": [],
+   "sem_modal": "T0 sem cartão (edição dinâmica); a perda fica na cena",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_ambientoutsidecricketsnight_ogg",
+     "causa": "os grilos lá fora"
+    },
+    {
+     "id": "som.personagem_bh_maleplayer_subtlesadsigh_01_ogg",
+     "causa": "ele acordando"
+    }
+   ],
+   "entra_de": "inicio",
+   "fato": {
+    "ids": [
+     "sono-duracao"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "início do vídeo: sem abertura, o quadro 0 já é ele no chão"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    }
+   ],
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "chão",
+      "onde": "cena",
+      "ve": "ele deitado direto no piso",
+      "id": "lugar"
+     },
+     {
+      "palavra": "cedo",
+      "onde": "cena",
+      "ve": "ele já de pé com a janela ainda escura",
+      "id": "hora"
+     }
+    ]
+   },
+   "termos": [],
+   "gancho_visual": {
+    "muda": "ele se ergue do piso num sobressalto e a câmera fecha no rosto com olheiras",
+    "palavra": "chão"
+   },
+   "primeiro_plano": "o rosto no piso é o assunto do gancho (C5)",
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "gancho_visual",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "primeiro_plano",
+    "quem",
+    "sem_modal",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 1,
+   "titulo": "fácil · o que o jogo chama de chão",
+   "fala": "Sem móvel nem saco de dormir embaixo, o jogo considera chão.",
+   "lugar": "cenario.casaDentro:sala",
+   "hora": [
+    3.03,
+    3.05
+   ],
+   "luz": "3 h 02, noite de outono, interior; objeto.lantern_hurricane aceso no chão a menos de 2 m",
+   "acoes": [
+    {
+     "acao": "animacao.s_walk",
+     "alvo": "sofa@1.2,5.5",
+     "de": 0
+    },
+    {
+     "acao": "animacao.s_idle",
+     "alvo": "sofa@1.2,5.5",
+     "palavra": "chão"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "medio"
+   },
+   "objetos": [
+    {
+     "id": "movel.furniture_seating_indoor_01_0",
+     "onde": "parede oeste (0.5,5.5)"
+    },
+    {
+     "id": "objeto.sleepingbag_rolled_green",
+     "onde": "canto da sala, enrolado"
+    },
+    {
+     "id": "objeto.lantern_hurricane",
+     "onde": "chão, onde ele dormiu",
+     "estado": "aceso"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "chão",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "CHÃO: SEM MÓVEL NEM SACO"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.personagem_pz_woodfoot_01_wav",
+     "causa": "o pé dele na tábua"
+    }
+   ],
+   "entra_de": "T0.fim",
+   "fato": {
+    "ids": [
+     "sono-onde-dormir"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "mesmo cômodo, ele vai até o sofá"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "BLOQUEIO",
+    "palavra": "dormir",
+    "itens": [
+     {
+      "icone": "Mood_Panicked",
+      "rotulo": "COM PÂNICO",
+      "valor": "NÃO DEIXA DORMIR",
+      "fato": "sono-bloqueio-regra"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "termo",
+    "partes": [
+     {
+      "palavra": "móvel",
+      "onde": "cena",
+      "ve": "o sofá ao lado dele",
+      "id": "movel.furniture_seating_indoor_01_0"
+     },
+     {
+      "palavra": "saco de dormir",
+      "onde": "cena",
+      "ve": "o saco enrolado no canto",
+      "id": "objeto.sleepingbag_rolled_green"
+     },
+     {
+      "palavra": "chão",
+      "onde": "modal",
+      "ve": "CHÃO: SEM MÓVEL NEM SACO"
+     }
+    ]
+   },
+   "termos": [
+    {
+     "termo": "chão",
+     "explica": "Sem móvel nem saco de dormir embaixo, o jogo considera chão",
+     "mostra": "modal"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 2,
+   "titulo": "fácil · o lugar muda o ritmo",
+   "fala": "Dormindo, cada lugar descansa diferente.",
+   "lugar": "cenario.casaDentro:sala, sofá",
+   "hora": [
+    3.06,
+    3.08
+   ],
+   "luz": "3 h 04, noite de outono, interior; objeto.lantern_hurricane aceso a menos de 2 m",
+   "acoes": [
+    {
+     "acao": "animacao.s_sitdown",
+     "alvo": "sofa@0.8,5.5",
+     "de": 0
+    },
+    {
+     "acao": "animacao.s_emoteyawn2h",
+     "alvo": "camera",
+     "palavra": "descansa"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "alto",
+    "excecao": null,
+    "texto": "alto"
+   },
+   "objetos": [
+    {
+     "id": "movel.furniture_seating_indoor_01_0",
+     "onde": "parede oeste (0.5,5.5)"
+    },
+    {
+     "id": "objeto.lantern_hurricane",
+     "onde": "chão, em frente ao sofá",
+     "estado": "aceso"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Dormindo",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "SONOLÊNCIA: SÓ SAI DORMINDO"
+    },
+    {
+     "palavra": "diferente",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "CADA LUGAR DESCANSA DIFERENTE"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.personagem_bh_maleplayer_subtleboredsigh_01_ogg",
+     "causa": "o bocejo dele"
+    }
+   ],
+   "entra_de": "T1.fim",
+   "fato": {
+    "ids": [
+     "sono-cama-mult"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "ele se senta onde já estava olhando"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "ANTES DE DESCANSAR",
+    "palavra": "diferente",
+    "itens": [
+     {
+      "icone": "Mood_Sleepy",
+      "rotulo": "PEGAR NO SONO",
+      "valor": "ATÉ LÁ NÃO DESCANSA",
+      "fato": "sono-pegar-no-sono"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "Dormindo",
+      "onde": "modal",
+      "ve": "ícone de Sonolência"
+     },
+     {
+      "palavra": "lugar",
+      "onde": "cena",
+      "ve": "ele olha do sofá para o piso",
+      "id": "movel.furniture_seating_indoor_01_0"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 3,
+   "titulo": "médio · sessenta por cento",
+   "fala": "Dormindo no chão, o cansaço sai com sessenta por cento da velocidade do sofá.",
+   "lugar": "cenario.casaDentro:sala, entre o sofá e o piso",
+   "hora": [
+    3.09,
+    3.11
+   ],
+   "luz": "3 h 06, noite de outono, interior; objeto.lantern_hurricane aceso a menos de 2 m",
+   "acoes": [
+    {
+     "acao": "animacao.s_seated_standup",
+     "alvo": "sofa@0.8,5.5",
+     "de": 0
+    },
+    {
+     "acao": "animacao.s_sitground_in",
+     "alvo": "piso@1.8,5.6",
+     "palavra": "sessenta"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "medio"
+   },
+   "objetos": [
+    {
+     "id": "movel.furniture_seating_indoor_01_0",
+     "onde": "parede oeste (0.5,5.5)"
+    },
+    {
+     "id": "objeto.lantern_hurricane",
+     "onde": "chão, entre os dois",
+     "estado": "aceso"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "chão",
+     "numeros": [
+      "60"
+     ],
+     "nivel": "B",
+     "texto": "CHÃO: 60%"
+    },
+    {
+     "palavra": "sofá",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "SOFÁ: RITMO CHEIO"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.personagem_pz_woodfoot_01_wav",
+     "causa": "ele descendo na tábua"
+    }
+   ],
+   "entra_de": "T2.fim",
+   "fato": {
+    "ids": [
+     "sono-cama-mult"
+    ]
+   },
+   "derivados": [
+    {
+     "numero": "60",
+     "motivo": "chão 0,6 × sofá (cama Média = 1): sono-cama-mult e sono-onde-dormir"
+    }
+   ],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "do sofá ao piso, um passo"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "NO CHÃO",
+    "palavra": "chão",
+    "itens": [
+     {
+      "icone": "Mood_Sleepy",
+      "rotulo": "PEGAR NO SONO",
+      "valor": "PODE DEMORAR MAIS",
+      "fato": "sono-pegar-no-sono"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "certo-errado",
+    "partes": [
+     {
+      "palavra": "chão",
+      "onde": "modal",
+      "ve": "barra do CHÃO parando em 60%"
+     },
+     {
+      "palavra": "sofá",
+      "onde": "modal",
+      "ve": "barra do SOFÁ cheia"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 4,
+   "titulo": "médio · doze contra vinte horas",
+   "fala": "Agora, o tempo. Para tirar todo o cansaço, o sofá precisa de doze horas de sono. O chão precisa de vinte.",
+   "lugar": "cenario.casaDentro:sala, piso",
+   "hora": [
+    3.12,
+    3.15
+   ],
+   "luz": "3 h 09, noite de outono, interior; objeto.lantern_hurricane aceso a menos de 2 m",
+   "acoes": [
+    {
+     "acao": "animacao.s_sitground",
+     "alvo": "piso@1.8,5.6",
+     "de": 0
+    },
+    {
+     "acao": "animacao.s_emoteyawn2h",
+     "alvo": "camera",
+     "palavra": "doze"
+    },
+    {
+     "acao": "animacao.s_sitground_out",
+     "alvo": "piso@1.8,5.6",
+     "palavra": "vinte"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "sobe",
+    "excecao": null,
+    "texto": "sobe"
+   },
+   "objetos": [
+    {
+     "id": "movel.furniture_seating_indoor_01_0",
+     "onde": "parede oeste (0.5,5.5)"
+    },
+    {
+     "id": "objeto.lantern_hurricane",
+     "onde": "chão, ao lado dele",
+     "estado": "aceso"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "doze",
+     "numeros": [
+      "12"
+     ],
+     "nivel": "B",
+     "texto": "SOFÁ 12 H"
+    },
+    {
+     "palavra": "vinte",
+     "numeros": [
+      "20"
+     ],
+     "nivel": "B",
+     "texto": "CHÃO 20 H"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.personagem_bh_maleplayer_subtleboredsigh_01_ogg",
+     "causa": "o bocejo dele"
+    }
+   ],
+   "entra_de": "T3.fim",
+   "fato": {
+    "ids": [
+     "sono-cama-mult"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "mesma posição, a câmera sobe para os contadores"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "PARTE FINAL",
+    "palavra": "cansaço",
+    "itens": [
+     {
+      "icone": "Mood_Sleepy",
+      "rotulo": "FIM DA BARRA",
+      "valor": "DESCANSA MAIS DEVAGAR",
+      "fato": "sono-recupera"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "numero",
+    "partes": [
+     {
+      "palavra": "doze",
+      "onde": "modal",
+      "ve": "contador do SOFÁ de 0 a 12 h"
+     },
+     {
+      "palavra": "vinte",
+      "onde": "modal",
+      "ve": "contador do CHÃO de 0 a 20 h"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 5,
+   "titulo": "extra · a segunda perda",
+   "fala": "Só que o chão também encurta o sono: você levanta mais cedo.",
+   "lugar": "cenario.casaDentro:sala, junto da janela",
+   "hora": [
+    3.16,
+    3.18
+   ],
+   "luz": "3 h 11, noite de outono, interior; objeto.lantern_hurricane aceso, agora na mão esquerda",
+   "acoes": [
+    {
+     "acao": "animacao.s_forage",
+     "alvo": "lampiao@1.8,5.2",
+     "de": 0,
+     "pega": {
+      "item": "objeto.lantern_hurricane_handleupon",
+      "mao": "L"
+     }
+    },
+    {
+     "acao": "animacao.s_walk",
+     "alvo": "janela@2.5,0.8",
+     "palavra": "encurta"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto"
+   },
+   "objetos": [
+    {
+     "id": "objeto.lantern_hurricane_handleupon",
+     "onde": "do piso para a mão esquerda",
+     "estado": "aceso"
+    },
+    {
+     "id": "movel.furniture_seating_indoor_01_8",
+     "onde": "junto da janela"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "encurta",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "NO CHÃO: SONO MAIS CURTO"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.personagem_pz_woodfoot_01_wav",
+     "causa": "o pé dele na tábua"
+    }
+   ],
+   "entra_de": "T4.fim",
+   "fato": {
+    "ids": [
+     "sono-duracao"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "ele se levanta e vai à janela"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "TRAÇOS",
+    "palavra": "sono",
+    "itens": [
+     {
+      "icone": "Mood_Sleepy",
+      "rotulo": "DORMINHOCO",
+      "valor": "DORME MAIS",
+      "fato": "sono-tracos-mult"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "encurta",
+      "onde": "cena",
+      "ve": "a janela ainda escura e ele já acordado",
+      "id": "hora"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 6,
+   "titulo": "extra · VIRADA: sete contra menos de cinco",
+   "fala": "Quando bate a Sonolência, o primeiro aviso de sono, o sofá dá sete horas. No chão, nem cinco.",
+   "lugar": "cenario.casaDentro:sala, sofá e piso",
+   "hora": [
+    3.19,
+    3.22
+   ],
+   "luz": "3 h 14, noite de outono, interior; objeto.lantern_hurricane_handleupon na mão dele",
+   "acoes": [
+    {
+     "acao": "animacao.s_sitdown",
+     "alvo": "sofa@0.8,5.5",
+     "de": 0
+    },
+    {
+     "acao": "animacao.s_seated_standup",
+     "alvo": "sofa@0.8,5.5",
+     "palavra": "No chão"
+    },
+    {
+     "acao": "animacao.s_stretch",
+     "alvo": "camera",
+     "palavra": "nem cinco"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": "objeto.lantern_hurricane_handleupon"
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "alto-desce",
+    "excecao": null,
+    "texto": "alto-desce"
+   },
+   "objetos": [
+    {
+     "id": "movel.furniture_seating_indoor_01_0",
+     "onde": "parede oeste (0.5,5.5)"
+    },
+    {
+     "id": "objeto.lantern_hurricane_handleupon",
+     "onde": "mão esquerda",
+     "estado": "aceso"
+    },
+    {
+     "id": "objeto.mug",
+     "onde": "chão, virada, no ponto onde dormiu"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "sete",
+     "numeros": [
+      "7"
+     ],
+     "nivel": "A",
+     "texto": "SOFÁ 7 H"
+    },
+    {
+     "palavra": "nem cinco",
+     "numeros": [
+      "5"
+     ],
+     "nivel": "A",
+     "texto": "CHÃO: MENOS DE 5 H"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.personagem_bh_maleplayer_subtlereliefsigh_01_ogg",
+     "causa": "ele sentando no sofá"
+    },
+    {
+     "id": "som.personagem_bh_maleplayer_subtlesadsigh_01_ogg",
+     "causa": "ele vendo o piso"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "sono-duracao"
+    ]
+   },
+   "derivados": [
+    {
+     "numero": "5",
+     "motivo": "7 h na Sonolência × 0,7 do chão = 4,9 h (sono-duracao)"
+    }
+   ],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "da janela de volta ao sofá, para comparar os dois lugares"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "PARA DEITAR",
+    "palavra": "Quando",
+    "itens": [
+     {
+      "icone": "Mood_Sleepy",
+      "rotulo": "QUASE DESCANSADO",
+      "valor": "NÃO DÁ PARA DORMIR",
+      "fato": "sono-limiar"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "numero",
+    "partes": [
+     {
+      "palavra": "sete",
+      "onde": "modal",
+      "ve": "SOFÁ 7 H"
+     },
+     {
+      "palavra": "nem cinco",
+      "onde": "modal",
+      "ve": "CHÃO MENOS DE 5 H em vermelho"
+     }
+    ]
+   },
+   "termos": [
+    {
+     "termo": "Sonolência",
+     "explica": "o primeiro aviso de sono",
+     "mostra": "modal"
+    }
+   ],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 7,
+   "titulo": "extra · duas perdas juntas",
+   "fala": "São menos horas, e cada hora descansa menos.",
+   "lugar": "cenario.casaDentro:porta da sala",
+   "hora": [
+    3.23,
+    3.24
+   ],
+   "luz": "3 h 16, noite de outono, interior; objeto.lantern_hurricane_handleupon na mão dele",
+   "acoes": [
+    {
+     "acao": "animacao.s_emotetiredstretch2h",
+     "alvo": "camera",
+     "de": 0
+    },
+    {
+     "acao": "animacao.s_walk",
+     "alvo": "porta@4.0,7.0",
+     "palavra": "cada hora"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": "objeto.lantern_hurricane_handleupon"
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "medio"
+   },
+   "objetos": [
+    {
+     "id": "objeto.lantern_hurricane_handleupon",
+     "onde": "mão esquerda",
+     "estado": "aceso"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "menos horas",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "MENOS HORAS"
+    },
+    {
+     "palavra": "cada hora",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "E DESCANSO MAIS LENTO"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.personagem_bh_maleplayer_subtleboredsigh_01_ogg",
+     "causa": "ele espreguiçando"
+    }
+   ],
+   "entra_de": "T6.fim",
+   "fato": {
+    "ids": [
+     "sono-duracao"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "mistura",
+    "motivo": "do sofá para a porta"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "DEPOIS DE ACORDAR",
+    "palavra": "menos",
+    "itens": [
+     {
+      "icone": "Mood_Sleepy",
+      "rotulo": "DORMIR DE NOVO",
+      "valor": "SÓ APÓS 1 HORA",
+      "fato": "sono-bloqueio-regra"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "causa",
+    "partes": [
+     {
+      "palavra": "menos horas",
+      "onde": "modal",
+      "ve": "MENOS HORAS"
+     },
+     {
+      "palavra": "descansa",
+      "onde": "modal",
+      "ve": "E DESCANSO MAIS LENTO"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 8,
+   "titulo": "convite · a fogueira",
+   "fala": "Segue o Manual: no próximo, a fogueira dentro de casa que pode virar incêndio.",
+   "lugar": "cenario.casaDentro:quintal, casa vista de fora",
+   "hora": [
+    3.25,
+    3.27
+   ],
+   "luz": "3 h 18, noite de outono, exterior; objeto.fogueira acesa no quintal e objeto.lantern_hurricane_handleupon na mão",
+   "acoes": [
+    {
+     "acao": "animacao.s_walk",
+     "alvo": "fogueira@8.0,9.5",
+     "de": 0
+    },
+    {
+     "acao": "animacao.s_idle",
+     "alvo": "fogueira@8.0,9.0",
+     "palavra": "fogueira"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": "objeto.lantern_hurricane_handleupon"
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "sobe",
+    "excecao": null,
+    "texto": "sobe"
+   },
+   "objetos": [
+    {
+     "id": "objeto.fogueira",
+     "onde": "quintal (8.0,9.0)",
+     "estado": "aceso"
+    },
+    {
+     "id": "objeto.firewoodbundle",
+     "onde": "junto da fogueira"
+    },
+    {
+     "id": "cenario.telhadoDuasAguas",
+     "onde": "sobre a casa"
+    },
+    {
+     "id": "objeto.cooler_ground",
+     "onde": "fundo do quintal"
+    },
+    {
+     "id": "objeto.lantern_hurricane_handleupon",
+     "onde": "mão esquerda",
+     "estado": "aceso"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "Manual",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "NOITE NA BASE"
+    },
+    {
+     "palavra": "fogueira",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "FOGUEIRA DENTRO DE CASA"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.personagem_pz_grassfoot_01_wav",
+     "causa": "o pé dele na grama"
+    },
+    {
+     "id": "som.ambiente_e_clima_campfire_wav",
+     "causa": "a fogueira"
+    },
+    {
+     "id": "som.ambiente_e_clima_pz_owl_01_wav",
+     "causa": "a coruja nas árvores"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "fogo-dentro-de-casa"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "de dentro para o quintal: a casa vista de fora"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    },
+    {
+     "id": "fogueira",
+     "acesa": true
+    }
+   ],
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "Manual",
+      "onde": "modal",
+      "ve": "NOITE NA BASE"
+     },
+     {
+      "palavra": "fogueira",
+      "onde": "cena",
+      "ve": "a fogueira acesa ao lado da casa",
+      "id": "objeto.fogueira"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 9,
+   "titulo": "solução · a cama",
+   "fala": "Quase toda cama descansa mais rápido que o sofá.",
+   "lugar": "cenario.casaDentro:quarto, cama",
+   "hora": [
+    3.28,
+    3.3
+   ],
+   "luz": "3 h 20, noite de outono, interior; objeto.lantern_hurricane aceso no criado-mudo",
+   "acoes": [
+    {
+     "acao": "animacao.s_forage",
+     "alvo": "criado@3.6,8.6",
+     "de": 0,
+     "larga": {
+      "item": "objeto.lantern_hurricane_handleupon",
+      "mao": "L",
+      "onde": "criado-mudo"
+     }
+    },
+    {
+     "acao": "animacao.s_sitdown",
+     "alvo": "cama@2.5,9.2",
+     "palavra": "mais rápido"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": "objeto.lantern_hurricane_handleupon"
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "alto",
+    "excecao": null,
+    "texto": "alto"
+   },
+   "objetos": [
+    {
+     "id": "movel.furniture_bedding_01_25",
+     "onde": "quarto, cabeceira na parede"
+    },
+    {
+     "id": "objeto.lantern_hurricane",
+     "onde": "criado-mudo",
+     "estado": "aceso"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "cama",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "CAMA: MAIS RÁPIDA"
+    },
+    {
+     "palavra": "sofá",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "QUE O SOFÁ"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.personagem_bh_maleplayer_subtlereliefsigh_01_ogg",
+     "causa": "ele sentando"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "sono-cama-mult"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "do quintal para o quarto: a melhor opção primeiro"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "CAMA BOA",
+    "palavra": "rápido",
+    "itens": [
+     {
+      "icone": "Item_Pillow",
+      "rotulo": "COM TRAVESSEIRO",
+      "valor": "DESCANSA AINDA MAIS",
+      "fato": "sono-cama-mult"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "certo-errado",
+    "partes": [
+     {
+      "palavra": "cama",
+      "onde": "cena",
+      "ve": "ele sentado na cama",
+      "id": "movel.furniture_bedding_01_25"
+     },
+     {
+      "palavra": "sofá",
+      "onde": "modal",
+      "ve": "o sofá no cartão, ao lado da cama",
+      "id": "movel.furniture_seating_indoor_01_0"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 10,
+   "titulo": "solução · saco e barraca",
+   "fala": "O saco de dormir rende noventa por cento do sofá. Dentro da barraca, o saco descansa igual ao sofá.",
+   "lugar": "cenario.casaDentro:quintal, barraca",
+   "hora": [
+    3.31,
+    3.32
+   ],
+   "luz": "3 h 22, noite de outono, exterior; objeto.fogueira acesa e objeto.lantern_hurricane no chão ao lado da barraca",
+   "acoes": [
+    {
+     "acao": "animacao.s_walk",
+     "alvo": "saco@9.0,11.0",
+     "de": 0
+    },
+    {
+     "acao": "animacao.s_forage",
+     "alvo": "saco@9.0,11.4",
+     "palavra": "noventa"
+    },
+    {
+     "acao": "animacao.s_stretch",
+     "alvo": "camera",
+     "palavra": "barraca"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "medio"
+   },
+   "objetos": [
+    {
+     "id": "movel.camping_02_20",
+     "onde": "grama (9.0,11.4)"
+    },
+    {
+     "id": "movel.camping_01_2",
+     "onde": "quintal, com saco de dormir dentro (10.2,10.6)"
+    },
+    {
+     "id": "objeto.lantern_hurricane",
+     "onde": "chão, junto da barraca",
+     "estado": "aceso"
+    },
+    {
+     "id": "objeto.fogueira",
+     "onde": "quintal (8.0,9.0)",
+     "estado": "aceso"
+    },
+    {
+     "id": "cenario.telhadoDuasAguas",
+     "onde": "sobre a casa"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "noventa",
+     "numeros": [
+      "90"
+     ],
+     "nivel": "B",
+     "texto": "SACO NO CHÃO: 90%"
+    },
+    {
+     "palavra": "barraca",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "NA BARRACA: IGUAL AO SOFÁ"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.personagem_pz_grassfoot_01_wav",
+     "causa": "o pé dele"
+    },
+    {
+     "id": "som.jogo_b42_player_rummage_in_inventory_loop_02_ogg",
+     "causa": "ele arrumando o saco"
+    },
+    {
+     "id": "som.ambiente_e_clima_campfire_wav",
+     "causa": "a fogueira"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "sono-onde-dormir"
+    ]
+   },
+   "derivados": [
+    {
+     "numero": "90",
+     "motivo": "saco de dormir = Ruim 0,9 (sono-onde-dormir, sono-cama-mult)"
+    }
+   ],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "do quarto para a barraca no quintal"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    },
+    {
+     "id": "fogueira",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "ALTA QUALIDADE",
+    "palavra": "saco",
+    "itens": [
+     {
+      "icone": "Item_SleepingBag",
+      "rotulo": "FORA DA BARRACA",
+      "valor": "RENDE IGUAL AOS OUTROS",
+      "fato": "sono-onde-dormir"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "certo-errado",
+    "partes": [
+     {
+      "palavra": "noventa",
+      "onde": "cena",
+      "ve": "o saco sozinho na grama",
+      "id": "movel.camping_02_20"
+     },
+     {
+      "palavra": "barraca",
+      "onde": "cena",
+      "ve": "o saco dentro da barraca",
+      "id": "movel.camping_01_2"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 11,
+   "titulo": "solução · travesseiro",
+   "fala": "Sem nada disso, leve um travesseiro na mão. No chão, o cansaço sai com setenta e cinco por cento da velocidade do sofá.",
+   "lugar": "cenario.casaDentro:quarto",
+   "hora": [
+    3.33,
+    3.35
+   ],
+   "luz": "3 h 24, noite de outono, interior; objeto.lantern_hurricane_handleupon na mão dele",
+   "acoes": [
+    {
+     "acao": "animacao.s_forage",
+     "alvo": "travesseiro@2.5,9.0",
+     "de": 0,
+     "pega": {
+      "item": "objeto.pillow",
+      "mao": "R"
+     }
+    },
+    {
+     "acao": "animacao.s_idle",
+     "alvo": "camera",
+     "palavra": "setenta"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": "objeto.lantern_hurricane_handleupon"
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto"
+   },
+   "objetos": [
+    {
+     "id": "movel.furniture_bedding_01_25",
+     "onde": "quarto, cabeceira na parede"
+    },
+    {
+     "id": "objeto.pillow",
+     "onde": "da cama para a mão direita"
+    },
+    {
+     "id": "objeto.lantern_hurricane_handleupon",
+     "onde": "mão esquerda",
+     "estado": "aceso"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "travesseiro",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "TRAVESSEIRO NA MÃO"
+    },
+    {
+     "palavra": "setenta",
+     "numeros": [
+      "75"
+     ],
+     "nivel": "B",
+     "texto": "CHÃO + TRAVESSEIRO: 75%"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.personagem_pz_woodfoot_01_wav",
+     "causa": "o pé dele"
+    },
+    {
+     "id": "som.jogo_b42_player_rummage_in_inventory_loop_02_ogg",
+     "causa": "ele pegando o travesseiro"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "sono-cama-mult"
+    ]
+   },
+   "derivados": [
+    {
+     "numero": "75",
+     "motivo": "chão com Travesseiro 0,75 (sono-cama-mult)"
+    }
+   ],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "do quintal para o quarto: o último recurso"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    }
+   ],
+   "notas": {
+    "titulo": "TRAVESSEIRO",
+    "palavra": "mão",
+    "itens": [
+     {
+      "icone": "Item_Pillow",
+      "rotulo": "TAMBÉM VALE",
+      "valor": "NO CHÃO DO MESMO QUADRADO",
+      "fato": "sono-onde-dormir"
+     }
+    ]
+   },
+   "exemplo": {
+    "tipo": "antes-depois",
+    "partes": [
+     {
+      "palavra": "travesseiro",
+      "onde": "cena",
+      "ve": "o travesseiro na mão dele",
+      "id": "objeto.pillow"
+     },
+     {
+      "palavra": "setenta",
+      "onde": "modal",
+      "ve": "CHÃO 60 → 75%"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "notas",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 12,
+   "titulo": "fecho · resumo",
+   "fala": "Resumindo: no chão você acorda antes. Use cama, sofá ou saco; sem eles, travesseiro.",
+   "lugar": "cenario.casaDentro:sala, sofá",
+   "hora": [
+    3.36,
+    3.38
+   ],
+   "luz": "3 h 26, noite de outono, interior; objeto.lantern_hurricane aceso no chão junto do sofá",
+   "acoes": [
+    {
+     "acao": "animacao.s_walk",
+     "alvo": "sofa@1.2,5.5",
+     "de": 0
+    },
+    {
+     "acao": "animacao.s_sitdown",
+     "alvo": "sofa@0.8,5.5",
+     "palavra": "Use"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "objeto.pillow",
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "medio"
+   },
+   "objetos": [
+    {
+     "id": "movel.furniture_seating_indoor_01_0",
+     "onde": "parede oeste (0.5,5.5)"
+    },
+    {
+     "id": "objeto.pillow",
+     "onde": "mão direita"
+    },
+    {
+     "id": "objeto.lantern_hurricane",
+     "onde": "chão junto do sofá",
+     "estado": "aceso"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "chão",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "CHÃO: ACORDA ANTES"
+    },
+    {
+     "palavra": "cama",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "CAMA, SOFÁ OU SACO"
+    },
+    {
+     "palavra": "travesseiro",
+     "numeros": [],
+     "nivel": "B",
+     "texto": "SEM ELES: TRAVESSEIRO"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "som.personagem_pz_woodfoot_01_wav",
+     "causa": "o pé dele"
+    },
+    {
+     "id": "som.personagem_bh_maleplayer_subtlereliefsigh_01_ogg",
+     "causa": "ele sentando no sofá"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": [
+     "sono-cama-mult"
+    ]
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "de volta à sala do gancho"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    }
+   ],
+   "exemplo": {
+    "tipo": "recap",
+    "partes": [
+     {
+      "palavra": "chão",
+      "onde": "cena",
+      "ve": "ele passa pelo ponto do piso sem parar",
+      "id": "lugar"
+     },
+     {
+      "palavra": "sofá",
+      "onde": "cena",
+      "ve": "ele sentado no sofá",
+      "id": "movel.furniture_seating_indoor_01_0"
+     },
+     {
+      "palavra": "travesseiro",
+      "onde": "cena",
+      "ve": "o travesseiro no colo",
+      "id": "objeto.pillow"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  },
+  {
+   "T": 13,
+   "titulo": "fecho · pergunta que volta ao 1º quadro",
+   "fala": "Onde o seu personagem dorme hoje?",
+   "lugar": "cenario.casaDentro:sala, chão (1.8,5.6)",
+   "hora": [
+    3.39,
+    3.4
+   ],
+   "luz": "3 h 28, noite de outono, interior; objeto.lantern_hurricane aceso no chão a menos de 1 m",
+   "acoes": [
+    {
+     "acao": "animacao.s_asleep",
+     "alvo": "piso@1.8,5.6",
+     "de": 0
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto"
+   },
+   "objetos": [
+    {
+     "id": "objeto.lantern_hurricane",
+     "onde": "chão, ao lado da cabeça",
+     "estado": "aceso"
+    },
+    {
+     "id": "movel.furniture_seating_indoor_01_0",
+     "onde": "parede oeste, logo atrás dele (0.5,5.5)"
+    },
+    {
+     "id": "objeto.mug",
+     "onde": "chão, junto do lampião, virada"
+    }
+   ],
+   "modais": [],
+   "sem_modal": "pergunta, sem dado",
+   "sons": [
+    {
+     "id": "som.ambiente_e_clima_ambientoutsidecricketsnight_ogg",
+     "causa": "os grilos lá fora"
+    }
+   ],
+   "entra_de": "corte",
+   "fato": {
+    "ids": []
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "volta ao ponto e à pose do 1º quadro, para o vídeo recomeçar sem emenda"
+   },
+   "passagem": null,
+   "fontes": [
+    {
+     "id": "lampiao",
+     "acesa": true
+    }
+   ],
+   "exemplo": {
+    "tipo": "mostra",
+    "partes": [
+     {
+      "palavra": "dorme",
+      "onde": "cena",
+      "ve": "ele deitado no mesmo ponto do 1º quadro, o sofá vazio atrás",
+      "id": "lugar"
+     }
+    ]
+   },
+   "termos": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "derivados",
+    "entra_de",
+    "exemplo",
+    "fala",
+    "fato",
+    "fontes",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "sem_modal",
+    "sons",
+    "termos",
+    "transicao"
+   ]
+  }
+ ]
+}
