@@ -4,7 +4,7 @@ import { THREE, PZ, S, scene, U, lamps } from './engine.js';
 import { camOn, sombras, umaLuz } from './cenarios.js';
 import { montarSandbox } from './cena.js';
 import { alfaLimpo } from './tiles.js';
-import { rodar, prepara, seq, maos, hora, luz, cenario, mundoDoJogo, lampiao, PLANO, sm, palavra, som, tamanhoReal } from './tomada.js';
+import { rodar, prepara, seq, maos, hora, luz, cenario, mundoDoJogo, lampiao, PLANO, sm, palavra, som, tamanhoReal, malhaDaMao } from './tomada.js';
 const { lerp, clamp } = U;
 const ler = url => fetch(url, { cache: 'no-store' }).then(r => r.json());
 [...scene.children].forEach(c => { if (!c.isLight) c.visible = false; });
@@ -36,7 +36,7 @@ await poe('saco', 'Camping', 'sleepingbag_rolled_green', 7.7, 14.0, .334, .5);  
 await poe('sacoq', 'Camping', 'sleepingbag_rolled_green', 11.15, 21.65, .334, -.4);
 const lampQ = await poe('lampq', 'LightSource', 'lantern_hurricane_handleupon', 8.6, 5.6, .36);
 lampiao(lampQ, { id: 'lampiao-quarto', desde: 0 });
-const lampF = await poe('lampf', 'LightSource', 'lantern_hurricane_handleupon', 11.8, 21.6, .36);
+const lampF = await poe('lampf', 'LightSource', 'lantern_hurricane_handleupon', 11.9, 21.05, .36);
 lampiao(lampF, { id: 'lampiao-quintal', desde: 0 });
 lampiao(fogo, { item: 'fogueira', raio: 5, brilho: { x: X0 + 8.0, y: .35, z: Z0 + 15.7, tam: .8 } });
 (window.__MAPAS ??= []).push({ C, lugar: null, clima: '' });
@@ -58,6 +58,11 @@ await PZ.addModelos({ mesh: { [TRAV]: MT.mesh[TRAV] }, tex: { [TRAV]: MT.tex[TRA
 tamanhoReal({ [TRAV]: .46 });
 const SAI = 94;   // quadro da T1 em que começa a andar
 let andado = 0;
+const _a = new THREE.Vector3(), _b = new THREE.Vector3();
+const afasta = (m, d) => { const me = malhaDaMao('R'); if (!me) return; S.g.updateMatrixWorld(true); me.position.set(0, 0, 0); me.updateMatrixWorld(true);
+  new THREE.Box3().setFromObject(me, true).getCenter(_a); S.pz.bones.Bip01_R_Hand.getWorldPosition(_b);
+  _b.add(new THREE.Vector3(-1, 0, 0).applyQuaternion(S.g.getWorldQuaternion(new THREE.Quaternion())).multiplyScalar(d)); _b.y -= m;
+  me.position.copy(me.parent.worldToLocal(me.getWorldPosition(new THREE.Vector3()).add(_b).sub(_a))); me.updateMatrixWorld(true); };
 const TOMADAS = [
   // T0 gancho: começa deitado no chão e já levanta; a câmera fecha e depois abre mostrando a sala
   (lf, f, len, c) => { hora(3.0, 3.02);
@@ -100,7 +105,7 @@ const TOMADAS = [
   // T8 convite: a fogueira acesa no meio da sala; ele chega perto e olha
   (lf, f, len, c) => { hora(3.3, 3.32); const a = P(5.4, 15.5), w = passos(a, FOGO_P);
     seq(lf, f, anda(a, FOGO_P, lf), rumo(FOGO_P, P(8.5, 16.2)), [[0, 's_walk', { loop: true, vel: .9 }], [w, 's_idle', { loop: true, mis: 10 }], [w + 24, 's_lootlow', { vel: .9, mis: 20 }]], { novo: true, semGesto: true, semGiro: true });
-    camera(c, 7.9, 15.6, lerp(PLANO.medio * 1.2, PLANO.medio * .95, sm(lf / len)), .37); },
+    camera(c, 7.9, 15.6, lerp(PLANO.medio * 1.2, PLANO.medio * 1.02, sm(lf / len)), .43); },
   // T9: deitado na cama do quarto
   (lf, f, len, c) => { hora(3.35, 3.37);
     seq(lf, f, LEITO, SUL, [[-40, 's_asleep', { loop: true, vel: .6 }]], { novo: true, semGesto: true, base: .66 });
@@ -108,12 +113,12 @@ const TOMADAS = [
   // T10: no quintal, do saco de dormir até a barraca
   (lf, f, len, c) => { hora(3.4, 3.44); const a = P(10.6, 22.2), b = P(12.05, 22.35), t0 = 60, w = passos(a, b);
     seq(lf, f, anda(a, b, lf - t0), lf < t0 ? rumo(a, P(11.15, 21.65)) : MIX(rumo(a, P(11.15, 21.65)), LESTE, (lf - t0) / 14), [[0, 's_lootlow', { vel: 1 }], [t0, 's_walk', { loop: true, vel: .9, mis: 16 }], [t0 + w, 's_idle', { loop: true, mis: 10 }], [t0 + w + 14, 's_lootlow', { vel: .9, mis: 20 }]], { novo: true, semGesto: true, semGiro: true });
-    camera(c, MIX(11.5, 12.6, (lf - t0) / w), MIX(22.0, 21.5, (lf - t0) / w), lerp(PLANO.medio * 1.15, PLANO.medio * 1.45, sm(lf / len)), .38); },
+    camera(c, MIX(11.5, 12.6, (lf - t0) / w), MIX(22.0, 21.5, (lf - t0) / w), lerp(PLANO.medio * 1.15, PLANO.medio * 1.35, sm(lf / len)), .45); },
   // T11: travesseiro na mão, desce e senta no chão
   (lf, f, len, c) => { hora(3.46, 3.5); maos({ R: TRAV });
     const a = P(6.4, 15.6), w = passos(a, CHAO);
     seq(lf, f, anda(a, CHAO, (lf - 20) * .6), lf < 20 + w / .6 ? rumo(a, CHAO) : MIX(rumo(a, CHAO), SUL, (lf - 20 - w / .6) / 20), [[0, 's_idle', { loop: true }], [20, 's_walk', { loop: true, vel: .55, mis: 8 }], [Math.round(20 + w / .6), 's_idle', { loop: true, mis: 10 }], [Math.round(20 + w / .6) + 40, 's_lootlow', { vel: .8, mis: 20 }]], { novo: true, semGesto: true, semGiro: true });
-    camera(c, 7.2, MIX(15.0, 13.4, lf / len), lerp(PLANO.fechado, PLANO.medio, sm((lf - 80) / 60)), .4); },
+    afasta(.06, .14); camera(c, 7.2, MIX(15.0, 13.4, lf / len), lerp(PLANO.fechado, PLANO.medio, sm((lf - 80) / 60)), .4); },
   // T12 resumo: levanta com o travesseiro, vai até o sofá e senta
   (lf, f, len, c) => { hora(3.5, 3.55); const a = P(5.6, 12.5), w = passos(a, SOFA), g = w + 30, s12 = sm((lf - g) / 26);
     seq(lf, f, anda(a, SOFA, lf).lerp(SENTA, s12), lf < w ? rumo(a, SOFA) : lerp(rumo(a, SOFA), SUL, clamp((lf - w) / 24)), [[0, 's_walk', { loop: true, vel: .9 }], [w, 's_walk', { loop: true, vel: .55, mis: 8 }], [g, 's_satchairin', { vel: .95, mis: 12, fica: true, loop: false }]], { novo: true, semGesto: true, semGiro: true, base: ALT * s12 });
@@ -124,7 +129,7 @@ const TOMADAS = [
     camera(c, 7.6, 15.0, lerp(PLANO.medio, PLANO.fechado * .92, sm(lf / len)), .5); },
 ];
 const fog = [fogo];
-const travS = await poe('travsofa', 'Material', 'pillow', 7.86, 11.3, .42, .1); travS.position.y = .45;
+const travS = await poe('travsofa', 'Material', 'pillow', 7.84, 11.55, .42, .2); travS.position.y = .45;
 // sons pela cena: passos no quadro em que o pé pisa; suspiro, fogueira e coruja na ação
 const pisa = (id, n = 12, db = -20) => { for (let i = 0; i < n; i++) som(id, { causa: 'S', motivo: 'o pé dele', db }); };
 const diz = (id, q, motivo, db = -20) => som(id, { q, causa: 'S', motivo, db });
