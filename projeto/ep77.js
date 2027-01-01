@@ -20,7 +20,7 @@ CENA.objetos = CENA.objetos.filter(o => !['l57', 'l52', 'l0', 'l8', 'l55', 'l111
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 }), C = MAPA.C;
 for (const [uid, nome, i, j] of [['l52', 'furniture_seating_indoor_03_33', 6.5, 11], ['l0', 'furniture_bedding_01_25', 6, 4]]) C.obj(nome, i, j, { m3d: true }).userData.uid = uid;
 const fogo = C.obj('camping_01_4', 8.0, 15.7, { m3d: false }); fogo.userData.uid = 'fog';
-C.obj('camping_01_3', 13.3, 21.6, { m3d: false }).userData.uid = 'barraca';
+C.obj('camping_01_3', 14.2, 21.6, { m3d: false }).userData.uid = 'barraca';
 await C.ready?.();
 umaLuz(C.G); sombras(C.G); sombras(S.g); umaLuz(S.g);
 mundoDoJogo(C.G, CENA.objetos, catalogo); cenario(C.G); luz({ estacao: 'outono', metade: 24 });
@@ -136,9 +136,9 @@ const SONS = [
   () => pisa('PZ_WoodFoot_01'),
   () => pisa('PZ_WoodFoot_01'),
   () => diz('BH_MalePlayer_SubtleBoredSigh_02', 34, 'ele espreguiçando'),
-  () => { pisa('PZ_WoodFoot_01'); som('campfire', { q: 0, causa: 'fogueira', motivo: 'a fogueira', db: -24 }); },
+  () => { pisa('PZ_WoodFoot_01'); som('campfire', { q: 0, causa: fogo, motivo: 'a fogueira', db: -24 }); },
   () => diz('BH_MalePlayer_SubtleReliefSigh_01', 20, 'ele na cama'),
-  () => { pisa('PZ_grassFoot_01'); som('PZ_Owl_01', { q: 20, causa: 'coruja', motivo: 'a coruja lá fora', db: -26 }); },
+  () => { pisa('PZ_grassFoot_01'); },
   () => pisa('PZ_WoodFoot_01'),
   () => pisa('PZ_WoodFoot_01'),
   () => diz('BH_MalePlayer_SubtleSadSigh_02', 30, 'ele deitado no piso'),

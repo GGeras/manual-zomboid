@@ -1286,7 +1286,7 @@ window.__SONS = window.__SONS || {};
 // (media/sound: PZ_grassFoot_01..05 etc.) troca de variante a cada chamada da mesma família no quadro, na ordem em que o episódio chama (o laço
 // de passos chama todos a cada quadro: a k-ésima chamada é sempre o k-ésimo passo; nunca duas iguais seguidas). o.fixo = true desliga.
 // Contagem das variantes: arquivos da pasta media/sound do jogo (B42); o build acha cada uma em assets/sfx.
-const VARIANTES = { PZ_grassFoot: 5, PZ_WoodFoot: 7, PZ_FootSteps_Concrete: 8, footstep_upstairs: 8, zombie_footstep_m: 12, melee_whoosh_axe_heavy: 3, melee_hit_2h_axe_heavy: 3 };
+const VARIANTES = { PZ_grassFoot: 5, PZ_WoodFoot: 3 /* só 01–03 estão em assets/sfx (EP77: o render quebrava no 04) */, PZ_FootSteps_Concrete: 8, footstep_upstairs: 8, zombie_footstep_m: 12, melee_whoosh_axe_heavy: 3, melee_hit_2h_axe_heavy: 3 };
 // SOM NÃO CRUZA O CORTE (portão SOM CRUZA O CORTE, 21/12: levelup na T8 soava 3,9 s dentro da T9): todo som sai com "trim" até o corte da tomada e
 // fade de saída (o build corta e esvai; o portão mede o trim). o.livre = true (com motivo) deixa passar o corte.
 export function som(id, o = {}) { const T = ctxT(); if (ENSAIO) return; let q = o.q ?? T.lf;
