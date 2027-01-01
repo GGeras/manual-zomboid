@@ -90,7 +90,7 @@ const reto = (n, g) => o => g(o).map(([t, k, x], i) => { const v = (window.__APR
 const APR = {"A": [null, [0.85, 0.6, "z_hitdeath_uppercut"], [-1.3, -0.3, "z_death"], [-0.85, -1.8, "z_shotheadfallfwd"]], "B": [null, [-0.35, 1.2], [0, 0.6]], "C": [null, [-0.85, 0.3, "z_hitdeath_headright"], [0.7, 1.2, "z_hitdeath_headright"], [-0.7, 1.5, "z_deathleft"], [0.5, 0, "z_hitdeath_uppercut"], [-0.2, 1.8, "z_deathleft"], [-0.7, -1.5, "z_death_2"]], "D": [null, [0.7, -0.6], [1.0, 1.8], [-1.0, -1.8], [-0.35, -0.6], [0.35, -0.6]]};
 const LA = horda({ tomadas: [0, 1], p0: L(42.2, 23.8), rumo: Math.PI * .58, zumbis: ZA, sangue, morto, guarda: G, recuo: R2, ataca: 'z_idle_lunge', sons: somLuta, vr: 0.03, recuoQ: 16, golpes: reto('A', ({ q }) => [[12, 'mata'], [52, 'mata'], [q(1, 'Novo Jogo'), 'mata']]) });
 const LB = horda({ tomadas: [2], p0: L(43.8, 21.2), rumo: Math.PI * .62, zumbis: ZB, sangue, morto, guarda: G, recuo: R2, ataca: 'z_idle_lunge', sons: somLuta, golpes: reto('B', ({ q, fim }) => [[10, 'empurra'], [q(2, 'Velocidade') + 20, 'mata'], [q(2, 'corre') - 14, 'mata']]) });
-const LC = horda({ tomadas: [3, 4], p0: L(44.0, 21.2), rumo: Math.PI * .55, zumbis: ZC, sangue, morto, guarda: G, recuo: R2, ataca: 'z_idle_lunge', sons: somLuta, vr: 0.033, recuoQ: 26, golpes: reto('C', ({ q, ini }) => [[ini(3) + 12, 'empurra'], [q(3, 'acerta'), 'mata'], [q(3, 'um'), 'empurra'], [q(4, 'Ataque'), 'bate'], [q(4, 'até dois'), 'mata'], [q(4, 'segundo'), 'volta'], [q(4, 'metade'), 'mata']]) });
+const LC = horda({ tomadas: [3, 4], p0: L(44.0, 21.2), rumo: Math.PI * .55, zumbis: ZC, sangue, morto, guarda: G, recuo: R2, ataca: 'z_idle_lunge', sons: somLuta, vr: 0.033, recuoQ: 26, golpes: reto('C', ({ q, ini }) => [[ini(3) + 12, 'empurra'], [q(3, 'acerta'), 'mata'], [q(3, 'um'), 'empurra'], [q(4, 'Ataque'), 'bate'], [q(4, 'até dois'), 'mata'], [q(4, 'até dois'), 'volta', { junto: true }], [q(4, 'metade'), 'mata']]) });
 const LD = horda({ tomadas: [5, 6], p0: L(43.6, 21.8), rumo: Math.PI * .58, zumbis: ZD, sangue, morto, guarda: G, recuo: R2, ataca: 'z_idle_lunge', sons: somLuta, golpes: reto('D', ({ q, fim }) => [[9, 'empurra'], [q(5, 'começo'), 'empurra'], [q(6, 'vinte e oito'), 'mata'], [q(6, 'No Surto') - 14, 'empurra'], [fim + 50, 'mata'], [fim + 110, 'mata']]) });
 
 // ---------- ajudas ----------
@@ -151,14 +151,14 @@ const TOMADAS = [
     seq(lf, f, p, -Math.PI / 2, [[0, 's_walk', { loop: true, vel: .8 }], [tq - 4, 's_idle', { loop: true, mis: 14 }], [tp - 12, 's_hammer', { loop: true, vel: .8, mis: 24 }]], { novo: true, semGesto: true });
     maos({}, [{ q: tp, mao: 'R', pega: 'hammer' }]); PLANK(pregada ? 1 : 0);
     if (!pregada) { carrega(p, sm((lf - tq) / (tp - tq - 2))); olha(PREGO, .6); }
-    else { martela(lf, tp + 8, sm((lf - tp) / 8), true); olha(PREGO, .7); }
+    else { martela(lf, tp + 8, sm((lf - tp) / 8), lf < tp + 30); olha(PREGO, .7); }
     for (let q = tp + 8; q < len - 10; q += 26) { som('hammernail', { q, causa: 'S', motivo: 'o martelo dele', db: -12 }); farpas(lf - q - 3, q); }
     bater(lf - (len - 30));
     som('object_barricade_plank_hit_01', { q: len - 30, causa: porta[0], motivo: 'zumbi batendo lá fora', db: -16 });
     camera(c, p.x + .2, p.z + .1, zoom(lf, len, MEIO * 1.25, MEIO * 1.2), .52, 0); },
   // T9: o comando no menu, ele segue pregando
   (lf, f, len, c) => { hora(22.1, 22.15); lamp('F'); PLANK(1);
-    seq(lf, f, p8, -Math.PI / 2, [[-30, 's_hammer', { loop: true, vel: .8 }]], { semGesto: true }); maos({ R: 'hammer' }); martela(lf, 6, 1, true); olha(lf > 42 && lf < 66 ? P(38.1, 10.9, 1.75) : PREGO, .7);
+    seq(lf, f, p8, -Math.PI / 2, [[-30, 's_hammer', { loop: true, vel: .8 }]], { semGesto: true }); maos({ R: 'hammer' }); martela(lf, 6, 1, false); olha(lf > 42 && lf < 66 ? P(38.1, 10.9, 1.75) : PREGO, .7);
     for (let q = 6; q < len; q += 26) { som('hammernail', { q, causa: 'S', motivo: 'o martelo dele', db: -12 }); farpas(lf - q - 3, q); }
     bater(lf - 44); som('object_barricade_plank_hit_01', { q: 44, causa: porta[0], motivo: 'zumbi batendo lá fora', db: -17 });
     camera(c, p8.x + .2, p8.z + .1, zoom(lf, len, PERTO, PERTO * .92), .52, .35); },

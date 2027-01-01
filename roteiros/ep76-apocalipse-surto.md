@@ -2,7 +2,7 @@
 ep: 76
 tema: Apocalipse ou Surto (predefinições do sandbox)
 responsavel: bruno
-status: validado
+status: aprovado
 nicho: Cidade e rua
 estacao: inverno
 build: B42.22
