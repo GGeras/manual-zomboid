@@ -107,7 +107,7 @@ const fundo = (lf, f, i0) => ZE.forEach((z, i) => { const ry = Math.PI * .58 + (
 
 // a tábua vai nas duas mãos, deitada na frente do corpo, e sobe até o vão (antes era um item pendurado numa mão, atravessando o ombro)
 const TABUA = new THREE.Group(); { const m = PZ.itemModel('plank'); m.scale.multiplyScalar(.834 / 2.093); m.position.y = -.02; TABUA.add(m); TABUA.userData.uid = 'tabua_na_mao'; TABUA.userData.item = 'plank'; TABUA.userData.semApoio = 'nas duas mãos dele'; scene.add(TABUA); umaLuz(TABUA); sombras(TABUA); TABUA.visible = false; }
-const carrega = (p, k) => { TABUA.visible = true; TABUA.position.set(lerp(p.x - .38, X0 + 38.13, k), lerp(.84, 1.27, k), lerp(p.z, Z0 + 10.52, k)); TABUA.rotation.set(0, 0, k * Math.PI / 2);
+const carrega = (p, k) => { TABUA.visible = true; TABUA.position.set(lerp(p.x - .4, X0 + 38.13, k), lerp(.56, 1.27, k * k), lerp(p.z, Z0 + 10.52, k)); TABUA.rotation.set(0, 0, k * Math.PI / 2);
   leva('L', { ate: new THREE.Vector3(TABUA.position.x + .03, TABUA.position.y, TABUA.position.z - .24), w: 1 }); leva('R', { ate: new THREE.Vector3(TABUA.position.x + .03, TABUA.position.y, TABUA.position.z + .24), w: 1 }); };
 // cabeça: olha o alvo (o próximo zumbi, a janela, quem assiste)
 const olha = (v, w = .75) => expr({ olha: v, peso: w });
@@ -147,8 +147,8 @@ const TOMADAS = [
     camera(c, lerp(a.x, b.x, .6 * sm(lf / len)), lerp(a.z, b.z, .6 * sm(lf / len)) - .2, zoom(lf, len, FE * 1.5, FE * 1.4), .46, .25); },
   // T8 solução: dentro da casa, tábua nas duas mãos até a janela, sobe no vão e prega
   (lf, f, len, c) => { hora(22.0, 22.05); lamp('F');
-    const tq = Math.max(34, palavra(8, 'martelo') - 18), tp = Math.max(tq + 20, palavra(8, 'tábuas')), a = P(40.2, 10.47), b = p8, p = a.clone().lerp(b, clamp(lf / tq)), pregada = lf >= tp;
-    seq(lf, f, p, -Math.PI / 2, [[0, 's_walk', { loop: true, vel: .8 }], [tq - 4, G, { loop: true, mis: 10 }], [tp - 6, 's_hammer', { loop: true, vel: .8, mis: 12 }]], { novo: true, semGesto: true });
+    const tq = Math.max(34, palavra(8, 'martelo') - 18), tp = Math.max(tq + 20, palavra(8, 'tábuas')), a = P(40.2, 10.47), b = p8, u = clamp(lf / tq), p = a.clone().lerp(b, u < .8 ? u / .9 : .8 / .9 + (1 - .8 / .9) * (1 - (1 - (u - .8) / .2) ** 2)), pregada = lf >= tp;
+    seq(lf, f, p, -Math.PI / 2, [[0, 's_walk', { loop: true, vel: .8 }], [tq - 4, 's_idle', { loop: true, mis: 14 }], [tp - 12, 's_hammer', { loop: true, vel: .8, mis: 24 }]], { novo: true, semGesto: true });
     maos({}, [{ q: tp, mao: 'R', pega: 'hammer' }]); PLANK(pregada ? 1 : 0);
     if (!pregada) { carrega(p, sm((lf - tq) / (tp - tq - 2))); olha(PREGO, .6); }
     else { martela(lf, tp + 8, sm((lf - tp) / 8), true); olha(PREGO, .7); }
@@ -173,7 +173,7 @@ const TOMADAS = [
   // T11: volta ao 1º quadro
   (lf, f, len, c) => { hora(22.4, 22.45); lamp('A');
     const p = P(42.2, 23.8), ry = Math.PI * .58, E = { x: p.x + Math.sin(ry) * 1.15, z: p.z + Math.cos(ry) * 1.15 }, q = palavra(11, 'Apocalipse'), d = Math.max(0, q - lf) * .045;
-    seq(lf, f, p, ry, [[0, 's_idleaimbat', { loop: true }], [Math.max(8, q - 6), 's_shove_bat'], [q + 24, 's_idleaimbat', { loop: true, mis: 12 }]], { novo: true, semGesto: true }); maos({ R: 'baseballbat' });
+    seq(lf, f, p, ry, [[0, 's_idleaimbat', { loop: true }], [Math.max(8, q - 6), 's_attackbat'], [q + 34, 's_idleaimbat', { loop: true, mis: 14 }]], { novo: true, semGesto: true }); maos({ R: 'baseballbat' });
     if (lf < q) zumbiAnda(ZA[0], { x: E.x + Math.sin(ry) * d, z: E.z + Math.cos(ry) * d }, { x: E.x, z: E.z }, 0, .012, 0);
     else zumbiEm(ZA[0], new THREE.Vector3(E.x, 0, E.z), ry + Math.PI, [[q, 'z_shovefall']], { fundo: true });
     zumbiAnda(ZA[1], { x: E.x + 1.1, z: E.z - .7 }, E, lf, .004, 1); zumbiAnda(ZA[2], { x: E.x + 1.2, z: E.z + .5 }, E, lf, .004, 2);
