@@ -3,6 +3,7 @@
 import { THREE, PZ, S, scene, U, lamps } from './engine.js';
 import { camOn, sombras, umaLuz } from './cenarios.js';
 import { montarSandbox } from './cena.js';
+import { alfaLimpo } from './tiles.js';
 import { rodar, prepara, seq, maos, hora, luz, cenario, mundoDoJogo, lampiao, PLANO, sm, palavra } from './tomada.js';
 const { lerp, clamp } = U;
 const ler = url => fetch(url, { cache: 'no-store' }).then(r => r.json());
@@ -15,10 +16,11 @@ delete CENA.clima; delete CENA.camera; CENA.encaixe = true;
 // poltrona virada para a sala; sem a arma na mesa; lampião no chão perto da cabeça; fogueira (T8) e barraca no quintal (T10)
 const muda = (u, o) => Object.assign(CENA.objetos.find(x => x.uid === u), o);
 muda('l54', { x: 4, z: 14, rot: 3 }); muda('l53', { x: 9, z: 14, rot: 1 }); muda('l56', { x: 8.1, z: 15.5 });
-CENA.objetos = CENA.objetos.filter(o => !['l57', 'l52', 'l0'].includes(o.uid));   // sofá e cama entram abaixo, em 3D de peças (assento de verdade)
+CENA.objetos = CENA.objetos.filter(o => !['l57', 'l52', 'l0', 'l8'].includes(o.uid));   // sofá e cama entram abaixo, em 3D de peças (assento de verdade)
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 }), C = MAPA.C;
 for (const [uid, nome, i, j] of [['l52', 'furniture_seating_indoor_03_33', 6.5, 11], ['l0', 'furniture_bedding_01_25', 6, 4]]) C.obj(nome, i, j, { m3d: true }).userData.uid = uid;
-const fogo = C.obj('camping_01_4', 8.0, 15.7); fogo.userData.uid = 'fog';
+const fogo = C.obj('camping_01_4', 8.0, 15.7, { m3d: false }); fogo.userData.uid = 'fog';
+C.junto([['camping_01_0', 0, 0], ['camping_01_1', 1, 0]], 13, 20).userData.uid = 'barraca';
 await C.ready?.();
 umaLuz(C.G); sombras(C.G); sombras(S.g); umaLuz(S.g);
 mundoDoJogo(C.G, CENA.objetos, catalogo); cenario(C.G); luz({ estacao: 'outono', metade: 24 });
@@ -30,15 +32,15 @@ const poe = async (uid, arq, malha, x, z, lado, ry = 0) => { const M = (await im
   await PZ.addModelos({ mesh: { [malha]: M.mesh[malha] }, tex: { [malha]: M.tex[malha] } });
   const m = PZ.itemModel(malha), g = new THREE.Group(), t = new THREE.Box3().setFromObject(m, true).getSize(new THREE.Vector3()); m.scale.multiplyScalar(lado / Math.max(t.x, t.y, t.z));
   g.add(m); C.G.add(g); g.position.set(x, 0, z); g.rotation.y = ry; g.updateMatrixWorld(true); g.position.y = .02 - new THREE.Box3().setFromObject(g, true).min.y; g.userData.uid = uid; umaLuz(g); sombras(g); return g; };
-await poe('saco', 'Camping', 'sleepingbag_rolled_green', 7.7, 14.0, .5, .5);   // "nem saco de dormir embaixo"
-await poe('barraca', 'Camping', 'greentent', 13.6, 20.2, 2.0, .6);
-await poe('sacoq', 'Camping', 'sleepingbag_rolled_green', 11.3, 22.8, .55, -.4);
-const lampQ = await poe('lampq', 'LightSource', 'lantern_hurricane_handleupon', 8.6, 5.6, .34);
+await poe('saco', 'Camping', 'sleepingbag_rolled_green', 7.7, 14.0, .334, .5);   // "nem saco de dormir embaixo"
+await poe('sacoq', 'Camping', 'sleepingbag_rolled_green', 11.15, 21.65, .334, -.4);
+const lampQ = await poe('lampq', 'LightSource', 'lantern_hurricane_handleupon', 8.6, 5.6, .36);
 lampiao(lampQ, { id: 'lampiao-quarto', desde: 0 });
-const lampF = await poe('lampf', 'LightSource', 'lantern_hurricane_handleupon', 11.8, 21.6, .34);
+const lampF = await poe('lampf', 'LightSource', 'lantern_hurricane_handleupon', 11.8, 21.6, .36);
 lampiao(lampF, { id: 'lampiao-quintal', desde: 0 });
 lampiao(fogo, { item: 'fogueira', raio: 5, brilho: { x: X0 + 8.0, y: .35, z: Z0 + 15.7, tam: .8 } });
 (window.__MAPAS ??= []).push({ C, lugar: null, clima: '' });
+fogo.traverse(o => o.material && alfaLimpo(o.material));   // bordas limpas no desenho do fogo
 
 // ---------- tomadas ----------
 const P = (x, z) => new THREE.Vector3(X0 + x, 0, Z0 + z);
@@ -98,9 +100,9 @@ const TOMADAS = [
     seq(lf, f, LEITO, SUL, [[-40, 's_asleep', { loop: true, vel: .6 }]], { novo: true, semGesto: true, base: .66 });
     camera(c, 7.2, 5.4, lerp(PLANO.medio * .95, PLANO.medio * .8, sm(lf / len)), .42); },
   // T10: no quintal, do saco de dormir até a barraca
-  (lf, f, len, c) => { hora(3.4, 3.44); const a = P(10.6, 22.1), b = P(12.6, 22.1), t0 = 60, w = passos(a, b);
-    seq(lf, f, anda(a, b, lf - t0), lf < t0 ? rumo(a, P(11.4, 22.9)) : MIX(rumo(a, P(11.4, 22.9)), LESTE, (lf - t0) / 14), [[0, 's_lootlow', { vel: 1 }], [t0, 's_walk', { loop: true, vel: .9, mis: 16 }], [t0 + w, 's_idle', { loop: true, mis: 10 }]], { novo: true, semGesto: true, semGiro: true });
-    camera(c, MIX(11.0, 12.6, (lf - t0) / w), 20.8, lerp(PLANO.medio * .9, PLANO.medio * 1.2, sm(lf / len)), .44); },
+  (lf, f, len, c) => { hora(3.4, 3.44); const a = P(10.6, 22.2), b = P(12.6, 22.2), t0 = 60, w = passos(a, b);
+    seq(lf, f, anda(a, b, lf - t0), lf < t0 ? rumo(a, P(11.15, 21.65)) : MIX(rumo(a, P(11.15, 21.65)), LESTE, (lf - t0) / 14), [[0, 's_lootlow', { vel: 1 }], [t0, 's_walk', { loop: true, vel: .9, mis: 16 }], [t0 + w, 's_idle', { loop: true, mis: 10 }]], { novo: true, semGesto: true, semGiro: true });
+    camera(c, MIX(10.9, 12.8, (lf - t0) / w), MIX(22.3, 21.0, (lf - t0) / w), lerp(PLANO.medio * .95, PLANO.medio * 1.2, sm(lf / len)), .36); },
   // T11: travesseiro na mão, desce e senta no chão
   (lf, f, len, c) => { hora(3.46, 3.5); maos({ R: TRAV });
     seq(lf, f, CHAO, SUL, [[0, 's_idle', { loop: true }], [78, 's_sitground_in', { vel: 1, mis: 16, fica: true, loop: false }]], { novo: true, semGesto: true });
