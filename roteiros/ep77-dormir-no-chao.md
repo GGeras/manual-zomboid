@@ -7,7 +7,7 @@ nicho: Interior da casa
 estacao: outono
 build: B42.22
 fatos: [sono-cama-mult, sono-onde-dormir, sono-duracao, sono-recupera, sono-limiar, sono-niveis, sono-pegar-no-sono, sono-bloqueio-regra, sono-tracos-mult, fogo-dentro-de-casa]
-gancho_tipo: erro
+gancho_tipo: perda
 serie: Noite na base
 proximo: a fogueira dentro de casa que pode virar incêndio
 luz: madrugada de outono (3 h), interior da casa e quintal; lampião aceso sempre perto dele, fogueira no quintal

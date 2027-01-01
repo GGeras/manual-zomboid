@@ -7,25 +7,7 @@
  "musica": "where_is_everyone",
  "musica_lufs": -33,
  "_musicas": "calmo: where_is_everyone, what_was_lost, they_were_once_here, alone, low, long_ambient | tenso: the_zombie_threat, wwl_tense, the_inevitable | acao: chase, run, the_horde | trabalho: barricading, work_fast | triste: saying_goodbye, piano",
- "sfx": [
-  [
-   "zombierand1",
-   {
-    "c": 0,
-    "dt": 1.0
-   },
-   -21
-  ],
-  [
-   "zombiebite",
-   {
-    "c": 5,
-    "dt": 0.4
-   },
-   -10
-  ]
- ],
- "_sfx": "[\"nome do arquivo sem extensao\", tempo, volume em dB, {trim:[ini,fim], ate: tempo (loop), fin, fout}] - nomes no indice de sons",
+ "sfx": [],
  "capa": {
   "t": 10.0,
   "zoom": 1.15,
@@ -53,16 +35,16 @@
  },
  "_capa": "gancho.tipo: selo {texto, cor} | pcts {itens:[[texto,cor]], legenda} | seq {itens:[[texto,cor]]} ; ondas: true desenha ondas de som ; cores: vermelho verde amarelo osso",
  "post": {
-  "titulo": "Titulo buscavel (ate ~75 caracteres)",
-  "gancho": "Frase de gancho (ate 125 caracteres).",
+  "titulo": "Dormir no chão no Project Zomboid: quanto isso custa",
+  "gancho": "Dormiu no chão? Você vai acordar mais cedo.",
   "pontos": [
-   "ponto 1",
-   "ponto 2",
-   "ponto 3",
-   "ponto 4",
-   "ponto 5"
+   "Chão: sem móvel nem saco de dormir",
+   "Cansaço sai a 60% da velocidade do sofá",
+   "20 h no chão contra 12 h no sofá",
+   "Saco de dormir: 90% do sofá",
+   "Travesseiro no chão: 75%"
   ],
-  "pergunta": "Pergunta para comentarios?",
+  "pergunta": "Onde o seu personagem dorme hoje?",
   "tags": [
    "pzdicas",
    "projectzomboidbr",
@@ -70,14 +52,34 @@
    "survivalgame"
   ],
   "youtube": {
-   "resumo": "2 ou 3 frases com as palavras que a pessoa busca (80 a 400 caracteres).",
+   "resumo": "Quanto custa dormir no chão no Project Zomboid Build 42: sono mais curto e descanso mais lento, e o que usar no lugar.",
    "tags": [
-    "5 a 15 termos de busca deste video"
+    "project zomboid dormir",
+    "project zomboid sono",
+    "project zomboid build 42",
+    "saco de dormir",
+    "travesseiro"
    ],
    "hashtags": [
-    "1 a 3 do tema, sem #"
+    "projectzomboid"
    ]
   }
  },
- "roteiro": "[sério] Texto da narração com as tags de emoção do ElevenLabs..."
+ "roteiro": "Dormiu no chão? Você vai acordar mais cedo. Sem móvel nem saco de dormir embaixo, o jogo considera chão. Dormindo, cada lugar descansa diferente. Dormindo no chão, o cansaço sai com sessenta por cento da velocidade do sofá. Agora, o tempo. Para tirar todo o cansaço, o sofá precisa de doze horas de sono. O chão precisa de vinte. Só que o chão também encurta o sono: você levanta mais cedo. Quando bate a Sonolência, o primeiro aviso de sono, o sofá dá sete horas. No chão, nem cinco. São menos horas, e cada hora descansa menos. Segue o Manual: no próximo, a fogueira dentro de casa que pode virar incêndio. Quase toda cama descansa mais rápido que o sofá. O saco de dormir rende noventa por cento do sofá. Dentro da barraca, o saco descansa igual ao sofá. Sem nada disso, leve um travesseiro na mão. No chão, o cansaço sai com setenta e cinco por cento da velocidade do sofá. Resumindo: no chão você acorda antes. Use cama, sofá ou saco; sem eles, travesseiro. Onde o seu personagem dorme hoje?",
+ "pausas": [
+  0.6,
+  0.6,
+  0.6,
+  0.6,
+  0.6,
+  0.6,
+  0.6,
+  0.6,
+  0.6,
+  0.6,
+  0.6,
+  0.6,
+  0.6,
+  0.1
+ ]
 }
