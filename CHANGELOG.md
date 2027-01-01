@@ -2,6 +2,9 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 01/01 — EP77: 14 tomadas montadas (sentar no sofá e no chão corrigidos, cartões sem número errado na contagem, barraca inteira).
+- 01/01 — EP77: amostra refeita na casa completa do mapa do jogo (sentar na poltrona, sem saltos de pose).
+- 2027-01-01 · klistro (Claude) · EP77 "dormir no chão": roteiro e decupagem aprovados pelo revisor; kit do EP76 (tomada.js: ferramenta firme na mão, zumbi que ataca, guarda); pauta 77 e 78
 - 2026-12-31 · klistro (Claude) · longo "saque": final v16 1080p60 no release em rascunho; miniaturas A/B/C (`projeto/capas/longo-saque/`) e pacote de publicação (`canal/longo/exemplos/saque/`: título, descrição, capítulos, tags, legendas e chamadas)
 - 2026-12-31 · klistro (Claude) · longo "saque" v16: passos da abertura mais rápidos (`espaco.max`), casa do cap. 6 sem objeto voando (porta e balcão do jogo, itens vão para a mão, zumbi não atravessa a porta), lutas do cap. 7 com golpes à vista, reação no bote e sem corpo sobre corpo, aviso de item baixo e variado, efeitos mais suaves e compressor leve na trilha
 - 2026-12-31 · klistro (Claude) · longo "saque" v15.2 (sem render): portões zerados na nuvem na voz real: colisões (porta, janela, volta na casa, cerca, galão; contatos que são a própria ação declarados em `__colide`), pé deslizando, e legenda de fala longa sem cortar aos 12 s (falsa pausa de 3,8 s)
