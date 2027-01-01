@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 01/01 — EP77: 14 tomadas montadas (sentar no sofá e no chão corrigidos, cartões sem número errado na contagem, barraca inteira).
 - 01/01 — EP77: amostra refeita na casa completa do mapa do jogo (sentar na poltrona, sem saltos de pose).
 - 2027-01-01 · klistro (Claude) · EP77 "dormir no chão": roteiro e decupagem aprovados pelo revisor; kit do EP76 (tomada.js: ferramenta firme na mão, zumbi que ataca, guarda); pauta 77 e 78
 - 2026-12-31 · klistro (Claude) · longo "saque": final v16 1080p60 no release em rascunho; miniaturas A/B/C (`projeto/capas/longo-saque/`) e pacote de publicação (`canal/longo/exemplos/saque/`: título, descrição, capítulos, tags, legendas e chamadas)

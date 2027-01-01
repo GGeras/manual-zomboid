@@ -138,7 +138,7 @@
     },
     {
      "acao": "animacao.s_walk",
-     "alvo": "poltrona@5.1,14.9",
+     "alvo": "sofa@7.4,11.8",
      "palavra": "chão"
     }
    ],
@@ -159,7 +159,7 @@
    },
    "objetos": [
     {
-     "id": "movel.furniture_seating_indoor_03_25",
+     "id": "movel.furniture_seating_indoor_03_33",
      "onde": "sala, à frente dele"
     },
     {
@@ -196,7 +196,7 @@
    "derivados": [],
    "transicao": {
     "tipo": "mistura",
-    "motivo": "mesmo cômodo, ele vai até a poltrona"
+    "motivo": "mesmo cômodo, ele vai até o sofá"
    },
    "passagem": null,
    "fontes": [
@@ -223,8 +223,8 @@
      {
       "palavra": "móvel",
       "onde": "cena",
-      "ve": "a poltrona para onde ele anda",
-      "id": "movel.furniture_seating_indoor_03_25"
+      "ve": "o sofá para onde ele anda",
+      "id": "movel.furniture_seating_indoor_03_33"
      },
      {
       "palavra": "saco de dormir",
@@ -273,7 +273,7 @@
    "T": 2,
    "titulo": "fácil · o lugar muda o ritmo",
    "fala": "Dormindo, cada lugar descansa diferente.",
-   "lugar": "cenario.casaDentro:sala, poltrona",
+   "lugar": "cenario.casaDentro:sala, sofá",
    "hora": [
     3.06,
     3.08
@@ -282,12 +282,12 @@
    "acoes": [
     {
      "acao": "animacao.s_walk",
-     "alvo": "poltrona@5.1,14.9",
+     "alvo": "sofa@7.4,11.8",
      "de": 0
     },
     {
      "acao": "animacao.s_satchairin",
-     "alvo": "poltrona@5.1,14.9",
+     "alvo": "sofa@7.4,11.8",
      "palavra": "descansa"
     }
    ],
@@ -308,7 +308,7 @@
    },
    "objetos": [
     {
-     "id": "movel.furniture_seating_indoor_03_25",
+     "id": "movel.furniture_seating_indoor_03_33",
      "onde": "sala"
     },
     {
@@ -379,8 +379,8 @@
      {
       "palavra": "lugar",
       "onde": "cena",
-      "ve": "ele se senta na poltrona",
-      "id": "movel.furniture_seating_indoor_03_25"
+      "ve": "ele se senta no sofá",
+      "id": "movel.furniture_seating_indoor_03_33"
      }
     ]
    },
