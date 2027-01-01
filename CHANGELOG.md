@@ -2,6 +2,16 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2027-01-01 · klistro (Claude) · EP76, final: voz real recortada sem ElevenLabs (3 pausas caíam no meio de falas), móvel fora do caminho da barricada, rotas dos zumbis sem pisar em corpo, gemidos fora do quadro tirados; capa v5 (grupo PICO).
+- EP76 (31/12, refinamento do final): golpe duplo de verdade (`horda` ganhou `junto`), mão esquerda solta ao martelar, tábua longe do rosto e passo sem escorregar; roteiro `aprovado`.
+- EP76 (31/12): martelo rígido na mão com golpe em arco (`leva` ganhou `ferr`, depois da média das mãos); taco de volta às duas mãos, na pose que não aponta para a câmera.
+- **EP76** (31/12, Klistro: itens, cabeça e vida): guarda e andar com o taco pelos clipes de taco do jogo (`s_idlenoaim1hand`, `s_walk`; `horda` ganhou `recuo`); tábua levada nas duas mãos até o vão; cabeça olha o zumbi, o prego e a janela; limpa a testa no fim.
+- **EP76** (31/12, Klistro: corpo, luta, barricada e cenário): guarda `s_idleaimbat_down` e roupa de inverno; zumbi avança no alvo (`horda` ganhou `guarda` e `ataca`) com som do golpe; barricada com mão na tábua e martelo no prego (`leva`); casa mobiliada, rua com carros, cones, malas e sangue.
+- **EP76** (31/12, Klistro: mais animação, luz e imersão): noite mais fria com sombra do lampião e vinheta; sangue, poças e neve na queda; bafo; batidas sacodem a tábua; farpas na martelada; zumbis chegando ao fundo; gemidos em tempos diferentes; ícone de pânico corrigido.
+- 2026-12-31 · klistro (Claude) · EP76: voz ElevenLabs (Tygas, com SIM do Klistro), tempos, pausas e golpes reencaixados (65,7 s). Áudio fora do git (LFS não sobe da nuvem): project-files/ep76.
+- 2026-12-31 · klistro (Claude) · EP76: menos neve e véu, sem flash no golpe, lutas mais perto, troca com ícone e closes (padrão EP73), disco de sombra dos pés sem piscar (`tomada.js`). Por quê: melhorar a prévia reprovada.
+- 30/12 · EP76: prévia rascunho após 2 revisões completas (reprovada em quadro, saltos, tela, cena e luz); menos véu de neve, lampiões/carro fora do caminho, zumbi do gancho vestido.
+- 29/12 · EP76: voz provisória nova (73,3 s), rotas das lutas e quedas ajustadas (rápido sem pisada em corpo), expressão da T3.
 - 2026-12-31 · klistro (Claude) · longo "saque": final v16 1080p60 no release em rascunho; miniaturas A/B/C (`projeto/capas/longo-saque/`) e pacote de publicação (`canal/longo/exemplos/saque/`: título, descrição, capítulos, tags, legendas e chamadas)
 - 2026-12-31 · klistro (Claude) · longo "saque" v16: passos da abertura mais rápidos (`espaco.max`), casa do cap. 6 sem objeto voando (porta e balcão do jogo, itens vão para a mão, zumbi não atravessa a porta), lutas do cap. 7 com golpes à vista, reação no bote e sem corpo sobre corpo, aviso de item baixo e variado, efeitos mais suaves e compressor leve na trilha
 - 2026-12-31 · klistro (Claude) · longo "saque" v15.2 (sem render): portões zerados na nuvem na voz real: colisões (porta, janela, volta na casa, cerca, galão; contatos que são a própria ação declarados em `__colide`), pé deslizando, e legenda de fala longa sem cortar aos 12 s (falsa pausa de 3,8 s)

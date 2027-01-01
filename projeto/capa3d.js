@@ -67,6 +67,17 @@ const FRIDGE = prop(new THREE.Group());
 const CAN = prop(PZ.itemModel('gascan')); scene.add(CAN);
 const CAPA43_RY = +(new URLSearchParams(location.search).get('ry') ?? 3.0);
 const SC = {
+  // 76 Apocalipse ou Surto: roupa de inverno do vídeo, golpe de Taco de Beisebol do jogo e dois zumbis juntos (o Surto acerta até dois)
+  '76': async () => { const [x, z] = A(0, 0), N = (k, v) => +(q.get(k) ?? v); await PZ.addClips('s_attackbat');
+    PZ.vestir(S, 'capa76_c', 'M_jacket', 'jacket_sheepskin', {}); PZ.chapeu(S, 'capa76_h', 'woolyhat', 'woolyhat_white', '#a8443a');
+    const pele = S.pz.meshes.body.material, roupa = PZ.corpo(S, [['clothingjeanstint', '#2b3040'], ['tshirt_white', '#d9d4c5'], 'armyboots'], ['leftarm', 'rightarm']);
+    if (pele.emissiveMap === pele.map) pele.emissiveMap = roupa; pele.map = roupa; pele.needsUpdate = true; if (S.pz.meshes.wear0) S.pz.meshes.wear0.visible = false; if (S.pz.meshes.hair) S.pz.meshes.hair.visible = false;
+    const bt = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_bat', 'baseballbat')); bt.visible = true;
+    const ax = x + N('ax', 1.45), az = z + N('az', -.35), bx = x + N('bx', -.35), bz = z + N('bz', 1.45);
+    pose(S, { x, z, ry: N('ry', face(x, z, (ax + bx) / 2, (az + bz) / 2)), clip: ['s_attackbat', N('f', 4), false] }); S.bat.visible = false; S.hammer.visible = false; if (S.pz.meshes.pack) S.pz.meshes.pack.visible = false; PZ.apoiar(S, 0); PZ.sync(S);
+    pose(Z[1], { x: ax, z: az, ry: face(ax, az, x, z), ph: .4, amp: .3, attack: .45 });
+    pose(Z[4], { x: bx, z: bz, ry: face(bx, bz, x, z), ph: 2.1, amp: .3, attack: .35 });
+    fit([S, Z[1], Z[4]], N('fill', .84)); },
   // 75 Nenhum traço dá Soldagem: roupa do vídeo, de perfil, Maçarico do jogo na mão soldando a Chapa de Aço do jogo
   '75': async () => { const [x, z] = A(0, 0), N = (k, v) => +(q.get(k) ?? v); await PZ.addClips('s_blowtorch'); window.__JOGO = true;
     const o = (await import('./assets/pz/itens/Material.js')).default; await PZ.addModelos({ mesh: { metalsheet: o.mesh.metalsheet }, tex: o.tex.metalsheet ? { metalsheet: o.tex.metalsheet } : {} });

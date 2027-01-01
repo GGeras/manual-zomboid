@@ -334,8 +334,26 @@ const DOBRA_MAX = 72 * Math.PI / 180;
 const limitaPunho = (B, L, solto = 0) => { const F = B['Bip01_' + L + '_Forearm'], H = B['Bip01_' + L + '_Hand'], fq = wq(F), r = fq.clone().invert().multiply(wq(H)), ax = wpos(B, H.name).sub(wpos(B, F.name)).applyQuaternion(fq.clone().invert()).normalize();
   const k = ax.x * r.x + ax.y * r.y + ax.z * r.z, tw = new THREE.Quaternion(ax.x * k, ax.y * k, ax.z * k, r.w).normalize(), dob = r.clone().multiply(tw.clone().invert()); if (dob.w < 0) dob.set(-dob.x, -dob.y, -dob.z, -dob.w);
   const an = 2 * Math.acos(Math.min(1, dob.w)); const novo = (an <= DOBRA_MAX ? an : DOBRA_MAX * (Math.PI - an) / (Math.PI - DOBRA_MAX)) * (1 - .65 * solto); if (an < 1e-3 || novo >= an) return; gira(H, fq.multiply(new THREE.Quaternion().slerp(dob, novo / an)).multiply(tw).multiply(wq(H).invert())); segue(B, L); };
+// o.ferr = { pega, eixo, face }: ferramenta rígida na mão (EP76: com `ponta` o martelo rodopiava). pega = origem da malha no mundo, eixo = cabo (+y da
+// malha), face = lado que bate (+z). Conta direta, sem busca de giro, e DEPOIS da média das mãos (maoSuave achatava o golpe de 26 quadros e soltava o item)
+const ferrPose = h => { const V = Q && Q._leva; if (!V) return; const B = h.pz.bones, v3 = a => Array.isArray(a) ? new THREE.Vector3(...a) : a;
+  for (const L in V) { const o = V[L], M = o.ferr && naMao(L), wp = clamp(o.w); if (!M || wp <= .001) continue; const H = B['Bip01_' + L + '_Hand'], cot = () => wpos(B, 'Bip01_' + L + '_Forearm').sub(wpos(B, 'Bip01_' + L + '_UpperArm'));
+    const vai = p => { const q = wq(H); ik(B, L, p, o.ferr.cot ? v3(o.ferr.cot) : cot()); gira(H, q.multiply(wq(H).invert())); segue(B, L); };
+    // pega do jogo (clipe de uma mão) antes de resolver: no clipe de baixo o osso do item passeia e o punho saía dobrado em 150°
+    const pr = B[L === 'L' ? 'Bip01_Prop2' : 'Bip01_Prop1'], rk = 'ferr|' + L;
+    if (!REL1[rk]) { const c = h.clip, pc = h.posClip, cm = h.camadas, q = Object.values(B).map(b => [b, b.quaternion.clone(), b.position.clone()]); h.posClip = null; h.camadas = null; h.clip = ['s_idleaim1h', 0, false]; PZ.sync(h); REL1[rk] = H.matrixWorld.clone().invert().multiply(pr.matrixWorld);
+      h.clip = c; h.camadas = cm; q.forEach(([b, r, p]) => { b.quaternion.copy(r); b.position.copy(p); }); h.posClip = pc; h.g.updateMatrixWorld(true); }
+    _mw.copy(H.matrixWorld).multiply(REL1[rk]); pr.matrix.copy(_mi.copy(pr.parent.matrixWorld).invert()).multiply(_mw); pr.matrix.decompose(pr.position, pr.quaternion, pr.scale); pr.matrixWorld.copy(_mw); pr.children.forEach(x => x.updateMatrixWorld(true));
+    { M.g.updateMatrixWorld(true); const g = M.me.localToWorld(new THREE.Vector3()), eixo = M.me.localToWorld(new THREE.Vector3(0, 1, 0)).sub(g).normalize();   // meia-volta no cabo: a cabeça continua batendo no prego e o punho não torce
+      _mw.makeTranslation(g.x, g.y, g.z).multiply(new THREE.Matrix4().makeRotationAxis(eixo, Math.PI)).multiply(new THREE.Matrix4().makeTranslation(-g.x, -g.y, -g.z)).multiply(pr.matrixWorld);
+      pr.matrix.copy(_mi.copy(pr.parent.matrixWorld).invert()).multiply(_mw); pr.matrix.decompose(pr.position, pr.quaternion, pr.scale); pr.matrixWorld.copy(_mw); pr.children.forEach(x => x.updateMatrixWorld(true)); }
+    SEG[L] = { m0: H.matrixWorld.clone(), p0: pr.matrixWorld.clone(), pr, m: H };
+    const y = v3(o.ferr.eixo).clone().normalize(), z = v3(o.ferr.face).clone().addScaledVector(y, -v3(o.ferr.face).dot(y)).normalize(), pt = (a, b, c) => { M.g.updateMatrixWorld(true); return M.me.localToWorld(new THREE.Vector3(a, b, c)); };
+    const pI = wpos(B, H.name), qI = wq(H); for (let i = 0; i < 3; i++) { gira(H, new THREE.Quaternion().setFromUnitVectors(pt(0, 1, 0).sub(pt(0, 0, 0)).normalize(), y)); segue(B, L);   // eixos medidos em pontos (a malha é espelhada)
+      const c = pt(0, 0, 1).sub(pt(0, 0, 0)); c.addScaledVector(y, -c.dot(y)).normalize(); gira(H, new THREE.Quaternion().setFromAxisAngle(y, Math.atan2(c.clone().cross(z).dot(y), c.dot(z)))); segue(B, L); vai(wpos(B, H.name).add(v3(o.ferr.pega).clone().sub(pt(0, 0, 0)))); }
+    if (wp < 1) { const pF = wpos(B, H.name), qF = wq(H); vai(pI.lerp(pF, wp)); gira(H, qI.slerp(qF, wp).multiply(wq(H).invert())); segue(B, L); } } };
 const levaPose = h => { const V = Q && Q._leva; if (!V) return; const B = h.pz.bones, v3 = a => Array.isArray(a) ? new THREE.Vector3(...a) : a;
-  for (const L in V) { const o = V[L], w = clamp(o.w), wp = clamp(o.wp ?? w), H = B['Bip01_' + L + '_Hand']; if (w <= .001) continue; const cot = () => wpos(B, 'Bip01_' + L + '_Forearm').sub(wpos(B, 'Bip01_' + L + '_UpperArm'));
+  for (const L in V) { const o = V[L], w = clamp(o.w), wp = clamp(o.wp ?? w), H = B['Bip01_' + L + '_Hand']; if (w <= .001 || o.ferr) continue; const cot = () => wpos(B, 'Bip01_' + L + '_Forearm').sub(wpos(B, 'Bip01_' + L + '_UpperArm'));
     const vai = p => { const q = wq(H); ik(B, L, p, cot()); gira(H, q.multiply(wq(H).invert())); segue(B, L); };
     if (o.mais) vai(wpos(B, H.name).addScaledVector(v3(o.mais), w));
     if (o.pulso) { vai(wpos(B, H.name).lerp(v3(o.pulso), wp)); limitaPunho(B, L, wp); }   // o pulso no ponto (o mesmo osso que o portão mede)
@@ -720,7 +738,7 @@ const posTudo = h => { vesteRoupa(); const luta = emLuta(h); const T = Q, E = T 
   if (!luta) { punhoNatural(h); mostraItem(h); } if (!luta && !(Q && Q._acena)) { rostoLivre(h); afastaRosto(h); }   // 22/12: a média das mãos (maoSuave) gira o punho depois do item deitado: limita a dobra e deita o item na pose final
   pegaFim(h); levaPose(h); if (FLUIDO() && !luta) punhoNatural(h, 78); caiPose();   // leva() também não torce o punho (EP63 24/12)
   // 24/12 (EP65): o aposPose que refaz o braço (firme.js) deixava o osso do item na pose antiga: a faca ficava dentro do tampo, longe da mão
-  if (APOS.length) { APOS.forEach(f => f(h)); segue(h.pz.bones, 'L'); segue(h.pz.bones, 'R'); } emPe(h); };
+  if (APOS.length) { APOS.forEach(f => f(h)); segue(h.pz.bones, 'L'); segue(h.pz.bones, 'R'); } emPe(h); ferrPose(h); };
 // expr({ olha: obj | Vector3 | 'camera' | null, peso = .75, respira = true }): troca o olhar automático neste quadro (olha: null = sem olhar)
 // MOSTRAR COM O CORPO FIRME (26/12, EP69): o firme.js repõe a pose crua do clipe e apagava o mostra(); EP ≥ 69 ele chama isto depois
 export const remostra = h => { if (+NN < 69 || !Q || !Q._mostra) return; mostraPose(h); mostraItem(h); };
@@ -837,29 +855,32 @@ export function zumbiAnda(z, a, b, lf, v = .022, i = 0) { const D = Math.hypot(b
 export const ritmo = (ini, fim, fixos = [], passo = 58, vazios = []) => { const K = [ini, ...fixos.filter(x => x > ini + 30 && x < fim - 30), fim].sort((a, b) => a - b), L = [];
   K.forEach((a, i) => { L.push(a); const b = K[i + 1]; if (b == null) return; const n = Math.max(1, Math.round((b - a) / passo)); for (let j = 1; j < n; j++) L.push(Math.round(a + (b - a) * j / n)); });
   return L.filter(x => !vazios.some(([a, b]) => x > a && x < b)); };
-export function horda(o) { const K0 = o.tomadas[0], INI = k => { let s = 0; for (let j = K0; j < k; j++) s += LEN(j); return s; }, AR = H_ARMA[o.mao || 2], R = o.alcance ?? 1.05, vr = o.vr ?? AR.vr, rq = o.recuoQ ?? 22; let P = null;
+export function horda(o) { const K0 = o.tomadas[0], INI = k => { let s = 0; for (let j = K0; j < k; j++) s += LEN(j); return s; }, AR = { ...H_ARMA[o.mao || 2], ...(o.guarda ? { guarda: o.guarda } : {}), ...(o.recuo ? { recuo: o.recuo } : {}) }, R = o.alcance ?? 1.05, vr = o.vr ?? AR.vr, rq = o.recuoQ ?? 22; let P = null;
   const monta = () => { if (typeof o.zumbis === 'function') o.zumbis = o.zumbis();   // função: os zumbis entram na Z depois que a malha carrega
     const FIM = INI(o.tomadas[o.tomadas.length - 1] + 1), dado = o.golpes({ q: (k, w) => INI(k) + palavra(k, w), ini: INI, fim: FIM }).sort((a, b) => a[0] - b[0]);
     let nz = 0, feridos = [], caido = null, nm = 0; const G = dado.map(([t, tipo, x = {}], i) => { let z; if (tipo === 'volta') z = feridos.shift(); else if (tipo === 'chao') z = caido; else if (tipo === 'gesto') z = -1; else z = nz++; if (tipo === 'bate') feridos.push(z); if (tipo === 'empurra') caido = z;
       if (z == null || z >= o.zumbis.length) kit('horda sem zumbi para o golpe', i, tipo); const clip = x.clip || (tipo === 'empurra' ? AR.empurra : tipo === 'chao' ? AR.chao : AR.golpe[i % AR.golpe.length]);
       if (tipo === 'chao') t = dado[i - 1][0] + 38;   // o golpe no caído vem logo depois do empurrão
-      const g = { t, tipo, z, clip, apr: x.apr, de: x.de, op: x.op, recua: x.recua ?? 1e9, ang: x.ang ?? (tipo === 'chao' ? null : tipo === 'gesto' ? 0 : H_ANG[i % H_ANG.length]), a: t - (GOLPE_IMP[clip] || 0), b: t - (GOLPE_IMP[clip] || 0) + Math.round((PZ.clipLen(clip) - (x.op?.q0 || 0)) / (x.vel || 1)) - 8, vel: x.vel || 1, morte: x.morte || H_MORTE[nm % H_MORTE.length] }; if (tipo === 'mata' || tipo === 'volta') nm++; return g; });
-    G.forEach((g, i) => { if (g.ang == null) g.ang = G[i - 1].ang; const n = G[i + 1]; if (n && g.b > n.a) g.b = n.a; });
+      const g = { t, tipo, z, clip, junto: x.junto, apr: x.apr, de: x.de, op: x.op, recua: x.recua ?? 1e9, ang: x.ang ?? (tipo === 'chao' ? null : tipo === 'gesto' ? 0 : H_ANG[i % H_ANG.length]), a: t - (GOLPE_IMP[clip] || 0), b: t - (GOLPE_IMP[clip] || 0) + Math.round((PZ.clipLen(clip) - (x.op?.q0 || 0)) / (x.vel || 1)) - 8, vel: x.vel || 1, morte: x.morte || H_MORTE[nm % H_MORTE.length] }; if (tipo === 'mata' || tipo === 'volta') nm++; return g; });
+    // junto: { junto: true } = o MESMO golpe pega também este zumbi, no quadro do anterior, meio passo ao lado (EP76: o taco acerta até 2)
+    G.forEach((g, i) => { if (g.junto) { const a = G[i - 1]; Object.assign(g, { t: a.t, a: a.a, b: a.b, clip: a.clip, ang: a.ang, lado: .58 }); } });
+    const GS = G.filter(g => !g.junto); GS.forEach((g, i) => { if (g.ang == null) g.ang = GS[i - 1].ang; const n = GS[i + 1]; if (n && g.b > n.a) g.b = n.a; });
+    G.forEach((g, i) => { if (g.junto) Object.assign(g, { b: G[i - 1].b, ang: G[i - 1].ang }); });
     // recuos: logo depois de cada golpe e, no intervalo longo (respiro), um passo à frente em guarda para receber o próximo
     // o.chega: ({ q }) => ({ clip, ate, v }) = ele chega andando até `ate` e então luta (EP62)
-    const REC = [], CH = o.chega ? o.chega({ q: (k, w) => INI(k) + palavra(k, w) }) : null, segs = CH ? [[-60, CH.clip, { loop: true }], [CH.ate, AR.guarda, { mis: 10, loop: true }]] : [[-60, AR.guarda, { loop: true }]]; if (CH) REC.push([-1, CH.ate - 10, -CH.v]); G.forEach((g, i) => { const n = G[i + 1], gap = (n ? n.a : g.b + 50) - g.b; segs.push([g.a, g.clip, { vel: g.vel, mis: g.tipo === 'gesto' ? 8 : 5, ...g.op }]);
+    const REC = [], CH = o.chega ? o.chega({ q: (k, w) => INI(k) + palavra(k, w) }) : null, segs = CH ? [[-60, CH.clip, { loop: true }], [CH.ate, AR.guarda, { mis: 10, loop: true }]] : [[-60, AR.guarda, { loop: true }]]; if (CH) REC.push([-1, CH.ate - 10, -CH.v]); GS.forEach((g, i) => { const n = GS[i + 1], gap = (n ? n.a : g.b + 50) - g.b; segs.push([g.a, g.clip, { vel: g.vel, mis: g.tipo === 'gesto' ? 8 : 5, ...g.op }]);
       if (n && n.tipo === 'chao' || gap < 12) { if (gap > 3) segs.push([g.b, AR.guarda, { mis: 8, loop: true }]); return; }
       // a passada para em 12 quadros, junto com a mistura para a guarda: parar de uma vez fazia o pé escorregar até 10 cm num quadro (22/12)
       const l = Math.max(6, gap < 60 ? gap - 13 : rq), add = (a, b, v = vr) => { REC.push([a, b, v]); segs.push([a, v < 0 ? AR.avanca : AR.recuo, { mis: v < 0 ? 20 : 10, loop: true }], [b, AR.guarda, { mis: v < 0 ? 9 : 12, loop: true }]); };
       if (n && n.tipo === 'gesto' && gap >= 60) add(g.b, Math.min(n.a - 12, g.b + g.recua)); else if (gap >= 60) { add(g.b, g.b + rq); (o.extras || []).forEach(e => { const [t, c, op] = e({ q: (k, w) => INI(k) + palavra(k, w) }); if (t >= g.b + rq && t < n.a - 38) segs.push([t, c, op]); }); add(n.a - 36, n.a - 13, -.03); } else add(g.b, g.b + l); });
     segs.sort((a, b) => a[0] - b[0]);
     const N = Math.max(FIM, G[G.length - 1].t) + 60, px = [o.p0.x], pz = [o.p0.z], ry = [];
-    for (let t = 0; t < N; t++) { let i = G.findIndex(g => g.b > t); if (i < 0) i = G.length - 1; const g = G[i], h = G[i - 1], u0 = h ? h.b : -30, k = sm((t - u0) / Math.max(8, Math.min(24, g.a - u0))); ry[t] = o.rumo + lerp(h ? h.ang : g.ang, g.ang, k); 
+    for (let t = 0; t < N; t++) { let i = GS.findIndex(g => g.b > t); if (i < 0) i = GS.length - 1; const g = GS[i], h = GS[i - 1], u0 = h ? h.b : -30, k = sm((t - u0) / Math.max(8, Math.min(24, g.a - u0))); ry[t] = o.rumo + lerp(h ? h.ang : g.ang, g.ang, k); 
       if (t) { const r = REC.reduce((m, [a, b, v]) => t > a && t <= b + 12 ? m + v * sm((t - a) / 9) * (1 - sm((t - b) / 12)) : m, 0); const fg = o.pista == null ? ry[t] : o.pista + (ry[t] - o.rumo) * .3; px[t] = px[t - 1] - Math.sin(fg) * r; pz[t] = pz[t - 1] - Math.cos(fg) * r; } }
     // estar: { gesto | t, p }: a luta inteira desliza para ele estar em p naquele quadro (EP63: na folha do portão na hora de fechar)
     if (o.estar) { const te = o.estar.t ?? G.find(g => g.clip === o.estar.gesto).t, dx = o.estar.p.x - px[te], dz = o.estar.p.z - pz[te]; for (let t = 0; t < N; t++) { px[t] += dx; pz[t] += dz; } }
     const at = (L, t) => L[Math.max(0, Math.min(N - 1, Math.round(t)))], em = t => ({ x: at(px, t), z: at(pz, t) }), dir = (a, d, p) => ({ x: p.x + Math.sin(a) * d, z: p.z + Math.cos(a) * d });
-    const ZS = []; G.forEach(g => { if (g.z < 0) return; const E = dir(at(ry, g.t), R, em(g.t)); (ZS[g.z] ??= { i: g.z, ev: [] }).ev.push({ ...g, E, ry: at(ry, g.t) + Math.PI }); });
+    const ZS = []; G.forEach(g => { if (g.z < 0) return; const E = dir(at(ry, g.t) + (g.lado || 0), R, em(g.t)); (ZS[g.z] ??= { i: g.z, ev: [] }).ev.push({ ...g, E, ry: at(ry, g.t) + (g.lado || 0) + Math.PI }); });
     ZS.forEach((z, i) => { const e = z.ev[0]; z.apr = o.rumo + (e.apr ?? e.ang * .4 + ((i * 7) % 5 - 2) * (o.leque ?? .045));   // golpe com apr: de onde ele chega (desviar de um corpo no chão, EP63)
       z.v = [.021, .019, .024][i % 3]; z.w = H_ANDA[i % 3]; // pista: de longe a horda vem ao longo da estrada; nos últimos 2,5 m vira para a direção da luta (rumo)
       const lg = (o.pista ?? o.rumo) + z.apr - o.rumo; z.S = t => { const s = z.v * (e.t - t); return dir(lg, Math.max(0, s - 2.5), dir(z.apr, Math.min(s, 2.5), e.E)); }; z.F = t => z.apr + (lg - z.apr) * sm((z.v * (e.t - t) - 2.2) / .6) + Math.PI;
@@ -872,7 +893,8 @@ export function horda(o) { const K0 = o.tomadas[0], INI = k => { let s = 0; for 
     return { G, segs, em, ry: t => at(ry, t), ZS, FIM, meio: t => ({ x: at(mx, t), z: at(mz, t) }) }; };
   const pl = () => P ??= monta(), zumbi = (z, t) => { const h = o.zumbis[z.i], F = z.ry0 ?? z.apr + Math.PI, V = passoDe(z.w).V, fase = z.i * 7; let i = -1; z.ev.forEach((e, j) => { if (t >= e.t) i = j; });
     if (i < 0 && z.de) { const a = z.de, s0 = a.sai || 0, faz = [a.faz, (t + 400) * (a.vel || .8) + fase, true], s = z.v * (z.ev[0].t - t); return zPoe(h, z.S(t), z.F(t), t < s0 ? faz : [z.w, fase + 4000 - s / V, true, null, t < s0 + 10 ? [...faz, 1 - sm((t - s0) / 10), 0] : undefined], true); }
-    if (i < 0) { const s = z.v * (z.ev[0].t - t); return zPoe(h, z.S(t), z.ry0 ?? z.F(t), [z.w, fase + 4000 - s / V, true], true); }
+    if (i < 0) { const falta = z.ev[0].t - t, s = z.v * falta, anda = [z.w, fase + 4000 - s / V, true], k = o.ataca && falta < 26 ? sm((26 - falta) / 12) : 0;   // o.ataca (EP76): antes do golpe ele avança de braços no alvo
+      return zPoe(h, z.S(t), z.ry0 ?? z.F(t), k > 0 ? [o.ataca, Math.min(26 - falta, PZ.clipLen(o.ataca) - 1), false, null, [...anda, 1 - k, 0]] : anda, true); }
     const e = z.ev[i], n = z.ev[i + 1], u = t - e.t, bem = (d, k) => ({ x: e.E.x - Math.sin(e.ry) * d * sm(k), z: e.E.z - Math.cos(e.ry) * d * sm(k) }), antes = i ? (z.ev[i - 1].tipo === 'empurra' ? ['z_shovefall', PZ.clipLen('z_shovefall') - 1, false] : [z.w, fase, true]) : [z.w, fase + 4000, true];
     const mix = u < 4 ? [...antes, 1 - u / 4, 0] : undefined, poeC = (c, d, vivo) => zPoe(h, bem(d, u / 10), e.ry, [c, Math.min(u, PZ.clipLen(c) - 1), false, null, mix], vivo);
     if (e.tipo === 'chao') { const a = z.ev[i - 1]; return zPoe(h, { x: a.E.x - Math.sin(a.ry) * .3, z: a.E.z - Math.cos(a.ry) * .3 }, a.ry, u < 10 ? ['z_headreact_back', u, false] : ['z_shovefall', PZ.clipLen('z_shovefall') - 1, false], false); }
@@ -1360,7 +1382,7 @@ const ACAB_T = { mats: new WeakSet(), texs: new WeakSet(), discos: [], tex: null
 function discoSombra(i) { if (!ACAB_T.tex) { const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'), g = x.createRadialGradient(256, 256, 16, 256, 256, 256);
     g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(.55, 'rgba(0,0,0,.28)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 512, 512); ACAB_T.tex = new THREE.CanvasTexture(c); }
   let d = ACAB_T.discos[i]; if (!d) { d = ACAB_T.discos[i] = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: ACAB_T.tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
-    d.rotation.x = -Math.PI / 2; d.userData.uid = 'efeito.sombra_contato'; d.renderOrder = 1; scene.add(d); } return d; }
+    d.rotation.x = -Math.PI / 2; d.userData.uid = 'efeito.sombra_contato'; d.userData.semLuz = true; d.renderOrder = 1; scene.add(d); } return d; }
 function acabamento() { if (!(+NN >= 73 && +NN < 90)) return;
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.16;
   sun.intensity *= 1.12; hemi.intensity *= 1.3;
