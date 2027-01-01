@@ -68,7 +68,22 @@
    "dicasdejogos",
    "survivalgame"
   ],
-  "youtube": {
+  "redes": {
+      "proximo": "a fogueira dentro de casa que pode virar incêndio",
+      "fixado": "Onde o seu personagem dorme hoje: cama, sofá ou chão?",
+      "playlist": "Noite na base",
+      "relacionado": "",
+      "instagram": {
+        "abre": "Project Zomboid: dormiu no chão? Você acorda mais cedo e descansa menos.",
+        "envio": "Manda pra quem ainda dorme no chão da base.",
+        "hashtags": ["jogodezumbi", "jogosdesobrevivencia"]
+      },
+      "tiktok": {
+        "busca": "Project Zomboid: quanto custa dormir no chão.",
+        "hashtags": ["jogodezumbi", "jogosdesobrevivencia"]
+      }
+    },
+    "youtube": {
    "resumo": "Quanto custa dormir no chão no Project Zomboid Build 42: sono mais curto e descanso mais lento, e o que usar no lugar.",
    "tags": [
     "project zomboid dormir",

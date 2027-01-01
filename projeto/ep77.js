@@ -4,7 +4,7 @@ import { THREE, PZ, S, scene, U, lamps } from './engine.js';
 import { camOn, sombras, umaLuz } from './cenarios.js';
 import { montarSandbox } from './cena.js';
 import { alfaLimpo } from './tiles.js';
-import { rodar, prepara, seq, maos, hora, luz, cenario, mundoDoJogo, lampiao, PLANO, sm, palavra, som } from './tomada.js';
+import { rodar, prepara, seq, maos, hora, luz, cenario, mundoDoJogo, lampiao, PLANO, sm, palavra, som, tamanhoReal } from './tomada.js';
 const { lerp, clamp } = U;
 const ler = url => fetch(url, { cache: 'no-store' }).then(r => r.json());
 [...scene.children].forEach(c => { if (!c.isLight) c.visible = false; });
@@ -55,6 +55,7 @@ const rumo = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
 const MIX = (a, b, t) => lerp(a, b, sm(t));
 const TRAV = 'pillow', MT = (await import('./assets/pz/itens/Material.js')).default;
 await PZ.addModelos({ mesh: { [TRAV]: MT.mesh[TRAV] }, tex: { [TRAV]: MT.tex[TRAV] } });
+tamanhoReal({ [TRAV]: .46 });
 const SAI = 94;   // quadro da T1 em que começa a andar
 let andado = 0;
 const TOMADAS = [
@@ -62,7 +63,7 @@ const TOMADAS = [
   (lf, f, len, c) => { hora(3.0, 3.02);
     seq(lf, f, CAMA, OESTE + .925, [[-9, 's_getup_back', { vel: .85, fica: true }]], { novo: true, semGesto: true });
     const k = sm((lf - 44) / (len - 44));
-    camera(c, lerp(7.6, 7.2, k), lerp(15.0, 14.4, k), lf < 44 ? lerp(PLANO.fechado * 1.14, PLANO.fechado * .85, sm(lf / 44)) : lerp(PLANO.fechado * .85, PLANO.medio * 1.15, k), .5); },
+    camera(c, lerp(7.6, 7.2, k), lerp(15.0, 14.4, k), lf < 44 ? lerp(PLANO.fechado * .92, PLANO.fechado * .78, sm(lf / 44)) : lerp(PLANO.fechado * .78, PLANO.medio * 1.15, k), .5); },
   // T1: agacha e passa a mão no chão onde dormiu; levanta e começa a andar para o sofá
   (lf, f, len, c) => { hora(3.03, 3.05); andado = len - SAI;
     seq(lf, f, anda(CAMA, SOFA, Math.max(0, lf - SAI)), lerp(OESTE, NORTE, sm((lf - SAI + 6) / 14)), [[0, 's_idle', { loop: true }], [6, 's_lootlow', { vel: 1, mis: 20 }], [74, 's_idle', { loop: true, mis: 20 }], [SAI, 's_walk', { loop: true, vel: .9, mis: 8 }]], { semGesto: true, semGiro: true });
@@ -77,7 +78,7 @@ const TOMADAS = [
   (lf, f, len, c) => { hora(3.09, 3.12); const n = clamp(lf - 34, 0, passos(SOFA, CHAO)), g = 34 + passos(SOFA, CHAO);
     const s3 = sm((lf - 2) / 26);
     seq(lf, f, lf < 34 ? SENTA.clone().lerp(SOFA, s3) : anda(SOFA, CHAO, n), SUL, [[-60, 's_satchairin', { vel: .95, loop: false, fica: true }], [2, 's_satchairout', { vel: 1, mis: 12, fica: true, loop: false }], [34, 's_walk', { loop: true, vel: .8, mis: 8 }], [g, 's_idle', { loop: true, mis: 8 }], [g + 14, 's_sitground_in', { vel: 1, mis: 14, fica: true, loop: false }]], { novo: true, semGesto: true, semGiro: true, base: ALT * (1 - s3) });
-    camera(c, 7.4, 12.6, lerp(PLANO.medio * 1.4, PLANO.medio * 1.3, sm(lf / len)), .35); },
+    camera(c, 7.4, 12.6, lerp(PLANO.medio * 1.22, PLANO.medio * 1.12, sm(lf / len)), .37); },
   // T4: sentado no chão esperando as horas; no fim boceja e começa a levantar
   (lf, f, len, c) => { hora(3.12, 3.18);
     seq(lf, f, CHAO, SUL, [[0, 's_sitground_actionidle', { loop: true, vel: .8 }], [55, 's_sitground_wipe_arm_l_1h', { mis: 14 }], [120, 's_sitground_actionidle', { loop: true, mis: 14 }], [len - 74, 's_sitground_out', { vel: 1.2, mis: 16, fica: true, loop: false }]], { semGesto: true });
@@ -85,12 +86,12 @@ const TOMADAS = [
   // T5: de pé, anda até o lugar onde acordou e olha em volta
   (lf, f, len, c) => { hora(3.18, 3.2); const alvo = P(7.4, 14.6), w = passos(CHAO, alvo);
     seq(lf, f, anda(CHAO, alvo, lf - 8), lf < w + 8 ? SUL : lerp(SUL, NORTE, sm((lf - w - 8) / 45)), [[0, 's_idle', { loop: true }], [8, 's_walk', { loop: true, vel: .9, mis: 8 }], [w + 8, 's_walk', { loop: true, vel: .5, mis: 8 }], [w + 40, 's_idle', { loop: true, mis: 12 }]], { semGesto: true, semGiro: true });
-    camera(c, MIX(7.4, 6.6, lf / len), 14.2, lerp(PLANO.medio * 1.45, PLANO.medio * 1.65, sm(lf / len)), .42); },
+    camera(c, MIX(7.4, 6.6, lf / len), 14.2, lerp(PLANO.medio * 1.18, PLANO.medio * 1.35, sm(lf / len)), .42); },
   // T6 virada: anda até o sofá, vira e senta
   (lf, f, len, c) => { hora(3.2, 3.24); const a = P(7.4, 14.6), w = passos(a, SOFA), g = w + 30;
     const s6 = sm((lf - g) / 26);
     seq(lf, f, anda(a, SOFA, lf).lerp(SENTA, s6), lf < w ? NORTE : lerp(NORTE, SUL, clamp((lf - w) / 30)), [[0, 's_walk', { loop: true, vel: .9 }], [w, 's_walk', { loop: true, vel: .55, mis: 8 }], [g, 's_satchairin', { vel: .95, mis: 12, fica: true, loop: false }]], { novo: true, semGesto: true, semGiro: true, base: ALT * s6 });
-    camera(c, 7.4, MIX(13.4, 12.0, lf / (len * .7)), lerp(PLANO.medio * 1.7, PLANO.fechado * 1.05, sm(lf / len)), .42); },
+    camera(c, 7.4, MIX(13.4, 12.0, lf / (len * .7)), lerp(PLANO.medio * 1.35, PLANO.fechado * 1.05, sm(lf / len)), .42); },
   // T7: levanta do sofá e se espreguiça cansado
   (lf, f, len, c) => { hora(3.24, 3.26);
     const s7 = sm((lf - 2) / 22);
@@ -99,7 +100,7 @@ const TOMADAS = [
   // T8 convite: a fogueira acesa no meio da sala; ele chega perto e olha
   (lf, f, len, c) => { hora(3.3, 3.32); const a = P(5.4, 15.5), w = passos(a, FOGO_P);
     seq(lf, f, anda(a, FOGO_P, lf), rumo(FOGO_P, P(8.5, 16.2)), [[0, 's_walk', { loop: true, vel: .9 }], [w, 's_idle', { loop: true, mis: 10 }], [w + 24, 's_lootlow', { vel: .9, mis: 20 }]], { novo: true, semGesto: true, semGiro: true });
-    camera(c, 7.9, 15.6, lerp(PLANO.medio * 1.2, PLANO.medio * .95, sm(lf / len)), .5); },
+    camera(c, 7.9, 15.6, lerp(PLANO.medio * 1.2, PLANO.medio * .95, sm(lf / len)), .37); },
   // T9: deitado na cama do quarto
   (lf, f, len, c) => { hora(3.35, 3.37);
     seq(lf, f, LEITO, SUL, [[-40, 's_asleep', { loop: true, vel: .6 }]], { novo: true, semGesto: true, base: .66 });
@@ -107,7 +108,7 @@ const TOMADAS = [
   // T10: no quintal, do saco de dormir até a barraca
   (lf, f, len, c) => { hora(3.4, 3.44); const a = P(10.6, 22.2), b = P(12.05, 22.35), t0 = 60, w = passos(a, b);
     seq(lf, f, anda(a, b, lf - t0), lf < t0 ? rumo(a, P(11.15, 21.65)) : MIX(rumo(a, P(11.15, 21.65)), LESTE, (lf - t0) / 14), [[0, 's_lootlow', { vel: 1 }], [t0, 's_walk', { loop: true, vel: .9, mis: 16 }], [t0 + w, 's_idle', { loop: true, mis: 10 }], [t0 + w + 14, 's_lootlow', { vel: .9, mis: 20 }]], { novo: true, semGesto: true, semGiro: true });
-    camera(c, MIX(10.9, 12.8, (lf - t0) / w), MIX(22.3, 21.0, (lf - t0) / w), lerp(PLANO.medio * .95, PLANO.medio * 1.2, sm(lf / len)), .36); },
+    camera(c, MIX(11.5, 12.6, (lf - t0) / w), MIX(22.0, 21.5, (lf - t0) / w), lerp(PLANO.medio * 1.15, PLANO.medio * 1.45, sm(lf / len)), .38); },
   // T11: travesseiro na mão, desce e senta no chão
   (lf, f, len, c) => { hora(3.46, 3.5); maos({ R: TRAV });
     const a = P(6.4, 15.6), w = passos(a, CHAO);
@@ -116,14 +117,14 @@ const TOMADAS = [
   // T12 resumo: levanta com o travesseiro, vai até o sofá e senta
   (lf, f, len, c) => { hora(3.5, 3.55); const a = P(5.6, 12.5), w = passos(a, SOFA), g = w + 30, s12 = sm((lf - g) / 26);
     seq(lf, f, anda(a, SOFA, lf).lerp(SENTA, s12), lf < w ? rumo(a, SOFA) : lerp(rumo(a, SOFA), SUL, clamp((lf - w) / 24)), [[0, 's_walk', { loop: true, vel: .9 }], [w, 's_walk', { loop: true, vel: .55, mis: 8 }], [g, 's_satchairin', { vel: .95, mis: 12, fica: true, loop: false }]], { novo: true, semGesto: true, semGiro: true, base: ALT * s12 });
-    camera(c, 7.1, 12.2, lerp(PLANO.medio * 1.6, PLANO.medio * 1.0, sm(lf / len)), .42); },
+    camera(c, 7.1, 12.2, lerp(PLANO.medio * 1.3, PLANO.medio * 1.0, sm(lf / len)), .42); },
   // T13: de volta ao primeiro quadro
   (lf, f, len, c) => { hora(3.55, 3.57);
     seq(lf, f, CAMA, OESTE + .925, [[-9, 's_getup_back', { vel: .02, fica: true }]], { novo: true, semGesto: true });
-    camera(c, 7.6, 15.0, lerp(PLANO.medio, PLANO.fechado * 1.14, sm(lf / len)), .5); },
+    camera(c, 7.6, 15.0, lerp(PLANO.medio, PLANO.fechado * .92, sm(lf / len)), .5); },
 ];
 const fog = [fogo];
-const travS = await poe('travsofa', 'Material', 'pillow', 7.82, 11.6, .571, .3); travS.position.y = .45;
+const travS = await poe('travsofa', 'Material', 'pillow', 7.86, 11.3, .42, .1); travS.position.y = .45;
 // sons pela cena: passos no quadro em que o pé pisa; suspiro, fogueira e coruja na ação
 const pisa = (id, n = 12, db = -20) => { for (let i = 0; i < n; i++) som(id, { causa: 'S', motivo: 'o pé dele', db }); };
 const diz = (id, q, motivo, db = -20) => som(id, { q, causa: 'S', motivo, db });

@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2027-01-01 · klistro (Claude) · EP77: refinamento (travesseiro menor, barraca inteira, fogueira acima do cartão, gancho mais perto e laço no fim, planos menos abertos), capa v5 e textos por rede
 - 01/01 — EP77: 14 tomadas montadas (sentar no sofá e no chão corrigidos, cartões sem número errado na contagem, barraca inteira).
 - 01/01 — EP77: amostra refeita na casa completa do mapa do jogo (sentar na poltrona, sem saltos de pose).
 - 2027-01-01 · klistro (Claude) · EP77 "dormir no chão": roteiro e decupagem aprovados pelo revisor; kit do EP76 (tomada.js: ferramenta firme na mão, zumbi que ataca, guarda); pauta 77 e 78
