@@ -55,3 +55,5 @@ v4 (31/12, 22,5 s): takes em velocidade real, câmera lenta só no contato (sem 
 v5 (31/12): pega sem IK no braço (gira o cabo para passar pelas duas palmas). Horda pré-simulada: velocidade medida no clipe (`PASSO`, m por quadro), viram aos poucos, esperam quem está na frente, mordem ou agarram ao chegar.
 
 v6 (31/12): machado na orientação do clipe do jogo (o giro pelas duas palmas só vale para desvio pequeno), escala .9. Final 4 s mais longo (26,5 s), passos do "como participar" mais espaçados.
+
+v7 (01/01): machado 0,85 m e taco 0,87 m; horizonte em anel (céu, mata e véu de névoa); sem glitch, clarão, chicote, linhas de velocidade e brilho no impacto; amigo com boné vermelho, barba e cabelo ruivos; expressões pintadas na textura do rosto.

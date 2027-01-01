@@ -28,7 +28,6 @@ E = [(boom, 0, -3, None), (jogo(AXE.format(1)), .28, 0, None), (jogo(ZH.format(1
      (jogo('Veiculos/vehicle_engine_1.wav'), 15.0, -9, 2.0), (jogo('Veiculos/vehicle_skid.wav'), 15.3, -10, 1.2),
      (boom, 16.2, -5, None), (pop, 16.7, -9, None), (pop, 16.9, -9, None), (pop, 17.3, -8, None), (pop, 19.1, -8, None), (pop, 21.4, -8, None), (jogo('Personagem/levelup.wav'), 22.8, -13, 1.6), (pop, 23.1, -8, None)]
 E += [(jogo('Personagem/heart.wav'), 2.0 + i * .625, -7, None) for i in range(8)]                 # coração no ritmo da vinheta vermelha
-E += [(whoosh, c - .2, -12, None) for c in (1.5, 3.4, 5.6, 7.2, 14.6, 16.2)]                     # passagem só onde há transição
 E += [(tecla, 19.4 + i / 12, -12, None) for i in range(15)]                                      # digitando o comentário
 ins, fil = [], []
 for k, (p, t, db, d) in enumerate(E):

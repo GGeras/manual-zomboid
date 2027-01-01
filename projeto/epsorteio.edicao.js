@@ -24,7 +24,7 @@ const legenda = v => { const f = FALAS.find(f => v >= f[0] && v < f[1]); if (!f)
   TXT.querySelectorAll('span').forEach((s, i) => { const u = f[0] === 0 ? 1 : cl((v - f[0] - i * .11) / .22); s.style.opacity = u > 0 ? 1 : 0; s.style.transform = `translateY(${(1 - volta(u)) * 60}px) scale(${.5 + .5 * volta(u)}) rotate(${(1 - u) * (i % 2 ? 9 : -9)}deg)`; }); };
 
 // transições: [instante do corte, tipo]
-const CORTES = [[1.5, 'glitch'], [2.0, 'flash'], [3.4, 'chicoteE'], [5.6, 'soco'], [7.2, 'chicoteD'], [14.6, 'chicoteE'], [16.2, 'flash']];
+const CORTES = [];   // corte seco: sem falha de tela, clarão nem chicote
 const GOLPES = [.3, 9.0, 10.5, 11.65];   // instante do contato no vídeo
 const imagem = v => { let tx = 0, ty = 0, esc = 1.02, blur = 0, extra = '', fl = 0;
   for (const [c, tipo] of CORTES) { const d = v - c; if (d < -.12 || d > .2) continue; const antes = d < 0, k = antes ? 1 + d / .12 : 1 - d / .2, k2 = k * k;   // k: 1 no corte, 0 longe dele
@@ -32,8 +32,8 @@ const imagem = v => { let tx = 0, ty = 0, esc = 1.02, blur = 0, extra = '', fl =
     if (tipo === 'soco') { esc += .22 * k2; blur += 8 * k2; }
     if (tipo === 'flash') { fl = Math.max(fl, (c > 15 ? .45 : .8) * k2); esc += .08 * k2; }
     if (tipo === 'glitch') { tx += Math.sin(v * 97) * 40 * k; blur += 3 * k; extra += ` hue-rotate(${Math.sin(v * 61) * 90 * k}deg) saturate(${1 + 2 * k})`; } }
-  for (const g of GOLPES) { const d = v - g; if (d >= 0 && d < .25) { const k = 1 - d / .25; tx += Math.sin(d * 90) * 14 * k; ty += Math.cos(d * 77) * 12 * k; esc += .06 * k * k; if (d < .07) fl = Math.max(fl, .22 * (1 - d / .07)); extra += ` contrast(${1 + .12 * k})`; } }
-  if (v >= 1.5 && v < 2.0) { tx += Math.sin(v * 53) * 18; extra += ' saturate(.25) contrast(1.35) brightness(1.15)'; }
+  for (const g of GOLPES) { const d = v - g; if (d >= 0 && d < .25) { const k = 1 - d / .25; tx += Math.sin(d * 90) * 14 * k; ty += Math.cos(d * 77) * 12 * k; esc += .06 * k * k;  } }
+  if (v >= 1.5 && v < 2.0) extra += ' saturate(.35)';
   gl.style.transform = `translate(${tx}px,${ty}px) scale(${esc})`; gl.style.filter = (blur > .3 ? `blur(${blur.toFixed(1)}px)` : '') + extra; FLASH.style.opacity = fl; };
 
 const etiqueta = (p, texto, cor, t) => { TAG.style.opacity = sm(t / .15); TAG.style.left = cl(p.x, 190, 890) + 'px'; TAG.style.top = cl(p.y, 470, 1100) + 'px'; TAG.firstElementChild.textContent = texto; TAG.style.setProperty('--c', cor); TAG.style.transform = `translate(-50%,-100%) scale(${.6 + .4 * volta(cl(t / .3))}) translateY(${Math.sin(t * 7) * 8}px)`; };
@@ -54,7 +54,7 @@ export function edicao(v, C) {
   // perigo: vinheta vermelha pulsando como coração
   VERM.style.opacity = v >= 2.0 && v < 8.3 ? .35 + .4 * Math.pow(Math.max(0, Math.sin(v * Math.PI * 2 * 1.6)), 6) : v < 1.5 ? .5 : 0;
   // rebobinar
-  const rw = v >= 1.5 && v < 2.0; REW.style.opacity = rw ? 1 : 0; REW.style.backgroundPositionY = (v * 900) + 'px';
+  const rw = v >= 1.5 && v < 2.0; REW.style.opacity = rw ? 1 : 0; REW.style.backgroundImage = 'none';
   // escolha A/B com relógio
   const e = v >= 5.6 && v < 7.2; ESCOLHA.style.opacity = e ? sm((v - 5.6) / .15) : 0;
   const barras = e ? sm((v - 5.6) / .25) : 0; FAIXA1.style.height = FAIXA2.style.height = (190 * barras) + 'px';
@@ -63,7 +63,7 @@ export function edicao(v, C) {
     a.style.transform = `translateX(${(1 - volta(t / .3)) * -500}px) scale(${escolheu ? .85 : 1})`; a.style.opacity = escolheu ? .3 : 1;
     b.style.transform = `translateX(${(1 - volta((t - .08) / .3)) * 500}px) scale(${escolheu ? 1.18 + .06 * Math.sin((v - 6.75) * 30) * cl(1 - (v - 6.75) / .4) : 1})`; b.classList.toggle('sim', escolheu); }
   // linhas de velocidade na corrida
-  LINHAS.style.opacity = (v >= 7.2 && v < 8.3) || (v >= 13.5 && v < 14.6) ? .5 : 0; LINHAS.style.transform = `rotate(${Math.floor(v * 24) * 37}deg) scale(1.1)`;
+  LINHAS.style.opacity = 0; LINHAS.style.transform = `rotate(${Math.floor(v * 24) * 37}deg) scale(1.1)`;
   // fechamento: título, os dois em cena com o que cada um ganha, três passos um a um e o botão
   CARTAO.style.opacity = card ? 1 : 0;
   NOMES.forEach((n, i) => { const u = cl((v - 16.7 - i * .2) / .35); n.style.opacity = card ? sm(u) : 0; if (!card) return; const p = C.tela(i ? 'amigo' : 'voce'); n.style.left = cl(p.x, 190, 890) + 'px'; n.style.top = (p.y + 34 + (1 - sm(u)) * 30) + 'px'; });

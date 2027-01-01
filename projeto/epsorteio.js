@@ -23,7 +23,12 @@ for (let k = 0; k < 190; k++) { const lado = k % 2 ? 1 : -1, x = -24 + RH(k) * 3
   F.C.placa(ARV[k % 4], x, z).scale.set(e * (RH(k + 90) < .5 ? -1 : 1), e, 1); }
 const CAPIM = ['e_newgrass_1_40', 'e_newgrass_1_41', 'e_newgrass_1_16', 'e_newgrass_1_17', 'e_newgrass_1_64', 'f_bushes_1_67', 'f_bushes_1_99'];
 for (let k = 0; k < 420; k++) { const lado = k % 2 ? 1 : -1; F.C.placa(CAPIM[k % (k % 9 ? 5 : 7)], -22 + RH(k + 300) * 32, lado * (2.1 + Math.pow(RH(k + 340), 1.3) * 6)); }
-F.C.chao(PISO.terra, -16, -2, 8, 1, { y: .02, seed: 3 });
+F.C.chao(PISO.terra, -64, -2, 40, 1, { y: .02, seed: 3 });
+for (const [x0, z0, x1, z1] of [[-64, -48, -17, 48], [17, -48, 48, 48], [-16, -48, 16, -17], [-16, 17, 16, 48]]) F.C.chao(PISO.grama, x0, z0, x1, z1, { seed: 21, tint: '#8f9a80' });
+{ const LONGE = ['e_canadianhemlockJUMBO_1_1', 'e_virginiapineJUMBO_1_1', 'e_americanlindenJUMBO_1_1', 'e_redmapleJUMBO_1_0', 'e_canadianhemlock_1_3', 'e_virginiapine_1_3'];
+  let n = 0; for (let i = -62; i <= 46; i += 3.2) for (let j = -46; j <= 46; j += 3.2) { n++; const x = i + (RH(n + 2000) - .5) * 2.4, z = j + (RH(n + 2600) - .5) * 2.4;
+    if ((Math.abs(x) < 15 && Math.abs(z) < 15) || Math.abs(z) < 3.4 + RH(n) * 1.5) continue;   // perto já tem mata; a estrada segue aberta até o fim
+    const e = .9 + RH(n + 3100) * .6; F.C.placa(LONGE[n % 6], x, z, { tint: '#8c977f' }).scale.set(e * (n % 2 ? 1 : -1), e, 1); } }
 // moitas em caixa viram a moita do jogo em pé (de perto a caixa lia como cubo)
 { const cx = [], w = new THREE.Vector3(); F.C.G.updateMatrixWorld(true); F.C.G.traverse(m => { if (m.isMesh && !m.userData.base && /^f_bushes/.test(m.userData.tile || '') && m.geometry.type === 'BoxGeometry') cx.push(m); }); cx.forEach(m => { m.getWorldPosition(w); m.visible = false; if (Math.abs(w.z - P0.z) > 2.2) F.C.placa(m.userData.tile, w.x - P0.x, w.z - P0.z); }); }
 F.C.G.updateMatrixWorld(true);
@@ -61,12 +66,31 @@ const carroX = s => .9 + Math.min(6, Math.pow(Math.max(0, s - RE), 2) * 1.6);
 // ---------- elenco ----------
 // o sobrevivente do canal (mesmo rosto e cabelo), roupa de noite: couro, jeans, coturno e luvas; o amigo de militar
 const H = await vestidoCom(['Jacket_LeatherBrown', 'Trousers_Denim', 'Shoes_ArmyBoots', 'Gloves_FingerlessLeatherGloves'], scene, { hair: 'short', hairColor: '#4a2e1a', fino: true, gasto: { sujeira: .5, sangue: .25 } });
-const AM = await vestidoCom(['Jacket_ArmyCamoGreen', 'Trousers_CamoGreen', 'Shoes_ArmyBoots'], scene, { hair: 'short', hairColor: '#171310', fino: true, gasto: { sujeira: .8, sangue: .35 } });
+const AM = await vestidoCom(['Jacket_ArmyCamoGreen', 'Trousers_CamoGreen', 'Shoes_ArmyBoots'], scene, { hair: 'shorthat', hairColor: '#b4531f', beard: 'full', beardColor: '#b4531f', hat: ['baseballcap', 'baseballcapred'], fino: true, gasto: { sujeira: .8, sangue: .35 } });
+// rosto: sobrancelha, olhos e boca pintados na própria textura do jogo (UVs da cabeça medidas no epsite.js); o corpo do jogo não tem expressão
+const rosto = h => { const T = h.pz.meshes.body.material.map, C = T.image, X = C.getContext('2d'), B = document.createElement('canvas'); B.width = C.width; B.height = C.height; B.getContext('2d').drawImage(C, 0, 0);
+  const k = C.width / 1024, R = [456, 100, 112, 124].map(v => v * k), cor = (x, y) => { const d = B.getContext('2d').getImageData(x * k, y * k, 1, 1).data; return `rgb(${d[0]},${d[1]},${d[2]})`; }, testa = cor(512, 112), pele = cor(512, 174); let antes = '';
+  return ({ sob = 0, raiva = 0, olho = 0, boca = 0, sorri = 0 }) => { const chave = [sob, raiva, olho, boca, sorri].map(v => Math.round(v * 12)).join(); if (chave === antes) return; antes = chave;
+    X.setTransform(1, 0, 0, 1, 0, 0); X.drawImage(B, ...R, ...R); X.save(); X.scale(k, k);
+    if (sob || raiva) { X.fillStyle = testa; X.fillRect(468, 116, 88, 17);
+      for (const [x0, lado] of [[468, -1], [514, 1]]) { X.save(); X.translate(x0 + 21, 124 - sob * 5 + raiva * 5); X.rotate(lado * (sob * .32 - raiva * .42)); X.fillStyle = 'rgba(35,20,12,.95)'; X.fillRect(-18, -2.8, 36, 5.6); X.restore(); } }
+    if (olho > .05) for (const ox of [492, 532]) { X.fillStyle = testa; X.beginPath(); X.ellipse(ox, 135 + 4 * olho, 9, 4.5 * olho + .5, 0, 0, 7); X.fill(); }
+    if (boca > .04 || sorri > .04) { X.fillStyle = pele; X.beginPath(); X.ellipse(512, 190, 19, 9, 0, 0, 7); X.fill(); }
+    if (boca > .04) { const w = 10 + 3 * boca, a = 2 + 8 * boca; X.fillStyle = '#5a2620'; X.beginPath(); X.ellipse(512, 192, w, a, 0, 0, 7); X.fill(); X.fillStyle = '#e9e2d2'; X.fillRect(512 - w * .65, 192 - a * .75, w * 1.3, a * .35); }
+    else if (sorri > .04) { X.lineCap = 'round'; X.strokeStyle = '#5a2620'; X.lineWidth = 4.5; X.beginPath(); X.moveTo(496, 188 - 2 * sorri); X.quadraticCurveTo(512, 188 + 13 * sorri, 528, 188 - 2 * sorri); X.stroke(); }
+    X.restore(); T.needsUpdate = true; }; };
+const CARA_H = rosto(H), CARA_A = rosto(AM);
+const pisca = (s, o) => ((s + o) % 3.1) < .12 ? 1 : 0;
+// ele: preocupado → decidido na luta (grito no contato) → alívio; o amigo: pavor e ofegante → fôlego → alívio
+const caras = (s, fim) => { if (fim) { CARA_H({ sorri: 1, olho: pisca(s, 0) }); CARA_A({ sorri: 1, sob: .3, olho: pisca(s, 1.4) }); return; }
+  const grito = HITS.concat(EMPURRA).some(h => s > h - .2 && s < h + .25);
+  CARA_H(s < 5.55 ? { sob: .8, olho: pisca(s, 0) } : { raiva: s < 11.8 ? 1 : .6, boca: grito ? .8 : s > 11.8 ? .3 : 0 });
+  CARA_A(s < 10.6 ? { sob: 1, boca: .45 + .3 * Math.abs(Math.sin(s * 5)) } : { sob: .6, boca: .25 + .2 * Math.abs(Math.sin(s * 6)), olho: pisca(s, 1.4) }); };
 window.__JOGO = true;   // arma na mão com a pega do jogo (pose_jogo.json)
 const IDX = (await import('./assets/pz/itens/_index.js')).default;
 for (const c of new Set(['fireaxe', 'baseballbat_spiked'].map(n => IDX[n]?.cat).filter(Boolean))) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
 await PZ.addModelos((await import('./assets/pz/armas_mao.js')).default);
-const arma = (h, nome) => { const me = PZ.propMesh(nome); if (PZ.desvira) me.geometry = PZ.desvira(me.geometry); const g = new THREE.Group(); g.add(me); me.scale.multiplyScalar(nome === 'fireaxe' ? .9 : .82); PZ.attach(h, 'Bip01_Prop1', g); return g; };
+const arma = (h, nome) => { const me = PZ.propMesh(nome); if (PZ.desvira) me.geometry = PZ.desvira(me.geometry); const g = new THREE.Group(); g.add(me); me.scale.multiplyScalar(nome === 'fireaxe' ? .57 : .49); PZ.attach(h, 'Bip01_Prop1', g); return g; };
 const MACHADO = arma(H, 'fireaxe'), TACO_AM = arma(AM, 'baseballbat_spiked');
 await PZ.addClips('s_sitground', 's_sitground_in', 's_idle', 's_idlebat', 's_walk', 's_runbat', 's_attackbat', 's_attackbat01_hitb', 's_attackbat02_hit', 's_attackbat_2', 's_walkaimbat', 's_idleaimbat', 's_breath', 'z_hitdeath_headright', 'z_staggerbackfall', 'z_walk', 'z_walk2', 'z_walk3', 'z_shovestagger_2m', 'z_death', 'z_bite_start', 's_scramblefloorback', 's_scramblefloorbackidle', 's_scramblefloorbacktoidle', 's_shove_bat', 'z_idle_lunge', 'z_shovestaggerleft_2m', 'z_shovestaggerright_2m', 'z_shovestagger_3m', 'z_hitreact_headright', 'z_walk5', 'z_bitelow_start');
 const ZS = Z.slice(0, 14);
@@ -87,7 +111,7 @@ const empunha = (h, g) => () => { if (!g.visible || !h.clip) return; const B = h
   if (w > 0 && d > .04) { const giro = new THREE.Quaternion().slerp(new THREE.Quaternion().setFromUnitVectors(u0, v), w), pai = g.parent.getWorldQuaternion(new THREE.Quaternion());
     g.quaternion.copy(pai.clone().invert().multiply(giro).multiply(pai)); g.updateMatrixWorld(true); [base, ponta] = eixoArma(g); }
   const u = ponta.clone().sub(base).normalize();
-  const punho = g.children[0].userData.item === 'fireaxe' ? .27 : .2, falta = R.clone().sub(base.clone().addScaledVector(u, punho)), pos = g.getWorldPosition(new THREE.Vector3()).add(falta); g.position.copy(g.parent.worldToLocal(pos)); g.updateMatrixWorld(true); };
+  const punho = g.children[0].userData.item === 'fireaxe' ? .2 : .16, falta = R.clone().sub(base.clone().addScaledVector(u, punho)), pos = g.getWorldPosition(new THREE.Vector3()).add(falta); g.position.copy(g.parent.worldToLocal(pos)); g.updateMatrixWorld(true); };
 H.posClip = empunha(H, MACHADO); AM.posClip = empunha(AM, TACO_AM);
 const poeH = (h, x, z, ry, clip) => { pose(h, { x: P0.x + x, z: P0.z + z, ry, clip }); PZ.apoiar(h, 0); h.g.visible = true; };
 const OESTE = -Math.PI / 2, LESTE = Math.PI / 2;
@@ -183,13 +207,13 @@ const horda = s => ZS.forEach((z, k) => { const p = onde(k, s), [, , , , , n, mo
 const IMPACTO = aditivo('#fff1c4', 0); IMPACTO.scale.set(.9, .9, 1); scene.add(IMPACTO);
 const impactos = s => { IMPACTO.material.opacity = 0;
   [[1, HITS[0], ALC[0].y], [2, HITS[1], ALC[1].y], [3, EMPURRA, 1.2]].forEach(([k, h, y]) => { const a = Math.round((s - h) * 30), [x, z] = [HORDA[k][0], HORDA[k][1]], [dx, dz] = DIR[k];
-    if (a >= 0 && a < 4) { IMPACTO.position.copy(W(x - dx * .2, y, z - dz * .2)); IMPACTO.material.opacity = (k === 3 ? .5 : .95) * (1 - a / 4); }
+    if (a >= 0 && a < 4) { IMPACTO.position.copy(W(x - dx * .2, y, z - dz * .2)); IMPACTO.material.opacity = 0; }
     if (k !== 3 && a >= 0 && a < 16) { puff(P0.x + x + dx * a * .05, y - a * a * .002, P0.z + z + dz * a * .05, a, { n: 16, seed: 5 + k, life: 16, size: .07, spread: .7, rise: .15, color: '#8a0f0f', op: .95 }); puff(P0.x + x + dx * a * .09, y + .1, P0.z + z + dz * a * .09, a, { n: 8, seed: 15 + k, life: 16, size: .045, spread: .5, rise: .6, color: '#b01515', op: .9 }); }
     const q = Math.round((s - h - .55) * 30); if (q >= 0 && q < 18) puff(P0.x + x + dx * .9, .12, P0.z + z + dz * .9, q, { n: 12, seed: 25 + k, life: 18, size: .22, spread: .9, rise: .25, color: '#6b5a44', op: .5 }); }); };
 
 // ---------- luz: noite de chuva, o farol é a luz principal ----------
-const NEVOA = new THREE.Fog('#0d1622', 8, 30);
-const luz = s => { scene.background.set('#0d1622'); scene.fog = NEVOA; hemi.color.set('#6f86ab'); hemi.groundColor.set('#141a14'); hemi.intensity = 1.25;
+const NEVOA = new THREE.Fog('#16243a', 10, 46);
+const luz = s => { scene.background.set('#0a1220'); scene.fog = NEVOA; hemi.color.set('#6f86ab'); hemi.groundColor.set('#141a14'); hemi.intensity = 1.25;
   sun.color.set('#9dbcf5'); sun.intensity = 1.7; tileLuz('#aebccb');
   const cx = carroX(s); CARRO.position.copy(W(cx, 0, 0)); CARRO.userData.lm.emissiveIntensity = 1;
   FAROIS.forEach(([l, z]) => { l.position.copy(W(cx - 2.3, .85, z)); l.target.position.copy(W(cx - 12, .3, z * 2)); l.target.updateMatrixWorld(); });
@@ -202,14 +226,26 @@ const video = f => Math.max(0, f / 30 - .2);
 const mundo = f => { const s = noMundo(video(f)); luz(s); F.C.show(); F.vida?.(f, 0, true);
   const [x, z] = posS(s); S.g.visible = false; S.bat.visible = false; MACHADO.visible = true; poeH(H, x, z, rySf(s), clipS(s));
   Z.slice(14).forEach(q => { q.g.visible = false; }); fogo(s, f); TACO_AM.visible = s >= 11.6;
-  impactos(s); amigo(s); horda(s); if (s >= 13.4) { H.g.visible = false; AM.g.visible = false; }   // os dois já estão na picape
+  impactos(s); amigo(s); horda(s); caras(s); if (s >= 13.4) { H.g.visible = false; AM.g.visible = false; }   // os dois já estão na picape
    sun.position.copy(W(x - 6, 14, z + 7)); sun.target.position.copy(W(x, 0, z)); sun.target.updateMatrixWorld(); return W(x, 0, z); };
 
 // ---------- câmera e texto ----------
+// horizonte sem borda: céu em degradê e três fileiras de mata na névoa, num anel que acompanha a câmera (além do chão que se vê)
+const CEU = (() => { const c = document.createElement('canvas'); c.width = 2048; c.height = 512; const x = c.getContext('2d'), HZ = 428;   // linha do chão na textura (y = 0 do mundo)
+  const g = x.createLinearGradient(0, 0, 0, HZ); g.addColorStop(0, '#0a1220'); g.addColorStop(.55, '#14233a'); g.addColorStop(1, '#30476a'); x.fillStyle = g; x.fillRect(0, 0, 2048, 512);
+  [['#22344f', 118, 13, 0], ['#1a2a40', 88, 17, 900], ['#142033', 58, 23, 1700]].forEach(([cor, alto, passo, semente]) => { x.fillStyle = cor;
+    for (let i = 0, u = 0; u < 2048; i++, u += passo * (.6 + RH(i + semente) * .8)) { const h = alto * (.6 + RH(i + semente + 7) * .8), l = passo * (1 + RH(i + semente + 13));
+      for (const d of [0, -2048, 2048]) { x.beginPath(); for (let k = 0; k <= 5; k++) { const y = HZ - h * (1 - k / 6), w = l * (k + 1) / 6; x.lineTo(u + d - w, y + h / 6); x.lineTo(u + d - w * .45, y + h / 7); } x.lineTo(u + d - l, HZ + 20); x.lineTo(u + d + l, HZ + 20); for (let k = 5; k >= 0; k--) { const y = HZ - h * (1 - k / 6), w = l * (k + 1) / 6; x.lineTo(u + d + w * .45, y + h / 7); x.lineTo(u + d + w, y + h / 6); } x.lineTo(u + d, HZ - h); x.fill(); } } });
+  const n = x.createLinearGradient(0, HZ - 50, 0, HZ + 8); n.addColorStop(0, 'rgba(22,36,58,0)'); n.addColorStop(1, '#16243a'); x.fillStyle = n; x.fillRect(0, HZ - 50, 2048, 142);
+  const T = new THREE.CanvasTexture(c); T.colorSpace = THREE.SRGBColorSpace; T.wrapS = THREE.RepeatWrapping; T.repeat.x = 3;
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(52, 52, 36, 64, 1, true), new THREE.MeshBasicMaterial({ map: T, side: THREE.BackSide, fog: false })); m.position.y = 36 * (HZ / 512) - 18; m.frustumCulled = false; scene.add(m);
+  // véu de névoa rente ao chão: some com a linha onde o chão longe acabava
+  const v = document.createElement('canvas'); v.width = 4; v.height = 128; const vx = v.getContext('2d'), vg = vx.createLinearGradient(0, 0, 0, 128); vg.addColorStop(0, 'rgba(22,36,58,0)'); vg.addColorStop(.6, 'rgba(22,36,58,.96)'); vg.addColorStop(1, '#16243a'); vx.fillStyle = vg; vx.fillRect(0, 0, 4, 128);
+  const VT = new THREE.CanvasTexture(v); VT.colorSpace = THREE.SRGBColorSpace; const veu = new THREE.Mesh(new THREE.CylinderGeometry(30, 30, 4.5, 64, 1, true), new THREE.MeshBasicMaterial({ map: VT, side: THREE.BackSide, transparent: true, depthWrite: false, fog: false })); veu.position.y = 1.75 - m.position.y; veu.frustumCulled = false; m.add(veu); return m; })();
 let TREME = 0, ULT = 0, SEMMATO = 2.2;
 const olhar = (olho, alvo, f, fov = 50, a = 0) => { const s = noMundo(video(f)), golpe = Math.max(0, ...HITS.map(h => s >= h && s < h + .25 ? 1 - (s - h) / .25 : 0));
   const o = olho.clone().add(V(Math.sin(f * .13) * a, Math.sin(f * .21 + 1) * a, Math.cos(f * .17) * a)).add(V(Math.sin(f * 7.1), Math.sin(f * 9.3), 0).multiplyScalar(golpe * .035 + TREME));
-  livre(o, alvo, fov); fpCamera(camP);
+  livre(o, alvo, fov); fpCamera(camP); CEU.position.x = o.x; CEU.position.z = o.z;
   // no plano do amigo levantando, quem passaria na frente da lente sai do quadro
   if (s >= 10.55 && s < 13.3) { const d = alvo.clone().sub(o).setY(0), L = d.length(); d.divideScalar(L); ZS.forEach(z => { const q = z.g.position.clone().sub(o).setY(0), a = q.dot(d); if (a < L - .5 && a > -1 && q.addScaledVector(d, -a).length() < 1.3) z.g.visible = false; }); } PLACAS.forEach(([m, b]) => { m.visible = Math.hypot(b.x - o.x, b.z - o.z) > (o.y < 3 ? SEMMATO : 0); }); rain(alvo.x, alvo.z, f, .75); };
 const marco = n => { const s = noMundo(video(ULT)); if (n === 'carro') return W(carroX(s), 0, 0); if (n === 'amigo') { const [x, z] = posA(s); return W(x, 0, z); } const k = n === 'golpe1' ? 1 : 2, [hx, hz] = posS(HITS[k - 1]); return W((hx + HORDA[k][0]) / 2, 0, (hz + HORDA[k][1]) / 2); };
@@ -225,7 +261,7 @@ CAM.golpe = (lf, f, len, p) => { mundo(f); ULT = f; const t = sm(lf / len), k = 
   SEMMATO = 3.6; olhar(W(mx + ox * d, p.altura, mz + oz * d), W(mx, .95, mz), f, p.lente, .003); SEMMATO = 2.2; };
 const CHAVE = new THREE.PointLight('#ffdfb0', 0, 9, 1.4); scene.add(CHAVE);
 CAM.final = (lf, f, len) => { mundo(f); ULT = f; const s = noMundo(video(f)), cx = carroX(s), x = cx - 4.6, t = sm(lf / len);
-  H.g.visible = AM.g.visible = true; MACHADO.visible = TACO_AM.visible = false; ZS.forEach(z => { z.g.visible = false; });
+  H.g.visible = AM.g.visible = true; caras(s, true); MACHADO.visible = TACO_AM.visible = false; ZS.forEach(z => { z.g.visible = false; });
   poeH(H, x, -.4, OESTE - .12, cl('s_idle', s * 24, true)); poeH(AM, x, .4, OESTE + .12, cl('s_idle', s * 24 + 41, true)); CHAVE.position.copy(W(x - 2.2, 2.3, .6)); CHAVE.intensity = 14;
   SEMMATO = 3.2; olhar(W(x - lerp(7.0, 6.5, t), 1.25, lerp(.25, -.1, t)), W(x, .9, 0), f, 40, .002); SEMMATO = 2.2; };
 const TAKES = takesDoPlano(window.PLANO, CAM, {});
@@ -235,7 +271,7 @@ const dados = () => ({ dist: Math.hypot(H.g.position.x - AM.g.position.x, H.g.po
 let ULTW = 0;
 // depuração: window.__dbg = {clip, q, ang, sem} posa só ele e olha de perto; window.__passo(clipe) mede o pé no chão
 window.__passo = nome => { const h = ZS[0], r = []; for (let q = 0; q < PZ.clipLen(nome); q++) { pose(h, { x: 0, z: 0, ry: 0, clip: [nome, q, true] }); h.g.visible = true; PZ.sync(h); h.g.updateMatrixWorld(true); const f = ['L', 'R'].map(l => h.pz.bones['Bip01_' + l + '_Foot'].getWorldPosition(new THREE.Vector3())); r.push(f.map(p => [+p.z.toFixed(3), +p.y.toFixed(3)])); } return r; };
-const DBG = () => { const d = window.__dbg; ZS.forEach(z => { z.g.visible = false; }); AM.g.visible = false; H.posClip = d.sem ? null : empunha(H, MACHADO); MACHADO.visible = true;
+const DBG = () => { const d = window.__dbg; if (d.olho) { SEMMATO = d.sem; olhar(W(...d.olho), W(...d.alvo), 0, d.lente || 50, 0); SEMMATO = 2.2; return; } ZS.forEach(z => { z.g.visible = false; }); AM.g.visible = false; H.posClip = d.sem ? null : empunha(H, MACHADO); MACHADO.visible = true;
   poeH(H, -4, 0, LESTE, cl(d.clip, d.q, false)); const c = W(-4, 1.05, 0); SEMMATO = 4; olhar(c.clone().add(V(Math.sin(d.ang) * 3, .45, Math.cos(d.ang) * 3)), c, 0, d.lente || 36, 0); SEMMATO = 2.2; };
 run(TAKES.map(fn => (lf, f, len, c) => { CHAVE.intensity = 0; fn(lf, f, len, c); if (window.__dbg) { DBG(); document.querySelectorAll('#main>div').forEach(e => { e.style.opacity = 0; }); return; } ULTW = noMundo(video(f)); edicao(video(f), { tela, dados, fim: window.PLANO.fim }); }));
 window.__mundo = { H, AM, ZS };
