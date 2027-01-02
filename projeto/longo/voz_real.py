@@ -52,16 +52,56 @@ for c in sorted(set(caps)):
             a = min(max(a - p0, ant), p1 - p0 - .05); b = min(p1 - p0, max(b - p0, a + .06)); ant = a
             locais[k].append([w, a, b])
 
+# PALAVRA ONDE HÁ VOZ (31/12): o alinhador local estica a palavra por cima da pausa e a modal entrava antes da fala; começo e fim vão para a voz.
+for k, (y, ws) in enumerate(zip(pecas, locais)):
+    hop = SR // 200; n = len(y) // hop; e_ = np.sqrt((y[:n * hop].reshape(-1, hop) ** 2).mean(1)); v = e_ > max(.004, float(e_.max()) * .02)
+    for w in ws:
+        i, j = int(w[1] * 200), min(n, int(w[2] * 200) + 1); idx = np.flatnonzero(v[i:j])
+        if not len(idx): continue
+        if idx[0] >= 16: w[1] = (i + int(idx[0])) / 200 - .02      # 80 ms ou mais de pausa antes da voz
+        if j - i - idx[-1] >= 16: w[2] = (i + int(idx[-1]) + 1) / 200 + .02
+
+# ESPAÇO (31/12, Klistro: "a apresentação dos passos ainda está muito rápida"): manifesto "espaco": {"nº da fala": {"palavras": [...], "min": s}}
+# -> entre uma palavra da lista e a seguinte passam pelo menos s segundos (silêncio posto no ponto mais quieto antes dela).
+# "max": acima disso, o excesso sai do meio da maior pausa antes da palavra, deixando 80 ms (31/12, Klistro: "muito lento essa parte").
+for n, e_ in c_.get('espaco', {}).items():
+    k = int(n) - 1; y, ws, pos, idx = pecas[k], locais[k], 0, []
+    for a in e_['palavras']:
+        while pos < len(ws) and limpa(ws[pos][0]) != limpa(a): pos += 1
+        assert pos < len(ws), f'espaco: palavra "{a}" não está na fala {n}'
+        idx.append(pos); pos += 1
+    hop = SR // 200; limiar = max(.004, float(np.sqrt((y[:len(y) // hop * hop].reshape(-1, hop) ** 2).mean(1)).max()) * .02)
+    for a, b in zip(idx, idx[1:]):
+        sobra = ws[b][1] - ws[a][1] - e_.get('max', 1e9)
+        if sobra > 0:
+            i0, i1 = int(ws[b - 1][1] * SR), int(min(len(y) / SR, ws[b][1] + .04) * SR); ini, melhor = None, (0, 0)
+            for i in range(i0, i1 - hop + 1, hop):
+                if np.sqrt((y[i:i + hop] ** 2).mean()) > limiar: ini = None; continue
+                ini = i if ini is None else ini
+                if i + hop - ini > melhor[1] - melhor[0]: melhor = (ini, i + hop)
+            tira = min(int(sobra * SR), melhor[1] - melhor[0] - int(.08 * SR))
+            if tira > 0:
+                c0 = (melhor[0] + melhor[1] - tira) // 2; y = np.concatenate([y[:c0], y[c0 + tira:]]); d = tira / SR
+                ws[b - 1][2] = min(ws[b - 1][2], c0 / SR); ws[b:] = [[w, t0 - d, t1 - d] for w, t0, t1 in ws[b:]]
+        falta = e_['min'] - (ws[b][1] - ws[a][1])
+        if falta <= 0: continue
+        i0, i1 = int(max(0, ws[b - 1][2] - .06) * SR), int(min(len(y) / SR, ws[b][1] + .04) * SR); j = SR // 200
+        corte = min(range(i0, max(i0 + 1, i1 - j), j), key=lambda i: float(np.abs(y[i:i + j]).mean())) + j // 2
+        y = np.concatenate([y[:corte], np.zeros(int(falta * SR), np.float32), y[corte:]])
+        ws[b:] = [[w, t0 + falta, t1 + falta] for w, t0, t1 in ws[b:]]
+    pecas[k] = y
+
 def respiro(i, curto):
     return 2.0 if i + 1 == len(caps) else 1.8 if caps[i + 1] != caps[i] else curto
 fala = sum(len(y) / SR for y in pecas); dentro = sum(1 for i in range(len(caps) - 1) if caps[i + 1] == caps[i])
 fixo = sum(respiro(i, 0) for i in range(len(caps)))
-curto = round(min(.8, max(.45, (ALVO - 1.5 - fala - fixo) / dentro)), 3) if ALVO and dentro else .45
+# respiro do manifesto (o mesmo das prévias aprovadas), dentro da faixa do LH15; sem ele, o da duração alvo
+curto = min(.8, max(.45, float(c_['respiro']))) if 'respiro' in c_ else round(min(.8, max(.45, (ALVO - 1.5 - fala - fixo) / dentro)), 3) if ALVO and dentro else .45
 T, t, partes, palavras = [], 0.0, [], []
 for k, y in enumerate(pecas):
     T.append(round(t, 3))
     palavras.append([[w, round(t + a, 3), round(t + b, 3)] for w, a, b in locais[k]])
-    s = np.zeros(int(round(respiro(k, curto) * SR)), np.float32)
+    s = np.zeros(int(round((respiro(k, curto) + float(c_.get('pausas', {}).get(str(k + 1), 0))) * SR)), np.float32)
     partes += [y, s]; t += (len(y) + len(s)) / SR
 END = round(t, 2)
 tudo = pasta(c_['saida'] + '/voz_el/tudo.wav')

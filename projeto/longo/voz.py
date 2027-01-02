@@ -21,6 +21,8 @@ def falar(s):
     return s
 MASTER = 'highpass=f=70,equalizer=f=200:t=q:w=1:g=-2,equalizer=f=3500:t=q:w=1.2:g=2.5,acompressor=threshold=-20dB:ratio=3:attack=8:release=120,loudnorm=I=-16:TP=-1.5'
 VOZ = c_['saida'] + '/voz'
+RITMO, RESPIRO = c_.get('ritmo', 1), c_.get('respiro', .45)
+PAUSAS = c_.get('pausas', {})   # {"nº da fala": s a mais depois dela}: tempo extra de explicação
 partes = []
 for c in sorted(set(caps)):
     ditas = [falar(f) for f, k in zip(falas, caps) if k == c]
@@ -36,13 +38,20 @@ for c in sorted(set(caps)):
             for i, s in enumerate(ditas):
                 subprocess.run([sys.executable, '-m', 'piper', '-m', PIPER, '--length-scale', '.92', '--noise-w', '0', '-f', f'{d}/{i:02d}.wav'], input=s.encode(), check=True, capture_output=True)
         open(f'{d}/ok', 'w').write(chave)
-    partes += [f'{d}/{i:02d}.wav' for i in range(len(ditas))]
+    # ritmo do manifesto (< 1 = fala mais calma, sem mudar o tom): vale para Piper e Qwen
+    feitas = [f'{d}/{i:02d}.wav' for i in range(len(ditas))]
+    if RITMO != 1:
+        for i, w in enumerate(feitas):
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', w, '-af', f'atempo={RITMO}', f'{w[:-4]}.r.wav'], check=True)
+        feitas = [f'{w[:-4]}.r.wav' for w in feitas]
+    partes += feitas
     print(f'capítulo {c} pronto', flush=True)
 
 sr = wave.open(partes[0]).getframerate(); T, t, SIL, linhas = [], 0.0, {}, []
 for i, w in enumerate(partes):
     dur = wave.open(w).getnframes() / wave.open(w).getframerate()
-    g = 1.8 if i + 1 < len(caps) and caps[i + 1] != caps[i] else 2.0 if i + 1 == len(caps) else .45   # respiro na troca de capítulo (mapa)
+    g = 1.8 if i + 1 < len(caps) and caps[i + 1] != caps[i] else 2.0 if i + 1 == len(caps) else RESPIRO   # respiro na troca de capítulo (mapa)
+    g = round(g + float(PAUSAS.get(str(i + 1), 0)), 2)
     T.append(round(t, 2)); t += dur + g
     if g not in SIL:
         SIL[g] = os.path.abspath(f'{VOZ}/sil{len(SIL)}.wav')

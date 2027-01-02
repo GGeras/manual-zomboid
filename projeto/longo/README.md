@@ -46,7 +46,7 @@ Saídas em `projeto/<saida>/` (padrão `out/longo/<id>/`): `rascunho.mp4`, `<nom
 4. `longo-<id>.js`: mapas, itens, objetos (`monta`), tomadas e capítulos.
 5. `longo-<id>.som.json`: música, ambiente e sons.
 6. `ferramentas\longo.bat <id> --so-conferir --colisoes` até não sobrar erro; depois `ferramentas\longo.bat <id>`.
-7. Voz real: **uma pessoa** gera um mp3 por capítulo no ElevenLabs (com o SIM do dono) em `audio/longo-<id>/capNN.mp3`.
+7. Voz real: **uma pessoa** gera um mp3 por capítulo no ElevenLabs (com o SIM do dono) em `audio/longo-<id>/capNN.mp3`. O `voz_real.py` corta cada fala no silêncio e põe começo e fim de cada palavra onde há voz.
    Sem os tempos das palavras, gerar o `palavras.json` local: `python longo/alinhar_voz.py <id>` (python do `.venv-qwen`, Whisper já baixado).
 8. `ferramentas\longo.bat <id> final`.
 
@@ -56,6 +56,7 @@ Saídas em `projeto/<saida>/` (padrão `out/longo/<id>/`): `rascunho.mp4`, `<nom
 |---|---|
 | `motor.js` | `video(R)`: monta a página (mundo, personagem, painel, número grande, folhas 2D, câmera, `__seek`) |
 | `modal.js` | painel por capítulo e número grande; a dica entra na palavra dita; cores `COR` |
+| `ficha.js` · `selos.js` | ficha de dados e selo grande com o ícone do jogo (item, traço, profissão, aviso) na palavra dita |
 | `dir.js` | figurinos (`ROUPAS`), rotina de gestos, planos de câmera, parede móvel, bichos |
 | `look.js` | céu, luz, sombra, água, chuva, acabamento |
 | `mundo.js` · `tex.js` | mapas da Sandbox em 3D (sem sprite isométrico) e texturas |
@@ -65,7 +66,16 @@ Saídas em `projeto/<saida>/` (padrão `out/longo/<id>/`): `rascunho.mp4`, `<nom
 | `comum.py` | lê o manifesto e os padrões |
 | `voz.py` · `voz_real.py` · `alinhar_voz.py` · `palavras.py` | voz provisória, voz real, tempo das palavras |
 | `som.py` | trilha e legenda a partir do `som.json` |
-| `conferir.mjs` | abre a página e passa por todas as tomadas |
+| `padrao.mjs` | piso da régua do saque (`canal/longo/padrao-saque.md`), conferido pelo `conferir.mjs` |
+| `conferir.mjs` | abre a página, passa por todas as tomadas e reprova objeto no ar ou afundado |
+| `luta.js` | coreografia: linha do tempo de clipes por corpo (golpe com reação), sangue e tranco de câmera |
+| `interiores.js` | cômodos cheios com móveis do jogo (`preparaArte()` antes de `decora()`) e pátio de carros; `arte: true` no mapa dá a mesma arte aos móveis da Sandbox |
+| `apocalipse.js` | cidade abandonada (mato, rachaduras, entulho, carros queimados, janelas pregadas) e um bicho por tomada, andando onde a câmera vê (passo pela distância) |
+| `vivo.js` | planos automáticos (aberto primeiro, corte só em tomada longa), ator em ronda, item citado salta |
+| `telhado.js` · `cidade.js` | telhado das casas do mapa (achadas pelas paredes); casas vizinhas e postes com fios ao fundo (`R.cidade`) |
+| `contato.js` | sombra de contato em carro, móvel, objeto, pessoa e bicho (nada fica solto do chão) |
+| `passo.js` · `golpes.mjs` | passada de cada clipe (o pé não desliza) e o quadro do contato; golpe e passo saem com o som do jogo no instante certo |
+| `edicao.js` | edição por cima do quadro: tarja, zoom no golpe e no número, chicote na troca de lugar, clarão, vinheta de mordida, rebobinar e etiquetas nos objetos |
 
 Do repo, também usados: `engine.js`, `pz.js`, `cenarios.js`, `colisao.js`, `pipeline/render_par.py`, `pipeline/colisoes.mjs`.
 
@@ -83,6 +93,9 @@ Do repo, também usados: `engine.js`, `pz.js`, `cenarios.js`, `colisao.js`, `pip
 | `narracao` | `audio/longo-<id>/narracao.mp3` |
 | `voz_real` | `audio/longo-<id>` |
 | `saida` · `nome_saida` | `out/longo/<id>` · `longo-<id>` |
+| `pausas` | `{"nº da fala": segundos}`: tempo a mais depois da fala, para a explicação respirar |
+| `espaco` | `{"nº da fala": {"palavras": [...], "min": s, "max": s}}`: na voz real, entre `min` e `max` s de uma palavra da lista à seguinte (lista de passos que o olho acompanha) |
+| `respiro` | pausa entre falas; na voz real vale até 0,8 s |
 | `alvo_s` | sem: respiro curto de 0,45 s; com: alonga o respiro (até 0,8 s) para chegar à duração |
 | `caps`, `tempos`, `voz`, `cfg`, `som`, `pagina` | `longo-<id>.<...>` |
 
@@ -117,6 +130,8 @@ Do repo, também usados: `engine.js`, `pz.js`, `cenarios.js`, `colisao.js`, `pip
 | `p` | chaves dos objetos em cena (ou `u => [...]`) |
 | `n` | linhas do painel `[[ícone, rótulo, valor, cor, momento 0..1, barra?]]` |
 | `g` | número grande `[valor, legenda, cor, momento, ícone?]` |
+| `aponta` | etiquetas presas ao objeto `[[chave ou [i, altura, j], título, dado, entra 0..1, apagada?]]` |
+| `rebobina` | `[primeira, última]` tomada: o mundo volta no tempo, com visual de fita |
 | `folha` | `'mapa-todo'` ou o nome de uma página |
 | `r` · `boia [i, j]` · `umPlano` | roupa só nesta tomada, boia e linha de pesca, sem troca de plano |
 

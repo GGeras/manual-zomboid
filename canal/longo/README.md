@@ -3,6 +3,8 @@
 Padrão tirado de "O caminho da comida" (25/12/2026, 10 min). Bruno: "o melhor conteúdo criado no projeto INTEIRO".
 Ler só o doc da etapa em que se está. Comando único: `ferramentas\longo.bat <id> [rascunho|final]` (técnico: `projeto/longo/README.md`).
 
+**A régua é o saque** (`padrao-saque.md`, LQ): ler antes de qualquer etapa. Retrocesso é inaceitável.
+
 ## Ordem
 | # | etapa | doc | portão | revisor |
 |---|---|---|---|---|
@@ -12,7 +14,7 @@ Ler só o doc da etapa em que se está. Comando único: `ferramentas\longo.bat <
 | 4 | título, miniaturas, A/B, descrição, hashtags, story | `publicacao.md` | `post.py` (Shorts) | — |
 
 Exemplos prontos: textos em `exemplos/comida/`, miniaturas e story em `referencias/capas/longo/`, roteiro em `roteiros/longo-comida.md`.
-A régua é o vídeo entregue: o próximo não pode ser pior e tem de superar os trechos fracos listados em `retencao-e-modal.md`.
+Vale o melhor vídeo entregue (hoje o saque): o próximo não pode ser pior e tem de superar os trechos fracos listados em `retencao-e-modal.md`.
 
 ## Como nasce uma regra
 1. Pedido do dono ou defeito visto vira uma linha em `canal/revisoes-registro.md` no mesmo dia.

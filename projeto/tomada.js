@@ -529,7 +529,8 @@ export function roupa(nome) { const T = ctxT(); T._roupa = nome; }
 let CORPO0 = null;
 const vesteRoupa = (n = Q && Q._roupa) => { const nomes = Object.keys(PECAS); if (!nomes.length) return; const p = PECAS[n] || {}, c = CORPO[n] || {};
   for (const k of nomes) for (const m of Object.values(PECAS[k])) m.visible = k === n;
-  if (S.pz.meshes.wear0) S.pz.meshes.wear0.visible = !c.tira; if (S.pz.meshes.hair) S.pz.meshes.hair.visible = !(p.cabelo || p.chapeu);
+  if (S.pz.meshes.wear0) S.pz.meshes.wear0.visible = !c.tira;
+  const B = S.pz.meshes.body; if (B.userData.g0) { B.userData.g1 ??= B.geometry; B.geometry = c.tira && !p.casaco ? B.userData.g0 : B.userData.g1; }   // sem casaco o tronco volta ao tamanho do jogo if (S.pz.meshes.hair) S.pz.meshes.hair.visible = !(p.cabelo || p.chapeu);
   const m = S.pz.meshes.body.material; if (!CORPO0) CORPO0 = m.map; const map = c.map || CORPO0;
   if (m.map !== map) { if (m.emissiveMap === m.map) m.emissiveMap = map; m.map = map; m.needsUpdate = true; } };
 // ---------- ACABAMENTO DE MOVIMENTO (22/12, Bruno: "animações mais fluidas e bem aplicadas") ----------
@@ -802,6 +803,8 @@ export function zumbiEm(z, p, ry, golpes = [], o = {}) { const T = ctxT(), lf = 
   golpes.forEach(([t, clip]) => { const u = lf - t; if (u < 0) return; const n = PZ.clipLen(clip);
     if (/death/.test(clip) || u < n - 10) c = [clip, Math.min(u, n - 1), false, null, u < 5 ? ['z_idle', ...par, 1 - u / 5, 0] : undefined];
     else c = ['z_idle', ...par, null, u < n ? [clip, u, false, (n - u) / 10, 0] : undefined]; });
+  // EMPURRÃO E QUEDA COM SOM (EP74, 30/12: saíram mudos): o kit põe o impacto do jogo no quadro do golpe; o.mudo desliga
+  if (!o.mudo) golpes.forEach(([t, clip]) => { if (/shove(stagger|fall)/.test(clip) && t >= 0 && T.len - t >= 10) som('zombieImpact', { q: t, causa: z.g, motivo: 'o empurrão pega o zumbi', db: -17 }); });
   // o.recua (m): golpe que não mata empurra o zumbi para trás (como no jogo) e ele volta andando antes do próximo (EP61)
   let rc = 0; if (o.recua) golpes.forEach(([t, clip]) => { if (/death/.test(clip)) return; const u = lf - t, v0 = PZ.clipLen(clip) - 10, vn = Math.round(o.recua / .011); if (u < 0 || u > v0 + vn) return;
     rc = o.recua * (u < v0 ? sm(u / 9) : 1 - (u - v0) / vn); if (u >= v0) { const w = Math.min(sm((u - v0) / 8), sm((v0 + vn - u) / 8)); c = ['z_walk', (u - v0) * .5, true, null, ['z_idle', ...par, 1 - w, 0]]; } });
@@ -1204,7 +1207,9 @@ const luzDoQuadro = f => { const T = ctxT(); T._fonteD = null; T._fonteLuz = 0; 
     // o quadro inteiro por igual): o alcance da luz da malha vai a no máximo 7 m no chão. Até ~3 m fica a força do jogo (o personagem perto
     // da fonte com o brilho de antes, sem estourar a pele), a 5 m sobra ~2/3 (≈ 1 − d/15 do jogo) e além de 7 m o chão fica no cinza da tabela
     // (decay 2 foi tentado: escurecia o personagem a 1–2,5 m da fonte, PERSONAGEM ESCURO, e estourava a mão erguida perto do lampião)
-    const HL = 1.85; L.pl.position.set(p.x, yc + HL, p.z); L.pl.distance = Math.hypot(Math.min(L.raio, 7), HL);
+    // NOITE COM PROFUNDIDADE (Klistro 02/01: "iluminação fraca"): depois do pôr do sol o alcance cai para 4 m e cada fonte faz a sua poça;
+    // o resto do cômodo fica no cinza da noite (de dia continua 7 m). O episódio muda com luz({ poca: N }).
+    const HL = 1.85; L.pl.position.set(p.x, yc + HL, p.z); L.pl.distance = Math.hypot(Math.min(L.raio, LUZ_O?.poca ?? (I?.noite ? 4 : 7)), HL);
     // fade decupado (ficha acende.como 'fade'): sobe em 20 quadros no começo da tomada
     const fd = L.fadeK === T.T ? sm(T.lf / 20) : 1; L.pl.intensity = Math.PI * Math.min(1, L.forca) * falta * fd * (L.item === 'fogueira' ? (diaClaro(h) ? 1 : tremorFogo(T.f)) : 1);   // com sol, o tremor do fogo não aparece no chão
     // BRASA (Bruno 24/12: "a fornalha iluminando de leve"): fogo ao entardecer faz uma poça que cai com a distância. Cor = o que o fogo do jogo (sRGB 0,61/0,175/0)
@@ -1410,7 +1415,8 @@ const correcao = (alto) => { const { ps, pts } = pontosTela(), all = ps.concat(p
 export const H_MIN = 5.0;   // 21/12: 6,2 do jogo × 0,807 (escala do jogo) = personagem do mesmo tamanho na tela de antes da escala (decisão (d))
 // 27/12, Klistro (EP ≥ 70, "gancho MUITO fraco"): só na T0, e na volta ao 1º quadro (fim da última tomada), a câmera pode fechar até H_GANCHO
 export const H_GANCHO = 3.8;
-const hMin = () => { if (!(+NN >= 70 && +NN < 90) || !Q || Q.T < 0) return H_MIN; const fim = Q.T === (window.__CUTS || []).length - 1;
+// 31/12, Klistro: um limite só de close, sem pixelar. Do EP77 em diante vale H_MIN também na T0 e na volta do loop
+const hMin = () => { if (!(+NN >= 70 && +NN < 77) || !Q || Q.T < 0) return H_MIN; const fim = Q.T === (window.__CUTS || []).length - 1;
   return Q.T === 0 ? (+NN >= 73 ? 2.75 : H_GANCHO) : fim ? H_MIN + (H_GANCHO - H_MIN) * sm((Q.lf - (Q.len - 45)) / 40) : H_MIN; };
 const limiteZoom = () => { const vh = (cam.top - cam.bottom) / cam.zoom, min = hMin() * .86; if (vh >= min - 1e-6) return; const k = min / vh;
   cam.left *= k; cam.right *= k; cam.top *= k; cam.bottom *= k; cam.updateProjectionMatrix(); };

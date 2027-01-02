@@ -10,7 +10,7 @@ Saída: uma linha por achado "NÍVEL  mm:ss–mm:ss  REGRA  mensagem". Sai com 1
   AVISO = trecho fraco (o entregue também tem alguns): é o que o próximo vídeo precisa superar.
 
 Contrato de layout (o que o portão reconhece na tela; mudou a modal, mude aqui e na regra LM):
-  painel 640 px em (44,44), faixa de categoria no topo do cartão, contador N/M no canto; número grande embaixo (faixa em y≈805);
+  painel de 512 px (640 com zoom .8) em (44,44), faixa de categoria no topo do cartão, contador N/M no canto; número grande embaixo (faixa em y≈805);
   folha 2D = página de papel no centro; fim com preto.
 --eventos (opcional, gancho da página, ver o doc §Gancho): caixas das modais e do personagem, para medir se a modal o tampa.
 """
@@ -25,7 +25,7 @@ import numpy as np
 
 FPS = 10                      # amostras por segundo
 W, H = 480, 270               # quadro inteiro reduzido (1/4)
-PW, PH = 320, 380             # recorte do painel (640×760 em 44,44) a 1/2
+PW, PH = 320, 380             # recorte do painel (512×608 em 44,44: 640 px com zoom .8)
 
 # ---------- limites: (AVISO, ERRO). Segundos, salvo quando dito. Calibrados no entregue de 25/12 (doc §Medidas): ----------
 # ERRO fica logo acima do pior trecho dele (não reprova o que foi aprovado); AVISO é a meta do próximo vídeo.
@@ -37,8 +37,8 @@ LIM = {
     'info':            (6.0, 10.0),    # LR05 sem informação nova, fora das páginas 2D (entregue 9,0)
     'sem_modal':       (8.0, 12.0),    # LR06 sem modal nem página (entregue 8,2)
     'cobertura':       (0.90, 0.85),   # LR06 fração mínima do tempo com modal ou página (entregue 0,91)
-    'plano':           (4.0, 7.0),     # LR07 mesmo plano, fora das páginas (entregue 4,5)
-    'planos_medio':    (3.5, 4.5),     # LR07 duração média do plano
+    'plano':           (4.0, 6.0),     # LR07 mesmo plano, fora das páginas (saque v16: 5,7; LQ8)
+    'planos_medio':    (3.0, 3.5),     # LR07 duração média do plano (saque v16: 2,5)
     'parado':          (1.0, 2.5),     # LR08 imagem quase parada (entregue 1,7)
     'folha':           (8.0, 24.0),    # LR09 página 2D seguida (entregue 20,8)
     'cap_modal':       (5.0, 12.0),    # LR10 da página de capítulo até a 1ª modal (entregue 4,8)
@@ -74,6 +74,12 @@ def _cor(regiao):
     return -1
 
 
+def _faixa(q, esq, dir_):
+    """faixa do número grande: a mesma cor nas duas pontas (um objeto colorido na cena não conta)"""
+    c = _cor(q[197:205, esq:esq + 7])
+    return c if c >= 0 and _cor(q[197:205, dir_:dir_ + 7]) == c else -1
+
+
 def medir(video):
     """decodifica uma vez e devolve os sinais por amostra"""
     w, h, dur = sonda(video)
@@ -81,7 +87,7 @@ def medir(video):
         sys.exit(f'ERRO  vídeo {w}×{h}: o portão é só para 16:9')
     pre = f'fps={FPS}' + ('' if (w, h) == (1920, 1080) else ',scale=1920:1080')
     filtro = (f'[0:v]{pre},split=2[a][b];[a]scale={W}:{H}:flags=area,pad={W}:{PH}[x];'
-              f'[b]crop=640:760:44:44,scale={PW}:{PH}:flags=area[y];[x][y]hstack=inputs=2,format=rgb24[o]')
+              f'[b]crop=512:608:44:44,scale={PW}:{PH}:flags=area[y];[x][y]hstack=inputs=2,format=rgb24[o]')
     cmd = ['ffmpeg', '-v', 'error', '-hwaccel', 'auto', '-i', video, '-filter_complex', filtro, '-map', '[o]', '-f', 'rawvideo', '-']
     tam = (W + PW) * PH * 3
     s = {k: [] for k in ('d', 'dt', 'lum', 'painel', 'num', 'folha', 'tag', 'hist')}
@@ -103,9 +109,9 @@ def medir(video):
         painel = _cor(pn[75:90, 16:23]) if not folha else -1
         num = -1
         if not folha:
-            num = _cor(q[197:205, 250:257])
+            num = _faixa(q, 250, 390)
             if num < 0 and painel < 0:
-                num = _cor(q[197:205, 164:171])
+                num = _faixa(q, 164, 308)
         # diferença só do MUNDO (sem a área do painel nem a do número grande)
         mask = np.ones((27, 48), bool)
         visto = 0 if painel >= 0 else visto + 1
@@ -225,8 +231,23 @@ class Achados:
             self.poe('AVISO', a, b, regra, f'{msg} (meta {av})')
 
 
+def do_texto(s, eventos):
+    """vídeo com letreiro (sem painel): o que está na tela vem da página (eventos.json), não da cor do painel"""
+    q = eventos['quadros']
+    n = len(s['d'])
+    idx = np.clip(np.searchsorted([x['t'] for x in q], np.arange(n) / FPS + 1e-6, 'right') - 1, 0, len(q) - 1)
+    s = dict(s)
+    s['painel'] = np.array([0 if q[i].get('painel') else -1 for i in idx])
+    s['num'] = np.array([0 if q[i].get('grande') else -1 for i in idx])
+    trocas = {int(round(float(x['cartao']) * FPS)) for x in q if x.get('painel') and x.get('cartao')}
+    return s, sorted(c for c in trocas if 0 <= c < n)
+
+
 def avalia(s, srt=None, eventos=None):
     A, seg = Achados(), lambda i: i / FPS
+    trocas = None
+    if eventos and eventos['quadros'] and eventos['quadros'][0].get('estilo') == 'texto':
+        s, trocas = do_texto(s, eventos)
     n = len(s['d'])
     fim = float(s['duracao'])
     folha = s['folha'].astype(bool)
@@ -236,7 +257,7 @@ def avalia(s, srt=None, eventos=None):
     jan_p = trechos(s['painel'] >= 0, 5, 8)
     jan_n = trechos(s['num'] >= 0, 4, 2)
     cs = cortes(s['d'], folha)
-    cartoes = trocas_cartao(s, jan_p)
+    cartoes = trocas_cartao(s, jan_p) if trocas is None else sorted({a for a, _ in jan_p} | {c for c in trocas if any(a <= c < b for a, b in jan_p)})
     modal = folha.copy()
     for a, b in jan_p + jan_n:
         modal[a:b] = True

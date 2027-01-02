@@ -124,6 +124,14 @@ const ALL = [];   // todos os humanoides PZ (para sincronizar antes de desenhar)
 
 // o: { sex: 'M'|'F', skin: 'malebody01', layers: [...], masks: [...], hair: 'short', hairColor: '#4a2e1a', wear: [['M_jacket', 'jacket_white', '#3e5a3a']], pack: ['M_schoolbag','schoolbag_black','#5b4630'],
 //      blood, zombie, seed, bat }
+// CORPO SOB O CASACO (Klistro 02/01): o tronco do corpo atravessava a jaqueta (mancha clara no peito). A jaqueta fica com a forma do jogo
+// (abrir a peça deixou o personagem inchado); quem recua é o corpo, só os vértices presos à coluna, que a peça cobre. Pescoço e braços não mudam.
+const CASACO = /jacket|coat|boiler|hoodie|jumper|suit/i, RECUO = .03, GR = new Map();
+export function corpoRecuado(g, ossos, d = RECUO) { const k = g.uuid + d; let c = GR.get(k); if (c) return c; c = g.clone(); const P = c.attributes.position, N = c.attributes.normal, I = c.attributes.skinIndex, W = c.attributes.skinWeight;
+  for (let i = 0; i < P.count; i++) { let w = 0; for (let j = 0; j < 4; j++) if (/Spine/.test(ossos[I.getComponent(i, j)] || '')) w += W.getComponent(i, j);
+    if (w > 0) P.setXYZ(i, P.getX(i) - N.getX(i) * d * w, P.getY(i) - N.getY(i) * d * w, P.getZ(i) - N.getZ(i) * d * w); }
+  P.needsUpdate = true; GR.set(k, c); return c; }
+
 export function humanPZ(o, scene) {
   const sex = o.sex || 'M', { P, s } = info(sex);
   const V = n => new THREE.Vector3(-P[n].x, P[n].y, -P[n].z).multiplyScalar(s);          // posição de repouso no espaço do personagem (modelo virado 180°)
@@ -171,6 +179,7 @@ export function humanPZ(o, scene) {
   // barba do jogo (beardStyles.xml: malha skinned/beards/bob_beard_*, textura F_Hair_White na cor do cabelo), 12/12: o.beard = 'full'
   if (o.beard) skinned('beard', `${sex}_beard_${o.beard}`, tex('f_hair_white', o.beardColor || o.hairColor || '#4a2e1a', undefined, hd));
   (o.wear || []).forEach(([mn, tn, tint, gain], i) => skinned('wear' + i, mn, o.gasto ? texGasta(texture([[tn, tint, gain]], { size: TS, hd }), TS, o.gasto, true) : tex(tn, tint, gain, hd)));
+  if ((o.wear || []).some(([mn]) => CASACO.test(mn))) { const b = meshes.body; b.userData.g0 = b.geometry; b.geometry = corpoRecuado(b.geometry, MODELS.mesh[sex + '_body'].bones); }
   // chapéu/boné do jogo (malha estática presa em Bip01_Head, m_AttachBone do clothingItem), 13/12: o.hat = [malha, textura, cor]
   if (o.hat) { const [hm, ht, hc] = o.hat, me = new THREE.Mesh(geom(hm), material(tex(ht, hc, undefined, hd), { alphaTest: .3 })); if (MODELS.mesh[hm].frame) me.applyMatrix4(M4(MODELS.mesh[hm].frame)); me.castShadow = true; bones.Bip01_Head.add(me); meshes.hat = me; }
   let pack = null; if (o.pack) pack = skinned('pack', o.pack[0], tex(o.pack[1], o.pack[2], o.pack[3], hd));
@@ -423,23 +432,24 @@ export function apoiar(h, base = 0) { if (!h.pz || !h.clip) return 0; h.g.positi
   h.g.position.y = base - m; (h.userData ??= {}).apoio = base; return base - m; }
 
 // prende um objeto num osso do jogo (ex.: faca cravada nas costas). Medidas em unidades do jogo.
-export function attach(h, bone, obj) { if (window.__JOGO) naPega(bone, obj); h.pz.bones[bone].add(obj); return obj; }
+// jogo: pede a pega do jogo mesmo fora do kit (vídeo longo: a katana dos lotes, sem ela, sai torta na mão)
+export function attach(h, bone, obj, jogo) { if (window.__JOGO || jogo) naPega(bone, obj, jogo); h.pz.bones[bone].add(obj); return obj; }
 // POSE DO JOGO (kit, window.__JOGO, 22/12; pipeline/pz/pose_jogo.py → assets/pz/pose_jogo.json): a malha dos lotes (assets/pz/itens) foi deitada pelo
 // eixo mais fino; a pose de verdade vem do script do jogo (attachments world, Bip01_Prop1 e Bip01_Prop2; ItemModelRenderer e transformToParent).
 // chao[item] = matriz 3x3 no itemModel (garrafa em pé, garfo e ancinho virados certo, rótulo sem espelho); mao[item][R|L] = 3x4 no item preso ao osso.
 // Episódios publicados (sem o kit) seguem com a pose de antes
 let POSEJ;
-function poseJogo() { if (!window.__JOGO) return null;
+function poseJogo(forca) { if (!window.__JOGO && !forca) return null;
   if (POSEJ === undefined) { try { const x = new XMLHttpRequest(); x.open('GET', './assets/pz/pose_jogo.json', false); x.send(); POSEJ = x.status === 200 || (x.status === 0 && x.responseText) ? JSON.parse(x.responseText) : null; } catch (e) { POSEJ = null; }
     if (!POSEJ) console.error('pz: sem assets/pz/pose_jogo.json (rode pipeline/pz/pose_jogo.py)'); }
   return POSEJ; }
 // item na mão: a pega do jogo vai para a GEOMETRIA (o osso, o grupo e a escala do kit ficam como estão; malha espelhada: geomPorTriangulo). Grupo com encaixe próprio (tomada.js ENCAIXE) não muda
 // SEM_PEGA: o mostra() da T8 do EP60 foi regulado com a pega antiga do robalo na direita; com a do jogo o antebraço tapa o peixe. Sai daqui quando a T8 for regulada
 const PEGA = {}, SEM_PEGA = new Set(['largemouthbass_hand_medium|R']);
-function naPega(bone, obj) { const L = bone === 'Bip01_Prop1' ? 'R' : bone === 'Bip01_Prop2' ? 'L' : null; if (!L) return;
+function naPega(bone, obj, jogo) { const L = bone === 'Bip01_Prop1' ? 'R' : bone === 'Bip01_Prop2' ? 'L' : null; if (!L) return;
   if (obj.position.lengthSq() > 1e-10 || Math.abs(obj.quaternion.w) < .99999) return;
   const me = obj.isMesh ? obj : obj.children.length === 1 && obj.children[0].isMesh ? obj.children[0] : null; if (!me || !me.userData.propJogo) return;
-  const n = me.userData.item, J = poseJogo(), m = J && J.mao[n] && J.mao[n][L]; if (!m || SEM_PEGA.has(n + '|' + L)) return;
+  const n = me.userData.item, J = poseJogo(jogo), m = J && J.mao[n] && J.mao[n][L]; if (!m || SEM_PEGA.has(n + '|' + L)) return;
   const k = n + '|' + L; if (!PEGA[k]) { const g = me.geometry.clone(), M = new THREE.Matrix4().set(...m, 0, 0, 0, 1); g.applyMatrix4(M); PEGA[k] = geomPorTriangulo(g); }
   me.geometry = PEGA[k]; }
 // veste no personagem já criado uma roupa do jogo com pele (malha Skinned/Clothes + textura do clothingItem), como o humanPZ faz com o.wear (EP42, armaduras).

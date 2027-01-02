@@ -820,7 +820,7 @@ def main(nn, td=None):
     # e2: duração da voz 60–75 s (Bruno, 20/12; canal/regras-de-cena.md (c)) e fala longa (> 24 palavras)
     dv, fonte = duracao_audio(vo) if os.path.exists(vo) else None, 'mp3'
     if dv is None and EP.get('END'): dv, fonte = float(EP['END']), 'END do cfg'
-    dmin = 62 if gancho.vale(nn) else 60   # 25/12: vídeo pronto sempre acima de 1 min (recompensa do TikTok), sem os 2 s da abertura
+    dmin = 60   # vídeo pronto sempre acima de 1 min (recompensa do TikTok; Klistro 31/12)
     if not cedo and dv is not None and not dmin <= dv <= 75:
         E(None, f'DURAÇÃO FORA DE {dmin}–75 s: voz com {dv:.1f} s ({fonte}; {"falta bloco" if dv < dmin else "cortar uma dica inteira antes da voz"})')
     for i in range(N):
@@ -1295,6 +1295,10 @@ def main(nn, td=None):
 
     # SEQUÊNCIA SEM LÓGICA: ação × mão × lugar × antes e depois (ferramentas/sequencia.py; ERRO do EP63 em diante)
     if any(TD): import sequencia; sequencia.no_portao(TD, nn, est, E, A)
+
+    # CONTEXTO DO CATÁLOGO (Klistro 02/01: pouco uso do catálogo, cenário fraco, falta de lógica): só aviso (ferramentas/contexto.py)
+    if int(nn) >= 78:
+        import contexto; avisos.extend(contexto.avisos(nn))
 
     # exceções declaradas
     ACE = man.get('aceitos', []); aceitos = []

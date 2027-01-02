@@ -21,7 +21,7 @@ const DIA = [
   [20, '#a8bcff', 1.3, '#6c7ab4', '#1d1f2c', 1.75, '#0d1530', '#33406a', '#222e4e', .016, .35, [.86, .93, 1.13], [1, 1, 1.05]],
   [24, '#9db4ff', 1.15, '#5a6cab', '#1b1d2a', 1.7, '#070b18', '#1d2840', '#1a2438', .016, .25, [.86, .93, 1.12], [1, 1, 1.04]],
 ];
-export function luzEm(h, ceu) {
+export function luzEm(h, ceu, az) {
   h = ((h % 24) + 24) % 24; let k = 0; while (k < DIA.length - 2 && h >= DIA[k + 1][0]) k++;
   const a = DIA[k], b = DIA[k + 1], t = clamp((h - a[0]) / (b[0] - a[0]));
   const c = i => new THREE.Color(a[i]).lerp(new THREE.Color(b[i]), t), n = i => a[i] + (b[i] - a[i]) * t, v = i => a[i].map((x, j) => x + (b[i][j] - x) * t);
@@ -30,8 +30,12 @@ export function luzEm(h, ceu) {
   if (L.noite) { L.amb *= 1.45; L.sol *= 1.35; L.exp = 1.22; }
   if (ceu === 'chuva') { L.sol *= .34; L.solCor.lerp(new THREE.Color('#c4d2e4'), .8); L.ceuAmb.lerp(new THREE.Color('#a4b2c4'), .75); L.amb *= 1.16; L.zenite.set('#454d58'); L.horizonte.set('#8b959d'); L.neblina.set('#7d888f'); L.dens = .026; L.baixa = .4; L.sat = .86; L.nuvens = 1; L.chuva = 1; L.sombra = [.93, .98, 1.08]; L.realce = [.98, 1, 1.02]; }
   if (ceu === 'dia-nublado') { L.sol *= .48; L.solCor.lerp(new THREE.Color('#e4e8ec'), .6); L.amb *= 1.12; L.zenite.set('#76818e'); L.horizonte.set('#c2c8cc'); L.neblina.set('#b4bbc0'); L.dens = .016; L.sat = .96; L.nuvens = .82; }
+  // sol contra céu (29/12, Klistro: "elementos sem gerar sombra, soltos"): de dia o sol manda e o céu só preenche, para a sombra aparecer
+  if (!L.noite && ceu !== 'chuva' && ceu !== 'dia-nublado') { L.sol *= 1.14; L.amb *= .86; }
   const dia = h > 6 && h < 19.8, q = dia ? (h - 6) / 13.8 * Math.PI : 2.2, el = dia ? .2 + .82 * Math.sin(q) : .8;
   L.dir = new THREE.Vector3(Math.cos(q) * Math.cos(el), Math.sin(el), Math.max(.3, Math.sin(q)) * Math.cos(el)).normalize();
+  // az (graus, o mesmo da câmera): o sol do lugar vem de lado para as câmeras dele — a sombra aparece no chão e o rosto não fica no escuro
+  if (az !== undefined) { const e = dia ? .2 + .66 * Math.sin(q) : .8, a = az * Math.PI / 180; L.dir.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)); }
   return L;
 }
 
@@ -229,12 +233,14 @@ export function criaLook({ renderer, scene, W, H, hemi, sun }) {
     original,
     agua(a) { agua = a; if (a) a.poe(L); },   // a água recebe a mesma luz já no primeiro quadro do trecho
     // a mesma luz para tudo: sol, céu, chão e contraluz
-    luz(h, c) { L = luzEm(h, c); sun.color.copy(L.solCor); sun.intensity = L.sol; hemi.color.copy(L.ceuAmb); hemi.groundColor.copy(L.chaoAmb); hemi.intensity = L.amb; ceu.poe(L); if (agua) agua.poe(L);
+    luz(h, c, az) { L = luzEm(h, c, az); sun.color.copy(L.solCor); sun.intensity = L.sol; hemi.color.copy(L.ceuAmb); hemi.groundColor.copy(L.chaoAmb); hemi.intensity = L.amb; ceu.poe(L); if (agua) agua.poe(L);
       scene.fog.near = 500; scene.fog.far = 1000; return L; },
     // chamar depois de posicionar a câmera: sombra em volta do alvo, contraluz oposto ao sol, foco no alvo
-    camera(cam, alvoV, o = {}) { const d = cam.position.distanceTo(alvoV), meio = clamp(d * .85, 9, 24);
+    camera(cam, alvoV, o = {}) { const d = cam.position.distanceTo(alvoV), meio = clamp(d * 1.6, 18, 30);
+      // a caixa da sombra avança no sentido do olhar: o que está atrás do alvo (carros da fila, fundo da rua) também assenta
+      const sv = new THREE.Vector3().subVectors(alvoV, cam.position).setY(0).normalize().multiplyScalar(meio * .35).add(alvoV);
       Object.assign(sun.shadow.camera, { left: -meio, right: meio, top: meio, bottom: -meio, near: 1, far: 90 }); sun.shadow.camera.updateProjectionMatrix();
-      sun.target.position.copy(alvoV); sun.target.updateMatrixWorld(); sun.position.copy(alvoV).addScaledVector(L.dir, 40); sun.updateMatrixWorld();
+      sun.target.position.copy(sv); sun.target.updateMatrixWorld(); sun.position.copy(sv).addScaledVector(L.dir, 40); sun.updateMatrixWorld();
       const tras = new THREE.Vector3().subVectors(alvoV, cam.position).setY(0).normalize(); contra.position.copy(alvoV).addScaledVector(tras, 12).add(new THREE.Vector3(-tras.z * 8, 9, tras.x * 8)); contra.target.position.copy(alvoV); contra.target.updateMatrixWorld();
       contra.color.copy(L.solCor).lerp(L.ceuAmb, .45); contra.intensity = L.noite ? .7 : .9 * (1 - L.chuva * .6);
       foco = o.foco ?? d; dof = o.dof ?? clamp(3.4 / Math.max(d, 1.2), .12, 1.1); mFim.uniforms.uMax.value = 10; },

@@ -373,4 +373,45 @@ Primeiro 16:9. Bruno: "o melhor conteúdo criado no projeto inteiro". As regras 
 | EP68 | autorrevisão | perna dentro da mesa ao pôr o item | pontual | tampo 8 cm ao sul; o portão `CORPO DENTRO DO ALVO` já mede. |
 | EP68 | autorrevisão | árvore grande perto saía pixelada | armadilha | `arvore-grande-perto`. |
 | EP68 | autorrevisão | plantas pulavam quadro sim, quadro não a 60 fps | motor | `ep3d.js` mantém a inclinação do vento no meio quadro. |
+| longo saque | Klistro (26/12) | item em cena no ar ou afundado na mesa e na mão | portão | `conferir.mjs` reprova (`__apoio`); bolsa pendurada pela alça no `motor.js`. |
+| longo saque | Klistro (26/12) | luta travada, clipe repetido no lugar e sem reação | motor | `longo/luta.js`: todo golpe com preparo, contato e reação. |
+| longo saque | Klistro (26/12) | interior pobre e piso sem textura | motor | `longo/interiores.js`: cômodos cheios, piso e lambril próprios. |
+| longo saque | Klistro (26/12) | fala corrida e modal difícil de ler | motor | manifesto `ritmo` e `respiro`; opção `calmo`. |
+| longo saque | Klistro (26/12) | cidade sem cara de abandono, sem animais, sacola mal segura | motor | `longo/apocalipse.js`; `pendura(..., true)` na mão secundária. |
+| longo saque | revisão do v3 (27/12) | ruína fraca, placa cortada, corpos amontoados, modal sobre o personagem | motor | `apocalipse.js` (feridas, encardir); câmera mais aberta nas modais; segundo plano nos parados. |
 | EP70 | Klistro | takes vazios e repetitivos (ritmo e retenção) | pontual | Tomadas espalhadas pelo lugar (milharal, casa, bancada, composteiras, tomates); vira regra se voltar. |
+| longo saque | defeitos da prévia (29/12) | modal sobre o personagem e cabeça cortada | motor | `dir.js`: o quadro desvia do painel e acompanha a cabeça; medido por `eventos.mjs`. |
+| longo saque v11 | Klistro (30/12) | pouca informação na tela e risco de perder retenção | motor | `longo/ficha.js`: ficha por assunto, linha nova na palavra dita, número contando; roteiro encurtado (121 falas). Seção "Ficha de dados" em `canal/longo/retencao-e-modal.md`. |
+| longo saque v11 | autorrevisão (30/12) | zumbi na frente da lente e personagem parado na luta | pontual | `planos` do alto nas tomadas de 2 e 3 zumbis; segundo golpe, recuo e zumbis andando. |
+| longo saque v12 | Klistro (30/12) | 1 bicho, 1 planta, 1 parede e 1 luz repetidos | motor | `longo/bichos.js`, `mato()` em `apocalipse.js`, paredes por cômodo, clima por capítulo. Regra LA16. |
+| longo saque v12 | Klistro (30/12) | golpe longe do zumbi, luta sem reação | motor | contato calibrado no motor; portão no `conferir.mjs`. Regra LP8. |
+| longo saque v12 | Klistro (30/12) | demonstrações fracas e fora de sincronia | motor | `longo/simula.js` presa à palavra dita. Regra LP9. |
+| longo saque v12 | autorrevisão (30/12) | ajuste de alcance empurrava quem anda para dentro dos móveis | motor | `aproxima()` só mexe em quem está parado e até 0,9 m. |
+| longo saque v12.1 | prévia v12 no PC (30/12) | 6 planos acima de 7 s: demonstrações com plano único forçado | motor | `dir.js` divide todo plano acima de 5,3 s, também o escrito à mão e o de mapa. Regra LR07. |
+| longo saque v12.1 | prévia v12 no PC (30/12) | manchas redondas escuras na parede, folhas parecendo bolinhas | motor | `apocalipse.js`: fuligem em escorrido, folha com ponta e ângulo variado. |
+| longo saque v13 | Klistro (30/12) | ícones de profissão, traço e item pequenos ou ausentes | motor | `longo/selos.js`: toda citação mostra o ícone do jogo grande; fichas e avisos com ícone maior. Regra LM19. |
+| longo saque v13 | autorrevisão (30/12) | ficha descia até o meio da tela em tomada de luta | motor | `motor.js`: descida limitada por `sm(tarja)`. |
+| longo saque v14 | Klistro (31/12, notas da v13) | katana na mão com 2,3 m (malha de item sem a escala 1/1,94) | episódio | `longo-saque.js`: escala na mão. Conferir tamanho de toda malha de item presa ao osso. |
+| longo saque v14 | Klistro (31/12) | ficha some logo depois do último dado | motor | `ficha.js`: último dado fica 2,2 s no ar; as linhas de antes abrem espaço. |
+| longo saque v14 | Klistro (31/12) | sempre 3ª pessoa e troca de capítulo igual | motor | `edicao.js`: item do capítulo atravessa o corte; `dir.js`: abertura por capítulo, primeira pessoa e cortes variados. |
+| longo saque v14 | Klistro (31/12) | rua pobre, sem pintura | motor | `apocalipse.js` `pintaRua()`: faixas, meio-fio, travessia e lixo com os sprites de chão do jogo. |
+| EP74 | autorrevisão | empurrão e queda sem som | motor | `zumbiEm` põe `zombieImpact` no empurrão e na queda. |
+| EP74 | autorrevisão | rodapé do cartão ilegível e fora de ordem; ícones pequenos | motor | `cartao.js`: rodapé em uma frase maior, ícones `IC`. |
+| EP74 | autorrevisão | cartão do fecho com número que a voz não diz; cartão sobre as pernas; zumbi cortado na borda (T4) | pontual | conferir nos quadros dos próximos; sem portão ainda. |
+| longo saque v14.2 | Klistro (31/12, v13 04:28) | pé de cabra atravessando a cabeça na guarda do taco e sacola erguida como arma | kit | `longo/luta.js`: com algo na mão, descanso em `s_idle` e a guarda do taco vira a de mira; portão `__armaNaCabeca`. |
+| longo saque v14.2 | Klistro (31/12, v13 04:28) | personagem parado em cima do zumbi caído | episódio + portão | tomadas de finalização pelo lado; portão `__noCorpo` (`conferir.mjs`). |
+| longo saque v14.2 | retenção do PC na v14 (LM08 02:00, 04:58, 11:53) e item gigante em 00:30 | cartões sobre o personagem em plano fechado; ícone da troca cobrindo o quadro | kit | `selos.js` `ajusta()`, `dir.js` desvio (.45 e folga de 320 px no plano fechado), `edicao.js` item menor. |
+| longo saque v14.2 | Klistro (31/12, notas da v13) | rua sem placas; capim parecendo pousado no asfalto | kit + episódio | `apocalipse.js`: `placa()` (face do sprite do jogo num poste), terra do jogo sob cada touceira em chão duro (`duro`), bueiro em `pintaRua`. |
+| longo saque v15 | Klistro (31/12, v14.2 00:15) | apresentação dos passos rápida demais, não dá para ver todos | kit + episódio | `espaco` no manifesto (1,3 s por passo na voz real) e lista dos oito na tela (`longo/letreiro.js`); `voz_real.py` põe a palavra onde há voz. |
+| longo saque v15 | portões do PC na v15 (colisões, pé, LR11) | contato proposital contado como colisão; recuo e salto de lugar deslizando; legenda cortada aos 12 s virava pausa | kit + episódio | `motor.js` `__colide`: exceções declaradas (vão da janela, tropeço na cerca, Pé de Cabra na porta/vidro `janela: true`); `som.py`: legenda vai até a última palavra. |
+| EP75 | Klistro | animação de luta e movimentação do personagem ainda fracas (vídeo postado) | **regra** (`padrao-de-qualidade.md`) | alta qualidade de animação e simulação é obrigatória nos próximos EPs. |
+| EP75 | Klistro | luz bugada, animação fraca, cenário liso (v5) | pontual | tirados os ajustes de cor de material por código; chão de grama, telhado, entulho. |
+| EP75 | Klistro | zumbi ao fundo sem sentido, sombra 3D apagada, porta e solda erradas (v6) | pontual | sem zumbi ao fundo, normal da face nas paredes e sol da tarde, chapa presa na porta. |
+| EP75 | Klistro | "melhore a cena de bater no zumbi" (v8) | reforço da regra acima | dois golpes com recuo e queda, zumbi de lado para a câmera, corpo no chão na tomada seguinte. |
+| EP75 | autoanálise | `rapido.py` deu 0 erro com a página lançando exceção na cena | **motor** (pendente) | portão precisa reprovar erro de página; até lá, conferir quadros no navegador. |
+| EP75 | autoanálise | postado com `revisar.py` REPROVADA (chapa some da mão T10→T11, ficha × tabela, hora do cabeçalho, piscadas e saltos de luz) | pontual | não repetir: decupagem e cabeçalho acompanham a cena a cada mudança. |
+| longo saque v16 | Klistro (31/12, v15 00:16) | apresentação dos passos lenta demais | kit | `voz_real.py`: `espaco.max` corta a pausa que passa do teto; fala 4 com 0,95 a 1,05 s por passo. |
+| longo saque v16 | Klistro (31/12, v15 cap. 6) | objetos voando na casa; zumbi aparecendo dentro pela porta | episódio | porta e balcão do jogo, faca deitada, itens vão para a mão em linha baixa, zumbi recuado e primeiro plano por fora (`semEle`). |
+| longo saque v16 | Klistro (31/12, v15 cap. 7) | animação dos zumbis e do personagem pouco sincronizada | episódio | closes de rosto que escondiam golpe trocados por plano de lado, reação no bote, zumbi para a uma distância de braço. |
+| longo saque v16 | Klistro (31/12, v15 som) | aviso de item repetitivo e alto; volume | kit | `som.py`: 4 sons alternados, mais baixos, um a cada 4 s no máximo; golpes 2 a 3 dB abaixo; compressor leve antes do loudnorm. |
+| longo (próximos) | Klistro (01/01/27) | manter a qualidade do saque; retrocesso inaceitável | regra LQ + portão | `canal/longo/padrao-saque.md`; `longo/padrao.mjs` no `conferir.mjs`. |

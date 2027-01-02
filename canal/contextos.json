@@ -1,0 +1,75 @@
+{
+  "_ajuda": "Kit de catálogo por contexto da simulação (Klistro 02/01). Ver com: python ferramentas/contexto.py <contexto>. Cada contexto: ideia (a ordem lógica da cena), lugar, moveis, objetos, luz, animacoes, sons. Só ids que existem no catalogo.json.",
+  "dormir": {
+    "ideia": "cansaço à vista -> prepara onde deitar -> deita -> resultado no corpo (acorda). O lugar ruim e o bom aparecem no mesmo quadro.",
+    "lugar": "quarto ou sala à noite; cortina fechada, uma fonte de luz ao lado de onde dorme",
+    "moveis": ["movel.furniture_bedding_01_1", "movel.furniture_bedding_01_25", "movel.furniture_seating_indoor_03_33", "movel.furniture_tables_low_01_13", "movel.furniture_shelving_01_16", "movel.fixtures_windows_curtains_01_2"],
+    "objetos": ["objeto.alarmclock", "objeto.bookclosedbrown_ground", "objeto.candle", "objeto.lantern_hurricane", "objeto.bathtowel"],
+    "animacoes": ["animacao.s_yawn", "animacao.s_tosleep", "animacao.s_asleep", "animacao.s_asleeptoawake", "animacao.s_read"],
+    "sons": ["som.ambiente_e_clima_pz_owl_01_wav", "som.ambiente_e_clima_ambientinsidewind_ogg", "som.personagem_bh_maleplayer_subtlereliefsigh_01_ogg"]
+  },
+  "cozinhar": {
+    "ideia": "fome à vista -> pega ingrediente -> prepara -> vai ao fogo -> come; o erro (queimar, estragar) mostrado no item.",
+    "lugar": "cozinha com geladeira, fogão, balcão e pia juntos",
+    "moveis": ["movel.appliances_cooking_01_1", "movel.appliances_refrigeration_01_4", "movel.fixtures_counters_01_4", "movel.fixtures_sinks_01_0", "movel.carpentry_01_24", "movel.furniture_shelving_01_16"],
+    "objetos": ["objeto.bakingpan", "objeto.bowl", "objeto.bread", "objeto.breadslices", "objeto.breadknife", "objeto.canclosedpotatoes", "objeto.canopenpotatoes", "objeto.boxofjars", "objeto.bleachbottle", "objeto.bucket_ground"],
+    "animacoes": ["animacao.s_lootmid", "animacao.s_loothigh", "animacao.s_eatbowl", "animacao.s_eatcan", "animacao.s_drink"],
+    "sons": ["som.jogo_b42_object_container_fridge_door_open_01_ogg", "som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg", "som.jogo_b42_player_cooking_boiling_ogg", "som.itens_e_comida_pz_eating_wav"]
+  },
+  "fogueira": {
+    "ideia": "frio ou comida crua -> junta lenha -> acende -> usa -> o risco (fogo perto do que queima) aparece antes de acontecer.",
+    "lugar": "quintal ou acampamento com chão livre em volta",
+    "moveis": ["movel.camping_01_9"],
+    "objetos": ["objeto.log", "objeto.twologsstack", "objeto.threelogsstack", "objeto.firewoodbundle", "objeto.matches", "objeto.lighterdisposable", "objeto.charcoal_ground", "objeto.plank"],
+    "animacoes": ["animacao.s_lootlow", "animacao.s_sitground_in", "animacao.s_sawlog"],
+    "sons": ["som.ambiente_e_clima_campfire_wav", "som.casa_e_construcao_pz_saw_wav"]
+  },
+  "ferimento": {
+    "ideia": "causa (golpe, vidro, mordida) -> ferida no corpo -> limpa -> curativo -> resultado. Nunca curativo antes da ferida.",
+    "lugar": "banheiro ou quarto com mesa de apoio",
+    "moveis": ["movel.fixtures_sinks_01_0", "movel.fixtures_bathroom_01_0", "movel.furniture_tables_low_01_13", "movel.floors_rugs_01_48"],
+    "objetos": ["objeto.bandage", "objeto.bandagedirty", "objeto.disinfectant", "objeto.antibiotics", "objeto.tweezers", "objeto.sutureneedle", "objeto.sutureneedleholder", "objeto.splint", "objeto.firstaidkit_camping", "objeto.bathtowel"],
+    "animacoes": ["animacao.s_band_head", "animacao.s_band_larm", "animacao.s_band_rleg", "animacao.s_band_up", "animacao.s_lootmid"],
+    "sons": ["som.itens_e_comida_pz_openbag_wav", "som.personagem_bh_maleplayer_subtlesadsigh_01_ogg"]
+  },
+  "saque": {
+    "ideia": "chega -> olha o lugar -> abre o recipiente -> item aparece na mão -> guarda na mochila -> vai embora; cada casa ou loja com o loot dela.",
+    "lugar": "loja, garagem ou casa do mapa, com prateleira e caixa",
+    "moveis": ["movel.furniture_shelving_01_16", "movel.location_shop_generic_01_8", "movel.crafted_04_96", "movel.appliances_refrigeration_01_4"],
+    "objetos": ["objeto.duffelbag_ground", "objeto.bighikingbag_ground", "objeto.ammobox_ground", "objeto.battery", "objeto.flashlight", "objeto.canclosedpotatoes", "objeto.boxofjars", "objeto.doctorbag_ground", "objeto.carbatterycharger"],
+    "animacoes": ["animacao.s_lootlow", "animacao.s_lootmid", "animacao.s_loothigh"],
+    "sons": ["som.itens_e_comida_pz_openbag_wav", "som.itens_e_comida_pz_putinbag_wav", "som.jogo_b42_player_rummage_in_inventory_loop_02_ogg"]
+  },
+  "combate": {
+    "ideia": "zumbi entra no quadro -> distância certa -> preparo -> golpe encosta -> reação no mesmo quadro -> queda; o corpo fica.",
+    "lugar": "corredor, porta ou rua com saída visível",
+    "moveis": ["movel.carpentry_02_1"],
+    "objetos": ["objeto.baseballbat", "objeto.baseballbat_nails", "objeto.crowbar", "objeto.fireaxe", "objeto.hammer", "objeto.fightingknife"],
+    "animacoes": ["animacao.s_attackbat", "animacao.s_attack2h", "animacao.s_shove", "animacao.s_attackfloorbat"],
+    "sons": ["som.zumbis_pz_malezombie_01_wav", "som.combate_sledgehammer_wav"]
+  },
+  "construir": {
+    "ideia": "problema (janela, porta) -> material na mão -> ferramenta -> batida -> peça pronta no lugar; material some quando usado.",
+    "lugar": "casa ou oficina com bancada",
+    "moveis": ["movel.carpentry_01_24", "movel.crafted_04_96", "movel.furniture_shelving_01_16"],
+    "objetos": ["objeto.plank", "objeto.nailedplank", "objeto.hammer", "objeto.gardensaw", "objeto.hacksaw", "objeto.log"],
+    "animacoes": ["animacao.s_hammer", "animacao.s_hammer_low", "animacao.s_hammer_kneel", "animacao.s_sawsmall", "animacao.s_sawlog"],
+    "sons": ["som.casa_e_construcao_pz_hammer_wav", "som.casa_e_construcao_pz_saw_wav", "som.casa_e_construcao_hammernail_wav"]
+  },
+  "horta": {
+    "ideia": "cava -> planta a semente -> rega -> dias passam (hora e luz) -> broto -> colhe ou morre.",
+    "lugar": "quintal com canteiros, cerca e balde",
+    "moveis": [],
+    "objetos": ["objeto.cabbageseedbag_ground", "objeto.carrotseedbag_ground", "objeto.compostbag", "objeto.bucket_ground", "objeto.leafrake"],
+    "animacoes": ["animacao.s_dig", "animacao.s_lootlow"],
+    "sons": ["som.agricultura_e_pesca_player_farming_dig_furrow_throwel_01_ogg", "som.agricultura_e_pesca_waterdrip1_wav"]
+  },
+  "pesca": {
+    "ideia": "isca -> lança -> espera -> fisga -> puxa -> peixe no chão com o tamanho do jogo.",
+    "lugar": "píer ou margem",
+    "moveis": [],
+    "objetos": ["objeto.fishingrod_modern", "objeto.fishingline", "objeto.fishingnet", "objeto.littlebaitfish", "objeto.bucket_ground"],
+    "animacoes": ["animacao.s_fishbait", "animacao.s_fishcast", "animacao.s_fishidle", "animacao.s_fishstrike", "animacao.s_fishpull", "animacao.s_fishpickup"],
+    "sons": ["som.agricultura_e_pesca_fishingline_ogg", "som.agricultura_e_pesca_getfish_ogg", "som.agricultura_e_pesca_watersplash_ogg"]
+  }
+}

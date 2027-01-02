@@ -9,9 +9,13 @@ try {
   p.on('pageerror', e => console.log('PAGEERROR:', String(e).slice(0, 600)));
   await p.goto(pathToFileURL(path.resolve(pagina)).href);
   await p.waitForFunction(() => window.__pronto === true, null, { timeout: 180000 });
-  const fim = await p.evaluate(() => window.__duration), quadros = [];
-  for (let t0 = 0; t0 < fim; t0 += +passo * 100)
+  // só geometria: sem desenhar o quadro, a medição cai de ~1 h para minutos numa máquina sem placa de vídeo
+  const fim = await p.evaluate(() => { window.__SEMDESENHO = true; return window.__duration; }), quadros = [];
+  for (let t0 = 0; t0 < fim; t0 += +passo * 100) {
     quadros.push(...await p.evaluate(([de, ate, ps]) => { const s = []; for (let t = de; t < ate; t += ps) s.push(window.__eventos(t)); return s; }, [t0, Math.min(fim, t0 + +passo * 100), +passo]));
+    fs.writeFileSync(saida, JSON.stringify({ quadros }));
+    console.log(`eventos: ${Math.round(Math.min(fim, t0 + +passo * 100))}/${Math.round(fim)} s`);
+  }
   fs.writeFileSync(saida, JSON.stringify({ quadros }));
   console.log(`eventos: ${quadros.length} quadros em ${saida}`);
 } finally { await b.close(); }
