@@ -1,5 +1,7 @@
 # Longo "saque": guardado para ajustar depois (Klistro, 27/12)
 
+**Histórico (encerrado):** o final v16 saiu em 31/12 (PR 449). O que vale para os próximos está em `padrao-saque.md`.
+
 Estado: v4 480p 15 fps, 12:13, voz provisória. Vídeo `saque-480p15-v4.mp4` na release em **rascunho** (`longo-saque-rascunho`).
 Código: branch `claude/project-thread-8i4roe`, PR 423 (rascunho, sem merge). Sem novos ajustes nem renders até o dono pedir.
 

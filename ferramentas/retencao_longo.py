@@ -37,8 +37,8 @@ LIM = {
     'info':            (6.0, 10.0),    # LR05 sem informação nova, fora das páginas 2D (entregue 9,0)
     'sem_modal':       (8.0, 12.0),    # LR06 sem modal nem página (entregue 8,2)
     'cobertura':       (0.90, 0.85),   # LR06 fração mínima do tempo com modal ou página (entregue 0,91)
-    'plano':           (4.0, 7.0),     # LR07 mesmo plano, fora das páginas (entregue 4,5)
-    'planos_medio':    (3.5, 4.5),     # LR07 duração média do plano
+    'plano':           (4.0, 6.0),     # LR07 mesmo plano, fora das páginas (saque v16: 5,7; LQ8)
+    'planos_medio':    (3.0, 3.5),     # LR07 duração média do plano (saque v16: 2,5)
     'parado':          (1.0, 2.5),     # LR08 imagem quase parada (entregue 1,7)
     'folha':           (8.0, 24.0),    # LR09 página 2D seguida (entregue 20,8)
     'cap_modal':       (5.0, 12.0),    # LR10 da página de capítulo até a 1ª modal (entregue 4,8)

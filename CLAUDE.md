@@ -77,6 +77,7 @@ Ler este arquivo, `README.md` e `COLABORACAO.md` antes de trabalhar.
 
 18. **Vídeo longo 16:9** (Bruno, 25/12: monetizar no YouTube; "o melhor conteúdo do projeto"): padrão em `canal/longo/` (índice no `README.md` de lá) e skill **`video-longo`**. É cena nova, nunca Shorts emendados. **Prioridade: retenção com modal dinâmica** (`retencao-e-modal.md`, portão `ferramentas/retencao_longo.py`).
     - Render só pelo `ferramentas/longo.bat <id> [rascunho|final]`; final em 1920×1080 a 60 fps (a regra 17 de resolução é do 9:16). Vídeo novo: `python longo/novo.py`, em `projeto/`; o motor é o kit `projeto/longo/`, o episódio é só dados.
+    - **A régua é o saque** (Klistro, 01/01/27: retrocesso é inaceitável): `canal/longo/padrao-saque.md`; piloto de ~30 s com ok antes de montar; o final para abaixo do piso.
     - Sem sprite isométrico em cena. **Móvel usa o modelo 3D com a arte do jogo** (`movel3d`, como nos Shorts; Klistro, 27/12). Acabamento de cinema liberado.
     - As regras de cena 9:16 e o `revisar.py` não leem o longo: os portões dele estão em `canal/longo/README.md`.
 
