@@ -124,12 +124,13 @@ const ALL = [];   // todos os humanoides PZ (para sincronizar antes de desenhar)
 
 // o: { sex: 'M'|'F', skin: 'malebody01', layers: [...], masks: [...], hair: 'short', hairColor: '#4a2e1a', wear: [['M_jacket', 'jacket_white', '#3e5a3a']], pack: ['M_schoolbag','schoolbag_black','#5b4630'],
 //      blood, zombie, seed, bat }
-// FOLGA DA ROUPA (EP77, Klistro 02/01: "distorção de textura do corpo"): o corpo atravessava a jaqueta e aparecia uma mancha clara no peito (até em pé).
-// A peça vestida é aberta FOLGA_ROUPA metros ao longo da normal de cada vértice (medido no EP77: 0,008 ainda vaza, 0,015 fecha). Cabelo e barba não mudam.
-const FOLGA_ROUPA = .015, GF = new WeakMap();
-export function folgaRoupa(g) { let c = GF.get(g); if (c) return c; c = g.clone(); const P = c.attributes.position, N = c.attributes.normal;
-  if (N) for (let i = 0; i < P.count; i++) P.setXYZ(i, P.getX(i) + N.getX(i) * FOLGA_ROUPA, P.getY(i) + N.getY(i) * FOLGA_ROUPA, P.getZ(i) + N.getZ(i) * FOLGA_ROUPA);
-  P.needsUpdate = true; GF.set(g, c); return c; }
+// CORPO SOB O CASACO (Klistro 02/01): o tronco do corpo atravessava a jaqueta (mancha clara no peito). A jaqueta fica com a forma do jogo
+// (abrir a peça deixou o personagem inchado); quem recua é o corpo, só os vértices presos à coluna, que a peça cobre. Pescoço e braços não mudam.
+const CASACO = /jacket|coat|boiler|hoodie|jumper|suit/i, RECUO = .03, GR = new Map();
+export function corpoRecuado(g, ossos, d = RECUO) { const k = g.uuid + d; let c = GR.get(k); if (c) return c; c = g.clone(); const P = c.attributes.position, N = c.attributes.normal, I = c.attributes.skinIndex, W = c.attributes.skinWeight;
+  for (let i = 0; i < P.count; i++) { let w = 0; for (let j = 0; j < 4; j++) if (/Spine/.test(ossos[I.getComponent(i, j)] || '')) w += W.getComponent(i, j);
+    if (w > 0) P.setXYZ(i, P.getX(i) - N.getX(i) * d * w, P.getY(i) - N.getY(i) * d * w, P.getZ(i) - N.getZ(i) * d * w); }
+  P.needsUpdate = true; GR.set(k, c); return c; }
 
 export function humanPZ(o, scene) {
   const sex = o.sex || 'M', { P, s } = info(sex);
@@ -177,8 +178,8 @@ export function humanPZ(o, scene) {
   if (o.hair) skinned('hair', `${sex}_hair_${o.hair}`, tex('f_hair_white', o.hairColor || '#4a2e1a', undefined, hd));
   // barba do jogo (beardStyles.xml: malha skinned/beards/bob_beard_*, textura F_Hair_White na cor do cabelo), 12/12: o.beard = 'full'
   if (o.beard) skinned('beard', `${sex}_beard_${o.beard}`, tex('f_hair_white', o.beardColor || o.hairColor || '#4a2e1a', undefined, hd));
-  (o.wear || []).forEach(([mn, tn, tint, gain], i) => { skinned('wear' + i, mn, o.gasto ? texGasta(texture([[tn, tint, gain]], { size: TS, hd }), TS, o.gasto, true) : tex(tn, tint, gain, hd));
-    for (const k in meshes) if (k === 'wear' + i || k.startsWith('wear' + i + '_')) meshes[k].geometry = folgaRoupa(meshes[k].geometry); });
+  (o.wear || []).forEach(([mn, tn, tint, gain], i) => skinned('wear' + i, mn, o.gasto ? texGasta(texture([[tn, tint, gain]], { size: TS, hd }), TS, o.gasto, true) : tex(tn, tint, gain, hd)));
+  if ((o.wear || []).some(([mn]) => CASACO.test(mn))) { const b = meshes.body; b.userData.g0 = b.geometry; b.geometry = corpoRecuado(b.geometry, MODELS.mesh[sex + '_body'].bones); }
   // chapéu/boné do jogo (malha estática presa em Bip01_Head, m_AttachBone do clothingItem), 13/12: o.hat = [malha, textura, cor]
   if (o.hat) { const [hm, ht, hc] = o.hat, me = new THREE.Mesh(geom(hm), material(tex(ht, hc, undefined, hd), { alphaTest: .3 })); if (MODELS.mesh[hm].frame) me.applyMatrix4(M4(MODELS.mesh[hm].frame)); me.castShadow = true; bones.Bip01_Head.add(me); meshes.hat = me; }
   let pack = null; if (o.pack) pack = skinned('pack', o.pack[0], tex(o.pack[1], o.pack[2], o.pack[3], hd));
@@ -457,7 +458,7 @@ function naPega(bone, obj, jogo) { const L = bone === 'Bip01_Prop1' ? 'R' : bone
 // esconde o que fica por baixo, aqui ela abre um pouco no tronco (x/z, em volta do centro da peça) para ficar por cima da jaqueta. Altura não muda.
 export function vestir(h, key, meshName, texName, { tint, hd = true, folga = null } = {}) { const m = MODELS.mesh[meshName]; if (!m) throw new Error('pz: roupa ausente: ' + meshName);
   const B = h.pz.bones, sk = new THREE.Skeleton(m.bones.map(n => B[n]), m.inv.map(M4));
-  let g = geom(meshName); if (!/hair|beard/i.test(meshName)) g = folgaRoupa(g); if (folga) { g = g.clone(); g.computeBoundingBox(); const c = g.boundingBox.getCenter(new THREE.Vector3()); g.translate(-c.x, 0, -c.z); g.scale(folga[0], 1, folga[1]); g.translate(c.x, 0, c.z); }
+  let g = geom(meshName); if (folga) { g = g.clone(); g.computeBoundingBox(); const c = g.boundingBox.getCenter(new THREE.Vector3()); g.translate(-c.x, 0, -c.z); g.scale(folga[0], 1, folga[1]); g.translate(c.x, 0, c.z); }
   const mt = material(tex(texName, tint, undefined, hd)); mt.polygonOffset = true; mt.polygonOffsetFactor = -6; mt.polygonOffsetUnits = -6;
   const me = new THREE.SkinnedMesh(g, mt); me.frustumCulled = false; me.castShadow = true; h.pz.model.add(me); me.bind(sk, new THREE.Matrix4()); me.userData.extra = true; h.pz.meshes[key] = me; return me; }   // extra = peça vestida por um episódio (a abertura mostra só o personagem padrão)
 

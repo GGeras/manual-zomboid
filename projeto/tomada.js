@@ -529,7 +529,8 @@ export function roupa(nome) { const T = ctxT(); T._roupa = nome; }
 let CORPO0 = null;
 const vesteRoupa = (n = Q && Q._roupa) => { const nomes = Object.keys(PECAS); if (!nomes.length) return; const p = PECAS[n] || {}, c = CORPO[n] || {};
   for (const k of nomes) for (const m of Object.values(PECAS[k])) m.visible = k === n;
-  if (S.pz.meshes.wear0) S.pz.meshes.wear0.visible = !c.tira; if (S.pz.meshes.hair) S.pz.meshes.hair.visible = !(p.cabelo || p.chapeu);
+  if (S.pz.meshes.wear0) S.pz.meshes.wear0.visible = !c.tira;
+  const B = S.pz.meshes.body; if (B.userData.g0) { B.userData.g1 ??= B.geometry; B.geometry = c.tira && !p.casaco ? B.userData.g0 : B.userData.g1; }   // sem casaco o tronco volta ao tamanho do jogo if (S.pz.meshes.hair) S.pz.meshes.hair.visible = !(p.cabelo || p.chapeu);
   const m = S.pz.meshes.body.material; if (!CORPO0) CORPO0 = m.map; const map = c.map || CORPO0;
   if (m.map !== map) { if (m.emissiveMap === m.map) m.emissiveMap = map; m.map = map; m.needsUpdate = true; } };
 // ---------- ACABAMENTO DE MOVIMENTO (22/12, Bruno: "animações mais fluidas e bem aplicadas") ----------
