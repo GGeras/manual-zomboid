@@ -57,3 +57,5 @@ v5 (31/12): pega sem IK no braço (gira o cabo para passar pelas duas palmas). H
 v6 (31/12): machado na orientação do clipe do jogo (o giro pelas duas palmas só vale para desvio pequeno), escala .9. Final 4 s mais longo (26,5 s), passos do "como participar" mais espaçados.
 
 v7 (01/01): machado 0,85 m e taco 0,87 m; horizonte em anel (céu, mata e véu de névoa); sem glitch, clarão, chicote, linhas de velocidade e brilho no impacto; amigo com boné vermelho, barba e cabelo ruivos; expressões pintadas na textura do rosto.
+
+v8 (01/01): lapidação. Vinheta vermelha reduzida; luz no rosto nos planos do carro, do close e do final; câmera do carro vê o rosto; close mais aberto; final com lente 29 (personagens maiores); golpes centrados no herói.

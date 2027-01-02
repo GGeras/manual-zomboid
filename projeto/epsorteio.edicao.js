@@ -52,7 +52,7 @@ export function edicao(v, C) {
   const hud = v >= 2.0 && v < 14.6 && !(v >= 5.6 && v < 7.2) && !(v >= 3.55 && v < 4.6); HUD.style.opacity = hud ? 1 : 0;
   if (hud) { const { dist, perto } = C.dados(); HUD.innerHTML = `<div><small>ZUMBIS NELE</small><b class="${perto > 2 ? 'r' : ''}">${perto}</b></div><div><small>VOCÊ ATÉ ELE</small><b>${Math.round(dist)} m</b></div>`; }
   // perigo: vinheta vermelha pulsando como coração
-  VERM.style.opacity = v >= 2.0 && v < 8.3 ? .35 + .4 * Math.pow(Math.max(0, Math.sin(v * Math.PI * 2 * 1.6)), 6) : v < 1.5 ? .5 : 0;
+  VERM.style.opacity = v >= 2.0 && v < 8.3 ? .1 + .3 * Math.pow(Math.max(0, Math.sin(v * Math.PI * 2 * 1.6)), 6) : v < 1.5 ? .18 : 0;
   // rebobinar
   const rw = v >= 1.5 && v < 2.0; REW.style.opacity = rw ? 1 : 0; REW.style.backgroundImage = 'none';
   // escolha A/B com relógio
@@ -66,7 +66,7 @@ export function edicao(v, C) {
   LINHAS.style.opacity = 0; LINHAS.style.transform = `rotate(${Math.floor(v * 24) * 37}deg) scale(1.1)`;
   // fechamento: título, os dois em cena com o que cada um ganha, três passos um a um e o botão
   CARTAO.style.opacity = card ? 1 : 0;
-  NOMES.forEach((n, i) => { const u = cl((v - 16.7 - i * .2) / .35); n.style.opacity = card ? sm(u) : 0; if (!card) return; const p = C.tela(i ? 'amigo' : 'voce'); n.style.left = cl(p.x, 190, 890) + 'px'; n.style.top = (p.y + 34 + (1 - sm(u)) * 30) + 'px'; });
+  NOMES.forEach((n, i) => { const u = cl((v - 16.7 - i * .2) / .35); n.style.opacity = card ? sm(u) : 0; if (!card) return; const p = C.tela(i ? 'amigo' : 'voce'); n.style.left = cl(p.x, 190, 890) + 'px'; n.style.top = (p.y - 20 + (1 - sm(u)) * 30) + 'px'; });
   if (card) { const entra = [['.tit', 16.25], ['.painel', 17.0], ['.p1', 17.3], ['.p2', 19.1], ['.p3', 21.4], ['.cta', 22.8], ['.pe', 17.0]];
     for (const [s, t] of entra) { const x = CARTAO.querySelector(s), u = sm((v - t) / .4); x.style.opacity = u; x.style.transform = `translateY(${(1 - u) * 40}px)`; }
     const passo = v < 19.1 ? '.p1' : v < 21.4 ? '.p2' : v < 22.8 ? '.p3' : '';   // o passo que está sendo lido acende

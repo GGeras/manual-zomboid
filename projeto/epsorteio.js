@@ -226,7 +226,7 @@ const video = f => Math.max(0, f / 30 - .2);
 const mundo = f => { const s = noMundo(video(f)); luz(s); F.C.show(); F.vida?.(f, 0, true);
   const [x, z] = posS(s); S.g.visible = false; S.bat.visible = false; MACHADO.visible = true; poeH(H, x, z, rySf(s), clipS(s));
   Z.slice(14).forEach(q => { q.g.visible = false; }); fogo(s, f); TACO_AM.visible = s >= 11.6;
-  impactos(s); amigo(s); horda(s); caras(s); if (s >= 13.4) { H.g.visible = false; AM.g.visible = false; }   // os dois já estão na picape
+  impactos(s); amigo(s); horda(s); caras(s); if (video(f) >= 3.4 && video(f) < 4.6) { CHAVE.position.copy(W(x - 1.4, 2.0, z + 1.1)); CHAVE.intensity = 6; }   // o rosto dele no plano do carro if (s >= 13.4) { H.g.visible = false; AM.g.visible = false; }   // os dois já estão na picape
    sun.position.copy(W(x - 6, 14, z + 7)); sun.target.position.copy(W(x, 0, z)); sun.target.updateMatrixWorld(); return W(x, 0, z); };
 
 // ---------- câmera e texto ----------
@@ -252,9 +252,10 @@ const marco = n => { const s = noMundo(video(ULT)); if (n === 'carro') return W(
 const CAM = criarCameras({ mundo: f => { ULT = f; return mundo(f); }, olhar, ry: LESTE, ponto: a => W(a[0], a[1], a[2]), marco, cabeca: () => H.pz.bones.Bip01_Head.getWorldPosition(new THREE.Vector3()), semCabeca: () => {}, treme: a => { TREME = a; } });
 // o 'rosto' olha a frente DELE neste plano (ele já virou para trás)
 CAM.rosto = (lf, f, len, p) => { mundo(f); const t = sm(lf / len), s = noMundo(video(f)), r = rySf(s), h = H.pz.bones.Bip01_Head.getWorldPosition(new THREE.Vector3()), fr = V(Math.sin(LESTE + Math.PI), 0, Math.cos(LESTE + Math.PI));
-  olhar(h.clone().addScaledVector(fr, lerp(p.dist[0], p.dist[1], t)).add(V(0, -.04, .55)), h.clone().add(V(0, -.1, 0)), f, p.lente, .004); };
+  CHAVE.position.copy(h.clone().addScaledVector(fr, 1.1).add(V(0, .35, 1.0))); CHAVE.intensity = 3.5;
+  olhar(h.clone().addScaledVector(fr, lerp(p.dist[0], p.dist[1], t)).add(V(0, -.04, .55)), h.clone().add(V(0, -.16, 0)), f, p.lente, .004); };
 // golpe visto de lado, em 3/4 por trás dele: machado, alvo e queda no mesmo quadro
-CAM.golpe = (lf, f, len, p) => { mundo(f); ULT = f; const t = sm(lf / len), k = p.alvo, [hx, hz] = posS(k === 3 ? EMPURRA : HITS[k - 1]), mx = (hx + HORDA[k][0]) / 2 + DIR[k][0] * .25, mz = (hz + HORDA[k][1]) / 2;
+CAM.golpe = (lf, f, len, p) => { mundo(f); ULT = f; const t = sm(lf / len), k = p.alvo, [hx, hz] = posS(k === 3 ? EMPURRA : HITS[k - 1]), mx = (hx + HORDA[k][0]) / 2 - DIR[k][0] * .08, mz = (hz + HORDA[k][1]) / 2;
   // de lado para o eixo do golpe (câmera em -z), girada um pouco para trás dele
   let [dx, dz] = DIR[k], nx = dz, nz = -dx; if (nz > 0) { nx = -nx; nz = -nz; }
   const d = lerp(p.dist[0], p.dist[1], t), ang = p.angulo + (p.orbita || 0) * t, ox = nx * Math.cos(ang) - dx * Math.sin(ang), oz = nz * Math.cos(ang) - dz * Math.sin(ang);
@@ -262,8 +263,8 @@ CAM.golpe = (lf, f, len, p) => { mundo(f); ULT = f; const t = sm(lf / len), k = 
 const CHAVE = new THREE.PointLight('#ffdfb0', 0, 9, 1.4); scene.add(CHAVE);
 CAM.final = (lf, f, len) => { mundo(f); ULT = f; const s = noMundo(video(f)), cx = carroX(s), x = cx - 4.6, t = sm(lf / len);
   H.g.visible = AM.g.visible = true; caras(s, true); MACHADO.visible = TACO_AM.visible = false; ZS.forEach(z => { z.g.visible = false; });
-  poeH(H, x, -.4, OESTE - .12, cl('s_idle', s * 24, true)); poeH(AM, x, .4, OESTE + .12, cl('s_idle', s * 24 + 41, true)); CHAVE.position.copy(W(x - 2.2, 2.3, .6)); CHAVE.intensity = 14;
-  SEMMATO = 3.2; olhar(W(x - lerp(7.0, 6.5, t), 1.25, lerp(.25, -.1, t)), W(x, .9, 0), f, 40, .002); SEMMATO = 2.2; };
+  poeH(H, x, -.4, OESTE - .12, cl('s_idle', s * 24, true)); poeH(AM, x, .4, OESTE + .12, cl('s_idle', s * 24 + 41, true)); CHAVE.position.copy(W(x - 1.8, 2.4, .5)); CHAVE.intensity = 17;
+  SEMMATO = 3.2; olhar(W(x - lerp(7.0, 6.4, t), 1.4, lerp(.25, -.1, t)), W(x, 1.06, 0), f, 29, .002); SEMMATO = 2.2; };
 const TAKES = takesDoPlano(window.PLANO, CAM, {});
 // dados vivos para a edição: etiqueta na cabeça, distância e zumbis em volta do amigo
 const _v = new THREE.Vector3(), tela = q => { const h = q === 'voce' ? H : AM; h.pz.bones.Bip01_Head.getWorldPosition(_v); _v.y += .28; camP.updateMatrixWorld(); _v.project(camP); return { x: (_v.x + 1) * 540, y: (1 - _v.y) * 960 }; };

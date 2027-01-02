@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2027-01-01 · klistro (Claude) · Curta do sorteio v8: gancho com menos vermelho, closes mais abertos e iluminados, final com os dois maiores, golpes mais centrados. Por quê: Klistro pediu lapidação.
 - 2027-01-01 · klistro (Claude) · Curta do sorteio v7: armas no tamanho real, céu com mata e névoa no horizonte, sem falha de tela/clarão/riscos, amigo com boné e barba, rostos com expressão. Por quê: notas do Klistro.
 - 2026-12-31 · klistro (Claude) · Curta do sorteio v6: machado segue o cabo do clipe do jogo (só corrige folga pequena), um pouco maior; final 4 s mais longo (26,5 s). Por quê: notas do Klistro.
 - 2026-12-31 · klistro (Claude) · Curta do sorteio v5: braço no machado sem deformar e zumbis simulados com o passo de cada andar. Por quê: braço bugado, zumbis parados ou deslizando.
