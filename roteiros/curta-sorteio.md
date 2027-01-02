@@ -59,3 +59,5 @@ v6 (31/12): machado na orientação do clipe do jogo (o giro pelas duas palmas s
 v7 (01/01): machado 0,85 m e taco 0,87 m; horizonte em anel (céu, mata e véu de névoa); sem glitch, clarão, chicote, linhas de velocidade e brilho no impacto; amigo com boné vermelho, barba e cabelo ruivos; expressões pintadas na textura do rosto.
 
 v8 (01/01): lapidação. Vinheta vermelha reduzida; luz no rosto nos planos do carro, do close e do final; câmera do carro vê o rosto; close mais aberto; final com lente 29 (personagens maiores); golpes centrados no herói.
+
+v9 (01/01): um comentário no meio da linha desligava o comando que escondia os dois no take do carro. Camisa sob o casaco, máscara de peito fora e corpo sem o recuo do pz.js (PR 473 corrige o recuo no motor). Pele com menos luz própria.

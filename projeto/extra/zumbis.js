@@ -120,7 +120,8 @@ const veste = (mesh, t) => mesh.traverse(m => { if (m.material) { m.material.map
 export async function vestidoCom(itens, scene, extra = {}) {
   const pecas = itens.map(item => { const I = ITENS[item]; if (!I) throw new Error('roupa do jogo desconhecida: ' + item);
     const malha = I.tipo === 'malha' ? I.mM : null, lista = I.tipo === 'malha' ? I.tex : (I.base.length ? I.base : I.tex);
-    return { item, loc: I.loc, ordem: I.ordem, tipo: I.tipo, malha, textura: extra.texturas?.[item] || lista[0], mascaras: I.masc || [],
+    return { item, loc: I.loc, ordem: I.ordem, tipo: I.tipo, malha, textura: extra.texturas?.[item] || lista[0], mascaras: (I.masc || []).filter(m => !(extra.peito && /_(chest|waist)$/.test(m))),   // peito: gola aberta mostra a camisa (a máscara apagava o tronco: buraco no decote)
+     
       parada: !!malha && (!!I.est || !!I.semPele?.includes(malha)), osso: I.osso || 'Bip01_Head', chapeu: I.chapeu || null, tinta: extra.tintas?.[item] || null }; }).sort((a, b) => a.ordem - b.ordem);
   // sob boné/chapéu vale o cabelo "de chapéu" do hairStyles.xml (short -> Hat = malha shorthat): senão o boné atravessa o cabelo
   let cabelo = extra.hair || 'short'; const ch = pecas.find(p => p.chapeu)?.chapeu;

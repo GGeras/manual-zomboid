@@ -65,8 +65,8 @@ const carroX = s => .9 + Math.min(6, Math.pow(Math.max(0, s - RE), 2) * 1.6);
 
 // ---------- elenco ----------
 // o sobrevivente do canal (mesmo rosto e cabelo), roupa de noite: couro, jeans, coturno e luvas; o amigo de militar
-const H = await vestidoCom(['Jacket_LeatherBrown', 'Trousers_Denim', 'Shoes_ArmyBoots', 'Gloves_FingerlessLeatherGloves'], scene, { hair: 'short', hairColor: '#4a2e1a', fino: true, gasto: { sujeira: .5, sangue: .25 } });
-const AM = await vestidoCom(['Jacket_ArmyCamoGreen', 'Trousers_CamoGreen', 'Shoes_ArmyBoots'], scene, { hair: 'shorthat', hairColor: '#b4531f', beard: 'full', beardColor: '#b4531f', hat: ['baseballcap', 'baseballcapred'], fino: true, gasto: { sujeira: .8, sangue: .35 } });
+const H = await vestidoCom(['Tshirt_DefaultTEXTURE_TINT', 'Jacket_LeatherBrown', 'Trousers_Denim', 'Shoes_ArmyBoots', 'Gloves_FingerlessLeatherGloves'], scene, { peito: true, tintas: { Tshirt_DefaultTEXTURE_TINT: '#3b3f46' }, hair: 'short', hairColor: '#4a2e1a', fino: true, gasto: { sujeira: .5, sangue: .25 } });
+const AM = await vestidoCom(['Tshirt_ArmyGreen', 'Jacket_ArmyCamoGreen', 'Trousers_CamoGreen', 'Shoes_ArmyBoots'], scene, { peito: true, hair: 'shorthat', hairColor: '#b4531f', beard: 'full', beardColor: '#b4531f', hat: ['baseballcap', 'baseballcapred'], fino: true, gasto: { sujeira: .8, sangue: .35 } });
 // rosto: sobrancelha, olhos e boca pintados na própria textura do jogo (UVs da cabeça medidas no epsite.js); o corpo do jogo não tem expressão
 const rosto = h => { const T = h.pz.meshes.body.material.map, C = T.image, X = C.getContext('2d'), B = document.createElement('canvas'); B.width = C.width; B.height = C.height; B.getContext('2d').drawImage(C, 0, 0);
   const k = C.width / 1024, R = [456, 100, 112, 124].map(v => v * k), cor = (x, y) => { const d = B.getContext('2d').getImageData(x * k, y * k, 1, 1).data; return `rgb(${d[0]},${d[1]},${d[2]})`; }, testa = cor(512, 112), pele = cor(512, 174); let antes = '';
@@ -91,6 +91,8 @@ const IDX = (await import('./assets/pz/itens/_index.js')).default;
 for (const c of new Set(['fireaxe', 'baseballbat_spiked'].map(n => IDX[n]?.cat).filter(Boolean))) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
 await PZ.addModelos((await import('./assets/pz/armas_mao.js')).default);
 const arma = (h, nome) => { const me = PZ.propMesh(nome); if (PZ.desvira) me.geometry = PZ.desvira(me.geometry); const g = new THREE.Group(); g.add(me); me.scale.multiplyScalar(nome === 'fireaxe' ? .57 : .49); PZ.attach(h, 'Bip01_Prop1', g); return g; };
+for (const h of [H, AM]) { const b = h.pz.meshes.body; if (b.userData.g0) b.geometry = b.userData.g0; }   // sem o recuo do tronco do pz.js: ele abre um vão no decote
+for (const h of [H, AM]) h.pz.meshes.body.material.emissiveIntensity *= .45;   // de perto o rosto estourava: menos luz própria na pele
 const MACHADO = arma(H, 'fireaxe'), TACO_AM = arma(AM, 'baseballbat_spiked');
 await PZ.addClips('s_sitground', 's_sitground_in', 's_idle', 's_idlebat', 's_walk', 's_runbat', 's_attackbat', 's_attackbat01_hitb', 's_attackbat02_hit', 's_attackbat_2', 's_walkaimbat', 's_idleaimbat', 's_breath', 'z_hitdeath_headright', 'z_staggerbackfall', 'z_walk', 'z_walk2', 'z_walk3', 'z_shovestagger_2m', 'z_death', 'z_bite_start', 's_scramblefloorback', 's_scramblefloorbackidle', 's_scramblefloorbacktoidle', 's_shove_bat', 'z_idle_lunge', 'z_shovestaggerleft_2m', 'z_shovestaggerright_2m', 'z_shovestagger_3m', 'z_hitreact_headright', 'z_walk5', 'z_bitelow_start');
 const ZS = Z.slice(0, 14);
