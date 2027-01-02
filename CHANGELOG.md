@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2027-01-02 · klistro (Claude) · jaqueta volta à forma do jogo (a folga do PR 471 deixou o personagem inchado); quem recua é o tronco do corpo sob o casaco (`pz.js`)
 - 2027-01-02 · klistro (Claude) · corpo não atravessa mais a jaqueta (folga na roupa, `pz.js`); noite com poça de luz de 4 m (`tomada.js`); kit do catálogo por contexto e avisos de cenário/coerência (`canal/contextos.json`, `ferramentas/contexto.py`)
 - 2027-01-01 · klistro (Claude) · régua do vídeo longo: `canal/longo/padrao-saque.md` (LQ1 a LQ22, tirada das notas v1 a v16 do saque), piso automático no `conferir.mjs` (`longo/padrao.mjs`, para o final) e limites de plano mais justos no `retencao_longo.py`. Por quê: Klistro, "retrocesso é inaceitável".
 - 2026-12-31 · klistro (Claude) · longo "saque": final v16 1080p60 no release em rascunho; miniaturas A/B/C (`projeto/capas/longo-saque/`) e pacote de publicação (`canal/longo/exemplos/saque/`: título, descrição, capítulos, tags, legendas e chamadas)
