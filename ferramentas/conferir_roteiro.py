@@ -1296,6 +1296,10 @@ def main(nn, td=None):
     # SEQUÊNCIA SEM LÓGICA: ação × mão × lugar × antes e depois (ferramentas/sequencia.py; ERRO do EP63 em diante)
     if any(TD): import sequencia; sequencia.no_portao(TD, nn, est, E, A)
 
+    # CONTEXTO DO CATÁLOGO (Klistro 02/01: pouco uso do catálogo, cenário fraco, falta de lógica): só aviso (ferramentas/contexto.py)
+    if int(nn) >= 78:
+        import contexto; avisos.extend(contexto.avisos(nn))
+
     # exceções declaradas
     ACE = man.get('aceitos', []); aceitos = []
     def aceito(t, msg):
