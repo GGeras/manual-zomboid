@@ -126,10 +126,12 @@ const ALL = [];   // todos os humanoides PZ (para sincronizar antes de desenhar)
 //      blood, zombie, seed, bat }
 // CORPO SOB O CASACO (Klistro 02/01): o tronco do corpo atravessava a jaqueta (mancha clara no peito). A jaqueta fica com a forma do jogo
 // (abrir a peça deixou o personagem inchado); quem recua é o corpo, só os vértices presos à coluna, que a peça cobre. Pescoço e braços não mudam.
-const CASACO = /jacket|coat|boiler|hoodie|jumper|suit/i, RECUO = .03, GR = new Map();
+// GOLA EM V: perto do decote (acima de GOLA na malha de ligação) o recuo some, senão a abertura mostra o avesso da jaqueta (medido: .79 fura, .76 fecha).
+const CASACO = /jacket|coat|boiler|hoodie|jumper|suit/i, RECUO = .03, GOLA = .76, GR = new Map();
 export function corpoRecuado(g, ossos, d = RECUO) { const k = g.uuid + d; let c = GR.get(k); if (c) return c; c = g.clone(); const P = c.attributes.position, N = c.attributes.normal, I = c.attributes.skinIndex, W = c.attributes.skinWeight;
   for (let i = 0; i < P.count; i++) { let w = 0; for (let j = 0; j < 4; j++) if (/Spine/.test(ossos[I.getComponent(i, j)] || '')) w += W.getComponent(i, j);
-    if (w > 0) P.setXYZ(i, P.getX(i) - N.getX(i) * d * w, P.getY(i) - N.getY(i) * d * w, P.getZ(i) - N.getZ(i) * d * w); }
+    const r = d * w * Math.max(0, Math.min(1, (GOLA - P.getY(i)) / .04));
+    if (r > 0) P.setXYZ(i, P.getX(i) - N.getX(i) * r, P.getY(i) - N.getY(i) * r, P.getZ(i) - N.getZ(i) * r); }
   P.needsUpdate = true; GR.set(k, c); return c; }
 
 export function humanPZ(o, scene) {
