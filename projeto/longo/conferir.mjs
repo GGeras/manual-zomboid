@@ -1,6 +1,7 @@
 // Conferência rápida da página de um vídeo longo ANTES de renderizar: abre, passa pelo meio de cada tomada e junta o que o motor reclamou.
 // Uso (em projeto/, com source ferramentas/env.sh): node longo/conferir.mjs longo-<id>.html
 // Sai 0 = sem erro · 1 = erro do motor (item sem malha, ícone que não existe, tomadas x falas, erro na página) · 2 = a página nem abriu.
+import { confere } from './padrao.mjs';
 import { createRequire } from 'node:module'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
 const r = createRequire(path.resolve('pipeline/x.js')); const { chromium } = (() => { try { return r('playwright'); } catch { return r('playwright-core'); } })();
 const pagina = process.argv[2];
@@ -56,6 +57,10 @@ try {
   // 31/12, Klistro (saque 04:28): arma fora do golpe passando pela cabeça e personagem em cima do zumbi caído
   for (const [k, t, , d, mao] of await p.evaluate(() => window.__armaNaCabeca ? window.__armaNaCabeca() : [])) avisos.add(`arma na cabeça: tomada ${k} aos ${t} s, ${mao} a ${d} m do meio da cabeça`);
   for (const [k, t, d] of await p.evaluate(() => window.__noCorpo ? window.__noCorpo() : [])) erros.add(`em cima do corpo: tomada ${k} aos ${t} s, pé a ${d} m dele`);
+  // RÉGUA DO SAQUE (01/01/27, Klistro: "retrocesso é inaceitável"): canal/longo/padrao-saque.md
+  const regua = await p.evaluate(() => window.__padrao);
+  for (const f of confere(regua, { excecoes: regua.excecoes })) erros.add('régua do saque: ' + f);
+  console.log(`conferir: régua ${JSON.stringify(regua)}`);
   console.log(`conferir: ${meios.length} tomadas, ${d.toFixed(1)} s`);
 } catch (e) { abriu = false; erros.add('a página não ficou pronta: ' + String(e.message).split('\n')[0]); }
 await b.close();

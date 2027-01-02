@@ -20,7 +20,7 @@ for doc in sorted(pasta.glob('*.md')):
             erros.append(f'{onde}: a regra precisa das 5 colunas preenchidas')
             continue
         for script in re.findall(r'([\w./-]+\.(?:py|mjs))', col[3]):
-            if not any((RAIZ / p / script).exists() for p in ('.', 'ferramentas', 'projeto', 'projeto/pipeline')):
+            if not any((RAIZ / p / script).exists() for p in ('.', 'ferramentas', 'projeto', 'projeto/pipeline', 'projeto/longo')):
                 erros.append(f'{onde}: portão "{script}" não existe')
         for rev in re.findall(r'revisor-[\w-]+', col[3]):
             if not (RAIZ / '.claude/agents' / f'{rev}.md').exists():

@@ -679,5 +679,9 @@ export async function video(R) {
   await Promise.all([FICHA?.pronto, SELOS?.pronto]);
   (R.fotos || []).forEach(tira); calibra();
   if (SELOS) { window.__SEMDESENHO = true; SELOS.ajusta(t => { const e = window.__eventos(t); return { corpo: e.personagem, ficha: e.modais.find(m => m[0] < 200 && m[1] < 200) }; }); window.__SEMDESENHO = false; DIR.limpa(); }
+  // régua do saque (padrao.mjs, lido pelo conferir.mjs): quantidade do que o vídeo põe em cena
+  window.__padrao = { id: R.id, duracao: END + 1.5, estilo: R.estilo, fichas: window.__fichas.length, linhas: window.__fichas.reduce((s, f) => s + f.linhas.length, 0),
+    selos: window.__selos.reduce((s, g) => s + g.nomes.length, 0), acao: !!R.antes, lugares: new Set(TOM.filter(t => !t.folha).map(t => t.l)).size,
+    clipes: new Set(R.clipes || []).size, roupas: new Set(TOM.map((t, k) => roupaDe(t, CAPS[k]))).size, excecoes: CONF.excecoes };
   quadro(0); window.__pronto = true; window.__liberar();
 }

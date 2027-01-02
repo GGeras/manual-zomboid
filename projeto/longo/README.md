@@ -66,6 +66,7 @@ Saídas em `projeto/<saida>/` (padrão `out/longo/<id>/`): `rascunho.mp4`, `<nom
 | `comum.py` | lê o manifesto e os padrões |
 | `voz.py` · `voz_real.py` · `alinhar_voz.py` · `palavras.py` | voz provisória, voz real, tempo das palavras |
 | `som.py` | trilha e legenda a partir do `som.json` |
+| `padrao.mjs` | piso da régua do saque (`canal/longo/padrao-saque.md`), conferido pelo `conferir.mjs` |
 | `conferir.mjs` | abre a página, passa por todas as tomadas e reprova objeto no ar ou afundado |
 | `luta.js` | coreografia: linha do tempo de clipes por corpo (golpe com reação), sangue e tranco de câmera |
 | `interiores.js` | cômodos cheios com móveis do jogo (`preparaArte()` antes de `decora()`) e pátio de carros; `arte: true` no mapa dá a mesma arte aos móveis da Sandbox |

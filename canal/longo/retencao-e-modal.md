@@ -7,7 +7,7 @@ Portão: `python ferramentas/retencao_longo.py <final.mp4> --srt <legendas.srt> 
 Prioridade: P0 não publica sem; P1 é a meta de cada vídeo; P2 é acabamento e processo. O entregue passa: 0 ERRO, 66 AVISO (74 com os eventos da página).
 
 ## Ficha de dados (`longo-<id>.fichas.js`, `longo/ficha.js`; 30/12)
-Klistro: "implemente a modal nas explicações, com dados/números de forma dinâmica". No `saque` a ficha substitui o painel e o letreiro (só o capítulo 0 usa letreiro).
+Klistro: "implemente a modal nas explicações, com dados/números de forma dinâmica". Em todo longo novo a ficha substitui o painel (`padrao-saque.md` LQ9); no `saque` só o capítulo 0 usa letreiro.
 - Uma ficha por assunto, 600 px em 56,56 (desce 46 px com a barra de cinema); fica até a próxima do capítulo.
 - Selos (`longo-<id>.selos.js`, `longo/selos.js`): 1 a 3 em cima à direita, 4 ou mais na fileira de baixo; aviso que já está na tela como moodle não repete (LM19).
 - Cada linha entra na palavra dita (`diz`); `diz2` revela o segundo valor; as anteriores apagam, a atual fica acesa; número conta até o valor.
@@ -36,7 +36,7 @@ Klistro: "implemente a modal nas explicações, com dados/números de forma din�
 | LR02 | Nos primeiros 30 s, no máximo 8 s sem cartão nem número grande. | meta 8 s, ERRO 19 s | portão: retencao_longo.py | pior trecho do entregue: 18,1 s (00:09) |
 | LR05 | Informação nova na tela (cartão, número ou página) a cada 6 s. | meta 6 s, ERRO 10 s, fora das páginas | portão: retencao_longo.py | entregue: média 3,3 s, pior 9,0 s; Bruno 25/12: "absorver a informação do vídeo mais detalhada/animada" |
 | LR06 | Modal ou página em 90% do tempo ou mais; nunca 8 s sem nenhuma. | 90% (ERRO 85%); 8 s (ERRO 12 s) | portão: retencao_longo.py | entregue 91% e 8,2 s |
-| LR07 | O plano troca em até 4 s; média até 3,5 s (direção: LC2). | meta 4 e 3,5 s; ERRO 7 e 4,5 s | portão: retencao_longo.py | entregue: máximo 4,3 s, média 2,8 s; Bruno 25/12: "maior variação de ângulos". O kit divide sozinho plano acima de 5,3 s (`longo/dir.js`) |
+| LR07 | O plano troca em até 4 s; média até 3,5 s (direção: LC2). | meta 4 e 3 s; ERRO 6 e 3,5 s (LQ8) | portão: retencao_longo.py | entregue: máximo 4,3 s, média 2,8 s; Bruno 25/12: "maior variação de ângulos". O kit divide sozinho plano acima de 5,3 s (`longo/dir.js`) |
 
 ## P1: meta de cada vídeo
 | ID | Regra | Como se mede | Quem confere | Origem |

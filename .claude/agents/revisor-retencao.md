@@ -11,7 +11,7 @@ Português, curto, em tabela.
 - SRT do vídeo; título e miniatura escolhidos, se já houver.
 - Portão: `python ferramentas/retencao_longo.py <video> --srt <srt> --json <tmp>/ret.json` (`--eventos` se existir). O `--json` traz os tempos de cortes, cartões, números e páginas.
 - Folhas de quadros: `ffmpeg` com `-ss` e `-frames:v 1` nos tempos do `--json`, reduzidas a 480 px e montadas em grade (PIL). Olhe: 0 a 30 s a cada 1 s; toda entrada de número grande (meio e 0,45 s depois); toda abertura de capítulo; todo AVISO do portão; os últimos 20 s; e o resto a cada 5 s.
-- **Regras:** só as linhas LR e LM de `canal/longo/retencao-e-modal.md`. O número da linha manda.
+- **Regras:** só as linhas LR e LM de `canal/longo/retencao-e-modal.md` e LQ6, LQ9 a LQ11 de `canal/longo/padrao-saque.md` (onde divergirem, vale a LQ). O número da linha manda.
 
 ## O que o portão já mede: não olhe
 LR01 a LR11, LR14, LM01, LM10 a LM13, LM18. Não repita os números dele; diga só o conserto dos AVISOS que pesam mais. Com `--eventos`, também LM08, LR12 e LR13. Se vir furo num desses: "portão não pegou: <regra>".
