@@ -1206,7 +1206,9 @@ const luzDoQuadro = f => { const T = ctxT(); T._fonteD = null; T._fonteLuz = 0; 
     // o quadro inteiro por igual): o alcance da luz da malha vai a no máximo 7 m no chão. Até ~3 m fica a força do jogo (o personagem perto
     // da fonte com o brilho de antes, sem estourar a pele), a 5 m sobra ~2/3 (≈ 1 − d/15 do jogo) e além de 7 m o chão fica no cinza da tabela
     // (decay 2 foi tentado: escurecia o personagem a 1–2,5 m da fonte, PERSONAGEM ESCURO, e estourava a mão erguida perto do lampião)
-    const HL = 1.85; L.pl.position.set(p.x, yc + HL, p.z); L.pl.distance = Math.hypot(Math.min(L.raio, 7), HL);
+    // NOITE COM PROFUNDIDADE (Klistro 02/01: "iluminação fraca"): depois do pôr do sol o alcance cai para 4 m e cada fonte faz a sua poça;
+    // o resto do cômodo fica no cinza da noite (de dia continua 7 m). O episódio muda com luz({ poca: N }).
+    const HL = 1.85; L.pl.position.set(p.x, yc + HL, p.z); L.pl.distance = Math.hypot(Math.min(L.raio, LUZ_O?.poca ?? (I?.noite ? 4 : 7)), HL);
     // fade decupado (ficha acende.como 'fade'): sobe em 20 quadros no começo da tomada
     const fd = L.fadeK === T.T ? sm(T.lf / 20) : 1; L.pl.intensity = Math.PI * Math.min(1, L.forca) * falta * fd * (L.item === 'fogueira' ? (diaClaro(h) ? 1 : tremorFogo(T.f)) : 1);   // com sol, o tremor do fogo não aparece no chão
     // BRASA (Bruno 24/12: "a fornalha iluminando de leve"): fogo ao entardecer faz uma poça que cai com a distância. Cor = o que o fogo do jogo (sRGB 0,61/0,175/0)

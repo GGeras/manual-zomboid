@@ -188,6 +188,9 @@ Cenário vazio, pobre ou com coisa fora de lugar voltou nos EP62, 63, 65, 66 e 6
 ```
 Zona sem nada: `nenhum: motivo`. Portão: `CENÁRIO SEM INVENTÁRIO` (`ferramentas/armadilhas.py`).
 
+**Catálogo por contexto** (Klistro, 02/01; EP ≥ 78): antes do inventário, `python ferramentas/contexto.py <contexto>` (dormir, cozinhar, fogueira, ferimento, saque, combate, construir, horta, pesca) dá a ordem lógica, o lugar, os móveis, objetos, animações e sons do catálogo; o cabeçalho leva `contexto:`. Alvo: 12 objetos ou móveis diferentes no vídeo, 6 do kit, 2 por tomada (o que a fala ensina e o que situa o lugar). Contexto novo ou item que faltou entra em `canal/contextos.json`.
+**Coerência:** cada tomada continua a anterior (causa → ação → resultado); mudar de lugar pede `transicao.motivo`; o que a fala cita aparece na cena na mesma tomada. O `conferir_roteiro.py` avisa.
+
 ### 8.3 Animação (EP ≥ 73; Klistro, 29/12: "personagem distorcendo ou sem lógica")
 Seção `## Animação (plano por tomada)`: uma linha por tomada com o que acontece (causa → efeito) e o que não pode acontecer, mais a lista "Conferir no render". Modelo: `roteiros/ep74-arranhao-corte-mordida.md`.
 
