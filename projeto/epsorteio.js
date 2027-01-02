@@ -226,7 +226,8 @@ const video = f => Math.max(0, f / 30 - .2);
 const mundo = f => { const s = noMundo(video(f)); luz(s); F.C.show(); F.vida?.(f, 0, true);
   const [x, z] = posS(s); S.g.visible = false; S.bat.visible = false; MACHADO.visible = true; poeH(H, x, z, rySf(s), clipS(s));
   Z.slice(14).forEach(q => { q.g.visible = false; }); fogo(s, f); TACO_AM.visible = s >= 11.6;
-  impactos(s); amigo(s); horda(s); caras(s); if (video(f) >= 3.4 && video(f) < 4.6) { CHAVE.position.copy(W(x - 1.4, 2.0, z + 1.1)); CHAVE.intensity = 6; }   // o rosto dele no plano do carro if (s >= 13.4) { H.g.visible = false; AM.g.visible = false; }   // os dois já estão na picape
+  impactos(s); amigo(s); horda(s); caras(s); if (video(f) >= 3.4 && video(f) < 4.6) { CHAVE.position.copy(W(x - 1.4, 2.0, z + 1.1)); CHAVE.intensity = 6; }   /* o rosto dele no plano do carro */
+  if (s >= 13.4) { H.g.visible = false; AM.g.visible = false; }   // os dois já estão na picape
    sun.position.copy(W(x - 6, 14, z + 7)); sun.target.position.copy(W(x, 0, z)); sun.target.updateMatrixWorld(); return W(x, 0, z); };
 
 // ---------- câmera e texto ----------
@@ -273,6 +274,6 @@ let ULTW = 0;
 // depuração: window.__dbg = {clip, q, ang, sem} posa só ele e olha de perto; window.__passo(clipe) mede o pé no chão
 window.__passo = nome => { const h = ZS[0], r = []; for (let q = 0; q < PZ.clipLen(nome); q++) { pose(h, { x: 0, z: 0, ry: 0, clip: [nome, q, true] }); h.g.visible = true; PZ.sync(h); h.g.updateMatrixWorld(true); const f = ['L', 'R'].map(l => h.pz.bones['Bip01_' + l + '_Foot'].getWorldPosition(new THREE.Vector3())); r.push(f.map(p => [+p.z.toFixed(3), +p.y.toFixed(3)])); } return r; };
 const DBG = () => { const d = window.__dbg; if (d.olho) { SEMMATO = d.sem; olhar(W(...d.olho), W(...d.alvo), 0, d.lente || 50, 0); SEMMATO = 2.2; return; } ZS.forEach(z => { z.g.visible = false; }); AM.g.visible = false; H.posClip = d.sem ? null : empunha(H, MACHADO); MACHADO.visible = true;
-  poeH(H, -4, 0, LESTE, cl(d.clip, d.q, false)); const c = W(-4, 1.05, 0); SEMMATO = 4; olhar(c.clone().add(V(Math.sin(d.ang) * 3, .45, Math.cos(d.ang) * 3)), c, 0, d.lente || 36, 0); SEMMATO = 2.2; };
+  poeH(H, -4, 0, LESTE, cl(d.clip, d.q, false)); const c = W(-4, d.y || 1.05, 0), R = d.raio || 3; SEMMATO = 4; olhar(c.clone().add(V(Math.sin(d.ang) * R, d.sobe ?? .45, Math.cos(d.ang) * R)), c, 0, d.lente || 36, 0); SEMMATO = 2.2; };
 run(TAKES.map(fn => (lf, f, len, c) => { CHAVE.intensity = 0; fn(lf, f, len, c); if (window.__dbg) { DBG(); document.querySelectorAll('#main>div').forEach(e => { e.style.opacity = 0; }); return; } ULTW = noMundo(video(f)); edicao(video(f), { tela, dados, fim: window.PLANO.fim }); }));
 window.__mundo = { H, AM, ZS };

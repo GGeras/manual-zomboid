@@ -41,7 +41,7 @@ const etiqueta = (p, texto, cor, t) => { TAG.style.opacity = sm(t / .15); TAG.st
 export function edicao(v, C) {
   legenda(v); imagem(v);
   BARRA.style.width = (cl(v / C.fim) * 100) + '%';
-  const card = v >= 16.2;
+  const card = v >= 16.4;   // junto com o corte para a câmera do final
   // o prêmio: painel no gancho e no convite; no resto, selo discreto e sempre visível
   const conv = v >= 14.7 && v < 16.1, ini = v < 1.5, ent = ini ? 1 : sm((v - 14.7) / .35), sai = ini ? sm((v - 1.25) / .25) : sm((v - 15.9) / .2);
   PREMIO.style.opacity = ini || conv ? ent * (1 - sai) : 0; PREMIO.style.transform = `translateX(-50%) translateY(${(1 - ent) * -60 - sai * 80}px)`;
